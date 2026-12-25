@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +51,33 @@ void main() {
       expect(seen.colour(const Offset(10, 10)), [255, 255, 255]);
     },
   );
+
+  testWidgets('the builder reads what the app was given', (t) async {
+    late Brightness seen;
+    late Color? ink;
+    await t.pumpWidget(
+      GlassApp(
+        debugShowCheckedModeBanner: false,
+        brightness: Brightness.dark,
+        builder: (context, child) {
+          ink = DefaultTextStyle.of(context).style.color;
+          // As an app does that keeps its words below a size.
+          return MediaQuery(
+            data: MediaQuery.of(context).copyWith(boldText: true),
+            child: child!,
+          );
+        },
+        home: Builder(
+          builder: (context) {
+            seen = MediaQuery.platformBrightnessOf(context);
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(seen, Brightness.dark);
+    expect(ink, const Color(0xFFFFFFFF));
+  });
 
   testWidgets('by night the page is black and the words white', (t) async {
     await ready(t);
@@ -388,4 +416,54 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
     expect(find.text('Saved'), findsWidgets);
   });
+  testWidgets(
+    "with a navigator of the app's own and a screen reader on, a list that opens under a field leaves the field's node where it is",
+    (t) async {
+      final seeing = t.ensureSemantics();
+      await ready(t);
+      await t.pumpWidget(
+        GlassApp(
+          builder: (context, _) => Navigator(
+            onGenerateRoute: (settings) => PageRouteBuilder<void>(
+              settings: settings,
+              pageBuilder: (context, _, _) => Center(
+                child: SizedBox(
+                  width: 300,
+                  child: GlassComboBox<String>(
+                    options: const ['Lisbon', 'Lagos', 'Porto'],
+                    onSelected: (_) {},
+                    semanticLabel: 'Town',
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pump();
+      // A browser takes the keys away from a field whose element moves, so the line of nodes from the field's up stays as it was.
+      String line() => [
+        for (
+          SemanticsNode? n = t.getSemantics(find.byType(EditableText));
+          n != null;
+          n = n.parent
+        )
+          n.id,
+      ].join(' < ');
+      final before = line();
+      Future<void> frames() async {
+        for (var i = 0; i < 30; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(line(), before);
+        }
+      }
+
+      await t.tap(find.byType(GlassComboBox<String>));
+      await frames();
+      t.testTextInput.enterText('L');
+      await frames();
+      expect(find.text('Lagos'), findsOneWidget, reason: 'the list is open');
+      seeing.dispose();
+    },
+  );
 }

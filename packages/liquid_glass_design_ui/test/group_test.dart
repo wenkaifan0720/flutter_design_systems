@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/glass.dart'
+    show GlassShare, GlassShared;
 
 import 'scene.dart';
 
@@ -214,4 +216,64 @@ void main() {
       expect(gone.last.at(middle(3)), lessThan(3));
     },
   );
+
+  testWidgets('glass and what lies on it come and go apart, as a share says', (
+    t,
+  ) async {
+    await ready(t);
+    Widget pair(GlassShare? share) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: GlassScope(
+        child: ColoredBox(
+          color: const Color(0xFF808080),
+          child: GlassGroup(
+            spacing: 12,
+            child: Stack(
+              children: [
+                for (final (at, share) in [(left, share), (right, null)])
+                  Positioned.fromRect(
+                    rect: Rect.fromCircle(center: at, radius: 28),
+                    child: GlassShared(
+                      share: share,
+                      child: const Glass(
+                        shape: GlassShape.capsule(),
+                        child: Center(
+                          child: SizedBox.square(
+                            dimension: 10,
+                            child: ColoredBox(color: Color(0xFF000000)),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    Future<(double, double, double)> shown(GlassShare? share) async {
+      await t.pumpWidget(pair(share));
+      final seen = await see(t);
+      return (
+        seen.at(left),
+        seen.at(left + const Offset(0, 16)),
+        seen.at(right + const Offset(0, 16)),
+      );
+    }
+
+    // As measured before a group knew shares.
+    final (words, glass, other) = await shown(null);
+    expect(words, 0);
+    expect(glass, closeTo(195, 1));
+    expect(other, closeTo(195, 1));
+    expect(await shown((glass: 1, words: 1)), (words, glass, other));
+    final (stays, gone, same) = await shown((glass: 0, words: 1));
+    expect(stays, words);
+    expect(gone, closeTo(0x80, 1));
+    expect(same, closeTo(other, 1));
+    final (faint, half, _) = await shown((glass: .5, words: 0));
+    expect(half, closeTo((glass + 0x80) / 2, 2));
+    expect(faint, closeTo(half, 2));
+  });
 }

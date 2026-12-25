@@ -22,6 +22,9 @@ class GlassSlab implements Pane {
   ui.Rect _rect = ui.Rect.zero;
   GlassPose _pose = GlassPose.rest;
   double _dpr = 1, _spacing = 0, _melt = 0;
+
+  // How tinted the page's glass is (see PageLayer.amount), as it was last drawn.
+  double _amount = 0;
   List<List<double>>? _pieces;
 
   final _shaders = <GlassProgram, ui.FragmentShader>{};
@@ -170,7 +173,9 @@ class GlassSlab implements Pane {
       _picture ??= _plain();
       return;
     }
-    final shot = builder.shot(this), use = _choose();
+    final shot = builder.shot(this),
+        use = _choose(),
+        amount = builder.page.amount;
     final (marked, words) =
         mark?.onGlass(builder.page, to) ?? (const <double>[], null);
     if (_picture == null ||
@@ -178,11 +183,13 @@ class GlassSlab implements Pane {
         !identical(shot, _shot) ||
         !identical(words, _markWords) ||
         !listEquals(marked, _markAs) ||
-        !listEquals(to, _toPage)) {
+        !listEquals(to, _toPage) ||
+        amount != _amount) {
       _shot = shot;
       _toPage = to;
       _markAs = marked;
       _markWords = words;
+      _amount = amount;
       _drop();
       _used = use;
       _picture = use == null ? _plain() : _draw(use, shot, 0, to);
@@ -193,11 +200,13 @@ class GlassSlab implements Pane {
     if (other._picture == null ||
         otherwise != other._used ||
         !identical(other._shot, shot) ||
-        !listEquals(other._toPage, to)) {
+        !listEquals(other._toPage, to) ||
+        other._amount != amount) {
       other._drop();
       other._shot = shot;
       other._toPage = to;
       other._used = otherwise;
+      other._amount = amount;
       other._picture = otherwise == null
           ? other._plain()
           : other._draw(otherwise, shot, _looks, to);
@@ -242,16 +251,21 @@ class GlassSlab implements Pane {
   ui.Picture _plain() {
     final laws = _laws!, rec = ui.PictureRecorder(), c = ui.Canvas(rec);
     final [amount, blur, drop] = laws.shadow;
-    ui.Path outline(ui.Rect r, double radius, double foot) =>
-        ui.Path()..addRSuperellipse(
-          ui.RSuperellipse.fromRectAndCorners(
-            r,
-            topLeft: ui.Radius.circular(radius),
-            topRight: ui.Radius.circular(radius),
-            bottomLeft: ui.Radius.circular(foot),
-            bottomRight: ui.Radius.circular(foot),
-          ),
-        );
+    ui.Path outline(ui.Rect r, List<double> corners, double scale) {
+      final [a, b, c, d] = [
+        for (final r in corners) ui.Radius.circular(r * scale),
+      ];
+      return ui.Path()..addRSuperellipse(
+        ui.RSuperellipse.fromRectAndCorners(
+          r,
+          topLeft: a,
+          topRight: b,
+          bottomLeft: c,
+          bottomRight: d,
+        ),
+      );
+    }
+
     var whole = ui.Path();
     final dyed = <(ui.Path, ui.Color)>[];
     void add(ui.Path path, List<double> dye) {
@@ -269,8 +283,8 @@ class GlassSlab implements Pane {
               width: size.width,
               height: size.height,
             ),
-            radius,
-            radius,
+            List.filled(4, radius),
+            1,
           ),
           dye,
         );
@@ -279,8 +293,9 @@ class GlassSlab implements Pane {
       final k = _pose.scale;
       var path = outline(
         ui.Offset.zero & _rect.size,
-        laws.radius * k,
-        (laws.tail == null ? laws.foot : laws.radius) * k,
+        // The tail's plain wedge needs no room beside it.
+        laws.tail == null ? laws.corners : List.filled(4, laws.radius),
+        k,
       );
       if (laws.tail case (final tip, final way)?) {
         final at = _rect.size.center(ui.Offset.zero) + tip * k,
@@ -392,7 +407,7 @@ class GlassSlab implements Pane {
         (part: within(margin), sigma: sigma, within: only);
     final soft = look(
       _rimmed,
-      laws.softBlur,
+      laws.softBlurAt(page.amount),
       only: sight == null ? null : _box(sight, to).intersect(area),
     );
     return [
@@ -481,6 +496,7 @@ class GlassSlab implements Pane {
       looks: [for (var i = 0; i < _looks; i++) ...shot.map(first + i)],
       pose: _unlit ? _pose.unlit : _pose,
       material: program == .glass || program == .tail,
+      amount: _amount,
     );
     if (pieces != null) {
       laws.writeGroup(

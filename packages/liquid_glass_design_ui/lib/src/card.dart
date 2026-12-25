@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'card_shape.dart';
+import 'concentric.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -114,17 +115,26 @@ class _GlassCardState extends State<GlassCard>
   }
 
   Widget _face(BuildContext context) {
+    final own = GlassShape.rounded(Sizes.of(context).corner);
+    return placed(
+      widget.shape ?? own,
+      without: own,
+      builder: (shape) => _drawn(context, CardShape(shape)),
+    );
+  }
+
+  Widget _drawn(BuildContext context, CardShape shape) {
     final calm = Moves.of(context) == Moves.none,
         presses = widget.onPressed != null,
-        desk = GlassSizes.isDesktopOf(context),
-        shape = CardShape(
-          widget.shape ?? GlassShape.rounded(Sizes.of(context).corner),
-        );
+        desk = GlassSizes.isDesktopOf(context);
     final content = ClipPath(
       clipper: _Outline(shape),
-      child: Padding(
-        padding: widget.padding ?? EdgeInsets.all(desk ? 12 : 16),
-        child: Faint(off: !widget.enabled, child: widget.child),
+      child: ShapeHolder(
+        shape: shape,
+        child: Padding(
+          padding: widget.padding ?? EdgeInsets.all(desk ? 12 : 16),
+          child: Faint(off: !widget.enabled, child: widget.child),
+        ),
       ),
     );
     return TonesChange(
@@ -178,7 +188,7 @@ class _GlassCardState extends State<GlassCard>
 }
 
 class _Outline extends CustomClipper<Path> {
-  const _Outline(this.shape);
+  _Outline(this.shape) : super(reclip: changesOf(shape.shape));
   final CardShape shape;
 
   @override

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -6,8 +7,9 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'change.dart' show lookOf;
+import 'change.dart' show GlassChange, lookOf;
 import 'faint.dart';
+import 'dim.dart' show greyed;
 import 'glass.dart';
 import 'grip.dart';
 import 'hover.dart';
@@ -27,6 +29,22 @@ const Size _thumb = Size(37, 24);
 const double _bar = 28; // how high the two are laid out
 const double _rate = 11.4; // how fast a thrown knob comes to rest
 
+// A Mac draws its own switch and slider, not an iPhone's made smaller. These are Apple's, in a Mac's points; the two are laid out in an
+// iPhone's points and drawn at the share of them that [Sizes.track] gives ([Scaled]), so each is taken back by that share where it is used.
+const Size _macSwitchKnob = Size(
+  32,
+  20,
+); // 2 points in from each edge of its track of 54 by 24
+const double _macSwitchWay = 18; // from the middle of one place to the other
+const Size _macSwitchGrowth = Size(
+  9,
+  9,
+); // held, it stands 2.5 points past its track all round
+const Size _macKnob = Size(20, 16); // a slider's
+// A step's dot under a slider's line: this wide, its middle this far below the line's.
+const double _macDot = 2, _macDotBelow = 7;
+const double _dot = 3, _dotBelow = 8.33; // a mark on an iPhone
+
 // It swings up and sinks more calmly, and what lies under it is blurred and white until it is up.
 LensFeel _feel({
   required Size growth,
@@ -35,6 +53,8 @@ LensFeel _feel({
   LensSpring? call,
   double wait = 0,
   double sway = 1,
+  LensSpring rise = (rate: 28.2, damping: .554),
+  LensSpring fall = (rate: 14.8, damping: .77),
   required LensRim rim,
 }) => LensFeel(
   growth: growth,
@@ -44,8 +64,8 @@ LensFeel _feel({
   go: go,
   call: call,
   wait: wait,
-  rise: (rate: 28.2, damping: .554),
-  fall: (rate: 14.8, damping: .77),
+  rise: rise,
+  fall: fall,
   swing: .01036,
   swings: (rate: 11.43, damping: .274),
   lag: .31,
@@ -118,6 +138,19 @@ final LensFeel _sliderFeel = _feel(
   ),
 );
 
+// A slider without a knob: its line rises to its full height under a finger, and sinks again.
+final LensFeel _bareFeel = _feel(
+  growth: Size.zero,
+  follow: _sliderFeel.follow,
+  go: _sliderFeel.go,
+  call: _sliderFeel.call,
+  wait: _sliderFeel.wait,
+  sway: 0,
+  rise: (rate: 18, damping: .76),
+  fall: (rate: 14, damping: .66),
+  rim: _sliderFeel.rim,
+);
+
 // Where less is to move it stays white and keeps its size, but goes as it always does.
 final LensFeel _switchCalm = LensFeel.flat(
       follow: _switchFeel.follow,
@@ -134,6 +167,340 @@ LensFeel _choose(Moves moves, LensFeel all, LensFeel calm, GlassStyle style) =>
       Moves.calm => calm,
       Moves.none => const LensFeel.flat(jumps: true),
     };
+
+// On a Mac a held knob turns to glass where it is, over .15 to .25 s, and is white again .15 s after it is let go; a switch's grows a little
+// past its track, a slider's not at all.
+const LensSpring _macRise = (rate: 25.0, damping: .999),
+    _macFall = (rate: 33.0, damping: .999);
+final LensFeel _macSwitchFeel = _feel(
+  growth: _macSwitchGrowth / Sizes.desktop.track.toggle,
+  follow: _switchFeel.follow,
+  go: _switchFeel.go,
+  rise: _macRise,
+  fall: _macFall,
+  rim: _switchFeel.rim,
+);
+final LensFeel _macSliderFeel = _feel(
+  growth: Size.zero,
+  follow: _sliderFeel.follow,
+  go: _sliderFeel.go,
+  call: _sliderFeel.call,
+  wait: _sliderFeel.wait,
+  sway: .5,
+  rise: _macRise,
+  fall: _macFall,
+  rim: _sliderFeel.rim,
+);
+
+// The marks under a slider's line: one for each [step] of the way or one at each of [at], both shares of it, [below] the middle of the line,
+// [size] wide.
+typedef _Dots = ({
+  double? step,
+  List<double> at,
+  double below,
+  double size,
+  Color color,
+});
+
+// How a switch or a slider is drawn here: as an iPhone's, which an iPad's is too, or as a Mac's, by the platform it presents as
+// ([GlassSizes]) and never by what it is used with. Its measures are in the points it is laid out in.
+class _Form {
+  _Form.toggle(BuildContext context)
+    : mac = GlassSizes.isDesktopOf(context),
+      by = Sizes.of(context).track.toggle;
+  _Form.slider(BuildContext context)
+    : mac = GlassSizes.isDesktopOf(context),
+      by = Sizes.of(context).track.slider;
+
+  final bool mac;
+
+  // The share of its points it is drawn at.
+  final double by;
+
+  Size get switchKnob => mac ? _macSwitchKnob / by : _thumb;
+  double get switchWay => mac ? _macSwitchWay / by : GlassSwitch._pitch;
+  LensFeel get switchFeel => mac ? _macSwitchFeel : _switchFeel;
+  Size get sliderKnob => mac ? _macKnob / by : _thumb;
+  LensFeel get sliderFeel => mac ? _macSliderFeel : _sliderFeel;
+
+  // A slider's line, as high on a Mac as on an iPhone.
+  double get line => _SliderTrack._high / by;
+
+  // An iPhone shows the marks it is given, a Mac each step too. Without a knob an iPhone shows none. A Mac's are fainter as it goes off ([on]).
+  _Dots? dots(
+    _Stops stops,
+    double dark,
+    double strong, {
+    bool knob = true,
+    double on = 1,
+  }) {
+    if (!mac) {
+      return stops.ticks.isEmpty || !knob
+          ? null
+          : (
+              step: null,
+              at: stops.marks,
+              below: _dotBelow,
+              size: _dot,
+              color: _dotTone.at(dark, strong),
+            );
+    }
+    if (stops.step == null && stops.ticks.isEmpty) return null;
+    final tone = _macDotTone.at(dark, strong);
+    return (
+      step: stops.stepShare,
+      at: stops.step == null ? stops.marks : const [],
+      below: _macDotBelow / by,
+      size: _macDot / by,
+      color: tone.withValues(alpha: tone.a * ui.lerpDouble(.38, 1, on)!),
+    );
+  }
+
+  // The colour of the line up to the knob: on a Mac grey as it goes off, where an iPhone's whole slider gets fainter.
+  Color fill(Color color, double dark, double strong, double on) =>
+      on == 1 ? color : Color.lerp(_macNone.at(dark, strong), color, on)!;
+}
+
+// Where a knob may rest on its line, and how it goes there under a finger, as Apple's: from step to step it jumps; marks without a name are the
+// only places, and draw it to them; marks with one leave it free, and catch it close by. Shares are of the way from [min] to [max].
+class _Stops {
+  _Stops(this.min, double max, double? step, List<GlassSliderTick>? ticks)
+    : step = step == null ? null : math.min(step, max - min),
+      ticks = [...?ticks]..sort((a, b) => a.value.compareTo(b.value)) {
+    assert(
+      this.ticks.every((e) => e.value >= min && e.value <= max),
+      'Every mark of a slider lies from its min to its max.',
+    );
+    this.max = this.step == null
+        ? max
+        : math.min(min + _count(max - min) * this.step!, max);
+  }
+
+  final double min;
+  late final double max; // the last step, where that isn't the end asked for
+  final double? step;
+  final List<GlassSliderTick> ticks;
+
+  // This close to a mark with a name the knob is on it.
+  static const _near = .05;
+
+  int _count(double way) => (way / step! + 1e-9).floor();
+
+  late final double _way = max - min;
+  late final double? stepShare = step == null ? null : step! / _way;
+  late final List<double> marks = [for (final e in ticks) of(e.value)];
+  late final bool only =
+      step == null && ticks.isNotEmpty && ticks.every((e) => e.label == null);
+
+  // How far an arrow key goes: on to the next place where there are places, else a twentieth of the way.
+  late final double by =
+      step ??
+      [
+        for (var i = 1; i < ticks.length && only; i++)
+          if (ticks[i].value > ticks[i - 1].value)
+            ticks[i].value - ticks[i - 1].value,
+      ].fold<double>(_way / 20, math.min);
+
+  double of(double value) => ((value - min) / _way).clamp(0.0, 1.0);
+  double valueAt(double share) => share <= 0
+      ? min
+      : share >= 1
+      ? max
+      : min + share * _way;
+
+  // Where the knob is for a value it was given: only on a mark, where only those can be chosen.
+  double place(double value) => only ? of(rest(of(value))!) : of(value);
+
+  // The mark nearest to a share, between two.
+  int? _nearest(double share, double lo, double hi) {
+    int? best;
+    for (final (i, at) in marks.indexed) {
+      if (at < lo - 1e-9 || at > hi + 1e-9) continue;
+      if (best == null || (at - share).abs() < (marks[best] - share).abs()) {
+        best = i;
+      }
+    }
+    return best;
+  }
+
+  // The value with the finger at [share], between two shares; null where the knob may rest nowhere between them.
+  double? rest(double share, [double lo = 0, double hi = 1]) {
+    final at = share.clamp(lo, hi);
+    if (step case final step?) {
+      final from = (lo * _way / step - 1e-9).ceil(), to = _count(hi * _way);
+      return from > to
+          ? null
+          : math.min(
+              min + (at * _way / step).round().clamp(from, to) * step,
+              max,
+            );
+    }
+    final i = _nearest(at, lo, hi);
+    if (only) return i == null ? null : ticks[i].value;
+    return i != null && (at - marks[i]).abs() < _near
+        ? ticks[i].value
+        : valueAt(at);
+  }
+
+  // Where the knob is with the finger at [share]: under it past an end of the line, and past the last of the marks. Measured on Apple's: between
+  // two marks an S as steep at any distance, and close to a named one the fifth power of what is left to it.
+  double knob(double share) {
+    if (share < 0 || share > 1) return share;
+    if (step != null) return of(rest(share)!);
+    if (only) {
+      for (var i = 1; i < marks.length; i++) {
+        final a = marks[i - 1], way = marks[i] - a;
+        if (way <= 0 || share < a || share > marks[i]) continue;
+        return a + way / (1 + math.exp(-16 * ((share - a) / way - .5)));
+      }
+      return share;
+    }
+    final i = _nearest(share, 0, 1);
+    if (i == null) return share;
+    final off = share - marks[i];
+    return off.abs() < _near
+        ? marks[i] + off * math.pow(off / _near, 4)
+        : share;
+  }
+
+  // Where a key goes that asks for [to], between two shares: to the last step on its way there, or to the mark nearest to it, but at least one on;
+  // where the knob is free, there, but not past a mark in one press.
+  double key(double from, double to, [double lo = 0, double hi = 1]) {
+    if (to == from) return from;
+    final up = to > from, hair = 1e-9 * _way;
+    if (step case final step?) {
+      int steps(double value) => up
+          ? ((value - min) / step + 1e-9).floor()
+          : ((value - min) / step - 1e-9).ceil();
+      final i = up
+          ? math.max(steps(to), steps(from) + 1)
+          : math.min(steps(to), steps(from) - 1);
+      final at = rest(of(min + i * step), lo, hi) ?? from;
+      return (up ? at > from + hair : at < from - hair) ? at : from;
+    }
+    final on = [
+      for (final (i, e) in ticks.indexed)
+        if (marks[i] >= lo - 1e-9 && marks[i] <= hi + 1e-9)
+          if (up ? e.value > from + hair : e.value < from - hair) e.value,
+    ];
+    double off(double value) => (value - to).abs();
+    if (only) return on.fold(null, _nearer(off)) ?? from;
+    final end = to.clamp(valueAt(lo), valueAt(hi)),
+        next = on.isEmpty ? end : (up ? on.first : on.last);
+    final press = (to - from).abs() <= by + hair;
+    return press && (next - from).abs() < (end - from).abs() ? next : end;
+  }
+
+  static double? Function(double? best, double value) _nearer(
+    double Function(double value) off,
+  ) =>
+      (best, value) => best == null || off(value) < off(best) ? value : best;
+
+  GlassSliderTick? _on(double value) {
+    for (final e in ticks) {
+      if ((e.value - value).abs() <= 1e-9 * _way) return e;
+    }
+    return null;
+  }
+
+  // Whether a finger feels that the knob has come to a value: a mark, or an end of the line.
+  bool felt(double value) => value == min || value == max || _on(value) != null;
+
+  // What a screen reader says at each value: the name of the mark there, else what the app says, else how much of the way it is.
+  String Function(double value)? says(
+    BuildContext context,
+    String Function(double value)? say,
+  ) => ticks.every((e) => e.label == null)
+      ? say
+      : (value) =>
+            _on(value)?.label ??
+            say?.call(value) ??
+            RawWidgetsLocalizations.of(context).formatPercent(of(value));
+}
+
+// How a knob that is let go at [knob] sets off to [to], thrown by [way] shares: so fast that it only slows down up to there. Free, it goes a little
+// past the line's end; to a place it never sets off backwards.
+double _throw(double knob, double to, double way, {required bool free}) => free
+    ? way
+    : (to - knob) * way > 0
+    ? to - knob
+    : 0;
+
+// Draws a slider's line on [size], what is coloured of it from [a] to [b], and the marks under it. Pulled [over] an end, the line comes along
+// there, at the other end by a third of that, its marks with it, and it gets thinner: [thin] of its height.
+void _paintLine(
+  Canvas canvas,
+  Size size,
+  LensRoom room, {
+  required double high,
+  required double thin,
+  required double over,
+  required double dark,
+  required Color color,
+  required _Dots? dots,
+  required (double, double) Function(
+    double left,
+    double right,
+    double Function(double x) along,
+  )
+  fill,
+}) {
+  final left = over < 0 ? over : .37 * over,
+      right = size.width + (over > 0 ? over : .37 * over),
+      half = high * thin / 2,
+      mid = size.height / 2;
+  double along(double x) => left + x / size.width * (right - left);
+  canvas.drawRRect(
+    RRect.fromLTRBR(left, mid - half, right, mid + half, Radius.circular(half)),
+    Paint()
+      ..color = Color.from(
+        alpha: .095 - .004 * dark,
+        red: dark,
+        green: dark,
+        blue: dark,
+      ),
+  );
+  if (dots != null) {
+    final paint = Paint()..color = dots.color, y = mid + dots.below;
+    void dot(double share) => canvas.drawCircle(
+      Offset(along(room.middle(share)), y),
+      dots.size / 2,
+      paint,
+    );
+    dots.at.forEach(dot);
+    // Closer than half a point they would be a smear, not dots.
+    if (dots.step case final step? when room.pitch * step >= .5) {
+      for (var i = 0; i * step <= 1 + 1e-9; i++) {
+        dot(i * step);
+      }
+    }
+  }
+  final (a, b) = fill(left, right, along);
+  if ((b - a).abs() > .01) {
+    canvas.drawRRect(
+      RRect.fromLTRBR(
+        math.min(a, b),
+        mid - half,
+        math.max(a, b),
+        mid + half,
+        Radius.circular(half),
+      ),
+      Paint()..color = color,
+    );
+  }
+}
+
+// A knob's shadow at rest; the lens brings its own.
+void _paintShade(Canvas canvas, LensMotion knob) {
+  final shade = .15 * (1 - knob.glass);
+  if (shade <= .002) return;
+  canvas.drawRSuperellipse(
+    knob.outline.shift(const Offset(0, 1)),
+    Paint()
+      ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+  );
+}
 
 // Past its end the thumb gives way: less with each point, never by more than [most], and by the [share] of that its feel lets it.
 double _give(
@@ -157,6 +524,7 @@ class _Track extends StatelessWidget {
     required this.brightness,
     required this.painter,
     this.ringed = false,
+    this.outline,
   });
   final LensMotion motion;
   final num Function() place;
@@ -165,9 +533,12 @@ class _Track extends StatelessWidget {
   final CustomPainter Function(double dark, double strong) painter;
   // Whether the keyboard is on the knob.
   final bool ringed;
+  // What the ring lies round where there is no knob.
+  final Path Function(Size size, {required bool round})? outline;
 
   @override
   Widget build(BuildContext context) {
+    final outline = this.outline;
     return LensPlaces(
       motion: motion,
       place: place,
@@ -180,15 +551,18 @@ class _Track extends StatelessWidget {
             shown: ringed,
             outline: (size, {required round}) => motion.room == null
                 ? null
-                : (Path()..addRSuperellipse(motion.outline)),
+                : outline?.call(size, round: round) ??
+                      (Path()..addRSuperellipse(motion.outline)),
             follows: motion,
-            child: LensPane(
-              motion: motion,
-              fill: const Color(0xffffffff),
-              dark: dark,
-              dpr: MediaQuery.devicePixelRatioOf(context),
-              look: lookOf(context, GlassKind.regular, brightness),
-            ),
+            child: outline != null
+                ? const SizedBox.expand()
+                : LensPane(
+                    motion: motion,
+                    fill: const Color(0xffffffff),
+                    dark: dark,
+                    dpr: MediaQuery.devicePixelRatioOf(context),
+                    look: lookOf(context, GlassKind.regular, brightness),
+                  ),
           ),
         ),
       ),
@@ -220,7 +594,8 @@ class _Pulled extends StatelessWidget {
   }
 }
 
-/// Turns one thing on or off. Its thumb rises into a clear lens under a finger and can be pulled over.
+/// Turns one thing on or off. Its thumb rises into a clear lens under a finger and can be pulled over. On a Mac it is drawn as a Mac's: in the
+/// page's accent, its knob turning to glass where it is.
 ///
 /// Say what it turns with [semanticLabel], or put it beside words in a [MergeSemantics]. Needs a [GlassScope] above it.
 ///
@@ -246,7 +621,7 @@ class GlassSwitch extends StatefulWidget {
   /// Called when it is turned, by a finger, a key or a screen reader. It is faint and doesn't answer when null. Unless [value] follows, the thumb goes back.
   final ValueChanged<bool>? onChanged;
 
-  /// The colour of the track where it is on; a green when null.
+  /// The colour of the track where it is on; when null, a green, and on a Mac the page's accent, as a Mac's switch is.
   final Color? color;
 
   /// Light or dark; the platform's when null.
@@ -264,8 +639,8 @@ class GlassSwitch extends StatefulWidget {
   /// How large it looks. A finger finds it a little above and below, too. With a Mac's sizes ([GlassSizes]) it is 54 by 24.
   static const Size size = Size(63, _bar);
 
-  // The margin of its places, and from one to the other.
-  static const _pitch = 22.0, _margin = 63 / 2 - _pitch;
+  // From one of its places to the other.
+  static const _pitch = 22.0;
 
   @override
   State<GlassSwitch> createState() => _GlassSwitchState();
@@ -298,6 +673,9 @@ class _GlassSwitchState extends State<GlassSwitch>
   double? _base, _from; // the thumb is held: where it was, and the finger
   double? _far; // a pull has begun: from where the finger has to go over to turn the switch
   bool _turned = false;
+  // Drawn as a Mac's, which a pull turns as it passes the middle, and the share of its points it is drawn at.
+  bool _mac = false;
+  double _by = 1;
 
   // A pull begins this many points from the touch, and turns the switch this many further.
   static const _slack = 10.0, _over = 16.0;
@@ -396,6 +774,21 @@ class _GlassSwitchState extends State<GlassSwitch>
             : _give(x, first, last, .59, 12, room.feel.give),
       );
     }
+    if (_mac) {
+      // A Mac's turns as the knob passes the middle of its way, either way, and is let go as it is then. A pull begins as a pointer's
+      // drag does.
+      if (_far == null &&
+          (at.dx - _from!).abs() * _by >= kPrecisePointerPanSlop) {
+        _far = at.dx;
+      }
+      final on = (x - (first + last) / 2) * (room.rtl ? -1 : 1) > 0;
+      if (on != _on) {
+        _turned = true;
+        _turn(on);
+        _tick();
+      }
+      return;
+    }
     final far = _far;
     if (far == null) {
       if ((at.dx - _from!).abs() >= _slack) _far = at.dx;
@@ -413,9 +806,15 @@ class _GlassSwitchState extends State<GlassSwitch>
   void _up(double speed) {
     if (_base == null) return;
     _base = null;
-    // Where it wasn't pulled over, any touch turns it.
-    if (!_turned) _tick();
-    _turn(_turned ? _on : !_on);
+    if (_mac) {
+      // A click turns a Mac's; a pull leaves it on the side it is let go on.
+      if (_far == null) _tick();
+      _turn(_far == null ? !_on : _on);
+    } else {
+      // Where it wasn't pulled over, any touch turns it.
+      if (!_turned) _tick();
+      _turn(_turned ? _on : !_on);
+    }
     _motion.drop();
     _tell();
   }
@@ -431,9 +830,16 @@ class _GlassSwitchState extends State<GlassSwitch>
   Widget build(BuildContext context) {
     final change = widget.onChanged,
         rtl = Directionality.of(context) == TextDirection.rtl,
-        moves = Moves.of(context);
+        moves = Moves.of(context),
+        form = _Form.toggle(context);
+    _mac = form.mac;
+    _by = form.by;
     // On a column of glass the track is darker when off (OnGlass).
-    final off = OnGlass.of(context) ? OnGlass.offTrack : _off;
+    final off = OnGlass.of(context)
+        ? OnGlass.offTrack
+        : form.mac
+        ? _macOff
+        : _off;
     return RawButton(
       role: RawButtonRole.toggleSwitch,
       checked: widget.value,
@@ -467,13 +873,13 @@ class _GlassSwitchState extends State<GlassSwitch>
                       place: () => _on ? 1 : 0,
                       make: (size) => LensRoom(
                         size: size,
-                        rest: _thumb,
-                        margin: GlassSwitch._margin,
-                        pitch: GlassSwitch._pitch,
+                        rest: form.switchKnob,
+                        margin: GlassSwitch.size.width / 2 - form.switchWay,
+                        pitch: form.switchWay,
                         count: 2,
                         feel: _choose(
                           moves,
-                          _switchFeel,
+                          form.switchFeel,
                           _switchCalm,
                           pageStyle(context),
                         ),
@@ -485,7 +891,12 @@ class _GlassSwitchState extends State<GlassSwitch>
                         change: _color,
                         rtl: rtl,
                         off: off.at(dark, strong),
-                        color: widget.color ?? _green.at(dark, strong),
+                        // A Mac's is in the page's accent, an iPhone's green.
+                        color: widget.color != null
+                            ? controlTint(context, widget.color!)
+                            : form.mac
+                            ? controlTone(context, dark, strong)
+                            : _green.at(dark, strong),
                       ),
                     ),
                   ),
@@ -511,6 +922,39 @@ const _green = Tones(
   Color(0xff30d158),
   Color(0xff008932),
   Color(0xff4ad968),
+);
+// A Mac's: its switch off, as its slider's line, and the dots of a slider's steps; with more contrast an iPhone's.
+const _macOff = Tones(
+  Color.fromRGBO(0, 0, 0, .098),
+  Color.fromRGBO(255, 255, 255, .098),
+  Color.fromRGBO(60, 60, 67, .698),
+  Color.fromRGBO(235, 235, 245, .548),
+);
+// The names under a Mac's marks, and the line up to the knob where the slider is off.
+const _macName = Tones(
+  Color.fromRGBO(0, 0, 0, .85),
+  Color.fromRGBO(255, 255, 255, .85),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+const _macNone = Tones(
+  Color(0x1FFFFFFF),
+  Color(0x0DFFFFFF),
+  Color(0x1FFFFFFF),
+  Color(0x0DFFFFFF),
+);
+// A mark on an iPhone.
+const _dotTone = Tones(
+  Color.fromRGBO(60, 60, 67, .2925),
+  Color.fromRGBO(235, 235, 245, .237),
+  Color(0xB33C3C43),
+  Color(0x8CEBEBF5),
+);
+const _macDotTone = Tones(
+  Color.fromRGBO(0, 0, 0, .26),
+  Color.fromRGBO(255, 255, 255, .25),
+  Color(0xB33C3C43),
+  Color(0x8CEBEBF5),
 );
 
 class _SwitchTrack extends CustomPainter {
@@ -567,10 +1011,41 @@ class _SwitchTrack extends CustomPainter {
       old.color != color;
 }
 
+/// A mark under the line of a [GlassSlider] or a [GlassRangeSlider], at one of its values.
+///
+/// Marks without a [label] are the only values a finger can choose, and each draws the knob to it. Where one of them has a label, the knob rests
+/// anywhere, and every mark catches it close by. A finger feels each mark the knob comes to.
+@immutable
+class GlassSliderTick {
+  /// Creates a mark at [value].
+  const GlassSliderTick(this.value, {this.label});
+
+  /// Where it is, from the slider's min to its max.
+  final double value;
+
+  /// Its name: what a screen reader says at [value]. A Mac writes it under the mark, where there is room between the names; an iPhone
+  /// doesn't show it, so say there what the slider sets in words of your own.
+  final String? label;
+
+  @override
+  bool operator ==(Object other) =>
+      other is GlassSliderTick && other.value == value && other.label == label;
+
+  @override
+  int get hashCode => Object.hash(value, label);
+
+  @override
+  String toString() =>
+      'GlassSliderTick($value${label == null ? '' : ', label: $label'})';
+}
+
 /// Sets a value along a line. Its knob rises into a clear lens under a finger, runs on when it is thrown, and pulls the line after it past either end.
+/// On a Mac it is drawn as a Mac's: a smaller knob, which turns to glass where it is, on a line as high as an iPhone's.
 ///
 /// A finger takes it by the knob; a click with a mouse anywhere on the line fetches it. It is as wide as it may be. Say what it sets with
 /// [semanticLabel]. Needs a [GlassScope] above it.
+///
+/// The knob rests anywhere, only on each [step], or where [ticks] allow it. The colour runs from the line's start, or from a [neutralValue].
 ///
 /// ```dart
 /// GlassSlider(value: volume, onChanged: (v) => setState(() => volume = v), semanticLabel: 'Volume')
@@ -586,6 +1061,9 @@ class GlassSlider extends StatefulWidget {
     this.min = 0,
     this.max = 1,
     this.step,
+    this.ticks,
+    this.neutralValue,
+    this.showThumb = true,
     this.color,
     this.brightness,
     this.semanticLabel,
@@ -594,7 +1072,10 @@ class GlassSlider extends StatefulWidget {
     this.autofocus = false,
   }) : assert(min < max),
        assert(value >= min && value <= max),
-       assert(step == null || step > 0);
+       assert(step == null || step > 0),
+       assert(
+         neutralValue == null || neutralValue >= min && neutralValue <= max,
+       );
 
   /// Where the knob is, from [min] to [max].
   final double value;
@@ -609,8 +1090,20 @@ class GlassSlider extends StatefulWidget {
   /// The values at the two ends.
   final double min, max;
 
-  /// How far an arrow key or a screen reader goes at once; a twentieth of the way when null.
+  /// How far the values the knob can rest on are apart, from [min] on; it rests anywhere when null. It jumps from one to the next under a finger,
+  /// and an arrow key or a screen reader goes by one; by a twentieth of the way when null. Where the last step falls short of [max], the line ends
+  /// at that step. A Mac shows a dot under the line for each, an iPhone only for [ticks].
   final double? step;
+
+  /// Marks under the line; none when null. With a [step] they only show, else they say where the knob can rest ([GlassSliderTick]).
+  final List<GlassSliderTick>? ticks;
+
+  /// The value from which the line is coloured to the knob, on either side of it, such as 0 from -1 to 1; from the line's start when null.
+  final double? neutralValue;
+
+  /// Whether it has a knob. Without one the line is a little higher, gets higher still under a finger, and is pulled from anywhere on it, as far as the
+  /// finger goes: for a volume or a place in a song. It shows its [ticks] only on a Mac then.
+  final bool showThumb;
 
   /// The colour of the line up to the knob; the page's accent when null.
   final Color? color;
@@ -643,6 +1136,10 @@ class GlassSlider extends StatefulWidget {
       )
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
+      ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(IterableProperty('ticks', ticks, defaultValue: null))
+      ..add(DoubleProperty('neutralValue', neutralValue, defaultValue: null))
+      ..add(FlagProperty('showThumb', value: showThumb, ifFalse: 'no thumb'))
       ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
@@ -650,19 +1147,23 @@ class GlassSlider extends StatefulWidget {
 class _GlassSliderState extends State<GlassSlider>
     with TickerProviderStateMixin, Hovers {
   late final _motion = LensMotion(this);
-  late double _share = _of(widget.value);
+  late _Stops _stops = _places();
+  late double _value = widget.value;
   double? _base, _from; // the knob is held: its share there, and the finger
+  double _way = 0; // the share the finger has it at
+  bool _mouse = false; // what came down last is one
   bool _fetched = false; // a mouse has fetched it
   final _line = ValueNotifier(
     false,
   ); // whether the finger has pulled the line along
   final _states = WidgetStatesController();
+  late _Form _form; // how it is drawn, as it was last built
 
   // The knob moves once the finger has gone this far, in points. Thrown, it runs on for this many seconds of its speed, if it is this fast.
   static const _slack = 10.0, _run = .083, _fast = 200.0;
 
-  double _of(double value) => (value - widget.min) / (widget.max - widget.min);
-  double get _value => widget.min + _share * (widget.max - widget.min);
+  _Stops _places() => _Stops(widget.min, widget.max, widget.step, widget.ticks);
+  double get _share => _stops.place(_value);
 
   @override
   void initState() {
@@ -677,18 +1178,20 @@ class _GlassSliderState extends State<GlassSlider>
   @override
   void didUpdateWidget(GlassSlider old) {
     super.didUpdateWidget(old);
+    final was = _share;
+    _stops = _places();
     if (widget.onChanged == null && _base != null) {
       _base = null;
       _motion.drop();
     }
-    if (_base == null) _follow();
+    if (_base == null) _follow(was);
   }
 
-  // To where the app has it.
-  void _follow() {
-    final share = _of(widget.value), room = _motion.room;
-    if ((share - _share).abs() < 1e-9) return;
-    _share = share;
+  // From one share of the way to where the app has it.
+  void _follow(double was) {
+    _value = widget.value;
+    final share = _share, room = _motion.room;
+    if ((share - was).abs() < 1e-9) return;
     if (room != null) _motion.go(room.middle(share));
   }
 
@@ -702,7 +1205,7 @@ class _GlassSliderState extends State<GlassSlider>
 
   // On the knob, or a little past its edge.
   bool _hits(double x) =>
-      (x - _motion.rect.center.dx).abs() <= _thumb.width / 2 + 6;
+      (x - _motion.rect.center.dx).abs() <= _form.sliderKnob.width / 2 + 6;
 
   // The share of the way where the middle of the knob is at [x]; less than 0 and more than 1 past the ends.
   double _shareAt(double x) {
@@ -711,15 +1214,19 @@ class _GlassSliderState extends State<GlassSlider>
   }
 
   void _down(Offset at) {
-    setState(() => _base = _share);
+    _way = _share;
+    setState(() => _base = _way);
     _from = at.dx;
     _line.value = false;
     _motion.lift();
     widget.onChangeStart?.call(_value);
-    _fetched = !_hits(at.dx);
+    _fetched = widget.showThumb
+        ? !_hits(at.dx)
+        : _mouse && !presentsAsPhone(context);
     if (_fetched) {
-      _motion.fetch(_motion.room!.middle(_shareAt(at.dx).clamp(0, 1)));
-      _put(_shareAt(at.dx));
+      _way = _shareAt(at.dx).clamp(0, 1);
+      _motion.fetch(_motion.room!.middle(_stops.knob(_way)));
+      _put(_stops.rest(_way)!);
     }
   }
 
@@ -727,19 +1234,19 @@ class _GlassSliderState extends State<GlassSlider>
     final room = _motion.room!, base = _base;
     if (base == null) return;
     final way = at.dx - _from!, past = way.abs() - _slack;
-    if (!_fetched && past <= 0 && _share == base) return;
+    if (!_fetched && past <= 0 && _way == base) return;
     // The line's whole length is the whole way of the finger.
-    final share = _fetched
+    _way = _fetched
         ? _shareAt(at.dx)
         : base +
               way.sign *
                   math.max(past, 0) /
                   room.size.width *
                   (room.rtl ? -1 : 1);
-    if (share != share.clamp(0.0, 1.0)) _line.value = true;
+    if (_way != _way.clamp(0.0, 1.0)) _line.value = true;
     _motion.follow(
       _give(
-        room.middle(share),
+        room.middle(_stops.knob(_way)),
         room.middle(room.rtl ? 1 : 0),
         room.middle(room.rtl ? 0 : 1),
         .47,
@@ -747,37 +1254,41 @@ class _GlassSliderState extends State<GlassSlider>
         room.feel.give,
       ),
     );
-    _put(share);
+    _put(_stops.rest(_way)!);
   }
 
-  // The finger has it at [share] now, and feels where the line ends.
-  void _put(double share) {
-    final end = share.clamp(0.0, 1.0);
-    if (end == _share) return;
-    _share = end;
-    if (end == 0 || end == 1) RawHaptics.of(context).selectionChanged?.call();
-    widget.onChanged?.call(_value);
+  // The finger has it on [value] now, and feels a mark there or an end of the line.
+  void _put(double value) {
+    if (value == _value) return;
+    _value = value;
+    if (_stops.felt(value)) RawHaptics.of(context).selectionChanged?.call();
+    widget.onChanged?.call(value);
   }
 
   void _up(double speed) {
     if (_base == null) return;
     final room = _motion.room!,
-        size = room.size.width,
-        fast = _share == _base ? 0.0 : speed * (room.rtl ? -1 : 1);
-    if (_share == 0 && fast <= 0 || _share == 1 && fast >= 0) {
+        fast = _way == _base ? 0.0 : speed * (room.rtl ? -1 : 1),
+        at = _way.clamp(0.0, 1.0);
+    if (at == 0 && fast <= 0 || at == 1 && fast >= 0) {
       _line.value
           ? _motion.call(room.middle(_share))
           : _motion.go(room.middle(_share));
     } else if (fast.abs() > _fast) {
-      // It sets off so fast that it only slows down up to there; where the line ends before that, it goes a little past the end.
-      final way = fast * _run, to = (_share + way / size).clamp(0.0, 1.0);
-      if (to != _share) {
-        _share = to;
-        widget.onChanged?.call(_value);
+      final way = fast * _run / room.size.width,
+          to = _stops.rest(at + way)!,
+          free = to == _stops.valueAt(at + way);
+      if (to != _value) {
+        _value = to;
+        widget.onChanged?.call(to);
       }
       _motion.go(
         room.middle(_share),
-        speed: _rate * way * room.pitch / size * (room.rtl ? -1 : 1),
+        speed:
+            _rate *
+            _throw(_stops.knob(at), _share, way, free: free) *
+            room.pitch *
+            (room.rtl ? -1 : 1),
       );
     } else {
       _motion.go(room.middle(_share));
@@ -796,7 +1307,7 @@ class _GlassSliderState extends State<GlassSlider>
     _motion.drop();
     widget.onChangeEnd?.call(_value);
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _base == null) _follow();
+      if (mounted && _base == null) _follow(_share);
     });
     SchedulerBinding.instance.ensureVisualUpdate();
   }
@@ -804,18 +1315,89 @@ class _GlassSliderState extends State<GlassSlider>
   @override
   Widget build(BuildContext context) {
     final enabled = widget.onChanged != null,
+        bare = !widget.showThumb,
         rtl = Directionality.of(context) == TextDirection.rtl,
         moves = Moves.of(context),
-        fetches = !presentsAsPhone(context);
+        fetches = !presentsAsPhone(context),
+        form = _form = _Form.slider(context);
+    LensRoom make(Size size) {
+      // Without its knob an iPhone's line is coloured up to the value's share of all of it, a Mac's up to where the knob would be.
+      final inset = bare && !form.mac ? 0.0 : form.sliderKnob.width / 2,
+          pitch = math.max(size.width - 2 * inset, 1.0);
+      return LensRoom(
+        size: size,
+        rest: form.sliderKnob,
+        margin: inset - pitch / 2,
+        pitch: pitch,
+        count: 2,
+        feel: _choose(
+          moves,
+          bare && !form.mac ? _bareFeel : form.sliderFeel,
+          _sliderCalm,
+          pageStyle(context),
+        ),
+        rtl: rtl,
+      );
+    }
+
+    // [on] goes to 0 on a Mac as it goes off.
+    Widget track(bool ringed, double on) => _Track(
+      motion: _motion,
+      place: () => _share,
+      make: make,
+      brightness: widget.brightness,
+      // The filled track greys under what is presented, as UIKit's does, whatever its colour.
+      painter: (dark, strong) => _SliderTrack(
+        motion: _motion,
+        pulled: _line,
+        dark: dark,
+        color: form.fill(
+          greyed(context, widget.color ?? accentTone(context, dark, strong)),
+          dark,
+          strong,
+          on,
+        ),
+        bare: bare,
+        swells: bare && !form.mac,
+        high: form.line,
+        neutral: switch (widget.neutralValue) {
+          null => null,
+          final value => _stops.of(value),
+        },
+        dots: form.dots(_stops, dark, strong, knob: !bare, on: on),
+      ),
+      ringed: ringed,
+      outline: bare
+          ? (size, {required round}) {
+              final line = Rect.fromCenter(
+                center: size.center(Offset.zero),
+                width: size.width,
+                height: _SliderTrack.highOf(
+                  _motion,
+                  form.line,
+                  swells: !form.mac,
+                ),
+                // A ring that would lie inside has no room in so low a line.
+              ).inflate(round ? 0 : 4);
+              return Path()..addRRect(
+                RRect.fromRectAndRadius(line, Radius.circular(line.height / 2)),
+              );
+            }
+          : null,
+    );
+
     final slider = _Pulled(
       pull: !enabled
           ? null
           : (r) => r
               ..leaves = false
-              ..reach = ((event) =>
-                  _base == null &&
-                  (event.kind == PointerDeviceKind.mouse && fetches ||
-                      _hits(event.localPosition.dx)))
+              ..reach = ((event) {
+                _mouse = event.kind == PointerDeviceKind.mouse;
+                return _base == null &&
+                    (bare ||
+                        _mouse && fetches ||
+                        _hits(event.localPosition.dx));
+              })
               ..onDown = _down
               ..onMove = _move
               ..onUp = _up
@@ -824,13 +1406,17 @@ class _GlassSliderState extends State<GlassSlider>
         value: widget.value,
         min: widget.min,
         max: widget.max,
-        step: widget.step ?? (widget.max - widget.min) / 20,
+        step: _stops.by,
+        clampValue: (value) => _stops.key(widget.value, value),
         onChanged: widget.onChanged,
         onChangeStart: widget.onChangeStart,
         onChangeEnd: widget.onChangeEnd,
         dragging: _base != null,
         semanticLabel: widget.semanticLabel,
-        semanticFormatterCallback: widget.semanticFormatterCallback,
+        semanticFormatterCallback: _stops.says(
+          context,
+          widget.semanticFormatterCallback,
+        ),
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
         mouseCursor: MouseCursor.defer,
@@ -839,57 +1425,185 @@ class _GlassSliderState extends State<GlassSlider>
         // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
         builder: (context, states) => RepaintBoundary(
           child: RawTapTargetPadding(
-            child: Faint(
+            child: _Off(
               off: !enabled,
-              child: SizedBox(
+              mac: form.mac,
+              builder: (on) => SizedBox(
                 width: double.infinity,
-                height: _bar,
-                child: _Track(
-                  motion: _motion,
-                  place: () => _share,
-                  make: (size) {
-                    final pitch = math.max(size.width - _thumb.width, 1.0);
-                    return LensRoom(
-                      size: size,
-                      rest: _thumb,
-                      margin: (_thumb.width - pitch) / 2,
-                      pitch: pitch,
-                      count: 2,
-                      feel: _choose(
-                        moves,
-                        _sliderFeel,
-                        _sliderCalm,
-                        pageStyle(context),
-                      ),
-                      rtl: rtl,
-                    );
-                  },
-                  brightness: widget.brightness,
-                  // The filled track greys with the tint under what is presented, as UIKit's does.
-                  painter: (dark, strong) => _SliderTrack(
-                    motion: _motion,
-                    pulled: _line,
-                    dark: dark,
-                    color: widget.color ?? accentTone(context, dark, strong),
-                  ),
-                  ringed: states.contains(WidgetState.focused),
-                ),
+                // Without a knob to take, a finger finds the line as high as Apple asks for.
+                height: bare && !form.mac ? 44 : _bar,
+                child: track(states.contains(WidgetState.focused), on),
               ),
             ),
           ),
         ),
       ),
     );
-    return Scaled(
-      by: Sizes.of(context).track.slider,
-      child: Grip(
-        knob: enabled ? (at) => _hits(at.dx) : null,
-        held: _base != null,
-        fetches: fetches,
-        child: slider,
+    return _Named(
+      form: form,
+      stops: _stops,
+      off: !enabled,
+      brightness: widget.brightness,
+      child: Scaled(
+        by: Sizes.of(context).track.slider,
+        child: Grip(
+          // Without a knob the line is taken from anywhere, where a click doesn't fetch it.
+          knob: enabled ? (at) => bare ? !fetches : _hits(at.dx) : null,
+          held: _base != null,
+          fetches: fetches,
+          child: slider,
+        ),
       ),
     );
   }
+}
+
+// What can't be used: an iPhone's slider is fainter as a whole, a Mac's keeps its knob and its line, and loses its colour as [on] goes to 0.
+class _Off extends StatelessWidget {
+  const _Off({required this.off, required this.mac, required this.builder});
+  final bool off, mac;
+  final Widget Function(double on) builder;
+
+  @override
+  Widget build(BuildContext context) => mac
+      ? Eased(
+          to: off ? 0 : 1,
+          seconds: Moves.of(context) == Moves.none ? 0 : GlassChange.duration,
+          curve: Curves.easeInOut,
+          builder: (context, on, _) => builder(on),
+        )
+      : Faint(off: off, child: builder(1));
+}
+
+// A slider and, on a Mac, the names of its marks under them.
+class _Named extends StatelessWidget {
+  const _Named({
+    required this.form,
+    required this.stops,
+    required this.off,
+    required this.brightness,
+    required this.child,
+  });
+  final _Form form;
+  final _Stops stops;
+  final bool off;
+  final Brightness? brightness;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!form.mac || stops.ticks.every((e) => e.label == null)) return child;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        child,
+        // A screen reader hears the name of the mark the knob is on as the slider's value.
+        ExcludeSemantics(
+          child: TonesChange(
+            brightness: brightness,
+            builder: (context, dark, strong) {
+              final names = _Names(
+                stops: stops,
+                style: DefaultTextStyle.of(context).style.merge(
+                  TextStyle(
+                    fontSize: 10,
+                    height: 1.3,
+                    color: _macName
+                        .at(dark, strong)
+                        .withValues(alpha: off ? .255 : null),
+                    decoration: TextDecoration.none,
+                  ),
+                ),
+                scaler: MediaQuery.textScalerOf(context),
+                direction: Directionality.of(context),
+              );
+              return SizedBox(
+                height: names.height,
+                child: CustomPaint(painter: names),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// The names as Apple's: as far along the line as their marks, the first flush with its start, one in the middle under its mark, the last flush with
+// its end, and each no nearer to the one before it than [_apart]. Apple's run into the last where there isn't room for all; here they are left out.
+class _Names extends CustomPainter {
+  const _Names({
+    required this.stops,
+    required this.style,
+    required this.scaler,
+    required this.direction,
+  });
+  final _Stops stops;
+  final TextStyle style;
+  final TextScaler scaler;
+  final TextDirection direction;
+
+  static const _apart = 4.0;
+  // They start this far inside the slider's room, which is higher than its knob for a pointer.
+  static const _up = 1.0;
+
+  TextPainter _words(String name) => TextPainter(
+    text: TextSpan(text: name, style: style),
+    textScaler: scaler,
+    textDirection: direction,
+    maxLines: 1,
+  )..layout();
+
+  double get height {
+    final words = _words(''), height = words.preferredLineHeight;
+    words.dispose();
+    return height - _up;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final names = [
+      for (final (i, e) in stops.ticks.indexed)
+        if (e.label case final label?)
+          (words: _words(label), share: stops.marks[i]),
+    ];
+    // How far from the line's start each begins.
+    double at(int i) =>
+        names[i].share * math.max(size.width - names[i].words.width, 0);
+    void draw(int i, double x) => names[i].words.paint(
+      canvas,
+      Offset(
+        direction == TextDirection.rtl
+            ? size.width - x - names[i].words.width
+            : x,
+        -_up,
+      ),
+    );
+
+    final last = names.length - 1, end = at(last);
+    draw(0, at(0));
+    var from = at(0) + names[0].words.width + _apart;
+    if (last > 0 && end >= from) {
+      draw(last, end);
+      for (var i = 1; i < last; i++) {
+        final x = math.max(at(i), from), to = x + names[i].words.width + _apart;
+        if (to > end) continue;
+        draw(i, x);
+        from = to;
+      }
+    }
+    for (final name in names) {
+      name.words.dispose();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Names old) =>
+      old.stops != stops ||
+      old.style != style ||
+      old.scaler != scaler ||
+      old.direction != direction;
 }
 
 class _SliderTrack extends CustomPainter {
@@ -898,73 +1612,78 @@ class _SliderTrack extends CustomPainter {
     required this.pulled,
     required this.dark,
     required this.color,
+    required this.high,
+    required this.bare,
+    required this.swells,
+    required this.neutral,
+    required this.dots,
   }) : super(repaint: motion);
   final LensMotion motion;
   final ValueNotifier<bool> pulled;
   final double dark;
   final Color color;
+  final double high; // the line's, in the points it is laid out in
+  final bool bare, swells; // it has no knob; it gets higher under a finger
+  final double? neutral;
+  final _Dots? dots;
 
-  // Apple's: the track stands 6 high, by day and night.
+  // Apple's: the track stands 6 high, by day and night, on an iPhone and on a Mac.
   static const _high = 6.0;
+
+  // Without a knob an iPhone's is 7 high, and 15 under a finger.
+  static double highOf(
+    LensMotion motion,
+    double high, {
+    required bool swells,
+  }) => swells ? 7 + 8 * motion.bend : high;
 
   @override
   void paint(Canvas canvas, Size size) {
     final room = motion.room;
     if (room == null) return;
-    final half = room.rest.width / 2,
+    final inset = math.min(room.middle(0), room.middle(1)),
         x = motion.middle,
-        over = pulled.value ? x - x.clamp(half, size.width - half) : 0.0;
-    // Pulled past an end the line comes along there, at the other end by a third of that, and gets thinner.
-    final left = over < 0 ? over : .37 * over,
-        right = size.width + (over > 0 ? over : .37 * over),
-        high = _high / (1 + .09 * over.abs());
-    final line = RRect.fromLTRBR(
-      left,
-      size.height / 2 - high / 2,
-      right,
-      size.height / 2 + high / 2,
-      Radius.circular(high / 2),
-    );
-    canvas.drawRRect(
-      line,
-      Paint()
-        ..color = Color.from(
-          alpha: .095 - .004 * dark,
-          red: dark,
-          green: dark,
-          blue: dark,
-        ),
-    );
+        over = pulled.value ? x - x.clamp(inset, size.width - inset) : 0.0,
+        high = highOf(motion, this.high, swells: swells);
     // The colour ends at the middle of the knob, and over the last points before an end it runs ahead to the end of the line.
-    const near = 8.0;
-    final first = math.max(1 - (x - half) / near, 0),
-        last = math.max(1 - (size.width - half - x) / near, 0);
-    final end = (x - half * math.min(first, 1) + half * math.min(last, 1))
-        .clamp(left, right);
-    final filled = room.rtl
-        ? Rect.fromLTRB(end, line.top, right, line.bottom)
-        : Rect.fromLTRB(left, line.top, end, line.bottom);
-    if (filled.width > .01) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(filled, line.tlRadius),
-        Paint()..color = color,
-      );
+    double end(double x) {
+      const near = 8.0;
+      final first = math.max(1 - (x - inset) / near, 0),
+          last = math.max(1 - (size.width - inset - x) / near, 0);
+      return x - inset * math.min(first, 1) + inset * math.min(last, 1);
     }
-    // The knob's shadow at rest; the lens brings its own.
-    final shade = .15 * (1 - motion.glass);
-    if (shade > .002) {
-      canvas.drawRSuperellipse(
-        motion.outline.shift(const Offset(0, 1)),
-        Paint()
-          ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-      );
-    }
+
+    _paintLine(
+      canvas,
+      size,
+      room,
+      high: high,
+      thin: bare ? 1 - .09 * over.abs() / high : 1 / (1 + .09 * over.abs()),
+      over: over,
+      dark: dark,
+      color: color,
+      dots: dots,
+      fill: (left, right, along) => (
+        switch (neutral) {
+          null => room.rtl ? right : left,
+          final share => along(end(room.middle(share))),
+        },
+        end(x).clamp(left, right),
+      ),
+    );
+    if (!bare) _paintShade(canvas, motion);
   }
 
   @override
   bool shouldRepaint(_SliderTrack old) =>
-      old.motion != motion || old.dark != dark || old.color != color;
+      old.motion != motion ||
+      old.dark != dark ||
+      old.color != color ||
+      old.high != high ||
+      old.bare != bare ||
+      old.swells != swells ||
+      old.neutral != neutral ||
+      old.dots != dots;
 }
 
 /// Sets a span along a line: two knobs of [GlassSlider], each rising into its clear lens under a finger, and the line coloured between them.
@@ -994,6 +1713,7 @@ class GlassRangeSlider extends StatefulWidget {
     this.max = 1,
     this.minGap = 0,
     this.step,
+    this.ticks,
     this.color,
     this.brightness,
     this.startLabel,
@@ -1021,8 +1741,11 @@ class GlassRangeSlider extends StatefulWidget {
   /// apart; that is the least distance, and [minGap] only keeps them further apart.
   final double minGap;
 
-  /// How far an arrow key or a screen reader goes at once; a twentieth of the way when null.
+  /// How far the values a knob can rest on are apart, and how far an arrow key or a screen reader goes at once, as [GlassSlider.step].
   final double? step;
+
+  /// Marks under the line, as [GlassSlider.ticks]; none when null.
+  final List<GlassSliderTick>? ticks;
 
   /// The colour of the line between the knobs; the page's accent when null.
   final Color? color;
@@ -1053,6 +1776,8 @@ class GlassRangeSlider extends StatefulWidget {
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1))
       ..add(DoubleProperty('minGap', minGap, defaultValue: 0))
+      ..add(DoubleProperty('step', step, defaultValue: null))
+      ..add(IterableProperty('ticks', ticks, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
@@ -1060,50 +1785,53 @@ class GlassRangeSlider extends StatefulWidget {
 class _GlassRangeSliderState extends State<GlassRangeSlider>
     with TickerProviderStateMixin, Hovers {
   late final _knobs = [LensMotion(this), LensMotion(this)];
-  late final _shares = [_of(widget.values.start), _of(widget.values.end)];
+  late _Stops _stops = _places();
+  late final _at = [widget.values.start, widget.values.end];
   int? _held; // the knob a finger holds
   int _top = 1; // the knob moved last, drawn over the other
   int? _near; // the knob nearer to the pointer
   final _ring = ValueNotifier<int?>(null); // the knob the keyboard is on
   double? _base,
       _from; // the held knob's share when it was taken, and the finger
+  double _way = 0; // the share the finger has it at
   bool _fetched = false;
   final _line = ValueNotifier(false);
   final _states = WidgetStatesController();
+  late _Form _form; // how it is drawn, as it was last built
 
   // As the slider's: a knob moves once the finger has gone 10 points; thrown faster than 200 a second, it runs on by .083 s of its speed.
   static const _slack = 10.0, _run = .083, _fast = 200.0;
 
-  double _of(double value) => (value - widget.min) / (widget.max - widget.min);
-  double _valueOf(double share) =>
-      widget.min + share * (widget.max - widget.min);
-  RawRangeValues get _values =>
-      RawRangeValues(_valueOf(_shares[0]), _valueOf(_shares[1]));
+  _Stops _places() => _Stops(widget.min, widget.max, widget.step, widget.ticks);
+  double _share(int i) => _stops.place(_at[i]);
+  RawRangeValues get _values => RawRangeValues(_at[0], _at[1]);
   // Knobs stand at least this far apart where they touch, in points.
   static const _apart = 4.0;
 
   // The least distance of the two, as a share of the way: [GlassRangeSlider.minGap], or the knobs' own width and a little more.
   double get _gap {
     final room = _knobs[0].room,
-        touch = room == null ? 0.0 : (_thumb.width + _apart) / room.pitch;
+        touch = room == null
+            ? 0.0
+            : (_form.sliderKnob.width + _apart) / room.pitch;
     return math.min(
-      math.max(widget.minGap / (widget.max - widget.min), touch),
+      math.max(widget.minGap / (_stops.max - _stops.min), touch),
       1.0,
     );
   }
 
   // Where knob [i] is drawn: where its value is, or, where the app has put the two closer than the knobs can stand, apart round their middle.
   double _shown(int i) {
-    final a = _shares[0], b = _shares[1], gap = _gap;
-    if (b - a >= gap - 1e-9) return _shares[i];
+    final a = _share(0), b = _share(1), gap = _gap;
+    if (b - a >= gap - 1e-9) return i == 0 ? a : b;
     final mid = ((a + b) / 2).clamp(gap / 2, 1 - gap / 2);
     return i == 0 ? mid - gap / 2 : mid + gap / 2;
   }
 
   // Where knob [i] may go, as a share of the way.
   (double, double) _bounds(int i) => i == 0
-      ? (0.0, math.max(_shares[1] - _gap, 0.0))
-      : (math.min(_shares[0] + _gap, 1.0), 1.0);
+      ? (0.0, math.max(_share(1) - _gap, 0.0))
+      : (math.min(_share(0) + _gap, 1.0), 1.0);
 
   @override
   void initState() {
@@ -1122,29 +1850,25 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
   @override
   void didUpdateWidget(GlassRangeSlider old) {
     super.didUpdateWidget(old);
+    final was = [_shown(0), _shown(1)];
+    _stops = _places();
     if (widget.onChanged == null && _held != null) {
       _knobs[_held!].drop();
       _held = null;
       _base = null;
     }
-    if (_held == null) _follow();
+    if (_held == null) _follow(was);
   }
 
-  // To where the app has them.
-  void _follow() {
-    final now = [_of(widget.values.start), _of(widget.values.end)],
-        was = [_shown(0), _shown(1)];
-    if ((now[0] - _shares[0]).abs() < 1e-9 &&
-        (now[1] - _shares[1]).abs() < 1e-9) {
-      return;
-    }
-    _shares
-      ..[0] = now[0]
-      ..[1] = now[1];
+  // From where they are shown to where the app has them.
+  void _follow(List<double> was) {
+    _at
+      ..[0] = widget.values.start
+      ..[1] = widget.values.end;
     for (var i = 0; i < 2; i++) {
-      final room = _knobs[i].room;
-      if (room != null && (_shown(i) - was[i]).abs() > 1e-9) {
-        _knobs[i].go(room.middle(_shown(i)));
+      final room = _knobs[i].room, share = _shown(i);
+      if (room != null && (share - was[i]).abs() > 1e-9) {
+        _knobs[i].go(room.middle(share));
       }
     }
   }
@@ -1161,7 +1885,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
   }
 
   bool _hits(int i, double x) =>
-      (x - _knobs[i].rect.center.dx).abs() <= _thumb.width / 2 + 6;
+      (x - _knobs[i].rect.center.dx).abs() <= _form.sliderKnob.width / 2 + 6;
 
   double _shareAt(double x) {
     final room = _knobs[0].room!, first = room.middle(0);
@@ -1172,16 +1896,17 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
   int _pick(double x) {
     final a = (x - _knobs[0].rect.center.dx).abs(),
         b = (x - _knobs[1].rect.center.dx).abs();
-    if (a == b) return _shareAt(x) < _shares[0] ? 0 : 1;
+    if (a == b) return _shareAt(x) < _share(0) ? 0 : 1;
     return a < b ? 0 : 1;
   }
 
   void _down(Offset at) {
     final i = _pick(at.dx);
+    _way = _share(i);
     setState(() {
       _held = i;
       _top = i;
-      _base = _shares[i];
+      _base = _way;
     });
     _from = at.dx;
     _line.value = false;
@@ -1190,9 +1915,9 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     _fetched = !_hits(i, at.dx);
     if (_fetched) {
       final (lo, hi) = _bounds(i);
-      final share = _shareAt(at.dx).clamp(lo, hi);
-      _knobs[i].fetch(_knobs[i].room!.middle(share));
-      _put(i, share);
+      _way = _shareAt(at.dx).clamp(lo, hi);
+      _knobs[i].fetch(_knobs[i].room!.middle(_under(i)));
+      _put(i, _stops.rest(_way, lo, hi));
     }
   }
 
@@ -1203,8 +1928,8 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         room = knob.room!,
         way = at.dx - _from!,
         past = way.abs() - _slack;
-    if (!_fetched && past <= 0 && _shares[i] == base) return;
-    final share = _fetched
+    if (!_fetched && past <= 0 && _way == base) return;
+    final share = _way = _fetched
         ? _shareAt(at.dx)
         : base +
               way.sign *
@@ -1225,17 +1950,24 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
               17.5,
               room.feel.give,
             )
-          : room.middle(share.clamp(lo, hi)),
+          : room.middle(_under(i)),
     );
-    _put(i, share.clamp(lo, hi));
+    _put(i, _stops.rest(share, lo, hi));
   }
 
-  void _put(int i, double share) {
-    if (share == _shares[i]) return;
-    _shares[i] = share;
-    if (share == 0 || share == 1) {
-      RawHaptics.of(context).selectionChanged?.call();
-    }
+  // Where knob [i] is under the finger, between the line's end and the other knob: on a step it can rest on, where there are steps.
+  double _under(int i) {
+    final (lo, hi) = _bounds(i);
+    final at = _way.clamp(lo, hi);
+    if (_stops.step == null) return _stops.knob(at).clamp(lo, hi);
+    return _stops.of(_stops.rest(at, lo, hi) ?? _at[i]);
+  }
+
+  // Knob [i] is on [value] now; null where it can't rest anywhere it may go.
+  void _put(int i, double? value) {
+    if (value == null || value == _at[i]) return;
+    _at[i] = value;
+    if (_stops.felt(value)) RawHaptics.of(context).selectionChanged?.call();
     setState(() {});
     widget.onChanged?.call(_values);
   }
@@ -1246,20 +1978,24 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final knob = _knobs[i],
         room = knob.room!,
         size = room.size.width,
-        fast = _shares[i] == _base ? 0.0 : speed * (room.rtl ? -1 : 1);
+        fast = _way == _base ? 0.0 : speed * (room.rtl ? -1 : 1);
     final (lo, hi) = _bounds(i);
-    final share = _shares[i];
-    if (share == lo && fast <= 0 || share == hi && fast >= 0) {
+    final at = _way.clamp(lo, hi);
+    if (at == lo && fast <= 0 || at == hi && fast >= 0) {
       _line.value
           ? knob.call(room.middle(_shown(i)))
           : knob.go(room.middle(_shown(i)));
     } else if (fast.abs() > _fast) {
       // Thrown, it runs on as a slider's knob does, but no further than the other knob.
-      final way = fast * _run, to = (share + way / size).clamp(lo, hi);
-      _put(i, to);
+      final way = fast * _run / size, from = _under(i);
+      _put(i, _stops.rest(at + way, lo, hi));
       knob.go(
-        room.middle(to),
-        speed: _rate * (to - share) * room.pitch * (room.rtl ? -1 : 1),
+        room.middle(_shown(i)),
+        speed:
+            _rate *
+            _throw(from, _shown(i), way, free: false) *
+            room.pitch *
+            (room.rtl ? -1 : 1),
       );
     } else {
       knob.go(room.middle(_shown(i)));
@@ -1283,7 +2019,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     _knobs[i].drop();
     widget.onChangeEnd?.call(_values);
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _held == null) _follow();
+      if (mounted && _held == null) _follow([_shown(0), _shown(1)]);
     });
     SchedulerBinding.instance.ensureVisualUpdate();
   }
@@ -1293,35 +2029,39 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
     final enabled = widget.onChanged != null,
         rtl = Directionality.of(context) == TextDirection.rtl;
     final (lo, hi) = _bounds(i);
-    final pitch = math.max(width - _thumb.width, 1.0),
+    final knob = _form.sliderKnob,
+        pitch = math.max(width - knob.width, 1.0),
         share = _shown(i),
         left = (rtl ? 1 - share : share) * pitch;
     final words = RawWidgetsLocalizations.of(context);
     return Positioned(
       key: ValueKey(i),
       left: left,
-      top: (_bar - _thumb.height) / 2,
-      width: _thumb.width,
-      height: _thumb.height,
+      top: (_bar - knob.height) / 2,
+      width: knob.width,
+      height: knob.height,
       child: RawValueHandle(
-        value: _valueOf(_shares[i]),
+        value: _at[i],
         min: widget.min,
         max: widget.max,
-        clampValue: (v) => v.clamp(_valueOf(lo), _valueOf(hi)),
-        step: widget.step ?? (widget.max - widget.min) / 20,
+        clampValue: (value) => _stops.key(_at[i], value, lo, hi),
+        step: _stops.by,
         onChanged: !enabled
             ? null
             : (v) {
                 _top = i;
-                final to = _of(v).clamp(lo, hi), room = _knobs[i].room;
-                _put(i, to);
-                if (room != null) _knobs[i].go(room.middle(to));
+                final room = _knobs[i].room;
+                _put(i, v);
+                if (room != null) _knobs[i].go(room.middle(_shown(i)));
               },
         dragging: _held == i,
         semanticLabel: i == 0
             ? widget.startLabel ?? words.rangeSliderStartLabel
             : widget.endLabel ?? words.rangeSliderEndLabel,
-        semanticFormatterCallback: widget.semanticFormatterCallback,
+        semanticFormatterCallback: _stops.says(
+          context,
+          widget.semanticFormatterCallback,
+        ),
         mouseCursor: MouseCursor.defer,
         minimumSize: Size.zero,
         builder: (context, states) {
@@ -1343,10 +2083,16 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
 
   // Its motion repaints only itself: the page around it, which glass elsewhere sees, stays as it is.
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: Scaled(
-      by: Sizes.of(context).track.slider,
-      child: Builder(builder: _build),
+  Widget build(BuildContext context) => _Named(
+    form: _Form.slider(context),
+    stops: _stops,
+    off: widget.onChanged == null,
+    brightness: widget.brightness,
+    child: RepaintBoundary(
+      child: Scaled(
+        by: Sizes.of(context).track.slider,
+        child: Builder(builder: _build),
+      ),
     ),
   );
 
@@ -1355,16 +2101,18 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         rtl = Directionality.of(context) == TextDirection.rtl,
         moves = Moves.of(context),
         fetches = !presentsAsPhone(context),
-        label = widget.spanLabel;
+        label = widget.spanLabel,
+        form = _form = _Form.slider(context);
     LensRoom make(Size size) {
-      final pitch = math.max(size.width - _thumb.width, 1.0);
+      final knob = form.sliderKnob,
+          pitch = math.max(size.width - knob.width, 1.0);
       return LensRoom(
         size: size,
-        rest: _thumb,
-        margin: (_thumb.width - pitch) / 2,
+        rest: knob,
+        margin: (knob.width - pitch) / 2,
         pitch: pitch,
         count: 2,
-        feel: _choose(moves, _sliderFeel, _sliderCalm, pageStyle(context)),
+        feel: _choose(moves, form.sliderFeel, _sliderCalm, pageStyle(context)),
         rtl: rtl,
       );
     }
@@ -1419,9 +2167,10 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
               minHeight: RawTapTargets.of(context).sizeOn().height,
             ),
             child: Center(
-              child: Faint(
+              child: _Off(
                 off: !enabled,
-                child: SizedBox(
+                mac: form.mac,
+                builder: (on) => SizedBox(
                   width: double.infinity,
                   height: _bar,
                   child: LayoutBuilder(
@@ -1437,9 +2186,18 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                                 pulled: _line,
                                 held: () => _held,
                                 dark: dark,
-                                color:
+                                color: form.fill(
+                                  greyed(
+                                    context,
                                     widget.color ??
-                                    accentTone(context, dark, strong),
+                                        accentTone(context, dark, strong),
+                                  ),
+                                  dark,
+                                  strong,
+                                  on,
+                                ),
+                                high: form.line,
+                                dots: form.dots(_stops, dark, strong, on: on),
                               ),
                             ),
                           ),
@@ -1512,15 +2270,17 @@ class _RangeTrack extends CustomPainter {
     required this.held,
     required this.dark,
     required this.color,
+    required this.high,
+    this.dots,
   }) : super(repaint: Listenable.merge(knobs));
   final List<LensMotion> knobs;
   final ValueNotifier<bool> pulled;
   final int? Function() held;
   final double dark;
   final Color color;
-
-  // The slider's track: Apple makes no range slider.
-  static const _high = 6.0;
+  // The slider's line and dots: Apple makes no range slider.
+  final double high;
+  final _Dots? dots;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -1532,55 +2292,31 @@ class _RangeTrack extends CustomPainter {
         over = pulled.value && i != null
             ? x - x.clamp(half, size.width - half)
             : 0.0;
-    // Pulled past an end the line comes along there, as a slider's does.
-    final left = over < 0 ? over : .37 * over,
-        right = size.width + (over > 0 ? over : .37 * over),
-        high = _high / (1 + .09 * over.abs());
-    final line = RRect.fromLTRBR(
-      left,
-      size.height / 2 - high / 2,
-      right,
-      size.height / 2 + high / 2,
-      Radius.circular(high / 2),
+    _paintLine(
+      canvas,
+      size,
+      room,
+      high: high,
+      thin: 1 / (1 + .09 * over.abs()),
+      over: over,
+      dark: dark,
+      color: color,
+      dots: dots,
+      fill: (left, right, along) => (
+        knobs[0].middle.clamp(left, right),
+        knobs[1].middle.clamp(left, right),
+      ),
     );
-    canvas.drawRRect(
-      line,
-      Paint()
-        ..color = Color.from(
-          alpha: .095 - .004 * dark,
-          red: dark,
-          green: dark,
-          blue: dark,
-        ),
-    );
-    final a = knobs[0].middle,
-        b = knobs[1].middle,
-        filled = Rect.fromLTRB(
-          math.min(a, b).clamp(left, right),
-          line.top,
-          math.max(a, b).clamp(left, right),
-          line.bottom,
-        );
-    if (filled.width > .01) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(filled, line.tlRadius),
-        Paint()..color = color,
-      );
-    }
     for (final knob in knobs) {
-      final shade = .15 * (1 - knob.glass);
-      if (shade > .002) {
-        canvas.drawRSuperellipse(
-          knob.outline.shift(const Offset(0, 1)),
-          Paint()
-            ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        );
-      }
+      _paintShade(canvas, knob);
     }
   }
 
   @override
   bool shouldRepaint(_RangeTrack old) =>
-      old.knobs != knobs || old.dark != dark || old.color != color;
+      old.knobs != knobs ||
+      old.dark != dark ||
+      old.color != color ||
+      old.high != high ||
+      old.dots != dots;
 }

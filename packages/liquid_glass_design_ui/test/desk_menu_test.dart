@@ -10,6 +10,7 @@ import 'package:liquid_glass_design_ui/src/desk_menu.dart' show DeskMenu;
 import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 import 'package:liquid_glass_design_ui/src/laws.dart' show GlassLaws;
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
 import 'solid.dart';
@@ -66,6 +67,7 @@ void main() {
     TargetPlatform platform = TargetPlatform.macOS,
     Size screen = const Size(1440, 900),
     TextDirection way = TextDirection.ltr,
+    GlassAccent? accent,
     List<GlassMenuItem>? entries,
     Widget? child,
     Offset tile = const Offset(100, 100),
@@ -85,7 +87,7 @@ void main() {
           ),
           builder: (context, child) => Directionality(
             textDirection: way,
-            child: GlassScope(child: child!),
+            child: GlassScope(accent: accent, child: child!),
           ),
           home: Stack(
             children: [
@@ -415,6 +417,32 @@ void main() {
         await t.pumpAndSettle();
         expect(ran, ['Duplicate']);
         expect(find.byType(DeskMenu), findsNothing);
+      },
+    );
+
+    testWidgets(
+      "the row under the pointer is on the app's own accent, deeper",
+      (t) async {
+        final accent = GlassAccent.from(const Color(0xFF2E7D32));
+        await show(t, accent: accent);
+        final mouse = await rightClick(t, const Offset(150, 150));
+        addTearDown(mouse.removePointer);
+        await mouse.moveTo(t.getCenter(find.text('Rotate Left')));
+        await t.pump();
+        expect(marked(t, 'Rotate Left'), isTrue);
+        expect(
+          find.descendant(
+            of: rowOf('Rotate Left'),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is ShapeDecoration &&
+                  (w.decoration as ShapeDecoration).color ==
+                      accent.chosenRow.light,
+            ),
+          ),
+          findsOneWidget,
+        );
       },
     );
 

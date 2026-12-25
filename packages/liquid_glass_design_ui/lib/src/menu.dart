@@ -62,6 +62,8 @@ class GlassMenu extends StatefulWidget {
     @internal this.glass = true,
     @internal this.below,
     @internal this.over,
+    @internal this.underAsker = false,
+    @internal this.framed = false,
     required this.child,
   });
 
@@ -104,6 +106,16 @@ class GlassMenu extends StatefulWidget {
   @internal
   final double? over;
 
+  /// Whether a desktop's menu hangs under the button in [child] that asked for it with [GlassUnfold.ask], not under the whole glass: a
+  /// bar's ··· or », or a button of a group with a menu. A menu belongs to what was pressed.
+  @internal
+  final bool underAsker;
+
+  /// Off [glass], whether [child] draws its own frame and its own press, as a Mac's pop-up button: it doesn't fade while held, and the
+  /// keyboard's ring lies round its edge.
+  @internal
+  final bool framed;
+
   /// What is on the button.
   final Widget child;
 
@@ -119,6 +131,13 @@ class GlassMenu extends StatefulWidget {
       ..add(FlagProperty('glass', value: glass, ifFalse: 'bare words'))
       ..add(DoubleProperty('below', below, defaultValue: null))
       ..add(DoubleProperty('over', over, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'underAsker',
+          value: underAsker,
+          ifTrue: 'under the asker',
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(FlagProperty('fixedOrder', value: fixedOrder, ifTrue: 'fixed'));
   }
@@ -182,7 +201,12 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
 
   void _openDesk({required bool keys}) {
     final overlay = Overlay.of(context).context.findRenderObject(),
-        box = context.findRenderObject();
+        asker = widget.underAsker
+            ? GlassUnfold.asking?.findRenderObject()
+            : null,
+        box = asker is RenderBox && asker.hasSize
+            ? asker
+            : context.findRenderObject();
     if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return;
     setState(() {
       _items = widget.items;
@@ -303,6 +327,7 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       semanticLabel: widget.semanticLabel,
       button: widget.button,
       bare: !widget.glass,
+      framed: widget.framed,
       below: widget.below,
       side: _side,
       back: subs.isEmpty
@@ -312,19 +337,9 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           : .968,
       content: (context) => TonesChange(
         brightness: widget.brightness,
-        // A touch menu 250 points wide, wider as its words grow; at accessibility text sizes as wide as the screen's margins allow, its words
-        // wrapping only past that (250 up to xxxLarge, 358 on a screen of 390 from accessibility 1 on).
-        builder: (context, dark, strong) => ConstrainedBox(
-          constraints: wide
-              ? BoxConstraints.tightFor(width: menuWidthOn(context, _items))
-              : BoxConstraints(
-                  minWidth: largeWords(context)
-                      ? MediaQuery.sizeOf(context).width - 32
-                      : 250,
-                ),
-          child: wide
-              ? _menuBody(context, wide, dark, strong)
-              : IntrinsicWidth(child: _menuBody(context, wide, dark, strong)),
+        builder: (context, dark, strong) => SizedBox(
+          width: menuWidthOn(context, _items),
+          child: _menuBody(context, wide, dark, strong),
         ),
       ),
       child: widget.child,
@@ -460,14 +475,92 @@ class _OverRow extends SingleChildLayoutDelegate {
       safe != old.safe;
 }
 
-/// A touch menu's row that is on or off, as an iPhone's: its check 12.3 points from its start and 10.3 across where it [marks], and a screen
-/// reader hears whether it is [checked].
+// Measured on Apple's.
+/// Where a touch menu's rows have their words, icons, checks and chevrons, from the ends of a row. Some places move as the text gets larger:
+/// each of those is a pair, where it is at the usual size and how much further at twice that.
+enum MenuPlaces {
+  /// An iPhone's, whose rows are [menuPad] from the glass's edges: words 28 points from the edge, an icon's middle 40, words beside one 64,
+  /// words in a menu with checks 43.
+  phone(
+    words: 18,
+    icon: (24.4, 38),
+    gap: 11.7,
+    check: (17.6, 12.7),
+    mark: 12.2,
+    checks: (15.3, 13.4),
+    over: 10.6,
+    chevron: (20, 9.5),
+    row: (42, 40.4),
+  ),
+
+  /// An iPad's, 8 from them: 20, 33, 55 and 32.
+  tablet(
+    words: 12,
+    icon: (26.2, 33),
+    gap: 8.8,
+    check: (14.2, 11.6),
+    mark: 10.7,
+    checks: (12, 11.6),
+    over: 10,
+    chevron: (15.5, 7),
+    row: (38, 35.5),
+  );
+
+  const MenuPlaces({
+    required this.words,
+    required this._icon,
+    required this.gap,
+    required this._check,
+    required this.mark,
+    required this._checks,
+    required this.over,
+    required this._chevron,
+    required this._row,
+  });
+
+  /// Where a row's words begin, or its icon's box.
+  final double words;
+
+  /// Between an icon's box and the words.
+  final double gap;
+
+  /// The size of the words a check is drawn for.
+  final double mark;
+
+  /// Over a row's words and under them, which shows where they wrap, with words of the usual size.
+  final double over;
+
+  final (double, double) _icon, _check, _checks, _chevron, _row;
+
+  static double _at((double, double) place, double scale) =>
+      place.$1 + place.$2 * (scale - 1);
+
+  /// Where a row begins that has room for a check where the menu [checks], with words [scale] times their usual size.
+  double start(double scale, {required bool checks}) =>
+      words + (checks ? _at(_checks, scale) : 0);
+
+  /// How wide an icon's box is.
+  double icon(double scale) => _at(_icon, scale);
+
+  /// The middle of a check.
+  double check(double scale) => _at(_check, scale);
+
+  /// Room for a chevron at a row's end, its middle in the middle.
+  double chevron(double scale) => 2 * _at(_chevron, scale);
+
+  /// How high a row of one line is at least.
+  double row(double scale) => _at(_row, scale);
+}
+
+/// A touch menu's row that is on or off: its check in the room the row leaves for one at its start where it [marks], and a screen reader
+/// hears whether it is [checked].
 class MenuCheck extends StatelessWidget {
   /// Creates it.
   const MenuCheck({
     super.key,
     required this.checked,
     required this.marks,
+    this.places = MenuPlaces.phone,
     required this.ink,
     required this.child,
   });
@@ -478,6 +571,9 @@ class MenuCheck extends StatelessWidget {
   /// Whether the check is drawn here, in the room the menu leaves for it.
   final bool marks;
 
+  /// Where the check stands.
+  final MenuPlaces places;
+
   /// The check's ink.
   final Color ink;
 
@@ -487,7 +583,8 @@ class MenuCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (checked == null && !marks) return child;
-    final scaler = MediaQuery.textScalerOf(context);
+    final scale = MediaQuery.textScalerOf(context).scale(17) / 17,
+        mark = CheckMarkPainter.bold(ink, places.mark * scale);
     return Semantics(
       checked: checked,
       child: !marks
@@ -497,13 +594,11 @@ class MenuCheck extends StatelessWidget {
                 child,
                 if (checked == true)
                   PositionedDirectional(
-                    start: 12.3,
+                    start: places.check(scale) - mark.side / 2,
                     top: 0,
                     bottom: 0,
-                    width: 10.3 * scaler.scale(17) / 17,
-                    child: CustomPaint(
-                      painter: CheckMarkPainter(ink, scaler.scale(12.2)),
-                    ),
+                    width: mark.side,
+                    child: CustomPaint(painter: mark),
                   ),
               ],
             ),
@@ -568,13 +663,13 @@ class MenuWords extends StatelessWidget {
             label,
             Padding(
               padding: EdgeInsets.only(
-                top: 4.4 * MediaQuery.textScalerOf(context).scale(17) / 17,
+                top: .45 * MediaQuery.textScalerOf(context).scale(17) / 17,
               ),
               child: Text(
                 subtitle,
                 style: const TextStyle(
                   fontSize: 13,
-                  height: 1,
+                  height: 18 / 13,
                   decoration: TextDecoration.none,
                 ).merge(grey),
               ),

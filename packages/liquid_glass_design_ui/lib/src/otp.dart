@@ -1,8 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'laws.dart';
@@ -101,11 +103,8 @@ class _GlassOtpFieldState extends State<GlassOtpField>
 
   void _focusMoved() => setState(() {});
 
-  // The caret blinks as a text field's does: on for half a second, off for half.
-  late final _blink = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1000),
-  );
+  // The caret blinks as a text field's does: on for half a second, off for half. Out of sight it stands still.
+  late final _blink = Endless(this, const Duration(milliseconds: 500));
 
   // The message of a wrong code stays until a character is typed.
   bool _told = false;
@@ -144,7 +143,8 @@ class _GlassOtpFieldState extends State<GlassOtpField>
     final now = _code.value;
     if (now.length > _last.length && _told) setState(() => _told = false);
     _last = now;
-    _blink.forward(from: 0);
+    // A key shows the caret at once, and it blinks on from there.
+    if (_blink.goes) _blink.start();
   }
 
   @override
@@ -173,10 +173,9 @@ class _GlassOtpFieldState extends State<GlassOtpField>
         n = _code.length;
     // It blinks only while the field has the focus, and not at all under Reduce Motion.
     if (calm || !_focus.hasFocus) {
-      _blink.value = 0;
       _blink.stop();
-    } else if (!_blink.isAnimating) {
-      _blink.repeat();
+    } else if (!_blink.goes) {
+      _blink.start();
     }
     final sizes = Sizes.of(context),
         scale =
@@ -229,21 +228,8 @@ class _GlassOtpFieldState extends State<GlassOtpField>
                           ),
                         )
                       : caret
-                      ? FadeTransition(
-                          opacity: calm
-                              ? const AlwaysStoppedAnimation(1)
-                              : _blink.drive(
-                                  TweenSequence([
-                                    TweenSequenceItem(
-                                      tween: ConstantTween(1.0),
-                                      weight: 50,
-                                    ),
-                                    TweenSequenceItem(
-                                      tween: ConstantTween(0.0),
-                                      weight: 50,
-                                    ),
-                                  ]),
-                                ),
+                      ? _Blink(
+                          blink: calm ? null : _blink,
                           child: Container(
                             width: 2,
                             height: w * 28 / 44,
@@ -395,4 +381,55 @@ class _TickPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_TickPainter old) => old.color != color;
+}
+
+// The caret: drawn on the even steps of [blink] and left out on the odd ones; always while [blink] stands still, or without one. As it is
+// painted it tells [blink] so, which stands still while nothing paints it.
+class _Blink extends SingleChildRenderObjectWidget {
+  const _Blink({required this.blink, required super.child});
+
+  final Endless? blink;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderBlink(blink);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderBlink box) =>
+      box.blink = blink;
+}
+
+class _RenderBlink extends RenderProxyBox {
+  _RenderBlink(this._blink);
+
+  Endless? _blink;
+
+  set blink(Endless? to) {
+    if (to == _blink) return;
+    if (attached) {
+      _blink?.removeListener(markNeedsPaint);
+      to?.addListener(markNeedsPaint);
+    }
+    _blink = to;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _blink?.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _blink?.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final blink = _blink;
+    if (blink == null || !blink.goes) return super.paint(context, offset);
+    blink.drawn();
+    if (blink.value.isEven) super.paint(context, offset);
+  }
 }

@@ -1,10 +1,13 @@
 import 'package:flutter/widgets.dart';
 
-/// Apple's checkmark for words of [size] points: a square 0.84 of the size, its line 0.089 of it, its corner 0.35 along. Drawn the same way
-/// round in either reading direction.
+/// Apple's checkmark for words of [size] points: a square 0.84 of the size, its line [weight] of it, its corner 0.35 along. Drawn the same
+/// way round in either reading direction.
 class CheckMarkPainter extends CustomPainter {
   /// Draws it in [color].
-  const CheckMarkPainter(this.color, this.size);
+  const CheckMarkPainter(this.color, this.size) : weight = .089;
+
+  /// A menu's, which is bolder.
+  const CheckMarkPainter.bold(this.color, this.size) : weight = .145;
 
   /// Its colour.
   final Color color;
@@ -12,12 +15,15 @@ class CheckMarkPainter extends CustomPainter {
   /// The size of the words it stands beside.
   final double size;
 
+  /// How thick its line is, of [size].
+  final double weight;
+
   /// The side of the square it fills.
   double get side => .843 * size;
 
   @override
   void paint(Canvas canvas, Size box) {
-    final t = .089 * size,
+    final t = weight * size,
         square = Rect.fromCenter(
           center: box.center(Offset.zero),
           width: side,
@@ -40,5 +46,5 @@ class CheckMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CheckMarkPainter old) =>
-      old.color != color || old.size != size;
+      old.color != color || old.size != size || old.weight != weight;
 }

@@ -117,4 +117,193 @@ void main() {
       heard.dispose();
     },
   );
+
+  group('opened over a page whose field has the on-screen keyboard', () {
+    const keyboard = 300.0;
+    late List<String> chosen;
+    setUp(() => chosen = []);
+
+    // A page with a field; [dialog], what opens is a confirmation dialog. The keyboard is there while a field has the focus.
+    Future<FocusNode> show(
+      WidgetTester t, {
+      bool dialog = false,
+      bool reader = false,
+      bool field = false,
+    }) async {
+      final typing = FocusNode();
+      addTearDown(typing.dispose);
+      addTearDown(t.view.reset);
+      void insets() => t.view.viewInsets = FakeViewPadding(
+        bottom: t.testTextInput.isVisible
+            ? keyboard * t.view.devicePixelRatio
+            : 0,
+      );
+      FocusManager.instance.addListener(insets);
+      addTearDown(() => FocusManager.instance.removeListener(insets));
+      await t.pumpWidget(
+        GlassApp(
+          debugShowCheckedModeBanner: false,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(accessibleNavigation: reader),
+              child: Overlay.wrap(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: StatefulBuilder(
+                    builder: (context, set) {
+                      final button = GlassButton(
+                        key: const Key('title'),
+                        onPressed: () => set(() => open = true),
+                        child: const Text('More'),
+                      );
+                      void ask(bool on) => set(() => open = on);
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 240,
+                            child: GlassTextField(
+                              key: const Key('page'),
+                              focusNode: typing,
+                            ),
+                          ),
+                          if (dialog)
+                            GlassConfirmationDialog(
+                              open: open,
+                              onOpenChanged: ask,
+                              title: 'Discard it?',
+                              actions: [
+                                GlassAlertAction(
+                                  label: 'Discard',
+                                  destructive: true,
+                                  onPressed: () => chosen.add('Discard'),
+                                ),
+                              ],
+                              child: button,
+                            )
+                          else
+                            GlassPopover(
+                              open: open,
+                              onOpenChanged: ask,
+                              content: (context) => SizedBox(
+                                width: 200,
+                                height: 100,
+                                child: Column(
+                                  children: [
+                                    const Text('Twelve photographs'),
+                                    if (field)
+                                      const GlassTextField(
+                                        key: Key('inside'),
+                                        autofocus: true,
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              child: button,
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.tap(find.byKey(const Key('page')));
+      await t.pumpAndSettle();
+      insets();
+      await t.pumpAndSettle();
+      expect(typing.hasPrimaryFocus, isTrue);
+      expect(t.view.viewInsets.bottom, greaterThan(0));
+      return typing;
+    }
+
+    for (final dialog in [false, true]) {
+      final what = dialog ? 'a confirmation dialog' : 'a popover';
+      final words = find.text(dialog ? 'Discard it?' : 'Twelve photographs');
+
+      testWidgets('$what leaves the field its focus and the keyboard up', (
+        t,
+      ) async {
+        final typing = await show(t, dialog: dialog);
+        await t.tap(title);
+        await t.pump();
+        for (var i = 0; i < 60; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          expect(typing.hasPrimaryFocus, isTrue);
+          expect(t.testTextInput.isVisible, isTrue);
+        }
+        expect(words, findsOneWidget);
+        t.testTextInput.enterText('Still here');
+        await t.pump();
+        expect(find.text('Still here'), findsOneWidget);
+        if (dialog) {
+          await t.tap(find.text('Discard'));
+          await t.pumpAndSettle();
+          expect(chosen, ['Discard']);
+        } else {
+          // Beside it.
+          await t.tapAt(const Offset(20, 400));
+          await t.pumpAndSettle();
+        }
+        expect(words, findsNothing);
+        expect(typing.hasPrimaryFocus, isTrue);
+        expect(t.testTextInput.isVisible, isTrue);
+      });
+
+      testWidgets(
+        'Escape and Back close $what, and the field keeps the focus',
+        (t) async {
+          final typing = await show(t, dialog: dialog);
+          for (final close in [
+            () => t.sendKeyEvent(LogicalKeyboardKey.escape),
+            () => t.binding.handlePopRoute(),
+          ]) {
+            await t.tap(title);
+            await t.pumpAndSettle();
+            expect(words, findsOneWidget);
+            await close();
+            await t.pumpAndSettle();
+            expect(words, findsNothing);
+            expect(typing.hasPrimaryFocus, isTrue);
+          }
+        },
+      );
+
+      testWidgets('with a screen reader $what takes the focus', (t) async {
+        final typing = await show(t, dialog: dialog, reader: true);
+        await t.tap(title);
+        await t.pumpAndSettle();
+        expect(words, findsOneWidget);
+        expect(typing.hasFocus, isFalse);
+      });
+    }
+
+    testWidgets('a field in a popover takes the keyboard over', (t) async {
+      final typing = await show(t, field: true);
+      await t.tap(title);
+      await t.pumpAndSettle();
+      expect(on(find.byKey(const Key('inside'))), isTrue);
+      expect(t.testTextInput.isVisible, isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect(open, isFalse);
+      expect(typing.hasPrimaryFocus, isTrue, reason: 'back to the page');
+    });
+
+    testWidgets('without the on-screen keyboard a popover takes the focus', (
+      t,
+    ) async {
+      final typing = await show(t);
+      t.view.viewInsets = FakeViewPadding.zero;
+      await t.pumpAndSettle();
+      await t.tap(title);
+      await t.pumpAndSettle();
+      expect(open, isTrue);
+      expect(typing.hasFocus, isFalse);
+    });
+  });
 }

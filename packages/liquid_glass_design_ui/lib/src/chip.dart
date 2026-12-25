@@ -124,6 +124,7 @@ class _GlassChipState extends State<GlassChip>
                     Brightness.dark
                 ? const Color(0xFFFFFFFF)
                 : const Color(0xFF000000)),
+        contrast = GlassScope.highContrastOf(context),
         calm = Moves.of(context) == Moves.none;
     // On a Mac 24 high, words of 12 (Callout) 10 in: ours.
     final desk = GlassSizes.isDesktopOf(context), side = desk ? 10.0 : 14.0;
@@ -144,7 +145,7 @@ class _GlassChipState extends State<GlassChip>
                 ? .04
                 : 0,
           ),
-          _ground.at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
+          _ground.at(dark ? 1 : 0, contrast ? 1 : 0),
         ),
       ),
     );
@@ -155,6 +156,8 @@ class _GlassChipState extends State<GlassChip>
         shown: _states.contains(WidgetState.focused),
         shape: shape,
         child: Stack(
+          // In a chip made larger than they need, the icon and the words lie in its middle.
+          alignment: Alignment.center,
           children: [
             Positioned.fill(
               child: AnimatedOpacity(
@@ -167,9 +170,8 @@ class _GlassChipState extends State<GlassChip>
               child: Glass(
                 shape: shape,
                 brightness: widget.brightness,
-                tint: GlassScope.highContrastOf(context)
-                    ? strongTint(tint, onTint)
-                    : tint,
+                tint: contrast ? strongTint(tint, onTint) : tint,
+                fade: controlFade(context, tint, contrast ? onTint : null),
                 shown: on,
                 touch: on && choose != null ? const GlassTouch() : null,
                 child: PointerShade(

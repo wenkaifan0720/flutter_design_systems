@@ -11,7 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/desk_menu.dart' show ShortcutKeySign;
-import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawTapTargetScope;
+import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
+import 'package:ui_core/ui_core.dart'
+    show RawPalette, RawPlatformScope, RawTapTargetScope;
 
 import 'scene.dart';
 
@@ -34,6 +36,43 @@ void main() {
   SceneBinding.instance;
 
   group('text field', () {
+    testWidgets(
+      "with a Mac's sizes a bordered field rings at a click too, on a phone only after a key",
+      (t) async {
+        final ring = find.descendant(
+          of: find.byType(GlassTextField),
+          matching: find.byWidgetPredicate((w) => w is Ring && w.shown),
+        );
+        for (final desk in [true, false]) {
+          await ready(t);
+          const field = SizedBox(
+            width: 240,
+            child: GlassTextField(
+              fieldStyle: GlassTextFieldStyle.bordered,
+              hintText: 'Name',
+            ),
+          );
+          await t.pumpWidget(
+            page(
+              desk
+                  ? const GlassSizes.desktop(child: field)
+                  : const GlassSizes.touch(child: field),
+              color: const Color(0xFFFFFFFF),
+            ),
+          );
+          expect(ring, findsNothing);
+          await t.tap(
+            find.byType(EditableText),
+            kind: desk ? PointerDeviceKind.mouse : PointerDeviceKind.touch,
+          );
+          await t.pumpAndSettle();
+          expect(ring, desk ? findsOneWidget : findsNothing);
+          expect(t.getSize(find.byType(GlassTextField)).height, desk ? 24 : 34);
+          await t.pumpWidget(const SizedBox());
+        }
+      },
+    );
+
     testWidgets(
       'plain, in a list: no box, its words 20 points in and 15 over and under, 52 high for a line',
       (t) async {
@@ -386,6 +425,55 @@ void main() {
       expect((await see(t)).colour(box.centerLeft + const Offset(1, 0)), edge);
     });
 
+    for (final (where, brightness, ground) in const [
+      ('a card', Brightness.dark, Color(0xFF1C1C1E)),
+      ('an alert', Brightness.dark, Color(0xFF202020)),
+      ('a page', Brightness.light, Color(0xFFF2F2F7)),
+      ('an alert', Brightness.light, Color(0xFFE9E9E9)),
+    ]) {
+      testWidgets(
+        'with more contrast the hint of a filled field reads on $where, ${brightness.name}',
+        (t) async {
+          await ready(t);
+          await t.pumpWidget(
+            stage(
+              Overlay.wrap(
+                child: const Center(
+                  child: SizedBox(
+                    width: 240,
+                    child: GlassTextField(
+                      fieldStyle: GlassTextFieldStyle.filled,
+                      hintText: 'Name',
+                    ),
+                  ),
+                ),
+              ),
+              color: ground,
+              brightness: brightness,
+              contrast: true,
+            ),
+          );
+          await t.pumpAndSettle();
+          final box = t.getRect(find.byType(GlassTextField));
+          final [r, g, b] = (await see(t))
+              .colour(box.centerRight - const Offset(30, 0));
+          final fill = Color.fromARGB(255, r, g, b);
+          expect(fill, isNot(ground), reason: 'the field shows');
+          expect(
+            RawPalette.contrastRatio(
+              Color.alphaBlend(
+                t.widget<Text>(find.text('Name')).style!.color!,
+                fill,
+              ),
+              fill,
+            ),
+            greaterThanOrEqualTo(4.5),
+            reason: 'on $fill',
+          );
+        },
+      );
+    }
+
     testWidgets('off, it is faint and takes no words', (t) async {
       await t.pumpWidget(
         page(
@@ -584,6 +672,48 @@ void main() {
     });
 
     testWidgets(
+      'the hint is never seen with the first letter, and the clear button fades under a finger, as Apple\'s',
+      (t) async {
+        final words = TextEditingController();
+        addTearDown(words.dispose);
+        await t.pumpWidget(page(search(said: [], words: words)));
+        await t.tap(find.byType(EditableText));
+        await t.pumpAndSettle();
+        double seen(Finder part) => t
+            .widgetList<Widget>(
+              find.ancestor(of: part, matching: find.byType(FadeTransition)),
+            )
+            .cast<FadeTransition>()
+            .fold(1, (all, fade) => all * fade.opacity.value);
+        expect(seen(find.text('Search')), 1);
+        await t.enterText(find.byType(EditableText), 'c');
+        await t.pump();
+        expect(seen(find.text('Search')), 0);
+        await t.pumpAndSettle();
+        final mark = find.bySemanticsLabel('Clear text');
+        // Measured on Apple's: its middle lies 23.4 points from the end of the glass.
+        final glass = t.getRect(find.byType(Glass).first);
+        expect(
+          glass.right - t.getCenter(mark).dx,
+          moreOrLessEquals(23.4, epsilon: .1),
+        );
+        double strong() => t
+            .widget<Opacity>(
+              find.descendant(of: mark, matching: find.byType(Opacity)).first,
+            )
+            .opacity;
+        expect(strong(), 1);
+        final finger = await t.startGesture(t.getCenter(mark));
+        await t.pump(const Duration(milliseconds: 100));
+        await t.pump();
+        expect(strong(), .25);
+        await finger.cancel();
+        await t.pump();
+        expect(strong(), 1);
+      },
+    );
+
+    testWidgets(
       'in use, a round button beside it ends the search: the words go, and the keyboard',
       (t) async {
         var closed = 0;
@@ -612,6 +742,36 @@ void main() {
           isNot(isA<EditableText>()),
         );
         expect(find.bySemanticsLabel('Close'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      "the keyboard's search key puts the keyboard away; words and round button stay until the search is ended",
+      (t) async {
+        final said = <String>[], words = TextEditingController();
+        addTearDown(words.dispose);
+        await t.pumpWidget(
+          page(search(said: said, words: words, onClose: () {})),
+        );
+        await t.tap(find.byType(EditableText));
+        await t.enterText(find.byType(EditableText), 'coast');
+        await t.testTextInput.receiveAction(TextInputAction.search);
+        await t.pumpAndSettle();
+        expect(t.testTextInput.isVisible, isFalse);
+        expect(words.text, 'coast');
+        expect(find.bySemanticsLabel('Close'), findsOneWidget);
+        await t.tap(find.bySemanticsLabel('Close'));
+        await t.pumpAndSettle();
+        expect(words.text, isEmpty);
+        expect(find.bySemanticsLabel('Close'), findsNothing);
+        // Left empty, it is out of use without the round button too.
+        await t.tap(find.byType(EditableText));
+        await t.pumpAndSettle();
+        expect(find.bySemanticsLabel('Close'), findsOneWidget);
+        await t.testTextInput.receiveAction(TextInputAction.search);
+        await t.pumpAndSettle();
+        // Asked of the tree: on 3.47 the finder by widgets still finds a node that has left it.
+        expect(find.semantics.byLabel('Close'), findsNothing);
       },
     );
 

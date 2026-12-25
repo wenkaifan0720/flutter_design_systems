@@ -247,6 +247,51 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
+  for (final rtl in [false, true]) {
+    testWidgets(
+      'larger than its icon and words, it has them in its middle together${rtl ? ', right to left' : ''}',
+      (t) async {
+        const icon = Key('icon');
+        for (final (what, symbol) in [
+          ('words alone', null),
+          (
+            'an icon and words',
+            const SizedBox(key: icon, width: 20, height: 20),
+          ),
+        ]) {
+          for (final size in [const Size(320, 34), const Size(320, 90)]) {
+            await t.pumpWidget(
+              stage(
+                Directionality(
+                  textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+                  child: SizedBox.fromSize(
+                    size: size,
+                    child: GlassButton(
+                      onPressed: () {},
+                      icon: symbol,
+                      child: const Text('Stop'),
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await t.pump();
+            expect(pane(t).size, size, reason: what);
+            var held = t.getRect(find.text('Stop'));
+            if (symbol != null) {
+              final sign = t.getRect(find.byKey(icon));
+              expect(sign.center.dx < held.center.dx, !rtl, reason: what);
+              held = held.expandToInclude(sign);
+            }
+            expect(held.width, lessThan(120), reason: what);
+            expect(held.center.dx, closeTo(pane(t).center.dx, .01));
+            expect(held.center.dy, closeTo(pane(t).center.dy, .01));
+          }
+        }
+      },
+    );
+  }
+
   testWidgets('from right to left the icon comes first on the right', (
     t,
   ) async {

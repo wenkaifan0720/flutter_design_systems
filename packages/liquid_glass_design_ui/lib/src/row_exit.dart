@@ -60,6 +60,15 @@ class RowExitNote extends ChangeNotifier {
 
   bool _closing = false;
 
+  /// How much of it is gone, from 0 to 1, while its section takes it out after a destructive swipe action; null otherwise.
+  double? get gone => _gone;
+  double? _gone;
+  set gone(double? value) {
+    if (value == _gone) return;
+    _gone = value;
+    notifyListeners();
+  }
+
   /// Whether there are separators beside it: they go as it leaves its rest and come back as soon as it closes.
   bool get lined => _aside == null || _closing;
 }

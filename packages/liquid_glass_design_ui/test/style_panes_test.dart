@@ -17,7 +17,6 @@ void main() {
     ('default', GlassStyle.standard),
     ('ice', GlassStyle.ice),
     ('soap bubble', GlassStyle.soapBubble),
-    ('crystal', GlassStyle.crystal),
   ];
 
   for (final brightness in Brightness.values) {

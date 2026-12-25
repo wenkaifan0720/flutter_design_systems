@@ -71,7 +71,66 @@ the `brightness` of its `GlassApp` or `GlassHost`. In a `MaterialApp`'s `builder
 - `GlassUnfold` is glass that opens out of a button. `GlassMenu` is built on it.
 - `DefaultGlassTextTone` sets words on glass in primary, secondary or tertiary ink that keeps its contrast over any page.
 
+Glass that comes into a `GlassGroup` comes out of the nearest glass within reach. Where there is none it comes where it stands, as Apple's
+does: the page behind it blurs first and its light follows, while what lies on it comes blurred and is sharp last; going, the other way
+round. With `from` it names the glass it comes out of and goes back into, by its key: a `Glass`, a `GlassButton` or a `GlassButtonGroup` of
+the group, however far away. Reaching across the page is this package's own; Apple's glass has no such setting. Where the glass it names goes
+as it comes, the one turns into the other, as two views of one glass effect ID do in Apple's containers:
+
+```dart
+GlassGroup(
+  child: Stack(
+    children: [
+      GlassButton.round(
+        key: const ValueKey('new list'),
+        shown: !composing,
+        semanticLabel: 'New list',
+        icon: const Icon(Symbols.edit),
+        onPressed: () => setState(() => composing = true),
+      ),
+      Glass(
+        from: const ValueKey('new list'),
+        shown: composing,
+        shape: const GlassShape.rounded(24),
+        child: NewList(onDone: () => setState(() => composing = false)),
+      ),
+    ],
+  ),
+)
+```
+
+Glass of one `union` in a `GlassGroup` is drawn as one glass, as with Apple's `glassEffectUnion`: a `Glass`, a `GlassButton` or a
+`GlassButtonGroup` with the same value. The first of them gives its shape, its tint and its kind of glass, and the one glass covers the box
+around all of them; round buttons become one capsule. What lies on each stays where it is, with its own touch, focus and name, and a finger
+on any of them is answered by the one glass. As one joins, its own glass goes at once and the one glass springs over to it; as it parts, the
+one glass springs back and its own grows again in its place. Alone in its union, or outside a group, glass is drawn as without one.
+
 A picture the app takes of a part of itself, with `RenderRepaintBoundary.toImage`, has the glass in it.
+
+### Corners that follow their container
+
+What lies near the corner of a card looks right with corners that run along the card's. `GlassShape.concentric` gives them to glass, a button
+or a card, and `GlassConcentricClip` cuts a picture to them. Each corner is as round as the container's less the distance to its sides, as with
+Apple's `ConcentricRectangle`:
+
+```dart
+GlassCard(
+  padding: const EdgeInsets.all(8),
+  child: Column(
+    spacing: 8,
+    children: [
+      GlassConcentricClip(child: Image.asset('assets/ridge.jpg')),
+      GlassButton(
+        shape: const GlassShape.concentric(minimum: 8),
+        onPressed: () {},
+        child: const Text('Directions'),
+      ),
+    ],
+  ),
+)
+```
+
+Cards, the rows of a list, sheets, popovers and the page itself are containers. `GlassContainerShape` makes one of a box of your own.
 
 ## The parts
 
@@ -79,10 +138,12 @@ The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/look
 works with the keyboard and screen readers, right to left and at large text sizes, and speaks the app's language. On a phone and a tablet
 a part answers a finger; on a desktop it takes a Mac's sizes and menus.
 
+Give a `GlassSegmentedControl` that changes what the page shows, such as its sections, `tabs: true`, so that a screen reader hears tabs.
+
 ## On a desktop
 
 On macOS, Windows and Linux, and in a browser there, the parts have a Mac's sizes: words of 13 points, buttons of 24, 28 and 36, rows of 32.
-Menus and the time in a date picker work as a Mac's do. `GlassSizes` chooses for itself:
+Menus and the time in a date picker work as a Mac's do, and a switch and a slider are drawn as a Mac's. `GlassSizes` chooses for itself:
 
 ```dart
 // A finger's sizes everywhere, as for a touch screen on a counter.
@@ -96,6 +157,65 @@ widgets which they stand among.
 
 Flutter 3.47 or later. Tested on an iPhone Air and a Pixel 10, on iPhone and iPad simulators and in Chrome. It also builds for macOS, where it
 has not been tested on a device yet; Windows and Linux are untested.
+
+### The round corners of an iPhone's screen
+
+A page has the screen's round corners while it moves in or out. Flutter tells their radius on Android 12 and later, so there it works by itself.
+On an iPhone it doesn't, and the page moves with square corners until the app gives the radius. From iOS 26 on UIKit tells it. In
+`ios/Runner/AppDelegate.swift`, at the end of `didInitializeImplicitFlutterEngine`:
+
+```swift
+FlutterMethodChannel(
+  name: "screen", binaryMessenger: engineBridge.applicationRegistrar.messenger()
+).setMethodCallHandler { _, result in result(screenCorners()) }
+```
+
+and outside the class:
+
+```swift
+/// The radius of the screen's corners; 0 before iOS 26.
+func screenCorners() -> Double {
+  guard #available(iOS 26, *),
+    let window = UIApplication.shared.connectedScenes
+      .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first
+  else { return 0 }
+  let view = UIView(frame: window.bounds)
+  view.cornerConfiguration = .corners(radius: .containerConcentric())
+  window.addSubview(view)
+  window.layoutIfNeeded()
+  defer { view.removeFromSuperview() }
+  return Double(view.effectiveRadius(corner: .topLeft))
+}
+```
+
+In `main.dart`:
+
+```dart
+final corners = ValueNotifier<double>(0);
+
+void main() {
+  runApp(
+    ValueListenableBuilder(
+      valueListenable: corners,
+      builder: (context, radius, _) => GlassApp(
+        builder: (context, child) => radius == 0
+            ? child!
+            : MediaQuery(
+                data: MediaQuery.of(context).applyDisplayCornerRadii(BorderRadius.circular(radius)),
+                child: child!,
+              ),
+        home: const Home(),
+      ),
+    ),
+  );
+  if (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS) askForCorners();
+}
+
+Future<void> askForCorners() async {
+  await WidgetsBinding.instance.waitUntilFirstFrameRasterized;
+  corners.value = await const MethodChannel('screen').invokeMethod<double>('corners') ?? 0;
+}
+```
 
 ## The accent
 
@@ -124,12 +244,13 @@ With Increase Contrast a tint gets deeper until its words read at 4.5:1.
 
 ## A style for the glass
 
-A style sets how all the glass of an app looks and moves. `GlassStyle.standard`, the default, is Apple's glass; three are this package's
+A style sets how all the glass of an app looks and moves. `GlassStyle.standard`, the default, is Apple's glass; two are this package's
 own:
 
-- `ice`: frosted the most, with a bright edge; hard, it keeps its place under a finger and answers with light.
-- `soapBubble`: a clear film in faint colours that drift as it moves, hardly bending the page.
-- `crystal`: clear and nearly sharp, bending the page strongly at its rim, where colours part as in a prism; hard, as ice is.
+- `ice`: milky and matt, in an even tone of its own, light by day and grey by night, so that nothing behind it keeps an edge; its rim is a
+  soft glow. Hard, it keeps its place and size under a finger and answers with light.
+- `soapBubble`: thin and clear, hardly bending the page, and calm under its words. While it is pressed a thin film's colours show along its
+  rim. Light, it swings a breath past its place, once.
 
 ```dart
 GlassApp(style: GlassStyle.ice, home: const Home())
@@ -149,13 +270,28 @@ Words on a style's glass read at 4.5:1 or better. With Reduce Transparency or In
 settings, and with Reduce Motion every style moves as Apple's does. The
 [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/#styles) shows them side by side, light and dark.
 
+## How tinted the glass is
+
+`tintAmount` sets how tinted all glass is, as the Tint Amount slider in Apple's settings (Appearance, Liquid Glass) does: from -1, its clear
+end, where glass lets more of the page through and frosts it less, through 0, its default, to 1, its tinted end, where glass is more opaque
+and frosted more. It goes on `GlassApp`, `GlassHost`, or a `GlassScope` for part of a page, and works in every style.
+
+```dart
+GlassApp(tintAmount: -.5, home: const Home())
+```
+
+No platform tells an app where its user has set Apple's slider, so an app that wants to follow it offers a setting of its own. A new amount
+draws only the glass again, so a slider can be bound to it. With Reduce Transparency the amount changes nothing, and with Increase Contrast
+only the frost follows it, as on Apple's.
+
 ## Settings
 
 The glass follows the system's Reduce Transparency, Increase Contrast and Reduce Motion. `GlassScope.reduceTransparencyOf` and
 `GlassScope.highContrastOf` tell an app's own colours on glass what the glass does: clear glass turns dark with either of them, and
-the default colour of text and icons on it turns white, so words an app gives a colour of their own should turn light then. In dark mode, words on glass over a light page fall to about 2:1,
-on Apple's glass as on this one, so keep dark content under glass in dark mode. On iOS and macOS the transparency setting is read again
-when the app comes back to the front. Android has no such setting, and Flutter passes high contrast on only on iOS.
+the default colour of text and icons on it turns white, so words an app gives a colour of their own should turn light then. In dark mode,
+words on glass over a light page fall to about 2:1, on Apple's glass as on this one, so keep dark content under glass in dark mode. On iOS and
+macOS the transparency setting is read again when the app comes back to the front. Android has no such setting, and Flutter passes high
+contrast on only on iOS.
 
 ## Speed
 
@@ -176,6 +312,8 @@ When the page itself is painted again, all the glass over it blurs again. So:
 - Keep the size of what moves, and move what is inside it with a `Transform` or in a `Stack` of fixed size: a change of size paints the
   page again.
 - In a long list use plain rows, and keep glass for the bars and controls.
+- A `GlassListSection` builds all of its rows at once. From about 200 rows on use a `GlassSliverListSection` in a `CustomScrollView`: it builds
+  only those on the screen.
 
 ## On the web
 
@@ -205,8 +343,8 @@ On a phone the browser may lay a grey of its own over the whole page on a tap. T
 ```
 
 The first time somebody opens the app, the browser compiles the shaders, and the launch screen stays up to two seconds longer for that. What
-opens later, as a menu or a sheet, is compiled in the seconds after that, while nobody presses. A tap before about ten seconds may wait for
-it, up to half a second. From then on, and on every later visit, the browser has it all.
+opens later, as a menu or a sheet, is compiled in the seconds after that, while nobody presses. A tap in the first thirteen seconds or so may
+wait for it, up to half a second. From then on, and on every later visit, the browser has it all.
 
 These two headers let Skwasm draw on a thread of its own. Chrome and Safari's engine draw the glass as fast without them. Firefox draws up to
 twice as many frames with them. Use them with Flutter 3.50 or later: on 3.47 the web engine can fail with a memory error.

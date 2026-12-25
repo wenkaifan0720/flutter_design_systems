@@ -105,6 +105,26 @@ void main() {
     expect(await at(t, line), arrow);
   }, variant: platforms);
 
+  testWidgets('a slider without its knob', (t) async {
+    await pointer(t);
+    var value = .5;
+    Widget slider({bool on = true}) => StatefulBuilder(
+      builder: (context, set) => GlassSlider(
+        value: value,
+        showThumb: false,
+        onChanged: on ? (v) => set(() => value = v) : null,
+      ),
+    );
+    await show(t, slider());
+    final box = t.getRect(find.byType(GlassSlider));
+    // A click anywhere on it fetches the line.
+    expect(await at(t, box.center), hand);
+    expect(await dragged(t, box.center, const Offset(100, 0)), {closed});
+    expect(value, greaterThan(.6));
+    await show(t, slider(on: false));
+    expect(await at(t, box.center), arrow);
+  }, variant: platforms);
+
   testWidgets('a slider for a stretch', (t) async {
     await pointer(t);
     var values = const RawRangeValues(.25, .75);
@@ -135,8 +155,10 @@ void main() {
     );
     await show(t, stepper(5));
     final middle = t.getCenter(find.byType(GlassStepper));
-    final less = middle - const Offset(24, 0),
-        more = middle + const Offset(24, 0);
+    // A Mac's halves lie one over the other, as AppKit's.
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    final less = middle + (mac ? const Offset(0, 6) : const Offset(-24, 0)),
+        more = middle + (mac ? const Offset(0, -6) : const Offset(24, 0));
     expect((await at(t, less), await at(t, more)), (hand, hand));
     // The half that can go no further is off.
     await show(t, stepper(10));

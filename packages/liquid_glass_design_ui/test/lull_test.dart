@@ -309,10 +309,10 @@ void main() {
       ),
     ]);
     final lull = await start(tester), after = watch(tester, lull);
-    expect(await after(150), false);
+    expect(await after(90), false);
     expect(tester.binding.hasScheduledFrame, false);
-    // No news: it asks for a frame that brings them.
-    await tester.binding.delayed(const Duration(milliseconds: 60));
+    // No news: it asks for a frame that brings them, as soon as a browser would tell.
+    await tester.binding.delayed(const Duration(milliseconds: 20));
     expect(tester.binding.hasScheduledFrame, true);
     await tester.pump();
     tell(number - 1);

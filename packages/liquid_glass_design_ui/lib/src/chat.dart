@@ -307,7 +307,7 @@ class _BubbleState extends State<_Bubble>
       builder: (context, dark, strong) {
         // What I send, with white words: the accent, deeper where more contrast is asked for, also in dark.
         final fill = mine
-            ? accentUnderWhite(context, dark, strong)
+            ? pageAccent(context).underWhite.at(dark, strong)
             : _theirs.at(dark, strong);
         final words = mine ? const Color(0xFFFFFFFF) : _ink.at(dark, strong);
         return Eased(

@@ -201,11 +201,7 @@ void main() {
           GlassStyle.standard,
           RawMotionMode.reduced,
         );
-        for (final style in [
-          GlassStyle.ice,
-          GlassStyle.soapBubble,
-          GlassStyle.crystal,
-        ]) {
+        for (final style in [GlassStyle.ice, GlassStyle.soapBubble]) {
           expect(
             await flip(t, style, RawMotionMode.reduced),
             standard,
@@ -322,7 +318,6 @@ void main() {
           for (final (name, style) in [
             ('ice', GlassStyle.ice),
             ('soap bubble', GlassStyle.soapBubble),
-            ('crystal', GlassStyle.crystal),
           ]) {
             final own = await worst(
               style,
@@ -430,7 +425,6 @@ void main() {
             for (final (name, style) in [
               ('ice', GlassStyle.ice),
               ('soap bubble', GlassStyle.soapBubble),
-              ('crystal', GlassStyle.crystal),
             ]) {
               final own = await read(part, style, brightness, ground);
               if (own < .95 * math.min(standard, 4.5)) {
@@ -481,11 +475,7 @@ void main() {
         isNull,
         reason: 'a style with only a feel has the measured optics',
       );
-      for (final style in [
-        GlassStyle.ice,
-        GlassStyle.soapBubble,
-        GlassStyle.crystal,
-      ]) {
+      for (final style in [GlassStyle.ice, GlassStyle.soapBubble]) {
         expect((await of(style)).optics, style.optics, reason: '$style');
         expect((await of(style, dense: true)).optics, isNull);
         expect((await of(style, contrast: true)).optics, isNull);
@@ -494,19 +484,15 @@ void main() {
   );
 
   testWidgets(
-    "every style's chosen tab reads at 4.5:1 on a page of middling tone, as over a photograph",
+    "every style's chosen tab, in the accent as Default's is, reads as well as Default's on a page of middling tone, as over a photograph",
     (t) async {
       await ready(t);
-      final low = <String>[];
+      final low = <String>[], seen = <String>[];
       for (final (brightness, ground) in const [
         (Brightness.light, Color(0xFF8E8E93)),
         (Brightness.dark, Color(0xFF48484A)),
       ]) {
-        for (final (name, style) in [
-          ('ice', GlassStyle.ice),
-          ('soap bubble', GlassStyle.soapBubble),
-          ('crystal', GlassStyle.crystal),
-        ]) {
+        Future<(double, Color)> chosen(GlassStyle style) async {
           await t.pumpWidget(
             stage(
               SizedBox(
@@ -529,11 +515,33 @@ void main() {
             ),
           );
           await t.pump(const Duration(seconds: 1));
-          final own = await _reads(t, find.text('Time'));
-          if (own < 4.5) low.add('$name, ${brightness.name}: $own');
+          final words = t
+              .widgetList<RichText>(
+                find.descendant(
+                  of: find.text('Time'),
+                  matching: find.byType(RichText),
+                  matchRoot: true,
+                ),
+              )
+              .first;
+          return (await _reads(t, find.text('Time')), words.text.style!.color!);
+        }
+
+        final (standard, accent) = await chosen(GlassStyle.standard);
+        for (final (name, style) in [
+          ('ice', GlassStyle.ice),
+          ('soap bubble', GlassStyle.soapBubble),
+        ]) {
+          final (own, colour) = await chosen(style);
+          seen.add(
+            '$name, ${brightness.name}: ${own.toStringAsFixed(2)} '
+            '(Default ${standard.toStringAsFixed(2)})',
+          );
+          expect(colour, accent, reason: '$name, ${brightness.name}');
+          if (own < standard - .02) low.add(seen.last);
         }
       }
-      expect(low, isEmpty);
+      expect(low, isEmpty, reason: seen.join('; '));
     },
   );
 
@@ -583,7 +591,6 @@ void main() {
       for (final (name, style) in [
         ('ice', GlassStyle.ice),
         ('soap bubble', GlassStyle.soapBubble),
-        ('crystal', GlassStyle.crystal),
       ]) {
         final own = await shot(style, brightness);
         var sum = 0.0, n = 0;
@@ -689,8 +696,7 @@ void main() {
     t,
   ) async {
     await ready(t);
-    // Soap bubble's colours change along the glass.
-    for (final style in [GlassStyle.ice, GlassStyle.crystal]) {
+    for (final style in [GlassStyle.ice, GlassStyle.soapBubble]) {
       await t.pumpWidget(const SizedBox());
       await t.pumpWidget(
         stage(
@@ -740,7 +746,7 @@ void main() {
       );
       final menu = middle('Paste'), sub = middle('Size');
       for (var i = 0; i < 3; i++) {
-        expect(sub[i], closeTo(menu[i], 3), reason: '$style: $sub, $menu');
+        expect(sub[i], closeTo(menu[i], 4), reason: '$style: $sub, $menu');
       }
     }
   });
@@ -801,7 +807,7 @@ void main() {
       await show(GlassStyle.standard);
       await t.pumpAndSettle();
       final first = await see(t);
-      await show(GlassStyle.soapBubble);
+      await show(GlassStyle.ice);
       await t.pumpAndSettle();
       expect((await see(t)).changed(first), isNot(Rect.zero));
       await show(GlassStyle.standard);

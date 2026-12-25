@@ -8,7 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
 
-/// Keeps a picture of each frame as it was built for the screen.
+/// Keeps a picture of each frame that is asked for, as it was built for the screen.
 ///
 /// `toImage` on a boundary builds a scene a second time, after the frame: what is wrong only in the first one can't be seen there.
 class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
@@ -17,9 +17,13 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
 
   ui.Image? _seen;
 
+  // Drawing it takes most of a test's time, so only what is looked at is drawn.
+  var _looks = false;
+
   @override
   ui.SceneBuilder createSceneBuilder() =>
       _Builder(super.createSceneBuilder(), (scene) {
+        if (!_looks) return;
         final view = platformDispatcher.implicitView!.physicalSize;
         _seen?.dispose();
         _seen = scene.toImageSync(view.width.round(), view.height.round());
@@ -112,8 +116,12 @@ Future<Seen> see(
   WidgetTester t, [
   Duration wait = const Duration(microseconds: 16667),
 ]) async {
+  final binding = SceneBinding.instance.._looks = true;
+  // One at rest too.
+  t.binding.scheduleFrame();
   await t.pump(wait);
-  final image = SceneBinding.instance._seen!;
+  binding._looks = false;
+  final image = binding._seen!;
   final data = (await t.runAsync(() => image.toByteData()))!;
   return Seen._(data.buffer.asUint8List(), image.width, image.height);
 }

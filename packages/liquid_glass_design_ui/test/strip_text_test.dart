@@ -95,7 +95,7 @@ void main() {
   );
 
   testWidgets("Show Sidebar's symbol grows as the names do", (t) async {
-    // The window it draws: 23 by 18, corners of 3.6.
+    // The window it draws: 23 by 18 with corners of 3.6 in a bar, and .78 of that on a strip.
     for (final (mac, scale, grown) in [
       (false, 1.0, 1.0),
       (false, 19 / 17, 19 / 17),
@@ -114,17 +114,17 @@ void main() {
           final window = arguments.first as RRect;
           expect(
             window.width,
-            closeTo(23 * grown, .001),
+            closeTo(.78 * 23 * grown, .001),
             reason: '$mac $scale',
           );
           expect(
             window.height,
-            closeTo(18 * grown, .001),
+            closeTo(.78 * 18 * grown, .001),
             reason: '$mac $scale',
           );
           expect(
             window.tlRadiusX,
-            closeTo(3.6 * grown, .001),
+            closeTo(.78 * 3.6 * grown, .001),
             reason: '$mac $scale',
           );
           return true;

@@ -321,6 +321,7 @@ void main() {
         await t.pumpWidget(const SizedBox());
       }
       // On its way: Apple's foot where the keyboard's top was, four frames of a recording (the keyboard 7 points higher than it shows there).
+      keys.value = 0;
       await show(t, const [medium], upright);
       for (final (keyboard, foot) in [
         (1080.0, 871.0),

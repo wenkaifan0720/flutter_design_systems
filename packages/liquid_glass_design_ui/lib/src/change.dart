@@ -14,6 +14,7 @@ typedef GlassLook = ({
   bool dense,
   bool contrast,
   Color? tint,
+  GlassFade? fade,
   bool column,
   bool read,
   GlassOptics? optics,
@@ -32,6 +33,7 @@ GlassLook lookOf(
   Brightness? brightness, [
   Color? tint,
   double? panel,
+  GlassFade? fade,
 ]) {
   final needs = Needs.of(context),
       style = pageStyle(context),
@@ -50,6 +52,7 @@ GlassLook lookOf(
     dense: needs.dense,
     contrast: needs.contrast,
     tint: tint,
+    fade: fade,
     column:
         kind == GlassKind.regular &&
         context.dependOnInheritedWidgetOfExactType<ColumnGlass>() != null,
@@ -129,11 +132,12 @@ class GlassFromBar extends InheritedWidget {
         dense: look.dense,
         contrast: look.contrast,
         tint: from.tint,
+        fade: null,
         column: false,
         read: false,
         optics: !material || look.dense || look.contrast || from.tint != null
             ? null
-            : barStyle(style).optics,
+            : barOptics(style.optics),
         thin: 0.0,
       ),
       share: math.max(from.share, 0),

@@ -17,7 +17,6 @@ void main() {
     (GlassStyle.standard, 'standard'),
     (GlassStyle.ice, 'ice'),
     (GlassStyle.soapBubble, 'soap bubble'),
-    (GlassStyle.crystal, 'crystal'),
   ]) {
     for (final light in Brightness.values) {
       testWidgets(

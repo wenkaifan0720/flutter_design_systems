@@ -192,6 +192,7 @@ class _Look extends InheritedWidget {
 
   // Words an app puts on clear glass over a photograph are light, as on Apple's, and the photograph is a little darker for them.
   bool lightOn(bool photo) => !dark && clear && photo;
+  Brightness over(bool photo) => lightOn(photo) ? Brightness.dark : brightness;
 
   bool on(_Switch which) => switch (which) {
     _Switch.dark => dark,
@@ -271,7 +272,7 @@ class _Parts extends StatefulWidget {
   State<_Parts> createState() => _PartsState();
 }
 
-class _PartsState extends State<_Parts> {
+class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   static const _blue = Color(0xFF0A7AFF),
       _green = Color(0xFF30C552),
       _orange = Color(0xFFFF9500);
@@ -295,7 +296,10 @@ class _PartsState extends State<_Parts> {
     ('Bergen', 'Norway', 2),
   ];
 
-  final _scroll = ScrollController(), _mini = ScrollController();
+  final _scroll = ScrollController(),
+      _mini = ScrollController(),
+      _away = ScrollController();
+  final _awayTab = ValueNotifier(0);
   final _keys = {
     for (final g in _Group.values) g: GlobalKey(debugLabel: g.title),
   };
@@ -314,9 +318,17 @@ class _PartsState extends State<_Parts> {
 
   // Controls.
   bool _on = true, _off = false, _fab = false;
-  final _level = ValueNotifier(.4), _steps = ValueNotifier(3.0);
+  final _level = ValueNotifier(.4),
+      _steps = ValueNotifier(3.0),
+      _marked = ValueNotifier(15.0),
+      _named = ValueNotifier(.5),
+      _balance = ValueNotifier(.3),
+      _inset = ValueNotifier(8.0);
   final _span = ValueNotifier(const RawRangeValues(2, 7));
+  final _turn = ValueNotifier(0.0);
   final _segment = ValueNotifier(1),
+      _format = ValueNotifier({0, 2}),
+      _meals = ValueNotifier({'Breakfast'}),
       _tab = ValueNotifier(0),
       _strip = ValueNotifier(1),
       _rail = ValueNotifier(0);
@@ -335,7 +347,20 @@ class _PartsState extends State<_Parts> {
 
   // Fields.
   final _name = TextEditingController(text: 'Mira Okafor');
-  double _guests = 2, _nights = 3;
+  double _guests = 2, _nights = 3, _people = 2;
+  double? _price = 84.5;
+  List<String> _tokens = const ['Lisbon', 'Mira'];
+  String? _town = 'Lisbon';
+  final _oldPassword = TextEditingController(text: 'lighthouse');
+  List<String> _written = const ['Leaving the harbour now.'];
+  bool _attached = false, _wrongPassword = false;
+
+  // Lists.
+  final _files = RawTreeController<String>(
+    roots: const ['Walks', 'Photos', 'Notes.txt'],
+    childrenOf: (name) => _folders[name] ?? const [],
+    expanded: const ['Walks'],
+  );
   bool _right = false;
   String? _wrong;
   int _round = 0;
@@ -370,6 +395,9 @@ class _PartsState extends State<_Parts> {
 
   // Overlays.
   bool _popover = false, _placed = false, _sheet = false, _unfold = false;
+  // The sheet's height, whether the page answers under it, and whether only its button closes it.
+  double _sheetHeight = .5;
+  bool _pageAnswers = false, _sheetStays = false;
   String _order = 'Name'; // what Sort by is set to
   int _toasts = 0;
 
@@ -396,7 +424,11 @@ class _PartsState extends State<_Parts> {
   // Navigation.
   int _shelfNo = 0, _stayNo = 0, _pageNo = 4;
   bool _inspecting = false;
-  GlassSplitColumns _columns = GlassSplitColumns.all;
+  GlassSplitColumns _columns = GlassSplitColumns.all,
+      _pictureColumns = GlassSplitColumns.all;
+  int _walkNo = 0;
+  GlassSplitColumns _tabColumns = GlassSplitColumns.detailOnly;
+  int _tabPlace = 0;
   static const _path = ['Photos', '2026', 'Portugal', 'Coast', 'Nazaré'];
   List<String> _crumbs = _path;
 
@@ -415,11 +447,9 @@ class _PartsState extends State<_Parts> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Straight to the group the address names.
-    final segments = Uri.parse(Uri.base.fragment).pathSegments;
-    final group = Catalogue.addressed && segments.length > 1
-        ? _Group.values.where((g) => g.name == segments[1]).firstOrNull
-        : null;
+    final group = _addressed(Uri.parse(Uri.base.fragment));
     if (group != null) {
       WidgetsBinding.instance.addPostFrameCallback(
         (_) => _jump(group, at: true),
@@ -427,19 +457,50 @@ class _PartsState extends State<_Parts> {
     }
   }
 
+  // The group an address names, as #/parts/display does.
+  static _Group? _addressed(Uri address) {
+    final segments = address.pathSegments;
+    return segments.length > 1 && segments.first == 'parts'
+        ? _Group.values.where((g) => g.name == segments[1]).firstOrNull
+        : null;
+  }
+
+  // An address opened in a tab that shows the page already changes only what follows #, and the page isn't loaded again: the group it
+  // names is reached from here.
+  @override
+  Future<bool> didPushRouteInformation(
+    RouteInformation routeInformation,
+  ) async {
+    final group = _addressed(routeInformation.uri);
+    if (group == null || !mounted) return false;
+    _jump(group, at: true);
+    return true;
+  }
+
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _scroll.dispose();
     _mini.dispose();
+    _away.dispose();
+    _awayTab.dispose();
     _select.dispose();
     _name.dispose();
+    _oldPassword.dispose();
+    _files.dispose();
     for (final value in [
       _pane,
       _drop,
+      _inset,
       _level,
       _steps,
+      _marked,
+      _named,
+      _balance,
       _span,
       _segment,
+      _format,
+      _meals,
       _tab,
       _strip,
       _rail,
@@ -496,7 +557,11 @@ class _PartsState extends State<_Parts> {
       open: _sheet,
       onOpenChanged: (open) => setState(() => _sheet = open),
       brightness: look.brightness,
-      heights: const [.5, 1],
+      heights: const [280, .5, 1],
+      height: _sheetHeight,
+      onHeightChanged: (height) => setState(() => _sheetHeight = height),
+      undimmedUpTo: _pageAnswers ? .5 : null,
+      dismissible: !_sheetStays,
       semanticLabel: 'A sheet',
       content: _sheetContent,
       // The page has the keyboard from the start, before the little app on it can ask for it.
@@ -723,6 +788,7 @@ class _PartsState extends State<_Parts> {
           onChanged: (photo) => setState(() => _photo[group] = photo),
           brightness: look.brightness,
           semanticLabel: 'What lies under ${group.title.toLowerCase()}',
+          tabs: true,
           children: const {true: Text('Photograph'), false: Text('Page')},
         ),
       ],
@@ -863,7 +929,7 @@ class _PartsState extends State<_Parts> {
     );
   }
 
-  // A plain surface for parts that pair words with a control, as a grouped list's card.
+  // A plain surface, as a grouped list's card: for parts without glass, which would be lost on a photograph, and for words beside a control.
   Widget _card(
     _Look look,
     Widget child, {
@@ -1117,143 +1183,351 @@ class _PartsState extends State<_Parts> {
           _Tile(
             'Switch',
             'On, off, and both that can’t be used.',
-            (photo) => Wrap(
-              spacing: 20,
-              runSpacing: 12,
-              alignment: WrapAlignment.center,
-              children: [
-                GlassSwitch(
-                  value: _on,
-                  onChanged: (on) => setState(() => _on = on),
-                  brightness: b,
-                  semanticLabel: 'Wi-Fi',
-                ),
-                GlassSwitch(
-                  value: _off,
-                  onChanged: (on) => setState(() => _off = on),
-                  brightness: b,
-                  semanticLabel: 'Bluetooth',
-                ),
-                GlassSwitch(
-                  value: true,
-                  onChanged: null,
-                  brightness: b,
-                  semanticLabel: 'Location',
-                ),
-                GlassSwitch(
-                  value: false,
-                  onChanged: null,
-                  brightness: b,
-                  semanticLabel: 'Hotspot',
-                ),
-              ],
+            (photo) => _card(
+              look,
+              Wrap(
+                spacing: 20,
+                runSpacing: 12,
+                alignment: WrapAlignment.center,
+                children: [
+                  GlassSwitch(
+                    value: _on,
+                    onChanged: (on) => setState(() => _on = on),
+                    brightness: b,
+                    semanticLabel: 'Wi-Fi',
+                  ),
+                  GlassSwitch(
+                    value: _off,
+                    onChanged: (on) => setState(() => _off = on),
+                    brightness: b,
+                    semanticLabel: 'Bluetooth',
+                  ),
+                  GlassSwitch(
+                    value: true,
+                    onChanged: null,
+                    brightness: b,
+                    semanticLabel: 'Location',
+                  ),
+                  GlassSwitch(
+                    value: false,
+                    onChanged: null,
+                    brightness: b,
+                    semanticLabel: 'Hotspot',
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Slider',
-            'Free, in five steps, and one that can’t be used.',
-            (photo) => Column(
-              spacing: 18,
-              children: [
-                _with(
-                  _level,
-                  (level) => GlassSlider(
-                    value: level,
-                    onChanged: (v) => _level.value = v,
-                    brightness: b,
-                    semanticLabel: 'Volume',
+            'Free, in five steps, on marks, stopping at marks with names, from the middle, and without a knob; the last can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 18,
+                children: [
+                  _with(
+                    _level,
+                    (level) => GlassSlider(
+                      value: level,
+                      onChanged: (v) => _level.value = v,
+                      brightness: b,
+                      semanticLabel: 'Volume',
+                    ),
                   ),
-                ),
-                _with(
-                  _steps,
-                  (steps) => GlassSlider(
-                    value: steps,
-                    min: 0,
-                    max: 5,
-                    step: 1,
-                    onChanged: (v) => _steps.value = v,
-                    brightness: b,
-                    semanticLabel: 'Stars',
+                  _with(
+                    _steps,
+                    (steps) => GlassSlider(
+                      value: steps,
+                      min: 0,
+                      max: 5,
+                      step: 1,
+                      onChanged: (v) => _steps.value = v,
+                      brightness: b,
+                      semanticLabel: 'Stars',
+                    ),
                   ),
-                ),
-                GlassSlider(
-                  value: .6,
-                  onChanged: null,
-                  brightness: b,
-                  semanticLabel: 'Brightness',
-                ),
-              ],
+                  _with(
+                    _marked,
+                    (marked) => GlassSlider(
+                      value: marked,
+                      max: 60,
+                      ticks: const [
+                        GlassSliderTick(0),
+                        GlassSliderTick(5),
+                        GlassSliderTick(15),
+                        GlassSliderTick(30),
+                        GlassSliderTick(60),
+                      ],
+                      onChanged: (v) => _marked.value = v,
+                      brightness: b,
+                      semanticLabel: 'Remind me before',
+                      semanticFormatterCallback: (v) => '${v.round()} minutes',
+                    ),
+                  ),
+                  _with(
+                    _named,
+                    (named) => GlassSlider(
+                      value: named,
+                      ticks: const [
+                        GlassSliderTick(0, label: 'Slow'),
+                        GlassSliderTick(.5, label: 'Normal'),
+                        GlassSliderTick(1, label: 'Fast'),
+                      ],
+                      onChanged: (v) => _named.value = v,
+                      brightness: b,
+                      semanticLabel: 'Speed',
+                    ),
+                  ),
+                  _with(
+                    _balance,
+                    (balance) => GlassSlider(
+                      value: balance,
+                      min: -1,
+                      neutralValue: 0,
+                      onChanged: (v) => _balance.value = v,
+                      brightness: b,
+                      semanticLabel: 'Balance',
+                    ),
+                  ),
+                  _with(
+                    _level,
+                    (level) => GlassSlider(
+                      value: level,
+                      showThumb: false,
+                      onChanged: (v) => _level.value = v,
+                      brightness: b,
+                      semanticLabel: 'Volume without a knob',
+                    ),
+                  ),
+                  GlassSlider(
+                    value: .6,
+                    onChanged: null,
+                    brightness: b,
+                    semanticLabel: 'Brightness',
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Range slider',
             'Two knobs with the span between them; the second can’t be used.',
-            (photo) => Column(
-              spacing: 18,
-              children: [
-                _with(
-                  _span,
-                  (span) => GlassRangeSlider(
-                    values: span,
-                    min: 1,
-                    max: 12,
-                    step: 1,
-                    minGap: 1,
-                    brightness: b,
-                    startLabel: 'Shortest',
-                    endLabel: 'Longest',
-                    semanticFormatterCallback: (v) => '${v.round()} km',
-                    spanLabel: (v) =>
-                        '${v.start.round()} to ${v.end.round()} km',
-                    onChanged: (v) => _span.value = RawRangeValues(
-                      v.start.roundToDouble(),
-                      v.end.roundToDouble(),
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 18,
+                children: [
+                  _with(
+                    _span,
+                    (span) => GlassRangeSlider(
+                      values: span,
+                      min: 1,
+                      max: 12,
+                      step: 1,
+                      minGap: 1,
+                      brightness: b,
+                      startLabel: 'Shortest',
+                      endLabel: 'Longest',
+                      semanticFormatterCallback: (v) => '${v.round()} km',
+                      spanLabel: (v) =>
+                          '${v.start.round()} to ${v.end.round()} km',
+                      onChanged: (v) => _span.value = v,
                     ),
                   ),
-                ),
-                GlassRangeSlider(
-                  values: const RawRangeValues(.2, .7),
-                  onChanged: null,
-                  brightness: b,
-                  startLabel: 'From',
-                  endLabel: 'To',
-                ),
-              ],
+                  GlassRangeSlider(
+                    values: const RawRangeValues(.2, .7),
+                    onChanged: null,
+                    brightness: b,
+                    startLabel: 'From',
+                    endLabel: 'To',
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
+          ),
+          _Tile(
+            'Ruler',
+            'A turn set on a scale that slides under its lit mark, as Photos’ straighten scale; the app shows the value. Below, one that can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 12,
+                children: [
+                  _with(
+                    _turn,
+                    (turn) => Column(
+                      spacing: 6,
+                      children: [
+                        ExcludeSemantics(
+                          child: Text(
+                            '${turn.floor()}°',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ),
+                        GlassRuler(
+                          value: turn,
+                          min: -45,
+                          max: 45,
+                          step: 1,
+                          origin: 0,
+                          brightness: b,
+                          semanticLabel: 'Straighten',
+                          semanticFormatterCallback: (v) => '${v.floor()}°',
+                          onChanged: (v) => _turn.value = v,
+                        ),
+                      ],
+                    ),
+                  ),
+                  GlassRuler(
+                    value: 9,
+                    min: -45,
+                    max: 45,
+                    origin: 0,
+                    brightness: b,
+                    semanticLabel: 'Straighten',
+                    onChanged: null,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
           ),
           _Tile(
             'Segmented control',
             'One of a few; below, one that can’t be used.',
-            (photo) => Column(
-              spacing: 18,
-              children: [
-                _with(
-                  _segment,
-                  (segment) => GlassSegmentedControl<int>(
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 18,
+                children: [
+                  _with(
+                    _segment,
+                    (segment) => GlassSegmentedControl<int>(
+                      value: segment,
+                      onChanged: (i) => _segment.value = i,
+                      brightness: b,
+                      semanticLabel: 'Period',
+                      children: const {
+                        0: Text('Day'),
+                        1: Text('Week'),
+                        2: Text('Month'),
+                      },
+                    ),
+                  ),
+                  GlassSegmentedControl<int>(
+                    value: 0,
+                    onChanged: null,
+                    brightness: b,
+                    semanticLabel: 'Map',
+                    children: const {
+                      0: Text('Map'),
+                      1: Text('Transit'),
+                      2: Text('Satellite'),
+                    },
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
+          ),
+          _Tile(
+            'Segmented control in a bar',
+            'A pane of the bar’s glass there.',
+            (photo) => _with(
+              _segment,
+              (segment) => GlassToolbar(
+                children: [
+                  GlassSegmentedControl<int>(
                     value: segment,
                     onChanged: (i) => _segment.value = i,
                     brightness: b,
-                    semanticLabel: 'Period',
+                    semanticLabel: 'Period in a bar',
                     children: const {
                       0: Text('Day'),
                       1: Text('Week'),
                       2: Text('Month'),
                     },
                   ),
-                ),
-                GlassSegmentedControl<int>(
-                  value: 0,
-                  onChanged: null,
-                  brightness: b,
-                  semanticLabel: 'Map',
-                  children: const {
-                    0: Text('Map'),
-                    1: Text('Transit'),
-                    2: Text('Satellite'),
-                  },
-                ),
-              ],
+                ],
+              ),
             ),
+          ),
+          _Tile(
+            'Toggle group',
+            'Any number on at once: a text’s look, and meals that come with a stay.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 18,
+                children: [
+                  _with(
+                    _format,
+                    (format) => GlassToggleGroup<int>(
+                      values: format,
+                      onChanged: (values) => _format.value = values,
+                      brightness: b,
+                      semanticLabel: 'Format',
+                      semanticLabels: const {
+                        0: 'Bold',
+                        1: 'Italic',
+                        2: 'Underline',
+                        3: 'Strikethrough',
+                      },
+                      children: const {
+                        0: Text(
+                          'B',
+                          style: TextStyle(fontWeight: FontWeight.w800),
+                        ),
+                        1: Text(
+                          'I',
+                          style: TextStyle(fontStyle: FontStyle.italic),
+                        ),
+                        2: Text(
+                          'U',
+                          style: TextStyle(
+                            decoration: TextDecoration.underline,
+                          ),
+                        ),
+                        3: Text(
+                          'S',
+                          style: TextStyle(
+                            decoration: TextDecoration.lineThrough,
+                          ),
+                        ),
+                      },
+                    ),
+                  ),
+                  _with(
+                    _meals,
+                    (meals) => GlassToggleGroup<String>(
+                      values: meals,
+                      onChanged: (values) => _meals.value = values,
+                      brightness: b,
+                      semanticLabel: 'Meals',
+                      children: const {
+                        'Breakfast': Text('Breakfast'),
+                        'Lunch': Text('Lunch'),
+                        'Dinner': Text('Dinner'),
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
           ),
           _Tile(
             'Chips',
@@ -1301,21 +1575,12 @@ class _PartsState extends State<_Parts> {
                   direction: look.rtl
                       ? AxisDirection.right
                       : AxisDirection.left,
-                  diameter: 56,
                   kind: k,
                   brightness: b,
                   tint: _blue,
                   semanticLabel: 'New',
-                  icon: const _Icon(
-                    _Glyph.plus,
-                    color: Color(0xFFFFFFFF),
-                    size: 26,
-                  ),
-                  openIcon: const _Icon(
-                    _Glyph.close,
-                    color: Color(0xFFFFFFFF),
-                    size: 26,
-                  ),
+                  icon: const _Icon(_Glyph.plus, color: Color(0xFFFFFFFF)),
+                  openIcon: const _Icon(_Glyph.close, color: Color(0xFFFFFFFF)),
                   actions: [
                     for (final (glyph, label) in const [
                       (_Glyph.photo, 'Photo'),
@@ -1511,7 +1776,7 @@ class _PartsState extends State<_Parts> {
               children: [
                 GlassButtonGroup(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   items: [
                     GlassBarItem(
                       icon: const _Icon(_Glyph.share),
@@ -1523,7 +1788,7 @@ class _PartsState extends State<_Parts> {
                 // More opens a menu out of the group, as a bar's ··· does.
                 GlassButtonGroup(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   items: [
                     GlassBarItem(
                       icon: const _Icon(_Glyph.star),
@@ -1561,14 +1826,14 @@ class _PartsState extends State<_Parts> {
                 ),
                 GlassButtonGroup(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   items: [
                     GlassBarItem(label: const Text('Edit'), onPressed: () {}),
                   ],
                 ),
                 GlassButtonGroup(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   tint: _blue,
                   items: [
                     GlassBarItem(
@@ -1580,7 +1845,7 @@ class _PartsState extends State<_Parts> {
                 ),
                 GlassButtonGroup(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   items: [
                     GlassBarItem(
                       icon: const _Icon(_Glyph.trash),
@@ -1610,7 +1875,7 @@ class _PartsState extends State<_Parts> {
                     index: tab,
                     onChanged: (i) => _tab.value = i,
                     kind: k,
-                    brightness: b,
+                    brightness: look.over(photo),
                     semanticLabel: 'Sections',
                   ),
                 ),
@@ -1619,7 +1884,7 @@ class _PartsState extends State<_Parts> {
                   index: 0,
                   onChanged: null,
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   semanticLabel: 'Sections, off',
                 ),
               ],
@@ -1634,8 +1899,9 @@ class _PartsState extends State<_Parts> {
                 tabs: _tabs,
                 index: strip,
                 onChanged: (i) => _strip.value = i,
+                search: const GlassSearchTab(),
                 kind: k,
-                brightness: b,
+                brightness: look.over(photo),
                 semanticLabel: 'Views',
               ),
             ),
@@ -1650,7 +1916,7 @@ class _PartsState extends State<_Parts> {
                 index: rail,
                 onChanged: (i) => _rail.value = i,
                 kind: k,
-                brightness: b,
+                brightness: look.over(photo),
                 semanticLabel: 'Places',
               ),
             ),
@@ -1687,7 +1953,7 @@ class _PartsState extends State<_Parts> {
                     index: tab,
                     onChanged: (i) => _tab.value = i,
                     kind: k,
-                    brightness: b,
+                    brightness: look.over(photo),
                     semanticLabel: 'Sections with badges',
                   ),
                 ),
@@ -1702,7 +1968,7 @@ class _PartsState extends State<_Parts> {
                       child: GlassButton.round(
                         onPressed: () {},
                         kind: k,
-                        brightness: b,
+                        brightness: look.over(photo),
                         semanticLabel: 'Notifications',
                         icon: _Icon(
                           _Glyph.bell,
@@ -1718,7 +1984,7 @@ class _PartsState extends State<_Parts> {
                       child: GlassButton.round(
                         onPressed: () {},
                         kind: k,
-                        brightness: b,
+                        brightness: look.over(photo),
                         semanticLabel: 'Photos',
                         icon: _Icon(
                           _Glyph.photo,
@@ -1737,6 +2003,13 @@ class _PartsState extends State<_Parts> {
             'App shell',
             'Pages come in from the side; swipe from the frame’s edge, or tap Back, to go back.',
             (photo) => _app(look),
+            stage: false,
+          ),
+          _Tile(
+            'Bars that give way',
+            'Scroll down: the bar at the top goes and the tab bar shrinks, as on an iPhone. Scroll up: the bar at the top comes back; the tab bar at the top, or with a tap of its circle.',
+            (photo) => _givingWay(look),
+            wide: true,
             stage: false,
           ),
         ];
@@ -1766,6 +2039,297 @@ class _PartsState extends State<_Parts> {
           ),
         );
         return [
+          _Tile(
+            'Picture under the sidebar',
+            'The picture at the top of the page goes on under the sidebar’s glass, mirrored and blurred, as on an iPad, and the words over it stay beside the sidebar. Hide the sidebar and the picture is as wide as the page.',
+            (photo) => _framed(
+              look,
+              compact: 420,
+              wide: 560,
+              // No safe area, and its own page for the glass to look through.
+              child: MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                removeBottom: true,
+                removeLeft: true,
+                removeRight: true,
+                child: GlassScope(
+                  child: ColoredBox(
+                    color: look.page,
+                    child: GlassSplitView(
+                      columns: _pictureColumns,
+                      onColumnsChanged: (columns) =>
+                          setState(() => _pictureColumns = columns),
+                      sidebar: GlassSidebar<int>(
+                        title: const Text('Walks'),
+                        value: _walkNo,
+                        onChanged: (walk) => setState(() => _walkNo = walk),
+                        brightness: b,
+                        sections: const [
+                          GlassSidebarSection(
+                            items: [
+                              GlassSidebarItem(
+                                value: 0,
+                                icon: _Icon(_Glyph.home),
+                                label: Text('Coast'),
+                              ),
+                              GlassSidebarItem(
+                                value: 1,
+                                icon: _Icon(_Glyph.star),
+                                label: Text('Hills'),
+                              ),
+                              GlassSidebarItem(
+                                value: 2,
+                                icon: _Icon(_Glyph.photo),
+                                label: Text('Towns'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                      detail: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: ListView(
+                              padding: EdgeInsets.only(top: _underBar(context)),
+                              children: [
+                                // The words lie over the picture, not in it, and keep beside the sidebar.
+                                Stack(
+                                  children: [
+                                    GlassBackgroundExtension(
+                                      child: Image.asset(
+                                        'assets/cliffs.jpg',
+                                        height: 200,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                    const Positioned(
+                                      left: 0,
+                                      right: 0,
+                                      bottom: 0,
+                                      child: SafeArea(
+                                        top: false,
+                                        bottom: false,
+                                        child: Padding(
+                                          padding: EdgeInsets.fromLTRB(
+                                            20,
+                                            0,
+                                            20,
+                                            14,
+                                          ),
+                                          child: Text(
+                                            'Coast path',
+                                            style: TextStyle(
+                                              color: Color(0xFFFFFFFF),
+                                              fontSize: 28,
+                                              fontWeight: FontWeight.w700,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                for (var i = 1; i <= 8; i++)
+                                  SafeArea(
+                                    top: false,
+                                    bottom: false,
+                                    child: Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                        20,
+                                        12,
+                                        20,
+                                        12,
+                                      ),
+                                      child: Text(
+                                        'Stop $i',
+                                        style: TextStyle(color: look.ink),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            child: bar('Coast'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            wide: true,
+            stage: false,
+          ),
+          _Tile(
+            'Tabs that become a sidebar',
+            'An iPad’s tabs along the top, which open into the sidebar with Show Sidebar. Where they don’t fit they come in pages, Search at the end of each; the Collections section is one tab of them.',
+            (photo) {
+              const names = ['Today', 'Places', 'Friends', 'Activity', 'You'],
+                  glyphs = [
+                    _Glyph.home,
+                    _Glyph.grid,
+                    _Glyph.person,
+                    _Glyph.dial,
+                    _Glyph.star,
+                  ],
+                  kept = ['Coast', 'Hills', 'Towns'];
+              // The places: the five tabs, Coast, Hills and Towns in Collections, and Search.
+              final place = _tabPlace,
+                  title = place == 8
+                      ? 'Search'
+                      : place >= 5
+                      ? kept[place - 5]
+                      : names[place];
+              final shown = _tabColumns != GlassSplitColumns.detailOnly;
+              return _framed(
+                look,
+                compact: 420,
+                wide: 560,
+                child: MediaQuery.removePadding(
+                  context: context,
+                  removeTop: true,
+                  removeBottom: true,
+                  removeLeft: true,
+                  removeRight: true,
+                  child: GlassScope(
+                    child: ColoredBox(
+                      color: look.page,
+                      child: GlassSplitView.tabs(
+                        columns: _tabColumns,
+                        onColumnsChanged: (columns) =>
+                            setState(() => _tabColumns = columns),
+                        sidebar: GlassSidebar<int>.tabs(
+                          header: const Text('Walks'),
+                          value: place,
+                          onChanged: (p) => setState(() => _tabPlace = p),
+                          brightness: b,
+                          sections: [
+                            GlassSidebarSection(
+                              items: [
+                                for (final (i, name) in names.indexed)
+                                  GlassSidebarItem(
+                                    value: i,
+                                    icon: _Icon(glyphs[i]),
+                                    label: Text(name),
+                                  ),
+                                const GlassSidebarItem(
+                                  value: 8,
+                                  icon: _Icon(_Glyph.search),
+                                  label: Text('Search'),
+                                ),
+                              ],
+                            ),
+                            GlassSidebarSection(
+                              title: const Text('Collections'),
+                              items: [
+                                for (final (i, name) in kept.indexed)
+                                  GlassSidebarItem(
+                                    value: 5 + i,
+                                    icon: const _Icon(_Glyph.drop),
+                                    label: Text(name),
+                                  ),
+                              ],
+                            ),
+                          ],
+                        ),
+                        detail: Stack(
+                          children: [
+                            Positioned.fill(
+                              child: ListView(
+                                padding: EdgeInsets.only(
+                                  top: _underBar(context),
+                                ),
+                                children: [
+                                  GlassBackgroundExtension(
+                                    child: Image.asset(
+                                      'assets/cliffs.jpg',
+                                      height: 160,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  ),
+                                  for (var i = 1; i <= 8; i++)
+                                    SafeArea(
+                                      top: false,
+                                      bottom: false,
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(
+                                          20,
+                                          12,
+                                          20,
+                                          12,
+                                        ),
+                                        child: Text(
+                                          '$title $i',
+                                          style: TextStyle(color: look.ink),
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              top: 0,
+                              left: 0,
+                              right: 0,
+                              child: shown
+                                  ? bar(title)
+                                  // With the sidebar hidden the tabs are along the top, Collections one of them.
+                                  : Padding(
+                                      padding: const EdgeInsets.only(top: 6),
+                                      child: Center(
+                                        child: GlassTabBar.strip(
+                                          tabs: [
+                                            for (final name in names)
+                                              GlassTab(label: name),
+                                            const GlassTab(
+                                              label: 'Collections',
+                                            ),
+                                          ],
+                                          index: place == 8
+                                              ? 6
+                                              : place >= 5
+                                              ? 5
+                                              : place,
+                                          // Collections chosen opens its first place.
+                                          onChanged: (i) => setState(
+                                            () => _tabPlace = i == 6
+                                                ? 8
+                                                : i == 5
+                                                ? (place >= 5 && place < 8
+                                                      ? place
+                                                      : 5)
+                                                : i,
+                                          ),
+                                          onShowSidebar: () => setState(
+                                            () => _tabColumns =
+                                                GlassSplitColumns.all,
+                                          ),
+                                          search: const GlassSearchTab(),
+                                          brightness: b,
+                                          semanticLabel: 'Walks',
+                                        ),
+                                      ),
+                                    ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              );
+            },
+            wide: true,
+            stage: false,
+          ),
           _Tile(
             'Sidebar, list and page',
             'An iPad’s split view of a sidebar, a list and a page, which becomes a stack on a phone.',
@@ -2006,7 +2570,7 @@ class _PartsState extends State<_Parts> {
           ),
           _Tile(
             'Pagination',
-            'Pages in a row, with chevrons that step back and on.',
+            'Pages between a step back and on: on an iPad or a Mac places on glass, the page shown a drop that goes where you touch; on a phone "3 of 12" with a menu.',
             (photo) => _card(
               look,
               padding: const EdgeInsets.all(18),
@@ -2390,59 +2954,69 @@ class _PartsState extends State<_Parts> {
           _Tile(
             'Text field',
             'A name; a password; several lines; one that can’t be used.',
-            (photo) => Column(
-              spacing: 14,
-              children: [
-                GlassTextField(
-                  controller: _name,
-                  hintText: 'Name',
-                  semanticLabel: 'Name',
-                  brightness: b,
-                ),
-                GlassTextField(
-                  hintText: 'Password',
-                  semanticLabel: 'Password',
-                  obscureText: true,
-                  brightness: b,
-                ),
-                GlassTextField(
-                  hintText: 'Notes',
-                  semanticLabel: 'Notes',
-                  minLines: 3,
-                  maxLines: 5,
-                  brightness: b,
-                ),
-                GlassTextField(
-                  hintText: 'Not now',
-                  semanticLabel: 'Not now',
-                  enabled: false,
-                  brightness: b,
-                ),
-              ],
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 14,
+                children: [
+                  GlassTextField(
+                    controller: _name,
+                    hintText: 'Name',
+                    semanticLabel: 'Name',
+                    brightness: b,
+                  ),
+                  GlassTextField(
+                    hintText: 'Password',
+                    semanticLabel: 'Password',
+                    obscureText: true,
+                    brightness: b,
+                  ),
+                  GlassTextField(
+                    hintText: 'Notes',
+                    semanticLabel: 'Notes',
+                    minLines: 3,
+                    maxLines: 5,
+                    brightness: b,
+                  ),
+                  GlassTextField(
+                    hintText: 'Not now',
+                    semanticLabel: 'Not now',
+                    enabled: false,
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Bordered text field',
             'As laid on a page; below, one that can’t be used.',
-            (photo) => Column(
-              spacing: 14,
-              children: [
-                GlassTextField(
-                  hintText: 'Email',
-                  semanticLabel: 'Email',
-                  fieldStyle: GlassTextFieldStyle.bordered,
-                  keyboardType: TextInputType.emailAddress,
-                  brightness: b,
-                ),
-                GlassTextField(
-                  hintText: 'Phone',
-                  semanticLabel: 'Phone',
-                  fieldStyle: GlassTextFieldStyle.bordered,
-                  enabled: false,
-                  brightness: b,
-                ),
-              ],
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 14,
+                children: [
+                  GlassTextField(
+                    hintText: 'Email',
+                    semanticLabel: 'Email',
+                    fieldStyle: GlassTextFieldStyle.bordered,
+                    keyboardType: TextInputType.emailAddress,
+                    brightness: b,
+                  ),
+                  GlassTextField(
+                    hintText: 'Phone',
+                    semanticLabel: 'Phone',
+                    fieldStyle: GlassTextFieldStyle.bordered,
+                    enabled: false,
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Search field',
@@ -2450,15 +3024,21 @@ class _PartsState extends State<_Parts> {
             (photo) => Column(
               spacing: 18,
               children: [
-                GlassSearchField(kind: k, brightness: b),
+                GlassSearchField(kind: k, brightness: look.over(photo)),
                 GlassSearchField(
                   kind: k,
-                  brightness: b,
+                  brightness: look.over(photo),
                   enabled: false,
                   hintText: 'Search places',
                 ),
               ],
             ),
+          ),
+          _Tile(
+            'Buttons over the keyboard',
+            'Tap a field: Bold, Italic and List ride on the keyboard’s top, from one field to the next, and Done puts the keyboard away. In a desktop browser a drawn keyboard stands in for a phone’s.',
+            (photo) => _overKeys(look),
+            stage: false,
           ),
           _Tile(
             'Search in a bar',
@@ -2556,6 +3136,155 @@ class _PartsState extends State<_Parts> {
                 ],
               ),
             ),
+            stage: false,
+          ),
+          _Tile(
+            'Number field',
+            'Typed, or stepped with the stepper or the arrow keys; a price by halves; the last can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 12,
+                children: [
+                  GlassNumberField(
+                    label: const Text('Guests'),
+                    value: _people,
+                    min: 1,
+                    max: 12,
+                    brightness: b,
+                    onChanged: (v) => setState(() => _people = v ?? 1),
+                  ),
+                  GlassNumberField(
+                    label: const Text('Price'),
+                    value: _price,
+                    min: 0,
+                    max: 9999,
+                    step: .5,
+                    brightness: b,
+                    onChanged: (v) => setState(() => _price = v),
+                  ),
+                  GlassNumberField(
+                    label: const Text('Rooms'),
+                    value: 1,
+                    onChanged: null,
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
+          ),
+          _Tile(
+            'Tag input',
+            'Type to find a place or a person, or a word of your own and Enter; Backspace removes the last tag (on a phone or an iPad it marks it first). The second can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 12,
+                children: [
+                  GlassTagInput<String>(
+                    values: _tokens,
+                    onChanged: (v) => setState(() => _tokens = v),
+                    options: const [
+                      'Lisbon',
+                      'Lagos',
+                      'Porto',
+                      'Sintra',
+                      'Évora',
+                      'Faro',
+                      'Mira',
+                      'Ana',
+                    ],
+                    // People have a mark, places none.
+                    iconOf: (v) => v == 'Mira' || v == 'Ana'
+                        ? const _Icon(_Glyph.person)
+                        : null,
+                    onCreate: (text) =>
+                        text.trim().isEmpty ? null : text.trim(),
+                    hintText: 'Places',
+                    semanticLabel: 'Places and people',
+                    brightness: b,
+                  ),
+                  GlassTagInput<String>(
+                    values: const ['Photos', 'Sea'],
+                    onChanged: null,
+                    semanticLabel: 'Kinds',
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
+          ),
+          _Tile(
+            'Combo box',
+            'Choose a town from the list, or type to narrow it; the chevron opens and closes it. The second can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 12,
+                children: [
+                  GlassComboBox<String>(
+                    options: const [
+                      'Lisbon',
+                      'Lagos',
+                      'Leiria',
+                      'Lousã',
+                      'Porto',
+                      'Sintra',
+                    ],
+                    value: _town,
+                    onSelected: (v) => setState(() => _town = v),
+                    hintText: 'Town',
+                    semanticLabel: 'Town',
+                    brightness: b,
+                  ),
+                  GlassComboBox<String>(
+                    options: const ['Lisbon'],
+                    value: 'Lisbon',
+                    semanticLabel: 'Home town',
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
+          ),
+          _Tile(
+            'Password',
+            'The eye at its end shows what is typed and hides it again; it hides by itself when you leave the field. Return with “glass” is a right password, any other a wrong one. The second can’t be used.',
+            (photo) => _card(
+              look,
+              Column(
+                spacing: 12,
+                children: [
+                  GlassPasswordField(
+                    hintText: 'Password',
+                    semanticLabel: 'Password',
+                    error: _wrongPassword ? 'Wrong password' : null,
+                    onChanged: (_) {
+                      if (_wrongPassword) {
+                        setState(() => _wrongPassword = false);
+                      }
+                    },
+                    onSubmitted: (password) =>
+                        setState(() => _wrongPassword = password != 'glass'),
+                    brightness: b,
+                  ),
+                  GlassPasswordField(
+                    controller: _oldPassword,
+                    enabled: false,
+                    semanticLabel: 'Old password',
+                    brightness: b,
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
           ),
           _Tile(
             'One-time code',
@@ -2728,7 +3457,7 @@ class _PartsState extends State<_Parts> {
           ),
           _Tile(
             'Compact date picker',
-            'Grey capsules that open a calendar or the time wheels on glass; on a desktop the time is typed.',
+            'Grey capsules that open a calendar or the time wheels on glass; on a desktop the day and the time are typed.',
             (photo) => _card(
               look,
               // As rows of a form: the capsules at the rows' end.
@@ -2814,28 +3543,33 @@ class _PartsState extends State<_Parts> {
           _Tile(
             'Colour well',
             'Opens the colour picker, on a sheet on a phone and in a popover on a wider screen.',
-            (photo) => Wrap(
-              spacing: 24,
-              alignment: WrapAlignment.center,
-              children: [
-                _with(
-                  _colour,
-                  (colour) => GlassColorWell(
-                    value: colour,
-                    onChanged: (colour) => _colour.value = colour,
-                    title: 'Colour',
-                    semanticLabel: 'Colour',
+            (photo) => _card(
+              look,
+              Wrap(
+                spacing: 24,
+                alignment: WrapAlignment.center,
+                children: [
+                  _with(
+                    _colour,
+                    (colour) => GlassColorWell(
+                      value: colour,
+                      onChanged: (colour) => _colour.value = colour,
+                      title: 'Colour',
+                      semanticLabel: 'Colour',
+                      brightness: b,
+                    ),
+                  ),
+                  GlassColorWell(
+                    value: const Color(0xFF30C552),
+                    onChanged: null,
+                    semanticLabel: 'Colour, off',
                     brightness: b,
                   ),
-                ),
-                GlassColorWell(
-                  value: const Color(0xFF30C552),
-                  onChanged: null,
-                  semanticLabel: 'Colour, off',
-                  brightness: b,
-                ),
-              ],
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Colour picker',
@@ -3243,6 +3977,7 @@ class _PartsState extends State<_Parts> {
                 ),
               ],
             ),
+            stage: false,
             off: 'list',
           ),
           _Tile(
@@ -3276,6 +4011,25 @@ class _PartsState extends State<_Parts> {
             off: 'disclosure',
           ),
           _Tile(
+            'Tree',
+            'Folders that open where they are: tap one to open or close it, a file to choose it. With the keys, Right opens and Left closes.',
+            (photo) => GlassListSection(
+              margin: EdgeInsets.zero,
+              brightness: b,
+              children: [
+                GlassTree<String>(
+                  controller: _files,
+                  labelOf: (name) => name,
+                  iconOf: (name) => _Icon(
+                    _files.hasChildren(name) ? _Glyph.folder : _Glyph.file,
+                  ),
+                  semanticLabel: 'Files',
+                  brightness: b,
+                ),
+              ],
+            ),
+          ),
+          _Tile(
             'Table',
             'Tap a heading to sort by it and a row to choose it; at a phone’s width it becomes a list.',
             // At a phone's width a list as tall as its rows, on a card like the lists around it.
@@ -3285,7 +4039,10 @@ class _PartsState extends State<_Parts> {
                       borderRadius: BorderRadius.circular(26),
                       child: _table(look),
                     )
-                  : SizedBox(height: 320, child: _table(look)),
+                  : SizedBox(
+                      height: 320,
+                      child: _table(look, ground: photo ? true : null),
+                    ),
             ),
             wide: true,
             off: 'table',
@@ -3999,6 +4756,65 @@ class _PartsState extends State<_Parts> {
             stage: false,
           ),
           _Tile(
+            'Composer',
+            'Write and send: Return sends on a keyboard and Shift-Return starts a new line; the field grows with the words, at the foot of a conversation up to the bar at the top, here up to six lines. + attaches a photo, its × takes it away.',
+            (photo) => _card(
+              look,
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, words) in _written.indexed)
+                    Padding(
+                      padding: EdgeInsets.fromLTRB(14, i == 0 ? 0 : 3, 14, 0),
+                      child: bubble(
+                        words,
+                        RawChatSide.outgoing,
+                        _written.length == 1
+                            ? RawChatRunPosition.single
+                            : i == 0
+                            ? RawChatRunPosition.first
+                            : i == _written.length - 1
+                            ? RawChatRunPosition.last
+                            : RawChatRunPosition.middle,
+                        status: i == _written.length - 1
+                            ? RawChatStatus.delivered
+                            : null,
+                      ),
+                    ),
+                  const SizedBox(height: 14),
+                  GlassComposer(
+                    hintText: _attached ? 'Add comment or Send' : 'Message',
+                    maxLines: 6,
+                    onAdd: () => setState(() => _attached = true),
+                    attachments: [
+                      if (_attached)
+                        GlassComposerAttachment(
+                          semanticLabel: 'Photo',
+                          onRemove: () => setState(() => _attached = false),
+                          child: Image.asset(
+                            'assets/meadow.jpg',
+                            height: 155,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                    ],
+                    onSend: (words) => setState(() {
+                      _written = [
+                        ..._written,
+                        if (_attached) 'Photo',
+                        if (words.isNotEmpty) words,
+                      ];
+                      _attached = false;
+                    }),
+                    brightness: b,
+                  ),
+                ],
+              ),
+            ),
+            stage: false,
+          ),
+          _Tile(
             'Banner',
             'A notice under the bar with an action and a close button; the rows move to make room.',
             (photo) => _card(
@@ -4139,6 +4955,62 @@ class _PartsState extends State<_Parts> {
               ],
             ),
             off: 'card',
+          ),
+          _Tile(
+            'Concentric corners',
+            'The picture and the buttons follow the corners of their card, the farther in the less round.',
+            (photo) => _with(
+              _inset,
+              (inset) => Column(
+                spacing: 18,
+                children: [
+                  GlassCard(
+                    brightness: b,
+                    padding: EdgeInsets.all(inset),
+                    child: Column(
+                      spacing: 8,
+                      children: [
+                        GlassConcentricClip(
+                          minimum: 10,
+                          child: Image.asset(
+                            'assets/cliffs.jpg',
+                            width: double.infinity,
+                            height: 120,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                        Row(
+                          spacing: 8,
+                          children: [
+                            for (final words in ['Save', 'Share'])
+                              Expanded(
+                                child: GlassButton(
+                                  onPressed: () {},
+                                  shape: const GlassShape.concentric(
+                                    minimum: 10,
+                                    uniform: true,
+                                  ),
+                                  brightness: b,
+                                  child: Text(words),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  GlassSlider(
+                    value: inset,
+                    min: 0,
+                    max: 18,
+                    onChanged: (v) => _inset.value = v,
+                    brightness: b,
+                    semanticLabel: 'Distance to the card’s sides',
+                  ),
+                ],
+              ),
+            ),
+            stage: false,
           ),
           _Tile(
             'Stat',
@@ -4462,13 +5334,64 @@ class _PartsState extends State<_Parts> {
           ),
           _Tile(
             'Sheet',
-            'Comes up from the bottom at half or full height, or as a card on a wide screen; pull it away.',
-            (photo) => GlassButton(
-              onPressed: () => setState(() => _sheet = true),
-              kind: k,
-              brightness: b,
-              child: Text('Open a sheet', style: _words(look, photo)),
+            'Comes up from the bottom, or as a card on a wide screen; pull it away. Its height can be set while it is open.',
+            (photo) => _card(
+              look,
+              Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 16,
+                children: [
+                  GlassSegmentedControl<double>(
+                    value: _sheetHeight,
+                    onChanged: (height) =>
+                        setState(() => _sheetHeight = height),
+                    brightness: b,
+                    semanticLabel: 'Height',
+                    children: {
+                      280: const Text('280 points'),
+                      .5: const Text('Half'),
+                      1: const Text('Full'),
+                    },
+                  ),
+                  for (final (label, on, change) in [
+                    (
+                      'The page answers up to half',
+                      _pageAnswers,
+                      (bool on) => _pageAnswers = on,
+                    ),
+                    (
+                      'Only Done closes it',
+                      _sheetStays,
+                      (bool on) => _sheetStays = on,
+                    ),
+                  ])
+                    MergeSemantics(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(label, style: _words(look, photo)),
+                          ),
+                          const SizedBox(width: 12),
+                          GlassSwitch(
+                            value: on,
+                            onChanged: (on) => setState(() => change(on)),
+                            brightness: b,
+                            semanticLabel: label,
+                          ),
+                        ],
+                      ),
+                    ),
+                  GlassButton(
+                    onPressed: () => setState(() => _sheet = true),
+                    kind: k,
+                    brightness: b,
+                    child: Text('Open a sheet', style: _words(look, photo)),
+                  ),
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
             ),
+            stage: false,
           ),
           _Tile(
             'Toast',
@@ -4876,6 +5799,250 @@ class _PartsState extends State<_Parts> {
     );
   }
 
+  // A small screen whose bars give way while its page scrolls: the bar at the top hides, the tab bar shrinks, with what is playing and
+  // search beside it.
+  // A phone's form with a row of buttons over its keyboard. In a desktop browser, where there is none, the frame is a phone's and draws one.
+  Widget _overKeys(_Look look) {
+    final b = look.brightness, k = look.kind;
+    Widget field(String hint) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: GlassTextField(hintText: hint),
+    );
+    final form = Builder(
+      builder: (context) => Padding(
+        // The page keeps clear of the keyboard and the row on it, so that the field typed in shows over them.
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
+        ),
+        child: ListView(
+          // Its first field starts under the bar's soft edge, so that its ring shows whole.
+          padding: EdgeInsets.only(top: _underBar(context), bottom: 16),
+          children: [
+            field('Name'),
+            field('Place'),
+            for (var i = 1; i <= 6; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 12,
+                ),
+                child: Text(
+                  'Stop $i',
+                  style: TextStyle(color: look.ink, fontSize: 17),
+                ),
+              ),
+            field('Note'),
+          ],
+        ),
+      ),
+    );
+    return _framed(
+      look,
+      compact: 520,
+      wide: 520,
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        removeBottom: true,
+        child: GlassSizes.touch(
+          child: ColoredBox(
+            color: look.page,
+            child: _FrameKeys(
+              drawn: look.desk,
+              dark: look.dark,
+              child: Stack(
+                children: [
+                  GlassKeyboardToolbar(
+                    semanticLabel: 'Formatting',
+                    items: [
+                      GlassButtonGroup(
+                        kind: k,
+                        brightness: b,
+                        items: [
+                          GlassBarItem(
+                            icon: const Text(
+                              'B',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            semanticLabel: 'Bold',
+                            onPressed: () {},
+                          ),
+                          GlassBarItem(
+                            icon: const Text(
+                              'I',
+                              style: TextStyle(
+                                fontSize: 19,
+                                fontStyle: FontStyle.italic,
+                              ),
+                            ),
+                            semanticLabel: 'Italic',
+                            onPressed: () {},
+                          ),
+                          GlassBarItem(
+                            icon: const _Icon(_Glyph.list),
+                            semanticLabel: 'List',
+                            onPressed: () {},
+                          ),
+                        ],
+                      ),
+                      const GlassBarSpacer(),
+                      GlassButtonGroup(
+                        kind: k,
+                        brightness: b,
+                        items: [
+                          GlassBarItem(
+                            icon: const _Icon(_Glyph.check),
+                            semanticLabel: 'Done',
+                            onPressed: () =>
+                                FocusManager.instance.primaryFocus?.unfocus(),
+                          ),
+                        ],
+                      ),
+                    ],
+                    child: form,
+                  ),
+                  Positioned(
+                    top: 0,
+                    left: 0,
+                    right: 0,
+                    child: GlassNavigationBar(
+                      title: const Text('Walk'),
+                      scrollEdgeColor: look.page,
+                      brightness: b,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _givingWay(_Look look) {
+    final b = look.brightness, k = look.kind;
+    return _framed(
+      look,
+      compact: 560,
+      wide: 560,
+      child: MediaQuery.removePadding(
+        context: context,
+        removeTop: true,
+        removeBottom: true,
+        child: ColoredBox(
+          color: look.page,
+          child: Stack(
+            children: [
+              ListView.builder(
+                controller: _away,
+                padding: const EdgeInsets.only(top: 64, bottom: 140),
+                itemCount: 40,
+                itemBuilder: (context, i) => SizedBox(
+                  height: 64,
+                  child: Row(
+                    children: [
+                      const SizedBox(width: 20),
+                      SizedBox.square(
+                        dimension: 44,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: const [_blue, _green, _orange][i % 3],
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 14),
+                      Text(
+                        'Walk ${i + 1}',
+                        style: TextStyle(color: look.ink, fontSize: 17),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: GlassNavigationBar(
+                  title: const Text('Walks'),
+                  controller: _away,
+                  hidesOnScroll: true,
+                  scrollEdgeColor: look.page,
+                  brightness: b,
+                  trailing: [
+                    GlassButtonGroup(
+                      kind: k,
+                      brightness: b,
+                      items: [
+                        GlassBarItem(
+                          icon: const _Icon(_Glyph.plus),
+                          semanticLabel: 'Add a walk',
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: _with(
+                  _awayTab,
+                  (tab) => GlassTabBar(
+                    tabs: _tabs,
+                    index: tab,
+                    onChanged: (i) => _awayTab.value = i,
+                    kind: k,
+                    brightness: b,
+                    semanticLabel: 'Sections',
+                    controller: _away,
+                    shrinksOnScroll: true,
+                    search: const GlassSearchTab(),
+                    accessory: Builder(
+                      builder: (context) {
+                        final inline =
+                            GlassTabBar.accessoryPlaceOf(context) ==
+                            GlassAccessoryPlace.inline;
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  inline
+                                      ? 'Coast path'
+                                      : 'Coast path, 4 km of 9',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: look.ink,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                              const _Icon(_Glyph.drop),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // A little app in a frame: GlassHost, and pages that come in from the side.
   Widget _app(_Look look) => _framed(
     look,
@@ -4939,7 +6106,7 @@ class _PartsState extends State<_Parts> {
     );
   }
 
-  Widget _table(_Look look) {
+  Widget _table(_Look look, {bool? ground}) {
     final rows = [..._stays]
       ..sort((a, b) {
         final c = switch (_sortBy) {
@@ -4956,6 +6123,7 @@ class _PartsState extends State<_Parts> {
     return GlassTable(
       brightness: look.brightness,
       enabled: !_offs.contains('table'),
+      background: ground,
       sortColumnIndex: _sortBy,
       sortAscending: _up,
       columns: [
@@ -4980,7 +6148,8 @@ class _PartsState extends State<_Parts> {
     final look = _Look.of(context);
     return DefaultTextStyle.merge(
       style: TextStyle(color: look.ink),
-      child: Padding(
+      // With large text it is higher than the lowest height.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(28, 30, 28, 28),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -5147,6 +6316,14 @@ class _Walk extends StatelessWidget {
   }
 }
 
+// The tree's files: folders and what is in them.
+const _folders = {
+  'Walks': ['Coast', 'Hills', 'Route.gpx'],
+  'Coast': ['Nazaré', 'Peniche'],
+  'Hills': ['Sintra'],
+  'Photos': ['Summer', 'Winter'],
+};
+
 enum _Glyph {
   plus,
   close,
@@ -5166,6 +6343,8 @@ enum _Glyph {
   photo,
   bell,
   search,
+  folder,
+  file,
 }
 
 // Plain line marks on a 24-point grid, in the colour of the icons around them unless given one.
@@ -5389,6 +6568,45 @@ class _GlyphPainter extends CustomPainter {
         canvas
           ..drawCircle(const Offset(10.5, 10.5), 6, pen)
           ..drawLine(const Offset(15, 15), const Offset(19.5, 19.5), pen);
+      case _Glyph.folder:
+        canvas.drawPath(
+          Path()
+            ..moveTo(3, 18)
+            ..lineTo(3, 6.5)
+            ..quadraticBezierTo(3, 5, 4.5, 5)
+            ..lineTo(9, 5)
+            ..lineTo(11, 7.5)
+            ..lineTo(19.5, 7.5)
+            ..quadraticBezierTo(21, 7.5, 21, 9)
+            ..lineTo(21, 18)
+            ..quadraticBezierTo(21, 19.5, 19.5, 19.5)
+            ..lineTo(4.5, 19.5)
+            ..quadraticBezierTo(3, 19.5, 3, 18)
+            ..close(),
+          pen,
+        );
+      case _Glyph.file:
+        canvas
+          ..drawPath(
+            Path()
+              ..moveTo(14, 3)
+              ..lineTo(7, 3)
+              ..quadraticBezierTo(5.5, 3, 5.5, 4.5)
+              ..lineTo(5.5, 19.5)
+              ..quadraticBezierTo(5.5, 21, 7, 21)
+              ..lineTo(17, 21)
+              ..quadraticBezierTo(18.5, 21, 18.5, 19.5)
+              ..lineTo(18.5, 7.5)
+              ..close(),
+            pen,
+          )
+          ..drawPath(
+            Path()
+              ..moveTo(14, 3)
+              ..lineTo(14, 7.5)
+              ..lineTo(18.5, 7.5),
+            pen,
+          );
     }
   }
 
@@ -5493,5 +6711,181 @@ class _AtOnce extends PanGestureRecognizer {
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
     resolve(GestureDisposition.accepted);
+  }
+}
+
+// The keyboard of the screen in a frame: on a phone what of the real one comes over the frame, in a desktop browser a drawn one that comes up
+// while a field in it is typed in (in .27 s, down in .22, as iOS 27.2's), so that what rides on it shows there too.
+class _FrameKeys extends StatefulWidget {
+  const _FrameKeys({
+    required this.drawn,
+    required this.dark,
+    required this.child,
+  });
+
+  final bool drawn, dark;
+  final Widget child;
+
+  @override
+  State<_FrameKeys> createState() => _FrameKeysState();
+}
+
+class _FrameKeysState extends State<_FrameKeys>
+    with SingleTickerProviderStateMixin {
+  // A phone's keyboard of letters, as high as iOS 27.2's on an iPhone 17 Pro with its suggestions (546 to 874, less the home indicator's 34).
+  static const _high = 294.0;
+
+  late final _up = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 270),
+    reverseDuration: const Duration(milliseconds: 220),
+  );
+
+  // How far the frame's foot stands over the screen's.
+  double _below = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    FocusManager.instance.addListener(_focus);
+  }
+
+  @override
+  void dispose() {
+    FocusManager.instance.removeListener(_focus);
+    _up.dispose();
+    super.dispose();
+  }
+
+  void _focus() {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    var inside = false;
+    if (focused != null &&
+        focused.mounted &&
+        focused.findAncestorWidgetOfExactType<EditableText>() != null) {
+      focused.visitAncestorElements((e) {
+        inside = e == context;
+        return !inside;
+      });
+    }
+    if (inside) {
+      _up.forward();
+    } else {
+      _up.reverse();
+    }
+  }
+
+  void _measure(Duration _) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (!mounted || box == null || !box.hasSize) return;
+    final below =
+        MediaQuery.sizeOf(context).height -
+        box.localToGlobal(Offset(0, box.size.height)).dy;
+    if ((below - _below).abs() > .5) setState(() => _below = below);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    if (!widget.drawn) {
+      final real = media.viewInsets.bottom;
+      if (real > 0) WidgetsBinding.instance.addPostFrameCallback(_measure);
+      return MediaQuery(
+        data: media.copyWith(
+          viewInsets: EdgeInsets.only(bottom: math.max(0, real - _below)),
+        ),
+        child: widget.child,
+      );
+    }
+    return AnimatedBuilder(
+      animation: _up,
+      builder: (context, child) {
+        final t = Curves.easeOutCubic.transform(_up.value), keys = _high * t;
+        return Stack(
+          children: [
+            MediaQuery(
+              data: media.copyWith(viewInsets: EdgeInsets.only(bottom: keys)),
+              child: child!,
+            ),
+            if (keys > 0)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: keys - _high,
+                height: _high,
+                child: ExcludeSemantics(child: _DrawnKeys(dark: widget.dark)),
+              ),
+          ],
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+// A plain keyboard of letters, drawn: what stands in for a phone's where there is none.
+class _DrawnKeys extends StatelessWidget {
+  const _DrawnKeys({required this.dark});
+
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    final cap = dark ? const Color(0xFF6C6C70) : const Color(0xFFFFFFFF),
+        ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000);
+    Widget key(String letter, {int flex = 1, double size = 22}) => Expanded(
+      flex: flex,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: cap,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Center(
+            child: Text(
+              letter,
+              style: TextStyle(color: ink, fontSize: size),
+            ),
+          ),
+        ),
+      ),
+    );
+    Widget line(String letters, {double inset = 0}) => Expanded(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(3 + inset, 6, 3 + inset, 6),
+        child: Row(
+          children: [for (final letter in letters.split('')) key(letter)],
+        ),
+      ),
+    );
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: dark ? const Color(0xFF2C2C2E) : const Color(0xFFD1D3D9),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(0, 44, 0, 34),
+        child: Column(
+          children: [
+            line('QWERTYUIOP'),
+            line('ASDFGHJKL', inset: 18),
+            line('ZXCVBNM', inset: 54),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(3, 6, 3, 6),
+                child: Row(
+                  children: [
+                    key('123', flex: 2, size: 15),
+                    key('space', flex: 6, size: 15),
+                    key('return', flex: 2, size: 15),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

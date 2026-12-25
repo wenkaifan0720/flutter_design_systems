@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 
 import 'glass.dart';
@@ -12,8 +10,19 @@ import 'programs.dart';
 /// eased corner on the processor, again in every frame, and a page of cards scrolled at a quarter of the frames in Firefox.
 class CardShape extends GlassShape {
   /// The outline of a card of [shape].
-  CardShape(GlassShape shape)
-    : super.rounded(shape.radius ?? double.infinity, bottom: shape.bottom);
+  const CardShape(this.shape) : super.capsule();
+
+  /// The outline it draws.
+  final GlassShape shape;
+
+  @override
+  double? get radius => shape.radius;
+
+  @override
+  double? get bottom => shape.bottom;
+
+  @override
+  BorderRadius cornersOn(Size size) => shape.cornersOn(size);
 
   /// The same outline as a border, with [corners].
   static OutlinedBorder border(BorderRadius corners) =>
@@ -22,18 +31,13 @@ class CardShape extends GlassShape {
       : RoundedSuperellipseBorder(borderRadius: corners);
 
   @override
-  Path path(Rect rect) {
-    if (!GlassPrograms.withoutWasm) return super.path(rect);
-    final r = Radius.circular(resolve(rect.size)),
-        b = Radius.circular(math.min(bottom ?? r.x, rect.shortestSide / 2));
-    return Path()..addRRect(
-      RRect.fromRectAndCorners(
-        rect,
-        topLeft: r,
-        topRight: r,
-        bottomLeft: b,
-        bottomRight: b,
-      ),
-    );
-  }
+  Path path(Rect rect) => GlassPrograms.withoutWasm
+      ? (Path()..addRRect(cornersOn(rect.size).toRRect(rect)))
+      : super.path(rect);
+
+  @override
+  bool operator ==(Object other) => other is CardShape && other.shape == shape;
+
+  @override
+  int get hashCode => shape.hashCode;
 }

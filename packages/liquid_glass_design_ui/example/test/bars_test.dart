@@ -62,7 +62,17 @@ void main() {
       await t.pumpAndSettle();
       final pages = find.byType(GlassPagination);
       expect(pages, findsOneWidget);
-      await t.tap(find.descendant(of: pages, matching: find.text('2')).last);
+      // On a phone, "1 of 2" between the steps.
+      expect(
+        find.descendant(of: pages, matching: find.textContaining('of')),
+        findsOneWidget,
+      );
+      await t.tap(
+        find.descendant(
+          of: pages,
+          matching: find.bySemanticsLabel('Next page'),
+        ),
+      );
       await t.pumpAndSettle();
       expect(firstCaption(t), 'Place 7, seen on a walk');
       semantics.dispose();

@@ -18,6 +18,7 @@ class _Op {
     this.box,
     this.space,
     this.filters = false,
+    this.plain,
   });
 
   /// Draws it into [b]; gives back the layer it begins, if it begins one.
@@ -41,6 +42,9 @@ class _Op {
   /// What [reach] comes from: where it draws in the points of its layer, and that layer's way to the page.
   final ui.Rect? box;
   final Matrix4? space;
+
+  /// For a layer that changes how what is in it looks, as an opacity: begins one that only moves it as that does.
+  final Object? Function(ui.SceneBuilder b)? plain;
 }
 
 /// What a layer drew when it was last drawn, for a frame that keeps it as it is: some of the [ops] of the frame it was drawn in.
@@ -124,6 +128,10 @@ abstract interface class Pane {
   double shrink(PageLayer page);
 }
 
+/// A [Pane] that sees the layers it lies in as they paint, before a fade or a colour filter around it changes them: what it draws from the page
+/// goes through those once more, with the rest of the layer. It takes its pictures of the page alone.
+abstract interface class SeesUnfaded implements Pane {}
+
 /// The chosen place of a control and the words on it, while they lie flat on a [Pane] that draws them along with itself.
 abstract interface class PaneMark {
   /// What bar.frag takes for it, and a picture of the words, for a pane whose device pixels lie on [page] as [to] says: two axes and an origin.
@@ -146,6 +154,9 @@ abstract interface class SoftEdge implements Pane {
 
   /// Draws its veil on [c], whose units are the device pixels of [page].
   void veil(ui.Canvas c, PageLayer page);
+
+  /// What it does to the colours of what lies under it, if anything.
+  ui.ColorFilter? get tone;
 }
 
 /// A layer that draws glass.
@@ -265,8 +276,18 @@ class _Cover implements PageCover {
     final (sigma, share) = edge.whole;
     c.clipRect(edge.box(page), doAntiAlias: false);
     if (share > 0) blurred(sigma, strip, share);
+  }
+
+  @override
+  void veil(ui.Canvas c, ui.Rect to) {
+    c.clipRect(edge.box(page), doAntiAlias: false);
     edge.veil(c, page);
   }
+
+  // Glass whose look lies mostly under the edge sees its colours as the edge shows them.
+  @override
+  ui.ColorFilter? toneFor(ui.Rect to) =>
+      edge.box(page).contains(to.center) ? edge.tone : null;
 }
 
 /// [scene] drawn into a picture of [w] by [h] pixels.
@@ -354,6 +375,18 @@ class PageLayer extends ContainerLayer {
 
   /// Device pixels per point.
   double dpr = 1;
+
+  /// How tinted its glass is (see GlassScope.tintAmount), or null where its scope leaves that to the page around it.
+  double? ownAmount;
+
+  /// How tinted its glass is: [ownAmount], else as the page around it has it, else 0.
+  double get amount {
+    if (ownAmount case final own?) return own;
+    for (var l = parent; l != null; l = l.parent) {
+      if (l is PageLayer) return l.amount;
+    }
+    return 0;
+  }
 
   List<PageShot> _shots = [];
 
@@ -465,8 +498,9 @@ class PageLayer extends ContainerLayer {
     int depth,
     List<(ui.Rect, double, ui.Rect)> strips,
     int w,
-    int h,
-  ) {
+    int h, {
+    Set<_Op> unmixed = const {},
+  }) {
     final b = ui.SceneBuilder();
     // On the web a scene frees only what lies straight in it, and each layer what lies straight in that; so every layer begun here is freed
     // below, or the pictures in it would keep the page drawn in them until the browser next collects its garbage.
@@ -485,7 +519,8 @@ class PageLayer extends ContainerLayer {
           ),
         );
       for (final o in ops) {
-        if (o.draw(b) case final ui.EngineLayer layer) layers.add(layer);
+        final draw = unmixed.contains(o) ? o.plain! : o.draw;
+        if (draw(b) case final ui.EngineLayer layer) layers.add(layer);
       }
       for (var i = 0; i < depth + 2; i++) {
         b.pop();
@@ -529,6 +564,7 @@ class PageLayer extends ContainerLayer {
           places,
           w,
           h,
+          unmixed: panes.keys.first is SeesUnfaded ? r._mixing : const {},
         ),
         spots = [
           for (final (part, by, at) in places) Spot(image, at, part, by),
@@ -686,7 +722,10 @@ class PageRecorder implements ui.SceneBuilder {
         s._from = (_painted, _panes.length);
       }
       s = all.remove(pane)!;
-      _ready.addAll(all);
+      for (final MapEntry(key: other, value: its) in all.entries) {
+        _ready.remove(other)?.dispose();
+        _ready[other] = its;
+      }
     }
     final ops = _drawn(withGlass: withGlass), seen = _seen(ops, s.area);
     s
@@ -733,6 +772,7 @@ class PageRecorder implements ui.SceneBuilder {
   Map<Pane, _View> _together(Pane pane, {required bool withGlass}) {
     final all = <Pane, _View>{pane: (on: null, withGlass: withGlass)},
         from = _glassHere.indexWhere((g) => g.$1 == pane);
+    if (pane is SeesUnfaded) return all;
     // Of a glass that is still being painted only [pane], which is on it, sees no more than there is.
     if (from < 0 || withGlass && _glass > 0) return all;
     bool near(_Part need) =>
@@ -744,6 +784,7 @@ class PageRecorder implements ui.SceneBuilder {
         between = [if (edge == null) pane.box(page)];
     for (final (other, before) in _glassHere.skip(from + 1)) {
       if (before != _glassHere[from].$2) break;
+      if (other is SeesUnfaded) continue;
       final box = other.box(page), need = page._need(other);
       if (other is SoftEdge) {
         edges.add(box);
@@ -776,6 +817,12 @@ class PageRecorder implements ui.SceneBuilder {
   }
 
   List<_Op> _drawn({required bool withGlass}) => withGlass ? _ops : _bare;
+
+  // The layers open now that change how what is in them looks.
+  Set<_Op> get _mixing => {
+    for (final s in _spaces.skip(1))
+      if (_ops[s.from].plain != null) _ops[s.from],
+  };
 
   void _record(_Op op) {
     _ops.add(op);
@@ -868,6 +915,9 @@ class PageRecorder implements ui.SceneBuilder {
         box: known ? clip : null,
         space: known ? around.matrix : null,
         filters: filters,
+        plain: mixes
+            ? (b) => b.pushTransform((move ?? Matrix4.identity()).storage)
+            : null,
       ),
     );
     _glass > 0 ? _glassDepth++ : _depth++;

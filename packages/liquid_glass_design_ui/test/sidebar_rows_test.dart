@@ -200,9 +200,10 @@ void main() {
     testWidgets(
       'an iPad\'s places in $kind\'s sidebar stay as they are, and desktopRows chooses over the platform',
       (t) async {
-        final (tall, inset, icon, words) = tabs
-            ? (44.0, 20.0, 30.0, 55.0)
-            : (52.0, 16.0, 28.0, 50.5);
+        // A tab view's headings 36 in, as an iPad's (16 into its capsules); a split view's 32.
+        final (tall, inset, icon, words, heading) = tabs
+            ? (44.0, 20.0, 30.0, 55.0, 36.0)
+            : (52.0, 16.0, 28.0, 50.5, 32.0);
         for (final (platform, rows) in [
           (TargetPlatform.iOS, null),
           (TargetPlatform.android, null),
@@ -219,7 +220,7 @@ void main() {
             icon,
           );
           expect(t.getTopLeft(find.text('Today')).dx - today.left, words);
-          expect(t.getTopLeft(find.text('Lists')).dx, 32);
+          expect(t.getTopLeft(find.text('Lists')).dx, heading);
           expect(plate(t, 'Red').$1.top - tasks.bottom, 54);
         }
         await open(

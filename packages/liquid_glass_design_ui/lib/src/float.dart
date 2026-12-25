@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -24,7 +25,8 @@ import 'desk_menu.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
-import 'menu.dart' show GlassMenu, MenuCheck, MenuWords;
+import 'lifted.dart';
+import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
 import 'resize.dart';
 import 'menu_item.dart';
@@ -41,11 +43,17 @@ import 'unfold.dart' show GlassUnfold, PressSource;
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
 ///
-/// Under the finger [child] grows a little, and after about half a second the page dims as it does under an alert, [child] lifts to 1.14
-/// times its size with a soft shadow under it, and the menu comes out of the side facing it, 20 below it, or 20 above it when there is no
-/// room below. The finger can go on into the rows and choose one by letting go there; a tap beside them, Escape or the
-/// system's back put it all away. Where lifted [child] and the menu don't fit together, [child] moves up and the rows scroll. A right click
-/// shows the menu alone at the pointer; Shift+F10 and the menu key lift [child] as a finger does, and so does a screen reader's "Show menu".
+/// Under the finger [child] grows a little, with a shadow round it. Held for half a second it opens, also when the finger goes then: the page
+/// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
+/// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
+/// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
+/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer; Shift+F10 and the menu key lift [child] as
+/// a finger does, and so does a screen reader's "Show menu".
+///
+/// A [preview] comes out of [child] instead, larger or smaller than it, and goes back into it: a photo's whole picture out of its square, a
+/// message out of its row. The menu is always below it. One too long for the room there goes off the screen's foot: moved up, it makes the
+/// preview smaller until it is all in sight, and then its rows scroll. On a wider screen the menu is beside the preview, which moves aside
+/// for it.
 ///
 /// On macOS, Windows and Linux a mouse, a trackpad, the keyboard and a screen reader get a desktop's menu instead, as a Mac draws it: at the
 /// pointer (or under [child] from the keys), nothing lifted, rows 24 high in 13-point words, a check column for [GlassMenuItem.checked], a
@@ -60,9 +68,8 @@ import 'unfold.dart' show GlassUnfold, PressSource;
 /// points. A submenu opens beside it, level with its row; the arrow keys go in and out. Where a long menu fits neither under [child] nor over
 /// it, it stands beside [child].
 ///
-/// It lies in the [Overlay] over [child], which is hidden meanwhile; [preview], when given, is lifted in its place. What is lifted is a
-/// second build of [child], as with Flutter's own context menu, and the keys don't go to it: give [child] no [GlobalKey] or [FocusNode] of
-/// its own, as they can't be in two places.
+/// [child] itself is lifted, not a copy of it: its place in the page stays empty meanwhile, and what it holds, a video or words typed in a
+/// field, goes on. When it is gone from the page before the menu is, as after a row that deletes it, it fades where it was.
 ///
 /// ```dart
 /// GlassContextMenu(
@@ -82,7 +89,7 @@ class GlassContextMenu extends StatefulWidget {
     required this.items,
     this.preview,
     this.previewShape = const RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderRadius: BorderRadius.all(Radius.circular(20)),
     ),
     this.onPreviewTap,
     this.brightness,
@@ -93,7 +100,10 @@ class GlassContextMenu extends StatefulWidget {
   /// The rows of the menu, in order. With none it does not open.
   final List<GlassMenuItem> items;
 
-  /// What is lifted in place of [child], at its own size and centred where [child] is; a larger [child] when null.
+  /// What comes out of [child], centred where [child] is; [child] itself, a little larger, when null.
+  ///
+  /// It is laid out at the size it wants, 600 high at most and as wide as the screen but 20 on either side; on a wider screen 343 by 480 at
+  /// most. It is built as the hold begins, so that a picture in it is there when the menu opens; until it is, [child] stands in for it.
   final Widget? preview;
 
   /// The outline of what is lifted: it is clipped to it, and its shadow follows it.
@@ -122,10 +132,13 @@ class GlassContextMenu extends StatefulWidget {
 }
 
 // Apple's, frame by frame (three holds): the tile starts to grow about .16 s after the finger comes down and is 1.075 of its size .65 s
-// after it (181 at 183 ms, 185 at 316, 189 at 450, 193 at 650), and lifts about .78 s after it (767, 781, 863 ms). The page dims as under
+// after it (181 at 183 ms, 185 at 316, 189 at 450, 193 at 650), and lifts about .78 s after it (767, 781, 863 ms), also when the finger goes
+// at .6 s; when it goes at .35 s nothing opens. The page dims as under
 // an alert, in about .2 s; the tile goes from the hold's size to 1.144 (206 of 180) in about .17 s. Closing, the tile goes all the way back
 // to its own size in about .18 s, a point short of it and back by .37 s, and the dim is gone in about .28 s.
-const _wait = Duration(milliseconds: 780), _press = 1.075, _lift = 206 / 180;
+const _holds = Duration(milliseconds: 500),
+    _opens = Duration(milliseconds: 280),
+    _press = 1.075;
 
 // The hold's growth: nothing for the first .16 s of the .65, then 1 - (1 - x)^1.3 of the rest, within half a point of Apple's.
 class _Grow extends Curve {
@@ -134,6 +147,20 @@ class _Grow extends Curve {
   @override
   double transformInternal(double t) =>
       t < .25 ? 0 : 1 - math.pow(1 - (t - .25) / .75, 1.3).toDouble();
+}
+
+// A long press that also tells that it has lost its finger to something else: Flutter's tells it only of a finger that went past its own 18
+// points, and a list takes one before that.
+class _Hold extends LongPressGestureRecognizer {
+  _Hold({super.duration, super.supportedDevices});
+
+  @override
+  void rejectGesture(int pointer) {
+    final lost =
+        pointer == primaryPointer && state == GestureRecognizerState.possible;
+    super.rejectGesture(pointer);
+    if (lost) onLongPressCancel?.call();
+  }
 }
 
 final _comes = SpringDescription.withDampingRatio(
@@ -145,7 +172,15 @@ final _comes = SpringDescription.withDampingRatio(
       mass: 1,
       stiffness: 730,
       ratio: .82,
+    ),
+    // A preview of its own comes out of what is held: the box's height and top within .7 of a point of Apple's.
+    _flies = SpringDescription.withDampingRatio(
+      mass: 1,
+      stiffness: 504,
+      ratio: .82,
     );
+// Longer than what is lifted takes to go back.
+const _stays = RawMotion.spring(dampingRatio: 1, stiffness: 200);
 final _calm = SpringDescription.withDampingRatio(mass: 1, stiffness: 600);
 const _touch = {
   PointerDeviceKind.touch,
@@ -160,30 +195,62 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   late final _hold = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 650),
-  );
+  )..addListener(_rise);
+  late final _grown = _hold.drive(CurveTween(curve: const _Grow()));
   late final _shown = AnimationController.unbounded(vsync: this)
-    ..addStatusListener(_settled);
-  final _menu = MenuController();
+    ..addStatusListener(_settled)
+    ..addListener(_follow);
+  final _menu = MenuController(), _over = OverlayPortalController();
   final _inside = FocusNode(
     debugLabel: 'GlassContextMenu',
     skipTraversal: true,
   );
   final _rows = OpenedRows();
+  // What is held, which goes from its place in the page into the menu's layer and back, the preview, and the menu's layer.
+  final _held = GlobalKey(debugLabel: 'GlassContextMenu child'),
+      _ahead = GlobalKey(debugLabel: 'GlassContextMenu preview'),
+      _layer = GlobalKey(debugLabel: 'GlassContextMenu layer');
+  Timer? _soon;
+  Afterimage? _left;
+  // Whether what is held is in the menu's layer, and whether the popover has closed and only waits for it to be back.
   bool _away = false,
+      _ends = false,
       _going = false,
       _keys = false,
       _slides = false,
       _desk = false;
   DeskAnchor? _deskAt;
-  Rect _rest = Rect.zero;
+  // Where it was in the page when it was lifted, and where that place is now.
+  Rect _rest = Rect.zero, _home = Rect.zero;
   Offset? _point;
   double _pressed = 1, _from = 1;
   List<GlassMenuItem> _items = const [];
 
   bool get _enabled => widget.items.any((e) => e.label != null);
 
+  // Gone from the page with its menu open: what was seen of both stays a moment, and fades.
+  @override
+  void deactivate() {
+    final layer = _layer.currentContext?.findRenderObject();
+    if (_left case final left? when layer is RenderKeptLayer) {
+      if (layer.picture(View.of(context).devicePixelRatio)
+          case final picture?) {
+        left.show(picture);
+      }
+    }
+    super.deactivate();
+  }
+
+  @override
+  void activate() {
+    super.activate();
+    _left?.drop();
+  }
+
   @override
   void dispose() {
+    _soon?.cancel();
+    _left?.leave();
     _hold.dispose();
     _shown.dispose();
     _inside.dispose();
@@ -200,10 +267,27 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     if (!_menu.isOpen) _hold.reverse();
   }
 
-  void _held(LongPressStartDetails details) {
+  // As it grows, what is held is over the page, or what is painted after it would hide its edges and its shadow.
+  void _rise() {
+    final over = _grown.value > 0;
+    if (over == _over.isShowing || _away) return;
+    final place = _place();
+    if (place == null) return;
+    setState(() {
+      _rest = place;
+      over ? _over.show() : _over.hide();
+    });
+  }
+
+  // Held long enough: it opens at the end of its growth, whether the finger stays or goes.
+  void _heldLong(LongPressStartDetails details) {
     if (!_enabled) return;
-    RawHaptics.of(context).longPress?.call();
-    _open();
+    _soon?.cancel();
+    _soon = Timer(_opens, () {
+      if (!mounted || !_enabled) return _cancel();
+      RawHaptics.of(context).longPress?.call();
+      _open();
+    });
   }
 
   // The finger that opened it chooses a row only once it has gone on from where it was: letting go where it opened, over a row that has come
@@ -218,19 +302,44 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _slides = false;
   }
 
-  void _open({Offset? at, bool keys = false}) {
-    if (!_enabled || (_menu.isOpen && !_going)) return;
+  // Where its place in the page is now, on the overlay.
+  Rect? _place() {
     final overlay = Overlay.of(context).context.findRenderObject(),
         box = context.findRenderObject();
-    if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return;
-    _rest = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
-    _point = at == null ? null : overlay.globalToLocal(at);
-    _pressed = 1 + (_press - 1) * const _Grow().transform(_hold.value);
+    if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return null;
+    return box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+  }
+
+  // It flies back to its place, also when that has moved meanwhile.
+  void _follow() {
+    if (!_going || !_away) return;
+    final home = _place();
+    if (home != null && home != _home) setState(() => _home = home);
+  }
+
+  void _open({Offset? at, bool keys = false}) {
+    if (!_enabled || _ends || (_menu.isOpen && !_going)) return;
+    final overlay = Overlay.of(context),
+        layer = overlay.context.findRenderObject(),
+        place = _place();
+    if (layer is! RenderBox || place == null) return;
+    _soon?.cancel();
+    _slides = false;
+    _rest = _home = place;
+    _point = at == null ? null : layer.globalToLocal(at);
+    _pressed = 1 + (_press - 1) * _grown.value;
     _items = widget.items;
     _keys = keys;
     _going = false;
     if (!_menu.isOpen) _menu.open();
-    setState(() => _away = _point == null);
+    // Under Reduce Motion a preview of its own comes and goes over the page, and what was held stays in it.
+    setState(() {
+      _away =
+          _point == null &&
+          (widget.preview == null || Moves.of(context) == Moves.all);
+      if (_away && _over.isShowing) _over.hide();
+    });
+    if (_point == null) _left ??= Afterimage(overlay);
     _run(1);
     _enter();
   }
@@ -297,8 +406,16 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   @override
   void closeForResize() => _close();
 
-  // Closed by the popover itself, as when a route covers it: what was lifted is back in its place.
+  // Closed by the popover itself, by a scroll, a turned screen or a route over it, it goes back as well.
   void _closed() {
+    if (_away) {
+      _ends = true;
+      if (!_going) _back();
+      return;
+    }
+    _ends = false;
+    _left?.remove();
+    _left = null;
     if (!_away && !_going && !_desk) return;
     _going = false;
     _shown.value = 0;
@@ -312,10 +429,14 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   // Going, what is lifted shrinks from where it is all the way to its own size, not to the hold's.
   void _close() {
     if (_desk) return _closeDesk();
-    if (!_menu.isOpen || _going) return;
+    if (_menu.isOpen && !_going) _back();
+  }
+
+  void _back() {
     setState(() {
       _going = true;
       _from = _shown.value.clamp(.001, 1.0);
+      _home = _place() ?? _home;
     });
     _run(0);
   }
@@ -328,21 +449,31 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     }
     _shown.animateWith(
       SpringSimulation(
-        moves == Moves.calm ? _calm : (to == 1 ? _comes : _goes),
+        moves == Moves.calm
+            ? _calm
+            : to == 0
+            ? _goes
+            : widget.preview != null && _away
+            ? _flies
+            : _comes,
         _shown.value,
         to,
         _shown.velocity,
+        snapToEnd: true,
       ),
     );
   }
 
+  // It is back: first what was held is in the page again, then the menu's layer goes.
   void _settled(AnimationStatus status) {
     if (status != AnimationStatus.completed || !_going || !mounted) return;
-    _going = false;
-    _shown.value = 0;
     _hold.value = 0;
-    _menu.close();
     setState(() => _away = false);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _away) return;
+      _menu.close();
+      _closed();
+    });
   }
 
   // The keyboard goes in once the rows are there: onto the first one after a key or a screen reader, else onto the menu itself, so that the
@@ -394,6 +525,12 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     return Offset(pad.left + more.left, pad.top + more.top);
   }
 
+  // It is built as the hold begins, and goes on as it is when the menu opens.
+  Widget? get _preview => switch (widget.preview) {
+    final preview? => KeyedSubtree(key: _ahead, child: preview),
+    null => null,
+  };
+
   Widget _stage(BuildContext context) {
     if (_desk && _deskAt != null) {
       return deskStage(
@@ -425,12 +562,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             height: size.height,
             child: IgnorePointer(
               ignoring: _going,
-              child: AnimatedBuilder(
-                animation: _shown,
-                builder: (context, child) => Opacity(
-                  opacity: calm ? _shown.value.clamp(0.0, 1.0) : 1,
-                  child: child,
-                ),
+              child: KeptLayer(
+                key: _layer,
                 child: Stack(
                   children: [
                     Positioned.fill(
@@ -449,13 +582,13 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                                           ? glassDimDark
                                           : glassDimLight,
                                       v = _shown.value.clamp(0.0, 1.0),
-                                      way = _going
+                                      way = calm
+                                          ? v
+                                          : _going
                                           ? 1 - math.pow(1 - v, 2)
                                           : math.pow(v, 1.3);
                                   return ColoredBox(
-                                    color: dim.withValues(
-                                      alpha: dim.a * (calm ? 1 : way),
-                                    ),
+                                    color: dim.withValues(alpha: dim.a * way),
                                   );
                                 },
                               ),
@@ -466,21 +599,35 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         focusNode: _inside,
                         includeSemantics: false,
                         child: _Lifted(
-                          animation: calm ? kAlwaysCompleteAnimation : _shown,
+                          animation: _shown,
+                          calm: calm,
+                          whole:
+                              _keys ||
+                              MediaQuery.accessibleNavigationOf(context),
                           close: _close,
                           rest: _rest,
+                          home: _home,
                           pressed: _pressed,
                           going: _going,
                           from: _from,
                           point: point,
                           items: _items,
-                          preview: widget.preview,
+                          preview: _preview,
                           shape: widget.previewShape,
                           onPreviewTap: widget.onPreviewTap,
                           brightness: widget.brightness,
                           label: widget.semanticLabel,
                           rows: _rows,
-                          child: widget.child,
+                          child: _away
+                              // The keys stay in the menu, and are free to go back to what is held as it goes.
+                              ? ExcludeFocus(
+                                  excluding: !_going,
+                                  child: KeyedSubtree(
+                                    key: _held,
+                                    child: widget.child,
+                                  ),
+                                )
+                              : const SizedBox(),
                         ),
                       ),
                     ),
@@ -503,14 +650,16 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       arrowKeyNavigation: true,
       focusOnOpen: false,
       blockSemantics: true,
-      consumeOutsideTaps: true,
-      motion: RawMotion.none,
+      // A tap beside it only closes it; on its way back one counts again.
+      consumeOutsideTaps: !_going,
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         margin: 0,
         flip: false,
       ),
       positionDelegate: (c) => c.bounds.topLeft,
+      // Closed by itself, by a scroll, a turned screen or a route over it, it stays until what was lifted is back.
+      motion: _away ? _stays : RawMotion.none,
       // Escape, a press beside it, the system's back: it goes the way it came.
       onOpenChangeRequested: (request) {
         if (!request.open) _close();
@@ -519,34 +668,69 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       onOpenChanged: (on) => on ? null : _closed(),
       overlayBuilder: (context, _) => _stage(context),
       anchorBuilder: (context, _) {
-        Widget region = AnimatedBuilder(
-          animation: _hold,
-          builder: (context, child) => Transform.scale(
-            scale: 1 + (_press - 1) * const _Grow().transform(_hold.value),
-            child: child,
+        final held = KeyedSubtree(key: _held, child: widget.child);
+        Widget region = OverlayPortal.overlayChildLayoutBuilder(
+          controller: _over,
+          overlayChildBuilder: (context, page) => Stack(
+            children: [
+              if (_preview case final preview?)
+                Positioned.fill(
+                  child: LiftAhead(
+                    at: _rest.center,
+                    most: _Place.mostOf(
+                      _Place.boundsOf(context),
+                      wideMenus(context),
+                    ),
+                    child: ExcludeFocus(child: preview),
+                  ),
+                ),
+              Transform(
+                transform: page.childPaintTransform,
+                child: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox.fromSize(
+                    size: page.childSize,
+                    // Its place in the page goes on hearing the fingers.
+                    child: IgnorePointer(
+                      child: AnimatedBuilder(
+                        animation: _hold,
+                        builder: (context, child) => Transform.scale(
+                          scale: 1 + (_press - 1) * _grown.value,
+                          child: child,
+                        ),
+                        child: CustomPaint(
+                          painter: HoldShadow(
+                            _grown,
+                            widget.previewShape,
+                            Directionality.of(context),
+                          ),
+                          child: held,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-          child: widget.child,
+          child: _away || _over.isShowing
+              ? SizedBox.fromSize(size: _rest.size)
+              : held,
         );
         region = RawGestureDetector(
           // A screen reader's long press is the one on the node below, with the child's words.
           excludeFromSemantics: true,
           gestures: {
             if (enabled)
-              LongPressGestureRecognizer:
-                  GestureRecognizerFactoryWithHandlers<
-                    LongPressGestureRecognizer
-                  >(
-                    () => LongPressGestureRecognizer(
-                      duration: _wait,
-                      supportedDevices: _touch,
-                    ),
-                    (r) => r
-                      ..onLongPressDown = _down
-                      ..onLongPressCancel = _cancel
-                      ..onLongPressStart = _held
-                      ..onLongPressMoveUpdate = _slide
-                      ..onLongPressEnd = _letGo,
-                  ),
+              _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
+                () => _Hold(duration: _holds, supportedDevices: _touch),
+                (r) => r
+                  ..onLongPressDown = _down
+                  ..onLongPressCancel = _cancel
+                  ..onLongPressStart = _heldLong
+                  ..onLongPressMoveUpdate = _slide
+                  ..onLongPressEnd = _letGo,
+              ),
           },
           child: GestureDetector(
             // All of the child answers, where it draws nothing too.
@@ -565,7 +749,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           skipTraversal: true,
           includeSemantics: false,
           onKeyEvent: _key,
-          child: Opacity(opacity: _away ? 0 : 1, child: region),
+          child: region,
         );
         // One node: what is held, in its own words, with the long press and the action that show the menu.
         return Semantics(
@@ -597,7 +781,7 @@ const menuRed = Tones(
 
 // 20 from what is lifted to the menu and from the screen's padding; the menu 250 wide with 10 above and below its rows, rows 42 high at 17
 // points (80 at 33), groups 21 apart with a line in the middle of the gap, 24 and 25 short of the sides. An icon's middle 40 from the menu's
-// leading side, the label 65 from it, or 29 in a menu without icons; a submenu's chevron 30 from the trailing side. A submenu's heading lies
+// leading side, the label 64 from it, or 28 in a row without an icon; a submenu's chevron 30 from the trailing side. A submenu's heading lies
 // a little above the row that opened it, with the row's icon and a chevron down.
 const _gap = 20.0, _margin = 20.0;
 
@@ -610,16 +794,23 @@ const tallestMenu = 520.0;
 
 enum _Slot { preview, menu, sub }
 
-// Where the menu stands: the point of it that it comes out of, set as it is laid out and read as it is painted.
-class _Spot {
-  Alignment from = Alignment.topCenter;
+// Where the menu stands, set as it is laid out and read as it is painted: the corner of it at what is lifted, and the point of it that comes
+// out from behind what was held.
+class _Spot extends LiftedSpot {
+  Alignment from = Alignment.topCenter, grows = Alignment.topCenter;
+
+  // How many points of the menu are out of sight under a preview of its own, which gives them when the rows are moved up.
+  double hidden = 0;
 }
 
 class _Lifted extends StatefulWidget {
   const _Lifted({
     required this.animation,
+    required this.calm,
+    required this.whole,
     required this.close,
     required this.rest,
+    required this.home,
     required this.pressed,
     required this.going,
     required this.from,
@@ -635,8 +826,12 @@ class _Lifted extends StatefulWidget {
   });
 
   final Animation<double> animation;
+  // Nothing moves: it only comes and goes.
+  final bool calm;
+  // For the keys and a screen reader the menu is all in sight at once.
+  final bool whole;
   final VoidCallback close;
-  final Rect rest;
+  final Rect rest, home;
   final double pressed;
   // Going, and how far it had come out when it began to go.
   final bool going;
@@ -655,12 +850,23 @@ class _Lifted extends StatefulWidget {
   State<_Lifted> createState() => _LiftedState();
 }
 
-class _LiftedState extends State<_Lifted> with MenuPanels {
+class _LiftedState extends State<_Lifted>
+    with MenuPanels, TickerProviderStateMixin {
   final _spot = _Spot();
+  // How much of its height a preview of its own has given to the menu, of what the menu needs.
+  late final _given = AnimationController.unbounded(
+    vsync: this,
+    value: widget.whole ? 1 : 0,
+  );
+  late final _rows = GivingScroll(_given, () => _spot.hidden);
+  late final _came = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 200),
+  );
+  bool _gives = false;
   final _ground = GlobalKey(debugLabel: 'GlassContextMenu');
   final _panel = GlobalKey(debugLabel: 'GlassContextMenu menu');
   final _keys = <GlassMenuItem, GlobalKey>{};
-  final _scroll = ScrollController();
   GlassMenuItem? _sub;
   double _subTop = 0;
 
@@ -686,8 +892,24 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
 
   @override
   void dispose() {
-    _scroll.dispose();
+    _rows.dispose();
+    _given.dispose();
+    _came.dispose();
     super.dispose();
+  }
+
+  // Under a preview that hides part of it, also a menu whose rows all have room can be moved.
+  void _measured(Duration _) {
+    if (mounted && _gives != _spot.hidden > 0) {
+      setState(() => _gives = !_gives);
+    }
+  }
+
+  // Once the keys are on a row, they can go to all of them.
+  void _focused(bool on) {
+    if (on && _spot.hidden > 0 && _given.value < 1) {
+      _given.animateTo(1, duration: const Duration(milliseconds: 200));
+    }
   }
 
   @override
@@ -710,13 +932,14 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
 
   Widget _row(
     GlassMenuItem e, {
-    required bool icons,
+    required bool big,
     required bool checks,
     required Color ink,
     required TextStyle Function(double opacity) grey,
     bool heading = false,
   }) {
     final more = e.items != null,
+        icon = big ? null : e.icon,
         act = heading
             ? _shut
             : (more
@@ -731,8 +954,8 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
       grey: grey(act == null ? .3 : 1),
       checked: e.checked,
       checks: checks,
-      icon: icons ? e.icon : null,
-      icons: icons,
+      icon: icon,
+      icons: icon != null,
       onTap: act,
       color: ink,
       destructive: e.destructive,
@@ -752,14 +975,17 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
     bool faded = false,
     Key? key,
   }) {
-    final icons = !big && items.any((e) => e.icon != null),
-        checks = items.any((e) => e.checked != null);
+    final checks = items.any((e) => e.checked != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
     final rows = RowsScope(
       opened: widget.rows,
       label: heading?.label ?? widget.label,
       child: SingleChildScrollView(
         primary: false,
+        controller: heading == null ? _rows : null,
+        physics: heading == null && _gives
+            ? const AlwaysScrollableScrollPhysics()
+            : null,
         child: Padding(
           padding: const EdgeInsets.all(menuPad),
           child: GlassRows(
@@ -770,7 +996,7 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
                 if (heading != null) ...[
                   _row(
                     heading,
-                    icons: icons || (!big && heading.icon != null),
+                    big: big,
                     checks: checks,
                     ink: ink,
                     grey: grey,
@@ -781,13 +1007,7 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
                 for (final e in items)
                   e.label == null
                       ? MenuLine(ink: ink)
-                      : _row(
-                          e,
-                          icons: icons,
-                          checks: checks,
-                          ink: ink,
-                          grey: grey,
-                        ),
+                      : _row(e, big: big, checks: checks, ink: ink, grey: grey),
               ],
             ),
           ),
@@ -829,7 +1049,8 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
           child: panel(
             0,
             SingleChildScrollView(
-              controller: _scroll,
+              controller: _rows,
+              physics: _gives ? const AlwaysScrollableScrollPhysics() : null,
               padding: const EdgeInsets.all(8),
               child: rows(context, widget.items, true, dark, strong),
             ),
@@ -839,55 +1060,27 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
     ),
   );
 
-  Widget _lifted() {
-    final custom = widget.preview != null,
-        shape = widget.shape,
-        rtl = Directionality.of(context);
-    return GestureDetector(
-      onTap: () => widget.onPreviewTap == null
-          ? widget.close()
-          : choose(widget.onPreviewTap!),
-      child: AnimatedBuilder(
-        animation: widget.animation,
-        builder: (context, child) {
-          final t = widget.animation.value,
-              seen = t.clamp(0.0, 1.0),
-              lift = _Place.liftOf(widget.rest.size, _Place.boundsOf(context));
-          final began = widget.pressed + (lift - widget.pressed) * widget.from;
-          final scale = custom
-              ? .9 + .1 * t
-              : widget.going
-              ? 1 + (began - 1) * t / widget.from
-              : widget.pressed + (lift - widget.pressed) * t;
-          return Transform.scale(
-            scale: scale,
-            child: Opacity(
-              opacity: custom ? seen : 1,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  shape: shape,
-                  shadows: [
-                    BoxShadow(
-                      color: const Color(0xFF000000)
-                          .withValues(alpha: .28 * seen),
-                      blurRadius: 40,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(shape: shape, textDirection: rtl),
-                  child: child,
-                ),
-              ),
-            ),
-          );
-        },
-        // A picture of what was held: the keys stay in the menu.
-        child: ExcludeFocus(child: (custom ? widget.preview : widget.child)!),
-      ),
-    );
-  }
+  Widget _lifted() => GestureDetector(
+    onTap: () => widget.onPreviewTap == null
+        ? widget.close()
+        : choose(widget.onPreviewTap!),
+    child: LiftedBox(
+      animation: widget.animation,
+      spot: _spot,
+      // Back in a page that has been turned it is as large as it is there.
+      rest: (widget.going ? widget.home : widget.rest).size,
+      going: widget.going,
+      from: widget.from,
+      shape: widget.shape,
+      came: _came,
+      stayed: widget.calm && widget.preview != null,
+      held: widget.child,
+      preview: switch (widget.preview) {
+        final preview? => ExcludeFocus(child: preview),
+        null => null,
+      },
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -899,7 +1092,8 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
             : null,
         width = big ? bounds.width : math.min(menuWidth, bounds.width);
     final sub = _sub;
-    return TonesChange(
+    WidgetsBinding.instance.addPostFrameCallback(_measured);
+    final lifted = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = menuInk.at(dark, strong);
@@ -932,8 +1126,16 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
         }
         final laid = CustomMultiChildLayout(
           delegate: _Place(
-            animation: widget.animation,
+            given: _given,
+            animation: widget.calm
+                ? kAlwaysCompleteAnimation
+                : widget.animation,
             rest: widget.rest,
+            home: widget.home,
+            pressed: widget.pressed,
+            lift: widget.calm ? 1 : liftedBy,
+            going: widget.going,
+            from: widget.from,
             bounds: bounds,
             custom: widget.preview != null,
             point: widget.point,
@@ -941,7 +1143,7 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
             spot: _spot,
             subTop: _subTop,
             wide: wide,
-            scroll: _scroll,
+            scroll: _rows,
           ),
           children: [
             if (widget.point == null)
@@ -951,12 +1153,23 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
               child: AnimatedBuilder(
                 animation: widget.animation,
                 builder: (context, child) {
-                  final t = widget.animation.value;
+                  final t = widget.animation.value, from = widget.from;
                   return Opacity(
-                    opacity: t.clamp(0.0, 1.0),
+                    // Beside what is lifted it comes and goes with a preview.
+                    opacity: widget.calm || widget.point != null
+                        ? t.clamp(0.0, 1.0)
+                        : !widget.going
+                        ? liftComes(t)
+                        : from <= 0
+                        ? 0
+                        : liftComes(from) * liftStays(t / from),
                     child: Transform.scale(
-                      scale: .4 + .6 * t,
-                      alignment: _spot.from,
+                      scale: widget.calm
+                          ? 1
+                          : widget.point == null
+                          ? .2 + .8 * t
+                          : .4 + .6 * t,
+                      alignment: _spot.grows,
                       child: child,
                     ),
                   );
@@ -994,13 +1207,26 @@ class _LiftedState extends State<_Lifted> with MenuPanels {
               );
       },
     );
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: _focused,
+      child: lifted,
+    );
   }
 }
 
 class _Place extends MultiChildLayoutDelegate {
   _Place({
+    required this.given,
     required this.animation,
     required this.rest,
+    required this.home,
+    required this.pressed,
+    required this.lift,
+    required this.going,
+    required this.from,
     required this.bounds,
     required this.custom,
     required this.point,
@@ -1009,10 +1235,20 @@ class _Place extends MultiChildLayoutDelegate {
     required this.subTop,
     required this.wide,
     required this.scroll,
-  }) : super(relayout: animation);
+  }) : super(relayout: Listenable.merge([animation, given]));
 
+  // How much of what the menu needs a preview of its own has given it.
+  final Animation<double> given;
   final Animation<double> animation;
-  final Rect rest, bounds;
+
+  // Where what is held was in the page, and where that place is now.
+  final Rect rest, home;
+
+  // How much larger it was under the finger, and how much larger it is lifted.
+  final double pressed, lift;
+  final bool going;
+  final double from;
+  final Rect bounds;
   final bool custom, rtl;
   final Offset? point;
   final _Spot spot;
@@ -1037,62 +1273,96 @@ class _Place extends MultiChildLayoutDelegate {
     );
   }
 
-  // How much larger [size] is lifted: 1.144, less when that would not leave half the room for the menu.
-  static double liftOf(Size size, Rect bounds) => math.max(
+  // How much larger what is held is lifted: less than [lift] when that would not leave half the room for the menu.
+  double get _grown => math.max(
     0.0,
     math.min(
-      _lift,
+      lift,
       math.min(
-        bounds.width / math.max(size.width, 1),
-        bounds.height / 2 / math.max(size.height, 1),
+        bounds.width / math.max(rest.width, 1),
+        bounds.height / 2 / math.max(rest.height, 1),
       ),
     ),
   );
 
-  // Where a menu [wide] starts beside what is lifted, [shown] large: after it, or before it where there is no room; null where there is none.
-  double? _aside(Size shown, double wide) {
-    final left = (rest.center.dx - shown.width / 2).clamp(
-          bounds.left,
-          math.max(bounds.left, bounds.right - shown.width),
-        ),
+  // How large a preview of its own may be: beside its menu 343 by 480; over it as wide as there is room and as high as leaves 170 for the menu,
+  // which may go down to the screen's padding then. That is 600 high on a screen of 420 by 912, as Apple's.
+  static BoxConstraints mostOf(Rect bounds, bool wide) {
+    final over = bounds.height + _margin - _gap - 170;
+    return BoxConstraints(
+      maxWidth: wide ? math.min(343, bounds.width) : bounds.width,
+      maxHeight: math.max(0, math.min(wide ? 480 : 600, over)),
+    );
+  }
+
+  // Where what is lifted, [shown] large, and a menu [wide] beside it start: the menu after it, or before it where there is no room. A preview
+  // of its own has it on its right also from right to left, and moves aside for it, both as Apple's. Null where it has no room.
+  ({double shown, double menu})? _aside(Size shown, double wide) {
+    final left = (rest.center.dx - shown.width / 2)
+            .clamp(
+              bounds.left,
+              math.max(bounds.left, bounds.right - shown.width),
+            )
+            .toDouble(),
         after = left + shown.width + _gap,
         before = left - _gap - wide;
     final fits = [
       if (after + wide <= bounds.right) after,
       if (before >= bounds.left) before,
     ];
-    return (rtl ? fits.reversed : fits).firstOrNull;
+    if (fits.isNotEmpty) {
+      return (shown: left, menu: rtl && !custom ? fits.last : fits.first);
+    }
+    final moved = bounds.right - wide - _gap - shown.width;
+    return custom && moved >= bounds.left
+        ? (shown: moved, menu: bounds.right - wide)
+        : null;
+  }
+
+  // The box of what is lifted, [t] of the way to [place]: out of its place in the page as it was under the finger, back into it as it is.
+  Rect _boxAt(double t, Rect place) {
+    final held = Rect.fromCenter(
+      center: rest.center,
+      width: rest.width * pressed,
+      height: rest.height * pressed,
+    );
+    if (!going) return Rect.lerp(held, place, t)!;
+    // Under Reduce Motion it is back at once.
+    if (animation == kAlwaysCompleteAnimation) return custom ? place : home;
+    return Rect.lerp(home, Rect.lerp(held, place, from), t / from)!;
   }
 
   @override
   void performLayout(Size size) {
     final t = animation.value;
-    var shown = Size.zero;
-    Size? box;
+    Size? shown;
     if (hasChild(_Slot.preview)) {
-      box = layoutChild(
+      shown = layoutChild(
         _Slot.preview,
         custom
-            ? BoxConstraints.loose(Size(bounds.width, bounds.height / 2))
-            : BoxConstraints.tight(rest.size),
+            ? mostOf(bounds, wide != null)
+            : BoxConstraints.tight(rest.size * _grown),
       );
-      shown = custom ? box : rest.size * liftOf(rest.size, bounds);
     }
-    // On a wider screen a menu with too many rows for the room under and over what is lifted stands beside it.
+    // On a wider screen a menu stands beside a preview of its own, and so does one with too many rows for the room under and over what is
+    // lifted.
     final aside = switch (wide) {
-      final wide? when box != null => _aside(shown, wide),
+      final wide? when shown != null => _aside(shown, wide),
       _ => null,
     };
-    final room =
-        bounds.height -
-        (box == null || aside != null ? 0 : shown.height + _gap);
+    final room = switch (shown) {
+      // Under a preview of its own it may go off the screen's foot: moved up it is all there. The preview keeps a part of the room then.
+      _? when custom && aside == null => bounds.height * .7,
+      final shown? when aside == null => bounds.height - shown.height - _gap,
+      _ => bounds.height,
+    };
     final menu = layoutChild(
       _Slot.menu,
       BoxConstraints(
         maxWidth: bounds.width,
         maxHeight: math.max(
           0.0,
-          box == null ? room : math.min(room, tallestMenu),
+          shown == null ? room : math.min(room, tallestMenu),
         ),
       ),
     );
@@ -1100,7 +1370,7 @@ class _Place extends MultiChildLayoutDelegate {
         v.clamp(lo, math.max(lo, hi));
     late Offset at;
     final point = this.point;
-    if (point != null || box == null) {
+    if (point != null || shown == null) {
       // The menu alone, its leading top corner at the pointer, or its trailing one where it would not fit.
       final p = point ?? rest.center, wide = menu.width;
       var x = rtl ? p.dx - wide : p.dx;
@@ -1108,7 +1378,7 @@ class _Place extends MultiChildLayoutDelegate {
         x = rtl ? p.dx : p.dx - wide;
       }
       final below = p.dy + menu.height <= bounds.bottom;
-      spot.from = Alignment(x < p.dx ? 1 : -1, below ? -1 : 1);
+      spot.from = spot.grows = Alignment(x < p.dx ? 1 : -1, below ? -1 : 1);
       at = Offset(
         clampIn(x, bounds.left, bounds.right - wide),
         clampIn(
@@ -1123,61 +1393,81 @@ class _Place extends MultiChildLayoutDelegate {
         bounds.top,
         bounds.bottom - shown.height,
       );
-      final left = clampIn(
+      var left = clampIn(
         rest.center.dx - shown.width / 2,
         bounds.left,
         bounds.right - shown.width,
       );
-      var below = true;
+      // Under what is in the upper half of the room, over what is in the lower half; always under a preview of its own.
+      var below = custom || rest.center.dy < bounds.center.dy + .5;
       double? beside;
-      // One that can stand beside it does so unless all its rows have room under it or over it, also those that wouldn't show.
-      final high =
-          menu.height + (aside == null ? 0 : scroll.position.maxScrollExtent);
-      if (top + shown.height + _gap + high <= bounds.bottom) {
-        // Under it.
-      } else if (top - _gap - high >= bounds.top) {
-        below = false;
-      } else if (aside != null) {
-        beside = aside;
+      if (aside != null) {
+        // All its rows, also those that wouldn't show.
+        final high = menu.height + scroll.position.maxScrollExtent,
+            under = top + shown.height + _gap + high <= bounds.bottom,
+            over = top - _gap - high >= bounds.top;
+        if (custom || !under && !over) {
+          (shown: left, menu: beside) = aside;
+        } else if (below ? !under : !over) {
+          below = !below;
+        }
+      }
+      if (beside != null) {
+        // Level with it, which goes up as far as the menu needs.
+        if (custom) {
+          top = clampIn(top, bounds.top, bounds.bottom - menu.height);
+        }
       } else {
-        // Neither: on the side with more room, [child] moved away from it (a tile at 420 lifts to 156 over the menu, one at 650 to 622
-        // under it).
-        below = rest.center.dy <= bounds.center.dy;
+        // What is lifted makes room for the menu.
         top = below
-            ? math.max(
+            ? clampIn(
+                top,
                 bounds.top,
                 bounds.bottom - menu.height - _gap - shown.height,
               )
             : math.min(
                 bounds.bottom - shown.height,
-                bounds.top + menu.height + _gap,
+                math.max(top, bounds.top + menu.height + _gap),
               );
       }
-      final lifted = Rect.fromLTWH(left, top, shown.width, shown.height),
-          middle = bounds.center.dx,
-          off = lifted.center.dx - middle;
-      final c = Offset.lerp(rest.center, lifted.center, t)!;
-      positionChild(_Slot.preview, c - Offset(box.width / 2, box.height / 2));
+      var place = Rect.fromLTWH(left, top, shown.width, shown.height);
+      final off = place.center.dx - bounds.center.dx,
+          side = off.abs() < bounds.width / 10 ? 0.0 : off.sign;
+      spot
+        ..hidden = custom && beside == null
+            ? math.max(0, place.bottom + _gap + menu.height - bounds.bottom)
+            : 0
+        ..less = 1 - spot.hidden * given.value / math.max(shown.height, 1);
+      // Smaller for the menu it keeps the side the menu is at.
+      place = Alignment(side, -1).inscribe(shown * spot.less, place);
+      spot
+        ..place = place
+        ..box = _boxAt(t, place);
+      positionChild(_Slot.preview, place.topLeft);
       if (beside != null) {
-        spot.from = Alignment(beside > left ? -1 : 1, -1);
+        spot.from = spot.grows = Alignment(beside > left ? -1 : 1, -1);
         at = Offset(
           beside,
           clampIn(top, bounds.top, bounds.bottom - menu.height),
         );
       } else {
-        final side = off.abs() < bounds.width / 10 ? 0.0 : off.sign;
-        spot.from = Alignment(side, below ? -1 : 1);
+        spot
+          ..from = Alignment(side, below ? -1 : 1)
+          ..grows = Alignment(0, below ? -1 : 1);
         at = Offset(
           clampIn(
             side == 0
-                ? lifted.center.dx - menu.width / 2
-                : (side > 0 ? lifted.right - menu.width : lifted.left),
+                ? place.center.dx - menu.width / 2
+                : (side > 0 ? place.right - menu.width : place.left),
             bounds.left,
             bounds.right - menu.width,
           ),
-          below ? lifted.bottom + _gap : lifted.top - _gap - menu.height,
+          below ? place.bottom + _gap : place.top - _gap - menu.height,
         );
       }
+      // It comes from behind the middle of what was held, and goes back there.
+      final comes = at + spot.grows.alongSize(menu);
+      at += Offset.lerp((going ? home : rest).center, comes, t)! - comes;
     }
     positionChild(_Slot.menu, at);
     if (hasChild(_Slot.sub)) {
@@ -1202,6 +1492,11 @@ class _Place extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_Place old) =>
       old.rest != rest ||
+      old.home != home ||
+      old.pressed != pressed ||
+      old.lift != lift ||
+      old.going != going ||
+      old.from != from ||
       old.bounds != bounds ||
       old.custom != custom ||
       old.point != point ||
@@ -1248,7 +1543,7 @@ class MenuRow extends StatelessWidget {
   /// Whether the menu leaves room for a check before every row.
   final bool checks;
 
-  /// Its mark, in a box 22 wide at the start.
+  /// Its mark, in a box of [MenuPlaces.icon] at the start.
   final Widget? icon;
 
   /// Whether the menu leaves the box for a mark, so that the labels line up.
@@ -1271,6 +1566,7 @@ class MenuRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const places = MenuPlaces.phone;
     final scaler = MediaQuery.textScalerOf(context),
         size = scaler.scale(17),
         shown = onTap == null ? color.withValues(alpha: color.a * .3) : color;
@@ -1290,33 +1586,36 @@ class MenuRow extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight:
-                2.375 * size + 1.625 + (subtitle == null ? 0 : 18 * size / 17),
+                places.row(size / 17) + (subtitle == null ? 0 : 18 * size / 17),
           ),
           child: Padding(
             padding: EdgeInsetsDirectional.only(
-              start: checks ? 12.3 + 21 * size / 17 : 29 - menuPad,
+              start: places.start(size / 17, checks: checks),
               end: more != null ? 0 : 29 - menuPad,
             ),
             child: Row(
-              spacing: 14,
               children: [
-                if (icons)
+                if (icons) ...[
                   inked(
                     (ink) => IconTheme.merge(
                       data: IconThemeData(
-                        size: 20,
+                        size: 22,
                         color: ink,
                         applyTextScaling: true,
                       ),
                       child: SizedBox(
-                        width: scaler.scale(22),
+                        width: places.icon(size / 17),
                         child: Center(child: icon),
                       ),
                     ),
                   ),
+                  SizedBox(width: places.gap),
+                ],
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 1),
+                    padding: EdgeInsets.symmetric(
+                      vertical: places.over * size / 17,
+                    ),
                     child: MenuWords(
                       label: label,
                       subtitle: subtitle,
@@ -1328,13 +1627,13 @@ class MenuRow extends StatelessWidget {
                 ),
                 if (more case final way?)
                   SizedBox(
-                    width: 40,
+                    width: places.chevron(size / 17),
                     child: Center(
                       child: MenuChevron(
                         way: way,
                         color: shown,
-                        height: scaler.scale(10),
-                        weight: 1.7,
+                        height: 8.7 * size / 17,
+                        weight: 1.7 * size / 17,
                       ),
                     ),
                   ),
@@ -1348,7 +1647,7 @@ class MenuRow extends StatelessWidget {
 }
 
 // Measured on Apple's.
-/// The line between a glass menu's groups: 1 high in a gap of 21, [ink] at 8 per cent, 24 from the menu's start and 25 from its end.
+/// The line between a glass menu's groups: 1 high in a gap of 21, [ink] at 8 per cent, 24 from the menu's sides.
 /// [above] and [below] change the gap around it.
 class MenuLine extends StatelessWidget {
   /// A phone's.
@@ -1357,31 +1656,24 @@ class MenuLine extends StatelessWidget {
     required this.ink,
     this.above = 10,
     this.below = 10,
-  }) : _start = 24 - menuPad,
-       _end = 25 - menuPad;
+  }) : _side = 24 - menuPad;
 
   /// An iPad's: in a gap of 17, 20 from either side of a menu whose rows are 8 from it.
   const MenuLine.wide({super.key, required this.ink})
     : above = 8,
       below = 8,
-      _start = 12,
-      _end = 12;
+      _side = 12;
 
   /// Its ink, before its alpha.
   final Color ink;
 
   /// The room over it and under it.
   final double above, below;
-  final double _start, _end;
+  final double _side;
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: EdgeInsetsDirectional.only(
-      start: _start,
-      end: _end,
-      top: above,
-      bottom: below,
-    ),
+    padding: EdgeInsets.fromLTRB(_side, above, _side, below),
     child: SizedBox(
       height: 1,
       width: double.infinity,
@@ -1407,13 +1699,25 @@ class MenuChevron extends StatelessWidget {
     required this.color,
     this.height = 10.7,
     this.weight = 2,
-  });
+  }) : ink = null;
+
+  /// Creates one that is drawn with [ink], as a step in the glass it lies on (see [glassStepPaint]).
+  const MenuChevron.inked({
+    super.key,
+    required this.way,
+    required Paint this.ink,
+    this.height = 10.7,
+    this.weight = 2,
+  }) : color = const Color(0xFF000000);
 
   /// Where it points.
   final AxisDirection way;
 
   /// Its ink.
   final Color color;
+
+  /// What it is drawn with in place of [color].
+  final Paint? ink;
 
   /// How high its ink is, pointing sideways; how wide, pointing down.
   final double height;
@@ -1433,14 +1737,15 @@ class MenuChevron extends StatelessWidget {
         side = height * .56 + weight;
     return CustomPaint(
       size: across ? Size(height + weight, side) : Size(side, height + weight),
-      painter: _ChevronPainter(way, color, weight),
+      painter: _ChevronPainter(way, color, weight, ink),
     );
   }
 }
 
 class _ChevronPainter extends CustomPainter {
-  const _ChevronPainter(this.way, this.color, this.weight);
+  const _ChevronPainter(this.way, this.color, this.weight, this.ink);
 
+  final Paint? ink;
   final AxisDirection way;
   final Color color;
   final double weight;
@@ -1460,8 +1765,10 @@ class _ChevronPainter extends CustomPainter {
         ..moveTo(a.dx, a.dy)
         ..lineTo(b.dx, b.dy)
         ..lineTo(c.dx, c.dy),
-      Paint()
-        ..color = color
+      (switch (ink) {
+          final ink? => Paint.from(ink),
+          null => Paint()..color = color,
+        })
         ..style = PaintingStyle.stroke
         ..strokeWidth = weight
         ..strokeCap = StrokeCap.round
@@ -1471,7 +1778,11 @@ class _ChevronPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ChevronPainter old) =>
-      old.way != way || old.color != color || old.weight != weight;
+      old.way != way ||
+      old.color != color ||
+      old.weight != weight ||
+      old.ink?.color != ink?.color ||
+      old.ink?.blendMode != ink?.blendMode;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------

@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'bar.dart' show glassBarText, inGlassBar;
 import 'change.dart';
+import 'concentric.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart';
@@ -107,6 +108,8 @@ class GlassButton extends StatefulWidget {
     this.tint,
     this.color,
     this.shown = true,
+    this.from,
+    this.union,
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
@@ -127,6 +130,8 @@ class GlassButton extends StatefulWidget {
     this.tint,
     this.color,
     this.shown = true,
+    this.from,
+    this.union,
     this.focusNode,
     this.autofocus = false,
     required this.semanticLabel,
@@ -174,6 +179,12 @@ class GlassButton extends StatefulWidget {
 
   /// Whether it is there: see [Glass.shown]. While it isn't, no finger, key or screen reader finds it.
   final bool shown;
+
+  /// The glass it comes out of and goes back into, by its key: see [Glass.from].
+  final Key? from;
+
+  /// The glass it is drawn as one with in its [GlassGroup]: see [Glass.union].
+  final Object? union;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -236,7 +247,17 @@ class _GlassButtonState extends State<GlassButton>
     return Color.from(alpha: strength * tint.a, red: v, green: v, blue: v);
   }
 
-  Widget _face(BuildContext context, Set<WidgetState> states) {
+  Widget _face(BuildContext context, Set<WidgetState> states) => placedGlass(
+    context,
+    widget.shape,
+    builder: (shape) => _glass(context, states, shape),
+  );
+
+  Widget _glass(
+    BuildContext context,
+    Set<WidgetState> states,
+    GlassShape shape,
+  ) {
     final button = widget,
         size = button.size.at(context),
         across = button._round
@@ -282,7 +303,7 @@ class _GlassButtonState extends State<GlassButton>
         );
     return Glass(
       kind: button.kind,
-      shape: button.shape,
+      shape: shape,
       brightness: button.brightness,
       tint: tint == null
           ? null
@@ -291,11 +312,17 @@ class _GlassButtonState extends State<GlassButton>
           : contrast
           ? strongTint(tint, ink)
           : tint,
+      fade: tint == null || off
+          ? null
+          : controlFade(context, tint, contrast ? ink : null),
       touch: off ? null : const GlassTouch(),
       shown: button.shown,
+      from: button.from,
+      union: button.union,
+      name: button.key,
       child: PointerShade(
         over: hover,
-        path: (size) => button.shape.path(Offset.zero & size),
+        path: (size) => shape.path(Offset.zero & size),
         color: shadeOver(
           dark || shade ? 1 : 0,
           dyed: tint != null,
@@ -303,7 +330,7 @@ class _GlassButtonState extends State<GlassButton>
         ),
         child: Ring(
           shown: states.contains(WidgetState.focused),
-          shape: button.shape,
+          shape: shape,
           child: TweenAnimationBuilder(
             tween: ColorTween(end: ink),
             duration: Moves.of(context) == Moves.none
@@ -368,17 +395,22 @@ class _GlassButtonState extends State<GlassButton>
     final child = widget.child!;
     return Padding(
       padding: size.padding,
-      child: WholeWords(
-        child: icon == null
-            ? child
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: size.text / 2,
-                children: [
-                  icon,
-                  Flexible(child: child),
-                ],
-              ),
+      // In a button made larger than they need, the icon and the words lie in its middle together.
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: WholeWords(
+          child: icon == null
+              ? child
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: size.text / 2,
+                  children: [
+                    icon,
+                    Flexible(child: child),
+                  ],
+                ),
+        ),
       ),
     );
   }

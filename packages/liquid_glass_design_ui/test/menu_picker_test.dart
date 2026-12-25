@@ -242,11 +242,8 @@ void main() {
       await t.pumpWidget(stage(menu(false)));
       await t.tap(find.byKey(const Key('button')));
       await t.pumpAndSettle();
-      // With a row that can be on, both are set in 33.3 points rather than 14, as on iPhone, to leave room for the check.
-      expect(
-        t.getRect(find.text('Copy')).left,
-        closeTo(plain + 33.3 - 14, .01),
-      );
+      // With a row that can be on, both are set in 15.3 points further, as on iPhone, to leave room for the check.
+      expect(t.getRect(find.text('Copy')).left, closeTo(plain + 15.3, .01));
       expect(
         t.getRect(find.text('Share')).left,
         t.getRect(find.text('Copy')).left,

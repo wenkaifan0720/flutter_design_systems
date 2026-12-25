@@ -1,11 +1,13 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show inGlassBar;
+import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'style.dart' show GlassFeel;
 
@@ -51,11 +53,22 @@ class GlassTouch {
   int get hashCode => Object.hash(growth, stretch, light, _mouse);
 }
 
-// An answer of its own, the one to a finger, or none.
-enum _Mouse { own, asFinger, none }
+// An answer of its own, all of it or only that it grows, the one to a finger, or none.
+enum _Mouse { own, grows, asFinger, none }
 
 /// A button's answer to a finger, and none to a mouse on a desktop: an alert's, where only the button pressed changes, and a field's.
 const fingerTouch = GlassTouch._(growth: 1, stretch: 1, mouse: _Mouse.none);
+
+/// Answers a finger as a bar does, and a mouse on a desktop by growing a little, without light: a row of segments, whose lens shows the press.
+const segmentsTouch = GlassTouch._(
+  growth: 1,
+  stretch: 1.1,
+  light: .85,
+  mouse: _Mouse.grows,
+);
+
+/// Answers nothing more, but keeps the light the last finger has put on the glass, until it is taken away again.
+const afterglow = GlassTouch._(light: 0, mouse: _Mouse.none);
 
 /// [touch] with its light alone: the glass keeps its size and its place.
 GlassTouch stillTouch(GlassTouch touch) =>
@@ -225,7 +238,7 @@ class MouseLaws extends TouchLaws {
   @override
   double pull(double scale) => 0;
 
-  /// Growing in a bar. Elsewhere it is there in the first frame.
+  /// Growing in a bar. Elsewhere, and for a row of segments, it is there in the first frame.
   @override
   SpringDescription get press => TouchLaws._spring(200, .35);
 
@@ -352,11 +365,81 @@ class _Value {
   }
 }
 
+/// Glass in it comes to rest at once, where everything may move: a press goes back without passing its size, and glass that comes out of
+/// other glass or goes back into it swells that one a little, once and round its middle (rigid glass not at all), as a [GlassFab]'s does.
+@internal
+class GlassSteady extends InheritedWidget {
+  /// Steadies the glass in [child].
+  const GlassSteady({super.key, required super.child});
+
+  /// Whether the glass around [context] comes to rest at once.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassSteady>() != null &&
+      Moves.of(context) == Moves.all;
+
+  @override
+  bool updateShouldNotify(GlassSteady oldWidget) => false;
+}
+
+// [spring] as stiff, without its bounce: it stops at its goal.
+SpringDescription _unbounced(SpringDescription spring) => SpringDescription(
+  mass: spring.mass,
+  stiffness: spring.stiffness,
+  damping: 2 * math.sqrt(spring.mass * spring.stiffness),
+);
+
 /// Moves one pane of glass under a finger.
 class GlassMotion extends ChangeNotifier {
   /// Runs on [vsync], by [laws], or as a button does.
   GlassMotion(TickerProvider vsync, [this.laws]) {
     _ticker = vsync.createTicker(_tick);
+  }
+
+  /// Goes on from where [other] is, on [vsync] and by the same laws whatever size the glass gets. It goes back to rest, but keeps its light
+  /// until [fade].
+  factory GlassMotion.after(GlassMotion other, TickerProvider vsync) {
+    final laws = other._laws, next = GlassMotion(vsync, (_) => laws);
+    next
+      ..feel = other.feel
+      .._size = other._size
+      .._answered = other._answered
+      .._laws = laws
+      ..anchor = other.anchor
+      .._signX = other._signX
+      .._signY = other._signY;
+    for (final (to, from, goal) in [
+      (next._grown, other._grown, 0.0),
+      (next._pullX, other._pullX, 0.0),
+      (next._pullY, other._pullY, 0.0),
+    ]) {
+      to
+        ..x = from.x
+        ..v = from.v
+        ..go(goal, laws.release);
+    }
+    next._lightX.put(other._lightX.x);
+    next._lightY.put(other._lightY.x);
+    if (other._lit._run != null || other._lit.x > 0) {
+      next._lit
+        ..x = other._lit.x
+        ..go(1, TouchLaws.lightIn);
+      next._raised
+        ..x = other._raised.x
+        ..go(1, TouchLaws.liftIn);
+      next._glowing = true;
+    }
+    next._start();
+    return next;
+  }
+
+  /// The light goes out as when a finger leaves.
+  void fade() {
+    if (!_glowing) return;
+    _glowing = false;
+    _lit.go(0, TouchLaws.lightOut);
+    _raised.go(0, TouchLaws.lightOut);
+    _shine(_size.center(Offset.zero), _laws.release);
+    _start();
   }
 
   /// The answer for glass of one size, whatever presses it. Null is a button's, which tells a mouse from a finger.
@@ -381,9 +464,10 @@ class GlassMotion extends ChangeNotifier {
   GlassTouch _answered = const GlassTouch(growth: 0);
   Size _size = Size.zero;
   late TouchLaws _laws = _lawsNow();
-  bool _desktop = false, _bar = false;
+  bool _desktop = false, _bar = false, _steady = false;
   bool? _glows; // a mouse's press, and whether the glass lights up under it
   bool _off = false; // it has slid off the glass
+  bool _glowing = false; // see [afterglow]
 
   final _grown = _Value(),
       _pullX = _Value(),
@@ -409,6 +493,7 @@ class GlassMotion extends ChangeNotifier {
   void watch(BuildContext context) {
     _desktop = GlassSizes.isDesktopOf(context);
     _bar = inGlassBar(context);
+    _steady = GlassSteady.of(context);
     final opener = Opener.of(context);
     if (!identical(opener, _opener)) {
       _opener?.removeListener(quiet);
@@ -454,6 +539,8 @@ class GlassMotion extends ChangeNotifier {
 
   /// Sets what is moved, and how much. Null stops answering; what is under way runs out.
   void set(GlassTouch? touch, Size size) {
+    final glows = touch == afterglow;
+    if (glows) touch = null;
     _touch = touch;
     if (touch != null) _answered = touch;
     if (size != _size) {
@@ -462,22 +549,39 @@ class GlassMotion extends ChangeNotifier {
     }
     if (_idle) _pose = _now;
     if (touch == null) release();
+    if (glows == _glowing) return;
+    if (!glows) {
+      _glowing = false;
+      darken();
+      _start();
+    } else if (_lit._run != null) {
+      _glowing = true;
+      _lit.go(1, TouchLaws.lightIn);
+      _raised.go(1, TouchLaws.liftIn);
+      _start();
+    }
   }
 
   /// A finger came down at [at], in points from the glass's corner, or a pointer of another [kind]: a mouse has an answer of its own, or none,
-  /// where the parts have a Mac's sizes. The glass is [dark] or not, and [dyed] or not.
+  /// where the parts have a Mac's sizes. The glass is [dark] or not, [dyed] or not, and [filmed] or not: a thin film's colours show in its
+  /// light along the rim (see [GlassOptics.rimFilm]), so that it lights up under a mouse as dark glass does, by day too.
   void press(
     int pointer,
     Offset at, {
     PointerDeviceKind kind = PointerDeviceKind.touch,
     bool dark = false,
     bool dyed = false,
+    bool filmed = false,
   }) {
     if (_pointer != null || _touch == null || _size.isEmpty) return;
     final by = _desktop && isMouse(kind) ? _touch!._mouse : _Mouse.asFinger;
     // Glass that has opened, as a popover's, stays as it is too.
-    if (by == _Mouse.none || by == _Mouse.own && laws != null) return;
-    _glows = by == _Mouse.own ? dark || dyed && _bar : null;
+    if (by == _Mouse.none || by != _Mouse.asFinger && laws != null) return;
+    _glows = switch (by) {
+      _Mouse.own => dark || filmed || dyed && _bar,
+      _Mouse.grows => false,
+      _ => null,
+    };
     _laws = _lawsNow();
     _off = false;
     _pointer = pointer;
@@ -489,7 +593,7 @@ class GlassMotion extends ChangeNotifier {
       _lit.go(1, TouchLaws.lightIn);
       _raised.go(1, TouchLaws.liftIn);
     } else {
-      _bar ? _grown.go(1, _laws.press) : _grown.put(1);
+      _bar && by == _Mouse.own ? _grown.go(1, _laws.press) : _grown.put(1);
       _lit.put(1);
       _raised.put(1);
     }
@@ -520,8 +624,10 @@ class GlassMotion extends ChangeNotifier {
   void release([int? pointer]) {
     if (_pointer == null || pointer != null && pointer != _pointer) return;
     _pointer = null;
+    // Steadied ([GlassSteady]), it goes back without passing its size.
+    final back = _steady ? _unbounced(_laws.release) : _laws.release;
     for (final v in [_grown, _pullX, _pullY]) {
-      v.go(0, _laws.release, keepSpeed: false);
+      v.go(0, back, keepSpeed: false);
     }
     _lit.go(0, TouchLaws.lightOut);
     _raised.go(0, TouchLaws.lightOut);
@@ -608,7 +714,7 @@ class GlassMotion extends ChangeNotifier {
     ]) {
       busy = v.step(dt) || busy;
     }
-    _idle = !busy && _pointer == null;
+    _idle = !busy && _pointer == null && !_glowing;
     _pose = _now;
     if (!busy) _ticker.stop();
     notifyListeners();

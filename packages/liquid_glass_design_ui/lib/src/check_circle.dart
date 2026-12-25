@@ -149,7 +149,7 @@ class GlassCheckCircle extends StatelessWidget {
                         on: on,
                         done: style == GlassCheckCircleStyle.completion,
                         ring: _ring.at(dark, strong),
-                        fill: accentTone(context, dark, strong),
+                        fill: controlTone(context, dark, strong),
                         held: states.contains(WidgetState.pressed)
                             ? _held.at(dark, strong)
                             : null,

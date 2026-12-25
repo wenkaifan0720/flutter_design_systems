@@ -6,10 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPopoverTapRegion;
 
 import 'change.dart' show GlassPanel;
-import 'check_mark.dart';
-import 'float.dart' show MenuChevron, MenuLine, menuRed;
+import 'float.dart' show MenuChevron, MenuLine, menuRed, menuWidth;
 import 'glass.dart';
-import 'menu.dart' show MenuCheck, MenuWords;
+import 'menu.dart' show MenuCheck, MenuPlaces, MenuWords;
 import 'menu_item.dart';
 import 'rows.dart';
 import 'submenu.dart';
@@ -34,13 +33,20 @@ bool wideMenus(BuildContext context) =>
 bool largeWords(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(17) / 17 > 1.5;
 
-/// How wide a menu of [items] is on a wider screen: more with a chevron in it, and more at accessibility text.
-double menuWidthOn(BuildContext context, List<GlassMenuItem> items) =>
-    largeWords(context)
-    ? 343
-    : items.any((item) => item.items != null)
-    ? 236
-    : 224;
+/// How wide a menu of [items] is, whatever its words are, which wrap: on a wider screen more with a chevron in it, and at accessibility text
+/// more, on a phone as wide as the screen's margins allow (250 up to xxxLarge, 370 on a screen of 402 from accessibility 1 on).
+double menuWidthOn(BuildContext context, List<GlassMenuItem> items) {
+  final large = largeWords(context);
+  if (wideMenus(context)) {
+    return large
+        ? 343
+        : items.any((item) => item.items != null)
+        ? 236
+        : 224;
+  }
+  final most = MediaQuery.sizeOf(context).width - 32;
+  return large ? most : math.min(menuWidth, most);
+}
 
 /// What the glass of a touch menu holds: its rows, and the submenus that are open, each out of a row of the one before. There is one at a time
 /// over a phone's menu, and any number side by side on a wider screen.
@@ -147,7 +153,6 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     GlassMenuItem item, {
     required bool chosen,
     required bool wide,
-    required double box,
     required bool checks,
     required double dark,
     required double strong,
@@ -174,42 +179,23 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
             builder: build,
           )
         : build(ink);
-    // On iPhone a menu with rows that are on or off sets every row's words 33.3 points in, the check 12.3 in and 10.3 across, as measured.
-    final mark = checks && !wide,
-        k = MediaQuery.textScalerOf(context).scale(17) / 17,
-        large = wide && largeWords(context);
+    final places = wide ? MenuPlaces.tablet : MenuPlaces.phone,
+        k = MediaQuery.textScalerOf(context).scale(17) / 17;
     final content = ConstrainedBox(
-      // A touch menu's rows grow with the words, about twice their line: 42, 50.3, 56.7, 67.3, 80, 96.7 and 126 points at iOS's large,
-      // xxLarge, xxxLarge and accessibility 1, 2, 3 and 5 text.
+      // A touch menu's rows grow with the words, about twice their line.
       constraints: BoxConstraints(
         minHeight:
-            (wide ? 38 : 1.6 + 40.4 * k) +
-            (item.subtitle == null ? 0 : (wide ? 16 : 18) * k),
+            places.row(k) + (item.subtitle == null ? 0 : (wide ? 16 : 18) * k),
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          start: mark ? 12.3 + 21 * k : 14,
+          start: places.start(k, checks: checks),
           end: more ? 0 : 14,
         ),
         child: Row(
-          spacing: wide ? 12 : 14,
           children: [
-            // A wider menu with rows that are on or off keeps a column at their start for the check.
-            if (checks && wide)
-              SizedBox.square(
-                dimension: box,
-                child: item.checked == true
-                    ? CustomPaint(
-                        painter: CheckMarkPainter(
-                          ink,
-                          MediaQuery.textScalerOf(context)
-                              .scale(wide ? 15 : 17),
-                        ),
-                      )
-                    : null,
-              ),
             // At accessibility sizes a menu shows its words alone.
-            if (item.icon case final icon? when !largeWords(context))
+            if (item.icon case final icon? when !largeWords(context)) ...[
               inked(
                 (ink) => IconTheme.merge(
                   data: IconThemeData(
@@ -218,16 +204,16 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
                     applyTextScaling: true,
                   ),
                   child: SizedBox.square(
-                    dimension: box,
+                    dimension: places.icon(k),
                     child: Center(child: icon),
                   ),
                 ),
               ),
+              SizedBox(width: places.gap),
+            ],
             Expanded(
               child: Padding(
-                // At accessibility sizes an iPad's rows keep about 10 points above and below their words for each 15 of the words' size (rows 61,
-                // 72, 86.5, 127.5 and 174 at accessibility 1, 2, 3 and 5).
-                padding: EdgeInsets.symmetric(vertical: large ? 10 * k : 6),
+                padding: EdgeInsets.symmetric(vertical: places.over * k),
                 child: MenuWords(
                   label: item.label!,
                   subtitle: item.subtitle,
@@ -245,13 +231,13 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
             ),
             if (more)
               SizedBox(
-                width: 40,
+                width: places.chevron(k),
                 child: Center(
                   child: MenuChevron(
                     way: heading ? AxisDirection.down : AxisDirection.right,
                     color: ink,
-                    height: 10 * k,
-                    weight: 1.7,
+                    height: 8.7 * k,
+                    weight: 1.7 * k,
                   ),
                 ),
               ),
@@ -261,7 +247,8 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
     );
     final words = MenuCheck(
       checked: item.checked,
-      marks: mark,
+      marks: checks,
+      places: places,
       ink: ink,
       child: content,
     );
@@ -327,7 +314,6 @@ mixin MenuPanels<T extends StatefulWidget> on State<T> {
       item,
       chosen: chosen,
       wide: wide,
-      box: MediaQuery.textScalerOf(context).scale(wide ? 22 : 24),
       checks: checks,
       dark: dark,
       strong: strong,

@@ -22,15 +22,15 @@ class Lull {
 
   // Ours, in ms. A lull is a second with nobody doing anything: who taps or scrolls does so again before long. Who reads a page with examples
   // takes longer, so since that page was opened or scrolled it is three. A mouse that moves may be on its way to a button, until it has been
-  // still for 300. It looks every 50. Work of 8 is not felt, and a frame takes 17. For
-  // news of a frame it waits 4 looks.
+  // still for 300. It looks every 50. Work of 8 is not felt, and a frame takes 17. For news of a frame it waits 2 looks: in a browser
+  // Flutter tells of frames no sooner than 100 after it last did, with the next one drawn.
   static const _still = 1000,
       _reading = 3000,
       _aiming = 300,
       _step = 50,
       _felt = 8,
       _frame = 17,
-      _news = 4;
+      _news = 2;
 
   final Around? _around;
   final Duration? _most;
@@ -116,8 +116,12 @@ class Lull {
   /// [after] something that worked so long that it could be felt a frame has room in any case. On the web an app may draw on the page's own
   /// thread, and what is done there without a pause holds the page: it then hears of no touch and draws no frame.
   ///
-  /// Tells whether it had to wait longer than that.
-  Future<bool> next({Duration after = Duration.zero, bool soon = false}) async {
+  /// Tells whether it had to wait longer than that, and calls [waits] when it starts to.
+  Future<bool> next({
+    Duration after = Duration.zero,
+    bool soon = false,
+    VoidCallback? waits,
+  }) async {
     var waited = false;
     await Future<void>.delayed(
       after.inMilliseconds < _felt
@@ -129,6 +133,7 @@ class Lull {
       !_calm(soon: soon) || !drawn || !(_around?.turn() ?? true);
       i++
     ) {
+      if (!waited) waits?.call();
       await Future<void>.delayed(const Duration(milliseconds: _step));
       _quiet += _step;
       waited = true;

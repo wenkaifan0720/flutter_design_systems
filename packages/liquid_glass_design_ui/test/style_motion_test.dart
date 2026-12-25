@@ -114,10 +114,7 @@ double _moved(List<List<Rect>> panes) {
 }
 
 void main() {
-  for (final (name, style) in [
-    ('ice', GlassStyle.ice),
-    ('crystal', GlassStyle.crystal),
-  ]) {
+  for (final (name, style) in [('ice', GlassStyle.ice)]) {
     testWidgets(
       '$name: the bar keeps its place and size in every frame of a tap and of a pull, and its lens never swings past its place',
       (t) async {

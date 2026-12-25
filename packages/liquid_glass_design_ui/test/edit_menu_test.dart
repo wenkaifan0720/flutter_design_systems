@@ -206,8 +206,9 @@ void main() {
         await show(t);
         final capsule = bar(t);
         await more(t);
-        // The marks 77 (nothing over them) + 11 + four rows of 42 + two gaps of 21 + 10.
-        const high = 77 + 11 + 4 * 42 + 2 * 21 + 10.0;
+        // The marks 77 (nothing over them) + 11 + four rows of 42 + two gaps of 21 + 10. In the tests' square letters one label takes two
+        // lines, 13.2 more.
+        const high = 77 + 11 + 4 * 42 + 13.2 + 2 * 21 + 10.0;
         expect(
           panel(t),
           rectMoreOrLessEquals(
@@ -225,7 +226,7 @@ void main() {
           t.getRect(inPanel('Copy')).center.dx,
           moreOrLessEquals(panel(t).left + 8 + 78 * 1.5, epsilon: .01),
         );
-        // The rows: Replace… alone, Look Up with Search Web, then Share, 42 high.
+        // The rows: Replace… alone, Look Up with Search Web, then Share, 42 high, Search Web on two lines 13.2 more.
         final rows = [
           for (final w in [
             'Replace…',
@@ -236,8 +237,11 @@ void main() {
             t.getRect(inPanel(w)).center.dy,
         ];
         expect(rows[1] - rows[0], moreOrLessEquals(42 + 21, epsilon: .01));
-        expect(rows[2] - rows[1], moreOrLessEquals(42, epsilon: .01));
-        expect(rows[3] - rows[2], moreOrLessEquals(42 + 21, epsilon: .01));
+        expect(rows[2] - rows[1], moreOrLessEquals(42 + 6.6, epsilon: .01));
+        expect(
+          rows[3] - rows[2],
+          moreOrLessEquals(42 + 21 + 6.6, epsilon: .01),
+        );
       },
     );
 

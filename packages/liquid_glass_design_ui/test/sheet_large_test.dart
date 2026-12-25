@@ -11,8 +11,13 @@ import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 // across the middle turns it on its own spring, critically damped at 18.3 to 18.6 a second. A highest place short of the full height
 // stays glass.
 void main() {
-  late bool open;
-  setUp(() => open = true);
+  late bool open, keeps; // open; and stays so when asked to close
+  double? height; // the one the app sets
+  setUp(() {
+    height = null;
+    open = true;
+    keeps = false;
+  });
   final pane = find.byType(GlassPane);
   final fill = find.byWidgetPredicate(
     (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_Opaque',
@@ -38,7 +43,8 @@ void main() {
             builder: (context, set) => GlassSheet(
               open: open,
               heights: heights,
-              onOpenChanged: (on) => set(() => open = on),
+              height: height,
+              onOpenChanged: (on) => set(() => open = on || keeps),
               content: (context) => const SizedBox.expand(),
               child: ColoredBox(
                 color: dark ? const Color(0xFF1C2B47) : const Color(0xFF2E4A7A),
@@ -263,6 +269,129 @@ void main() {
       expect(foot(t), 52.5);
     },
   );
+
+  // A finger pulls it down by [by] in [ms] and lets go, a frame every 16 ms. How high and how opaque it was then, and in each frame after it.
+  Future<List<(double, double)>> pulled(
+    WidgetTester t,
+    double by,
+    int ms, {
+    int held = 0,
+  }) async {
+    final finger = await t.startGesture(
+      sheet(t).topCenter + const Offset(0, 14),
+    );
+    final steps = ms ~/ 8;
+    for (var i = 1; i <= steps; i++) {
+      await finger.moveBy(
+        Offset(0, by / steps),
+        timeStamp: Duration(milliseconds: 8 * i),
+      );
+      if (i.isEven) await t.pump(const Duration(milliseconds: 16));
+    }
+    if (held > 0) {
+      await t.pump(Duration(milliseconds: held));
+      await finger.moveBy(
+        Offset.zero,
+        timeStamp: Duration(milliseconds: ms + held),
+      );
+    }
+    final seen = [(top(t), shown(t))];
+    await finger.up(timeStamp: Duration(milliseconds: ms + held + 1));
+    for (var i = 0; i < 60 && pane.evaluate().isNotEmpty; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+      if (pane.evaluate().isNotEmpty) seen.add((top(t), shown(t)));
+    }
+    return seen;
+  }
+
+  for (final (name, from, by, ms, held) in [
+    ('a flick from the full height', 1, 460.0, 300, 0),
+    ('a slow pull from the full height', 1, 760.0, 600, 400),
+    ('a flick from half', 0, 300.0, 200, 0),
+  ]) {
+    testWidgets('$name takes it away from where it is, as it is', (t) async {
+      await show(t, const [.5, 1]);
+      if (from == 1) {
+        await grab(t);
+        await t.pumpAndSettle();
+        expect(shown(t), 1);
+      }
+      final seen = await pulled(t, by, ms, held: held);
+      expect(open, isFalse);
+      expect(pane, findsNothing);
+      for (var i = 1; i < seen.length; i++) {
+        expect(seen[i].$1, greaterThanOrEqualTo(seen[i - 1].$1), reason: '$i');
+        expect(seen[i].$2, lessThanOrEqualTo(seen[i - 1].$2), reason: '$i');
+      }
+      // At the speed of the finger, from the frame after the next.
+      if (held == 0) {
+        expect(seen[3].$1 - seen[2].$1, greaterThan(by / ms * 16 * .9));
+      }
+    });
+  }
+
+  testWidgets('it comes and goes as opaque as it has come of the way', (
+    t,
+  ) async {
+    height = 1;
+    await show(t, const [.5, 1]);
+    final high = top(t);
+    expect(shown(t), 1);
+    Future<void> goes({required bool on}) async {
+      open = on;
+      await t.pumpWidget(page(const [.5, 1]));
+      var between = 0;
+      for (var i = 0; i < 40 && (i < 3 || pane.evaluate().isNotEmpty); i++) {
+        await t.pump(const Duration(milliseconds: 16));
+        if (pane.evaluate().isEmpty) continue;
+        final share = (956 - top(t)) / (956 - high);
+        if (share < .05) continue;
+        if (share < .9) between++;
+        // Out of sight it lies its margin and its shadow below the foot.
+        expect(shown(t), closeTo(share, .08), reason: '$on, $i');
+      }
+      expect(between, greaterThan(3));
+      await t.pumpAndSettle();
+    }
+
+    await goes(on: false);
+    expect(pane, findsNothing);
+    await goes(on: true);
+    expect(shown(t), 1);
+  });
+
+  testWidgets('sent on to another height on its way, it fades on from there', (
+    t,
+  ) async {
+    height = 1;
+    await show(t, const [240, .5, 1]);
+    height = .5;
+    await t.pumpWidget(page(const [240, .5, 1]));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    final was = shown(t);
+    expect(was, inExclusiveRange(.2, .9));
+    height = 240;
+    await t.pumpWidget(page(const [240, .5, 1]));
+    expect(shown(t), closeTo(was, .03));
+    await t.pumpAndSettle();
+    expect(shown(t), 0);
+  });
+
+  testWidgets('pulled away and not closed, it goes back up as it was', (
+    t,
+  ) async {
+    await show(t, const [.5, 1]);
+    await grab(t);
+    await t.pumpAndSettle();
+    final high = top(t);
+    keeps = true;
+    await pulled(t, 460, 300);
+    await t.pumpAndSettle();
+    expect(top(t), high);
+    expect(shown(t), 1);
+  });
 
   testWidgets('when nothing may move it is opaque at once', (t) async {
     await show(t, const [.5, 1], still: true);

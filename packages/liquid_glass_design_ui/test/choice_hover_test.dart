@@ -43,14 +43,15 @@ void main() {
     );
   }
 
+  // Short names: a strip that hasn't them all in the test's own wide letters comes in pages.
   Widget strip(ValueChanged<int> chose) {
     var tab = 0;
     return StatefulBuilder(
       builder: (context, set) => GlassTabBar.strip(
         tabs: const [
-          GlassTab(label: 'Today'),
-          GlassTab(label: 'Places'),
-          GlassTab(label: 'Glass'),
+          GlassTab(label: 'Day'),
+          GlassTab(label: 'Map'),
+          GlassTab(label: 'Art'),
           GlassTab(label: 'You'),
         ],
         index: tab,
@@ -553,7 +554,8 @@ void main() {
       testWidgets(
         'on ${platform.name} a pointer resting on any place marks nothing, nor after a click there, ${dark ? 'dark' : 'light'}',
         (t) async {
-          const names = ['Today', 'Places', 'Glass', 'You'];
+          // Short, as the strip's above.
+          const names = ['Day', 'Map', 'Art', 'You'];
           final parts =
               <(String, Widget Function(int, ValueChanged<int>), List<String>)>[
                 for (final kind in GlassKind.values) ...[

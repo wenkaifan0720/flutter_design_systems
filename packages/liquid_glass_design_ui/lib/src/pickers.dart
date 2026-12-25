@@ -15,6 +15,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'built_in_words.dart';
+import 'dim.dart' show Tinted;
 import 'glass.dart';
 import 'grip.dart';
 import 'laws.dart' show GlassKind;
@@ -25,6 +26,7 @@ import 'popover.dart';
 import 'segments.dart';
 import 'sheet.dart';
 import 'button.dart';
+import 'fields.dart' show GlassTextFieldStyle, deskFieldLine, deskFieldPaper;
 import 'fonts.dart';
 import 'ring.dart';
 import 'run.dart' show CriticalSpring, Eased, Moves;
@@ -679,8 +681,12 @@ class _GlassCalendarState extends State<GlassCalendar>
         builder: (context, dark, strong) {
           final ink = (on ? _ink : _off).at(dark, strong),
               tint = on
-                  ? accentTone(context, dark, strong)
-                  : _off.at(dark, strong);
+                  ? controlTone(context, dark, strong, Tinted.words)
+                  : _off.at(dark, strong),
+              // Greyed, the month's chevron is darker than the arrows.
+              more = on
+                  ? controlTone(context, dark, strong)
+                  : tint;
           // On glass Apple's arrows are in the ink, on a page or on a sheet at its full height in the accent.
           final onGlass =
               pop ||
@@ -766,7 +772,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                                   builder: (context, _) => CustomPaint(
                                     size: Size(.41 * title, .7 * title),
                                     painter: _ChevronPainter(
-                                      tint,
+                                      more,
                                       .125 * title,
                                       turn: way == TextDirection.rtl
                                           ? 2 - _faded.value
@@ -1948,8 +1954,10 @@ final _letter = RegExp(r'\p{L}', unicode: true);
 /// the capsule whose glass is there take the accent. A day chosen or a wheel turned changes [value] and leaves the glass open; a tap beside
 /// it, Escape or the system's back closes it. Where the capsules don't fit side by side, the time goes under the day.
 ///
-/// With a Mac's sizes ([GlassSizes]) a time has no wheels: its hours and minutes are typed, or stepped with the arrow keys or the small stepper
-/// beside them.
+/// With a Mac's sizes ([GlassSizes]) there is no glass to open, as AppKit's date picker in its text style has none: the month, day and year
+/// and the hours and minutes are typed, in the reader's order, or stepped with the arrow keys or the small stepper beside each. They lie in
+/// AppKit's white box with a line, 26 high, the part being typed on the accent with white words; [fieldStyle] asks for a grey capsule. Phones and
+/// iPads keep the calendar and the wheels.
 ///
 /// Without [onChanged] it can't be used: the capsules lose their fill and keep their ink, as Apple's do, take no touch or key, and a screen
 /// reader hears them as not enabled.
@@ -1975,6 +1983,7 @@ class GlassDatePicker extends StatefulWidget {
     this.currentDate,
     this.selectable,
     this.use24HourFormat,
+    this.fieldStyle,
     this.semanticLabel,
     this.brightness,
   });
@@ -2002,6 +2011,10 @@ class GlassDatePicker extends StatefulWidget {
 
   /// A 24-hour clock; null: as the device's settings or else the language say.
   final bool? use24HourFormat;
+
+  /// With a Mac's sizes, what the typed day and time lie in: a white box with a line ([GlassTextFieldStyle.bordered]) when null, or a grey
+  /// capsule ([GlassTextFieldStyle.filled]). Phones and iPads keep their capsules.
+  final GlassTextFieldStyle? fieldStyle;
 
   /// What a screen reader calls it, as the label beside it reads.
   final String? semanticLabel;
@@ -2031,8 +2044,8 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // A time at a Mac's sizes is a field and has no glass to open.
-    if (_open == 1 && GlassSizes.isDesktopOf(context)) _open = null;
+    // At a Mac's sizes a day and a time are fields and have no glass to open.
+    if (GlassSizes.isDesktopOf(context)) _open = null;
   }
 
   void _toggle(int which) => setState(() {
@@ -2082,9 +2095,14 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
         time = widget.mode != GlassDateWheelMode.date;
     // Apple's capsule is as tall as its line and 14 points, 36 with a time in it (34.33 and 36 at 17 points, 53.67 and 54 at accessibility
     // 2). With a Mac's sizes 24 high, as its small controls: ours.
+    // AppKit's box is 26.
+    final boxed =
+        desk &&
+        (widget.fieldStyle ?? GlassTextFieldStyle.bordered) ==
+            GlassTextFieldStyle.bordered;
     final tall = 34.33 + 1.19 * (body - 17),
         height = desk
-            ? body * 16 / 13 + 8
+            ? body * 16 / 13 + (boxed ? 10 : 8)
             : time
             ? math.max(36.0, tall + .33)
             : tall;
@@ -2164,7 +2182,25 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
           runSpacing: 4,
           children: [
             for (var i = 0; i < which.length; i++)
-              if (desk && which[i] == 1)
+              if (desk && which[i] == 0)
+                DateField(
+                  value: value,
+                  onChanged: widget.onChanged,
+                  firstDate: widget.firstDate,
+                  lastDate: widget.lastDate,
+                  semanticLabel: widget.semanticLabel,
+                  height: height,
+                  style: _words(body, _ink.at(dark, strong)),
+                  fill: boxed
+                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                      : on
+                      ? _capsuleFill.at(dark, strong)
+                      : const Color(0x00000000),
+                  line: boxed ? deskFieldLine(dark, strong) : null,
+                  dark: dark,
+                  strong: strong,
+                )
+              else if (desk && which[i] == 1)
                 TimeField(
                   value: value,
                   onChanged: widget.onChanged,
@@ -2172,9 +2208,12 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                   semanticLabel: widget.semanticLabel,
                   height: height,
                   style: _words(body, _ink.at(dark, strong)),
-                  fill: on
+                  fill: boxed
+                      ? deskFieldPaper(on: on, dark: dark, strong: strong)
+                      : on
                       ? _capsuleFill.at(dark, strong)
                       : const Color(0x00000000),
+                  line: boxed ? deskFieldLine(dark, strong) : null,
                   dark: dark,
                   strong: strong,
                 )
@@ -2217,7 +2256,12 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                                 curve: const CriticalSpring(14.3 * _heldTime),
                                 builder: (context, left, _) {
                                   final ink = _open == which[i]
-                                      ? accentTone(context, dark, strong)
+                                      ? controlTone(
+                                          context,
+                                          dark,
+                                          strong,
+                                          Tinted.words,
+                                        )
                                       : _ink.at(dark, strong);
                                   return Text(
                                     words[i],
@@ -2332,6 +2376,48 @@ class _WellPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WellPainter old) =>
       old.colour != colour || old.edge != edge || old.wide != wide;
+}
+
+// The rim of a Mac's well.
+const _wellRim = Tones(
+  Color(0x18000000),
+  Color(0x1AFFFFFF),
+  Color(0x66000000),
+  Color(0x66FFFFFF),
+);
+
+// A Mac's well: a capsule 44 by 24, a rim 3 wide, the colour within it with a line of its own, darker in the light and lighter in the dark.
+class _DeskWellPainter extends CustomPainter {
+  const _DeskWellPainter(this.colour, {required this.rim, required this.dark});
+
+  final Color colour, rim;
+  final double dark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final all = RRect.fromRectAndRadius(
+          Offset.zero & size,
+          Radius.circular(size.height / 2),
+        ),
+        inner = all.deflate(3);
+    canvas
+      ..drawDRRect(all, inner, Paint()..color = rim)
+      ..drawRRect(inner, Paint()..color = colour)
+      ..drawRRect(
+        inner.deflate(.5),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..color = Color.lerp(
+            const Color(0x26000000),
+            const Color(0x4DFFFFFF),
+            dark,
+          )!,
+      );
+  }
+
+  @override
+  bool shouldRepaint(_DeskWellPainter old) =>
+      old.colour != colour || old.rim != rim || old.dark != dark;
 }
 
 // The code of a colour without its opacity, as in 'FF4015'.
@@ -3478,6 +3564,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           child: SizedBox(
                             width: double.infinity,
                             child: GlassSegmentedControl<GlassColorPickerMode>(
+                              tabs: true,
                               value: _mode,
                               onChanged: (m) {
                                 setState(() => _mode = m);
@@ -3772,7 +3859,8 @@ class _PlusPainter extends CustomPainter {
 }
 
 /// A colour well, as iOS draws SwiftUI's ColorPicker: the colour in a disc inside a ring of every hue, 28 points across (35.5 on a wider
-/// screen). A tap opens a [GlassColorPicker] on a sheet, or on a screen wider than 596 points, as an iPad's, in a popover under the well; it
+/// screen). With a Mac's sizes ([GlassSizes]) it is a Mac's: the colour in a capsule 44 by 24 with a grey rim, which takes the accent while
+/// the well is held down or its picker is open. A tap opens a [GlassColorPicker] on a sheet, or on a screen wider than 596 points, as an iPad's, in a popover under the well; it
 /// remembers the way it was last used to choose and the colours saved.
 ///
 /// The picker's eyedropper button puts it away and shows a [GlassEyedropper] over the page, which picks the colour of one of this app's
@@ -3887,24 +3975,27 @@ class _GlassColorWellState extends State<GlassColorWell> {
       builder: (context, states, _) => Ring(
         shown: states.contains(WidgetState.focused),
         shape: const GlassShape.capsule(),
-        child: MacScaled(
-          child: Opacity(
-            // Apple's is half there while pressed, at once. A Mac's isn't measured.
-            opacity:
-                states.contains(WidgetState.pressed) &&
-                    !GlassSizes.isDesktopOf(context)
-                ? .5
-                : 1,
-            child: SizedBox.square(
-              dimension: wide ? 35.5 : 28,
-              child: TonesChange(
-                brightness: widget.brightness,
-                builder: (context, dark, _) => CustomPaint(
-                  painter: _WellPainter(c, _edge(c, dark), wide: wide),
+        child: TonesChange(
+          brightness: widget.brightness,
+          builder: (context, dark, strong) => GlassSizes.isDesktopOf(context)
+              ? CustomPaint(
+                  size: const Size(44, 24),
+                  painter: _DeskWellPainter(
+                    c,
+                    rim: _open || states.contains(WidgetState.pressed)
+                        ? controlTone(context, dark, strong)
+                        : _wellRim.at(dark, strong),
+                    dark: dark,
+                  ),
+                )
+              : Opacity(
+                  // Apple's is half there while pressed, at once.
+                  opacity: states.contains(WidgetState.pressed) ? .5 : 1,
+                  child: CustomPaint(
+                    size: Size.square(wide ? 35.5 : 28),
+                    painter: _WellPainter(c, _edge(c, dark), wide: wide),
+                  ),
                 ),
-              ),
-            ),
-          ),
         ),
       ),
     );

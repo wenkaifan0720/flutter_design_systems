@@ -19,6 +19,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'bar.dart' show glassScreenText, inGlassBar;
 import 'change.dart';
+import 'concentric.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'group.dart';
@@ -26,6 +27,7 @@ import 'hover.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'page.dart';
+import 'passage.dart';
 import 'popover.dart' show overlayOrigin;
 import 'programs.dart';
 import 'resize.dart';
@@ -33,6 +35,7 @@ import 'ring.dart';
 import 'rows.dart';
 import 'run.dart';
 import 'shade.dart';
+import 'source.dart';
 import 'tone.dart';
 
 /// How what lies on a moving piece of glass looks.
@@ -46,16 +49,21 @@ typedef WordsLook = ({
 });
 
 /// Moves a piece of glass out of another one and back. Points and seconds; `doc/provenance.md` says where the numbers come from.
-class UnfoldMotion extends ChangeNotifier {
+class UnfoldMotion extends Passage {
   /// Runs on [vsync].
-  UnfoldMotion(TickerProvider vsync) {
+  UnfoldMotion(TickerProvider vsync, {this.sheet = false}) {
     _ticker = vsync.createTicker(_tick);
   }
+
+  /// Whether a sheet comes out, which is always as wide as its glass, not a menu, whose rows come into sight in their places.
+  final bool sheet;
 
   late final Ticker _ticker;
   Duration _last = Duration.zero;
 
+  // The stage, and the room on it that the open piece keeps to.
   Size _stage = Size.zero;
+  Rect _room = Rect.zero;
   Rect _from = Rect.zero, _to = Rect.zero;
 
   // What was asked for, and the seconds until it starts.
@@ -82,7 +90,10 @@ class UnfoldMotion extends ChangeNotifier {
   final _w = Run(), _h = Run(), _x = Run(), _y = Run();
   double _hAt = 0;
 
-  /// Whether nothing of it is left.
+  @override
+  bool get asked => _asked;
+
+  @override
   bool get gone => !_asked && !_open && !_ticker.isActive;
 
   /// Whether the one piece flows into the other, rather than that one fades and the other comes.
@@ -90,6 +101,9 @@ class UnfoldMotion extends ChangeNotifier {
 
   /// Whether it is on its way out of the other piece or back.
   bool get moving => flows && _ticker.isActive;
+
+  @override
+  bool get resting => _open && _asked && !_ticker.isActive;
 
   /// How much there is of the opening piece where it doesn't flow, and of the one it comes from.
   GlassShare? get share => flows ? null : (glass: _glass.x, words: _content.x);
@@ -104,6 +118,13 @@ class UnfoldMotion extends ChangeNotifier {
   static final _wBack = spring(432, .01),
       _xBack = spring(521, .3),
       _yBack = spring(426, .271);
+
+  // A sheet's way back, for which it heads past the size of the glass it goes into: that much less than its own in width and in height.
+  static final _wHome = spring(450, 0),
+      _hHome = spring(414, .056),
+      _xHome = spring(452, .152),
+      _yHome = spring(471, .214);
+  static const _less = Size(62, 41);
 
   // A tall piece swings a little further past its height than a low one.
   static SpringDescription _hOut(double height) {
@@ -120,7 +141,8 @@ class UnfoldMotion extends ChangeNotifier {
       most * (1 - 2 / (math.exp(2 * way / most) + 1));
 
   // It sets off a little after it is asked to, a little later still on its way back.
-  static const _lag = .035, _lagBack = .05;
+  static const _lag = .035;
+  double get _lagBack => sheet ? .027 : .05;
 
   // The smallest drop against the glass it comes from, and how long that takes to become one.
   static const _small = Size(.77, .92), _wait = .033;
@@ -138,6 +160,7 @@ class UnfoldMotion extends ChangeNotifier {
       _was == null ? now : now + (was(_was!) - now) * _kept;
 
   /// Opens out of [from], inside [column] where it lies in one.
+  @override
   void unfold(Rect from, Moves moves, {Rect? column}) {
     // Its words show after a few frames, and the glass it grows out of is already on its way then.
     GlassPrograms.want(.words);
@@ -149,8 +172,22 @@ class UnfoldMotion extends ChangeNotifier {
 
   Rect? _column;
 
-  /// Goes back into where it came from.
-  void fold(Moves moves) => _ask(false, moves);
+  @override
+  void fold(Moves moves, {Rect? to}) {
+    if (to != null) _from = to;
+    _ask(false, moves);
+  }
+
+  @override
+  void vanish(Moves moves) {
+    if (!_calm && _open) {
+      _calm = true;
+      for (final what in [_glass, _content, _source, _label]) {
+        what.put(shown: what == _glass || what == _content);
+      }
+    }
+    _ask(false, moves);
+  }
 
   void _ask(bool open, Moves moves) {
     if (open == _asked) return;
@@ -211,7 +248,23 @@ class UnfoldMotion extends ChangeNotifier {
   /// The side or corner of the open glass that lies where it has come from.
   Alignment anchor = Alignment.center;
 
-  /// Where it is at rest.
+  @override
+  PassageRoom room = noRoom;
+
+  /// Where the piece is that it comes out of.
+  Rect get from => _from;
+
+  @override
+  void put(Rect at) {
+    _to = at;
+    _placed = true;
+    _w.put(at.width);
+    _h.put(at.height);
+    _x.put(1);
+    _y.put(1);
+  }
+
+  @override
   void place(Rect to) {
     if (_placed && to == _to) return;
     final was = _to, first = !_placed;
@@ -248,15 +301,21 @@ class UnfoldMotion extends ChangeNotifier {
       _x.go(1, _xOut, _fresh ? 9.43 : null);
       _y.go(1, _yOut, null, push: _fresh ? 28.6 * _reach(way, 102) / way : 0);
     } else {
-      _w.go(.27 * _from.width, _wBack, null);
       _hAt = _h.x;
-      _x.go(0, _xBack, null);
+      if (sheet) {
+        _w.go(_from.width - _less.width, _wHome, null);
+        _h.go(_from.height - _less.height, _hHome, null);
+      } else {
+        _w.go(.27 * _from.width, _wBack, null);
+      }
+      _x.go(0, sheet ? _xHome : _xBack, null);
       // First it starts back.
+      final push = sheet ? 6.4 * _reach(way, 220) : 25.4 * _reach(way, 66);
       _y.go(
         0,
-        _yBack,
+        sheet ? _yHome : _yBack,
         null,
-        push: 25.4 * _reach(way, 66) / way * _y.x.clamp(0.0, 1.0),
+        push: push / way * _y.x.clamp(0.0, 1.0),
       );
     }
   }
@@ -310,10 +369,10 @@ class UnfoldMotion extends ChangeNotifier {
     if (!_placed) return true;
     final late = math.min(_open && _fresh ? _out : _t, dt);
     var busy = false;
-    for (final v in [_w, if (_open) _h, _x, _y]) {
+    for (final v in [_w, if (_open || sheet) _h, _x, _y]) {
       busy = v.step(late) || busy;
     }
-    if (!_open) {
+    if (!_open && !sheet) {
       // What is more than a low piece goes first.
       final end = .83 * _from.height,
           low = math.min(1.516 * _hAt, 146.0),
@@ -332,6 +391,12 @@ class UnfoldMotion extends ChangeNotifier {
     return busy;
   }
 
+  // When the glass it goes back into begins to come out of it: later where a sheet has further to go.
+  double get _comes => sheet
+      ? .079 +
+            .04 * _smooth(((_to.center.dy - _from.center.dy).abs() - 180) / 380)
+      : .075;
+
   /// How much of the glass it comes from is there, as a share of its size.
   double get source {
     if (!_placed || _calm) return 1;
@@ -339,7 +404,7 @@ class UnfoldMotion extends ChangeNotifier {
     if (_open) {
       now = there ? 0 : 1 - .24 * math.pow(_t / _wait, 1.5);
     } else {
-      final z = math.max(_t - .075, 0) * 23.5;
+      final z = math.max(_t - _comes, 0) * (sheet ? 34 : 23.5);
       now = _t > .6 ? 1 : 1 - (1 + z) * math.exp(-z);
     }
     return _mixed(now, (was) => was.source);
@@ -357,8 +422,16 @@ class UnfoldMotion extends ChangeNotifier {
     // It comes out of the edge of the other piece, however far that still is.
     final gap = math.max(
       way.dy > 0 ? now.top - _from.center.dy : _from.center.dy - now.bottom,
-      0,
+      0.0,
     );
+    // Ahead of a sheet, a quarter of the way to its middle and two thirds of the way to its edge.
+    if (sheet) {
+      return Offset(
+        .25 * (now.center.dx - _from.center.dx),
+        way.dy.sign *
+            (.67 * gap + 8.7 * math.min(math.exp(-(_t - .115) / .025), 2)),
+      );
+    }
     return Offset(
       .14 * way.dx * math.min(math.exp(-(_t - .12) / .075), 1.4),
       way.dy.sign *
@@ -424,15 +497,19 @@ class UnfoldMotion extends ChangeNotifier {
       _placed &&
       (_calm
           ? _open || _glass.x > 0 || _content.x > 0
-          : (_open ? !_fresh || _t >= _wait - 1e-6 : _t < _back + .04));
+          : (_open
+                ? !_fresh || _t >= _wait - 1e-6
+                : _t < (sheet ? .3 : _back + .04)));
 
   double get _shrink => _mixed(
-    _open ? 1 : 1 - _smooth((_t - _back + .015) / .06),
+    _open
+        ? 1
+        : 1 - _smooth(sheet ? (_t - .27) / .03 : (_t - _back + .015) / .06),
     (was) => was.shrink,
   );
 
-  /// Where the opening piece is.
-  Rect get rect {
+  @override
+  Rect get free {
     if (_calm) return _to;
     final a = _from.center, b = _to.center, k = _shrink;
     return Rect.fromCenter(
@@ -447,7 +524,8 @@ class UnfoldMotion extends ChangeNotifier {
     return z * z * (3 - 2 * z);
   }
 
-  /// The radius of its corners when they are [end] at rest: round while it is small.
+  // Round while it is small.
+  @override
   double radius(double end) {
     final short = rect.shortestSide / 2;
     if (_calm) return math.min(end, short);
@@ -456,11 +534,13 @@ class UnfoldMotion extends ChangeNotifier {
       final z = math.max(_out - .133, 0) * 27;
       now = end >= short ? short : end + (short - end) * (1 + z) * math.exp(-z);
     } else {
-      final z = _t * 50,
-          round = math.min(
-            (.86 + .14 * _smooth((_t - .05) / .07)) * short,
-            1.5 * end,
-          );
+      final z = _t * (sheet ? 34 : 50),
+          round = sheet
+              ? math.min(short, 30 * math.pow(short / 30, .66))
+              : math.min(
+                  (.86 + .14 * _smooth((_t - .05) / .07)) * short,
+                  1.5 * end,
+                );
       now = round + (math.min(end, short) - round) * (1 + z) * math.exp(-z);
     }
     return _radius = math.min(_mixed(now, (was) => was.radius), short);
@@ -470,6 +550,14 @@ class UnfoldMotion extends ChangeNotifier {
 
   /// Over how much of their depth the two pieces run into each other.
   double get melt => _open ? 24 : 26 - 14 * _smooth((_t - .14) / .07);
+
+  /// How much of its own look a sheet has: on its way back it turns into the glass it goes into, and else has all of it.
+  double get own => _calm
+      ? 1
+      : _mixed(
+          _open || !sheet ? 1 : 1 - _smooth((_t - .06) / .15),
+          (was) => was.own,
+        );
 
   /// How far it has gone past its place, as a share of the way.
   double get _past => _y.x - 1;
@@ -486,6 +574,27 @@ class UnfoldMotion extends ChangeNotifier {
   /// How what lies on it looks.
   WordsLook get words => _calm ? _plain : _mixedWords(_words, _was?.words);
 
+  @override
+  Rect get goal => _to;
+
+  // The last hundredths don't show, and would keep it on a layer of its own for as long again.
+  @override
+  double get carriedShare => words.share > .985 ? 1 : words.share;
+
+  @override
+  Carried carry(Size size) {
+    final w = words,
+        scale = sheet && size.width > 0 ? rect.width / size.width : w.scale;
+    return (
+      at:
+          rect.size.center(Offset.zero) +
+          w.shift -
+          size.center(Offset.zero) * scale,
+      scale: scale,
+      blur: w.blur < .3 ? 0 : w.blur,
+    );
+  }
+
   WordsLook _mixedWords(WordsLook now, WordsLook? was) {
     if (was == null) return now;
     double mix(double a, double b) => b + (a - b) * _kept;
@@ -500,11 +609,13 @@ class UnfoldMotion extends ChangeNotifier {
   }
 
   WordsLook get _words {
+    if (sheet) return _sheetWords;
     final t = _out;
     if (!_open) {
       return (
         // They get lower with the glass, and larger as if it came closer.
-        scale: _h.x / _hAt * (1 + .4 * _smooth(_t / .08)),
+        // Before it has been out at all it has no height to get lower from.
+        scale: (_hAt == 0 ? 1 : _h.x / _hAt) * (1 + .4 * _smooth(_t / .08)),
         blur: 42 * _t,
         share: 1 - _smooth(_t / .1),
         bend: 3 * _smooth(_t / .05),
@@ -531,6 +642,23 @@ class UnfoldMotion extends ChangeNotifier {
     );
   }
 
+  WordsLook get _sheetWords {
+    final t = _out - .002;
+    return (
+      // See [carry].
+      scale: 1,
+      blur: _open
+          ? (t > .5 ? 0 : math.min(4.3 * math.exp(-(t - .05) / .062), 8))
+          : 25 * _t,
+      share: _open
+          ? Curves.easeOut.transform((t / .16).clamp(0.0, 1.0))
+          : math.exp(-math.pow(_t / .053, 1.37)),
+      bend: 0,
+      over: 1,
+      shift: Offset.zero,
+    );
+  }
+
   /// How what lies on the glass it comes from looks.
   WordsLook get sourceWords =>
       _calm ? _plain : _mixedWords(_sourceWords, _was?.sourceWords);
@@ -546,7 +674,11 @@ class UnfoldMotion extends ChangeNotifier {
         shift: Offset.zero,
       );
     }
-    final share = _t > .6 ? 1.0 : 1 - math.exp(-math.max(_t - .108, 0) / .06);
+    final share = _t > .6
+        ? 1.0
+        : sheet
+        ? 1 - math.exp(-math.max(_t - _comes - .01, 0) / .05)
+        : 1 - math.exp(-math.max(_t - .108, 0) / .06);
     // They keep their size while the glass under them grows.
     return (
       scale: (.8 + .2 * share) / math.max(source, .01),
@@ -575,11 +707,12 @@ class _Looks {
       sourceWords = of.sourceWords,
       source = of.source,
       shrink = of._shrink,
+      own = of.own,
       radius = of._radius;
 
   final GlassDrop light, dark;
   final WordsLook words, sourceWords;
-  final double source, shrink, radius;
+  final double source, shrink, own, radius;
 }
 
 /// A piece of glass that opens out of another one and goes back into it, as a menu does from its button.
@@ -624,6 +757,7 @@ class GlassUnfold extends StatefulWidget {
     this.semanticLabel,
     @internal this.button = true,
     @internal this.bare = false,
+    @internal this.framed = false,
     @internal this.below,
     @internal this.side,
     @internal this.back = 1,
@@ -635,8 +769,39 @@ class GlassUnfold extends StatefulWidget {
   /// [keys], as after Enter, Space or a screen reader, the keyboard starts on the first row. Escape or a choice gives the focus back to
   /// what had it when this was asked. Outside a [GlassUnfold] it does nothing.
   @internal
-  static void ask(BuildContext context, {bool keys = false}) =>
-      context.findAncestorStateOfType<_GlassUnfoldState>()?._askFor(keys: keys);
+  static void ask(BuildContext context, {bool keys = false}) {
+    final unfold = context.findAncestorStateOfType<_GlassUnfoldState>();
+    if (unfold == null) return;
+    _asking = context;
+    try {
+      unfold._askFor(keys: keys);
+    } finally {
+      _asking = null;
+    }
+  }
+
+  static BuildContext? _asking;
+
+  /// The button in a [GlassUnfold]'s child that asks it to open with [ask], while it asks; null at other times.
+  @internal
+  static BuildContext? get asking => _asking;
+
+  /// Whether a [GlassUnfold] in what [context] holds is open, or still on its way out or back: a bar that goes on scrolling stays meanwhile.
+  @internal
+  static bool anyOpenIn(BuildContext context) {
+    var open = false;
+    void visit(Element e) {
+      if (open) return;
+      if (e is StatefulElement && e.state is _GlassUnfoldState) {
+        open = (e.state as _GlassUnfoldState)._busy;
+        if (open) return;
+      }
+      e.visitChildElements(visit);
+    }
+
+    context.visitChildElements(visit);
+    return open;
+  }
 
   /// Whether the content is there. It comes and goes by itself when this changes.
   final bool open;
@@ -676,6 +841,11 @@ class GlassUnfold extends StatefulWidget {
   /// content: it is fainter while held, and the open glass grows out of where it is. [child] shows by itself when it can't be used.
   @internal
   final bool bare;
+
+  /// With [bare], whether [child] draws its own frame and its own press, as a Mac's pop-up button: it doesn't fade while held, and the
+  /// keyboard's ring lies round its edge.
+  @internal
+  final bool framed;
 
   /// Where set, the glass opens under the button rather than over it, its top this many points under the button's middle and its end 13.6
   /// points past the button's, where there is room for it there; as a `.menu` Picker's menu does standing alone on a page, under its words.
@@ -753,6 +923,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
   late final _motion = UnfoldMotion(this)..addListener(_moved);
+  // Open, or on its way out or back.
+  bool get _busy => widget.open || !_motion.gone;
   late final _touched = GlassMotion(this),
       _pulled = GlassMotion(this, OpenTouchLaws.new);
   final _rows = OpenedRows();
@@ -981,41 +1153,29 @@ class _GlassUnfoldState extends State<GlassUnfold>
   };
 
   // The glass that is always there, while the other one is too.
-  Widget _source(GlassLook look, double dpr, Moves moves) {
-    final k = _motion.source, at = _motion.sourceShift;
-    return IgnorePointer(
-      child: ExcludeSemantics(
-        child: Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.diagonal3Values(k, k, 1)
-            ..setTranslationRaw(at.dx, at.dy, 0),
-          child: GlassPane(
-            look: look,
-            shape: widget.shape,
-            dpr: dpr,
-            touch: moves.touch(widget.touch),
-            motion: _touched,
-            change: _change,
-            share: _motion.sourceShare,
-            // The keyboard's ring is back as soon as the focus is: on the way home too.
-            child: Ring(
-              shown: widget.button && _ringed && !widget.open,
-              shape: widget.shape,
-              child: UnfoldWords(
-                motion: _motion,
-                look: _motion.sourceWords,
-                dpr: dpr,
-                child: GlassWords(
-                  brightness: look.dark ? Brightness.dark : Brightness.light,
-                  child: widget.child,
-                ),
-              ),
-            ),
-          ),
+  Widget _source(GlassLook look, double dpr, Moves moves) => GlassPane(
+    look: look,
+    shape: _shape,
+    dpr: dpr,
+    touch: moves.touch(widget.touch),
+    motion: _touched,
+    change: _change,
+    share: _motion.sourceShare,
+    // The keyboard's ring is back as soon as the focus is: on the way home too.
+    child: Ring(
+      shown: widget.button && _ringed && !widget.open,
+      shape: _shape,
+      child: UnfoldWords(
+        motion: _motion,
+        look: _motion.sourceWords,
+        dpr: dpr,
+        child: GlassWords(
+          brightness: look.dark ? Brightness.dark : Brightness.light,
+          child: widget.child,
         ),
       ),
-    );
-  }
+    ),
+  );
 
   Widget _drop(GlassLook look, double dpr, Moves moves, Widget? content) {
     final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
@@ -1090,15 +1250,20 @@ class _GlassUnfoldState extends State<GlassUnfold>
         child: Ring.along(
           shown: widget.button && _ringed,
           // Ours: 8 points out from the words on each side, a ring round them 5.
-          outline: (size, {required round}) => widget.shape.path(
-            EdgeInsets.symmetric(horizontal: round ? 5 : 8)
-                .inflateRect(Offset.zero & size),
+          outline: (size, {required round}) => _shape.path(
+            widget.framed
+                ? Offset.zero & size
+                : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
+                      .inflateRect(Offset.zero & size),
           ),
           child: _Homing(
             motion: _motion,
             away: _away,
             open: widget.open,
-            child: Opacity(opacity: _down ? .3 : 1, child: _named),
+            child: Opacity(
+              opacity: _down && !widget.framed ? .3 : 1,
+              child: _named,
+            ),
           ),
         ),
       ),
@@ -1134,23 +1299,14 @@ class _GlassUnfoldState extends State<GlassUnfold>
                   rect: (_inset - overlayOrigin(context)) & room,
                   child: ListenableBuilder(
                     listenable: _motion,
-                    builder: (context, content) {
-                      final stage = CustomMultiChildLayout(
-                        delegate: _Stage(_motion, widget.margin),
-                        children: [
-                          if (_motion.sourceThere && !widget.bare)
-                            LayoutId(id: 0, child: _source(look, dpr, moves)),
-                          if (_motion.there || !_motion._placed)
-                            LayoutId(
-                              id: 1,
-                              child: _drop(pane, dpr, moves, content),
-                            ),
-                        ],
-                      );
-                      return _motion.flows
-                          ? GlassGroup.melting(melt: _motion.melt, child: stage)
-                          : stage;
-                    },
+                    builder: (context, content) => UnfoldStage(
+                      motion: _motion,
+                      margin: EdgeInsets.all(widget.margin),
+                      source: widget.bare
+                          ? null
+                          : () => _source(look, dpr, moves),
+                      drop: () => _drop(pane, dpr, moves, content),
+                    ),
                     // Folding back, nothing in it takes the focus.
                     child: ExcludeFocus(
                       excluding: !widget.open,
@@ -1181,7 +1337,19 @@ class _GlassUnfoldState extends State<GlassUnfold>
         );
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => placedGlass(
+    context,
+    widget.shape,
+    builder: (shape) {
+      _shape = shape;
+      return _build(context);
+    },
+  );
+
+  // The outline of the button where it lies.
+  late GlassShape _shape;
+
+  Widget _build(BuildContext context) {
     final look = lookOf(context, widget.kind, widget.brightness),
         dpr = MediaQuery.devicePixelRatioOf(context),
         moves = Moves.of(context),
@@ -1209,7 +1377,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       arrowKeyNavigation: true,
       focusOnOpen: false,
       // A tap beside it only closes it, wherever it lands, as an iPad's menu does: the row under it is not pressed.
-      consumeOutsideTaps: true,
+      // On its way back one counts again.
+      consumeOutsideTaps: widget.open,
       motion: RawMotion.none,
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
@@ -1277,7 +1446,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                       : GlassPane(
                           key: _place,
                           look: look,
-                          shape: widget.shape,
+                          shape: _shape,
                           dpr: dpr,
                           touch: moves.touch(widget.touch),
                           motion: _touched,
@@ -1286,8 +1455,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                             motion: _touched,
                             child: PointerShade(
                               over: hover,
-                              path: (size) =>
-                                  widget.shape.path(Offset.zero & size),
+                              path: (size) => _shape.path(Offset.zero & size),
                               color: button
                                   ? shadeOver(
                                       (widget.brightness ??
@@ -1303,7 +1471,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
                                   : const Color(0x00000000),
                               child: Ring(
                                 shown: widget.button && _ringed,
-                                shape: widget.shape,
+                                shape: _shape,
                                 child: Faint(
                                   off: choose == null,
                                   child: GlassWords(
@@ -1436,29 +1604,173 @@ class _RenderHoming extends RenderProxyBox {
   }
 }
 
+/// A piece of glass as it comes out of another one or goes back into it, and that one while it can be seen. They run into each other where they
+/// overlap.
+class UnfoldStage extends StatelessWidget {
+  /// Shows them as [motion] says now: build it anew as that moves.
+  const UnfoldStage({
+    super.key,
+    required this.motion,
+    required this.margin,
+    this.source,
+    required this.drop,
+    this.alike = true,
+  });
+
+  /// How they move.
+  final UnfoldMotion motion;
+
+  /// How far the open piece keeps from the sides.
+  final EdgeInsets margin;
+
+  /// The glass it comes from, at the size it has at rest; none when null, as for words without glass.
+  final ValueGetter<Widget>? source;
+
+  /// The glass that opens, with an [UnfoldWords] on it that lays out its content.
+  final ValueGetter<Widget> drop;
+
+  /// Whether both are of one kind and brightness. Others don't run into each other.
+  final bool alike;
+
+  @override
+  Widget build(BuildContext context) {
+    final stage = CustomMultiChildLayout(
+      delegate: _Stage(motion, margin),
+      children: [
+        if (source case final source? when motion.sourceThere)
+          LayoutId(id: 0, child: _shifted(motion, source())),
+        if (motion.there || !motion._placed) LayoutId(id: 1, child: drop()),
+      ],
+    );
+    return motion.flows && alike
+        ? GlassGroup.melting(melt: motion.melt, child: stage)
+        : stage;
+  }
+}
+
+// The glass a piece comes out of, as far as it is there now and how far from its place.
+Widget _shifted(UnfoldMotion motion, Widget source) {
+  final k = motion.source, at = motion.sourceShift;
+  return IgnorePointer(
+    child: ExcludeSemantics(
+      child: Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.diagonal3Values(k, k, 1)
+          ..setTranslationRaw(at.dx, at.dy, 0),
+        child: source,
+      ),
+    ),
+  );
+}
+
+/// Glass of the page that another piece comes out of, as [motion] shows it now.
+class UnfoldSource extends StatelessWidget {
+  /// Shows [source].
+  const UnfoldSource({super.key, required this.motion, required this.source});
+
+  /// How it moves.
+  final UnfoldMotion motion;
+
+  /// The glass, which is lent.
+  final GlassSourceBox source;
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LentGlass(
+      source: source,
+      dpr: dpr,
+      share: motion.sourceShare,
+      words: (words) => UnfoldWords(
+        motion: motion,
+        look: motion.sourceWords,
+        dpr: dpr,
+        child: words,
+      ),
+    );
+  }
+}
+
+/// A sheet that comes out of glass of the page and goes back into it, with that glass while it can be seen.
+class UnfoldPool extends StatelessWidget {
+  /// Shows [child], which places itself.
+  const UnfoldPool({
+    super.key,
+    required this.motion,
+    required this.source,
+    required this.look,
+    required this.child,
+  });
+
+  /// How they move.
+  final UnfoldMotion motion;
+
+  /// The glass it comes from, or null when that is no more.
+  final GlassSourceBox? source;
+
+  /// What the sheet is made of.
+  final GlassLook look;
+
+  /// The sheet.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: motion,
+    builder: (context, child) {
+      final source = this.source, kind = source?.look.kind ?? look.kind;
+      final pool = Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            key: const ValueKey(1),
+            child: GlassFromBar(share: motion.own, kind: kind, child: child!),
+          ),
+          // Its sign lies on the drop from the first.
+          if (source != null && motion.sourceThere)
+            Positioned.fromRect(
+              key: const ValueKey(0),
+              rect: motion.from,
+              child: _shifted(
+                motion,
+                UnfoldSource(motion: motion, source: source),
+              ),
+            ),
+        ],
+      );
+      // Clear glass and glass of another brightness don't run into it.
+      return source == null ||
+              look.kind.alike(kind) && source.look.dark == look.dark
+          ? GlassGroup.melting(melt: motion.melt, child: pool)
+          : pool;
+    },
+    child: child,
+  );
+}
+
 class _Stage extends MultiChildLayoutDelegate {
   _Stage(this.motion, this.margin);
 
   final UnfoldMotion motion;
-  final double margin;
+  final EdgeInsets margin;
 
   @override
   void performLayout(Size size) {
-    motion._stage = size;
+    final room = Rect.fromLTRB(
+      margin.left,
+      margin.top,
+      math.max(size.width - margin.right, margin.left),
+      math.max(size.height - margin.bottom, margin.top),
+    );
+    motion
+      .._stage = size
+      .._room = room;
     if (hasChild(0)) {
       layoutChild(0, BoxConstraints.tight(motion._from.size));
       positionChild(0, motion._from.topLeft);
     }
     if (hasChild(1)) {
-      layoutChild(
-        1,
-        BoxConstraints.loose(
-          Size(
-            math.max(size.width - 2 * margin, 0),
-            math.max(size.height - 2 * margin, 0),
-          ),
-        ),
-      );
+      layoutChild(1, BoxConstraints.loose(room.size));
       positionChild(1, motion.rect.topLeft);
     }
   }
@@ -1466,6 +1778,9 @@ class _Stage extends MultiChildLayoutDelegate {
   @override
   bool shouldRelayout(_Stage old) => true;
 }
+
+/// Where the open glass, of the size [glass], has its top left corner: it comes [from] there and keeps to [room].
+typedef UnfoldPlace = Offset Function(Rect from, Size glass, Rect room);
 
 /// Shows its child as [look] says. With [content], it lays the child out at its own size and is itself as large as the moving glass.
 class UnfoldWords extends SingleChildRenderObjectWidget {
@@ -1477,6 +1792,7 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
     required this.dpr,
     this.radius = double.infinity,
     this.content = false,
+    this.place,
     this.below,
     this.side,
     super.child,
@@ -1493,6 +1809,9 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
 
   /// Whether the child is laid out at its own size and placed beside the glass it comes from, as a menu is.
   final bool content;
+
+  /// With [content], where the glass lies at rest; as a menu does when null.
+  final UnfoldPlace? place;
 
   /// With [content], see [GlassUnfold.below].
   final double? below;
@@ -1513,27 +1832,33 @@ class _RenderWords extends RenderProxyBox {
 
   UnfoldWords _widget;
   set widget(UnfoldWords value) {
+    if (value.content || _widget.content) markNeedsLayout();
     _widget = value;
-    if (value.content) markNeedsLayout();
     markNeedsPaint();
   }
 
   @override
   void performLayout() {
     if (!_widget.content) return super.performLayout();
+    final m = _widget.motion;
     final child = this.child!..layout(constraints, parentUsesSize: true),
-        m = _widget.motion,
         all = m._stage,
         from = m._from,
         s = child.size;
+    if (_widget.place case final place?) {
+      m
+        ..anchor = Alignment.center
+        ..place(place(from, s, m._room) & s);
+      size = constraints.constrain(m.rect.size);
+      return;
+    }
     // Over the glass it comes from, towards the side with more room, of the column it lies in where it lies in one: level with its top or its
     // bottom, and with its left or its right unless that glass is about in the middle.
     final column = m._column,
         side =
             from.center.dx -
             (column == null ? all.width / 2 : column.center.dx);
-    final margin = (all.width - constraints.maxWidth) / 2,
-        below = from.center.dy <= all.height / 2;
+    final margin = m._room.left, below = from.center.dy <= all.height / 2;
     // Asked to open under the button, it does where there is room for it there.
     final under = _widget.below == null
             ? null
@@ -1550,10 +1875,14 @@ class _RenderWords extends RenderProxyBox {
     final reach = fits ? 13.6 * at.x : 0.0;
     final left = from.left + (from.width - s.width) * (at.x + 1) / 2 + reach,
         top = fits ? under : (below ? from.top : from.bottom - s.height);
+    // Measured on Apple's: a menu over a bar that is nearer to the keyboard than that goes down as far as the bar.
+    final foot = fits || below
+        ? all.height
+        : math.max(all.height, from.bottom + margin);
     m.place(
       Rect.fromLTWH(
         inside(left, s.width, all.width),
-        inside(top, s.height, all.height),
+        inside(top, s.height, foot),
         s.width,
         s.height,
       ),

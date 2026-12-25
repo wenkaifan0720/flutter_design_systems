@@ -17,6 +17,7 @@ export 'package:ui_core/ui_core.dart'
         RawMotionScope,
         RawOtpController,
         RawPageWindow,
+        RawPasswordController,
         RawRangeValues,
         RawStatTrend,
         RawSwipeActionsController,
@@ -25,6 +26,7 @@ export 'package:ui_core/ui_core.dart'
         RawToast,
         RawToastClosedReason,
         RawToastController,
+        RawTreeController,
         RawWidgetsLocalizations;
 
 export 'src/app.dart'
@@ -44,10 +46,13 @@ export 'src/alert.dart'
         glassAlertShape,
         showGlassAlert;
 export 'src/avatar.dart' show GlassAvatar, GlassAvatarGroup;
+export 'src/background_extension.dart' show GlassBackgroundExtension;
 export 'src/bar.dart'
     show
         GlassBarItem,
+        GlassBarItemPriority,
         GlassBarPlace,
+        GlassBarRoom,
         GlassBarSpacer,
         GlassBarStatus,
         GlassButtonGroup,
@@ -73,6 +78,9 @@ export 'src/charts.dart'
 export 'src/chat.dart' show GlassChatBubble;
 export 'src/check_circle.dart' show GlassCheckCircle, GlassCheckCircleStyle;
 export 'src/chip.dart' show GlassChip, GlassChips;
+export 'src/combo_box.dart' show GlassComboBox;
+export 'src/concentric.dart' show GlassConcentricClip, GlassContainerShape;
+export 'src/composer.dart' show GlassComposer, GlassComposerAttachment;
 export 'src/description_list.dart' show GlassDescription, GlassDescriptionList;
 export 'src/edit_menu.dart' show GlassEditMenu, GlassEditMenuItem;
 export 'src/fab.dart' show GlassFab, GlassFabAction;
@@ -84,6 +92,7 @@ export 'src/fields.dart'
         GlassCommand,
         GlassCommandPalette,
         GlassControlSize,
+        GlassNumberField,
         GlassRadio,
         GlassRadioGroup,
         GlassSearchField,
@@ -91,11 +100,13 @@ export 'src/fields.dart'
         GlassTextField,
         GlassTextFieldStyle,
         showGlassCommandPalette;
+export 'src/find_bar.dart' show GlassFindBar;
 export 'src/float.dart' show GlassContextMenu, GlassSplitButton;
 export 'src/glass.dart' show Glass, GlassScope, GlassShape, GlassTail;
 export 'src/group.dart' show GlassGroup;
 export 'src/hover_card.dart' show GlassHoverCard;
 export 'src/key_cap.dart' show GlassKeyCap, GlassShortcut;
+export 'src/keyboard_toolbar.dart' show GlassKeyboardToolbar;
 export 'src/laws.dart' show GlassKind;
 export 'src/link.dart' show GlassLink, GlassLinkSpan;
 export 'src/lists.dart'
@@ -112,6 +123,7 @@ export 'src/lists.dart'
         GlassReorderableSection,
         GlassRowAccessory,
         GlassRowRole,
+        GlassSliverListSection,
         GlassTable,
         GlassTableColumn,
         GlassTableRow,
@@ -141,6 +153,7 @@ export 'src/nav.dart'
         GlassSwipeAction,
         GlassSwipeRow;
 export 'src/otp.dart' show GlassOtpField;
+export 'src/password_field.dart' show GlassPasswordField;
 export 'src/pickers.dart'
     show
         GlassCalendar,
@@ -171,19 +184,29 @@ export 'src/progress.dart'
         GlassStepProgress;
 export 'src/ring.dart' show GlassFocusRing;
 export 'src/rows.dart' show GlassRow, GlassRows;
+export 'src/ruler.dart' show GlassRuler;
+export 'src/scroll_edge.dart' show GlassScrollEdgeStyle;
+export 'src/search_tokens.dart' show GlassSearchToken;
 export 'src/segments.dart';
 export 'src/sheet.dart' show GlassSheet;
 export 'src/sizes.dart' show GlassSizes;
+export 'src/source.dart' show GlassSource;
 export 'src/stat.dart' show GlassStat;
 export 'src/style.dart' show GlassFeel, GlassOptics, GlassStyle;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
-export 'src/tab_bar.dart' show GlassTab, GlassTabBar;
+export 'src/tab_bar.dart'
+    show GlassAccessoryPlace, GlassSearchTab, GlassTab, GlassTabBar;
 export 'src/tag.dart' show GlassTag;
+export 'src/tag_input.dart' show GlassTagInput;
+export 'src/toolbar_search.dart' show GlassToolbarSearch;
 export 'src/tour.dart' show GlassTour, GlassTourStep;
 export 'src/toast.dart' show GlassToastAnchor, GlassToaster, GlassToasterState;
 export 'src/tooltip.dart' show GlassTooltip;
-export 'src/thumb.dart' show GlassRangeSlider, GlassSlider, GlassSwitch;
+export 'src/tree.dart' show GlassTree;
+export 'src/thumb.dart'
+    show GlassRangeSlider, GlassSlider, GlassSliderTick, GlassSwitch;
 export 'src/timeline.dart' show GlassTimeline, GlassTimelineEntry;
+export 'src/toggle_group.dart' show GlassToggleGroup;
 export 'src/unfold.dart' show GlassUnfold;
 export 'src/upload.dart' show GlassFileDrop, GlassUploadRow;

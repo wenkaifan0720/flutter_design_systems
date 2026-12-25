@@ -13,7 +13,11 @@ import 'package:flutter/gestures.dart'
         kTouchSlop;
 import 'package:flutter/physics.dart';
 import 'package:flutter/semantics.dart'
-    show CustomSemanticsAction, SemanticsBinding, SemanticsService;
+    show
+        CustomSemanticsAction,
+        SemanticsBinding,
+        SemanticsRole,
+        SemanticsService;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart'
     show
@@ -28,9 +32,9 @@ import 'package:ui_core/ui_core.dart'
         RawButton,
         RawHaptics,
         RawMotion,
-        RawPageStep,
+        RawFocusShown,
+        RawPageItem,
         RawPageWindow,
-        RawPagination,
         RawSwipeAction,
         RawSwipeActionDetails,
         RawSwipeActions,
@@ -42,11 +46,14 @@ import 'app.dart' show GlassPageRoute;
 import 'bar.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
+import 'endless.dart';
 import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
 import 'button.dart' show GlassButton;
+import 'choice.dart' show GlassChoice;
+import 'menu.dart' show GlassMenu;
 import 'card_shape.dart';
 import 'hover.dart' show hoverShown;
 import 'laws.dart' show GlassKind;
@@ -196,6 +203,16 @@ final _joint = SpringDescription.withDampingRatio(
 );
 const _fadeOut = Duration(milliseconds: 200);
 
+// Pressed, a capsule is paler at once (254, 54, 59 to 250, 100, 104, a fifth and more of the way to white) and its icon as much fainter (white
+// to 253, 219, 217); let go, both come back over .235 s, slow at both ends (.23, .21, .17, .12, .07, .03 of white at 0, 50, 81, 115, 148,
+// 183 ms).
+const _paler = .23, _pressOut = Duration(milliseconds: 235);
+
+// Delete tapped, the actions between it and the row, or it itself with one at the edge, go out with the row and fade as they go, to a
+// quarter (a grey one 1, .77, .58, .49, .37 of itself with .1, .34, .59, .76, .87 of the row gone); the names under them are gone before
+// half of the row is.
+const _fades = .74, _nameGoneBy = .4;
+
 // The row slides on a spring without overshoot (165 points in, settled .45 s later, and likewise twice more): ω0 13.5.
 const _slide = RawMotion.spring(dampingRatio: 1, stiffness: 182);
 const _opens = 30.0;
@@ -255,14 +272,16 @@ class GlassSwipeAction {
   /// The symbol on the capsule, mostly an [Icon]: white, 20 points on a capsule of the usual size.
   final Widget icon;
 
-  /// What it does. The row closes as it runs; a full swipe runs the action at the row's edge.
+  /// What it does. The row closes as it runs, unless a [destructive] action takes it out of its list; a full swipe runs the action at the
+  /// row's edge.
   final VoidCallback onPressed;
 
   /// The capsule's colour. Null: the system's red for a destructive action and its grey for the others, light, dark and with more contrast.
   final Color? color;
 
   /// Whether it deletes or does something else that cannot be undone: red when [color] is null, and a full swipe slides the row away
-  /// before it runs.
+  /// before it runs. Tapped in a [GlassListSection] that takes the row out, it lets the row slide out and the action at the edge
+  /// grow over it as the rows after it move up.
   final bool destructive;
 }
 
@@ -407,7 +426,9 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       _open = false,
       _leaving = false,
       _let = false,
-      _swept = false;
+      _swept = false,
+      _staying = false;
+  int? _tapped; // which of the side's actions takes the row out
 
   // The row's size as of its last swipe: what the actions have room for.
   Size? _row;
@@ -486,12 +507,45 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     action.onPressed();
   }
 
-  // A destructive action tapped: its row goes as after a full swipe, covered and not faded; its grey stays, though the row was told to close
-  // just before.
+  // A destructive action tapped: its row goes as after a full swipe, covered and not faded, and the action grows over the whole of it
+  // meanwhile (Apple's, on the spring the rows after it move up on). The row was told to close just before: it stays open for that, and
+  // closes after all if its section doesn't take it out.
   void _destroy(GlassSwipeAction action) {
-    _card.forward();
+    _tapped = _of(_side).indexOf(action);
     RowExit.swiped(context);
     action.onPressed();
+    if (!mounted || _note == null) return;
+    _stay();
+    _unlessTaken();
+  }
+
+  void _stay() {
+    _staying = true;
+    _note?.closing = false;
+    setState(() => _closing = false);
+    _openOut(_start);
+  }
+
+  void _unlessTaken() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_staying || _note?.gone != null) return;
+      _controller.close();
+      _staying = false;
+    });
+  }
+
+  // How much of the row is gone since its section takes it out after a tap, from 0 to 1.
+  double get _taken => _swept ? 0 : _note?.gone ?? 0;
+
+  void _noted() {
+    final gone = _note?.gone;
+    if (gone == null) {
+      // Put back before it was gone.
+      if (_staying) _unlessTaken();
+    } else if (gone > 0 && !_swept) {
+      // Taken out only some time after the tap, the row is on its way back by now.
+      _staying ? setState(() {}) : _stay();
+    }
   }
 
   // Looked at after the frame, when the row's width is known; only once the finger has let go (a drag cancelled leaves the row where it is).
@@ -508,7 +562,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     if (_out++ > 0) return;
     final left = start == (Directionality.of(context) == TextDirection.rtl);
     _note = RowExit.of(context)
-      ?..aside = left ? AxisDirection.left : AxisDirection.right;
+      ?..aside = left ? AxisDirection.left : AxisDirection.right
+      ..addListener(_noted);
     _card.forward();
     _tell(true);
     // Opened by its controller, the row goes on to where its actions need it, known once they are measured.
@@ -526,7 +581,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   void _went() {
     if (--_out > 0) return;
     // The actions go once the frame is painted; the card closes in the next.
-    final note = _note;
+    final note = _note?..removeListener(_noted);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_out == 0) note?.aside = null;
     });
@@ -534,6 +589,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     _closing = false;
     _open = false;
     _leaving = false;
+    _staying = false;
+    _tapped = null;
     _card.reverse();
     _tell(false);
   }
@@ -551,6 +608,10 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   Widget build(BuildContext context) {
     final fit = _fit = _ActionsFit(context, _of(_side), _row),
         extent = fit.extent,
+        taken = _taken,
+            // How far the row has gone on from its rest by then.
+            further =
+            taken * math.max((_row?.width ?? 0) - fit.from(0) - _gap, 0),
         calm = Moves.of(context) == Moves.none;
     // Its side goes with it: the same action may be on both.
     RawSwipeAction raw(GlassSwipeAction a, bool start) => RawSwipeAction(
@@ -595,10 +656,11 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
           // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
           openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
           motion: _leaving ? _leave : _slide,
+          underlap: further,
           onOpenChanged: (open) {
             final list = _list;
             if (open) {
-              list?.value = this;
+              if (!_staying) list?.value = this;
             } else if (list?.value == this) {
               list!.value = null;
             }
@@ -608,7 +670,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               if (!open) _closing = true;
             });
             _note?.closing = !open;
-            widget.onOpenChanged?.call(open);
+            if (!_staying) widget.onOpenChanged?.call(open);
           },
           actionBuilder: (context, action, details) {
             final (glass, start) = action.data! as (GlassSwipeAction, bool);
@@ -630,16 +692,25 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
               calm: calm,
               closing: _closing,
               settling: _open && !_held,
+              tapped: details.index == _tapped,
+              taken: taken,
+              further: further,
             );
           },
           child: Focus(
             canRequestFocus: false,
             skipTraversal: true,
             onKeyEvent: _key,
-            child: _Card(
-              card: _card,
-              brightness: widget.brightness,
-              child: widget.child,
+            child: Transform.translate(
+              offset: Offset(
+                _note?.aside == AxisDirection.left ? -further : further,
+                0,
+              ),
+              child: _Card(
+                card: _card,
+                brightness: widget.brightness,
+                child: widget.child,
+              ),
             ),
           ),
         ),
@@ -734,6 +805,9 @@ class _Action extends StatefulWidget {
     required this.calm,
     required this.closing,
     required this.settling,
+    required this.tapped,
+    required this.taken,
+    required this.further,
   });
 
   final _GlassSwipeRowState row;
@@ -743,6 +817,9 @@ class _Action extends StatefulWidget {
   final _ActionsFit fit;
   // closing: the open row is going back; settling: let go, it is going to its rest or is there.
   final bool calm, closing, settling;
+  // tapped: it takes the row out. How much of the row is gone by it, and how far the row has gone on from where ui_core has it.
+  final bool tapped;
+  final double taken, further;
 
   @override
   State<_Action> createState() => _ActionState();
@@ -760,13 +837,14 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     value: 1,
     duration: const Duration(milliseconds: 150),
   );
+  late final _press = AnimationController(vsync: this, duration: _pressOut);
   double? _goal;
   // How far the card has uncovered it, from 0 to 1, unsprung.
   double _uncovered = 0;
-  bool _jointly = false, _gone = false, _dim = false;
+  bool _jointly = false, _gone = false, _dim = false, _ran = false;
 
   double get _rest => widget.details.count * widget.fit.extent;
-  double get _x => widget.details.reveal * _rest;
+  double get _x => widget.details.reveal * _rest + widget.further;
 
   @override
   void initState() {
@@ -787,6 +865,7 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     _size.dispose();
     _clear.dispose();
     _past.dispose();
+    _press.dispose();
     super.dispose();
   }
 
@@ -822,7 +901,7 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
       }
     }
     // Pulled past its rest the row is about to run the edge action: the others fade to half.
-    final dim = i > 0 && _x > _rest + .5;
+    final dim = i > 0 && _x - w.further > _rest + .5;
     if (dim != _dim) {
       _dim = dim;
       if (w.calm) {
@@ -830,6 +909,15 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
       } else {
         _past.animateTo(dim ? .5 : 1, curve: Curves.easeOut);
       }
+    }
+    // The tap that takes the row out lets go of it at once, however short it was.
+    final pressed = w.details.states.contains(WidgetState.pressed) && !w.tapped;
+    if (pressed || w.tapped && !_ran) _press.value = 1;
+    _ran = w.tapped;
+    if (!pressed && _press.value == 1) {
+      w.calm
+          ? _press.value = 0
+          : _press.animateBack(0, curve: Curves.easeInOut);
     }
   }
 
@@ -854,7 +942,9 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     return LayoutBuilder(
       builder: (context, box) {
         // The slots share the strip: the first at the edge, the rest as wide as each other.
-        final at = i == 0 ? 0.0 : x - (d.count - i) * box.maxWidth;
+        final at = i == 0
+            ? 0.0
+            : d.reveal * _rest - (d.count - i) * (box.maxWidth - d.underlap);
         return Stack(
           clipBehavior: Clip.none,
           children: [
@@ -869,12 +959,13 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
                 child: TonesChange(
                   brightness: widget.row.widget.brightness,
                   builder: (context, dark, strong) => AnimatedBuilder(
-                    animation: Listenable.merge([_size, _clear, _past]),
+                    animation: Listenable.merge([_size, _clear, _past, _press]),
                     builder: (context, _) => _drawn(
                       context,
                       dark,
                       strong,
                       far - near,
+                      outer ? Alignment.centerLeft : Alignment.centerRight,
                       d.states.contains(WidgetState.focused),
                     ),
                   ),
@@ -892,6 +983,7 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     double dark,
     double strong,
     double span,
+    Alignment card,
     bool focused,
   ) {
     // Small, it is the whole capsule and its name made small, and as faint as the card has uncovered it: its size springs after, so a
@@ -899,12 +991,18 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
     // by 16 points, 39 %). Let go, they all come up together; closing, they shrink and fade on their own.
     final s = math.max(_size.value, 0.0),
         shown = widget.settling || widget.closing ? 1.0 : _uncovered;
+    // While one of them takes the row out, those that go with the row fade.
+    final kept = widget.details.index == 0 ? 1.0 : 1 - _fades * widget.taken;
     final clear = s == 0
         ? 0.0
-        : (shown * _clear.value * _past.value).clamp(0.0, 1.0);
+        : (shown * _clear.value * _past.value * kept).clamp(0.0, 1.0);
     if (s == 0 || clear == 0) return const SizedBox.shrink();
     final a = widget.action;
-    final color = a.color ?? (a.destructive ? _red : _grey).at(dark, strong);
+    final color = Color.lerp(
+      a.color ?? (a.destructive ? _red : _grey).at(dark, strong),
+      const Color(0xFFFFFFFF),
+      _paler * _press.value,
+    )!;
     const white = Color(0xFFFFFFFF);
     final fit = widget.fit, after = fit.names == _NamePlace.after;
     Widget name(Color ink) => Text(
@@ -920,9 +1018,11 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
       data: IconThemeData(
         size: after ? _ActionsFit._smallIconSize(context) : _icon,
         color: white,
+        opacity: 1 - _paler * _press.value,
       ),
       child: a.icon,
     );
+    final under = _name.at(dark, strong);
     final capsule = Ring(
       shown: focused,
       child: SizedBox(
@@ -933,17 +1033,24 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
             color: color,
             shape: const StadiumBorder(),
           ),
-          child: Center(
-            child: after
-                ? Row(
-                    mainAxisSize: MainAxisSize.min,
-                    spacing: _iconGap,
-                    children: [
-                      icon,
-                      Flexible(child: name(white)),
-                    ],
-                  )
-                : icon,
+          // On an action that grows over the row its icon and name stay as far from the row as they were.
+          child: Align(
+            alignment: widget.tapped ? card : Alignment.center,
+            child: SizedBox(
+              width: fit.wide[widget.details.index],
+              child: Center(
+                child: after
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: _iconGap,
+                        children: [
+                          icon,
+                          Flexible(child: name(white)),
+                        ],
+                      )
+                    : icon,
+              ),
+            ),
           ),
         ),
       ),
@@ -959,7 +1066,15 @@ class _ActionState extends State<_Action> with TickerProviderStateMixin {
             children: [
               capsule,
               if (fit.names == _NamePlace.under)
-                SizedBox(width: span, child: name(_name.at(dark, strong))),
+                SizedBox(
+                  width: span,
+                  child: name(
+                    under.withValues(
+                      alpha:
+                          under.a * math.max(1 - widget.taken / _nameGoneBy, 0),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -1622,10 +1737,8 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
   int? _pointer;
   late final _turn = AnimationController.unbounded(vsync: this);
   late final _shade = AnimationController(vsync: this, duration: _shadeIn);
-  late final Ticker _spin = createTicker(
-    (elapsed) => _step.value = elapsed.inMilliseconds ~/ _spokeStep,
-  );
-  final _step = ValueNotifier(0);
+  // The spinner while it refreshes; out of sight it stands still.
+  late final _spin = Endless(this, const Duration(milliseconds: _spokeStep));
   ScrollPosition? _position;
   _Holding? _held;
   bool _refreshing = false, _drag = false;
@@ -1640,7 +1753,6 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     _shade.dispose();
     _pull.dispose();
     _finger.dispose();
-    _step.dispose();
     super.dispose();
   }
 
@@ -1662,8 +1774,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
     }
     _shade.value = 0;
     unawaited(calm ? _shade.forward(from: 1) : _shade.forward());
-    _step.value = 0;
-    unawaited(_spin.start());
+    _spin.start();
     if (_position case final position?
         when position.pixels >= position.minScrollExtent - _refreshHold &&
             !_drag) {
@@ -1831,7 +1942,7 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
                             finger: _finger,
                             turn: _turn,
                             shade: _shade,
-                            step: _step,
+                            step: _spin,
                             refreshing: _refreshing,
                             ink: Color.lerp(
                               const Color(0xFF000000),
@@ -1911,7 +2022,7 @@ class _RefreshPainter extends CustomPainter {
   }) : super(repaint: Listenable.merge([pull, finger, turn, shade, step]));
 
   final ValueListenable<double> pull, finger, turn, shade;
-  final ValueListenable<int> step;
+  final Endless step;
   final bool refreshing;
   final Color ink;
 
@@ -1926,6 +2037,7 @@ class _RefreshPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final gap = pull.value;
     if (gap <= 0) return;
+    step.drawn();
     // In the gap only.
     canvas.clipRect(Rect.fromLTWH(0, 0, size.width, gap));
     // It stays put as the gap opens; while it refreshes it goes up with a list scrolled up past the hold.
@@ -2089,6 +2201,7 @@ const _tabsWide = 280.0,
     _tabsButton = 8.0,
     _tabsEnd = 10.0,
     _tabsGap = 12.0;
+// Its headings' words, and a header's, 36 in: 16 into the capsules.
 const _tabRows = _SideRows(
   tall: 44,
   inset: 20,
@@ -2097,6 +2210,7 @@ const _tabRows = _SideRows(
   end: 16,
   above: 11,
   chosen: FontWeight.w500,
+  headingStart: 36,
 );
 
 // A Mac's sidebar (Mail, macOS 27): places 32 high without a gap, the first 6 under the head's buttons, the chosen one 10 in from both sides
@@ -2335,6 +2449,7 @@ class GlassSidebar<T> extends StatelessWidget {
     this.brightness,
     this.semanticLabel,
   }) : buttons = const [],
+       header = null,
        _tabs = false;
 
   /// Creates the sidebar of an app's tabs, as a tab view's on an iPad: denser than a split view's, 280 points wide, its places 44 apart.
@@ -2347,6 +2462,7 @@ class GlassSidebar<T> extends StatelessWidget {
   /// [GlassTabBar.onShowSidebar]).
   const GlassSidebar.tabs({
     super.key,
+    this.header,
     required this.sections,
     required this.value,
     this.onChanged,
@@ -2361,6 +2477,11 @@ class GlassSidebar<T> extends StatelessWidget {
 
   /// Its title, in the middle of its head.
   final Widget? title;
+
+  /// A tab view's sidebar's large title ([GlassSidebar.tabs]), as an iPad's: in bold, 22 points (17 with a Mac's sizes), at the start of the
+  /// section headings' line, before the first place, which it moves down by its height. It scrolls with the places and, as the sidebar, is
+  /// not on a [GlassTabBar.strip]. Mostly a [Text].
+  final Widget? header;
 
   /// Its places, in sections.
   final List<GlassSidebarSection<T>> sections;
@@ -2485,6 +2606,33 @@ class GlassSidebar<T> extends StatelessWidget {
                   : _splitRows,
               grown = shape.headingGrown(MediaQuery.textScalerOf(context));
           final rows = <Widget>[];
+          // As an iPad's: its words from 8 above where the first place stood, the places after it.
+          if (header case final header?) {
+            rows.add(
+              Transform.translate(
+                offset: const Offset(0, -8),
+                child: Padding(
+                  padding: EdgeInsetsDirectional.symmetric(
+                    horizontal: shape.headingStart,
+                  ),
+                  child: Semantics(
+                    header: true,
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(
+                        fontSize: desk ? 17 : 22,
+                        fontWeight: shape.weigh(context, FontWeight.w700),
+                        height: 1.2,
+                        color: ink,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      child: header,
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }
           for (final section in sections) {
             if (section.title case final heading?) {
               rows.add(
@@ -2910,7 +3058,7 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final item = widget.item,
         chosen = widget.chosen,
         on = widget.onChosen != null,
-        tint = accentTone(context, widget.dark, widget.strong);
+        tint = controlTone(context, widget.dark, widget.strong);
     final fillTint = accentUnderWhite(context, widget.dark, widget.strong);
     // In another column than the one in use the chosen place is grey; with more contrast the accent is Apple's darker blue.
     final lit = chosen && GlassSplitView.activeOf(context);
@@ -2920,7 +3068,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
         lit &&
         widget.strong == 0 &&
         !GlassScope.reduceTransparencyOf(context) &&
-        systemBlue(context);
+        systemBlue(context) &&
+        greyShare(context) == 0;
     // A pointer over a place marks nothing, on a Mac as on an iPad.
     final fill = vibrant
         ? null
@@ -3412,7 +3561,7 @@ class GlassColumnList<T> extends StatelessWidget {
             ink = _sideInk.at(dark, strong),
             rule = columnRule.at(dark, strong);
         final fill = active
-            ? accentUnderWhite(context, dark, strong)
+            ? accentRow(context, dark, strong)
             : idle.withValues(alpha: idle.a * shown);
         bool chosen(int i) =>
             shown > 0 && i < items.length && items[i].value == value;
@@ -5528,9 +5677,21 @@ const _crumbPad = 6.0,
     _crumbChevron = 10.0,
     _crumbWeight = 1.6;
 
+// A Mac's path, as AppKit's path control without pictures: 13 points in the ink at half, 17 between two places with a chevron 6 high in the
+// middle; the place held down and its chevron in the ink, at once and at once back.
+const _pathPad = 2.0, _pathChevron = 4.8, _pathWeight = 1.2;
+const _pathInk = Tones(
+  Color(0x80000000),
+  Color(0x8EFFFFFF),
+  Color(0xB3000000),
+  Color(0xB3FFFFFF),
+);
+
 /// A path of places, as a page can show where it lies: the places above in the accent, each a button that goes there, and the place you are
 /// in last, in the ink; a chevron between them. Where the path is longer than its room, its middle folds into "…", a button that shows the
 /// folded places in a menu. No glass: it is the page's own words.
+///
+/// With a Mac's sizes ([GlassSizes]) it is a Mac's path: every place grey, and the one held down in the ink with the chevron after it.
 ///
 /// ```dart
 /// GlassBreadcrumb(
@@ -5567,55 +5728,77 @@ class GlassBreadcrumb extends StatelessWidget {
       final ink = _sideInk.at(dark, strong),
           accent = accentTone(context, dark, strong),
           scaler = MediaQuery.textScalerOf(context),
+          desk = GlassSizes.isDesktopOf(context),
           size = Sizes.of(context).words,
           way = Directionality.of(context);
       final style = DefaultTextStyle.of(context).style
           .merge(TextStyle(fontSize: size, decoration: TextDecoration.none));
+      final here = desk ? FontWeight.w400 : FontWeight.w600,
+          pad = desk ? _pathPad : _crumbPad,
+          grey = _pathInk.at(dark, strong);
       final pick = onSelected,
           n = items.length,
           words = RawWidgetsLocalizations.of(context);
       final chevronHigh = scaler.scale(
-            _crumbChevron * size / Sizes.touch.words,
+            desk ? _pathChevron : _crumbChevron * size / Sizes.touch.words,
           ),
-          sepWide = 2 * _crumbGap + chevronHigh * .56 + _crumbWeight;
-      final separator = ExcludeSemantics(
+          weight = desk ? _pathWeight : _crumbWeight,
+          sepWide = 2 * _crumbGap + chevronHigh * .56 + weight;
+      Widget chevron(Color color) => ExcludeSemantics(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _crumbGap),
           child: MenuChevron(
             way: AxisDirection.right,
-            color: ink.withValues(alpha: .35),
+            color: color,
             height: chevronHigh,
-            weight: _crumbWeight,
+            weight: weight,
           ),
         ),
       );
+      // A Mac's place has the chevron after it in its own button.
+      final separator = desk
+          ? const SizedBox.shrink()
+          : chevron(ink.withValues(alpha: .35));
+      Widget above(String label, VoidCallback? onPressed, {String? named}) =>
+          desk
+          ? _PathPlace(
+              label: label,
+              style: style,
+              grey: pick == null ? _offWords.at(dark, strong) : grey,
+              ink: ink,
+              chevron: chevron,
+              semanticLabel: named,
+              onPressed: onPressed,
+            )
+          : PlainPress(
+              semanticLabel: named,
+              onPressed: onPressed,
+              child: Text(
+                label,
+                maxLines: 1,
+                style: style.copyWith(
+                  color: pick == null ? _offWords.at(dark, strong) : accent,
+                ),
+              ),
+            );
       Widget place(int i) {
         if (i == n - 1) {
           return Flexible(
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: _crumbPad,
-                vertical: 4,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: pad, vertical: 4),
               child: Text(
                 items[i],
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: style.copyWith(fontWeight: FontWeight.w600, color: ink),
+                style: style.copyWith(
+                  fontWeight: here,
+                  color: desk ? grey : ink,
+                ),
               ),
             ),
           );
         }
-        return PlainPress(
-          onPressed: pick == null ? null : () => pick(i),
-          child: Text(
-            items[i],
-            maxLines: 1,
-            style: style.copyWith(
-              color: pick == null ? _offWords.at(dark, strong) : accent,
-            ),
-          ),
-        );
+        return above(items[i], pick == null ? null : () => pick(i));
       }
 
       return LayoutBuilder(
@@ -5632,12 +5815,12 @@ class GlassBreadcrumb extends StatelessWidget {
             )..layout();
             final w = p.width;
             p.dispose();
-            return w + 2 * _crumbPad;
+            return w + 2 * pad;
           }
 
           final w = [
             for (var i = 0; i < n; i++)
-              wide(items[i], i == n - 1 ? FontWeight.w600 : FontWeight.w400),
+              wide(items[i], i == n - 1 ? here : FontWeight.w400),
           ];
           // Too long for its room, the path folds the places before the last into "…": it keeps the first place and as many of the last as fit,
           // or, where even the first does not fit beside "…" and the place you are in, only "…" and that place. The place you are in always
@@ -5673,17 +5856,10 @@ class GlassBreadcrumb extends StatelessWidget {
                     ),
                 ],
                 child: Builder(
-                  builder: (context) => PlainPress(
-                    semanticLabel: words.moreButtonTooltip,
-                    onPressed: () => GlassContextMenu.showBelow(context),
-                    child: Text(
-                      '…',
-                      style: style.copyWith(
-                        color: pick == null
-                            ? _offWords.at(dark, strong)
-                            : accent,
-                      ),
-                    ),
+                  builder: (context) => above(
+                    '…',
+                    () => GlassContextMenu.showBelow(context),
+                    named: words.moreButtonTooltip,
                   ),
                 ),
               ),
@@ -5700,6 +5876,59 @@ class GlassBreadcrumb extends StatelessWidget {
             child: Row(mainAxisSize: MainAxisSize.min, children: row),
           );
         },
+      );
+    },
+  );
+}
+
+// A place of a Mac's path, with the chevron after it.
+class _PathPlace extends StatelessWidget {
+  const _PathPlace({
+    required this.label,
+    required this.style,
+    required this.grey,
+    required this.ink,
+    required this.chevron,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  final String label;
+  final TextStyle style;
+  final Color grey, ink;
+  final Widget Function(Color color) chevron;
+  final String? semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    semanticLabel: semanticLabel,
+    builder: (context, states, _) {
+      final color = states.contains(WidgetState.pressed) ? ink : grey;
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: RawTapTargets.of(context).sizeOn().height,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Round the word alone: round the chevron too, the ring would reach the next word.
+            Ring(
+              shown: states.contains(WidgetState.focused),
+              shape: const GlassShape.rounded(5),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: _pathPad),
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  style: style.copyWith(color: color),
+                ),
+              ),
+            ),
+            chevron(color),
+          ],
+        ),
       );
     },
   );
@@ -5725,15 +5954,21 @@ TextDirection? wordsDirection(String words) {
   return rtl ? TextDirection.rtl : TextDirection.ltr;
 }
 
-// A page's key: a round of 30 (24 with a Mac's sizes), wider for more digits; the steps 24 wide (20).
-({double key, double step}) _pageSizes(BuildContext context) =>
-    GlassSizes.isDesktopOf(context) ? (key: 24, step: 20) : (key: 30, step: 24);
+// Where the places on the glass stop making room for larger words: as a bar's do.
+const _pagesMost = 1.5;
 
-/// Pages in a row, as a long list or a search on a wide page is split: the page shown in a round of the accent, the others in the ink, each a
-/// button that goes to it, "…" where pages are folded away, and a chevron at each end that steps back or on. No glass: it is part of the page.
+/// Pages, as a long list or a search on a wide page is split, between a step back and a step on, round glass buttons.
 ///
-/// Pages count from 0 and show from 1. It is ui_core's [RawPagination]: each key is a button in the focus order, the page shown is the one
-/// selected, a screen reader hears each as "3 of 12" and the chevrons as Previous and Next page.
+/// With an iPad's or a Mac's sizes the pages are places on a capsule of glass. The page shown is its mark, which rises into a clear drop
+/// where you touch and goes along as you pull, as a segmented control's. The capsule holds as many places at every page (with the default
+/// [window]), each as wide as the widest number, so that it keeps its width and the numbers turn over in it.
+/// "…" stands for pages folded away; a touch on it steps a few pages that way. Where the steps don't fit beside the places, the places stand
+/// alone. On a phone, and where the places don't fit, "3 of 20" stands between the steps instead, on glass that opens a menu of every page,
+/// so it needs an [Overlay] above it, as a `GlassApp` has. The keys take the places as one stop: the arrows go a page back or on, Home and End
+/// to the first and the last.
+///
+/// Pages count from 0 and show from 1. A screen reader hears each place as "3 of 12", "…" as the page it goes to and the one shown as
+/// selected, the steps as Previous and Next page, and the row as a navigation region named [semanticLabel].
 ///
 /// ```dart
 /// GlassPagination(index: page, count: 12, onChanged: (p) => setState(() => page = p))
@@ -5748,7 +5983,11 @@ class GlassPagination extends StatelessWidget {
     this.window = const RawPageWindow(),
     this.brightness,
     this.semanticLabel,
-  });
+  }) : assert(count >= 0, 'count is not negative'),
+       assert(
+         count == 0 || (index >= 0 && index < count),
+         'index is one of the pages',
+       );
 
   /// The page shown, from 0.
   final int index;
@@ -5756,10 +5995,10 @@ class GlassPagination extends StatelessWidget {
   /// How many pages there are.
   final int count;
 
-  /// Called with the page a key or a chevron goes to; off when null.
+  /// Called with the page a place, the menu or a step goes to; off when null.
   final ValueChanged<int>? onChanged;
 
-  /// Which pages show around the one shown, and where "…" folds the rest.
+  /// Which pages have places around the one shown, and where "…" folds the rest.
   final RawPageWindow window;
 
   /// Light or dark; the platform's when null.
@@ -5768,224 +6007,311 @@ class GlassPagination extends StatelessWidget {
   /// What a screen reader calls the row.
   final String? semanticLabel;
 
+  // The page [place] goes to: its own, or for "…" a run of pages that way, as far as the pages it folds away reach.
+  int _goes(RawPageItem place) {
+    if (!place.isGap) return place.first;
+    final run = 2 * window.siblings + 1;
+    return (place.first > index ? index + run : index - run).clamp(
+      place.first,
+      place.last,
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => TonesChange(
-    brightness: brightness,
-    builder: (context, dark, strong) {
-      final ink = _sideInk.at(dark, strong),
-          accent = accentTone(context, dark, strong),
-          on = onChanged != null,
-          calm = Moves.of(context) == Moves.none;
-      final style = DefaultTextStyle.of(context).style.merge(
-        TextStyle(
-          fontSize: Sizes.of(context).words,
-          height: 1.2,
-          decoration: TextDecoration.none,
+  Widget build(BuildContext context) {
+    if (count == 0) return const SizedBox.shrink();
+    return TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) => MediaQuery.withClampedTextScaling(
+        maxScaleFactor: _pagesMost,
+        child: Builder(
+          builder: (context) => Semantics(
+            container: true,
+            explicitChildNodes: true,
+            role: SemanticsRole.navigation,
+            label: semanticLabel,
+            child: _row(context, dark, strong),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _row(BuildContext context, double dark, double strong) {
+    final sizes = Sizes.of(context),
+        words = RawWidgetsLocalizations.of(context),
+        scaler = MediaQuery.textScalerOf(context),
+        way = Directionality.of(context),
+        on = onChanged != null,
+        style = DefaultTextStyle.of(context).style.merge(
+          TextStyle(
+            fontSize: sizes.body,
+            height: 1.2,
+            decoration: TextDecoration.none,
+            color: on ? _sideInk.at(dark, strong) : _offWords.at(dark, strong),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        );
+    // As high as a round button, and higher by what larger words take.
+    final high = sizes.key + 1.2 * (scaler.scale(sizes.body) - sizes.body);
+    Widget step(bool next) {
+      final to = next ? index + 1 : index - 1;
+      // As high as the row, and not higher, as a round button with larger words would be; its chevron grows with them.
+      return MediaQuery.withNoTextScaling(
+        child: GlassButton.round(
+          diameter: high,
+          onPressed: on && to >= 0 && to < count ? () => onChanged!(to) : null,
+          brightness: brightness,
+          semanticLabel: next
+              ? words.nextPageTooltip
+              : words.previousPageTooltip,
+          icon: _PageStep(next: next, grown: high / sizes.key),
         ),
       );
-      final scaler = MediaQuery.textScalerOf(context),
-          sizes = _pageSizes(context),
-          way = Directionality.of(context),
-          words = RawWidgetsLocalizations.of(context);
-      double wide(String s, FontWeight weight) {
-        final p = TextPainter(
-          text: TextSpan(
-            text: s,
-            style: style.merge(TextStyle(fontWeight: weight)),
-          ),
-          textDirection: way,
-          textScaler: scaler,
-          maxLines: 1,
-        )..layout();
-        final w = p.width;
-        p.dispose();
-        return w;
-      }
+    }
 
-      // A step key is never narrower than the least a tap or a click reaches.
-      final key = math.max(sizes.key, scaler.scale(sizes.key)),
-          step = math.max(sizes.step, scaler.scale(sizes.step));
-      final arrow = math.max(step, RawTapTargets.of(context).sizeOn().width);
-      double wash(Set<WidgetState> states) => !on
-          ? 0
-          : (states.contains(WidgetState.pressed)
-                ? .12
-                : (hoverShown(context, states) ? .06 : 0));
-      return LayoutBuilder(
-        builder: (context, room) => RawPagination(
-          page: index,
-          count: count,
-          onChanged: onChanged,
-          window: window,
-          semanticLabel: semanticLabel,
-          itemBuilder: (context, d) {
-            if (d.item.isGap) {
-              return SizedBox(
-                width: step,
-                height: key,
-                child: Center(
-                  child: Text(
-                    '…',
-                    style: style.copyWith(
-                      color: ink.withValues(alpha: .45 + .2 * strong),
-                    ),
-                  ),
-                ),
-              );
-            }
-            final here = d.current,
-                time = calm ? Duration.zero : const Duration(milliseconds: 220),
-                digits = RawWidgetsLocalizations.of(context)
-                    .formatDecimal(d.item.first + 1);
-            // The round of the accent, with its white digits, fades from the key that was shown to the one that is, over the key's own digits
-            // in the ink; the wash under a pointer comes at once.
-            return Ring(
-              shown: d.states.contains(WidgetState.focused),
-              shape: const GlassShape.capsule(),
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: here
-                      ? const Color(0x00000000)
-                      : ink.withValues(alpha: wash(d.states)),
-                  shape: const StadiumBorder(),
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: key,
-                        minHeight: key,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: Center(
-                          widthFactor: 1,
-                          heightFactor: 1,
-                          child: Text(
-                            digits,
-                            style: style.copyWith(
-                              color: on ? ink : _offWords.at(dark, strong),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: AnimatedOpacity(
-                        opacity: here ? 1 : 0,
-                        duration: time,
-                        curve: Curves.easeOutCubic,
-                        child: DecoratedBox(
-                          decoration: ShapeDecoration(
-                            // Off, as a filled button that can't be pressed: a quiet round of the ink, the digits in the off tone.
-                            color: on
-                                ? accentUnderWhite(context, dark, strong)
-                                : ink.withValues(alpha: .1),
-                            shape: const StadiumBorder(),
-                          ),
-                          child: Center(
-                            child: Text(
-                              digits,
-                              style: style.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: on
-                                    ? const Color(0xFFFFFFFF)
-                                    : _offWords.at(dark, strong),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-          stepBuilder: (context, d) {
-            final can = on && d.target != null;
-            return Ring(
-              shown: d.states.contains(WidgetState.focused),
-              shape: const GlassShape.rounded(8),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: ink.withValues(alpha: can ? wash(d.states) : 0),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: SizedBox(
-                  width: arrow,
-                  height: key,
-                  child: Center(
-                    child: MenuChevron(
-                      way: d.step == RawPageStep.previous
-                          ? AxisDirection.left
-                          : AxisDirection.right,
-                      color: can ? accent : _offWords.at(dark, strong),
-                      height: sizes.key * .4,
-                      weight: 1.8,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
-          layoutBuilder: (context, parts) {
-            if (!room.hasBoundedWidth) {
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [?parts.previous, ...parts.items, ?parts.next],
-              );
-            }
-            // Each key is as wide as its digits and 8 more, 30 at least; a gap 24, a step 24 (more with larger text).
-            var need = 2 * arrow;
-            for (final place in parts.places) {
-              need += place.isGap
-                  ? step
-                  : math.max(
-                      key,
-                      wide(
-                            '${place.first + 1}',
-                            place.first == index
+    Widget row(Widget middle) => Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [step(false), middle, step(true)],
+    );
+    final places = window.itemsFor(index, count);
+    final digits = TextPainter(
+      text: TextSpan(
+        text: words.formatDecimal(count),
+        style: style.copyWith(fontWeight: FontWeight.w600),
+      ),
+      textDirection: way,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final place = math.max(high - 6, digits.width + 16);
+    digits.dispose();
+    final phone =
+        !GlassSizes.isDesktopOf(context) &&
+        MediaQuery.sizeOf(context).shortestSide < 600;
+    return LayoutBuilder(
+      builder: (context, room) {
+        final glass = places.length * place + 8, steps = 2 * (high + 8);
+        bool fits(double need) =>
+            !room.hasBoundedWidth || need <= room.maxWidth;
+        if (phone || !fits(glass)) {
+          return row(Flexible(child: _count(context, words, style, high)));
+        }
+        final pages = _places(words, places, style, place, high);
+        // Too narrow for the steps too: the places alone, the next page beside the one shown.
+        return fits(glass + steps) ? row(pages) : pages;
+      },
+    );
+  }
+
+  // The pages on a capsule of glass, the page shown its mark. A screen reader finds a button over each place; the keys take them as one.
+  Widget _places(
+    RawWidgetsLocalizations words,
+    List<RawPageItem> places,
+    TextStyle style,
+    double place,
+    double high,
+  ) {
+    final chosen = places.indexWhere((p) => !p.isGap && p.first == index),
+        on = onChanged != null;
+    void go(int to) {
+      if (to != index) onChanged!(to);
+    }
+
+    return _PagesKeys(
+      index: index,
+      count: count,
+      onChanged: onChanged,
+      child: Glass(
+        brightness: brightness,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: SizedBox(
+            width: places.length * place,
+            height: high - 8,
+            child: Stack(
+              children: [
+                ExcludeSemantics(
+                  child: ExcludeFocus(
+                    child: GlassChoice.segments(
+                      count: places.length,
+                      chosen: math.max(chosen, 0),
+                      atOnce: true,
+                      brightness: brightness,
+                      onChosen: on ? (i) => go(_goes(places[i])) : null,
+                      itemBuilder: (context, i, here) => Center(
+                        child: Text(
+                          places[i].isGap
+                              ? '…'
+                              : words.formatDecimal(places[i].first + 1),
+                          maxLines: 1,
+                          style: style.copyWith(
+                            fontWeight: here
                                 ? FontWeight.w600
                                 : FontWeight.w400,
-                          ) +
-                          8,
-                    );
-            }
-            if (need <= room.maxWidth) {
-              return Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [?parts.previous, ...parts.items, ?parts.next],
-              );
-            }
-            // Too narrow for its keys: the steps, and where you are between them.
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ?parts.previous,
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    child: Text(
-                      isolateNumbers(words.positionLabel(index + 1, count)),
-                      textDirection: wordsDirection(
-                        words.positionLabel(index + 1, count),
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: style.copyWith(
-                        color: on ? ink : _offWords.at(dark, strong),
+                          ),
+                        ),
                       ),
                     ),
                   ),
                 ),
-                ?parts.next,
+                // Empty, so that a pointer goes on to the places under it.
+                Positioned.fill(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (i, p) in places.indexed)
+                        SizedBox(
+                          width: place,
+                          child: Semantics(
+                            container: true,
+                            button: true,
+                            selected: i == chosen,
+                            enabled: on,
+                            label: words.positionLabel(_goes(p) + 1, count),
+                            onTap: on ? () => go(_goes(p)) : null,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ],
-            );
-          },
+            ),
+          ),
         ),
+      ),
+    );
+  }
+
+  // "3 of 20" on glass, which opens a menu of every page.
+  Widget _count(
+    BuildContext context,
+    RawWidgetsLocalizations words,
+    TextStyle style,
+    double high,
+  ) {
+    final label = words.positionLabel(index + 1, count);
+    final face = SizedBox(
+      height: high,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Center(
+          widthFactor: 1,
+          child: Text(
+            isolateNumbers(label),
+            textDirection: wordsDirection(label),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: style.copyWith(fontWeight: FontWeight.w600),
+          ),
+        ),
+      ),
+    );
+    if (onChanged == null || count < 2) {
+      return Glass(
+        brightness: brightness,
+        child: Semantics(label: label, excludeSemantics: true, child: face),
       );
-    },
+    }
+    return GlassMenu(
+      brightness: brightness,
+      semanticLabel: label,
+      fixedOrder: true,
+      items: [
+        for (var p = 0; p < count; p++)
+          GlassMenuItem(
+            label: words.formatDecimal(p + 1),
+            checked: p == index,
+            onSelected: () {
+              if (p != index) onChanged!(p);
+            },
+          ),
+      ],
+      child: face,
+    );
+  }
+}
+
+// The places take the keys as one, a ring round their glass: the arrows go a page back or on, Home and End to the first and the last.
+class _PagesKeys extends StatefulWidget {
+  const _PagesKeys({
+    required this.index,
+    required this.count,
+    required this.onChanged,
+    required this.child,
+  });
+
+  final int index;
+  final int count;
+  final ValueChanged<int>? onChanged;
+  final Widget child;
+
+  @override
+  State<_PagesKeys> createState() => _PagesKeysState();
+}
+
+class _PagesKeysState extends State<_PagesKeys> {
+  var _shown = false;
+  late final _focus = RawFocusShown((shown) {
+    if (mounted) setState(() => _shown = shown);
+  });
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  KeyEventResult _key(FocusNode node, KeyEvent event) {
+    final change = widget.onChanged;
+    if (change == null || event is KeyUpEvent) return KeyEventResult.ignored;
+    final back = Directionality.of(context) == TextDirection.rtl ? 1 : -1;
+    final to = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowLeft => widget.index + back,
+      LogicalKeyboardKey.arrowRight => widget.index - back,
+      LogicalKeyboardKey.home => 0,
+      LogicalKeyboardKey.end => widget.count - 1,
+      _ => null,
+    };
+    if (to == null) return KeyEventResult.ignored;
+    final page = to.clamp(0, widget.count - 1);
+    if (page != widget.index) change(page);
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => Focus(
+    canRequestFocus: widget.onChanged != null,
+    skipTraversal: widget.onChanged == null,
+    includeSemantics: false,
+    onFocusChange: _focus.onFocusChange,
+    onKeyEvent: _key,
+    child: Ring(
+      shown: _shown,
+      shape: const GlassShape.capsule(),
+      child: widget.child,
+    ),
   );
+}
+
+// A step's chevron, in its button's ink, pointing the way it goes along the line.
+class _PageStep extends StatelessWidget {
+  const _PageStep({required this.next, required this.grown});
+
+  final bool next;
+
+  // How much larger than at the reader's usual text size.
+  final double grown;
+
+  @override
+  Widget build(BuildContext context) {
+    final icon = IconTheme.of(context);
+    return MenuChevron(
+      way: next ? AxisDirection.right : AxisDirection.left,
+      color: icon.color ?? const Color(0xFF000000),
+      height: (icon.size ?? 20) * .75 * grown,
+      weight: 2,
+    );
+  }
 }

@@ -11,6 +11,7 @@ class GlassPage<T> extends Page<T> {
   /// Creates it.
   const GlassPage({
     required this.child,
+    this.from,
     this.maintainState = true,
     this.fullscreenDialog = false,
     super.key,
@@ -23,6 +24,9 @@ class GlassPage<T> extends Page<T> {
 
   /// What is on it.
   final Widget child;
+
+  /// What on the page before it this one grows out of; see [GlassPageRoute.from].
+  final Key? from;
 
   /// Whether it keeps its state while another page covers it.
   final bool maintainState;
@@ -44,6 +48,9 @@ class _GlassPageRoute<T> extends GlassPageRoute<T> {
   @override
   WidgetBuilder get builder =>
       (_) => _page.child;
+
+  @override
+  Key? get from => _page.from;
 
   @override
   bool get maintainState => _page.maintainState;

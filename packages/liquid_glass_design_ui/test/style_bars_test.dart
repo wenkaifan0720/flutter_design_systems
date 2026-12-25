@@ -16,7 +16,6 @@ void main() {
   const styles = [
     ('ice', GlassStyle.ice),
     ('soap bubble', GlassStyle.soapBubble),
-    ('crystal', GlassStyle.crystal),
   ];
 
   Widget icon() => const SizedBox.square(

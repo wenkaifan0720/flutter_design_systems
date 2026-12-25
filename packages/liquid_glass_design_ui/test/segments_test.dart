@@ -1,4 +1,4 @@
-import 'dart:ui' show CheckedState;
+import 'dart:ui' show CheckedState, Tristate;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -30,6 +30,7 @@ void main() {
   Widget one({
     bool enabled = true,
     bool obeys = true,
+    bool tabs = false,
     List<String> words = const ['Day', 'Week', 'Month'],
     double? width = wide,
   }) => SizedBox(
@@ -38,6 +39,7 @@ void main() {
       builder: (context, set) => GlassSegmentedControl<_Span>(
         value: value,
         semanticLabel: 'Span',
+        tabs: tabs,
         onChanged: !enabled
             ? null
             : (v) {
@@ -85,6 +87,119 @@ void main() {
             .1,
           ),
         );
+      }
+    });
+  }
+
+  // Tabs have the arrows along them; up and down stay the page's.
+  for (final way in TextDirection.values) {
+    testWidgets('as tabs, the keys along it choose, ${way.name}', (t) async {
+      await t.pumpWidget(stage(one(tabs: true), way: way));
+      await t.sendKeyEvent(LogicalKeyboardKey.tab);
+      final (on, back) = way == TextDirection.ltr
+          ? (LogicalKeyboardKey.arrowRight, LogicalKeyboardKey.arrowLeft)
+          : (LogicalKeyboardKey.arrowLeft, LogicalKeyboardKey.arrowRight);
+      for (final (key, to) in [
+        (on, _Span.week),
+        (LogicalKeyboardKey.arrowDown, _Span.week),
+        (LogicalKeyboardKey.arrowUp, _Span.week),
+        (on, _Span.month),
+        (on, _Span.day),
+        (back, _Span.month),
+        (LogicalKeyboardKey.home, _Span.day),
+        (LogicalKeyboardKey.end, _Span.month),
+      ]) {
+        await t.sendKeyEvent(key);
+        await t.pumpAndSettle();
+        expect(value, to, reason: '${key.debugName} $told');
+        expect(
+          lens(t),
+          closeTo(
+            wide /
+                3 *
+                ((way == TextDirection.ltr ? to.index : 2 - to.index) + .5),
+            .1,
+          ),
+        );
+      }
+    });
+
+    testWidgets('as tabs, a screen reader hears three tabs, ${way.name}', (
+      t,
+    ) async {
+      final heard = t.ensureSemantics();
+      await t.pumpWidget(stage(one(tabs: true), way: way));
+      expect(
+        t.getSemantics(find.bySemanticsLabel('Span')).role,
+        SemanticsRole.tabBar,
+      );
+      void says(String chosen) {
+        for (final word in ['Day', 'Week', 'Month']) {
+          final node = t
+              .getSemantics(find.bySemanticsLabel(word))
+              .getSemanticsData();
+          expect(
+            (
+              node.role,
+              node.flagsCollection.isSelected,
+              node.flagsCollection.isChecked,
+            ),
+            (
+              SemanticsRole.tab,
+              word == chosen ? Tristate.isTrue : Tristate.isFalse,
+              CheckedState.none,
+            ),
+            reason: word,
+          );
+        }
+      }
+
+      says('Day');
+      t.semantics.tap(find.semantics.byLabel('Week'));
+      await t.pumpAndSettle();
+      expect(value, _Span.week);
+      says('Week');
+      heard.dispose();
+    });
+  }
+
+  for (final dark in [false, true]) {
+    testWidgets('as tabs it looks the same${dark ? ', dark' : ''}', (t) async {
+      await ready(t);
+      Future<List<Seen>> looks({required bool tabs}) async {
+        value = _Span.day;
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(
+          stage(
+            one(tabs: tabs),
+            brightness: dark ? Brightness.dark : Brightness.light,
+          ),
+        );
+        await t.pumpAndSettle();
+        final rest = await see(t), finger = await t.startGesture(at(t, 0));
+        await t.pump(const Duration(milliseconds: 16));
+        await t.pump(const Duration(milliseconds: 400));
+        final held = await see(t);
+        await finger.moveTo(at(t, 2));
+        await t.pump(const Duration(milliseconds: 16));
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(value, _Span.month);
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.pumpAndSettle();
+        return [rest, held, await see(t)];
+      }
+
+      final plain = await looks(tabs: false), tabs = await looks(tabs: true);
+      for (final other in plain.skip(1)) {
+        expect(other.changed(plain.first).isEmpty, isFalse);
+      }
+      for (final (i, state) in [
+        'at rest',
+        'held',
+        'with the keyboard',
+      ].indexed) {
+        expect(tabs[i].rgba, plain[i].rgba, reason: state);
       }
     });
   }

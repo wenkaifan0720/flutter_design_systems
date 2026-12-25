@@ -60,6 +60,16 @@ void main() {
     w.inProgress,
     w.dropFiles,
     w.choose,
+    w.find,
+    w.replace,
+    w.findReplace,
+    w.wholeWords,
+    w.matchCase,
+    w.searchOptions,
+    w.previousResult,
+    w.nextResult,
+    w.replaceAll,
+    w.resultOf('3', '14'),
   ];
 
   testWidgets('every language of ui_core has words of its own', (t) async {

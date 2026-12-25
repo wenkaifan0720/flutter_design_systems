@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/scroll_edge.dart';
 
 import 'scene.dart';
@@ -135,4 +136,206 @@ void main() {
       }
     });
   }
+
+  Future<Seen> edgeOver(
+    WidgetTester t,
+    Widget under, {
+    required double dark,
+    GlassScrollEdgeStyle style = GlassScrollEdgeStyle.hard,
+    double height = 101,
+  }) async {
+    await ready(t, size: const Size(390, 300));
+    await t.pumpWidget(
+      stage(
+        Stack(
+          children: [
+            Positioned.fill(child: under),
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              height: height,
+              child: GlassScrollEdge(dark: dark, style: style),
+            ),
+          ],
+        ),
+      ),
+    );
+    return see(t);
+  }
+
+  // What iOS 27.2 shows over red under its own (hard) edge: 130, 2, 2 by night, 255, 129, 129 by day; without the stronger colours it would
+  // be 116, 8, 8 and 255, 141, 141.
+  testWidgets('under a hard edge red stays as strong as on iOS', (t) async {
+    const red = ColoredBox(color: Color(0xFFFF0000));
+    final night = await edgeOver(t, red, dark: 1);
+    expect(night.colour(const Offset(195, 30))[0], closeTo(137, 5));
+    expect(night.colour(const Offset(195, 30))[1], closeTo(2, 3));
+    final day = await edgeOver(t, red, dark: 0);
+    expect(day.colour(const Offset(195, 30))[0], 255);
+    expect(day.colour(const Offset(195, 30))[1], closeTo(134, 4));
+  });
+
+  // iOS 27.2's soft edge under a bar whose foot is at 101: the page's own colour at .50 by day and .60 by night, .17 and .20 of it at the
+  // foot, and nothing 34 points past it.
+  testWidgets(
+    'a soft edge is the page\'s own colour, thinning out past the bar\'s foot',
+    (t) async {
+      Widget page(Color c) => ColoredBox(
+        color: c,
+        child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SizedBox(width: 120, child: ColoredBox(color: Color(0xFF000000))),
+            SizedBox(width: 120, child: ColoredBox(color: Color(0xFFFFFFFF))),
+          ],
+        ),
+      );
+      const soft = GlassScrollEdgeStyle.soft,
+          high = 101 + GlassScrollEdge.beyond;
+      final day = await edgeOver(
+        t,
+        page(const Color(0xFFFFFFFF)),
+        dark: 0,
+        style: soft,
+        height: high,
+      );
+      expect(day.at(const Offset(60, 20)), closeTo(127, 5));
+      expect(day.at(const Offset(60, 101)), closeTo(43, 5));
+      expect(day.at(const Offset(60, 133)), closeTo(1, 3));
+      final night = await edgeOver(
+        t,
+        page(const Color(0xFF000000)),
+        dark: 1,
+        style: soft,
+        height: high,
+      );
+      expect(night.at(const Offset(60, 20)), closeTo(0, 1));
+      expect(night.at(const Offset(180, 20)), closeTo(103, 5));
+      expect(night.at(const Offset(180, 101)), closeTo(204, 6));
+      expect(night.at(const Offset(180, 133)), closeTo(254, 3));
+    },
+  );
+
+  // Apple's: 122 under a safe area of 68 on an iPhone, 86 under 32 on an iPad, where the buttons are at 32 to 76.
+  for (final (name, size, top, foot) in const [
+    ('an iPhone', Size(420, 912), 68.0, 122.0),
+    ('an iPad', Size(834, 1210), 32.0, 86.0),
+    ('an iPad without a status bar', Size(834, 1210), 0.0, 64.0),
+  ]) {
+    testWidgets('on $name the edge ends 10 points under the buttons', (
+      t,
+    ) async {
+      t.view
+        ..physicalSize = size
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQueryData(
+              size: size,
+              padding: EdgeInsets.only(top: top),
+            ),
+            child: GlassScope(
+              child: Stack(
+                children: [
+                  ListView(
+                    controller: scroll,
+                    children: const [SizedBox(height: 3000)],
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: GlassNavigationBar(
+                      title: const Text('Walks'),
+                      controller: scroll,
+                      trailing: [
+                        GlassButtonGroup(
+                          items: [
+                            GlassBarItem(
+                              icon: const SizedBox.square(dimension: 20),
+                              semanticLabel: 'Add',
+                              onPressed: () {},
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      scroll.jumpTo(200);
+      await t.pumpAndSettle();
+      final buttons = t.getRect(find.byType(GlassButtonGroup));
+      expect(t.getRect(find.byType(GlassScrollEdge)).bottom, foot);
+      expect(buttons.bottom, foot - 10);
+      expect(buttons.height, 44);
+    });
+  }
+
+  testWidgets('a bar with a soft edge lets it run 34 points past its foot', (
+    t,
+  ) async {
+    t.view
+      ..physicalSize = const Size(402, 874)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    Future<Size> band(GlassScrollEdgeStyle style) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(402, 874),
+              padding: EdgeInsets.only(top: 62),
+            ),
+            child: GlassScope(
+              child: Stack(
+                children: [
+                  ListView(
+                    controller: scroll,
+                    padding: const EdgeInsets.only(top: 116),
+                    children: [
+                      for (var i = 0; i < 40; i++) const SizedBox(height: 60),
+                    ],
+                  ),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    child: GlassNavigationBar(
+                      title: const Text('Walks'),
+                      controller: scroll,
+                      scrollEdgeStyle: style,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      scroll.jumpTo(40);
+      await t.pump();
+      final edge = find.byType(GlassScrollEdge);
+      expect(t.widget<GlassScrollEdge>(edge).style, style);
+      return t.getSize(edge);
+    }
+
+    final hard = await band(GlassScrollEdgeStyle.hard);
+    expect(hard.height, 116);
+    final soft = await band(GlassScrollEdgeStyle.soft);
+    expect(soft.height, 116 + GlassScrollEdge.beyond);
+  });
 }

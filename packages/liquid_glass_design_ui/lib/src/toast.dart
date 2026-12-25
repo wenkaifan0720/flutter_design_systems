@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -213,7 +215,7 @@ class GlassToaster extends StatefulWidget {
   /// Where the toasts lie: at the bottom, or under a bar at the top, where a swipe up sends them away.
   final Alignment alignment;
 
-  /// Room between the toasts and the sides of [child], inside the safe area.
+  /// Room between the toasts and the sides of [child], inside the safe area and over the keyboard.
   final EdgeInsetsGeometry padding;
 
   /// Shows [toast] from the nearest [GlassToaster]; it comes out of the [GlassToastAnchor] tagged [from] when there is one on the screen.
@@ -459,7 +461,20 @@ class GlassToasterState extends State<GlassToaster>
   }
 
   @override
-  Widget build(BuildContext context) => RawToaster(
+  Widget build(BuildContext context) {
+    // Over the keyboard too, which covers the foot of the page.
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(
+          bottom: math.max(media.padding.bottom, media.viewInsets.bottom),
+        ),
+      ),
+      child: _raws(MediaQuery(data: media, child: widget.child)),
+    );
+  }
+
+  Widget _raws(Widget page) => RawToaster(
     key: _raw,
     maxVisible: 1,
     padding: widget.padding,
@@ -478,7 +493,7 @@ class GlassToasterState extends State<GlassToaster>
     child: Stack(
       fit: StackFit.passthrough,
       children: [
-        widget.child,
+        page,
         Positioned.fill(
           child: ValueListenableBuilder(
             valueListenable: _changed,

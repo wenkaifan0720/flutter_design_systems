@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +52,53 @@ void main() {
 
   bool shown(WidgetTester t, String words) =>
       find.text(words).hitTestable().evaluate().isNotEmpty;
+
+  testWidgets('it stands over the keyboard, and the page under it stays', (
+    t,
+  ) async {
+    late EdgeInsets inside;
+    Future<void> show(double keyboard) => t.pumpWidget(
+      stage(
+        MediaQuery(
+          data: MediaQueryData(
+            size: t.view.physicalSize / t.view.devicePixelRatio,
+            padding: EdgeInsets.only(bottom: math.max(34 - keyboard, 0)),
+            viewPadding: const EdgeInsets.only(bottom: 34),
+            viewInsets: EdgeInsets.only(bottom: keyboard),
+          ),
+          child: GlassToaster(
+            child: Builder(
+              builder: (context) {
+                inside = MediaQuery.paddingOf(context);
+                return const SizedBox.expand(key: Key('page'));
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await show(0);
+    final page = t.getRect(find.byKey(const Key('page')));
+    GlassToaster.show(
+      t.element(find.byKey(const Key('page'))),
+      const RawToast(message: 'Saved', duration: Duration(minutes: 1)),
+    );
+    await wait(t, 600);
+    final low = t.getRect(find.byType(Glass).last);
+    expect(low.bottom, closeTo(page.bottom - 34 - 24, .5));
+    await show(200);
+    await wait(t, 600);
+    expect(
+      t.getRect(find.byType(Glass).last).bottom,
+      closeTo(page.bottom - 200 - 24, .5),
+    );
+    expect(t.getRect(find.byKey(const Key('page'))), page);
+    expect(inside.bottom, 0);
+    await show(0);
+    await wait(t, 600);
+    expect(t.getRect(find.byType(Glass).last), low);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets(
     'its glass comes out of the button, rests at the bottom, and goes back into the button on Undo',

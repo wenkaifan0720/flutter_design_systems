@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -47,7 +49,12 @@ void main() {
       mode: calm ? RawMotionMode.reduced : RawMotionMode.full,
       child: MediaQuery(
         data: MediaQuery.of(context).copyWith(
-          padding: const EdgeInsets.only(top: 62, bottom: 34),
+          // A keyboard covers the home indicator.
+          padding: EdgeInsets.only(
+            top: 62,
+            bottom: math.max(34 - MediaQuery.viewInsetsOf(context).bottom, 0),
+          ),
+          viewPadding: const EdgeInsets.only(top: 62, bottom: 34),
           textScaler: TextScaler.linear(text),
           platformBrightness: light,
         ),
@@ -183,6 +190,11 @@ void main() {
         t.getRect(find.text('Saved')).center.dx,
         moreOrLessEquals(p.center.dx, epsilon: .5),
       );
+      // Apple's is regular there, and semibold over a message.
+      expect(
+        t.widget<Text>(find.text('Saved')).style!.fontWeight,
+        FontWeight.w400,
+      );
       expect(
         t.getRect(answer('OK')).size,
         within<Size>(distance: .01, from: const Size(288, 48)),
@@ -220,6 +232,96 @@ void main() {
         await t.sendKeyEvent(LogicalKeyboardKey.enter);
         await t.pumpAndSettle();
         expect(ran, ['Cancel']);
+      },
+    );
+
+    // The page between the notch and the home indicator is 860 high, its middle 492 from the top.
+    void keyboard(WidgetTester t, double high) =>
+        t.view.viewInsets = FakeViewPadding(bottom: high);
+    // As iOS moves one, a frame at a time, and how high it is at each.
+    Future<void> move(
+      WidgetTester t,
+      double from,
+      double to,
+      void Function(double high) each,
+    ) async {
+      for (var i = 1; i <= 30; i++) {
+        final s = i / 60 * 24, high = to + (from - to) * (1 + s) * math.exp(-s);
+        keyboard(t, high);
+        await t.pump(const Duration(microseconds: 16667));
+        each(high);
+      }
+      keyboard(t, to);
+      await t.pumpAndSettle();
+    }
+
+    testWidgets(
+      'over a page with the keyboard it is in the middle of the window all the time, as the keyboard goes and comes back',
+      (t) async {
+        onPhone(t);
+        keyboard(t, 348);
+        await t.pumpWidget(app(delete));
+        await t.tap(find.byKey(const Key('source')));
+        await t.pump();
+        await move(
+          t,
+          348,
+          0,
+          (_) => expect(panel(t).center.dy, closeTo(492, .5)),
+        );
+        await t.tap(answer('Cancel'));
+        var there = true;
+        await move(t, 0, 348, (_) {
+          there = there && find.byType(Glass).evaluate().isNotEmpty;
+          if (there) expect(panel(t).center.dy, closeTo(492, .5));
+        });
+        expect(find.text('Cancel'), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'a field of its own takes it up with the keyboard, and it goes from there',
+      (t) async {
+        final field = FocusNode(), words = TextEditingController();
+        addTearDown(field.dispose);
+        addTearDown(words.dispose);
+        void ask(BuildContext context) => showGlassAlert(
+          context,
+          title: 'New name',
+          content: GlassTextField(
+            controller: words,
+            focusNode: field,
+            autofocus: true,
+          ),
+          actions: [act('Cancel', cancel: true), act('Save')],
+        );
+        double middle(double keys) => 62 + (956 - math.max(34, keys) - 62) / 2;
+
+        onPhone(t);
+        await t.pumpWidget(app(ask));
+        await t.tap(find.byKey(const Key('source')));
+        await t.pump();
+        expect(panel(t).center.dy, closeTo(492, .5));
+        await move(
+          t,
+          0,
+          348,
+          (high) => expect(panel(t).center.dy, closeTo(middle(high), .5)),
+        );
+        await t.tap(answer('Save'));
+        var there = true;
+        await move(t, 348, 0, (_) {
+          there = there && find.byType(Glass).evaluate().isNotEmpty;
+          if (there) expect(panel(t).center.dy, closeTo(middle(348), .5));
+        });
+        expect(find.text('Save'), findsNothing);
+
+        // Where the page has the keyboard already, the field takes it over.
+        keyboard(t, 348);
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const Key('source')));
+        await t.pumpAndSettle();
+        expect(panel(t).center.dy, closeTo(middle(348), .5));
       },
     );
 
@@ -727,6 +829,18 @@ void main() {
       );
       await t.pumpAndSettle();
     }
+
+    testWidgets('its title is regular and in the middle when it is alone', (
+      t,
+    ) async {
+      Text title() => t.widget(find.text('Coast, 12 photos'));
+      await show(t);
+      expect(title().style!.fontWeight, FontWeight.w600);
+      expect(title().textAlign, TextAlign.start);
+      await show(t, message: null);
+      expect(title().style!.fontWeight, FontWeight.w400);
+      expect(title().textAlign, TextAlign.center);
+    });
 
     testWidgets(
       'is 240 wide, its answers 208 by 48 and 8 apart, no Cancel among them',

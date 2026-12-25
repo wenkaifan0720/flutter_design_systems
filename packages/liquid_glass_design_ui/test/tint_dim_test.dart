@@ -1,22 +1,25 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:liquid_glass_design_ui/src/dim.dart' show LateTint;
+import 'package:liquid_glass_design_ui/src/dim.dart' show LateTint, Tinted;
+import 'package:liquid_glass_design_ui/src/glass.dart' show controlTint;
 
-// The tint greys under what is presented, against SwiftUI's on the iOS 27.2 simulator, an iPhone 17 Pro and an iPad Pro 13-inch (a
+// The tint of a page's controls greys under what is presented, against SwiftUI's on the iOS 27.2 simulator, an iPhone 17 Pro and an iPad Pro 13-inch (a
 // menu picker's value, drawn in the tint, and the chosen tab or sidebar place, filmed at 60 frames a second, light and dark). An alert, a
-// confirmation dialog, a sheet and a popover grey it the frame they set off and give it back the frame they start to go; what they show keeps
-// its colour; an iPad's sidebar greys once they have come to rest. The calendar of a compact date picker leaves it as it is.
+// confirmation dialog, a sheet and a popover grey it from the frame they set off, in .22 s, and give it back from the frame they start to
+// go, in .25 s; what they show keeps its colour; an iPad's sidebar greys once they have come to rest. The calendar of a compact date picker leaves it as it is.
 void main() {
   const blue = Color(0xFF0088FF),
-      grey = Color(0xFFC6C6C7),
-      greyDark = Color(0xFF58585B),
+      grey = Color(0x4D3C3C43),
+      greyDark = Color(0x4DEBEBF5),
       onGlass = Color(0xFFA1A3A8);
   final seen = <String, Color>{};
 
   Widget probe(String name) => Builder(
     builder: (context) {
-      seen[name] = GlassScope.accentOf(context);
+      final accent = GlassScope.accentOf(context);
+      seen[name] = controlTint(context, accent, Tinted.words);
+      seen['$name words'] = accent;
       return const SizedBox.square(dimension: 20);
     },
   );
@@ -39,6 +42,19 @@ void main() {
       waited += const Duration(milliseconds: 16);
     }
     return waited;
+  }
+
+  // [name] sets off back to its colour at once and is there within .25 s.
+  Future<void> comesBack(WidgetTester t, String name) async {
+    final from = seen[name];
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 16));
+    await t.pump(const Duration(milliseconds: 16));
+    expect(seen[name], isNot(from), reason: '$name has set off');
+    expect(seen[name], isNot(blue), reason: '$name is on its way');
+    final took = await until(t, () => seen[name] == blue);
+    expect(took, lessThanOrEqualTo(const Duration(milliseconds: 250)));
+    expect(seen[name], blue);
   }
 
   Widget popover(ValueNotifier<bool> open, {bool greys = true, Widget? page}) =>
@@ -66,11 +82,8 @@ void main() {
     await t.pumpAndSettle();
     expect(seen['page'], grey);
     expect(seen['in'], blue);
-    // Back the frame it starts to go.
     open.value = false;
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 16));
-    expect(seen['page'], blue);
+    await comesBack(t, 'page');
     await t.pumpAndSettle();
     expect(seen['page'], blue);
   });
@@ -135,15 +148,13 @@ void main() {
     expect(seen['side'], onGlass);
     expect(rest, greaterThan(Duration.zero));
     open.value = false;
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 16));
-    expect(seen['side'], blue);
+    await comesBack(t, 'side');
     expect(seen['page'], blue);
     await t.pumpAndSettle();
   });
 
   testWidgets(
-    'a sheet greys the tint under it, and a popover on it greys the sheet\'s too',
+    'a sheet greys the tint under it, and a popover on it leaves the sheet\'s',
     (t) async {
       final sheet = ValueNotifier(false), pop = ValueNotifier(false);
       await show(
@@ -170,18 +181,15 @@ void main() {
       pop.value = true;
       await t.pumpAndSettle();
       expect(seen['under'], grey);
-      // What lies on the sheet's glass greys as a step from the glass.
-      expect(seen['sheet'], onGlass);
-      expect(seen['page'], onGlass);
+      expect(seen['sheet'], blue);
+      expect(seen['page'], blue);
       expect(seen['in'], blue);
       pop.value = false;
       await t.pumpAndSettle();
       expect(seen['page'], blue);
       expect(seen['under'], grey);
       sheet.value = false;
-      await t.pump();
-      await t.pump(const Duration(milliseconds: 16));
-      expect(seen['under'], blue);
+      await comesBack(t, 'under');
       await t.pumpAndSettle();
     },
   );
@@ -214,13 +222,12 @@ void main() {
     await t.tap(find.byKey(const Key('ask')));
     await until(t, () => seen['page'] == grey);
     expect(seen['page'], grey);
+    expect(seen['page words'], blue);
     expect(seen['alert'], blue);
     await t.pumpAndSettle();
     expect(seen['page'], grey);
     await t.tap(find.text('Cancel'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 16));
-    expect(seen['page'], blue);
+    await comesBack(t, 'page');
     await t.pumpAndSettle();
     expect(find.text('Sign out?'), findsNothing);
   });
@@ -257,10 +264,9 @@ void main() {
     final rest = tab();
     double greyed() => (tab().r - rest.r) / (barGrey.r - rest.r);
     open.value = true;
-    await until(t, () => seen['page'] == grey);
-    // A ticker counts from the frame after it starts.
-    await t.pump(const Duration(milliseconds: 16));
-    await t.pump(const Duration(milliseconds: 110));
+    // The first frame of its way, 16 ms in.
+    await until(t, () => tab() != rest);
+    await t.pump(const Duration(milliseconds: 94));
     expect(
       greyed(),
       inInclusiveRange(.6, .9),
@@ -269,9 +275,8 @@ void main() {
     await t.pump(const Duration(milliseconds: 130));
     expect(tab(), barGrey);
     open.value = false;
-    await until(t, () => seen['page'] == blue);
-    await t.pump(const Duration(milliseconds: 16));
-    await t.pump(const Duration(milliseconds: 125));
+    await until(t, () => tab() != barGrey);
+    await t.pump(const Duration(milliseconds: 109));
     expect(
       greyed(),
       inInclusiveRange(.1, .4),
@@ -311,7 +316,7 @@ void main() {
     expect(track(), blue);
     open.value = true;
     await t.pumpAndSettle();
-    expect(track(), grey);
+    expect(track(), const Color(0xFF989898));
     open.value = false;
     await t.pumpAndSettle();
     expect(track(), blue);

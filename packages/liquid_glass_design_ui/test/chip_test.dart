@@ -36,6 +36,32 @@ void main() {
   Rect place(WidgetTester t, String n) =>
       t.getRect(find.ancestor(of: words(n), matching: find.byType(GlassChip)));
 
+  testWidgets('wider than its icon and words, it has them in its middle', (
+    t,
+  ) async {
+    const icon = Key('icon');
+    await t.pumpWidget(
+      stage(
+        SizedBox(
+          width: 300,
+          child: GlassChip(
+            label: const Text('Coast'),
+            icon: const SizedBox(key: icon, width: 16, height: 16),
+            selected: false,
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    final chip = place(t, 'Coast'),
+        held = t
+            .getRect(find.byKey(icon))
+            .expandToInclude(t.getRect(words('Coast')));
+    expect(chip.width, 300);
+    expect(held.width, lessThan(140));
+    expect(held.center.dx, closeTo(chip.center.dx, 4));
+  });
+
   testWidgets(
     'a tap, Enter and Space choose and let go; nothing in the row moves',
     (t) async {

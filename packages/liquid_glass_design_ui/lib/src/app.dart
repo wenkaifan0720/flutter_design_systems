@@ -6,12 +6,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'bar_flight.dart';
+import 'concentric.dart';
 import 'dim.dart';
 import 'glass.dart';
+import 'hand.dart';
+import 'page_beneath.dart';
+import 'page_zoom.dart';
 import 'programs.dart';
 import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
+import 'source.dart' show Source, fillOf, placeIn, sourceIn;
 import 'style.dart' show GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent;
@@ -54,6 +60,7 @@ class GlassHost extends StatefulWidget {
     this.brightness,
     this.accent,
     this.style,
+    this.tintAmount,
     this.color,
     this.textStyle,
     this.toasts = true,
@@ -73,6 +80,9 @@ class GlassHost extends StatefulWidget {
 
   /// How all glass looks and moves; [GlassStyle.standard] when null.
   final GlassStyle? style;
+
+  /// How tinted all glass is, from -1, Apple's clear end, to 1, its tinted end; 0, Apple's default, when null. See [GlassScope.tintAmount].
+  final double? tintAmount;
 
   /// The page's own colour, where nothing else lies; white in light mode and black in dark mode when null.
   final Color? color;
@@ -97,9 +107,9 @@ class GlassHost extends StatefulWidget {
   State<GlassHost> createState() => _GlassHostState();
 }
 
-class _GlassHostState extends State<GlassHost> {
+class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   // What is presented over the app greys the tint under it.
-  final _dim = TintDim();
+  late final _dim = TintDim(this);
 
   @override
   void dispose() {
@@ -125,17 +135,20 @@ class _GlassHostState extends State<GlassHost> {
     final ground =
         widget.color ??
         (dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF));
-    // The host's own scrolling (Material's, Cupertino's) gives way to glass's.
+    // The host's own scrolling (Material's, Cupertino's) gives way to glass's. What the app puts here, a navigator of its own above all, has
+    // a node of its own for a screen reader from the start: else the first menu or list that opens over a page would put a node above the
+    // page's, and a browser takes the keys away from the field being typed in when the page's element moves under it.
     Widget child = ScrollConfiguration(
       behavior: const GlassScrollBehavior(),
-      child: widget.child,
+      child: Semantics(explicitChildNodes: true, child: widget.child),
     );
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);
-    child = ScrollOwner(child: child);
-    Widget page = GlassScope(
+    child = ScreenHolder(child: ScrollOwner(child: child));
+    final Widget page = GlassScope(
       accent: widget.accent,
       style: widget.style,
+      tintAmount: widget.tintAmount,
       child: CustomPaint(
         painter: _Ground(ground, MediaQuery.devicePixelRatioOf(context)),
         // What repaints above the routes alone, such as the overlay putting in or taking out entries that draw nothing, then leaves the
@@ -160,12 +173,6 @@ class _GlassHostState extends State<GlassHost> {
         ),
       ),
     );
-    if (asked != null) {
-      page = MediaQuery(
-        data: MediaQuery.of(context).copyWith(platformBrightness: asked),
-        child: page,
-      );
-    }
     // Android's status and navigation bars take their icons' brightness from the app, so they are told the page's to stay legible on it;
     // iOS chooses its own from what lies under the bar, and is left to.
     final icons = dark ? Brightness.light : Brightness.dark;
@@ -178,10 +185,33 @@ class _GlassHostState extends State<GlassHost> {
       ),
       child: TintDimScope(
         notifier: _dim,
-        child: RawTapTargetScope(targets: widget.tapTargets, child: page),
+        child: RawTapTargetScope(
+          targets: widget.tapTargets,
+          // In a builder of its own, so that a change of the screen (a keyboard coming up) builds no more than this.
+          child: Builder(
+            builder: (context) {
+              final media = MediaQuery.of(context),
+                  told = media.gestureSettings.touchSlop;
+              return MediaQuery(
+                data: media.copyWith(
+                  platformBrightness: asked,
+                  // Flutter's own 18 stands where nobody told one.
+                  gestureSettings: told == null || told == kTouchSlop
+                      ? const DeviceGestureSettings(touchSlop: _slack)
+                      : null,
+                ),
+                child: page,
+              );
+            },
+          ),
+        ),
       ),
     );
   }
+
+  // How far a finger goes before a list takes it, as on an iPhone: the list then stays that far behind it and no further (iOS 27.2: 300
+  // points in 1.2 s move the page 284, 60 in 3 s move it 50). Android tells its own.
+  static const _slack = 10.0;
 }
 
 // The page's colour.
@@ -225,6 +255,7 @@ class GlassApp extends StatefulWidget {
     this.brightness,
     this.accent,
     this.style,
+    this.tintAmount,
     this.color,
     this.textStyle,
     this.locale,
@@ -246,6 +277,7 @@ class GlassApp extends StatefulWidget {
     this.brightness,
     this.accent,
     this.style,
+    this.tintAmount,
     this.color,
     this.textStyle,
     this.locale,
@@ -303,6 +335,9 @@ class GlassApp extends StatefulWidget {
   /// See [GlassHost.style].
   final GlassStyle? style;
 
+  /// See [GlassHost.tintAmount]. An app may bind a slider of its own to it: a new amount draws the glass again, and nothing else.
+  final double? tintAmount;
+
   /// See [GlassHost.color].
   final Color? color;
 
@@ -349,12 +384,14 @@ class _GlassAppState extends State<GlassApp> {
       brightness: widget.brightness,
       accent: widget.accent,
       style: widget.style,
+      tintAmount: widget.tintAmount,
       color: widget.color,
       textStyle: widget.textStyle,
       glassWithoutWasm: widget.glassWithoutWasm,
       child: builder == null
           ? child ?? const SizedBox()
-          : builder(context, child),
+          // From here on, so that what it reads and copies has the app's own brightness.
+          : Builder(builder: (context) => builder(context, child)),
     );
   }
 
@@ -428,12 +465,21 @@ class GlassScrollBehavior extends ScrollBehavior {
   )) {
     // With the list's controller, to learn whether a large title rides on it.
     TargetPlatform.iOS ||
-    TargetPlatform.macOS => GlassBouncingScrollPhysics._of(switch (context) {
-      Element(widget: Scrollable(:final controller)) => controller,
-      _ => null,
-    }, parent: const RangeMaintainingScrollPhysics()),
-    _ => super.getScrollPhysics(context),
+    TargetPlatform.macOS => GlassBouncingScrollPhysics._of(
+      _controllerOf(context),
+      parent: const RangeMaintainingScrollPhysics(),
+    ),
+    _ => _PullPhysics(
+      _controllerOf(context),
+      parent: super.getScrollPhysics(context),
+    ),
   };
+
+  static ScrollController? _controllerOf(BuildContext context) =>
+      switch (context) {
+        Element(widget: Scrollable(:final controller)) => controller,
+        _ => null,
+      };
 
   @override
   Widget buildScrollbar(
@@ -491,26 +537,30 @@ class GlassScrollBehavior extends ScrollBehavior {
 ///
 /// points past it: at first it keeps up with the finger and a little more, and then it gives less and less, up to .626 d + 37.8. Going
 /// back, it retraces the same way, and a step that reaches the edge goes one to one up to it. Letting go, and flinging, are
-/// [BouncingScrollPhysics]'s. Which list lies under a large title it learns through [GlassScrollBehavior], which a [GlassApp] gives, so
-/// a list given these physics of its own learns it too; under a large title the app draws itself, set [largeTitle].
+/// [BouncingScrollPhysics]'s; under a finger that rests and goes on, it goes on at once, where those wait for 3.5 points. Which list lies
+/// under a large title it learns through [GlassScrollBehavior], which a [GlassApp] gives, so a list given these physics of its own learns
+/// it too; under a large title the app draws itself, set [largeTitle].
 ///
 /// ```dart
 /// ListView(physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows)
 /// ```
-class GlassBouncingScrollPhysics extends BouncingScrollPhysics {
+class GlassBouncingScrollPhysics extends ScrollPhysics {
   /// Creates it.
   const GlassBouncingScrollPhysics({
-    super.decelerationRate,
+    this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
   }) : _scroll = null;
 
   const GlassBouncingScrollPhysics._of(
     this._scroll, {
-    super.decelerationRate,
+    this.decelerationRate = ScrollDecelerationRate.normal,
     super.parent,
     this.largeTitle = false,
   });
+
+  /// How quickly a thrown list slows down.
+  final ScrollDecelerationRate decelerationRate;
 
   /// Whether the list lies under a large title, and gives more. Under a [GlassNavigationBar] with [GlassNavigationBar.large] on and the
   /// list's controller it does without this.
@@ -519,7 +569,8 @@ class GlassBouncingScrollPhysics extends BouncingScrollPhysics {
   // The controller of the list it moves, to learn at each step whether a large title rides on it.
   final ScrollController? _scroll;
 
-  // Under no large title (Task details, a Form under an inline title, pulled past its top and past its foot; a List under an inline title): f from 0 to 500, within 4.8 points rms.
+  // Under no large title (Task details, a Form under an inline title, pulled past its top and past its foot; a List under an inline title): f
+  // from 0 to 500, within 4.8 points rms.
   static const _plain = .426, _plainFinger = .68;
 
   // Under a large title, fitted to deep pulls on a phone and on an iPad, f counted from where the
@@ -570,6 +621,31 @@ class GlassBouncingScrollPhysics extends BouncingScrollPhysics {
         largeTitle: largeTitle,
       );
 
+  // What this has from Flutter's. It doesn't extend them, for they swallow the first 3.5 points after each rest of the finger and can't be
+  // told not to; Apple's list goes on with the finger's first third of a point.
+  BouncingScrollPhysics get _flutters =>
+      BouncingScrollPhysics(decelerationRate: decelerationRate, parent: parent);
+
+  @override
+  double? get dragStartDistanceMotionThreshold => null;
+
+  @override
+  double applyBoundaryConditions(ScrollMetrics position, double value) =>
+      _flutters.applyBoundaryConditions(position, value);
+
+  @override
+  double carriedMomentum(double existingVelocity) =>
+      _flutters.carriedMomentum(existingVelocity);
+
+  @override
+  double get minFlingVelocity => _flutters.minFlingVelocity;
+
+  @override
+  double get maxFlingVelocity => _flutters.maxFlingVelocity;
+
+  @override
+  SpringDescription get spring => _flutters.spring;
+
   // The list's controller, from the app's physics these are put over.
   static ScrollController? _scrollOf(ScrollPhysics? physics) {
     for (var p = physics; p != null; p = p.parent) {
@@ -581,7 +657,26 @@ class GlassBouncingScrollPhysics extends BouncingScrollPhysics {
   }
 
   @override
-  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) => _Pull.letGo(
+    _scroll,
+    position,
+    velocity,
+    _flutters.createBallisticSimulation,
+    this.spring,
+  );
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
+      _Pull.drag(_scroll, position, offset, _give);
+
+  double _give(ScrollMetrics position, double offset) {
     // A positive offset moves the list towards its start.
     final toStart = offset > 0,
         step = offset.abs(),
@@ -614,6 +709,166 @@ class GlassBouncingScrollPhysics extends BouncingScrollPhysics {
   }
 }
 
+/// What comes out at the top of a list as the list is pulled, before the list gives, and goes in again before the list scrolls: the search
+/// field under a title. Not exported.
+abstract interface class ComesOut {
+  /// How far it is out now, in points.
+  double get out;
+  set out(double points);
+
+  /// How far it comes.
+  double get whole;
+
+  /// Whether a pull moves it now.
+  bool get pulls;
+}
+
+final _comesOut = Expando<ComesOut>('comes out first');
+
+/// Puts [part] at the top of what [controller] scrolls, or takes it away. Not exported.
+void setComesOut(ScrollController controller, ComesOut? part) =>
+    _comesOut[controller] = part;
+
+/// Whether a finger on [position]'s list brings out what [setComesOut] put there: not with physics of the app's own that don't ask these.
+/// Not exported.
+bool bringsOut(ScrollPosition position) {
+  for (ScrollPhysics? p = position.physics; p != null; p = p.parent) {
+    if (p is GlassBouncingScrollPhysics) return p._scroll != null;
+    if (p is _PullPhysics) return true;
+    if (p is BouncingScrollPhysics || p is NeverScrollableScrollPhysics) {
+      return false;
+    }
+  }
+  return false;
+}
+
+// How a list shares a finger's way with what comes out at its top. Where both stand is one number: how far the list is scrolled less how far
+// the part is out.
+abstract final class _Pull {
+  static ComesOut? of(ScrollController? scroll) {
+    final part = scroll == null ? null : _comesOut[scroll];
+    return part != null && part.pulls ? part : null;
+  }
+
+  // A finger's step (down is positive): what the list moves by.
+  static double drag(
+    ScrollController? scroll,
+    ScrollMetrics position,
+    double step,
+    double Function(ScrollMetrics, double) list,
+  ) {
+    final part = of(scroll),
+        scrolled = position.pixels - position.minScrollExtent;
+    if (part == null) return list(position, step);
+    if (step > 0) {
+      final taken = math.min(
+        math.max(step - math.max(scrolled, 0), 0.0),
+        part.whole - part.out,
+      );
+      if (taken > 0) part.out += taken;
+      return list(position, step - taken);
+    }
+    final moved = list(position, step),
+        taken = math.min(math.max(scrolled - moved, 0.0), part.out);
+    if (taken > 0) part.out -= taken;
+    return moved + taken;
+  }
+
+  // The finger let go: it ends wholly out or in, by which is nearer to where the throw would end.
+  static Simulation? letGo(
+    ScrollController? scroll,
+    ScrollMetrics position,
+    double velocity,
+    Simulation? Function(ScrollMetrics, double) list,
+    SpringDescription spring,
+  ) {
+    final part = of(scroll);
+    if (part == null || part.out <= 0 && velocity >= 0) {
+      return list(position, velocity);
+    }
+    final whole = part.whole,
+        top = position.minScrollExtent,
+        at = position.pixels - part.out;
+    if (position.pixels < top) return list(position, velocity);
+    var throwing = list(
+      position.copyWith(minScrollExtent: top - whole, pixels: at),
+      velocity,
+    );
+    final ends = throwing?.x(60) ?? at;
+    // A throw that stops before the top is the list's own.
+    if (part.out <= 0 && ends > top - .01) return list(position, velocity);
+    if (ends > top - whole + .01 && ends < top - .01) {
+      throwing = ScrollSpringSimulation(
+        spring,
+        at,
+        ends < top - whole / 2 ? top - whole : top,
+        velocity,
+      );
+    }
+    return throwing == null ? null : _Shared(throwing, part, top);
+  }
+}
+
+// A throw that brings out or takes in what lies at the list's top, and moves the list beyond.
+class _Shared extends Simulation {
+  _Shared(this._throw, this._part, this._top);
+
+  final Simulation _throw;
+  final ComesOut _part;
+  final double _top;
+
+  @override
+  double x(double time) {
+    final past = _throw.x(time) - _top,
+        whole = _part.whole,
+        out = (-past).clamp(0.0, whole);
+    // A throw ends close to where it goes, not there.
+    _part.out = out < .05
+        ? 0
+        : out > whole - .05
+        ? whole
+        : out;
+    return _top + (past < -whole ? past + whole : math.max(past, 0.0));
+  }
+
+  @override
+  double dx(double time) => _throw.dx(time);
+
+  @override
+  bool isDone(double time) => _throw.isDone(time);
+}
+
+// The platform's own scrolling, where that isn't an iPhone's.
+class _PullPhysics extends ScrollPhysics {
+  const _PullPhysics(this._scroll, {super.parent});
+
+  final ScrollController? _scroll;
+
+  @override
+  _PullPhysics applyTo(ScrollPhysics? ancestor) =>
+      _PullPhysics(_scroll, parent: buildParent(ancestor));
+
+  @override
+  bool shouldAcceptUserOffset(ScrollMetrics position) =>
+      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
+      _Pull.drag(_scroll, position, offset, super.applyPhysicsToUserOffset);
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) => _Pull.letGo(
+    _scroll,
+    position,
+    velocity,
+    super.createBallisticSimulation,
+    this.spring,
+  );
+}
+
 // The controllers a large title rides on, each with how many bars mark it. Not exported.
 final _largeTitles = Expando<int>('large titles');
 
@@ -627,12 +882,17 @@ void markLargeTitle(ScrollController controller, bool on) {
 /// does the reverse, and a finger can take it back from the leading edge. As Apple's push and back swipe measure: the page comes on a
 /// critically damped spring of 21.7 a second; under a finger it follows one to one, and when the finger lets go it finishes past
 /// half way or when thrown (300 points a second), else it goes back, on a spring of 23 a second at .88 of critical damping that carries
-/// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. Under Reduce Motion the
-/// two cross-fade.
+/// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
+/// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
+/// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. Under Reduce Motion the two
+/// cross-fade.
+///
+/// With [from] it grows out of a card or a button on the page before it instead, and goes back into it.
 class GlassPageRoute<T> extends PageRoute<T> {
   /// A page of [builder].
   GlassPageRoute({
     required this.builder,
+    this.from,
     super.settings,
     this.maintainState = true,
     super.fullscreenDialog,
@@ -641,6 +901,22 @@ class GlassPageRoute<T> extends PageRoute<T> {
 
   /// Builds the page.
   final WidgetBuilder builder;
+
+  /// The key of what on the page before it this one grows out of and goes back into, as iOS's zoom does: a [GlassButton], a
+  /// [GlassButtonGroup], or a [GlassSource] round a card, a picture or a row. A finger can take the page back from anywhere then, down or to
+  /// the side, and it gets smaller under the finger.
+  ///
+  /// It goes back to where that is by then, also when the page has scrolled or the screen was turned. Where nothing with that key is in
+  /// sight, under Reduce Motion and with a Mac's sizes, the page comes and goes as without it.
+  ///
+  /// ```dart
+  /// GlassSource(
+  ///   key: ValueKey(photo.id),
+  ///   shape: const GlassShape.rounded(20),
+  ///   child: PhotoCard(photo, onTap: () => Navigator.push(context, GlassPageRoute(from: ValueKey(photo.id), builder: (_) => PhotoPage(photo)))),
+  /// )
+  /// ```
+  final Key? from;
 
   @override
   final bool maintainState;
@@ -663,8 +939,95 @@ class GlassPageRoute<T> extends PageRoute<T> {
   ) => Semantics(
     scopesRoute: true,
     explicitChildNodes: true,
-    child: builder(context),
+    child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
   );
+
+  // Its bars' buttons, which stay in their places over both pages as another page comes in or this one goes. A dialog comes and goes with
+  // its own.
+  late final _bars = BarPage(() => navigator);
+  Route<dynamic>? _under;
+
+  @override
+  void didChangePrevious(Route<dynamic>? previousRoute) {
+    _under = previousRoute;
+    super.didChangePrevious(previousRoute);
+    if (!_comes) return;
+    _comes = false;
+    _zoom.open();
+  }
+
+  // Whether it has been pushed and doesn't know yet what lies under it.
+  bool _comes = false;
+
+  // How it comes out of [from] and goes back.
+  PageZoom? _zoomMade;
+  PageZoom get _zoom => _zoomMade ??= PageZoom(
+    navigator!,
+    _found,
+    () => (navigator!.context.findRenderObject()! as RenderBox).size,
+  );
+
+  bool _zooms() => from != null && _zoom.zooms;
+
+  // What fills the page beneath, seen round it as it is drawn back.
+  Color? _ground;
+
+  // It is looked for where it lies on its page, which may be drawn back.
+  (Source, Rect)? _found() {
+    final from = this.from, nav = navigator, under = _under;
+    if (from == null || nav == null || !nav.mounted) return null;
+    if (Moves.of(nav.context) != Moves.all ||
+        GlassSizes.isDesktopOf(nav.context)) {
+      return null;
+    }
+    final page = under is ModalRoute<dynamic> ? under.subtreeContext : null,
+        whole = page?.findRenderObject();
+    if (page == null || whole == null) return null;
+    _ground = fillOf(page);
+    final source = sourceIn(from, page, whole);
+    return source == null ? null : (source, placeIn(source.box, whole));
+  }
+
+  // Told what lies under it only after it is asked how it comes, it goes either way by the clock of the one it takes.
+  @override
+  Simulation? createSimulation({required bool forward}) {
+    if (from == null) return super.createSimulation(forward: forward);
+    if (!forward && !_zoom.close()) return null;
+    return _PageWay(_zoom, controller!.value, forward: forward);
+  }
+
+  BarFlight get _flight => BarFlight.of(navigator!);
+
+  // Whether the pages slide, and the buttons with their glass go from one's to the other's meanwhile.
+  bool get _flies =>
+      !fullscreenDialog && Moves.of(navigator!.context) == Moves.all;
+
+  @override
+  void didAdd() {
+    super.didAdd();
+    // An app opened at an address starts with the pages under its page as well, and hears of the lowest last.
+    if (isCurrent) _flight.stand(_bars);
+  }
+
+  @override
+  TickerFuture didPush() {
+    _flies ? _flight.turn(_bars, zooms: _zooms) : _flight.stand(_bars);
+    _comes = from != null;
+    return super.didPush();
+  }
+
+  @override
+  bool didPop(T? result) {
+    if (!super.didPop(result)) return false;
+    if (_under case final GlassPageRoute<dynamic> under) {
+      _flies
+          ? _flight.turn(under._bars, back: true, zooms: _zooms)
+          : _flight.stand(under._bars);
+    } else {
+      _flight.stand(null);
+    }
+    return true;
+  }
 
   static const _curve = CriticalSpring(21.7 * .55);
   static final _release = SpringDescription.withDampingRatio(
@@ -693,6 +1056,10 @@ class GlassPageRoute<T> extends PageRoute<T> {
   Offset _down = Offset.zero;
   bool _held = false, _moving = false;
 
+  // Whether what the finger has is a page that grew out of something and gets smaller under it; and where the finger is.
+  bool _shrinks = false;
+  Offset _finger = Offset.zero;
+
   // With nothing else after the finger the drag is won as it comes down, by a tap or a scroll too, so the page is taken once it goes back.
   void _dragUpdate(DragUpdateDetails drag, double side, double width) {
     var by = drag.primaryDelta! * side;
@@ -702,19 +1069,45 @@ class GlassPageRoute<T> extends PageRoute<T> {
       if (by < 4 || by < gone.dy.abs()) return;
       _take();
     }
+    if (_shrinks) {
+      return _zoom.pullAside(_down, drag.globalPosition - _down, side);
+    }
     controller!.value -= by / width;
+  }
+
+  // One that pulls a page down that grew out of something.
+  void _pullUpdate(DragUpdateDetails drag) {
+    final gone = drag.globalPosition - _down;
+    if (!_held) {
+      if (gone.dy < 4 || gone.dy < gone.dx.abs()) return;
+      _take();
+    }
+    if (_shrinks) _zoom.pullDown(_down, gone);
   }
 
   void _take() {
     _held = true;
+    _shrinks = from != null && _zoom.take();
     if (_moving) return;
     _moving = true;
     final c = controller!;
+    if (_shrinks) {
+      // The page beneath is there again, drawn back as it was.
+      if (c.isCompleted) c.value = 1 - 1e-5;
+      navigator!.didStartUserGesture();
+      if (_under case final GlassPageRoute<dynamic> under when _flies) {
+        _flight.hold(under._bars, () => _zoom.smaller, zooms: true);
+      }
+      return;
+    }
     // Caught on its way in, it stays where it shows.
     if (c.isAnimating) {
       c.value = _curveIn(Moves.of(subtreeContext!)).transform(c.value);
     }
     navigator!.didStartUserGesture();
+    if (_under case final GlassPageRoute<dynamic> under when _flies) {
+      _flight.hold(under._bars, () => 1 - (controller?.value ?? 1));
+    }
   }
 
   static Curve _curveIn(Moves moves) =>
@@ -723,32 +1116,29 @@ class GlassPageRoute<T> extends PageRoute<T> {
   @override
   void dispose() {
     final nav = navigator;
+    if (nav != null) {
+      final under = _under;
+      BarFlight.of(nav)
+          .left(_bars, under is GlassPageRoute<dynamic> ? under._bars : null);
+    }
     if (_moving && nav != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (nav.mounted && nav.userGestureInProgress) nav.didStopUserGesture();
       });
     }
+    _zoomMade?.dispose();
     super.dispose();
   }
 
   void _dragEnd(double speed, double width) {
     if (!_held) return;
-    _held = false;
-    final c = controller!, nav = navigator!;
+    final c = controller!;
     // Past half way, or thrown, it goes; else it comes back.
     final go = speed > 300 || (speed > -300 && c.value < .5),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
-    void done(AnimationStatus status) {
-      if (status.isAnimating || _held) return;
-      c.removeStatusListener(done);
-      if (!_moving) return;
-      _moving = false;
-      nav.didStopUserGesture();
-    }
-
-    c.addStatusListener(done);
+    _letGo(go: go);
     if (go) {
-      nav.pop();
+      navigator!.pop();
       final whole =
           subtreeContext != null && Moves.of(subtreeContext!) == Moves.all;
       c.animateBackWith(whole ? _Below(sim, (x) => _past = x) : sim);
@@ -757,18 +1147,69 @@ class GlassPageRoute<T> extends PageRoute<T> {
     }
   }
 
+  // The finger is off it, and it will [go] or stay.
+  void _letGo({required bool go}) {
+    _held = false;
+    final c = controller!, nav = navigator!;
+    void done(AnimationStatus status) {
+      if (status.isAnimating || _held) return;
+      c.removeStatusListener(done);
+      if (!_moving) return;
+      _moving = false;
+      nav.didStopUserGesture();
+      if (!go) _flight.free();
+    }
+
+    c.addStatusListener(done);
+  }
+
+  // The same for a page that got smaller, let go of at [speed]. It goes back into its card, or stays.
+  void _shrunkEnd(Offset speed, {required bool go}) {
+    if (!_held) return;
+    _letGo(go: go);
+    _zoom.leave(speed);
+    if (go) return navigator!.pop();
+    final c = controller!;
+    c.animateWith(_PageWay(_zoom, c.value, forward: true));
+  }
+
+  // From how many points on Apple's page goes, on any screen, and how far ahead of the finger, in seconds, that is told: where the finger
+  // would be by then.
+  static const _aside = 185.0, _asideAhead = .05;
+  static const _downwards = 145.0, _downwardsAhead = .1;
+
+  // Whether it goes, pulled down [way] points and let go of at [speed].
+  static bool _goesDown(double way, double speed) =>
+      way + speed * _downwardsAhead > _downwards;
+
+  void _asideEnd(DragEndDetails drag, double side, double width) {
+    final speed = drag.velocity.pixelsPerSecond;
+    if (!_shrinks) return _dragEnd(speed.dx * side, width);
+    final way = _finger.dx - _down.dx + speed.dx * _asideAhead;
+    _shrunkEnd(speed, go: way * side > _aside);
+  }
+
+  void _pullEnd(Offset speed) =>
+      _shrunkEnd(speed, go: _goesDown(_finger.dy - _down.dy, speed.dy));
+
   // The page that lies over this one, or lay over it and is leaving.
   Route<dynamic>? _over;
 
   @override
   void didChangeNext(Route<dynamic>? nextRoute) {
     _over = nextRoute;
+    if (nextRoute is PageRoute && nextRoute is! GlassPageRoute) {
+      _flight.stand(null);
+    }
     super.didChangeNext(nextRoute);
   }
 
   @override
   void didPopNext(Route<dynamic> nextRoute) {
     _over = nextRoute;
+    if (nextRoute is PageRoute && nextRoute is! GlassPageRoute) {
+      _flight.stand(_bars);
+    }
     super.didPopNext(nextRoute);
   }
 
@@ -791,13 +1232,85 @@ class GlassPageRoute<T> extends PageRoute<T> {
       secondary: secondaryAnimation,
       byHand: _moving,
       overByHand: _byHand(_over),
-      child: child,
+      zoom: from == null ? null : _zoom,
+      over: _overZooms,
+      child: from == null ? child : _handsOver(context, child),
     ),
     Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
   );
 
+  // Where the page over this one grew out of it, what shows round this one as it is drawn back.
+  ({Color? ground})? _overZooms() => switch (_over) {
+    GlassPageRoute<dynamic>(:final _zoomMade?, :final _ground)
+        when _zoomMade.zooms =>
+      (ground: _ground),
+    _ => null,
+  };
+
+  // Lists on a page that a finger can pull down hand the finger over at their top.
+  late final _hand = _PageHand(this);
+  Widget _handsOver(BuildContext context, Widget page) => ScrollConfiguration(
+    behavior: HandOver(ScrollConfiguration.of(context), _hand),
+    child: NotificationListener<ScrollStartNotification>(
+      onNotification: (n) {
+        if (n.dragDetails != null && n.metrics.axis == Axis.vertical) {
+          _hand.fromTop = n.metrics.pixels <= n.metrics.minScrollExtent + .5;
+        }
+        return false;
+      },
+      child: page,
+    ),
+  );
+
+  // From anywhere on it, where it grew out of something.
+  bool get _canShrink => _canSwipe && _zoom.zooms;
+
+  Widget _anywhere(Widget page, double side) => Builder(
+    builder: (context) {
+      final width = MediaQuery.sizeOf(context).width,
+          devices = ScrollConfiguration.of(context).dragDevices,
+          settings = MediaQuery.maybeGestureSettingsOf(context);
+      return Listener(
+        onPointerDown: (e) {
+          if (!_held && !_hand.active) _finger = _down = e.position;
+        },
+        onPointerMove: (e) => _finger = e.position,
+        child: RawGestureDetector(
+          gestures: {
+            _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
+              () => _BackSwipe(
+                () => _canShrink,
+                supportedDevices: devices,
+                debugOwner: this,
+              ),
+              (drag) => drag
+                ..dragStartBehavior = DragStartBehavior.down
+                ..gestureSettings = settings
+                ..onUpdate = ((d) => _dragUpdate(d, side, width))
+                ..onEnd = ((d) => _asideEnd(d, side, width)),
+            ),
+            _PullDown: GestureRecognizerFactoryWithHandlers<_PullDown>(
+              () => _PullDown(
+                () => _canShrink,
+                supportedDevices: devices,
+                debugOwner: this,
+              ),
+              (drag) => drag
+                ..dragStartBehavior = DragStartBehavior.down
+                ..gestureSettings = settings
+                ..onUpdate = _pullUpdate
+                ..onEnd = ((d) => _pullEnd(d.velocity.pixelsPerSecond)),
+            ),
+          },
+          child: page,
+        ),
+      );
+    },
+  );
+
   // The leading edge, 20 points wide, takes a finger that goes back.
   Widget _swipeable(Widget page, double side) {
+    if (from != null) page = _anywhere(page, side);
     if (fullscreenDialog) return page;
     return Stack(
       fit: StackFit.passthrough,
@@ -824,12 +1337,12 @@ class GlassPageRoute<T> extends PageRoute<T> {
                       ..gestureSettings = MediaQuery.maybeGestureSettingsOf(
                         context,
                       )
-                      ..onStart = ((d) => _down = d.globalPosition)
-                      ..onUpdate = ((d) => _dragUpdate(d, side, width))
-                      ..onEnd = ((d) => _dragEnd(
-                        d.velocity.pixelsPerSecond.dx * side,
-                        width,
-                      )),
+                      ..onStart = ((d) => _finger = _down = d.globalPosition)
+                      ..onUpdate = ((d) {
+                        _finger = d.globalPosition;
+                        _dragUpdate(d, side, width);
+                      })
+                      ..onEnd = ((d) => _asideEnd(d, side, width)),
                   ),
                 },
               );
@@ -849,6 +1362,8 @@ class _PageMoves extends StatefulWidget {
     required this.secondary,
     required this.byHand,
     required this.overByHand,
+    required this.zoom,
+    required this.over,
     required this.child,
   });
 
@@ -857,6 +1372,10 @@ class _PageMoves extends StatefulWidget {
 
   // Whether a finger, or the spring it lets go into, moves this page, and the one over it. It then goes where the value says, straight.
   final bool byHand, overByHand;
+
+  // How this page grows out of something, if it can; and whether the one over it did, with what shows round this one as it is drawn back.
+  final PageZoom? zoom;
+  final ({Color? ground})? Function() over;
   final Widget child;
 
   @override
@@ -911,9 +1430,19 @@ class _PageMovesState extends State<_PageMoves> {
       );
     }
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
-        into = widget.byHand ? widget.animation : _in,
-        back = widget.overByHand ? widget.secondary : _over;
-    return SlideTransition(
+        zoom = widget.zoom,
+        // Out of a card it doesn't come from the side, and the page under one that does isn't pushed there.
+        into = _Unless(
+          widget.byHand ? widget.animation : _in,
+          () => zoom?.zooms ?? false,
+          1,
+        ),
+        back = _Unless(
+          widget.overByHand ? widget.secondary : _over,
+          () => widget.over() != null,
+          0,
+        );
+    final page = SlideTransition(
       position: Tween(begin: Offset(side, 0), end: Offset.zero).animate(into),
       child: Stack(
         clipBehavior: Clip.none,
@@ -940,43 +1469,182 @@ class _PageMovesState extends State<_PageMoves> {
               ),
             ),
           ),
-          SlideTransition(
-            position: Tween(
-              begin: Offset.zero,
-              end: Offset(-side * .3, 0),
-            ).animate(back),
-            child: AnimatedBuilder(
-              animation: back,
-              // The page beneath darkens a little as the new one covers it.
-              builder: (context, child) => back.value <= 0
-                  ? child!
-                  : Stack(
-                      fit: StackFit.passthrough,
-                      children: [
-                        child!,
-                        Positioned.fill(
-                          child: IgnorePointer(
-                            child: ColoredBox(
-                              color: const Color(0xFF000000).withValues(
-                                alpha: .1 * math.max(back.value, 0.0),
-                              ),
+          AnimatedBuilder(
+            animation: widget.animation,
+            // Apple's: over another it has the screen's round corners from the first picture of its way to the last.
+            builder: (context, child) {
+              final corners =
+                  widget.animation.isCompleted || (zoom?.zooms ?? false)
+                  ? null
+                  : MediaQuery.displayCornerRadiiOf(context);
+              return ClipRRect(
+                clipper: _ScreenCorners(corners, MediaQuery.sizeOf(context)),
+                clipBehavior: corners == null ? Clip.none : Clip.antiAlias,
+                child: child,
+              );
+            },
+            child: SlideTransition(
+              position: Tween(
+                begin: Offset.zero,
+                end: Offset(-side * .3, 0),
+              ).animate(back),
+              child: AnimatedBuilder(
+                animation: back,
+                // The page beneath darkens a little as the new one covers it. Under one that grows out of it, it is drawn back as well.
+                builder: (context, child) {
+                  final over = widget.over(),
+                      share = math.max(
+                        over == null ? back.value : widget.secondary.value,
+                        0.0,
+                      );
+                  if (share <= 0) return child!;
+                  return Stack(
+                    fit: StackFit.passthrough,
+                    children: [
+                      if (over?.ground case final ground?)
+                        Positioned.fill(child: ColoredBox(color: ground)),
+                      // By 17.5 points on each side, on every width.
+                      DrawnBack(
+                        by: over?.ground == null ? 0 : 17.5 * share,
+                        page: child!,
+                      ),
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ColoredBox(
+                            color: const Color(0xFF000000).withValues(
+                              alpha: (over == null ? .1 : .155) * share,
                             ),
                           ),
                         ),
-                      ],
-                    ),
-              child: widget.child,
+                      ),
+                    ],
+                  );
+                },
+                child: widget.child,
+              ),
             ),
           ),
         ],
       ),
     );
+    return zoom == null ? page : ZoomedPage(zoom: zoom, child: page);
   }
+}
+
+// [parent], but [then] while [when] says so.
+class _Unless extends Animation<double> with AnimationWithParentMixin<double> {
+  _Unless(this.parent, this.when, this.then);
+
+  @override
+  final Animation<double> parent;
+  final ValueGetter<bool> when;
+  final double then;
+
+  @override
+  double get value => when() ? then : parent.value;
+}
+
+// How a page that may grow out of something comes and goes, as the page beneath sees it: that is drawn back and comes forward on a spring of
+// its own, and the way is over once the page is still. From the side it is a plain clock, as without it.
+class _PageWay extends Simulation {
+  _PageWay(this._zoom, this._from, {required this.forward});
+
+  final PageZoom _zoom;
+  final double _from;
+  final bool forward;
+
+  static const _rate = 22.0, _time = .55;
+
+  double get _to => forward ? 1 : 0;
+
+  @override
+  double x(double time) {
+    if (isDone(time)) return _to;
+    final left = _zoom.zooms
+        ? (1 + _rate * time) * math.exp(-_rate * time)
+        : 1 - time / _time;
+    return _to + (_from - _to) * left;
+  }
+
+  @override
+  double dx(double time) => (x(time + 1e-3) - x(time)) / 1e-3;
+
+  @override
+  bool isDone(double time) =>
+      _zoom.zooms ? time > 0 && _zoom.still : time >= _time;
+}
+
+// The page's side of a list on it: while the list's finger pulls it down.
+class _PageHand extends ListHand {
+  _PageHand(this._route);
+
+  final GlassPageRoute<dynamic> _route;
+  double _way = 0;
+
+  @override
+  double get down => active ? _way : 0;
+
+  @override
+  bool get free => active || _route._canShrink;
+
+  @override
+  bool get onSheet => false;
+
+  @override
+  void take() {
+    _way = 0;
+    _route._take();
+  }
+
+  @override
+  void pull(double way) {
+    _way += way;
+    if (_route._shrinks) {
+      _route._zoom.pullDown(
+        _route._down,
+        Offset(_route._finger.dx - _route._down.dx, _way),
+      );
+    }
+  }
+
+  @override
+  void letGo(double speed) => _route._shrunkEnd(
+    Offset(0, speed),
+    go: GlassPageRoute._goesDown(_way, speed),
+  );
+}
+
+// The corners of a page that fills the screen: [radii], where the phone tells them.
+class _ScreenCorners extends CustomClipper<RRect> {
+  const _ScreenCorners(this.radii, this.screen);
+
+  final BorderRadius? radii;
+  final Size screen;
+
+  @override
+  RRect getClip(Size size) =>
+      (size == screen ? radii ?? BorderRadius.zero : BorderRadius.zero).toRRect(
+        Offset.zero & size,
+      );
+
+  @override
+  bool shouldReclip(_ScreenCorners old) =>
+      old.radii != radii || old.screen != screen;
 }
 
 // A drag that starts only where the page may go.
 class _BackSwipe extends HorizontalDragGestureRecognizer {
-  _BackSwipe(this._allowed, {super.debugOwner});
+  _BackSwipe(this._allowed, {super.supportedDevices, super.debugOwner});
+
+  final ValueGetter<bool> _allowed;
+
+  @override
+  bool isPointerAllowed(PointerEvent event) =>
+      _allowed() && super.isPointerAllowed(event);
+}
+
+class _PullDown extends VerticalDragGestureRecognizer {
+  _PullDown(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;
 

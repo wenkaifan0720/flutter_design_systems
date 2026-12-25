@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core/ui_core.dart' show RawPlatformScope, RawTapTargetScope;
 
 import 'scene.dart';
 
@@ -261,6 +261,106 @@ void main() {
       );
       expect(t.takeException(), isNull);
       expect(t.getRect(find.byType(GlassTag)).width, lessThanOrEqualTo(120));
+    },
+  );
+
+  Widget several(
+    TargetPlatform platform, {
+    double text = 1,
+    TextDirection way = TextDirection.ltr,
+    ValueChanged<String>? onDeleted,
+  }) => RawPlatformScope(
+    platform: platform,
+    child: stage(
+      SizedBox(
+        width: 160,
+        child: Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final words in ['Lakes', 'Sun', 'Huts', 'Tarn'])
+              GlassTag(
+                label: Text(words),
+                onDeleted: words == 'Sun' ? null : () => onDeleted?.call(words),
+              ),
+          ],
+        ),
+      ),
+      text: text,
+      way: way,
+    ),
+  );
+
+  testWidgets(
+    'with a cross and without one tags are of one height, their words on one line, at every text size',
+    (t) async {
+      for (final (platform, high) in [
+        (TargetPlatform.macOS, 18.0),
+        (TargetPlatform.iOS, null),
+      ]) {
+        for (final way in TextDirection.values) {
+          for (final text in [.85, 1.0, 1.5, 3.1]) {
+            await t.pumpWidget(const SizedBox());
+            await t.pumpWidget(several(platform, text: text, way: way));
+            final why = '$platform, $way, text x$text',
+                lakes = t.getRect(find.widgetWithText(GlassTag, 'Lakes')),
+                sun = t.getRect(find.widgetWithText(GlassTag, 'Sun'));
+            expect(lakes.height, sun.height, reason: why);
+            expect(
+              t.getRect(find.text('Lakes')).top - lakes.top,
+              t.getRect(find.text('Sun')).top - sun.top,
+              reason: why,
+            );
+            if (text == 1 && high != null) expect(lakes.height, high);
+            final x = t.getRect(cross('Lakes'));
+            expect(
+              x.top >= lakes.top && x.bottom <= lakes.bottom,
+              isTrue,
+              reason: why,
+            );
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
+    'the cross takes a press as far above and below a low tag as a pointer or a finger needs; the words there take none',
+    (t) async {
+      final gone = <String>[];
+      for (final (platform, least) in [
+        (TargetPlatform.macOS, 24.0),
+        (TargetPlatform.iOS, 28.0),
+      ]) {
+        for (final way in TextDirection.values) {
+          await t.pumpWidget(const SizedBox());
+          await t.pumpWidget(
+            RawTapTargetScope(
+              targets: glassTapTargets,
+              child: several(platform, way: way, onDeleted: gone.add),
+            ),
+          );
+          final tag = t.getRect(find.widgetWithText(GlassTag, 'Lakes')),
+              x = t.getRect(cross('Lakes')).center.dx,
+              past = (least - tag.height) / 2;
+          expect(past, greaterThan(1));
+          gone.clear();
+          await t.tapAt(Offset(x, tag.bottom + past - .5));
+          expect(gone, ['Lakes'], reason: '$platform, $way');
+          await t.tapAt(Offset(x, tag.bottom + past + .5));
+          await t.tapAt(
+            Offset(t.getRect(find.text('Lakes')).center.dx, tag.bottom + 1),
+          );
+          expect(gone, ['Lakes'], reason: '$platform, $way');
+          // From above, in the row under it.
+          final below = t.getRect(find.widgetWithText(GlassTag, 'Tarn'));
+          expect(below.top, greaterThan(tag.bottom));
+          await t.tapAt(
+            Offset(t.getRect(cross('Tarn')).center.dx, below.top - past + .5),
+          );
+          expect(gone, ['Lakes', 'Tarn'], reason: '$platform, $way');
+        }
+      }
     },
   );
 }

@@ -94,42 +94,50 @@ class GlassOptics {
     this.clarity = 0,
     this.frost = 1,
     this.thickness = 1,
-    this.dispersion = 0,
     this.rimLight = 1,
-    this.iridescence = 0,
     this.shadow = 1,
+    this.milk = 0,
+    this.rimSoftness = 0,
+    this.rimFilm = 0,
   }) : assert(clarity >= -1 && clarity <= 1),
        assert(frost >= 0 && frost <= 2),
        assert(thickness >= 0 && thickness <= 3),
-       assert(dispersion >= 0 && dispersion <= 1),
        assert(rimLight >= 0),
-       assert(iridescence >= 0 && iridescence <= 1),
-       assert(shadow >= 0);
+       assert(shadow >= 0),
+       assert(milk >= 0 && milk <= 1),
+       assert(rimSoftness >= 0 && rimSoftness <= 1),
+       assert(rimFilm >= 0 && rimFilm <= 1);
 
-  /// How much of the page shows through, from -1 to 1: 1 as through a window, 0 as through Apple's glass, -1 hidden behind the glass's own
-  /// tone.
+  /// How much of the page shows through glass that no words are read on, from -1 to 1: 1 as through a window, 0 as through Apple's glass,
+  /// -1 hidden behind the glass's own tone. Glass that words are read on, a bar's, a button's, a menu's or a sidebar's, keeps Apple's tone,
+  /// so that it stands apart from the page as Apple's does.
   final double clarity;
 
-  /// How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours. Bars with words on them are
-  /// frosted at least as much as Apple's, so that text behind doesn't run into their words.
+  /// How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours. Under words the page is frosted
+  /// at least as behind Apple's glass, so that its own words never read behind them (our own rule): a style's frost shows around them, in
+  /// the rim and on glass without words. Below .25 it is frosted so along the whole of a bar or a button that words or symbols lie on, so
+  /// that the print under its ends never shows there bent; only glass without them shows the page sharp.
   final double frost;
 
   /// How strongly the rim bends the page behind it, from 0 to 3: 0 not at all, 1 as Apple's glass does. Thicker glass also bends it over a
   /// wider rim.
   final double thickness;
 
-  /// How far colours part where the rim bends the edges of what lies behind, as in a prism, from 0 (not at all) to 1.
-  final double dispersion;
-
   /// How bright the light along the rim is: 0 none, 1 as on Apple's glass.
   final double rimLight;
 
-  /// How strongly the colours of a thin film show, as on a soap bubble, from 0 (not at all) to 1: faint, several at once, drifting as the
-  /// glass moves.
-  final double iridescence;
-
   /// How dark its shadow is: 0 none, 1 as Apple's glass casts.
   final double shadow;
+
+  /// How milky the glass is, from 0 to 1: 0 as Apple's, 1 one even tone of its own, light by day and dark by night, whatever lies behind.
+  final double milk;
+
+  /// How soft the light along the rim is, from 0 to 1: 0 a fine bright line, as on Apple's glass, 1 a soft glow without one.
+  final double rimSoftness;
+
+  /// How strongly the colours of a thin film show in the light along the rim while the glass is touched or moves, from 0 (not at all) to 1.
+  /// Never at rest, and never on a large pane.
+  final double rimFilm;
 
   /// Apple's.
   static const standard = GlassOptics();
@@ -140,28 +148,48 @@ class GlassOptics {
       other.clarity == clarity &&
       other.frost == frost &&
       other.thickness == thickness &&
-      other.dispersion == dispersion &&
       other.rimLight == rimLight &&
-      other.iridescence == iridescence &&
-      other.shadow == shadow;
+      other.shadow == shadow &&
+      other.milk == milk &&
+      other.rimSoftness == rimSoftness &&
+      other.rimFilm == rimFilm;
 
   @override
   int get hashCode => Object.hash(
     clarity,
     frost,
     thickness,
-    dispersion,
     rimLight,
-    iridescence,
     shadow,
+    milk,
+    rimSoftness,
+    rimFilm,
+  );
+}
+
+/// The optics of a bar's glass that words are read on, as a sidebar growing out of it starts from (see GlassFromBar): Apple's tone; and on
+/// a style that shows the page sharp, frosted along it as under its words, as pane.glsl calms such a bar (see [GlassOptics.frost]). Not
+/// exported.
+GlassOptics barOptics(GlassOptics o) {
+  final sharp = (1 - 2 * o.frost).clamp(0.0, 1.0),
+      k = ((sharp - .5) / .5).clamp(0.0, 1.0),
+      along = k * k * (3 - 2 * k);
+  return GlassOptics(
+    frost: o.frost + (1 - o.frost) * along,
+    thickness: o.thickness,
+    rimLight: o.rimLight,
+    shadow: o.shadow,
+    milk: o.milk,
+    rimSoftness: o.rimSoftness,
+    rimFilm: o.rimFilm,
   );
 }
 
 /// How all glass of an app looks and moves: how it lets the page through, frosts and bends it and catches the light ([optics]), and how it
 /// moves under a finger ([feel]). A style has no colour of its own: an app colours glass by its accent, and a part by its own tint.
 ///
-/// [GlassStyle.standard] is Apple's glass and the default. The others are this package's own, each after a glass of the real world: [ice],
-/// [soapBubble] and [crystal]. A style is chosen for a whole app:
+/// [GlassStyle.standard] is Apple's glass and the default. The others are this package's own, each after a material of the real world:
+/// [ice] and [soapBubble]. A style is chosen for a whole app:
 ///
 /// ```dart
 /// GlassApp(style: GlassStyle.ice, home: const Home())
@@ -195,37 +223,31 @@ class GlassStyle {
   /// Apple's glass, as it looks and moves.
   static const standard = GlassStyle();
 
-  /// Ice: frosted the most, bending the page little, with a bright edge. Hard: it keeps its place and size under a finger and answers it
-  /// with light.
+  /// Ice: milky and matt, in an even tone of its own, light by day and grey by night: nothing behind it keeps an edge. Its rim is a soft
+  /// glow. Hard: it keeps its place and size under a finger and answers it with light.
   static const ice = GlassStyle(
     optics: GlassOptics(
-      clarity: -.25,
       frost: 2,
-      thickness: .5,
-      rimLight: 1.6,
+      thickness: .4,
+      rimLight: .75,
       shadow: .8,
+      milk: .6,
+      rimSoftness: .8,
     ),
     feel: GlassFeel(rigidity: 1.4, bounciness: 0, stickiness: 0, growth: 0),
   );
 
-  /// Soap bubble: a clear film in faint colours that drift as it moves, hardly bending the page. Light: it swings a breath past its place,
-  /// once, and clings a little to glass near it.
+  /// Soap bubble: thin and clear, hardly bending the page, calm under its words. While it is pressed a thin film's colours show in the
+  /// light along its rim, as on a bubble. Light: it swings a breath past its place, once, and clings a little to glass near it.
   static const soapBubble = GlassStyle(
     optics: GlassOptics(
-      frost: .6,
-      thickness: .3,
-      rimLight: .8,
-      iridescence: 1,
-      shadow: .25,
+      clarity: .3,
+      frost: .45,
+      thickness: .25,
+      shadow: .2,
+      rimFilm: 1,
     ),
     feel: GlassFeel(bounciness: 1.05, stickiness: 1.1),
-  );
-
-  /// Crystal: clear and nearly sharp, bending the page strongly at its rim, where the colours of what lies behind part as in a prism. Hard:
-  /// it keeps its place and size under a finger and answers it with light.
-  static const crystal = GlassStyle(
-    optics: GlassOptics(frost: .1, thickness: 2.6, dispersion: 1),
-    feel: GlassFeel(rigidity: 1.5, bounciness: 0, stickiness: 0, growth: 0),
   );
 
   @override
@@ -253,42 +275,3 @@ class GlassStyleScope extends InheritedWidget {
 GlassStyle pageStyle(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<GlassStyleScope>()?.style ??
     GlassStyle.standard;
-
-/// [style] for a bar that words lie on: frosted at least as Apple's glass is, so that text behind it doesn't run into its words (our own
-/// rule). Other glass keeps the style's frost.
-GlassStyle barStyle(GlassStyle style) {
-  final o = style.optics;
-  if (o.frost >= 1) return style;
-  return GlassStyle(
-    feel: style.feel,
-    optics: GlassOptics(
-      clarity: o.clarity,
-      thickness: o.thickness,
-      dispersion: o.dispersion,
-      rimLight: o.rimLight,
-      iridescence: o.iridescence,
-      shadow: o.shadow,
-    ),
-  );
-}
-
-/// Gives the glass in [child], a bar, [barStyle] of the page's style where [words] lie on it.
-class BarFrost extends StatelessWidget {
-  /// Creates the frost of a bar.
-  const BarFrost({super.key, this.words = true, required this.child});
-
-  /// Whether words lie on the bar.
-  final bool words;
-
-  /// The bar.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final style = pageStyle(context);
-    return GlassStyleScope(
-      style: words ? barStyle(style) : style,
-      child: child,
-    );
-  }
-}

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -84,6 +86,60 @@ class _RenderReach extends RenderShiftedBox {
       offset: position - inside,
       position: position,
       hitTest: (result, position) => child.hitTest(result, position: position),
+    );
+  }
+}
+
+/// Lets a press from above or below a low [child] reach the last [width] points of it too, as far off as a finger or a pointer needs, without taking
+/// room for that: a tag's cross. Past the edge of what holds the child, as of the [Wrap] it lies in, no press comes to it.
+class EndReach extends SingleChildRenderObjectWidget {
+  /// Creates it.
+  const EndReach({super.key, required this.width, required Widget super.child});
+
+  /// How wide what is pressed there is.
+  final double width;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderEndReach(
+    width,
+    RawTapTargets.of(context).sizeOn().height,
+    Directionality.of(context),
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderEndReach)
+        ..width = width
+        ..least = RawTapTargets.of(context).sizeOn().height
+        ..direction = Directionality.of(context);
+}
+
+class _RenderEndReach extends RenderProxyBox {
+  _RenderEndReach(this.width, this.least, this.direction);
+
+  double width, least;
+  TextDirection direction;
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (position.dy >= 0 && position.dy < size.height) {
+      return super.hitTest(result, position: position);
+    }
+    final past = math.max((least - size.height) / 2, 0),
+        across = switch (direction) {
+          TextDirection.ltr => size.width - position.dx,
+          TextDirection.rtl => position.dx,
+        };
+    if (position.dy < -past ||
+        position.dy > size.height + past ||
+        across > width) {
+      return false;
+    }
+    final inside = Offset(position.dx, size.height / 2);
+    return result.addWithPaintOffset(
+      offset: position - inside,
+      position: position,
+      hitTest: (result, position) => super.hitTest(result, position: position),
     );
   }
 }

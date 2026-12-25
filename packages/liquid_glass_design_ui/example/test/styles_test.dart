@@ -21,13 +21,12 @@ void main() {
     await t.pump(const Duration(seconds: 1));
   }
 
-  test('the gallery names every style the package has, Default first', () {
-    expect(glassStyles.keys.first, 'Default');
+  test('the gallery names every style the package has, from the loosest to the most rigid', () {
+    expect(glassStyles.keys, ['Soap bubble', 'Default', 'Ice']);
     expect(glassStyles.values, [
+      GlassStyle.soapBubble,
       GlassStyle.standard,
       GlassStyle.ice,
-      GlassStyle.soapBubble,
-      GlassStyle.crystal,
     ]);
     expect(glassStyleName(GlassStyle.soapBubble), 'Soap bubble');
     expect(
@@ -40,7 +39,6 @@ void main() {
     final names = glassStyles.keys;
     expect(glassStyleNamed('soap', names), 'Soap bubble');
     expect(glassStyleNamed('soap-bubble', names), 'Soap bubble');
-    expect(glassStyleNamed('Crystal', names), 'Crystal');
     expect(glassStyleNamed('honey', names), isNull, reason: 'not a style');
     expect(glassStyleNamed('ice', names), 'Ice');
     expect(
@@ -149,13 +147,11 @@ void main() {
         t.widget<GlassMenuPicker<GlassStyle>>(picker).options,
         glassStyles.values.toList(),
       );
-      t.widget<GlassMenuPicker<GlassStyle>>(picker).onChanged!(
-        GlassStyle.crystal,
-      );
+      t.widget<GlassMenuPicker<GlassStyle>>(picker).onChanged!(GlassStyle.ice);
       await t.pump(const Duration(seconds: 1));
       expect(
         GlassScope.styleOf(t.element(find.text('Glass style').first)),
-        GlassStyle.crystal,
+        GlassStyle.ice,
       );
     },
   );

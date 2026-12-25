@@ -4,6 +4,7 @@ import 'dart:ui' show ClipOp;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import 'mac_bezel.dart';
 import 'tones.dart';
 
 // Measured on Apple's stepper: a grey that lets the page through (226 on 242 in the light, 18 on black in the dark).
@@ -28,6 +29,17 @@ const _divider = Tones(
   Color(0x8CEBEBF5),
 );
 
+/// The colours of a stepper's capsule, for parts that draw its halves themselves: its grey, that of a half held down, and the line between
+/// the halves.
+({Color fill, Color held, Color line}) stepColours(
+  double dark,
+  double strong,
+) => (
+  fill: _trough.at(dark, strong),
+  held: _held.at(dark, strong),
+  line: _divider.at(dark, strong),
+);
+
 // Held on a half, a finger steps after half a second and every half second, and from the sixth step on every tenth (Apple's).
 const _pace = Duration(milliseconds: 500),
     _fast = Duration(milliseconds: 100),
@@ -35,8 +47,9 @@ const _pace = Duration(milliseconds: 500),
 
 /// The grey capsule of a stepper: two halves, one that steps up and one that steps down, again and again while it is held.
 ///
-/// Side by side with a line between them, the one that steps up at the line's end; [upright], over one another, up on top. It is drawn and
-/// takes the pointer; the keyboard and a screen reader are its parent's.
+/// Side by side with a line between them, the one that steps up at the line's end, its signs [up] and [down]; [upright], a Mac's: AppKit's
+/// stepper, over one another and up on top, with its own arrows, the one of a half that can go no further greyed as AppKit greys it. It is
+/// drawn and takes the pointer; the keyboard and a screen reader are its parent's.
 class StepPane extends StatefulWidget {
   /// Creates it.
   const StepPane({
@@ -44,12 +57,12 @@ class StepPane extends StatefulWidget {
     required this.size,
     required this.dark,
     required this.strong,
-    required this.up,
-    required this.down,
+    this.up,
+    this.down,
     required this.onStep,
     this.can = (up: true, down: true),
     this.upright = false,
-  });
+  }) : assert(upright || (up != null && down != null));
 
   /// How large it is.
   final Size size;
@@ -57,8 +70,8 @@ class StepPane extends StatefulWidget {
   /// How dark it is, and how much contrast it has.
   final double dark, strong;
 
-  /// The halves' signs.
-  final Widget up, down;
+  /// The halves' signs, side by side; upright, a Mac's own arrows.
+  final Widget? up, down;
 
   /// Steps up or down; answers whether it could. Null: it can't be used.
   final bool Function(bool up)? onStep;
@@ -66,7 +79,7 @@ class StepPane extends StatefulWidget {
   /// Which halves can go further.
   final ({bool up, bool down}) can;
 
-  /// Whether its halves lie over one another.
+  /// Whether its halves lie over one another, as a Mac's.
   final bool upright;
 
   @override
@@ -142,14 +155,12 @@ class _StepPaneState extends State<StepPane> {
   @override
   Widget build(BuildContext context) {
     final StepPane(:size, :dark, :strong, :upright) = widget;
+    if (upright) return _mac(context);
     Widget half(bool up) => Expanded(
       child: MouseRegion(
         cursor: _can(up) ? SystemMouseCursors.click : MouseCursor.defer,
         // Over one another, the signs stand a little nearer the middle.
-        child: Align(
-          alignment: Alignment(0, !upright ? 0 : (up ? .4 : -.4)),
-          child: up ? widget.up : widget.down,
-        ),
+        child: Center(child: up ? widget.up : widget.down),
       ),
     );
     return RawGestureDetector(
@@ -158,11 +169,10 @@ class _StepPaneState extends State<StepPane> {
       child: CustomPaint(
         painter: _PanePainter(
           _trough.at(dark, strong),
-          upright ? null : _divider.at(dark, strong),
+          _divider.at(dark, strong),
           _held.at(dark, strong),
           switch (_up) {
             null => null,
-            final up when upright => up ? AxisDirection.up : AxisDirection.down,
             final up =>
               up == (Directionality.of(context) == TextDirection.ltr)
                   ? AxisDirection.right
@@ -171,9 +181,38 @@ class _StepPaneState extends State<StepPane> {
         ),
         child: SizedBox.fromSize(
           size: size,
-          child: upright
-              ? Column(children: [half(true), half(false)])
-              : Row(children: [half(false), half(true)]),
+          child: Row(children: [half(false), half(true)]),
+        ),
+      ),
+    );
+  }
+
+  // A Mac's: AppKit's stepper, its arrows grey where it can't be used and at a half that can go no further.
+  Widget _mac(BuildContext context) {
+    final StepPane(:size, :dark, :strong) = widget;
+    final off = widget.onStep == null;
+    Widget half(bool up) => Expanded(
+      child: MouseRegion(
+        cursor: _can(up) ? SystemMouseCursors.click : MouseCursor.defer,
+        child: MacArrow(
+          up: up,
+          color: (_can(up) ? macArrowInk : macOffInk).at(dark, strong),
+        ),
+      ),
+    );
+    return RawGestureDetector(
+      excludeFromSemantics: true,
+      gestures: off ? const {} : _gestures,
+      child: CustomPaint(
+        painter: MacStepPainter(
+          dark: dark,
+          strong: strong,
+          held: _up,
+          off: off,
+        ),
+        child: SizedBox.fromSize(
+          size: size,
+          child: Column(children: [half(true), half(false)]),
         ),
       ),
     );

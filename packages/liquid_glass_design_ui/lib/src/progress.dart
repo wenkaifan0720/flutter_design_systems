@@ -3,12 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show RawButton, RawMeter, RawPartWords, RawWidgetsLocalizations;
 
 import 'built_in_words.dart';
+import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
@@ -208,7 +208,7 @@ class _GlassProgressBarState extends State<GlassProgressBar>
                   painter: _BarPainter(
                     _shown,
                     _thin.at(dark, strong),
-                    accentTone(context, dark, strong),
+                    controlTone(context, dark, strong),
                     Directionality.of(context),
                   ),
                 ),
@@ -320,8 +320,9 @@ double _acrossAt(GlassSpinnerSize size, double text) {
 /// ```
 ///
 /// As Apple's, the darkest spoke goes round clockwise, a spoke every tenth of a second, and each fades back over the next four, in steps of a
-/// twentieth: it paints 20 times a second, in a layer of its own. It keeps going with Reduce Motion, and looks the same where it can't be used,
-/// as Apple's does. It grows with the text, and a [label] stands under it in the secondary grey.
+/// twentieth: it paints 20 times a second, in a layer of its own. Out of sight it stands still, and it comes back turned as far as it would
+/// have by then. It keeps going with Reduce Motion, and looks the same where it can't be used, as Apple's does. It grows with the text, and a
+/// [label] stands under it in the secondary grey.
 class GlassSpinner extends StatefulWidget {
   /// Creates it.
   const GlassSpinner({
@@ -362,28 +363,19 @@ class GlassSpinner extends StatefulWidget {
 
 class _GlassSpinnerState extends State<GlassSpinner>
     with SingleTickerProviderStateMixin {
-  final _step = ValueNotifier(0);
-  late final Ticker _turn;
+  // Apple's spinner changes 20 times a second (each tone holds 3 frames of 60), the darkest spoke moving on every other time. Out of sight it
+  // stands still, and it comes back turned as far as it would have by then.
+  late final _turn = Endless(this, const Duration(milliseconds: 50));
 
   @override
   void initState() {
     super.initState();
-    // Apple's spinner changes 20 times a second (each tone holds 3 frames of 60), the darkest spoke moving on every other time.
-    _turn = createTicker(
-      (elapsed) =>
-          _step.value = GlassSpinner.debugStep ?? elapsed.inMilliseconds ~/ 50,
-    );
-    if (GlassSpinner.debugStep case final step?) {
-      _step.value = step;
-    } else {
-      _turn.start();
-    }
+    if (GlassSpinner.debugStep == null) _turn.start();
   }
 
   @override
   void dispose() {
     _turn.dispose();
-    _step.dispose();
     super.dispose();
   }
 
@@ -402,7 +394,7 @@ class _GlassSpinnerState extends State<GlassSpinner>
           child: RepaintBoundary(
             child: CustomPaint(
               painter: _SpokesPainter(
-                _step,
+                _turn,
                 widget.size,
                 _lead.at(dark, strong),
                 _rest.at(dark, strong),
@@ -439,10 +431,10 @@ class _GlassSpinnerState extends State<GlassSpinner>
 }
 
 class _SpokesPainter extends CustomPainter {
-  _SpokesPainter(this.step, this.size, this.lead, this.rest)
-    : super(repaint: step);
+  _SpokesPainter(this.turn, this.size, this.lead, this.rest)
+    : super(repaint: turn);
 
-  final ValueListenable<int> step;
+  final Endless turn;
   final GlassSpinnerSize size;
   final Color lead, rest;
 
@@ -459,7 +451,7 @@ class _SpokesPainter extends CustomPainter {
         width = wide * half;
     final near = from * half + width / 2,
         far = half - width / 2,
-        now = step.value,
+        now = GlassSpinner.debugStep ?? turn.value,
         lead = (now ~/ 2) % 8;
     final pen = Paint()
       ..strokeWidth = width
@@ -471,11 +463,12 @@ class _SpokesPainter extends CustomPainter {
       pen.color = Color.lerp(this.lead, rest, math.min(1, age / 8))!;
       canvas.drawLine(middle + way * near, middle + way * far, pen);
     }
+    turn.drawn();
   }
 
   @override
   bool shouldRepaint(_SpokesPainter old) =>
-      old.step != step ||
+      old.turn != turn ||
       old.size != size ||
       old.lead != lead ||
       old.rest != rest;
@@ -656,7 +649,7 @@ class _GlassGaugeState extends State<GlassGauge>
                               painter: _BarPainter(
                                 _shown,
                                 _thick.at(dark, strong),
-                                accentTone(context, dark, strong),
+                                controlTone(context, dark, strong),
                                 way,
                               ),
                             ),
@@ -702,7 +695,7 @@ class _GlassGaugeState extends State<GlassGauge>
                     painter: _BarPainter(
                       _shown,
                       _thin.at(dark, strong),
-                      accentTone(context, dark, strong),
+                      controlTone(context, dark, strong),
                       way,
                     ),
                   ),
@@ -1505,7 +1498,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
           final ink = _ink.at(dark, strong),
               second = _second.at(dark, strong),
               track = _thin.at(dark, strong);
-          final accent = accentTone(context, dark, strong),
+          final accent = controlTone(context, dark, strong),
               wash = _stepWash.at(dark, strong);
           return LayoutBuilder(
             builder: (context, room) {

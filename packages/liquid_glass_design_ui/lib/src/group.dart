@@ -14,6 +14,7 @@ import 'programs.dart';
 import 'run.dart' show Moves;
 import 'slab.dart';
 import 'style.dart';
+import 'tone.dart' show GlassToneLayer;
 
 /// Lets the glass inside it flow together where it comes close, like drops.
 ///
@@ -55,11 +56,16 @@ class GlassGroup extends SingleChildRenderObjectWidget {
     MediaQuery.devicePixelRatioOf(context),
     lean,
     _stickiness(context),
+    _growth(context),
+    Moves.of(context) != Moves.all,
   );
 
   // The page's feel, where everything may move.
   double _stickiness(BuildContext context) =>
       Moves.of(context) == Moves.all ? pageStyle(context).feel.stickiness : 1;
+  double _growth(BuildContext context) => Moves.of(context) == Moves.all
+      ? math.min(pageStyle(context).feel.growth, 1)
+      : 1;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -69,6 +75,8 @@ class GlassGroup extends SingleChildRenderObjectWidget {
         MediaQuery.devicePixelRatioOf(context),
         lean,
         _stickiness(context),
+        _growth(context),
+        Moves.of(context) != Moves.all,
       );
 }
 
@@ -79,10 +87,12 @@ class _RenderGlassGroup extends RenderProxyBox {
     this._dpr,
     this._lean,
     this._stickiness,
+    this._growth,
+    this._calm,
   );
 
-  double _spacing, _melt, _dpr, _stickiness;
-  bool _lean;
+  double _spacing, _melt, _dpr, _stickiness, _growth;
+  bool _lean, _calm;
 
   void update(
     double spacing,
@@ -90,12 +100,16 @@ class _RenderGlassGroup extends RenderProxyBox {
     double dpr,
     bool lean,
     double stickiness,
+    double growth,
+    bool calm,
   ) {
     if (spacing == _spacing &&
         melt == _melt &&
         dpr == _dpr &&
         lean == _lean &&
-        stickiness == _stickiness) {
+        stickiness == _stickiness &&
+        growth == _growth &&
+        calm == _calm) {
       return;
     }
     _spacing = spacing;
@@ -103,6 +117,8 @@ class _RenderGlassGroup extends RenderProxyBox {
     _dpr = dpr;
     _lean = lean;
     _stickiness = stickiness;
+    _growth = growth;
+    _calm = calm;
     markNeedsPaint();
   }
 
@@ -117,8 +133,10 @@ class _RenderGlassGroup extends RenderProxyBox {
     layer
       ..spacing = _spacing
       ..stickiness = _stickiness
+      ..growth = _growth
       ..melt = _melt
       ..lean = _lean
+      ..calm = _calm
       ..dpr = _dpr
       ..middle = offset + size.center(Offset.zero);
     context.pushLayer(layer, super.paint, offset);
@@ -144,6 +162,9 @@ class _Piece {
   final Matrix4 toGroup;
   final double scale;
 
+  // How blurred what lies on glass that comes or goes where it stands is at the most, in points.
+  static const _farBlur = 6.0;
+
   /// Where it lies, and where it is drawn while it or its neighbour comes or goes.
   final Rect rest;
   late Rect now;
@@ -154,7 +175,8 @@ class _Piece {
   /// The glass it comes out of or goes back into.
   _Piece? host;
 
-  /// What comes out of it or goes back into it.
+  /// What comes out of it or goes back into it within reach: only that makes it swell, lean and blur what lies on it, as Apple's does.
+  /// Glass that names it from further away ([Glass.from]) leaves it as it is.
   final List<_Piece> guests = [];
 
   late _Drop drop;
@@ -167,6 +189,53 @@ class _Piece {
 
   bool get changing => presence?.changing ?? false;
 
+  /// Whether it turns into its host or out of it ([Glass.from]): what lies on it stays where it is meanwhile.
+  bool get handed => host != null && (presence?.handed ?? false);
+
+  /// Whether its glass is drawn by the glass it turns into, or out of, or by the first glass of its union.
+  bool giver = false;
+
+  /// The first glass of its union, which draws its glass ([Glass.union]); and, on that one, the others it draws.
+  _Piece? unitedTo;
+  final List<_Piece> united = [];
+
+  /// Whether what lies on it stays where it is however its glass is drawn: in a union, or parting from one.
+  bool stays = false;
+
+  /// How it is touched, as it is drawn: the first glass of a union is touched where any of it is.
+  GlassPose get pose => posed ?? layer.pose;
+  GlassPose? posed;
+
+  /// Where it lies untouched.
+  Rect get calm {
+    final s = layer.pose;
+    return Rect.fromCenter(
+      center: now.center - s.shift * scale,
+      width: now.width / s.scaleX,
+      height: now.height / s.scaleY,
+    );
+  }
+
+  /// While it parts from a union: the dye of the union's glass, and how far it has turned from that to its own.
+  List<double>? dyeFrom;
+  double dyeOwn = 1;
+
+  /// The union it is drawn in, or parts from ([Glass.union]).
+  Object? get union => layer.union ?? (parting ? layer.unite!.key : null);
+
+  /// How far it is one with the rest of its union, 0 to 1; see [GlassUnite.joined].
+  double get joined {
+    final u = layer.unite;
+    return u != null && u.changing ? u.joined : 1;
+  }
+
+  /// Whether it parts from its union.
+  bool get parting => layer.unite?.parting ?? false;
+
+  /// Whether its outline is a capsule, and whether that is a circle.
+  bool get capsule => radius >= rest.shortestSide / 2 - .5;
+  bool get round => capsule && (rest.width - rest.height).abs() < .5;
+
   /// Whether other glass can come out of it.
   bool get settled =>
       !changing ||
@@ -178,16 +247,25 @@ class _Piece {
   double get reach => host == null && changing ? presence!.reach : 1;
 
   /// How opaque its glass is.
-  double get fade => host == null && changing ? presence!.far : 1;
+  double get fade => giver
+      ? 0
+      : (host == null && changing ? presence!.far : 1) *
+            (layer.there?.glass ?? 1);
+
+  /// How much of its own light its glass has, 0 to 1 (see [GlassLaws.light]).
+  double get light => host == null && changing ? presence!.farLight : 1;
 
   /// How strong what lies on it is, 0 to 1.
   double get strength =>
-      !changing ? 1 : (host == null ? presence!.far : presence!.clear);
+      (!changing ? 1 : (host == null ? presence!.farWords : presence!.clear)) *
+      (layer.there?.words ?? 1);
 
   /// How blurred what lies on it is, in points. Glass that stays only notices a neighbour of at least a third of its own area.
   double get soft {
     if (changing) {
-      return 11 * (1 - presence!.clear) * now.shortestSide / rest.shortestSide;
+      return (host == null ? _farBlur : 11) *
+          (1 - (host == null ? presence!.farSharp : presence!.clear)) *
+          (handed ? 1 : now.shortestSide / rest.shortestSide);
     }
     final near = guests.where(
       (g) => 3 * g.rest.width * g.rest.height >= rest.width * rest.height,
@@ -210,11 +288,17 @@ class _Piece {
 
 // Pieces that are drawn together.
 class _Drop {
-  _Drop(this.pieces, this.slab);
+  _Drop(this.pieces, this.slab) : at = pieces.first;
   final List<_Piece> pieces;
   final GlassSlab slab;
 
+  /// The piece whose layer draws it: the lowest of its own, or of glass that has turned into it.
+  _Piece at;
+
   double get fade => pieces.map((p) => p.fade).reduce(math.max);
+
+  /// See [_Piece.light].
+  double get light => pieces.map((p) => p.light).reduce(math.max);
 }
 
 /// Finds the glass in a group when the scene is built, and draws what is near each other as one.
@@ -225,11 +309,17 @@ class GlassGroupLayer extends PaneLayer {
   /// How sticky the page's glass is; see [GlassFeel.stickiness].
   double stickiness = 1;
 
+  /// How much the page's glass grows, up to Apple's; see [GlassFeel.growth]. Glass that does not grow fades where it is without swelling.
+  double growth = 1;
+
   /// See [GlassGroup.melt].
   double melt = 0;
 
   /// See [GlassGroup.lean].
   bool lean = true;
+
+  /// Whether less motion is asked for: then glass that names glass out of reach fades where it is ([Glass.from]).
+  bool calm = false;
 
   /// Device pixels per point.
   double dpr = 1;
@@ -256,9 +346,14 @@ class GlassGroupLayer extends PaneLayer {
     void visit(ContainerLayer l) {
       for (var c = l.firstChild; c != null; c = c.nextSibling) {
         if (c is GlassLayer) {
-          // Turned glass stays by itself, and so does glass on glass.
+          if (c.lent) {
+            c.group = null;
+            continue;
+          }
+          // Turned glass stays by itself, and so do glass on glass and glass whose lower corners are others, as a sheet's.
           final m = wayUp(c, this),
               straight =
+                  c.laws.foot == c.laws.radius &&
                   m.entry(0, 1).abs() + m.entry(1, 0).abs() < 1e-6 &&
                   m.entry(0, 0) > 0 &&
                   m.entry(1, 1) > 0;
@@ -274,7 +369,7 @@ class GlassGroupLayer extends PaneLayer {
     assert(
       pieces.every(
         (p) =>
-            p.layer.laws.kind == pieces.first.layer.laws.kind &&
+            p.layer.laws.kind.alike(pieces.first.layer.laws.kind) &&
             p.layer.laws.dark == pieces.first.layer.laws.dark,
       ),
       'All glass in a GlassGroup must be of the same kind and brightness.',
@@ -282,6 +377,7 @@ class GlassGroupLayer extends PaneLayer {
     _pieces = {for (final p in pieces) p.layer: p};
     _findHosts(pieces);
     _move(pieces);
+    _unite(pieces);
     _drops = [];
     if (pieces.isEmpty) return;
 
@@ -298,7 +394,10 @@ class GlassGroupLayer extends PaneLayer {
       thickest = math.max(thickest, thick + (p.thick - thick) * part);
       thinnest = math.min(thinnest, thin + (p.short - thin) * part);
     }
-    final together = _together(pieces);
+    final together = _together([
+      for (final p in pieces)
+        if (!p.giver) p,
+    ]);
     for (var i = 0; i < together.length; i++) {
       if (i == _slabs.length) {
         _slabs.add(GlassSlab(this));
@@ -311,10 +410,17 @@ class GlassGroupLayer extends PaneLayer {
       }
       _set(i, drop.pieces, thickest, thinnest, _spacings[i]);
     }
+    // Glass that has turned into other glass is drawn by that, under what lies on either.
+    final order = {for (var i = 0; i < pieces.length; i++) pieces[i]: i};
+    for (final g in pieces.where((p) => p.giver)) {
+      final drop = g.drop = (g.unitedTo ?? g.host!).drop;
+      if (order[g]! < order[drop.at]!) drop.at = g;
+    }
   }
 
   // New glass comes out of the nearest glass within reach, or within reach of a neighbour. What is further away fades in where it is.
   void _findHosts(List<_Piece> pieces) {
+    _findSources(pieces);
     for (final p in pieces) {
       final presence = p.presence;
       if (presence == null || !p.changing) continue;
@@ -356,10 +462,59 @@ class GlassGroupLayer extends PaneLayer {
         }
         presence.place(best?.layer);
       }
-      p.host = _pieces[presence.host];
-      p.host?.guests.add(p);
+      final host = p.host = _pieces[presence.host];
+      if (host != null && p.gap(host, atRest: true) <= spacing + 1e-3) {
+        host.guests.add(p);
+      }
     }
   }
+
+  // Glass that names the glass it comes out of ([Glass.from]) comes out of that, however far away. Where that one goes as it comes, or comes
+  // as it goes, the one turns into the other; rigid glass fades where it is instead, and for people who ask for less motion nothing
+  // crosses the page: what is out of reach fades where it is, as Apple's does.
+  void _findSources(List<_Piece> pieces) {
+    for (final p in pieces) {
+      final presence = p.presence, source = p.layer.source;
+      if (source == null ||
+          presence == null ||
+          !p.changing ||
+          presence.placed) {
+        continue;
+      }
+      final named = [
+        for (final o in pieces)
+          if (o != p && o.layer.id == source) o,
+      ];
+      assert(
+        named.length == 1,
+        'Glass(from: $source) has to name one piece of glass in its GlassGroup, but ${named.length} have that key.',
+      );
+      if (named.length != 1) continue;
+      final o = named.single, other = o.presence;
+      final turns =
+          other != null && o.changing && other.shown != presence.shown;
+      // Rigid glass comes out of none, as it reaches none ([_rest]): where the one goes as the other comes, the one fades out where it is in the
+      // time the other fades in where that is.
+      if (stickiness == 0 || calm && p.gap(o, atRest: true) > spacing + 1e-3) {
+        presence.place(null);
+        if (turns && stickiness == 0) {
+          for (final g in [presence, other]) {
+            g.place(null, cross: !g.shown);
+          }
+        }
+      } else if (turns) {
+        presence.place(o.layer, hand: true);
+        other.place(p.layer, hand: true);
+      } else {
+        presence.place(o.layer);
+      }
+    }
+  }
+
+  // Of two pieces that turn into each other, the one that names the other moves, and where both do, the one that comes.
+  static bool _moves(_Piece p) =>
+      p.layer.source == p.host!.layer.id &&
+      (p.host!.layer.source != p.layer.id || p.presence!.shown);
 
   // Whether [from] comes out of [to], or out of glass that does, however far back.
   bool _leads(_Piece from, _Piece to) {
@@ -413,7 +568,27 @@ class GlassGroupLayer extends PaneLayer {
     pieces.forEach(after);
     for (final p in order) {
       final host = p.host;
-      if (host != null) {
+      if (p.handed) {
+        if (!_moves(p)) {
+          p.giver = true;
+          continue;
+        }
+        // From the box of the glass it turns out of to its own, in the shape of the one it turns into, as SwiftUI fits a shape to a frame:
+        // a circle stays a circle in the middle of it, a capsule's ends stay round.
+        final t = p.presence!, to = t.shown ? p : host!, radius = to.radius;
+        var box = Rect.lerp(host!.rest, p.rest, t.hand)!;
+        if (to.round) {
+          box = Rect.fromCenter(
+            center: box.center,
+            width: box.shortestSide,
+            height: box.shortestSide,
+          );
+        }
+        p.now = box;
+        p.radius = to.capsule
+            ? box.shortestSide / 2
+            : math.min(radius, box.shortestSide / 2);
+      } else if (host != null) {
         // From inside the corner of its neighbour that is nearest, and no larger than it there; from where that neighbour is now when it is
         // on its way itself, so that nothing is left behind where it was.
         final a = host.host == null ? host.rest : host.now,
@@ -433,10 +608,11 @@ class GlassGroupLayer extends PaneLayer {
           width: (w + (b.width - w) * way) * k,
           height: (h + (b.height - h) * way) * k,
         );
+        final swell = t.steady ? growth : 1.0;
         p.now = _grown(
           box,
-          t.wide,
-          t.high,
+          t.wide * swell,
+          t.high * swell,
           t.side ??= _side(host.rest.center),
         ).shift((b.center - host.rest.center) * (lean ? t.lean : 0));
         p.radius *= k;
@@ -448,15 +624,25 @@ class GlassGroupLayer extends PaneLayer {
             p.guests.fold(Offset.zero, (sum, g) => sum + g.rest.center) /
             p.guests.length.toDouble();
         final wide = strongest((g) => g.wide), high = strongest((g) => g.high);
-        // Without the lean it grows only towards its newcomers, so that its far end stays where it is.
-        final side = lean
-            ? wide.side ??= _side(p.rest.center)
-            : _towards(to - p.rest.center);
-        p.now = _grown(p.rest, wide.wide, high.high, side).shift(
-          (to - p.rest.center) * (lean ? strongest((g) => g.lean).lean : 0),
-        );
+        if (wide.steady) {
+          // Steadied, it swells round its middle, which stays where it is; rigid glass keeps its size.
+          final r = p.rest;
+          p.now = Rect.fromCenter(
+            center: r.center,
+            width: r.width + math.min(r.width, _swells) * wide.wide * growth,
+            height: r.height + math.min(r.height, _swells) * high.high * growth,
+          );
+        } else {
+          // Without the lean it grows only towards its newcomers, so that its far end stays where it is.
+          final side = lean
+              ? wide.side ??= _side(p.rest.center)
+              : _towards(to - p.rest.center);
+          p.now = _grown(p.rest, wide.wide, high.high, side).shift(
+            (to - p.rest.center) * (lean ? strongest((g) => g.lean).lean : 0),
+          );
+        }
       } else if (p.changing) {
-        final over = p.presence!.over, r = p.rest;
+        final over = p.presence!.over * growth, r = p.rest;
         p.now = Rect.fromCenter(
           center: r.center,
           width: r.width + math.min(r.width, _swells) * over,
@@ -478,6 +664,97 @@ class GlassGroupLayer extends PaneLayer {
           ); // a circle stays one
         }
       }
+    }
+  }
+
+  // Glass of one union ([Glass.union]) is drawn as one, by the first of it, in that one's shape over the box around all of it, as Apple's
+  // glassEffectUnion is. Glass that joins gives up its own glass at once and the box springs over to it; glass that parts grows again where it
+  // is, from a fifth, while the box springs back. Of two that change, the one further from being one leads the way (the first may part too).
+  void _unite(List<_Piece> pieces) {
+    final unions = <Object, List<_Piece>>{};
+    for (final p in pieces) {
+      if (p.giver || (p.presence?.gone ?? false)) continue;
+      if (p.union case final key?) (unions[key] ??= []).add(p);
+    }
+    for (final members in unions.values) {
+      if (members.length < 2) continue;
+      final lead = members.first, capsule = lead.capsule;
+      // Each where it lies untouched: a finger on any of them is answered by the one glass below.
+      final calm = {for (final m in members) m: m.calm};
+      var box = calm[lead]!, swell = lead.layer.unite?.swell ?? 0;
+      for (final m in members.skip(1)) {
+        final way = m.joined <= lead.joined ? m : lead;
+        box = box.expandToInclude(Rect.lerp(calm[lead], calm[m], way.joined)!);
+        final s = m.layer.unite?.swell ?? 0;
+        if (s.abs() > swell.abs()) swell = s;
+        m.stays = true;
+        if (way.parting) {
+          final k = .2 + .8 * way.layer.unite!.grow;
+          m
+            ..dyeFrom = lead.layer.laws.dye
+            ..dyeOwn = m.layer.unite?.own ?? 1
+            ..now = Rect.fromCenter(
+              center: m.now.center,
+              width: m.now.width * k,
+              height: m.now.height * k,
+            )
+            ..radius *= k;
+        } else {
+          m
+            ..giver = true
+            ..unitedTo = lead;
+          lead.united.add(m);
+        }
+      }
+      // The one glass answers the finger on any of them, as glass of its own size does (Apple's: about 1.1 times as large over a union of two
+      // 64 point circles 24 apart): the press of the piece under the finger, in proportion to how much glass that size grows.
+      final pressed =
+          members
+              .where((m) => !m.parting)
+              .fold<_Piece?>(
+                null,
+                (a, b) => a == null || b.layer.pose.scale > a.layer.pose.scale
+                    ? b
+                    : a,
+              ) ??
+          lead;
+      final pose = pressed.layer.pose, own = calm[pressed]!;
+      var k = 1.0;
+      if (pose.scale != 1) {
+        final mine =
+                TouchLaws(own.size / pressed.scale).growth /
+                own.longestSide *
+                pressed.scale,
+            all =
+                TouchLaws(box.size / lead.scale).growth /
+                box.longestSide *
+                lead.scale;
+        k = all / mine;
+      }
+      box = Rect.fromCenter(
+        center: box.center + pose.shift * pressed.scale * k,
+        width: box.width * (1 + (pose.scaleX - 1) * k),
+        height: box.height * (1 + (pose.scaleY - 1) * k),
+      );
+      box = _grown(box, swell, swell, const Offset(.5, .5));
+      lead
+        ..now = box
+        ..radius = capsule
+            ? box.shortestSide / 2
+            : math.min(
+                lead.layer.laws.radius *
+                    lead.scale *
+                    (1 + (pose.scale - 1) * k),
+                box.shortestSide / 2,
+              )
+        ..stays = true
+        ..posed = GlassPose(
+          lift: pose.lift,
+          light: pose.light,
+          spread: pose.spread,
+          finger: pose.finger + (own.center - box.center) / pressed.scale,
+          through: members.map((m) => m.layer.pose.through).reduce(math.max),
+        );
     }
   }
 
@@ -525,13 +802,13 @@ class GlassGroupLayer extends PaneLayer {
     ];
     for (var i = 0; i < sets.length; i++) {
       for (var j = i + 1; j < sets.length; j++) {
+        // Glass that fades where it is joins nothing, not even glass it lies on: one drop has one opacity.
         if (sets[i].length + sets[j].length > GlassLaws.most ||
             !sets[i].any(
-              (a) => sets[j].any(
-                (b) =>
-                    a.gap(b) <
-                    _reach(a, b, reaches) * math.min(a.reach, b.reach),
-              ),
+              (a) => sets[j].any((b) {
+                final reach = math.min(a.reach, b.reach);
+                return reach > 0 && a.gap(b) < _reach(a, b, reaches) * reach;
+              }),
             )) {
           continue;
         }
@@ -576,8 +853,7 @@ class GlassGroupLayer extends PaneLayer {
     double thinnest,
     double spacing,
   ) {
-    final layer = pieces.first.layer,
-        look = layer.laws,
+    final look = _lead(pieces).laws,
         before = pieces.any((p) => p.layer.before != null),
         share = pieces.map((p) => p.layer.share).reduce(math.min);
     final key = <Object?>[
@@ -596,11 +872,21 @@ class GlassGroupLayer extends PaneLayer {
       for (final p in pieces) ...[
         p.now,
         p.radius,
-        p.layer.pose,
+        for (final g in p.united) ...[
+          g.rest,
+          ...g.layer.laws.words,
+          g.layer.laws.wordInk,
+          g.layer.laws.white,
+        ],
+        p.pose,
         p.layer.laws.tint,
+        p.dyeOwn,
+        p.layer.laws.fade,
         ...p.layer.laws.words,
         p.layer.laws.wordInk,
+        p.layer.laws.white,
         p.layer.laws.thin,
+        p.light,
       ],
     ];
     if (listEquals(key, _keys[i])) return;
@@ -620,6 +906,20 @@ class GlassGroupLayer extends PaneLayer {
       );
     }
   }
+
+  // Glass that parts from a union goes straight from the dye of the union's glass to its own.
+  static List<double> _dyeOf(_Piece p, List<double> own) {
+    final from = p.dyeFrom, t = p.dyeOwn;
+    if (from == null || t >= 1) return own;
+    return [
+      for (var k = 0; k < own.length; k++) from[k] + (own[k] - from[k]) * t,
+    ];
+  }
+
+  // The one all take their look from: the one that is on its way to another, if any is, as a sheet's is on its way into a button's.
+  static GlassLayer _lead(List<_Piece> pieces) => pieces
+      .firstWhere((p) => p.layer.before != null, orElse: () => pieces.first)
+      .layer;
 
   // The boxes words lie in on each piece, where [into] draws it: at most six, as GlassLaws.words keeps them.
   static List<Rect> _words(
@@ -666,10 +966,11 @@ class GlassGroupLayer extends PaneLayer {
     double spacing,
     GlassLaws Function(GlassLayer layer) of,
   ) {
-    final look = of(pieces.first.layer);
+    final look = of(_lead(pieces)),
+        light = pieces.map((p) => p.light).reduce(math.max);
     if (pieces.length == 1) {
       final p = pieces.single,
-          pose = p.layer.pose,
+          pose = p.pose,
           size = Size(p.now.width / pose.scaleX, p.now.height / pose.scaleY);
       final laws = GlassLaws(
         size: size,
@@ -680,12 +981,22 @@ class GlassGroupLayer extends PaneLayer {
         contrast: look.contrast,
         rounded: false,
         tint: look.tint,
+        fade: look.fade,
         optics: look.optics,
         thickest: thickest,
         thinnest: thinnest,
-        words: _words(pieces, (_) => Offset.zero & size, of),
-        wordInk: _ink(pieces, of),
+        // What lies on glass that turns into other glass stays where it is, and so does what lies on the glass of a union.
+        words: _words(
+          [p, ...p.united],
+          (q) => p.handed || p.stays
+              ? q.rest.shift(-p.now.topLeft)
+              : Offset.zero & size,
+          of,
+        ),
+        wordInk: _ink([p, ...p.united], of),
+        white: [p, ...p.united].any((q) => of(q.layer).white),
         thin: look.thin,
+        light: light,
       );
       slab.set(laws, p.now, dpr, pose: pose);
       return;
@@ -704,9 +1015,19 @@ class GlassGroupLayer extends PaneLayer {
       optics: look.optics,
       thickest: thickest,
       thinnest: thinnest,
-      words: _words(pieces, (p) => p.now.shift(-rect.topLeft), of),
-      wordInk: _ink(pieces, of),
+      words: _words(
+        [
+          for (final p in pieces) ...[p, ...p.united],
+        ],
+        (p) => (p.handed || p.stays ? p.rest : p.now).shift(-rect.topLeft),
+        of,
+      ),
+      wordInk: _ink([
+        for (final p in pieces) ...[p, ...p.united],
+      ], of),
+      white: pieces.any((p) => [p, ...p.united].any((q) => of(q.layer).white)),
       thin: look.thin,
+      light: light,
     );
     slab.set(
       laws,
@@ -715,7 +1036,7 @@ class GlassGroupLayer extends PaneLayer {
       spacing: spacing,
       melt: melt,
       pose: GlassPose(
-        through: pieces.map((p) => p.layer.pose.through).reduce(math.max),
+        through: pieces.map((p) => p.pose.through).reduce(math.max),
       ),
       pieces: [
         for (final p in pieces)
@@ -723,15 +1044,15 @@ class GlassGroupLayer extends PaneLayer {
             middle: (p.now.center - rect.topLeft) * dpr,
             size:
                 Size(
-                  p.now.width * p.layer.pose.scale / p.layer.pose.scaleX,
-                  p.now.height * p.layer.pose.scale / p.layer.pose.scaleY,
+                  p.now.width * p.pose.scale / p.pose.scaleX,
+                  p.now.height * p.pose.scale / p.pose.scaleY,
                 ) *
                 dpr,
             radius: p.radius * dpr,
             reach: p.reach,
-            pose: p.layer.pose,
-            own: p.layer.pose.scale * dpr,
-            dye: of(p.layer).dye,
+            pose: p.pose,
+            own: p.pose.scale * dpr,
+            dye: _dyeOf(p, of(p.layer).dye),
             // Along a thread the tint reaches half as far as the spacing grew past its rest: past the middle of the longest thread drawn.
             thread: math.max(spacing - _rest, 0) / 2 * dpr,
           ),
@@ -743,7 +1064,7 @@ class GlassGroupLayer extends PaneLayer {
   void draw(ui.SceneBuilder builder, GlassLayer layer) {
     final piece = _pieces[layer];
     if (piece == null) return;
-    final drop = piece.drop, first = identical(drop.pieces.first, piece);
+    final drop = piece.drop, first = identical(drop.at, piece);
     void both() {
       if (first) _drawDrop(builder, drop, piece.toGroup);
       _drawContent(builder, piece);
@@ -751,16 +1072,31 @@ class GlassGroupLayer extends PaneLayer {
 
     if (builder is! PageRecorder) return both();
     if (first) drop.slab.prepare(builder);
-    final Rect box;
-    if (first) {
-      box = drop.slab.box(builder.page);
-    } else {
-      final r = MatrixUtils.transformRect(wayUp(this, builder.page), piece.now),
-          k = builder.page.dpr;
-      box = Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
-    }
-    builder.glass(box, both);
+    final r = MatrixUtils.transformRect(wayUp(this, builder.page), piece.now),
+        k = builder.page.dpr,
+        own = Rect.fromLTRB(r.left * k, r.top * k, r.right * k, r.bottom * k);
+    builder.glass(
+      !first
+          ? own
+          : piece.giver
+          ? drop.slab.box(builder.page).expandToInclude(own)
+          : drop.slab.box(builder.page),
+      both,
+    );
   }
+
+  /// The glass that [layer] is part of once more, for what lies on it in a layer of its own.
+  void addGlass(ui.SceneBuilder builder, GlassLayer layer) {
+    final piece = _pieces[layer];
+    if (piece == null) return;
+    final turned = _turned;
+    if (turned != null) builder.pushTransform(turned.storage);
+    _drawDrop(builder, piece.drop, piece.toGroup);
+    if (turned != null) builder.pop();
+  }
+
+  // While what lies on a piece is drawn larger, smaller or beside its place: the way back from there.
+  Matrix4? _turned;
 
   void _drawDrop(ui.SceneBuilder builder, _Drop drop, Matrix4 toGroup) {
     final alpha = (255 * drop.fade).round();
@@ -773,20 +1109,68 @@ class GlassGroupLayer extends PaneLayer {
     if (moved) builder.pop();
   }
 
-  // What is on the glass goes with it, and sharpens as it arrives.
+  // What is on the glass goes with it, and sharpens as it arrives. While glass comes, goes or changes its shape, what lies on it is cut at its
+  // outline, as Apple's is; glass that has turned into other glass is cut at the outline of that. At rest nothing is cut.
+  //
+  // Words and fills that are a step from the glass under them ([GlassToned]) are left out of its layer and its blur, and added after it on
+  // the glass itself, at its strength: a layer starts from nothing, and a step there would be a step from nothing.
   void _drawContent(ui.SceneBuilder builder, _Piece piece) {
     final alpha = (255 * piece.strength).round();
     if (alpha == 0) return;
     final blur = piece.soft,
         a = piece.rest,
         b = piece.now,
-        k = math.min(b.width / a.width, b.height / a.height);
+        by = math.min(b.width / a.width, b.height / a.height),
+        sign = piece.presence?.sign ?? (scale: 1.0, about: Offset.zero),
+        k = by * sign.scale,
+        middle = b.center + sign.about * (by - k),
+        cut = piece.giver ? (piece.unitedTo ?? piece.host!) : piece,
+        toned = piece.layer.toned;
     var pushed = 0;
-    if (alpha < 255) {
-      builder.pushOpacity(alpha);
+    // What lies on a union's glass is cut by none of it.
+    if (piece.unitedTo == null &&
+        (piece.changing || cut.changing || piece.guests.isNotEmpty)) {
+      final m = Matrix4.inverted(piece.toGroup),
+          box = MatrixUtils.transformRect(m, cut.now),
+          corner = Radius.circular(cut.radius / piece.scale);
+      if (cut.radius >= cut.now.shortestSide / 2 - .01) {
+        builder.pushClipRRect(
+          RRect.fromRectAndRadius(box, corner),
+          clipBehavior: Clip.antiAlias,
+        );
+      } else {
+        builder.pushClipRSuperellipse(
+          RSuperellipse.fromRectAndRadius(box, corner),
+          clipBehavior: Clip.antiAlias,
+        );
+      }
       pushed++;
     }
-    if (blur > .05) {
+    final faded = alpha < 255;
+    if (faded) builder.pushOpacity(alpha);
+    final m = piece.toGroup,
+        to = (a != b || k != 1) && !piece.handed && !piece.stays
+            ? (Matrix4.inverted(m)
+                ..multiply(
+                  Matrix4.diagonal3Values(k, k, 1)..setTranslationRaw(
+                    middle.dx - a.center.dx * k,
+                    middle.dy - a.center.dy * k,
+                    0,
+                  ),
+                )
+                ..multiply(m))
+            : null;
+    void moved(VoidCallback add) {
+      if (to == null) return add();
+      builder.pushTransform(to.storage);
+      _turned = Matrix4.tryInvert(to);
+      add();
+      _turned = null;
+      builder.pop();
+    }
+
+    final blurred = blur > .05, apart = toned && (faded || blurred);
+    if (blurred) {
       builder.pushImageFilter(
         ui.ImageFilter.blur(
           sigmaX: blur,
@@ -794,25 +1178,15 @@ class GlassGroupLayer extends PaneLayer {
           tileMode: ui.TileMode.decal,
         ),
       );
-      pushed++;
     }
-    if (a != b) {
-      final m = piece.toGroup,
-          to = Matrix4.diagonal3Values(k, k, 1)
-            ..setTranslationRaw(
-              b.center.dx - a.center.dx * k,
-              b.center.dy - a.center.dy * k,
-              0,
-            );
-      builder.pushTransform(
-        (Matrix4.inverted(m)
-              ..multiply(to)
-              ..multiply(m))
-            .storage,
-      );
-      pushed++;
+    moved(() => piece.layer.addContent(builder, withToned: !apart));
+    if (blurred) builder.pop();
+    if (faded) builder.pop();
+    if (apart) {
+      GlassToneLayer.strength = alpha / 255;
+      moved(() => piece.layer.addToned(builder));
+      GlassToneLayer.strength = 1;
     }
-    piece.layer.addContent(builder);
     for (; pushed > 0; pushed--) {
       builder.pop();
     }

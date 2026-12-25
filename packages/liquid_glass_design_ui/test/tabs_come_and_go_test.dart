@@ -3,11 +3,16 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-const _names = ['Library', 'Artists', 'Miles Davis', 'Kind of Blue', 'So What'];
+// Of different widths, and short enough for a strip to have them on one page.
+const _names = ['Home', 'Art', 'Miles', 'Blue', 'So'];
+
+// Too long for that: a strip has them in pages.
+const _long = ['Library', 'Artists', 'Miles Davis', 'Kind of Blue', 'So What'];
 
 enum _Kind { bar, strip, rail, segments }
 
 void main() {
+  late List<String> names;
   late int count, chosen;
   late List<int> calls;
   late StateSetter set;
@@ -23,7 +28,7 @@ void main() {
                 set = setter;
                 void choose(int i) => setter(() => calls.add(chosen = i));
                 final tabs = [
-                  for (final name in _names.take(count))
+                  for (final name in names.take(count))
                     GlassTab(
                       label: name,
                       icon: const SizedBox.square(dimension: 20),
@@ -49,7 +54,7 @@ void main() {
                     value: chosen,
                     onChanged: choose,
                     children: {
-                      for (final (i, name) in _names.take(count).indexed)
+                      for (final (i, name) in names.take(count).indexed)
                         i: Text(name),
                     },
                   ),
@@ -61,12 +66,13 @@ void main() {
       );
 
   setUp(() {
+    names = _names;
     count = 4;
     chosen = 3;
     calls = [];
   });
 
-  Finder name(int i) => find.text(_names[i]).hitTestable();
+  Finder name(int i) => find.text(names[i]).hitTestable();
   Offset at(WidgetTester t, int i) => t.getCenter(name(i).first);
   void change(int places, int place) => set(() {
     count = places;
@@ -167,6 +173,39 @@ void main() {
       });
     }
   }
+
+  testWidgets(
+    'a strip in pages turns to the chosen place as others come and go',
+    (t) async {
+      names = _long;
+      await t.pumpWidget(app(_Kind.strip));
+      await t.pumpAndSettle();
+      expect(name(3), findsWidgets);
+      expect(name(0), findsNothing);
+      for (final wait in [null, 16, 120]) {
+        for (final (places, place) in [
+          (2, 1),
+          (5, 4),
+          (3, 0),
+          (4, 3),
+          (5, 0),
+        ]) {
+          change(places, place);
+          wait == null
+              ? await t.pumpAndSettle()
+              : await t.pump(Duration(milliseconds: wait));
+          if (wait == null) {
+            expect(name(place), findsWidgets, reason: '$place of $places');
+          }
+        }
+      }
+      await t.pumpAndSettle();
+      expect(name(0), findsWidgets);
+      await t.tapAt(at(t, 1));
+      await t.pumpAndSettle();
+      expect(calls, [1]);
+    },
+  );
 
   testWidgets('a place that stays is still chosen as others go', (t) async {
     await t.pumpWidget(app(_Kind.strip));

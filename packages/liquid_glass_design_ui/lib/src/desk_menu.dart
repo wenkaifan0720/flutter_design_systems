@@ -878,7 +878,9 @@ class _Row extends StatelessWidget {
     final quiet = marked
         ? white
         : ink.withValues(alpha: enabled ? _shortcut : _off);
-    final more = entry.items != null, keys = shortcut;
+    final more = entry.items != null,
+        keys = shortcut,
+        accent = pageAccent(context);
     final platform = RawPlatformScope.of(context);
     Widget sign(String k) => IconTheme(
       data: IconThemeData(size: _signSide(k, signSide), color: quiet),
@@ -915,7 +917,14 @@ class _Row extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: _pad),
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  color: marked ? _accent : null,
+                  color: !marked
+                      ? null
+                      : accent == GlassAccent.blue
+                      ? _accent
+                      : accent.chosenRow.at(
+                          ink.r,
+                          GlassScope.highContrastOf(context) ? 1 : 0,
+                        ),
                   shape: RoundedSuperellipseBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),

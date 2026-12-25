@@ -21,6 +21,7 @@ import 'glass.dart';
 import 'hover.dart' show hoverShown;
 import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
+import 'own_keyboard.dart';
 import 'popover.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -291,17 +292,19 @@ TextStyle _lines(BuildContext context, double base, TextStyle style) {
   );
 }
 
-// Semibold; on a Mac AppKit's bold.
-TextStyle _titleStyle(BuildContext context, Color ink) => _lines(
-  context,
-  Sizes.of(context).body,
-  TextStyle(
-    fontWeight: GlassSizes.isDesktopOf(context)
-        ? FontWeight.w700
-        : FontWeight.w600,
-    color: ink,
-  ),
-);
+// Semibold, and regular with nothing under it but the answers ([alone]), as the title of Apple's alert and confirmation dialog is; on a
+// Mac AppKit's bold.
+TextStyle _titleStyle(BuildContext context, Color ink, {required bool alone}) =>
+    _lines(
+      context,
+      Sizes.of(context).body,
+      TextStyle(
+        fontWeight: GlassSizes.isDesktopOf(context)
+            ? FontWeight.w700
+            : (alone ? FontWeight.w400 : FontWeight.w600),
+        color: ink,
+      ),
+    );
 
 TextStyle _messageStyle(BuildContext context, [Color? ink]) => _lines(
   context,
@@ -561,8 +564,11 @@ class GlassAlert extends StatelessWidget {
   // From accessibility size 1 (28 points of body text for 17) the alert widens.
   static const _large = 28 / 17;
 
+  // In the middle of the window whatever the keyboard of the page does, which goes; a field of its own takes it up above its keyboard.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => OwnKeyboard(builder: _build);
+
+  Widget _build(BuildContext context) {
     final cancel = [
           for (final a in actions)
             if (a.cancel) a,
@@ -648,7 +654,7 @@ class GlassAlert extends StatelessWidget {
             child: Text(
               title,
               textAlign: quiet ? TextAlign.center : TextAlign.start,
-              style: _titleStyle(context, _ink.at(dark, strong)),
+              style: _titleStyle(context, _ink.at(dark, strong), alone: quiet),
             ),
           ),
           content: quiet && !together
@@ -691,13 +697,15 @@ class GlassAlert extends StatelessWidget {
           ],
           actionBuilder: (context, action, details) => const SizedBox.shrink(),
           actionsBuilder: (context, details, _) => answers,
-          frameBuilder: (context, details, child) => GlassPanel(
-            thin: 1,
-            child: Glass(
-              shape: measures.shape,
-              brightness: brightness,
-              touch: fingerTouch,
-              child: _Room(room: _room(size17), apart: apart, child: child),
+          frameBuilder: (context, details, child) => _Grows(
+            child: GlassPanel(
+              thin: 1,
+              child: Glass(
+                shape: measures.shape,
+                brightness: brightness,
+                touch: fingerTouch,
+                child: _Room(room: _room(size17), apart: apart, child: child),
+              ),
             ),
           ),
           insetPadding: inset,
@@ -799,9 +807,7 @@ Future<void> showGlassAlert(
       (brightness ?? MediaQuery.platformBrightnessOf(context)) ==
       Brightness.dark;
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
-  // It lies over a sheet also when the page under that asks for it.
-  final dim = TintDimScope.maybeOf(context),
-      level = math.max(PresentedLevel.of(context), dim?.top ?? 0);
+  final dim = TintDimScope.maybeOf(context);
   GlassAlertAction? chosen;
   final route = RawModalDialogRoute<void>(
     isAlert: true,
@@ -823,7 +829,6 @@ Future<void> showGlassAlert(
     closeMotion: _goes,
     builder: (context, details) => TintWhile(
       dim: dim,
-      level: level,
       animation: details.animation,
       child: _Shown(
         animation: details.animation,
@@ -864,7 +869,7 @@ Future<void> showGlassAlert(
 const _comes = RawMotion.spring(dampingRatio: 1, stiffness: 600);
 const _goes = RawMotion.spring(dampingRatio: 1, stiffness: 730);
 
-// Larger as it comes, fading where it is as it goes.
+// It fades as it comes and goes, and tells the panel in it how far it has come.
 class _Shown extends StatelessWidget {
   const _Shown({required this.animation, required this.child});
 
@@ -872,23 +877,55 @@ class _Shown extends StatelessWidget {
   final Widget child;
 
   @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: animation,
+    builder: (context, child) {
+      final t = animation.value.clamp(0.0, 1.0);
+      return Opacity(
+        opacity: _going(animation)
+            ? math.pow(t, .8).toDouble()
+            : 1 - (1 - t) * (1 - t),
+        child: child,
+      );
+    },
+    child: _Coming(animation: animation, child: child),
+  );
+}
+
+bool _going(Animation<double> animation) =>
+    animation.status == AnimationStatus.reverse ||
+    animation.status == AnimationStatus.dismissed;
+
+class _Coming extends InheritedWidget {
+  const _Coming({required this.animation, required super.child});
+
+  final Animation<double> animation;
+
+  @override
+  bool updateShouldNotify(_Coming old) => animation != old.animation;
+}
+
+// The panel, larger as it comes, round its own middle.
+class _Grows extends StatelessWidget {
+  const _Grows({required this.child});
+
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
+    final animation = context
+        .dependOnInheritedWidgetOfExactType<_Coming>()
+        ?.animation;
+    if (animation == null) return child;
     final moves = Moves.of(context) == Moves.all;
     return AnimatedBuilder(
       animation: animation,
-      builder: (context, child) {
-        final t = animation.value.clamp(0.0, 1.0),
-            going =
-                animation.status == AnimationStatus.reverse ||
-                animation.status == AnimationStatus.dismissed;
-        return Opacity(
-          opacity: going ? math.pow(t, .8).toDouble() : 1 - (1 - t) * (1 - t),
-          child: Transform.scale(
-            scale: going || !moves ? 1.0 : 1 + .164 * (1 - t),
-            child: child,
-          ),
-        );
-      },
+      builder: (context, child) => Transform.scale(
+        scale: _going(animation) || !moves
+            ? 1
+            : 1 + .164 * (1 - animation.value.clamp(0.0, 1.0)),
+        child: child,
+      ),
       child: child,
     );
   }
@@ -896,12 +933,13 @@ class _Shown extends StatelessWidget {
 
 // Measured on Apple's.
 /// A question about what was just tapped, with answers, on glass that comes out of [child] and points at it, as iOS shows a confirmation
-/// dialog on a phone.
+/// dialog on a phone. From a button in a [GlassNavigationBar] or a [GlassToolbar] it grows out of the button's own glass instead, as a menu
+/// does, and lies over it.
 ///
 /// It is 240 wide: the title 22 from the top and 30 from the sides, the message 7 under it, the answers 20
-/// under that (16 from the top when there is neither), 16 from the sides and the foot, 48 high and 8 apart, one to a line. It comes and goes
-/// as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that [GlassAlertAction.cancel]s is not shown: a tap
-/// beside it, Escape or the system's back put it away and run that one.
+/// under that (16 from the top when there is neither; a title alone is in the middle), 16 from the sides and the foot, 48 high and 8 apart,
+/// one to a line. It comes and goes as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that
+/// [GlassAlertAction.cancel]s is not shown: a tap beside it, Escape or the system's back put it away and run that one.
 ///
 /// ```dart
 /// GlassConfirmationDialog(
@@ -961,6 +999,7 @@ class GlassConfirmationDialog extends StatelessWidget {
     shape: _Measures.of(context).shape,
     brightness: brightness,
     semanticLabel: title,
+    flows: true,
     content: (context) => TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -976,7 +1015,11 @@ class GlassConfirmationDialog extends StatelessWidget {
         final ink = _ink.at(dark, strong);
         final wide =
             (title != null &&
-                _widestWord(context, title!, _titleStyle(context, ink)) >
+                _widestWord(
+                      context,
+                      title!,
+                      _titleStyle(context, ink, alone: message == null),
+                    ) >
                     240 - beside) ||
             (message != null &&
                 _widestWord(context, message!, _messageStyle(context, ink)) >
@@ -1010,7 +1053,14 @@ class GlassConfirmationDialog extends StatelessWidget {
                         header: true,
                         child: Text(
                           title,
-                          style: _titleStyle(context, _ink.at(dark, strong)),
+                          textAlign: message == null
+                              ? TextAlign.center
+                              : TextAlign.start,
+                          style: _titleStyle(
+                            context,
+                            _ink.at(dark, strong),
+                            alone: message == null,
+                          ),
                         ),
                       ),
                     ),

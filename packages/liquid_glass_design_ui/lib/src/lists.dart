@@ -10,11 +10,13 @@ import 'package:ui_core/ui_core.dart';
 import 'built_in_words.dart';
 import 'card_shape.dart';
 import 'check_mark.dart';
+import 'concentric.dart';
 import 'faint.dart';
 import 'fields.dart' show firstLetterWay;
+import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'margin.dart';
-import 'bar.dart' show ColumnRows, inGlassBar;
+import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, columnIdle, columnRule;
 import 'on_glass.dart';
@@ -37,6 +39,14 @@ const _card = Tones(
   Color(0xFF242426),
 );
 
+// It lies on the page, on a sheet's glass or on a column's.
+Color _cardColor(BuildContext context, double dark, double strong) =>
+    OnGlass.of(context)
+    ? OnGlass.card.at(dark, strong)
+    : OnSheet.of(context)
+    ? OnSheet.cardOf(context, dark, strong)
+    : _card.at(dark, strong);
+
 // Separators: one point, opaque.
 const _rule = Tones(
   Color(0xFFE8E8E8),
@@ -51,6 +61,14 @@ const _held = Tones(
   Color(0xFF3A3A3C),
   Color(0xFFBEBEC3),
   Color(0xFF343438),
+);
+
+// A Mac's row held down: a shade over its card.
+const _deskRow = Tones(
+  Color(0x07000000),
+  Color(0x0EFFFFFF),
+  Color(0x14000000),
+  Color(0x24FFFFFF),
 );
 
 const _ink = Tones(
@@ -282,7 +300,8 @@ class GlassList extends StatelessWidget {
 ///
 /// The rows ([GlassListRow], [GlassDisclosure], or any widget) lie one under another, a separator between two of them; a row that is held
 /// down turns grey. Sections follow each other in a scroll view on the grouped page (`Color(0xFFF2F2F7)`, black in the dark), as in
-/// `ListView(children: [GlassListSection(...), GlassListSection(...)])`.
+/// `ListView(children: [GlassListSection(...), GlassListSection(...)])`. All of its rows are built at once: from about 200 on, a
+/// [GlassSliverListSection] opens faster.
 ///
 /// Rows that each have a key of their own come and go as Apple's do. A row taken out stays where it was and fades while the rows after it
 /// slide up over it; a row put in fades in under them as they slide down; the corners and the separator next to a first or last row follow
@@ -382,13 +401,9 @@ class GlassListSection extends StatelessWidget {
               RowEnd(
                 child: _Card(
                   column: column,
-                  color: column != null
-                      ? null
-                      : OnGlass.of(context)
-                      ? OnGlass.card.at(dark, strong)
-                      : OnSheet.of(context)
-                      ? OnSheet.cardOf(context, dark, strong)
-                      : _card.at(dark, strong),
+                  color: column == null
+                      ? _cardColor(context, dark, strong)
+                      : null,
                   children: children,
                 ),
               ),
@@ -400,6 +415,100 @@ class GlassListSection extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// A [GlassListSection] for a [CustomScrollView] that builds only the rows on the screen: the one to take from about 200 rows on, where a
+/// [GlassListSection], which builds all of its rows, takes long to open.
+///
+/// It looks as a [GlassListSection] does, and its rows come and go in the same way as long as they are on the screen; those outside it are
+/// there or gone at once, as are more than 50 new ones together. [keyOf] tells the items apart for that, and no two may have the same key.
+///
+/// A row that is scrolled out of sight is taken down and built anew when it returns, as a [ListView.builder]'s: a [GlassSwipeRow] is closed
+/// then, as it is from the moment the list scrolls, and what a row has to remember, such as whether a switch in it is on, belongs in the
+/// app. A row with the text cursor in it stays.
+///
+/// For a screen reader to say which of how many rows are on the screen, give the scroll view the number of items as its
+/// `semanticChildCount`.
+///
+/// ```dart
+/// CustomScrollView(
+///   semanticChildCount: mails.length,
+///   slivers: [
+///     GlassSliverListSection<Mail>(
+///       header: const Text('Inbox'),
+///       items: mails,
+///       keyOf: (mail) => mail.id,
+///       itemBuilder: (context, mail) => GlassListRow(title: Text(mail.from), subtitle: Text(mail.subject), onTap: () => open(mail)),
+///     ),
+///   ],
+/// )
+/// ```
+class GlassSliverListSection<T extends Object> extends StatelessWidget {
+  /// Creates a section of [items] in the order given.
+  const GlassSliverListSection({
+    super.key,
+    this.header,
+    this.footer,
+    required this.items,
+    required this.itemBuilder,
+    this.keyOf,
+    this.margin,
+    this.brightness,
+  });
+
+  /// A short title above the rows, as a [GlassListSection]'s.
+  final Widget? header;
+
+  /// Words under the rows, as a [GlassListSection]'s.
+  final Widget? footer;
+
+  /// The items, in order.
+  final List<T> items;
+
+  /// Builds an item's row, mostly a [GlassListRow].
+  final Widget Function(BuildContext context, T item) itemBuilder;
+
+  /// Tells items apart as they come and go; the item itself when null.
+  final Object Function(T item)? keyOf;
+
+  /// The room beside the rows, as a [GlassListSection]'s.
+  final EdgeInsetsGeometry? margin;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final edge = Sizes.of(context).inset;
+    return TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) => SliverPadding(
+        padding: margin ?? GlassListSection.marginOf(context),
+        sliver: _SliverCard<T>(
+          section: this,
+          color: _cardColor(context, dark, strong),
+          above: switch (header) {
+            final header? => _Header(
+              edge: edge,
+              dark: dark,
+              strong: strong,
+              child: header,
+            ),
+            null => SizedBox(height: _cardGap(context)),
+          },
+          under: switch (footer) {
+            final footer? => _Footer(
+              edge: edge,
+              dark: dark,
+              strong: strong,
+              child: footer,
+            ),
+            null => SizedBox(height: _cardGap(context)),
+          },
+        ),
+      ),
     );
   }
 }
@@ -476,11 +585,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final card = (OnGlass.of(context)
-            ? OnGlass.card.at(dark, strong)
-            : (OnSheet.of(context)
-                  ? OnSheet.cardOf(context, dark, strong)
-                  : _card.at(dark, strong)));
+        final card = _cardColor(context, dark, strong);
         final corners = BorderRadius.circular(sizes.corner);
         return Padding(
           padding: margin ?? GlassListSection.marginOf(context),
@@ -648,13 +753,20 @@ class _Standing extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lifted =
-        context.dependOnInheritedWidgetOfExactType<_LiftedMark>() != null;
+            context.dependOnInheritedWidgetOfExactType<_LiftedMark>() != null,
+        corner = Sizes.of(context).corner;
     return _Place(
       first: first || lifted,
       last: last || lifted,
       note: lifted ? null : note,
       next: lifted ? null : next,
-      child: child,
+      child: ShapeHolder(
+        shape: GlassShape.rounded(
+          first || lifted ? corner : 0,
+          bottom: last || lifted ? corner : 0,
+        ),
+        child: child,
+      ),
     );
   }
 }
@@ -1013,10 +1125,14 @@ class _Card extends StatefulWidget {
 
 // A row of the card: one that stands, comes or goes.
 class _Entry {
-  _Entry(this.widget);
+  _Entry(this.key);
 
-  Widget widget;
-  final note = _RowNote();
+  // What tells it from the others; null for a row without a key.
+  final Object? key;
+
+  // Its row; null while a list that builds only the rows on the screen hasn't built it.
+  Widget? widget;
+  late final note = _RowNote();
 
   // How much of it shows, from 0 to 1, while it comes or goes; null while it stands.
   AnimationController? motion;
@@ -1026,10 +1142,20 @@ class _Entry {
   bool first = false, last = false;
   double rule = 1;
 
-  Key? get key => widget.key;
+  // Its place among all entries, and among those that stay: counted only where not every row is built.
+  int index = 0, at = 0;
+
   double get shown => motion?.value ?? 1;
   bool get coming => !going && motion != null;
+  bool get passing => motion != null;
 }
+
+// How a card ends beyond one of its rows: whether a row that stands lies there, and else how round the corners are, as a share: less by
+// what the rows that come or go there show.
+typedef _Beyond = ({bool stands, double round});
+
+// What a card is drawn with; no colour in a column's list, whose rows lie on the page.
+typedef _CardLook = ({Color? color, double radius, TextDirection? way});
 
 // Apple's, iOS 27.2. A row taken out stays where it was and fades, its own slice of the card with it, while
 // the rows after it slide up over it; a row put in fades in under them as they slide down. One critically damped spring for both, 20.8 to
@@ -1038,11 +1164,14 @@ class _Entry {
 // until covered. The corners next to a first or last row that comes or goes grow or shrink with it (26 points times the share, within .3
 // pt), and so does the separator over a last one. The same with Reduce Motion; at once only when nothing may move, and for a row with no
 // key to tell whether it went or came.
-class _CardState extends State<_Card> with TickerProviderStateMixin {
+mixin _Passing<W extends StatefulWidget>
+    on State<W>, TickerProviderStateMixin<W> {
   static final _spring = spring(300, 0), _swept = spring(274, 0);
 
-  late List<_Entry> _entries = [for (final c in widget.children) _Entry(c)];
-  List<Widget>? _was;
+  List<_Entry> _entries = [];
+
+  // Called when a row is there or gone for good.
+  void _counted() {}
 
   @override
   void dispose() {
@@ -1054,7 +1183,11 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
 
   AnimationController _motion(_Entry e, double from) =>
       e.motion ??= AnimationController(vsync: this, value: from)
-        ..addListener(() => setState(() {}));
+        ..addListener(
+          () => setState(() {
+            if (e.going && !e.faded) e.note.gone = 1 - e.shown;
+          }),
+        );
 
   void _run(_Entry e, double to) {
     final motion = e.motion!, going = e.going;
@@ -1073,41 +1206,50 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
             if (going) _entries.remove(e);
             e.motion?.dispose();
             e.motion = null;
+            _counted();
           });
         });
   }
 
-  void _merge(List<Widget> children, bool moving) {
-    final keys = [for (final c in children) ?c.key];
-    if (!moving || keys.toSet().length != keys.length) {
+  // The most new rows that slide in together where only those on the screen are built, more than a screen shows: they have no height at first,
+  // so every one of them would be built.
+  static const _most = 50;
+
+  // Makes the entries those of [keys], a row's each and null for one without. [lazily], where only the rows on the screen are built, a row
+  // that isn't goes at once, and new ones are there at once unless they lie next to one that is.
+  void _merge(List<Object?> keys, {required bool moving, bool lazily = false}) {
+    final wanted = {...keys.nonNulls},
+        some = keys.where((key) => key != null).length;
+    if (!moving && !lazily || wanted.length != some) {
       // By place, as a column matches its children; those still going are gone at once.
       final standing = <_Entry>[];
       for (final e in _entries) {
-        if (e.going || standing.length >= children.length) {
+        if (e.going || standing.length >= keys.length) {
           e.motion?.dispose();
         } else {
           standing.add(e);
         }
       }
       _entries = [
-        for (var i = 0; i < children.length; i++)
-          i < standing.length ? standing[i] : _Entry(children[i]),
+        for (final (i, key) in keys.indexed)
+          i < standing.length && (!lazily || standing[i].key == key)
+              ? standing[i]
+              : _Entry(key),
       ];
-      for (var i = 0; i < children.length; i++) {
-        _entries[i]
-          ..widget = children[i]
-          ..motion?.dispose()
-          ..motion = null;
+      for (final e in {...standing, ..._entries}) {
+        e.motion?.dispose();
+        e.motion = null;
       }
+      _counted();
       return;
     }
     // Rows with keys are found by them. Those without are taken in their order among the others without, and come and go at once.
-    final wanted = keys.toSet(),
-        byKey = {for (final e in _entries) ?e.key: e},
-        after = <_Entry?, List<_Entry>>{};
+    final byKey = {for (final e in _entries) ?e.key: e},
+        after = <_Entry?, List<_Entry>>{},
+        empty = _entries.isEmpty;
     final loose = _entries
         .where((e) => e.key == null)
-        .take(children.where((c) => c.key == null).length)
+        .take(keys.length - some)
         .toList();
     // A row that goes stays after the row it followed.
     _Entry? anchor;
@@ -1116,7 +1258,7 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
         anchor = e;
         continue;
       }
-      if (e.key == null) {
+      if (e.key == null || !moving || e.widget == null) {
         e.motion?.dispose();
         continue;
       }
@@ -1124,145 +1266,363 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
         e
           ..going = true
           ..faded = !e.note.swiped;
+        if (!e.faded) e.note.gone = 0;
         _motion(e, 1);
         _run(e, 0);
       }
       (after[anchor] ??= []).add(e);
     }
-    final next = <_Entry>[...?after[null]];
+    final next = <_Entry>[...?after[null]], fresh = <_Entry>{};
     var free = 0;
-    for (final c in children) {
-      var e = c.key == null
-          ? (free < loose.length ? loose[free++] : _Entry(c))
-          : byKey[c.key];
+    for (final key in keys) {
+      var e = key == null
+          ? (free < loose.length ? loose[free++] : _Entry(null))
+          : byKey[key];
       if (e == null) {
-        e = _Entry(c);
-        _motion(e, 0);
-        _run(e, 1);
+        fresh.add(e = _Entry(key));
       } else if (e.going) {
         // Back before it was gone: it comes again from where it is.
         e.going = false;
         _run(e, 1);
       }
-      e
-        ..widget = c
-        ..note.swiped = false;
+      if (e.widget != null) {
+        e.note
+          ..swiped = false
+          ..gone = null;
+      }
       next.add(e);
       next.addAll(after[e] ?? const []);
     }
+    for (var i = 0; moving && i < next.length; i++) {
+      if (!fresh.contains(next[i])) continue;
+      final from = i;
+      while (i + 1 < next.length && fresh.contains(next[i + 1])) {
+        i++;
+      }
+      final beside =
+          empty ||
+          from > 0 && next[from - 1].widget != null ||
+          i + 1 < next.length && next[i + 1].widget != null;
+      if (lazily && (!beside || i - from >= _most)) continue;
+      for (final e in next.sublist(from, i + 1)) {
+        _motion(e, 0);
+        _run(e, 1);
+      }
+    }
     _entries = next;
+    _counted();
   }
+
+  _Beyond _past(int from, int step) {
+    var round = 1.0;
+    for (var i = from + step; i >= 0 && i < _entries.length; i += step) {
+      final e = _entries[i];
+      if (!e.passing) return (stands: true, round: 0);
+      round = math.min(round, 1 - e.shown);
+    }
+    return (stands: false, round: round);
+  }
+
+  // Entry [i]'s [row] in its place; [wrap] goes round it, within what tells the card of it.
+  Widget _slot(
+    int i,
+    Widget row,
+    _CardLook look, {
+    ColumnRows? column,
+    Widget Function(Widget child)? wrap,
+  }) {
+    final e = _entries[i], above = _past(i, -1), below = _past(i, 1);
+    if (!e.going) {
+      e
+        ..first = i == _entries.indexWhere((e) => !e.going)
+        ..last = i == _entries.lastIndexWhere((e) => !e.going)
+        // The separator under it: whole when a row that stands follows it, none under a card's last, as strong as the rows after it show
+        // while they come or go.
+        ..rule = column != null || below.stands ? 1 : 1 - below.round;
+    }
+    final place = _Place(
+      column: column,
+      first: e.first,
+      last: e.last,
+      rule: e.rule,
+      note: e.note,
+      next: i + 1 < _entries.length ? _entries[i + 1].note : null,
+      child: RowExit(
+        exit: e.note,
+        ground: switch (look.color) {
+          final color? => (
+            color: color,
+            top: e.first ? look.radius : 0,
+            bottom: e.last ? look.radius : 0,
+          ),
+          null => null,
+        },
+        child: IgnorePointer(
+          ignoring: e.going,
+          child: ExcludeSemantics(
+            excluding: e.going,
+            child: _Ruled(
+              child: column != null
+                  ? row
+                  : ShapeHolder(
+                      shape: GlassShape.rounded(
+                        e.first ? look.radius : 0,
+                        bottom: e.last ? look.radius : 0,
+                      ),
+                      child: row,
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return _Slot(
+      key: ObjectKey(e),
+      shown: e.shown,
+      going: e.going,
+      coming: e.coming,
+      faded: e.faded,
+      above: above,
+      below: below,
+      note: e.note,
+      child: wrap == null ? place : wrap(place),
+    );
+  }
+}
+
+class _CardState extends State<_Card>
+    with TickerProviderStateMixin, _Passing<_Card> {
+  List<Widget>? _was;
 
   @override
   Widget build(BuildContext context) {
-    if (!identical(widget.children, _was)) {
-      if (_was != null) {
-        _merge(widget.children, Moves.of(context) != Moves.none);
+    final children = widget.children;
+    if (!identical(children, _was)) {
+      if (_was == null) {
+        _entries = [for (final c in children) _Entry(c.key)];
+      } else {
+        _merge([
+          for (final c in children) c.key,
+        ], moving: Moves.of(context) != Moves.none);
       }
-      _was = widget.children;
-    }
-    final n = _entries.length,
-        color = widget.color,
-        radius = Sizes.of(context).corner,
-        live = Iterable<int>.generate(n)
-            .where((i) => !_entries[i].going)
-            .toList();
-    final onCard = widget.column == null;
-    // The separator under a row: whole when a row that stands follows it, none under a card's last, as strong as the rows after it show
-    // while they come or go.
-    double rule(int i) {
-      if (!onCard) return 1;
-      var strength = 0.0;
-      for (var j = i + 1; j < n; j++) {
-        final e = _entries[j];
-        if (!e.going && e.motion == null) return 1;
-        strength = math.max(strength, e.shown);
+      _was = children;
+      var i = 0;
+      for (final e in _entries) {
+        if (!e.going) e.widget = children[i++];
       }
-      return strength;
     }
-
+    final look = (
+      color: widget.color,
+      radius: Sizes.of(context).corner,
+      way: Directionality.maybeOf(context),
+    );
     return _CardBody(
-      color: color,
-      radius: radius,
+      look: look,
       children: [
-        for (var i = 0; i < n; i++)
-          if (_entries[i] case final e)
-            _Slot(
-              key: ObjectKey(e),
-              shown: e.shown,
-              going: e.going,
-              coming: e.coming,
-              faded: e.faded,
-              note: e.note,
-              child: _Place(
-                column: widget.column,
-                first: e.going ? e.first : (e.first = live.first == i),
-                last: e.going ? e.last : (e.last = live.last == i),
-                rule: e.going ? e.rule : (e.rule = rule(i)),
-                note: e.note,
-                next: i + 1 < n ? _entries[i + 1].note : null,
-                child: RowExit(
-                  exit: e.note,
-                  ground: color == null
-                      ? null
-                      : (
-                          color: color,
-                          top: e.first ? radius : 0.0,
-                          bottom: e.last ? radius : 0.0,
-                        ),
-                  child: IgnorePointer(
-                    ignoring: e.going,
-                    child: ExcludeSemantics(
-                      excluding: e.going,
-                      child: _Ruled(child: e.widget),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        for (final (i, e) in _entries.indexed)
+          _slot(i, e.widget!, look, column: widget.column),
       ],
     );
   }
 }
 
-// The card and its rows, one under another on the card's colour. While rows come or go, each of them is drawn first, at its place and
-// whole height with its own slice of the card, as strong as it shows; the rows after it take only that share of its height, so they lie
-// over the rest of it. The card's corners next to it grow or shrink with it. In a column's list ([color] null) nothing would cover the rest
-// of it, so it is cut off there.
-class _CardBody extends MultiChildRenderObjectWidget {
-  const _CardBody({
+// A section that builds only the rows on the screen, and what stands above and under its card.
+class _SliverCard<T extends Object> extends StatefulWidget {
+  const _SliverCard({
+    required this.section,
     required this.color,
-    required this.radius,
-    required super.children,
+    required this.above,
+    required this.under,
   });
 
-  final Color? color;
-  final double radius;
+  final GlassSliverListSection<T> section;
+  final Color color;
+  final Widget above, under;
+
+  List<Object> get keys {
+    final keys = [
+      for (final item in section.items) section.keyOf?.call(item) ?? item,
+    ];
+    assert(
+      keys.toSet().length == keys.length,
+      'Two items of a GlassSliverListSection have the same key: give each its own with keyOf.',
+    );
+    return keys;
+  }
+
+  @override
+  State<_SliverCard<T>> createState() => _SliverCardState<T>();
+}
+
+class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
+    with TickerProviderStateMixin, _Passing<_SliverCard<T>> {
+  @override
+  void initState() {
+    super.initState();
+    _entries = [for (final key in widget.keys) _Entry(key)];
+    _counted();
+  }
+
+  @override
+  void didUpdateWidget(_SliverCard<T> old) {
+    super.didUpdateWidget(old);
+    if (identical(widget.section, old.section)) return;
+    _merge(widget.keys, moving: Moves.of(context) != Moves.none, lazily: true);
+    for (final e in _entries) {
+      if (!e.going) e.widget = null;
+    }
+  }
+
+  @override
+  void _counted() {
+    var at = 0;
+    for (final (i, e) in _entries.indexed) {
+      e
+        ..index = i
+        ..at = at;
+      if (!e.going) at++;
+    }
+  }
+
+  // What stands above the card is the first child and what stands under it the last, the rows are those between.
+  static const _above = ValueKey('above'), _under = ValueKey('under');
+
+  int? _indexOf(Key key) {
+    if (key == _above) return 0;
+    if (key == _under) return _entries.length + 1;
+    final e = (key as ObjectKey).value! as _Entry;
+    return identical(_entries.elementAtOrNull(e.index), e) ? e.index + 1 : null;
+  }
+
+  Widget _row(_Entry e) {
+    if (e.going) return const SizedBox.shrink();
+    final item = widget.section.items[e.at];
+    return _Lazy(
+      entry: e,
+      builder: (context) => widget.section.itemBuilder(context, item),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final look = (
+      color: widget.color,
+      radius: Sizes.of(context).corner,
+      way: Directionality.maybeOf(context),
+    );
+    return _SliverCardBody(
+      look: look,
+      delegate: SliverChildBuilderDelegate(
+        (context, i) {
+          if (i == 0) return KeyedSubtree(key: _above, child: widget.above);
+          if (i > _entries.length) {
+            return KeyedSubtree(key: _under, child: widget.under);
+          }
+          final e = _entries[i - 1];
+          return _slot(
+            i - 1,
+            e.widget ??= _row(e),
+            look,
+            wrap: (row) => IndexedSemantics(
+              index: e.at,
+              child: RepaintBoundary(child: RowEnd(child: row)),
+            ),
+          );
+        },
+        childCount: _entries.length + 2,
+        findChildIndexCallback: _indexOf,
+        addRepaintBoundaries: false,
+        addSemanticIndexes: false,
+      ),
+    );
+  }
+}
+
+// A row that is built when it comes on the screen, and forgotten when it leaves it.
+class _Lazy extends StatefulWidget {
+  const _Lazy({required this.entry, required this.builder});
+
+  final _Entry entry;
+  final WidgetBuilder builder;
+
+  @override
+  State<_Lazy> createState() => _LazyState();
+}
+
+class _LazyState extends State<_Lazy> {
+  @override
+  void dispose() {
+    widget.entry.widget = null;
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context);
+}
+
+// The card and its rows, one under another on the card's colour. While rows come or go, each of them is drawn first, at its place and
+// whole height with its own slice of the card, as strong as it shows; the rows after it take only that share of its height, so they lie
+// over the rest of it. The card's corners next to it grow or shrink with it. In a column's list, which has no colour, nothing would cover
+// the rest of it, so it is cut off there.
+class _CardBody extends MultiChildRenderObjectWidget {
+  const _CardBody({required this.look, required super.children});
+
+  final _CardLook look;
 
   @override
   _RenderCardBody createRenderObject(BuildContext context) =>
-      _RenderCardBody(color, radius, Directionality.maybeOf(context));
+      _RenderCardBody()..look = look;
 
   @override
   void updateRenderObject(BuildContext context, _RenderCardBody renderObject) =>
-      renderObject
-        ..color = color
-        ..radius = radius
-        ..way = Directionality.maybeOf(context);
+      renderObject.look = look;
 }
 
-class _SlotData extends ContainerBoxParentData<RenderBox> {
+// The same of which only the rows on the screen are built, between what stands above the card and what stands under it.
+class _SliverCardBody extends SliverMultiBoxAdaptorWidget {
+  const _SliverCardBody({required this.look, required super.delegate});
+
+  final _CardLook look;
+
+  @override
+  SliverMultiBoxAdaptorElement createElement() =>
+      SliverMultiBoxAdaptorElement(this, replaceMovedChildren: true);
+
+  @override
+  _RenderSliverCard createRenderObject(BuildContext context) =>
+      _RenderSliverCard(childManager: context as SliverMultiBoxAdaptorElement)
+        ..look = look;
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderSliverCard renderObject,
+  ) => renderObject.look = look;
+}
+
+mixin _SlotData on ParentData {
+  // Whether it is a row, and not what stands above the card or under it.
+  bool row = false;
   double shown = 1;
   bool going = false, coming = false, faded = true;
+  _Beyond above = (stands: false, round: 1), below = (stands: false, round: 1);
   RowExitNote? note;
 
   // Swiped aside: the page shows in its place, not the card.
   bool get aside => note?.aside != null;
   bool get passing => going || coming;
 
+  // The share of its height that it takes.
+  double get share => passing ? shown : 1;
+
   // How strong it and its slice of the card are drawn.
   double get strength => going && !faded ? 1 : shown;
+
+  static _SlotData of(RenderObject row) => row.parentData! as _SlotData;
 }
+
+class _BoxSlotData = ContainerBoxParentData<RenderBox> with _SlotData;
+class _SliverSlotData = SliverMultiBoxAdaptorParentData with _SlotData;
 
 class _Slot extends ParentDataWidget<_SlotData> {
   const _Slot({
@@ -1271,20 +1631,27 @@ class _Slot extends ParentDataWidget<_SlotData> {
     required this.going,
     required this.coming,
     required this.faded,
+    required this.above,
+    required this.below,
     required this.note,
     required super.child,
   });
 
   final double shown;
   final bool going, coming, faded;
+  final _Beyond above, below;
   final RowExitNote note;
 
   @override
   void applyParentData(RenderObject renderObject) {
-    final data = renderObject.parentData! as _SlotData;
-    final card = renderObject.parent;
-    if (data.note != note && card is _RenderCardBody) {
-      card._follow(data, note);
+    final data = _SlotData.of(renderObject)..row = true,
+        card = renderObject.parent! as _CardPaint;
+    if (data.note != note) card._follow(data, note);
+    if (data.above != above || data.below != below) {
+      data
+        ..above = above
+        ..below = below;
+      card.markNeedsPaint();
     }
     if (data.shown == shown &&
         data.going == going &&
@@ -1297,46 +1664,28 @@ class _Slot extends ParentDataWidget<_SlotData> {
       ..going = going
       ..coming = coming
       ..faded = faded;
-    renderObject.parent?.markNeedsLayout();
+    card.markNeedsLayout();
   }
 
   @override
   Type get debugTypicalAncestorWidgetClass => _CardBody;
 }
 
-class _RenderCardBody extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _SlotData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _SlotData> {
-  _RenderCardBody(this._color, this._radius, this._way);
+// A row of the card, and where it is drawn.
+typedef _Laid = ({RenderBox box, _SlotData data, Offset at});
 
-  double _radius;
-  set radius(double value) {
-    if (value == _radius) return;
-    _radius = value;
-    markNeedsPaint();
-  }
-
-  Color? _color;
-  set color(Color? value) {
-    if (value == _color) return;
-    _color = value;
-    markNeedsPaint();
-  }
-
-  TextDirection? _way;
-  set way(TextDirection? value) {
-    if (value == _way) return;
-    _way = value;
+mixin _CardPaint on RenderObject {
+  _CardLook _look = (color: null, radius: 0, way: null);
+  set look(_CardLook value) {
+    if (value == _look) return;
+    _look = value;
     markNeedsPaint();
   }
 
   final _fades = <RenderBox, LayerHandle<OpacityLayer>>{};
 
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _SlotData) child.parentData = _SlotData();
-  }
+  // The rows that are laid out, in order.
+  Iterable<RenderBox> get _rows;
 
   void _follow(_SlotData data, RowExitNote? note) {
     if (attached) {
@@ -1350,30 +1699,252 @@ class _RenderCardBody extends RenderBox
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    for (final child in getChildrenAsList()) {
-      (child.parentData! as _SlotData).note?.addListener(markNeedsPaint);
+    for (final row in _rows) {
+      _SlotData.of(row).note?.addListener(markNeedsPaint);
     }
   }
 
   @override
   void detach() {
     super.detach();
-    for (final child in getChildrenAsList()) {
-      (child.parentData! as _SlotData).note?.removeListener(markNeedsPaint);
+    for (final row in _rows) {
+      _SlotData.of(row).note?.removeListener(markNeedsPaint);
     }
   }
 
   @override
+  void adoptChild(RenderObject child) {
+    super.adoptChild(child);
+    if (attached) _SlotData.of(child).note?.addListener(markNeedsPaint);
+  }
+
+  @override
   void dropChild(RenderObject child) {
-    _follow(child.parentData! as _SlotData, null);
+    _SlotData.of(child).note?.removeListener(markNeedsPaint);
+    _fades.remove(child)?.layer = null;
     super.dropChild(child);
+  }
+
+  // Whether a row takes a touch: those that stand lie over those that come, and those that go take nothing.
+  bool _hit(bool Function(RenderBox row) hits) {
+    final rows = _rows.toList().reversed;
+    for (final coming in const [false, true]) {
+      for (final row in rows) {
+        final data = _SlotData.of(row);
+        if (!data.going && data.coming == coming && hits(row)) return true;
+      }
+    }
+    return false;
+  }
+
+  void _slice(
+    Canvas canvas,
+    Rect rect,
+    double top,
+    double bottom,
+    Color color,
+  ) {
+    final corners = top == bottom
+        ? BorderRadius.all(Radius.circular(top))
+        : BorderRadius.vertical(
+            top: Radius.circular(top),
+            bottom: Radius.circular(bottom),
+          );
+    final painter = ShapeDecoration(
+      color: color,
+      shape: CardShape.border(corners),
+    ).createBoxPainter(markNeedsPaint);
+    painter.paint(
+      canvas,
+      rect.topLeft,
+      ImageConfiguration(size: rect.size, textDirection: _look.way),
+    );
+    painter.dispose();
+  }
+
+  void _paintRows(PaintingContext context, List<_Laid> rows) {
+    final (:color, :radius, way: _) = _look;
+    if (color == null) {
+      _paintBare(context, rows);
+      return;
+    }
+    final faded = <RenderBox>{};
+    for (final (:box, :data, :at) in rows) {
+      if (!data.passing || data.strength <= 0) continue;
+      final covered = data.below.stands,
+          top = data.above.stands ? 0.0 : radius,
+          bottom = covered ? 0.0 : radius;
+      if (data.strength >= 1) {
+        void whole(PaintingContext context, Offset at) {
+          if (data.aside) return _paintAside(context, box, at, top, bottom);
+          _slice(context.canvas, at & box.size, top, bottom, color);
+          context.paintChild(box, at);
+        }
+
+        // The rows after it cover it. Where none does, or their card lets it show through, it is cut off at its place.
+        if (data.shown >= 1 || covered && color.a == 1) {
+          whole(context, at);
+        } else {
+          context.pushClipRect(
+            needsCompositing,
+            at,
+            Offset.zero & Size(box.size.width, box.size.height * data.shown),
+            whole,
+            clipBehavior: Clip.antiAlias,
+          );
+        }
+        continue;
+      }
+      if (!data.aside) {
+        _slice(
+          context.canvas,
+          at & box.size,
+          top,
+          bottom,
+          color.withValues(alpha: color.a * data.strength),
+        );
+      }
+      faded.add(box);
+      final fade = _fades.putIfAbsent(box, LayerHandle<OpacityLayer>.new);
+      fade.layer = context.pushOpacity(
+        at,
+        (data.strength * 255).round(),
+        (context, at) => context.paintChild(box, at),
+        oldLayer: fade.layer,
+      );
+    }
+    for (final box
+        in _fades.keys.where((box) => !faded.contains(box)).toList()) {
+      _fades.remove(box)!.layer = null;
+    }
+    // Round where nothing stands beyond a row, and as much less round as the rows that come or go beyond it show.
+    for (var a = 0; a < rows.length; a++) {
+      if (rows[a].data.passing || rows[a].data.aside) continue;
+      var b = a;
+      while (b + 1 < rows.length &&
+          !rows[b + 1].data.passing &&
+          !rows[b + 1].data.aside) {
+        b++;
+      }
+      _slice(
+        context.canvas,
+        rows[a].at &
+            Size(
+              rows[a].box.size.width,
+              rows[b].at.dy + rows[b].box.size.height - rows[a].at.dy,
+            ),
+        radius * rows[a].data.above.round,
+        radius * rows[b].data.below.round,
+        color,
+      );
+      a = b;
+    }
+    for (final (:box, :data, :at) in rows) {
+      if (data.passing) continue;
+      if (data.aside) {
+        _paintAside(
+          context,
+          box,
+          at,
+          radius * data.above.round,
+          radius * data.below.round,
+        );
+      } else {
+        context.paintChild(box, at);
+      }
+    }
+  }
+
+  // A row swiped aside, cut at the side it slides out at by the card's own corners, [top] and [bottom]. At its other end, where its actions
+  // are, nothing is cut, so that the keyboard's ring round one of them shows whole.
+  void _paintAside(
+    PaintingContext context,
+    RenderBox child,
+    Offset at,
+    double top,
+    double bottom,
+  ) {
+    if (top == 0 && bottom == 0) {
+      context.paintChild(child, at);
+      return;
+    }
+    final left = _SlotData.of(child).note!.aside == AxisDirection.left,
+        reach = math.min(_look.radius * 2, child.size.width / 2),
+        size = child.size,
+        a = Radius.circular(top),
+        b = Radius.circular(bottom);
+    final end = Rect.fromLTWH(
+      left ? 0 : size.width - reach,
+      0,
+      reach,
+      size.height,
+    );
+    final corners = left
+        ? BorderRadius.only(topLeft: a, bottomLeft: b)
+        : BorderRadius.only(topRight: a, bottomRight: b);
+    context.pushClipPath(
+      needsCompositing,
+      at,
+      Rect.fromLTRB(0, -size.height, size.width, 2 * size.height),
+      Path()
+        ..addPath(CardShape.border(corners).getOuterPath(end), Offset.zero)
+        ..addRect(
+          Rect.fromLTRB(
+            left ? reach : 0,
+            -size.height,
+            left ? size.width : size.width - reach,
+            2 * size.height,
+          ),
+        ),
+      (context, at) => context.paintChild(child, at),
+    );
+  }
+
+  void _paintBare(PaintingContext context, List<_Laid> rows) {
+    for (final (:box, :data, :at) in rows) {
+      if (!data.passing) {
+        context.paintChild(box, at);
+      } else if (data.strength > 0) {
+        context.pushClipRect(
+          needsCompositing,
+          at,
+          Offset.zero & Size(box.size.width, box.size.height * data.shown),
+          (context, at) => context.pushOpacity(
+            at,
+            (data.strength * 255).round(),
+            (context, at) => context.paintChild(box, at),
+          ),
+        );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final fade in _fades.values) {
+      fade.layer = null;
+    }
+    super.dispose();
+  }
+}
+
+class _RenderCardBody extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _BoxSlotData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _BoxSlotData>,
+        _CardPaint {
+  @override
+  Iterable<RenderBox> get _rows => getChildrenAsList();
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _BoxSlotData) child.parentData = _BoxSlotData();
   }
 
   double _height(double Function(RenderBox child) of) {
     var height = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      final data = child.parentData! as _SlotData;
-      height += of(child) * (data.passing ? data.shown : 1);
+      height += of(child) * _SlotData.of(child).share;
     }
     return height;
   }
@@ -1423,264 +1994,126 @@ class _RenderCardBody extends RenderBox
     final width = constraints.maxWidth;
     var y = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
-      final data = child.parentData! as _SlotData;
+      final data = child.parentData! as _BoxSlotData;
       child.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
       data.offset = Offset(0, y);
-      y += child.size.height * (data.passing ? data.shown : 1);
+      y += child.size.height * data.share;
     }
     size = constraints.constrain(Size(width, y));
   }
 
-  void _slice(
-    Canvas canvas,
-    Rect rect,
-    double top,
-    double bottom,
-    Color color,
-  ) {
-    final corners = top == bottom
-        ? BorderRadius.all(Radius.circular(top))
-        : BorderRadius.vertical(
-            top: Radius.circular(top),
-            bottom: Radius.circular(bottom),
-          );
-    final painter = ShapeDecoration(
-      color: color,
-      shape: CardShape.border(corners),
-    ).createBoxPainter(markNeedsPaint);
-    painter.paint(
-      canvas,
-      rect.topLeft,
-      ImageConfiguration(size: rect.size, textDirection: _way),
+  @override
+  void paint(PaintingContext context, Offset offset) => _paintRows(context, [
+    for (final row in _rows)
+      if (row.parentData! as _BoxSlotData case final data)
+        (box: row, data: data, at: offset + data.offset),
+  ]);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      _hit(
+        (row) => result.addWithPaintOffset(
+          offset: (row.parentData! as _BoxSlotData).offset,
+          position: position,
+          hitTest: (result, at) => row.hitTest(result, position: at),
+        ),
+      );
+}
+
+class _RenderSliverCard extends RenderSliverList with _CardPaint {
+  _RenderSliverCard({required super.childManager});
+
+  @override
+  Iterable<RenderBox> get _rows sync* {
+    for (var row = firstChild; row != null; row = childAfter(row)) {
+      yield row;
+    }
+  }
+
+  @override
+  void setupParentData(RenderObject child) {
+    if (child.parentData is! _SliverSlotData) {
+      child.parentData = _SliverSlotData();
+    }
+  }
+
+  @override
+  double paintExtentOf(RenderBox child) =>
+      super.paintExtentOf(child) * _SlotData.of(child).share;
+
+  @override
+  void performLayout() {
+    assert(
+      applyGrowthDirectionToAxisDirection(
+            constraints.axisDirection,
+            constraints.growthDirection,
+          ) ==
+          AxisDirection.down,
+      'A GlassSliverListSection stands in a scroll view that goes down.',
     );
-    painter.dispose();
+    super.performLayout();
   }
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    final children = getChildrenAsList(),
-        data = [for (final child in children) child.parentData! as _SlotData],
-        color = _color;
-    if (color == null) {
-      _paintBare(context, offset, children, data);
-      return;
-    }
-    if (!data.any((d) => d.passing || d.aside)) {
-      _drop();
-      _slice(context.canvas, offset & size, _radius, _radius, color);
-      defaultPaint(context, offset);
-      return;
-    }
-    // Round where nothing stands beyond a row, and as much less round as the rows that come or go beyond it show.
-    double corner(Iterable<int> beyond) {
-      var r = _radius;
-      for (final j in beyond) {
-        if (!data[j].passing) return 0;
-        r = math.min(r, _radius * (1 - data[j].shown));
-      }
-      return r;
-    }
-
-    Iterable<int> above(int i) sync* {
-      for (var j = i - 1; j >= 0; j--) {
-        yield j;
-      }
-    }
-
-    Iterable<int> below(int i) sync* {
-      for (var j = i + 1; j < children.length; j++) {
-        yield j;
-      }
-    }
-
-    bool stands(Iterable<int> beyond) => beyond.any((j) => !data[j].passing);
-    final faded = <RenderBox>{};
-    for (var i = 0; i < children.length; i++) {
-      final d = data[i], child = children[i];
-      if (!d.passing || d.strength <= 0) continue;
-      final at = offset + d.offset,
-          covered = stands(below(i)),
-          top = stands(above(i)) ? 0.0 : _radius,
-          bottom = covered ? 0.0 : _radius;
-      if (d.strength >= 1) {
-        void whole(PaintingContext context, Offset at) {
-          if (d.aside) return _paintAside(context, child, at, top, bottom);
-          _slice(context.canvas, at & child.size, top, bottom, color);
-          context.paintChild(child, at);
-        }
-
-        // The rows after it cover it. Where none does, or their card lets it show through, it is cut off at its place.
-        if (d.shown >= 1 || covered && color.a == 1) {
-          whole(context, at);
-        } else {
-          context.pushClipRect(
-            needsCompositing,
-            at,
-            Offset.zero & Size(child.size.width, child.size.height * d.shown),
-            whole,
-            clipBehavior: Clip.antiAlias,
-          );
-        }
+    final end = geometry!.paintExtent, rows = <_Laid>[];
+    _Laid? under;
+    for (final box in _rows) {
+      final y = childMainAxisPosition(box);
+      if (y >= constraints.remainingPaintExtent || y + box.size.height <= 0) {
         continue;
       }
-      if (!d.aside) {
-        _slice(
-          context.canvas,
-          at & child.size,
-          top,
-          bottom,
-          color.withValues(alpha: color.a * d.strength),
-        );
-      }
-      faded.add(child);
-      final fade = _fades.putIfAbsent(child, LayerHandle<OpacityLayer>.new);
-      fade.layer = context.pushOpacity(
-        at,
-        (d.strength * 255).round(),
-        (context, at) => context.paintChild(child, at),
-        oldLayer: fade.layer,
+      final laid = (
+        box: box,
+        data: _SlotData.of(box),
+        at: offset + Offset(0, y),
       );
-    }
-    for (final child
-        in _fades.keys.where((child) => !faded.contains(child)).toList()) {
-      _fades.remove(child)!.layer = null;
-    }
-    for (var a = 0; a < children.length; a++) {
-      if (data[a].passing || data[a].aside) continue;
-      var b = a;
-      while (b + 1 < children.length &&
-          !data[b + 1].passing &&
-          !data[b + 1].aside) {
-        b++;
-      }
-      final top = offset.dy + data[a].offset.dy,
-          bottom = offset.dy + data[b].offset.dy + children[b].size.height;
-      _slice(
-        context.canvas,
-        Rect.fromLTRB(offset.dx, top, offset.dx + size.width, bottom),
-        corner(above(a)),
-        corner(below(b)),
-        color,
-      );
-      a = b;
-    }
-    for (var i = 0; i < children.length; i++) {
-      if (data[i].passing) continue;
-      final at = offset + data[i].offset;
-      if (data[i].aside) {
-        _paintAside(
-          context,
-          children[i],
-          at,
-          corner(above(i)),
-          corner(below(i)),
-        );
+      if (laid.data.row) {
+        rows.add(laid);
+      } else if (indexOf(box) == 0) {
+        context.paintChild(box, laid.at);
       } else {
-        context.paintChild(children[i], at);
+        under = laid;
       }
     }
-  }
-
-  // A row swiped aside, cut at the side it slides out at by the card's own corners, [top] and [bottom]. At its other end, where its actions
-  // are, nothing is cut, so that the keyboard's ring round one of them shows whole.
-  void _paintAside(
-    PaintingContext context,
-    RenderBox child,
-    Offset at,
-    double top,
-    double bottom,
-  ) {
-    final data = child.parentData! as _SlotData;
-    if (top == 0 && bottom == 0) {
-      context.paintChild(child, at);
-      return;
-    }
-    final left = data.note!.aside == AxisDirection.left,
-        reach = math.min(_radius * 2, child.size.width / 2),
-        size = child.size,
-        a = Radius.circular(top),
-        b = Radius.circular(bottom);
-    final end = Rect.fromLTWH(
-      left ? 0 : size.width - reach,
-      0,
-      reach,
-      size.height,
-    );
-    final corners = left
-        ? BorderRadius.only(topLeft: a, bottomLeft: b)
-        : BorderRadius.only(topRight: a, bottomRight: b);
-    context.pushClipPath(
-      needsCompositing,
-      at,
-      Rect.fromLTRB(0, -size.height, size.width, 2 * size.height),
-      Path()
-        ..addPath(CardShape.border(corners).getOuterPath(end), Offset.zero)
-        ..addRect(
-          Rect.fromLTRB(
-            left ? reach : 0,
-            -size.height,
-            left ? size.width : size.width - reach,
-            2 * size.height,
-          ),
+    // A last row that comes or goes is higher than its place. What follows the section is drawn before it, so it is cut off at its end.
+    if (rows.any(
+      (row) =>
+          row.data.passing && row.at.dy + row.box.size.height > offset.dy + end,
+    )) {
+      context.pushClipRect(
+        needsCompositing,
+        offset,
+        Rect.fromLTRB(
+          0,
+          -constraints.viewportMainAxisExtent,
+          constraints.crossAxisExtent,
+          end,
         ),
-      (context, at) => context.paintChild(child, at),
+        (context, _) => _paintRows(context, rows),
+        clipBehavior: Clip.antiAlias,
+      );
+    } else {
+      _paintRows(context, rows);
+    }
+    if (under case final under?) context.paintChild(under.box, under.at);
+  }
+
+  @override
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
+    final box = BoxHitTestResult.wrap(result);
+    return _hit(
+      (row) => hitTestBoxChild(
+        box,
+        row,
+        mainAxisPosition: mainAxisPosition,
+        crossAxisPosition: crossAxisPosition,
+      ),
     );
-  }
-
-  void _paintBare(
-    PaintingContext context,
-    Offset offset,
-    List<RenderBox> children,
-    List<_SlotData> data,
-  ) {
-    for (final (i, child) in children.indexed) {
-      final d = data[i], at = offset + d.offset;
-      if (!d.passing) {
-        context.paintChild(child, at);
-      } else if (d.strength > 0) {
-        context.pushClipRect(
-          needsCompositing,
-          at,
-          Offset.zero & Size(child.size.width, child.size.height * d.shown),
-          (context, at) => context.pushOpacity(
-            at,
-            (d.strength * 255).round(),
-            (context, at) => context.paintChild(child, at),
-          ),
-        );
-      }
-    }
-  }
-
-  void _drop() {
-    for (final fade in _fades.values) {
-      fade.layer = null;
-    }
-    _fades.clear();
-  }
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
-    // The rows that stand lie over those that come; those that go take nothing.
-    for (final passing in const [false, true]) {
-      for (var child = lastChild; child != null; child = childBefore(child)) {
-        final data = child.parentData! as _SlotData, box = child;
-        if (data.passing != passing || data.going) continue;
-        final hit = result.addWithPaintOffset(
-          offset: data.offset,
-          position: position,
-          hitTest: (result, at) => box.hitTest(result, position: at),
-        );
-        if (hit) return true;
-      }
-    }
-    return false;
-  }
-
-  @override
-  void dispose() {
-    _drop();
-    super.dispose();
   }
 }
 
@@ -2124,6 +2557,7 @@ class _Row extends StatelessWidget {
     this.turn,
     this.held,
     this.selected = false,
+    this.choice = _Choice.list,
     this.focused = false,
     this.off = false,
     this.brightness,
@@ -2139,6 +2573,9 @@ class _Row extends StatelessWidget {
 
   final Animation<double>? held;
   final bool selected, focused;
+
+  // How it shows that it is chosen.
+  final _Choice choice;
 
   // Whether it can't be used: an action's words go a faint grey.
   final bool off;
@@ -2157,12 +2594,21 @@ class _Row extends StatelessWidget {
       brightness: brightness,
       builder: (context, dark, strong) {
         // On the accent all its words are white, as in UIKit's own list.
-        final lit = selected && GlassSplitView.activeOf(context),
+        final lit =
+                selected &&
+                choice != _Choice.grey &&
+                GlassSplitView.activeOf(context),
             onLit = lit ? _white : null,
             chosen = !selected
                 ? null
+                : lit && choice == _Choice.readable
+                ? RawPalette.readableTone(
+                    accentUnderWhite(context, dark, strong),
+                    on: const [_white],
+                    ratio: 4.6,
+                  )
                 : lit
-                ? accentUnderWhite(context, dark, strong)
+                ? accentRow(context, dark, strong)
                 // On a card as grey as a row held down.
                 : (place.onCard ? _held : columnIdle).at(dark, strong);
         final ink = onLit ?? _ink.at(dark, strong);
@@ -2389,7 +2835,10 @@ class _Row extends StatelessWidget {
                 ? rule
                 : _HeldPainter(
                     held ?? kAlwaysDismissedAnimation,
-                    _held.at(dark, strong),
+                    (GlassSizes.isDesktopOf(context) ? _deskRow : _held).at(
+                      dark,
+                      strong,
+                    ),
                     rule,
                     place.shape(context),
                     chosen: chosen,
@@ -2852,6 +3301,13 @@ const _sheet = Tones(
   Color(0xFFFFFFFF),
   Color(0xFF000000),
 );
+// A Mac's page under a table, as AppKit's table draws its own.
+const _deskSheet = Tones(
+  Color(0xFFFFFFFF),
+  Color(0xFF1E1E1E),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+);
 const _tableRule = Tones(
   Color(0xFFE8E8E8),
   Color(0xFF2A2A2C),
@@ -2865,6 +3321,28 @@ const _titleOff = Tones(
   Color(0x26EBEBF5),
 );
 const _white = Color(0xFFFFFFFF), _whiteHalf = Color(0x80FFFFFF);
+
+// A Mac's table: its titles' ink, the grey of a title held down, the chevron of the sorted one, and how far the chosen row's fill is from
+// the table's sides.
+const _deskTitle = Tones(
+  Color(0xD9000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+const _deskHeld = Tones(
+  Color(0x0C000000),
+  Color(0x16FFFFFF),
+  Color(0x0C000000),
+  Color(0x16FFFFFF),
+);
+const _deskSort = Tones(
+  Color(0x80000000),
+  Color(0x91FFFFFF),
+  Color(0xB3000000),
+  Color(0xB3FFFFFF),
+);
+const _deskSide = 10.0;
 
 /// How a [GlassTableColumn] sorts: called with the column's index and whether the rows should now go up.
 typedef GlassTableSort = void Function(int columnIndex, bool ascending);
@@ -2921,6 +3399,9 @@ class GlassTableRow {
 /// Narrower than 600 points (an iPhone, a narrow window) it shows what SwiftUI's does there: only the first column, as a list without
 /// the header, the chosen row grey, and no separator under the last row.
 ///
+/// With a Mac's sizes ([GlassSizes]) it is a Mac's table at any width: titles in the ink with a line between them, the one the rows are
+/// sorted by semibold with its chevron at the column's end, a title grey while it is held down, and rows without separators.
+///
 /// Given a height, the rows scroll within it. Given none, as in a [Column] or straight on a page that scrolls, it is as tall as its rows.
 ///
 /// The table sorts nothing itself: a tap on a sorting title calls its [GlassTableColumn.onSort], and the app gives the rows in their new
@@ -2950,7 +3431,7 @@ class GlassTable extends StatelessWidget {
     this.sortColumnIndex,
     this.sortAscending = true,
     this.enabled = true,
-    this.background = true,
+    this.background,
     this.controller,
     this.brightness,
   }) : assert(sortColumnIndex == null || sortColumnIndex < columns.length);
@@ -2970,8 +3451,9 @@ class GlassTable extends StatelessWidget {
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
   final bool enabled;
 
-  /// Whether it paints its page, white or black, under the rows.
-  final bool background;
+  /// Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes ([GlassSizes]). Null: it does, but not with a
+  /// Mac's sizes, where it lies on the page's own ground, as AppKit's; over a picture ask for it.
+  final bool? background;
 
   /// Scrolls the rows from outside.
   final ScrollController? controller;
@@ -2984,11 +3466,12 @@ class GlassTable extends StatelessWidget {
     brightness: brightness,
     builder: (context, dark, strong) => LayoutBuilder(
       builder: (context, box) {
-        final compact = box.maxWidth < 600,
+        final desk = GlassSizes.isDesktopOf(context),
+            compact = !desk && box.maxWidth < 600,
             sizes = Sizes.of(context),
             s = MediaQuery.textScalerOf(context).scale(sizes.body);
         final tint = accentTone(context, dark, strong),
-            chosen = accentUnderWhite(context, dark, strong);
+            chosen = accentRow(context, dark, strong);
         // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
         bool step(int from, int by) {
           final to = from + by;
@@ -3007,6 +3490,7 @@ class GlassTable extends StatelessWidget {
           s: s,
           // A chosen row hides the separator above it too; a list has none under its last row.
           ruled:
+              !desk &&
               !(rows[i].selected ||
                   (i + 1 < rows.length && rows[i + 1].selected) ||
                   (compact && i == rows.length - 1)),
@@ -3036,7 +3520,9 @@ class GlassTable extends StatelessWidget {
                 children: [
                   Padding(
                     // Apple's words take 400 of a phone's 440 points at most (a line 399.3 wide).
-                    padding: EdgeInsets.symmetric(horizontal: sizes.inset),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: desk ? _deskSide : sizes.inset,
+                    ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -3045,23 +3531,37 @@ class GlassTable extends StatelessWidget {
                             child: _TableTitle(
                               column: columns[i],
                               index: i,
+                              last: i == columns.length - 1,
                               sorted: sortColumnIndex == i,
                               ascending: sortAscending,
                               enabled: enabled,
                               s: s,
-                              color: enabled
-                                  ? tint
-                                  : _titleOff.at(dark, strong),
+                              color: !enabled
+                                  ? _titleOff.at(dark, strong)
+                                  : desk
+                                  ? _deskTitle.at(dark, strong)
+                                  : tint,
+                              dark: dark,
+                              strong: strong,
                             ),
                           ),
                       ],
                     ),
                   ),
+                  if (desk)
+                    SizedBox(
+                      height: 1,
+                      width: double.infinity,
+                      child: ColoredBox(color: _tableRule.at(dark, strong)),
+                    ),
                   if (fits) list else Expanded(child: list),
                 ],
               );
-        if (!background) return table;
-        return ColoredBox(color: _sheet.at(dark, strong), child: table);
+        if (!(background ?? !desk)) return table;
+        return ColoredBox(
+          color: (desk ? _deskSheet : _sheet).at(dark, strong),
+          child: table,
+        );
       },
     ),
   );
@@ -3070,21 +3570,28 @@ class GlassTable extends StatelessWidget {
 // A column's title: semibold in the accent colour, a chevron after it where the rows are sorted by it. Apple's: 15 points at 17 (the
 // subheadline), its line at the top of a header 30 points high, 4 points into a cell as wide as a quarter of the row (20 to 814 on the
 // iPad's 834), the chevron 10 points after the words, a quarter turned up or down, half a point under the capitals' middle.
+//
+// A Mac's: 11 points in the ink, in the middle of a header 28 high with its line, from 8 into its cell; an upright line 16 high 3 before the
+// next cell; the sorted title semibold, its grey chevron 7 wide and 7 from that line. Held down, all between the lines is grey and the words
+// semibold, at once; let go, at once as it was.
 class _TableTitle extends StatefulWidget {
   const _TableTitle({
     required this.column,
     required this.index,
+    required this.last,
     required this.sorted,
     required this.ascending,
     required this.enabled,
     required this.s,
     required this.color,
+    required this.dark,
+    required this.strong,
   });
 
   final GlassTableColumn column;
   final int index;
-  final bool sorted, ascending, enabled;
-  final double s;
+  final bool last, sorted, ascending, enabled;
+  final double s, dark, strong;
   final Color color;
 
   @override
@@ -3128,41 +3635,44 @@ class _TableTitleState extends State<_TableTitle>
     if (focused != _focused) setState(() => _focused = focused);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final s = widget.s,
-        sizes = Sizes.of(context),
-        desk = GlassSizes.isDesktopOf(context),
-        h = desk ? s * sizes.second / sizes.body : _subheadline(s),
-        sort = widget.column.onSort;
+  // The title's words, [h] high.
+  Widget _words(double h, {required bool desk, bool heavy = true}) {
+    final second = Sizes.of(context).second;
+    return Flexible(
+      child: MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(h / second)),
+        child: DefaultTextStyle.merge(
+          style: _lines(second, h, desk: desk).copyWith(
+            color: widget.color,
+            fontWeight: heavy ? FontWeight.w600 : FontWeight.w400,
+          ),
+          maxLines: 1,
+          softWrap: false,
+          overflow: TextOverflow.ellipsis,
+          child: _Own(widget.column.label),
+        ),
+      ),
+    );
+  }
+
+  Widget _touch() {
+    final s = widget.s, h = _subheadline(s);
     // Apple's: the title's line 0.2 points under the header's top at 17, 1.65 from accessibility size 3; the header 10.1 + .07 (size - 17)
-    // higher than the line. On a Mac 24 high, a line of 14 in the middle.
-    final lift = desk ? 5.0 : math.min(1.65, .2 + .06 * (s - 17));
-    final title = Container(
-      height: desk ? h * 14 / 11 + 10 : _line(h) + 10.1 + .07 * (s - 17),
+    // higher than the line.
+    return Container(
+      height: _line(h) + 10.1 + .07 * (s - 17),
       alignment: AlignmentDirectional.topStart,
-      padding: EdgeInsetsDirectional.only(start: 4, end: 4, top: lift),
+      padding: EdgeInsetsDirectional.only(
+        start: 4,
+        end: 4,
+        top: math.min(1.65, .2 + .06 * (s - 17)),
+      ),
       child: FadeTransition(
         opacity: _ink,
         child: Row(
           children: [
-            Flexible(
-              child: MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(h / sizes.second)),
-                child: DefaultTextStyle.merge(
-                  style: _lines(
-                    sizes.second,
-                    h,
-                    desk: desk,
-                  ).copyWith(color: widget.color, fontWeight: FontWeight.w600),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  child: _Own(widget.column.label),
-                ),
-              ),
-            ),
+            _words(h, desk: false),
             if (widget.sorted) ...[
               SizedBox(width: 7.5 + .15 * h),
               CustomPaint(
@@ -3174,17 +3684,57 @@ class _TableTitleState extends State<_TableTitle>
         ),
       ),
     );
+  }
+
+  Widget _desk({required bool pressed}) {
+    final _TableTitle(:s, :dark, :strong) = widget;
+    final sizes = Sizes.of(context), h = s * sizes.second / sizes.body;
+    return CustomPaint(
+      painter: _DeskTitlePainter(
+        fill: pressed ? _deskHeld.at(dark, strong) : null,
+        rule: _tableRule.at(dark, strong),
+        first: widget.index == 0,
+        last: widget.last,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+      child: Container(
+        height: h * 14 / 11 + 13,
+        padding: const EdgeInsetsDirectional.only(start: 8, end: 10),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            _words(h, desk: true, heavy: pressed || widget.sorted),
+            if (widget.sorted)
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 6),
+                child: MenuChevron(
+                  way: widget.ascending ? AxisDirection.up : AxisDirection.down,
+                  color: _deskSort.at(dark, strong),
+                  height: 5.8 * h / 11,
+                  weight: 1.2 * h / 11,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context), sort = widget.column.onSort;
     final Widget cell = sort == null || !widget.enabled
-        ? title
+        ? (desk ? _desk(pressed: false) : _touch())
         : RawButton(
             onPressed: () =>
                 sort(widget.index, !widget.sorted || !widget.ascending),
             onStatesChanged: _changed,
-            builder: (context, states, child) => child!,
-            child: Ring(
+            builder: (context, states, _) => Ring(
               shown: _focused,
-              shape: const GlassShape.rounded(10),
-              child: title,
+              shape: GlassShape.rounded(desk ? 5 : 10),
+              child: desk
+                  ? _desk(pressed: states.contains(WidgetState.pressed))
+                  : _touch(),
             ),
           );
     return MergeSemantics(
@@ -3202,6 +3752,59 @@ class _TableTitleState extends State<_TableTitle>
       ),
     );
   }
+}
+
+// Behind a title of a Mac's table: the line before it, 16 high, and while it is held down the grey between its two lines, which are then as
+// high as it.
+class _DeskTitlePainter extends CustomPainter {
+  const _DeskTitlePainter({
+    required this.fill,
+    required this.rule,
+    required this.first,
+    required this.last,
+    required this.rtl,
+  });
+
+  final Color? fill;
+  final Color rule;
+  final bool first, last, rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (rtl) {
+      canvas
+        ..translate(size.width, 0)
+        ..scale(-1, 1);
+    }
+    final line = Paint()..color = rule,
+        start = first ? 0.0 : -3.0,
+        end = last ? size.width : size.width - 3;
+    if (fill case final fill?) {
+      canvas
+        ..drawRect(
+          Rect.fromLTRB(start, 0, end, size.height),
+          Paint()..color = fill,
+        )
+        ..drawRect(Rect.fromLTWH(start, 0, 1, size.height), line)
+        ..drawRect(
+          Rect.fromLTWH(last ? end - 1 : end, 0, 1, size.height),
+          line,
+        );
+    } else if (!first) {
+      canvas.drawRect(
+        Rect.fromLTRB(start, 6, start + 1, size.height - 5),
+        line,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DeskTitlePainter old) =>
+      old.fill != fill ||
+      old.rule != rule ||
+      old.first != first ||
+      old.last != last ||
+      old.rtl != rtl;
 }
 
 // The sort chevron: the chevron of a row turned up or down, its middle at the capitals' middle and half a point under it.
@@ -3249,6 +3852,7 @@ class _SortPainter extends CustomPainter {
 // in the middle; a 1 point separator at its foot from 8 points in
 // (28 to 806 on the 834 iPad) under every row, hidden next to the chosen one; columns of equal width 8 points apart, from 8 points in.
 // Narrow: the list's row, the first column 20 points in, the separator 20 points in, the chosen row grey from edge to edge.
+// A Mac's: every column in the ink from 8 into its cell, no separator, the chosen row from 10 in with corners of 8, on a deeper accent, all white.
 class _TableRow extends StatefulWidget {
   const _TableRow({
     super.key,
@@ -3286,15 +3890,22 @@ class _TableRowState extends State<_TableRow> {
         chosen = row.selected,
         sizes = Sizes.of(context),
         desk = GlassSizes.isDesktopOf(context),
-        inset = sizes.inset;
+        inset = sizes.inset,
+        side = w.compact
+            ? 0.0
+            : desk
+            ? _deskSide
+            : inset;
     final ink = _ink.at(w.dark, w.strong), half = _half.at(w.dark, w.strong);
     final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
       // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to hold 4.5:1.
       style: style.copyWith(
         color: chosen && !w.compact
-            ? (i == 0 ? _white : Color.lerp(_whiteHalf, _white, w.strong))
-            : (i == 0 ? ink : half),
+            ? (i == 0 || desk
+                  ? _white
+                  : Color.lerp(_whiteHalf, _white, w.strong))
+            : (i == 0 || desk ? ink : half),
       ),
       maxLines: 1,
       softWrap: false,
@@ -3311,14 +3922,12 @@ class _TableRowState extends State<_TableRow> {
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: sizes.row),
           child: Padding(
-            padding: desk
-                ? EdgeInsets.symmetric(horizontal: inset, vertical: 8)
-                : EdgeInsets.fromLTRB(
-                    inset,
-                    15.08 + .037 * (s - 17),
-                    inset,
-                    14.55 - .0195 * (s - 17),
-                  ),
+            padding: EdgeInsets.fromLTRB(
+              inset,
+              15.08 + .037 * (s - 17),
+              inset,
+              14.55 - .0195 * (s - 17),
+            ),
             child: Align(
               alignment: AlignmentDirectional.centerStart,
               child: row.cells.isEmpty ? null : cell(0, row.cells.first),
@@ -3332,26 +3941,42 @@ class _TableRowState extends State<_TableRow> {
         sizes.row,
         desk ? s * 16 / 13 + 16 : _line(s) + 21.04 + .08 * (s - 28),
       );
-      shape = const StadiumBorder();
+      shape = desk
+          ? const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(8)),
+            )
+          : const StadiumBorder();
       // The keyboard ring round the capsule.
       content = SizedBox(
         height: height,
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: inset),
+          padding: EdgeInsets.symmetric(horizontal: side),
           child: Ring(
             shown: _focused,
-            shape: GlassShape.rounded(height / 2),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Row(
-                children: [
-                  for (var i = 0; i < row.cells.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 8),
-                    Expanded(child: cell(i, row.cells[i])),
-                  ],
-                ],
-              ),
-            ),
+            shape: GlassShape.rounded(desk ? 8 : height / 2),
+            child: desk
+                ? Row(
+                    children: [
+                      for (var i = 0; i < row.cells.length; i++)
+                        Expanded(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            child: cell(i, row.cells[i]),
+                          ),
+                        ),
+                    ],
+                  )
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < row.cells.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 8),
+                          Expanded(child: cell(i, row.cells[i])),
+                        ],
+                      ],
+                    ),
+                  ),
           ),
         ),
       );
@@ -3362,7 +3987,7 @@ class _TableRowState extends State<_TableRow> {
         inset: w.compact ? inset : inset + 8,
         fill: chosen ? (w.compact ? _held.at(w.dark, w.strong) : w.tint) : null,
         shape: shape,
-        side: w.compact ? 0 : inset,
+        side: side,
       ),
       child: content,
     );
@@ -3461,13 +4086,23 @@ enum GlassBadgePlace {
   icon,
 }
 
-/// A count or a short word in a red capsule at the corner of [child], as SwiftUI's `.badge` marks a tab or a toolbar button.
+/// A count or a short word in a red capsule at the corner of [child], as SwiftUI's `.badge` marks a tab or a toolbar button, or a red dot
+/// ([GlassBadge.dot]) as UIKit's badge indicator.
 ///
 /// Nothing shows when [count] is null or 0 and [label] is null, as Apple's badge of 0. On a list row Apple's badge is grey words at the
 /// row's end: give the row a [GlassListRow.badge] instead.
 ///
+/// Round the icon of a [GlassBarItem] it stands on the corner of the button's place on the glass, and a screen reader hears it with the
+/// button, in [semanticLabel]'s words where the app gives them. When the button goes into the bar's ··· menu its row shows the icon
+/// without the badge, as on iOS:
+///
 /// ```dart
 /// GlassTab(label: 'Inbox', icon: GlassBadge(count: unread, place: GlassBadgePlace.icon, child: const Icon(Symbols.inbox)))
+/// GlassBarItem(
+///   icon: GlassBadge(count: unread, semanticLabel: '$unread unread', child: const Icon(Symbols.notifications)),
+///   semanticLabel: 'Alerts',
+///   onPressed: open,
+/// )
 /// ```
 class GlassBadge extends StatelessWidget {
   /// Marks [child] with [count], or with [label] when it is set.
@@ -3475,16 +4110,35 @@ class GlassBadge extends StatelessWidget {
     super.key,
     this.count,
     this.label,
+    this.semanticLabel,
     this.place = GlassBadgePlace.button,
     this.brightness,
     required this.child,
-  });
+  }) : _dot = false;
+
+  /// Marks [child] with a red dot and no words, as large as a one-figure count and where one stands. A screen reader hears only
+  /// [semanticLabel], when it is set.
+  const GlassBadge.dot({
+    super.key,
+    this.semanticLabel,
+    this.place = GlassBadgePlace.button,
+    this.brightness,
+    required this.child,
+  }) : count = null,
+       label = null,
+       _dot = true;
 
   /// The number shown; none at 0.
   final int? count;
 
   /// A short word shown in place of a count.
   final String? label;
+
+  /// What a screen reader hears of it, in the app's words, such as "3 unread"; when null the count or [label] itself, and nothing for a
+  /// dot.
+  final String? semanticLabel;
+
+  final bool _dot;
 
   /// Where it stands on [child].
   final GlassBadgePlace place;
@@ -3497,12 +4151,18 @@ class GlassBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final words = switch (count) {
-      _ when label != null => label!,
-      null || 0 => null,
-      final count => RawWidgetsLocalizations.of(context).formatDecimal(count),
-    };
-    if (words == null) return child;
+    // In the row of a bar's ··· menu the icon stands alone, as on iOS.
+    if (BadgesOff.on(context)) return child;
+    final words = _dot
+        ? null
+        : switch (count) {
+            _ when label != null => label!,
+            null || 0 => null,
+            final count => RawWidgetsLocalizations.of(
+              context,
+            ).formatDecimal(count),
+          };
+    if (words == null && !_dot) return child;
     // Apple's capsules: 18.33 high, the words 5 in from each end, never narrower than high. A tab's (icon) starts 1.67 before its symbol's
     // end and 6 over its top, which over a tab bar's icon box of 24 is 2.66 in from the box's end (the mean of Apple's three tabs, 0.3 to
     // 4.6 by symbol) and 7.17 over it; it grows to 23.33 high at accessibility size 2 and no further. A toolbar button's (button) ends 2.6
@@ -3518,11 +4178,19 @@ class GlassBadge extends StatelessWidget {
         s =
             (desk ? 15 / 18.33 : 1.0) *
             (grows ? clampDouble(scaler.scale(12) / 12, 1, 23.33 / 18.33) : 1);
-    final pill = _BadgePill(words: words, scale: s, brightness: brightness);
+    final pill = words == null
+        ? _BadgeDot(scale: s, brightness: brightness)
+        : _BadgePill(words: words, scale: s, brightness: brightness);
     final corner = desk && inGlassBar(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
+    final heard = semanticLabel ?? words;
+    // On a phone or a tablet, round the icon of a bar's button, it stands on the corner of the button's place on the glass.
+    if (!grows && !desk) {
+      final marked = _OnPlace(rtl: rtl, children: [child, pill]);
+      return heard == null ? marked : Semantics(value: heard, child: marked);
+    }
     return Semantics(
-      value: words,
+      value: heard,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -3546,6 +4214,176 @@ class GlassBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+// [children] is what it marks and the badge. Under a bar's button (a [RenderBadgeRoom]) the badge stands on the place's corner: measured on
+// Apple's, its end 2.7 past the place's and its middle 7 under the glass's top (a count of 3 on a bell at 286 to 325.3, the glass 61.33 to
+// 105.33: 310 to 328, 59.33 to 77.33), a longer count growing towards the start. Elsewhere it ends 2.6 past what it marks, its middle 6.5
+// under its top.
+class _OnPlace extends MultiChildRenderObjectWidget {
+  const _OnPlace({required this.rtl, required super.children});
+
+  final bool rtl;
+
+  @override
+  _RenderOnPlace createRenderObject(BuildContext context) =>
+      _RenderOnPlace(rtl);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderOnPlace renderObject) =>
+      renderObject.rtl = rtl;
+}
+
+class _OnPlaceData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderOnPlace extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _OnPlaceData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _OnPlaceData> {
+  _RenderOnPlace(this._rtl);
+
+  bool get rtl => _rtl;
+  bool _rtl;
+  set rtl(bool value) {
+    if (value == _rtl) return;
+    _rtl = value;
+    markNeedsPaint();
+  }
+
+  RenderBadgeRoom? _room;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _OnPlaceData) child.parentData = _OnPlaceData();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var up = parent;
+    for (var i = 0; i < 40 && up != null && up is! RenderBadgeRoom; i++) {
+      up = up.parent;
+    }
+    _room = up is RenderBadgeRoom ? up : null;
+    _room?.add(this);
+  }
+
+  @override
+  void detach() {
+    _room?.remove(this);
+    _room = null;
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    final marked = firstChild!, badge = lastChild!;
+    marked.layout(constraints, parentUsesSize: true);
+    badge.layout(const BoxConstraints(), parentUsesSize: true);
+    size = marked.size;
+  }
+
+  // Where the badge stands, in its own coordinates.
+  Offset _badgeAt(Size badge) {
+    final room = _room;
+    if (room != null && room.attached && room.hasSize) {
+      final back = Matrix4.tryInvert(getTransformTo(room));
+      if (back != null) {
+        final at = MatrixUtils.transformPoint(
+          back,
+          Offset(rtl ? -2.7 : room.size.width + 2.7, 7 - room.edge),
+        );
+        return Offset(
+          rtl ? at.dx : at.dx - badge.width,
+          at.dy - badge.height / 2,
+        );
+      }
+    }
+    return Offset(
+      rtl ? -2.6 : size.width + 2.6 - badge.width,
+      6.5 - badge.height / 2,
+    );
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final marked = firstChild!, badge = lastChild!;
+    context.paintChild(marked, offset);
+    context.paintChild(badge, offset + _badgeAt(badge.size));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      firstChild!.hitTest(result, position: position);
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    if (child == lastChild) {
+      final at = _badgeAt(child.size);
+      transform.translateByDouble(at.dx, at.dy, 0, 1);
+    }
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      firstChild!.getMinIntrinsicWidth(height);
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      firstChild!.getMaxIntrinsicWidth(height);
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      firstChild!.getMinIntrinsicHeight(width);
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      firstChild!.getMaxIntrinsicHeight(width);
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      firstChild!.getDistanceToActualBaseline(baseline);
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      firstChild!.getDryLayout(constraints);
+}
+
+/// Marks a part in which a [GlassBadge] shows its child alone: the row of a bar's ··· menu that holds a folded button.
+class BadgesOff extends InheritedWidget {
+  /// Shows the badges in [child] without their marks.
+  const BadgesOff({super.key, required super.child});
+
+  /// Whether the badges at [context] stand without their marks.
+  static bool on(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<BadgesOff>() != null;
+
+  @override
+  bool updateShouldNotify(BadgesOff oldWidget) => false;
+}
+
+// A red dot without words, as UIKit's badge indicator.
+class _BadgeDot extends StatelessWidget {
+  const _BadgeDot({required this.scale, required this.brightness});
+
+  final double scale;
+  final Brightness? brightness;
+
+  // Apple's dot is the capsule of a one-figure count without the figure, on a bar's button and on a tab alike.
+  static const across = 18.33;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: ExcludeSemantics(
+      child: TonesChange(
+        brightness: brightness,
+        builder: (context, dark, strong) => SizedBox.square(
+          dimension: across * scale,
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: _redUnderWhite.at(dark, strong),
+              shape: const CircleBorder(),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _BadgePill extends StatelessWidget {
@@ -3967,3 +4805,158 @@ class _MagnifierPainter extends CustomPainter {
   @override
   bool shouldRepaint(_MagnifierPainter old) => old.color != color;
 }
+
+/// A row of a [GlassTree] in a list: a [GlassListRow]'s layout and look, set in by [depth] steps of a list's inset, with the disclosure's
+/// chevron at its end where it has rows under it, turning down as it opens. Its picture takes the accent, white on the accent. Not exported.
+class TreeListRow extends StatefulWidget {
+  /// Creates it.
+  const TreeListRow({
+    super.key,
+    required this.first,
+    required this.last,
+    required this.depth,
+    required this.title,
+    this.leading,
+    this.open,
+    this.selected = false,
+    this.ruled = true,
+    this.states = const {},
+    this.brightness,
+  });
+
+  /// Whether a separator runs under it: none over the chosen row, as none runs beside it.
+  final bool ruled;
+
+  /// Whether it is the tree's first row, and its last.
+  final bool first, last;
+
+  /// How deep it is, 0 at the top.
+  final int depth;
+
+  /// Its words.
+  final Widget title;
+
+  /// A picture before its words.
+  final Widget? leading;
+
+  /// Whether its rows show; null: it has none.
+  final bool? open;
+
+  /// Whether it is chosen.
+  final bool selected;
+
+  /// As its button gives them: pressed and focused.
+  final Set<WidgetState> states;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  @override
+  State<TreeListRow> createState() => _TreeListRowState();
+}
+
+class _TreeListRowState extends State<TreeListRow>
+    with TickerProviderStateMixin {
+  late final _held = AnimationController(
+    vsync: this,
+    value: widget.states.contains(WidgetState.pressed) ? 1 : 0,
+  );
+  late final _turn = AnimationController(
+    vsync: this,
+    value: widget.open ?? false ? 1 : 0,
+  );
+
+  @override
+  void dispose() {
+    _held.dispose();
+    _turn.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(TreeListRow old) {
+    super.didUpdateWidget(old);
+    final still = Moves.of(context) == Moves.none;
+    // As a list's row: grey at once under a finger, back on Apple's spring.
+    if (widget.states.contains(WidgetState.pressed)) {
+      _held.value = 1;
+    } else if (_held.value > 0 && !_held.isAnimating) {
+      if (still) {
+        _held.value = 0;
+      } else {
+        _held.animateWith(
+          SpringSimulation(
+            _GlassListRowState._fade,
+            _held.value,
+            0,
+            0,
+            tolerance: const Tolerance(distance: .002, velocity: .02),
+          ),
+        );
+      }
+    }
+    // The chevron turns as a disclosure's does.
+    final open = widget.open ?? false;
+    if (open == (old.open ?? false)) return;
+    if (still) {
+      _turn.value = open ? 1 : 0;
+    } else {
+      _turn.animateWith(
+        SpringSimulation(
+          SpringDescription(
+            mass: 1,
+            stiffness: GlassDisclosure._stiffness,
+            damping: 2 * math.sqrt(GlassDisclosure._stiffness),
+          ),
+          _turn.value,
+          open ? 1 : 0,
+          _turn.velocity,
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // An iPhone's list keeps the chosen node grey; an iPad's lays it on the accent.
+    final outer = _Place.of(context),
+        grey = MediaQuery.sizeOf(context).shortestSide < 600,
+        lit = widget.selected && !grey && GlassSplitView.activeOf(context),
+        leading = widget.leading;
+    return _Place(
+      column: outer.column,
+      first: outer.first && widget.first,
+      last: outer.last && widget.last,
+      indent: outer.indent + widget.depth * Sizes.of(context).inset,
+      rule: widget.last
+          ? outer.rule
+          : widget.ruled
+          ? 1
+          : 0,
+      child: _Row(
+        leading: leading == null
+            ? null
+            : TonesChange(
+                brightness: widget.brightness,
+                builder: (context, dark, strong) => IconTheme.merge(
+                  data: IconThemeData(
+                    color: lit ? _white : accentTone(context, dark, strong),
+                  ),
+                  child: leading,
+                ),
+              ),
+        title: widget.title,
+        turn: widget.open == null ? null : _turn,
+        held: _held,
+        selected: widget.selected,
+        choice: grey ? _Choice.grey : _Choice.readable,
+        focused: widget.states.contains(WidgetState.focused),
+        brightness: widget.brightness,
+      ),
+    );
+  }
+}
+
+// How a row shows that it is chosen: as UIKit's list, on the accent where the column is in use and grey in the others; grey wherever it is,
+// as an iPhone's list keeps it; or as the list, the accent deepened where it must be so that the white words on it read at 4.5:1.
+enum _Choice { list, grey, readable }

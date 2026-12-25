@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -66,6 +67,75 @@ void main() {
       expect(at(t, 'First'), 0);
     });
   }
+
+  testWidgets(
+    "on its way over another a page has the screen's round corners, as Apple's, where the phone tells them",
+    (t) async {
+      const round = BorderRadius.all(Radius.circular(50));
+      Future<void> on(Size room, BorderRadius? radii) async {
+        t.view
+          ..devicePixelRatio = 1
+          ..physicalSize = const Size(390, 844);
+        addTearDown(t.view.reset);
+        navigator = GlobalKey();
+        await t.pumpWidget(
+          GlassApp(
+            key: UniqueKey(),
+            navigatorKey: navigator,
+            builder: (context, child) => MediaQuery(
+              data: MediaQueryData(
+                size: const Size(390, 844),
+                displayCornerRadii: radii,
+              ),
+              child: Align(
+                child: SizedBox.fromSize(size: room, child: child),
+              ),
+            ),
+            home: const GlassScope(child: Text('First')),
+          ),
+        );
+      }
+
+      // The corner a page is cut to, or none.
+      double? corner(String page) => t
+          .renderObjectList<RenderClipRRect>(
+            find.ancestor(
+              of: find.text(page),
+              matching: find.byType(ClipRRect),
+            ),
+          )
+          .where((clip) => clip.clipBehavior != Clip.none)
+          .map((clip) => clip.clipper!.getClip(clip.size).tlRadiusX)
+          .firstOrNull;
+
+      await on(const Size(390, 844), round);
+      expect(corner('First'), null);
+      await push(t, 'Second');
+      await t.pump(const Duration(milliseconds: 16));
+      expect((corner('First'), corner('Second')), (null, 50));
+      await t.pumpAndSettle();
+      expect((corner('Second')), null);
+      navigator.currentState!.pop();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect((corner('First'), corner('Second')), (null, 50));
+      await t.pumpAndSettle();
+      expect(corner('First'), null);
+
+      // A page in a part of the screen is not the screen's.
+      await on(const Size(390, 600), round);
+      await push(t, 'Second');
+      await t.pump(const Duration(milliseconds: 100));
+      expect(corner('Second'), 0);
+      await t.pumpAndSettle();
+
+      await on(const Size(390, 844), null);
+      await push(t, 'Second');
+      await t.pump(const Duration(milliseconds: 100));
+      expect(corner('Second'), null);
+      await t.pumpAndSettle();
+    },
+  );
 
   testWidgets('with Reduce Motion Back fades the page from where it is', (
     t,

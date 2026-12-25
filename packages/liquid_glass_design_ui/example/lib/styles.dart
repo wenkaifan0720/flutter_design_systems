@@ -5,21 +5,29 @@ import 'package:flutter/scheduler.dart' show Ticker;
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
-/// The package's glass styles by name, as the gallery offers them.
+/// The package's glass styles by name, as the gallery offers them, from the loosest to the most rigid.
 const glassStyles = <String, GlassStyle>{
+  'Soap bubble': GlassStyle.soapBubble,
   'Default': GlassStyle.standard,
   'Ice': GlassStyle.ice,
-  'Soap bubble': GlassStyle.soapBubble,
-  'Crystal': GlassStyle.crystal,
 };
 
 /// The name of [style] among [glassStyles]; Default for any other.
 String glassStyleName(GlassStyle style) => glassStyles.entries
     .firstWhere(
       (e) => e.value == style,
-      orElse: () => glassStyles.entries.first,
+      orElse: () => const MapEntry('Default', GlassStyle.standard),
     )
     .key;
+
+/// The tint amount a link asks for, as `?amount=75`: Apple's Tint Amount slider in per cent, 50 its default; null when it asks for none.
+double? askedTintAmount() {
+  final asked =
+      Uri.base.queryParameters['amount'] ??
+      Uri.tryParse(Uri.base.fragment)?.queryParameters['amount'];
+  final percent = double.tryParse(asked ?? '');
+  return percent == null ? null : percent.clamp(0, 100) / 50 - 1;
+}
 
 /// The style a link asks for, as `?glass=ice` or `#/parts?glass=soap`: by its name, or the start of it, as `soap` for Soap bubble; null
 /// when it asks for none, or for none the gallery knows, which it says in the console.
@@ -90,6 +98,7 @@ class _StylesPageState extends State<StylesPage> {
       Brightness.dark;
   bool _rtl = false;
   late GlassStyle _chosen = widget.chosen;
+  double _amount = askedTintAmount() ?? 0;
   final _scroll = ScrollController();
 
   @override
@@ -111,6 +120,7 @@ class _StylesPageState extends State<StylesPage> {
         child: GlassHost(
           brightness: brightness,
           color: page,
+          tintAmount: _amount,
           textStyle: const TextStyle(fontFamily: 'Plex', height: 1.3),
           // An overlay of its own, on the page, for the menu's glass to look through.
           child: Overlay.wrap(
@@ -142,27 +152,38 @@ class _StylesPageState extends State<StylesPage> {
                         child: Center(
                           child: SizedBox(
                             width: across * width + (across - 1) * 16,
-                            child: Wrap(
-                              spacing: 16,
-                              runSpacing: 16,
-                              alignment: WrapAlignment.center,
+                            child: Column(
                               children: [
-                                for (final MapEntry(:key, :value)
-                                    in glassStyles.entries)
-                                  SizedBox(
-                                    width: width,
-                                    height: 444,
-                                    child: _Scene(
-                                      name: key,
-                                      style: value,
-                                      dark: _dark,
-                                      chosen: value == _chosen,
-                                      onUse: () {
-                                        setState(() => _chosen = value);
-                                        widget.onChosen?.call(value);
-                                      },
-                                    ),
-                                  ),
+                                _Amount(
+                                  value: _amount,
+                                  ink: ink,
+                                  brightness: brightness,
+                                  onChanged: (v) => setState(() => _amount = v),
+                                ),
+                                const SizedBox(height: 12),
+                                Wrap(
+                                  spacing: 16,
+                                  runSpacing: 16,
+                                  alignment: WrapAlignment.center,
+                                  children: [
+                                    for (final MapEntry(:key, :value)
+                                        in glassStyles.entries)
+                                      SizedBox(
+                                        width: width,
+                                        height: 444,
+                                        child: _Scene(
+                                          name: key,
+                                          style: value,
+                                          dark: _dark,
+                                          chosen: value == _chosen,
+                                          onUse: () {
+                                            setState(() => _chosen = value);
+                                            widget.onChosen?.call(value);
+                                          },
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ],
                             ),
                           ),
@@ -219,6 +240,57 @@ class _StylesPageState extends State<StylesPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// Apple's Tint Amount for all glass on the page, from clear through its default to tinted, as its slider in Settings > Appearance >
+// Liquid Glass. Near one of its five stops it snaps to it.
+class _Amount extends StatelessWidget {
+  const _Amount({
+    required this.value,
+    required this.ink,
+    required this.brightness,
+    required this.onChanged,
+  });
+
+  final double value;
+  final Color ink;
+  final Brightness brightness;
+  final ValueChanged<double> onChanged;
+
+  static const _stops = [0.0, .25, .5, .75, 1.0];
+
+  @override
+  Widget build(BuildContext context) {
+    final words = TextStyle(fontSize: 15, color: ink);
+    return Row(
+      children: [
+        Text('Clear', style: words),
+        const SizedBox(width: 12),
+        Expanded(
+          child: GlassSlider(
+            value: (value + 1) / 2,
+            brightness: brightness,
+            semanticLabel: 'Tint amount',
+            onChanged: (v) => onChanged(
+              _stops.firstWhere((s) => (s - v).abs() < .02, orElse: () => v) *
+                      2 -
+                  1,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Text('Tinted', style: words),
+        SizedBox(
+          width: 56,
+          child: Text(
+            '${((value + 1) * 50).round()} %',
+            textAlign: TextAlign.end,
+            style: words,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -441,7 +513,7 @@ class _Grab extends PanGestureRecognizer {
   }
 }
 
-// A drop of glass that follows a finger by its page's feel: at once for ice and crystal, a breath past its place for a soap bubble. With
+// A drop of glass that follows a finger by its page's feel: at once for ice, a breath past its place for a soap bubble. With
 // Reduce Motion it keeps under the finger.
 class _Drop extends StatefulWidget {
   const _Drop({

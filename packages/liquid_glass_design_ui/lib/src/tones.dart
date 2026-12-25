@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawPalette;
@@ -153,7 +155,23 @@ extension AccentTones on GlassAccent {
   /// one would not (the system's blue of the night for more contrast leaves white at 2.2:1).
   Tones get underWhite =>
       Tones(light, dark, highContrastLight, highContrastLight);
+
+  /// As a Mac fills a chosen row of a table or a list: [underWhite] deeper, in dark mode more so, which holds the system's blue at 4.7:1 and
+  /// 5:1 under white. Fitted to what AppKit makes of eight accents of an app's own.
+  Tones get chosenRow => Tones(
+    _deeper(light, .938, .056),
+    _deeper(dark, .903, .083),
+    _deeper(highContrastLight, .938, .056),
+    _deeper(highContrastLight, .903, .083),
+  );
 }
+
+Color _deeper(Color c, double by, double less) => Color.from(
+  alpha: c.a,
+  red: math.max(c.r * by - less, 0),
+  green: math.max(c.g * by - less, 0),
+  blue: math.max(c.b * by - less, 0),
+);
 
 /// Goes from light to dark, and to more contrast, along with the glass.
 class TonesChange extends StatelessWidget {

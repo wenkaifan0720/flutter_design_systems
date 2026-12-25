@@ -18,7 +18,7 @@ void main() {
   final parts = <String, Widget Function()>{
     'a button': () => GlassButton(onPressed: () {}, child: const Text('Open')),
     'a chip': () => GlassChip(
-      label: const Text('Only those of this year'),
+      label: const Text('Mine'),
       selected: true,
       onSelected: (_) {},
     ),

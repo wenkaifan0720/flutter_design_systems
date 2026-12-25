@@ -4,9 +4,22 @@ import 'dart:ui' as ui;
 import 'package:flutter/widgets.dart';
 
 import 'page.dart';
+import 'page_beneath.dart';
 import 'programs.dart';
 import 'slab.dart' show wayUp;
 import 'strips.dart' show PageLook;
+
+/// How what scrolls under a bar at the top is veiled, as iOS's `scrollEdgeEffectStyle`.
+enum GlassScrollEdgeStyle {
+  /// An even veil over the band down to the bar's foot, where it stops, with the colours under it a little stronger: what an iPhone shows by
+  /// itself under a navigation bar, over a list, a grouped list or a photograph, light or dark.
+  hard,
+
+  /// A veil of the page's own colour that thins out on past the bar's foot, with no line where it ends: nothing over a black page by night,
+  /// and what lies under the bar runs on up to the top unbroken. Take it over a page of one colour, or one picture, that should read as one
+  /// piece up to the status bar; give the page's colour as the bar's `scrollEdgeColor` where it isn't white or black.
+  soft,
+}
 
 // Measured on an iPhone 16e (iOS 27.2): columns of black, white, grey and a 12-point grating that scroll under a navigation bar, against the
 // same with the effect hidden; the page white, F2F2F7, red, black and 1C1C1E. Apple's bottom toolbar and tab bar over rows: none.
@@ -27,6 +40,7 @@ class GlassScrollEdge extends StatelessWidget {
     this.color,
     this.flat = false,
     this.lift = false,
+    this.style = GlassScrollEdgeStyle.hard,
   }) : _backing = false;
 
   // Measured on Apple's.
@@ -37,6 +51,7 @@ class GlassScrollEdge extends StatelessWidget {
       color = null,
       flat = true,
       lift = false,
+      style = GlassScrollEdgeStyle.hard,
       _backing = true;
 
   /// How dark the bar's words are, from 0 to 1, as they change over.
@@ -56,22 +71,41 @@ class GlassScrollEdge extends StatelessWidget {
   /// With more contrast alone: lifted by about 8 levels (37 where the photo is 29; with less transparency 29).
   final bool lift;
 
+  /// Hard or soft. A soft edge thins out over [beyond] more points past the bar's foot: the band it is given reaches that far.
+  final GlassScrollEdgeStyle style;
+
   final bool _backing;
 
   /// Where the band ends under a top bar's safe area.
   static const foot = 54.0;
 
+  // Measured on Apple's.
+  /// How much further a [GlassScrollEdgeStyle.soft] edge reaches past the bar's foot, where it has thinned out to nothing.
+  static const beyond = 34.0;
+
   @override
-  Widget build(BuildContext context) => _Edge((
-    dark: dark,
-    shown: shown,
-    page:
-        color ??
-        Color.lerp(const Color(0xFFFFFFFF), const Color(0xFF0E0E0E), dark)!,
-    flat: flat,
-    lift: lift,
-    backing: _backing,
-  ));
+  Widget build(BuildContext context) {
+    final edge = _Edge((
+      dark: dark,
+      shown: shown,
+      page:
+          color ??
+          Color.lerp(
+            const Color(0xFFFFFFFF),
+            _softly ? const Color(0xFF000000) : const Color(0xFF0E0E0E),
+            dark,
+          )!,
+      flat: flat,
+      lift: lift,
+      backing: _backing,
+      soft: _softly,
+    ));
+    // On a page drawn back beneath another it stays as wide as the screen, and the page goes smaller under it.
+    return _backing ? edge : KeepsPlace(child: edge);
+  }
+
+  // Soft only where the page shows through: with less transparency or more contrast every edge is all but flat.
+  bool get _softly => style == GlassScrollEdgeStyle.soft && !flat && !_backing;
 }
 
 // How an edge looks: see [GlassScrollEdge]. The page is the colour of its veil.
@@ -82,6 +116,7 @@ typedef _Look = ({
   bool flat,
   bool lift,
   bool backing,
+  bool soft,
 });
 
 class _Edge extends LeafRenderObjectWidget {
@@ -147,21 +182,99 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   static const _foot = 31.0;
 
   bool get _flatly => _look.flat || _look.backing;
-  double get _low => _flatly ? _flat : ui.lerpDouble(2.45, 2.0, _look.dark)!;
-  double get _high => _flatly ? _flat : ui.lerpDouble(4.4, 4.1, _look.dark)!;
+  bool get _soft => _look.soft;
+  double get _low =>
+      _flatly ? _flat : ui.lerpDouble(_soft ? 2.2 : 2.45, 2.0, _look.dark)!;
+  double get _high => _flatly
+      ? _flat
+      : ui.lerpDouble(_soft ? 3.95 : 4.4, _soft ? 3.65 : 4.1, _look.dark)!;
+
+  // The bar's foot: a soft edge reaches on past it.
+  double get _footAt => _rect.bottom - (_soft ? GlassScrollEdge.beyond : 0);
 
   // What shows is (1 - a) of what scrolls under, blurred, and a of a veil a fifth of the way from the page to the whole of it: 232 over
   // columns of black, white and grey on white, 27 on black; 251 over a grouped Form's F2F2F7, 254 over its cards, 10 over a dark one's
   // black. The whole is a wide blur laid over the near one, the page over both.
-  double get _cover => ui.lerpDouble(.69, .72, _look.dark)! * _look.shown;
+  // A soft edge's veil is the page's own colour alone, .50 of it at the top on a light page and .60 on a dark one, as measured.
+  double get _cover =>
+      (_soft
+          ? ui.lerpDouble(.497, .597, _look.dark)!
+          : ui.lerpDouble(.69, .72, _look.dark)!) *
+      _look.shown;
 
   @override
   (double, double) get whole =>
-      (_wide, _flatly ? 0 : .2 * _cover / (1 - .8 * _cover));
+      (_wide, _flatly || _soft ? 0 : .2 * _cover / (1 - .8 * _cover));
 
-  Rect? get _upper => _flatly || _rect.height <= _foot
+  Rect? get _upper => _flatly || _footAt - _rect.top <= _foot
       ? null
-      : Rect.fromLTRB(_rect.left, _rect.top, _rect.right, _rect.bottom - _foot);
+      : Rect.fromLTRB(_rect.left, _rect.top, _rect.right, _footAt - _foot);
+
+  // Under a hard edge the colours are 1.25 times as far from their grey as on the page, as on iOS, where red under it by night reads 130, 2,
+  // 2 and not 116, 8, 8. The grey is Rec. 709's .2126, .7152 and .0722, each taken -.25 times, and the colour's own 1.25 times.
+  static const _stronger = ui.ColorFilter.matrix([
+    1.19685, -.1788, -.01805, 0, 0, //
+    -.05315, 1.0712, -.01805, 0, 0, //
+    -.05315, -.1788, 1.23195, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+
+  @override
+  ui.ColorFilter? get tone => _flatly || _soft ? null : _stronger;
+
+  // The stronger colours with the veil over them, as one filter that each look at the page is drawn through: no layer, and the clamp only
+  // after both.
+  ui.ColorFilter? get _folded {
+    if (tone == null) return null;
+    final v = .8 * _cover, k = 1 - v, page = _look.page;
+    return ui.ColorFilter.matrix([
+      k * 1.19685, k * -.1788, k * -.01805, 0, v * page.r * 255, //
+      k * -.05315, k * 1.0712, k * -.01805, 0, v * page.g * 255, //
+      k * -.05315, k * -.1788, k * 1.23195, 0, v * page.b * 255, //
+      0, 0, 0, 1, 0,
+    ]);
+  }
+
+  // Apple's soft edge as it thins out, at points from the bar's foot, as a share of its veil at the top: the same by day and by night.
+  static const _thin = [
+    (-72.0, 1.0),
+    (-56.0, .936),
+    (-44.0, .875),
+    (-36.0, .811),
+    (-28.0, .728),
+    (-20.0, .63),
+    (-12.0, .519),
+    (-4.0, .4), //
+    (0.0, .34),
+    (4.0, .282),
+    (8.0, .227),
+    (12.0, .177),
+    (16.0, .129),
+    (20.0, .091),
+    (24.0, .056),
+    (28.0, .032),
+    (34.0, 0.0),
+  ];
+
+  // The soft veil of [color] down the band, as a gradient's colours and stops.
+  (List<Color>, List<double>) _thinning(Color color) {
+    final h = _rect.height, top = _rect.top - _footAt;
+    final colors = <Color>[], stops = <double>[];
+    for (final (i, (d, share)) in _thin.indexed) {
+      if (d < top) continue;
+      if (stops.isEmpty) {
+        final (d0, s0) = _thin[math.max(i - 1, 0)];
+        final first = d0 == d
+            ? share
+            : ui.lerpDouble(s0, share, (top - d0) / (d - d0))!;
+        colors.add(color.withValues(alpha: _cover * first));
+        stops.add(0);
+      }
+      colors.add(color.withValues(alpha: _cover * share));
+      stops.add(((d - top) / h).clamp(0.0, 1.0));
+    }
+    return (colors, stops);
+  }
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -217,7 +330,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   void veil(Canvas c, PageLayer page) => _veil(c, box(page));
 
   void _veil(Canvas c, Rect to) {
-    final (:dark, :shown, page: color, :flat, :lift, :backing) = _look;
+    final (:dark, :shown, page: color, :flat, :lift, :backing, soft: _) = _look;
     if (backing) return;
     final paint = Paint();
     if (flat) {
@@ -234,6 +347,14 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
             color.withValues(alpha: ui.lerpDouble(light, night, dark)! * shown),
         ],
         const [0, .6, 1],
+      );
+    } else if (_soft) {
+      final (colors, stops) = _thinning(color);
+      paint.shader = ui.Gradient.linear(
+        to.topCenter,
+        to.bottomCenter,
+        colors,
+        stops,
       );
     } else {
       paint.color = color.withValues(alpha: .8 * _cover);
@@ -272,13 +393,16 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   ui.Picture _draw(PageShot shot, Matrix4 turn) {
     final rec = ui.PictureRecorder(),
         c = Canvas(rec)..clipRect(_rect, doAntiAlias: false),
-        back = Matrix4.tryInvert(turn);
+        back = Matrix4.tryInvert(turn),
+        folded = back == null ? null : _folded;
+    Paint paint() => Paint()..colorFilter = folded;
     if (back != null) {
+      if (_soft) c.saveLayer(_rect, Paint());
       final upper = _upper;
       c
         ..save()
         ..transform(back.storage);
-      shot.look(0).draw(c, Paint());
+      shot.look(0).draw(c, paint());
       if (upper != null) {
         c
           ..save()
@@ -286,39 +410,69 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
             MatrixUtils.transformRect(turn, upper),
             doAntiAlias: false,
           );
-        shot.look(1).draw(c, Paint());
+        shot.look(1).draw(c, paint());
         c.restore();
       }
       if (whole.$2 > 0) {
         shot
             .look(upper == null ? 1 : 2)
-            .draw(c, Paint()..color = Color.fromRGBO(0, 0, 0, whole.$2));
+            .draw(c, paint()..color = Color.fromRGBO(0, 0, 0, whole.$2));
       }
       c.restore();
+      if (_soft) {
+        // Past the foot the blur gives way to the page itself, as the veil thins out.
+        c
+          ..drawRect(
+            _rect,
+            Paint()
+              ..blendMode = BlendMode.dstIn
+              ..shader = ui.Gradient.linear(
+                Offset(0, _footAt - 8),
+                Offset(0, _rect.bottom),
+                const [Color(0xFF000000), Color(0x00000000)],
+              ),
+          )
+          ..restore();
+      }
     }
-    _veil(c, _rect);
+    if (folded == null) _veil(c, _rect);
     return rec.endRecording();
   }
 
   void _behind(ui.SceneBuilder builder) {
     final rec = ui.PictureRecorder();
     _veil(Canvas(rec), _rect);
-    final sigma = math.max(_low, _high);
-    _begun = [
-      builder.pushClipRect(_rect, clipBehavior: Clip.hardEdge),
-      builder.pushBackdropFilter(
-        ui.ImageFilter.blur(
+    final sigma = math.max(_low, _high),
+        blur = ui.ImageFilter.blur(
           sigmaX: sigma,
           sigmaY: sigma,
           tileMode: TileMode.mirror,
         ),
+        tone = this.tone;
+    _begun = [
+      // A soft edge's blur ends at the bar's foot; its veil goes on.
+      builder.pushClipRect(
+        _soft
+            ? Rect.fromLTRB(_rect.left, _rect.top, _rect.right, _footAt)
+            : _rect,
+        clipBehavior: Clip.hardEdge,
+      ),
+      builder.pushBackdropFilter(
+        tone == null ? blur : ui.ImageFilter.compose(outer: tone, inner: blur),
       ),
     ];
     final veil = _picture = rec.endRecording();
-    builder
-      ..addPicture(Offset.zero, veil)
-      ..pop()
-      ..pop();
+    if (_soft) {
+      builder
+        ..pop()
+        ..pop()
+        ..addPicture(Offset.zero, veil);
+    } else {
+      builder
+        ..addPicture(Offset.zero, veil)
+        ..pop()
+        ..pop();
+    }
   }
 
   void _drop() {

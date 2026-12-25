@@ -191,28 +191,53 @@ class Strips extends Held {
         if (over?.whole case (final sigma, final strip)) (sigma, strip, null),
       ],
     ]);
+    final tones = [
+      for (final (i, (_, _, over)) in looks.indexed)
+        over?.toneFor(places[i].$2),
+    ];
+    void inPlace(ui.Canvas c, int i, void Function(ui.Rect to) draw) {
+      final (at, part, by) = places[i];
+      c
+        ..save()
+        ..clipRect(at, doAntiAlias: false)
+        ..translate(at.left, at.top)
+        ..scale(1 / by)
+        ..translate(-part.left, -part.top);
+      draw(part);
+      c.restore();
+    }
+
     final shaders = <ui.FragmentShader>[];
     final (w, h) = rows.size;
-    final image = _drawn(w, h, (c) {
+    final blurred = _drawn(w, h, (c) {
       for (final (i, (look, strip, over)) in looks.indexed) {
-        final (at, part, by) = places[i];
-        c
-          ..save()
-          ..clipRect(at, doAntiAlias: false)
-          ..translate(at.left, at.top)
-          ..scale(1 / by)
-          ..translate(-part.left, -part.top);
-        final to = part.topLeft & at.size * by;
-        shaders.add(_blur(c, to, look.sigma, strip, within: look.within));
-        over?.draw(c, to, (sigma, strip, alpha) {
-          shaders.add(_blur(c, to, sigma, strip, alpha: alpha, by: by));
+        inPlace(c, i, (to) {
+          shaders.add(_blur(c, to, look.sigma, strip, within: look.within));
+          over?.draw(c, to, (sigma, strip, alpha) {
+            shaders.add(
+              _blur(c, to, sigma, strip, alpha: alpha, by: places[i].$3),
+            );
+          });
+          if (tones[i] == null) over?.veil(c, to);
         });
-        c.restore();
       }
     });
-    return Looks._(image, shaders, [
-      for (final (at, part, by) in places) Spot(image, at, part, by),
-    ]);
+    // A shader's drawing goes through a colour filter in two passes more, a picture in none: so all looks go through theirs at once.
+    final image = tones.nonNulls.isEmpty
+        ? blurred
+        : _drawn(w, h, (c) {
+            for (final (i, (_, _, over)) in looks.indexed) {
+              final at = places[i].$1, tone = tones[i];
+              c.drawImageRect(blurred, at, at, ui.Paint()..colorFilter = tone);
+              if (tone != null) inPlace(c, i, (to) => over!.veil(c, to));
+            }
+          });
+    return Looks._(
+      image,
+      [if (image != blurred) blurred],
+      shaders,
+      [for (final (at, part, by) in places) Spot(image, at, part, by)],
+    );
   }
 
   // Draws the page blurred by [sigma] points on [c], whose units are its device pixels, and gives back the shader that does. [by] is how large the
@@ -339,18 +364,30 @@ abstract interface class PageCover {
   /// A wide blur of the page that it takes, in points, and the strip that is made from.
   (double, Spot)? get whole;
 
-  /// Draws it on [c], whose units are the page's device pixels, over [to]. [blurred] draws the page there blurred, as strongly as it is told.
+  /// Draws what of the page itself shows in it on [c], whose units are the page's device pixels, over [to]. [blurred] draws the page there
+  /// blurred, as strongly as it is told.
   void draw(
     ui.Canvas c,
     ui.Rect to,
     void Function(double sigma, Spot strip, double alpha) blurred,
   );
+
+  /// What it does to the colours of the page in a look over [to], if anything.
+  ui.ColorFilter? toneFor(ui.Rect to);
+
+  /// Draws what lies over those colours on [c] in the same way, last.
+  void veil(ui.Canvas c, ui.Rect to);
 }
 
 /// Several looks at the page in one picture.
 class Looks extends Held {
-  Looks._(this.image, List<ui.FragmentShader> shaders, this.at)
-    : super([image], shaders);
+  // [from] is what the picture is made of: on the web it may be drawn later than it is made.
+  Looks._(
+    this.image,
+    List<ui.Image> from,
+    List<ui.FragmentShader> shaders,
+    this.at,
+  ) : super([image, ...from], shaders);
 
   /// The picture.
   final ui.Image image;

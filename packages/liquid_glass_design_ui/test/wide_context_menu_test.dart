@@ -134,11 +134,7 @@ void main() {
   testWidgets('at accessibility text it is wider, its words alone', (t) async {
     await show(t, grouped(), text: 28 / 17);
     expect(glass(t, 'Copy').width, closeTo(343, .01));
-    // About 10 over and under its words for each 15 of their size.
-    expect(
-      row(t, 'Copy').height,
-      closeTo(t.getSize(find.text('Copy')).height + 20 * 28 / 17, .1),
-    );
+    expect(row(t, 'Copy').height, closeTo(61, .1));
     expect(find.byWidget(icon), findsNothing);
   });
 
@@ -274,7 +270,7 @@ void main() {
 
   for (final way in TextDirection.values) {
     testWidgets(
-      'on a phone it grows out of its corner at the view, ${way.name}',
+      'on a phone it comes from behind the middle of the view, ${way.name}',
       (t) async {
         final ltr = way == TextDirection.ltr;
         await show(
@@ -285,13 +281,18 @@ void main() {
           size: const Size(390, 844),
           settle: false,
         );
+        final held = t.getRect(find.byType(GlassContextMenu)).center;
         await t.pump(const Duration(milliseconds: 16));
         await t.pump(const Duration(milliseconds: 50));
         final small = glass(t, 'Copy');
         await t.pumpAndSettle();
         final whole = glass(t, 'Copy');
-        expect(small.width, lessThan(whole.width * .97));
-        expect(small.left, closeTo(whole.left, 2));
+        // As far on its way as it is large: .2 of its size at the start, all of it at the end.
+        final far = (small.width / whole.width - .2) / .8;
+        expect(far, inExclusiveRange(.2, .97));
+        final top = Offset.lerp(held, whole.topCenter, far)!;
+        expect(small.center.dx, closeTo(top.dx, 1));
+        expect(small.top, closeTo(top.dy, 1));
       },
     );
   }

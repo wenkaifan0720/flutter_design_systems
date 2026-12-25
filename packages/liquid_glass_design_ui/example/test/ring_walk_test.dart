@@ -39,8 +39,9 @@ void main() {
           // A badge and the dot of someone who is there lie over a part's corner, and over its ring. The gallery's words are in the test's
           // font, as wide as they are high, and a wheel's run into the next one's place.
           covered: const ['Badge', 'Avatar', 'Date wheels'],
-          // Words to select have a selection, and a time marks the part of it that is typed.
-          own: const ['Edit menu', 'Compact date picker'],
+          // Words to select have a selection, a time marks the part of it that is typed, and a tree's row the keys are on is chosen in
+          // the accent, as AppKit's outline view's is.
+          own: const ['Edit menu', 'Compact date picker', 'Tree'],
         );
         expect(rings, greaterThan(200));
         expect(faults, isEmpty);

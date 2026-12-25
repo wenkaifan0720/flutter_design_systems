@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -45,8 +46,8 @@ void main() {
         );
         if (got.every((b) => b == 0)) blank.add(i);
       }
-      // The package's own shaders show nothing without their figures.
-      expect(blank.length, lessThanOrEqualTo(9));
+      // The package's own shaders show nothing without their figures, and half a pixel at the edge is rounded away.
+      expect(blank.length, lessThanOrEqualTo(18), reason: '$blank');
     });
   });
 
@@ -102,6 +103,66 @@ void main() {
         }
       }
     });
+  });
+
+  // Runs the warm-up under a host and tells what the page got: a drawing, or none.
+  Future<(List<bool> seen, Future<void> Function(bool Function()) goOn)> warm(
+    WidgetTester tester,
+    void Function() done,
+  ) async {
+    await tester.runAsync(GlassPrograms.load);
+    await tester.pumpWidget(
+      const Directionality(
+        textDirection: TextDirection.ltr,
+        child: GlassHost(child: SizedBox.expand()),
+      ),
+    );
+    final trial = GlassPrograms.trial, seen = <bool>[];
+    void see() => seen.add(trial.value != null);
+    trial.addListener(see);
+    addTearDown(() => trial.removeListener(see));
+    unawaited(GlassPrograms.warm().then((_) => done()));
+    return (
+      seen,
+      (bool Function() until) async {
+        for (var i = 0; i < 3000 && !until(); i++) {
+          await tester.pump(const Duration(milliseconds: 20));
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 1)),
+          );
+        }
+        expect(until(), isTrue);
+      },
+    );
+  }
+
+  testWidgets('on the page one takes the place of the last', (tester) async {
+    final onPage = (await tester.runAsync(all))!.map((d) => d.onPage).toList();
+    var rows = 0;
+    for (final (i, on) in onPage.indexed) {
+      if (on && (i == 0 || !onPage[i - 1])) rows++;
+    }
+    var done = false;
+    final (seen, goOn) = await warm(tester, () => done = true);
+    await goOn(() => done);
+    expect(seen.where((on) => on).length, onPage.where((on) => on).length);
+    expect(seen.where((on) => !on).length, rows, reason: 'only after a row');
+    expect(GlassPrograms.trial.value, isNull);
+  });
+
+  testWidgets('and goes when somebody comes', (tester) async {
+    var done = false;
+    final (seen, goOn) = await warm(tester, () => done = true);
+    await goOn(() => seen.isNotEmpty);
+    final finger = await tester.startGesture(const Offset(10, 10));
+    await goOn(() => GlassPrograms.trial.value == null);
+    seen.clear();
+    for (var i = 0; i < 50; i++) {
+      await tester.pump(const Duration(milliseconds: 20));
+    }
+    expect(seen, isEmpty, reason: 'a second under a finger');
+    await finger.up();
+    await goOn(() => done);
   });
 
   testWidgets('a host shows them for one frame each', (tester) async {

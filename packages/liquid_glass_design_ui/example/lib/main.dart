@@ -11,9 +11,13 @@ import 'catalogue.dart';
 import 'guides.dart';
 import 'bars.dart';
 import 'fields.dart';
+import 'find.dart';
 import 'charts.dart';
 import 'people.dart';
+import 'previews.dart';
+import 'search.dart';
 import 'styles.dart';
+import 'joins.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -78,7 +82,11 @@ class _DemoState extends State<Demo> {
       _charts = false,
       _guides = false,
       _parts = Catalogue.addressed,
-      _styles = StylesPage.addressed;
+      _styles = StylesPage.addressed,
+      _search = SearchPage.addressed,
+      _find = FindPage.addressed,
+      _previews = PreviewsPage.addressed,
+      _joins = JoinsPage.addressed;
   bool _people = false;
 
   // The style of the gallery's glass: the link's `glass`, or Apple's.
@@ -116,6 +124,9 @@ class _DemoState extends State<Demo> {
   bool get _dark => _brightness == Brightness.dark;
   bool get _clear => _kind == GlassKind.clear;
 
+  // What lies on clear glass is white in the light too, over the photographs.
+  Brightness get _over => _clear ? Brightness.dark : _brightness;
+
   // How far the page is dark (dx) and its glass clear (dy), 0 to 1: colours go from one to the other with the glass.
   Offset _mix = Offset.zero;
 
@@ -137,7 +148,7 @@ class _DemoState extends State<Demo> {
   }) => Glass(
     kind: _kind,
     shape: shape,
-    brightness: _brightness,
+    brightness: _over,
     tint: tint,
     touch: touch,
     shown: shown,
@@ -154,7 +165,7 @@ class _DemoState extends State<Demo> {
     onPressed: onTap,
     diameter: 48,
     kind: _kind,
-    brightness: _brightness,
+    brightness: _over,
     tint: tint,
     shown: shown,
     semanticLabel: label,
@@ -177,7 +188,7 @@ class _DemoState extends State<Demo> {
   Widget _more() => GlassMenu(
     semanticLabel: 'Options',
     kind: _kind,
-    brightness: _brightness,
+    brightness: _over,
     items: [
       GlassMenuItem(
         label: _dark ? 'Light' : 'Dark',
@@ -215,6 +226,21 @@ class _DemoState extends State<Demo> {
         onSelected: () => setState(() => _fields = true),
       ),
       GlassMenuItem(
+        label: 'Search',
+        icon: const SearchIcon(),
+        onSelected: () => setState(() => _search = true),
+      ),
+      GlassMenuItem(
+        label: 'Find on a page',
+        icon: const FindIcon(),
+        onSelected: () => setState(() => _find = true),
+      ),
+      GlassMenuItem(
+        label: 'Hold something',
+        icon: const PreviewsIcon(),
+        onSelected: () => setState(() => _previews = true),
+      ),
+      GlassMenuItem(
         label: 'Charts',
         icon: const ChartsIcon(),
         onSelected: () => setState(() => _charts = true),
@@ -233,6 +259,11 @@ class _DemoState extends State<Demo> {
         label: 'Glass styles',
         icon: const _MenuIcon(_Mark.drop),
         onSelected: () => setState(() => _styles = true),
+      ),
+      GlassMenuItem(
+        label: 'Joins',
+        icon: const _MenuIcon(_Mark.drop),
+        onSelected: () => setState(() => _joins = true),
       ),
       GlassMenuItem(
         label: 'Rating and tour',
@@ -256,7 +287,7 @@ class _DemoState extends State<Demo> {
       value: chosen,
       onChanged: onChosen,
       semanticLabel: label,
-      brightness: _clear ? Brightness.dark : _brightness,
+      brightness: _over,
       children: {for (final (i, name) in names.indexed) i: Text(name)},
     ),
   );
@@ -283,6 +314,31 @@ class _DemoState extends State<Demo> {
           chosen: _style,
           onChosen: (style) => setState(() => _style = style),
           onClose: () => setState(() => _styles = false),
+        );
+      }
+      if (_search) {
+        return SearchPage(
+          brightness: _brightness,
+          onClose: () => setState(() => _search = false),
+        );
+      }
+      if (_find) {
+        return FindPage(
+          brightness: _brightness,
+          onClose: () => setState(() => _find = false),
+        );
+      }
+      if (_previews) {
+        return PreviewsPage(
+          brightness: _brightness,
+          onClose: () => setState(() => _previews = false),
+        );
+      }
+      if (_joins) {
+        return JoinsPage(
+          brightness: _brightness,
+          style: _style,
+          onClose: () => setState(() => _joins = false),
         );
       }
       if (_fields) {
@@ -610,7 +666,7 @@ class _DemoState extends State<Demo> {
                                                   () => _photos = true,
                                                 ),
                                                 kind: _kind,
-                                                brightness: _brightness,
+                                                brightness: _over,
                                                 size: const GlassButtonSize(
                                                   text: 17,
                                                   padding: EdgeInsets.symmetric(
@@ -646,7 +702,7 @@ class _DemoState extends State<Demo> {
                                                 : AxisDirection.left,
                                             diameter: 48,
                                             kind: _kind,
-                                            brightness: _brightness,
+                                            brightness: _over,
                                             tint: const Color(0xFF0A7AFF),
                                             semanticLabel: 'More',
                                             icon: SizedBox.square(
@@ -734,7 +790,7 @@ class _DemoState extends State<Demo> {
                                           onChanged: (i) =>
                                               setState(() => _tab = i),
                                           kind: _kind,
-                                          brightness: _brightness,
+                                          brightness: _over,
                                           semanticLabel: 'Sections',
                                         ),
                                       ],
@@ -763,7 +819,7 @@ class _DemoState extends State<Demo> {
     index: _tab,
     onChanged: (i) => setState(() => _tab = i),
     kind: _kind,
-    brightness: _brightness,
+    brightness: _over,
     semanticLabel: 'Sections',
   );
 
@@ -784,7 +840,7 @@ class _DemoState extends State<Demo> {
     child: GlassButton(
       onPressed: () => setState(() => _told = !_told),
       kind: _kind,
-      brightness: _brightness,
+      brightness: _over,
       size: const GlassButtonSize(text: 17, padding: EdgeInsets.zero),
       child: SizedBox(
         height: 48,

@@ -65,6 +65,34 @@ class DefaultGlassTextTone extends StatelessWidget {
   final Widget child;
 
   @override
+  Widget build(BuildContext context) =>
+      SoftGlassTextTone(tone: tone, opacity: opacity, child: child);
+}
+
+/// A [DefaultGlassTextTone] whose words can also be blurred, by [blur] points, while they come or go. Not exported.
+class SoftGlassTextTone extends StatelessWidget {
+  /// Gives [child]'s words the [tone].
+  const SoftGlassTextTone({
+    super.key,
+    required this.tone,
+    this.opacity = 1,
+    this.blur = 0,
+    required this.child,
+  });
+
+  /// The tone of the words.
+  final GlassTextTone tone;
+
+  /// How much of the tone there is.
+  final double opacity;
+
+  /// How blurred they are.
+  final double blur;
+
+  /// What holds the words.
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
     final words = GlassWords.of(context);
     return TonesChange(
@@ -77,6 +105,7 @@ class DefaultGlassTextTone extends StatelessWidget {
             dark,
             strong,
             opacity: opacity,
+            blur: blur,
             onGlass: words != null,
           ),
           child: child,
@@ -139,7 +168,8 @@ const _ink = Tones(
   Color(0xFFFFFFFF),
 );
 
-/// The style of words in [tone] between light (0) and dark (1) and plain and more contrast (0 to 1), [opacity] of the way there.
+/// The style of words in [tone] between light (0) and dark (1) and plain and more contrast (0 to 1), [opacity] of the way there. On glass
+/// they can be blurred by [blur] points.
 ///
 /// On glass a step is drawn as a difference from what lies under the words where it darkens and added to it where it lightens, so that in
 /// between the two it goes through no step at all, as a cross-fade of the two does. Words drawn on their own layer above the glass (under an
@@ -149,6 +179,7 @@ TextStyle glassTextStyle(
   double dark,
   double strong, {
   double opacity = 1,
+  double blur = 0,
   bool onGlass = true,
 }) {
   final steps = switch (tone) {
@@ -167,7 +198,13 @@ TextStyle glassTextStyle(
     );
   }
   return TextStyle(
-    foreground: glassStepPaint(steps, dark, strong, opacity: opacity),
+    foreground: glassStepPaint(
+      steps,
+      dark,
+      strong,
+      opacity: opacity,
+      blur: blur,
+    ),
   );
 }
 
@@ -177,6 +214,7 @@ Paint glassStepPaint(
   double dark,
   double strong, {
   double opacity = 1,
+  double blur = 0,
 }) {
   double lerp(double a, double b, double t) => a + (b - a) * t;
   final step = lerp(
@@ -192,7 +230,8 @@ Paint glassStepPaint(
       level,
       level,
     )
-    ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus;
+    ..blendMode = step < 0 ? BlendMode.difference : BlendMode.plus
+    ..maskFilter = blur > .05 ? MaskFilter.blur(BlurStyle.normal, blur) : null;
 }
 
 /// The steps of tertiary words, for a glyph drawn in that tone; see [glassStepPaint].
@@ -482,10 +521,158 @@ class GlassToned extends RenderProxyBox {
   }
 }
 
+/// Paints [painter] under [child] as a step from the glass it lies on, as a filled field does (see [glassStepPaint]): the glass keeps it on
+/// itself where it fades what lies on it apart from itself, as it does toned words. [child] is painted as it is. Off glass, or where it isn't
+/// [toned], [painter] is painted as a [CustomPaint] paints it.
+class GlassStepFill extends SingleChildRenderObjectWidget {
+  /// Paints [painter] under [child].
+  const GlassStepFill({
+    super.key,
+    required this.painter,
+    this.toned = true,
+    super.child,
+  });
+
+  /// What paints the fill.
+  final GlassStep painter;
+
+  /// Whether the fill is a step from the glass under it.
+  final bool toned;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderStepFill(painter, toned);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderStepFill renderObject) =>
+      renderObject
+        ..painter = painter
+        ..toned = toned;
+}
+
+class _RenderStepFill extends RenderProxyBox {
+  _RenderStepFill(this._painter, this._toned);
+
+  GlassStep _painter;
+  set painter(GlassStep value) {
+    if (identical(value, _painter)) return;
+    final old = _painter;
+    _painter = value;
+    if (value.runtimeType != old.runtimeType || value.shouldRepaint(old)) {
+      markNeedsPaint();
+    }
+  }
+
+  bool _toned;
+  set toned(bool value) {
+    if (value == _toned) return;
+    _toned = value;
+    if (attached) value ? _mark() : _unmark();
+    markNeedsPaint();
+  }
+
+  RenderObject? _pane;
+
+  void _mark() => _pane = markToned(this);
+
+  void _unmark() {
+    unmarkToned(_pane);
+    _pane = null;
+  }
+
+  final _layer = LayerHandle<_StepLayer>();
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    if (_toned) _mark();
+  }
+
+  @override
+  void detach() {
+    _unmark();
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _layer.layer = null;
+    super.dispose();
+  }
+
+  // As a CustomPaint's painter, the fill takes the touches that fall on it.
+  @override
+  bool hitTestSelf(Offset position) => true;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    void fill(PaintingContext context, Offset offset) {
+      final canvas = context.canvas
+        ..save()
+        ..translate(offset.dx, offset.dy);
+      _painter.paint(canvas, size);
+      canvas.restore();
+    }
+
+    if (_pane != null) {
+      context.addLayer(
+        (_layer.layer ??= _StepLayer())
+          ..painter = _painter
+          ..size = size
+          ..offset = offset,
+      );
+    } else {
+      _layer.layer = null;
+      fill(context, offset);
+    }
+    super.paint(context, offset);
+  }
+}
+
+/// A fill a step from the glass under it, which it can paint at a share of its step.
+abstract class GlassStep extends CustomPainter {
+  /// A const constructor for those that extend it.
+  const GlassStep();
+
+  /// The same fill at [strength] of its step, 0 to 1.
+  GlassStep at(double strength);
+}
+
+// A step fill, painted anew each frame at the strength its glass gives it: a step that fades, which no layer of its own can give, since a
+// layer starts from nothing and the step would be a step from that.
+class _StepLayer extends GlassToneLayer {
+  late GlassStep painter;
+  late Size size;
+  Offset offset = Offset.zero;
+  ui.Picture? _picture;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    if (GlassToneLayer.hidden) return;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..translate(offset.dx, offset.dy);
+    final strength = GlassToneLayer.strength;
+    (strength < 1 ? painter.at(strength) : painter).paint(canvas, size);
+    _picture?.dispose();
+    builder.addPicture(Offset.zero, _picture = recorder.endRecording());
+  }
+
+  @override
+  void dispose() {
+    _picture?.dispose();
+    _picture = null;
+    super.dispose();
+  }
+}
+
 /// Toned words on glass; see [GlassToned].
 class GlassToneLayer extends ContainerLayer {
   /// Whether toned words are left out where they are added, while the glass adds the rest of its words under a layer of their own.
   static bool hidden = false;
+
+  /// How strong toned words and fills are where they are added alone while what lies on their glass fades in or out, 0 to 1: words take
+  /// it as their opacity, a step fill as the share of its step.
+  static double strength = 1;
 
   // Added anew each frame, so that the glass can leave the words out or add them alone.
   @override
@@ -493,6 +680,10 @@ class GlassToneLayer extends ContainerLayer {
 
   @override
   void addToScene(ui.SceneBuilder builder) {
-    if (!hidden) addChildrenToScene(builder);
+    if (hidden) return;
+    final faded = strength < 1;
+    if (faded) builder.pushOpacity((255 * strength).round());
+    addChildrenToScene(builder);
+    if (faded) builder.pop();
   }
 }

@@ -45,8 +45,9 @@ uniform vec4 uAll[21];
 #define uHold uAll[16].z     // the contrast words keep at the least against the place under them, as 4.5 for 4.5:1; 0 leaves them as they are
 #define uUpright uAll[16].w  // 1 where the places lie one under another
 // What a page's style adds as it rises, all 0 for the measured lens (see GlassOptics in lib/src/style.dart).
-#define uFilm uAll[17].x     // how strongly a thin film's colours show in the light the lens has of its own
-#define uStyled uAll[17].y   // 1 for a style's lens, 0 for the measured one
+#define uStyled uAll[17].x   // 1 for a style's lens, 0 for the measured one
+#define uRimFilm uAll[17].y  // how strongly a thin film's colours show in the light along its rim while it is up
+#define uOnly uAll[17].z     // 1 where it draws its words alone, held against the page under them, as a sign on a small round button's glass
 // Where [p] of the lens lies in the picture of the page, and in the one of the page blurred, which hold other parts of it too: the way there
 // from the page, as an origin and a scale, and the first and the last point that belong to it.
 #define LOOK(from, ends, p) clamp(uAll[from].xy + (uAt + uTurn.xy * (p).x + uTurn.zw * (p).y) * uAll[from].zw, uAll[ends].xy, uAll[ends].zw)
@@ -107,19 +108,9 @@ float shadowAt(vec2 c, vec2 n) {
   return uShadow * exp(-z * z / 19.2) * (0.35 + 0.65 * max(n.y, 0.0)) * uBend * uGlass;
 }
 
-// What a page's style makes of [y] as glass, [c] from the middle and [ti] points in from the rim, as glass.frag draws it on the glass under
-// the lens: a thin film's colours, and a brightness its words read on.
-vec3 styled(vec3 y, vec2 c, float ti) {
-  if (uFilm > 0.0) {
-    // A thin film's pastel colours and faint light, as on the glass: several at once along it and across it, drifting as it travels,
-    // changing as it rises.
-    vec2 g = (uAt + uTurn.xy * (c.x + 0.5 * uSize.x) + uTurn.zw * (c.y + 0.5 * uSize.y)) / uUnit, r = c / max(uSize, vec2(1.0)) + 0.5;
-    float phase = 0.9 * (uSize.x >= uSize.y ? r.x : r.y) + 0.35 * (uSize.x >= uSize.y ? r.y : r.x) + 0.002 * (g.x + 0.6 * g.y) + 0.25 * uGlass;
-    vec3 hues = 0.5 * cos(6.2832 * (phase + vec3(0.0, 0.3333, 0.6667)));
-    float a = uFilm * uGlass, light = (0.12 + uVeil) * (1.0 - dot(y, LUMA));
-    float l = dot(y, LUMA);
-    y = clamp(y * (1.0 + (0.03 + 0.05 * l * l) * a * hues) + a * (0.05 + (0.02 + 0.06 * light + 0.035 * (1.0 - l)) * hues), 0.0, 1.0);
-  }
+// What a page's style makes of [y] as glass, [ti] points in from the rim, as glass.frag draws it on the glass under the lens: a brightness
+// its words read on.
+vec3 styled(vec3 y, float ti) {
   // From 6 points in from the rim, where the words lie, it keeps a brightness they read on at 4.5:1.
   vec3 lin = pow(y, vec3(2.2)), kept;
   float l = dot(lin, LUMA);
@@ -175,10 +166,17 @@ vec3 whole(vec2 c, vec3 at) {
     float tone = dot(y, vec3(0.2126, 0.7152, 0.0722));
     vec3 any = (1.0 - y) * (0.55 + 0.45 * uDark + 0.9 * (1.0 - uDark) * y);
     y += uLine * light * mix(any, vec3(mix(0.55 - 0.47 * tone + 0.18 * tone * tone, 1.0 - tone, uDark)), uTones);
+    if (uRimFilm > 0.0) {
+      // A thin film's colours in a fine band along the rim while it is up, as on the glass (see pane.glsl).
+      vec2 g = (uAt + uTurn.xy * p.x + uTurn.zw * p.y) / uUnit, r = c / max(uSize, vec2(1.0)) + 0.5;
+      float phase = 0.9 * (uSize.x >= uSize.y ? r.x : r.y) + 0.35 * (uSize.x >= uSize.y ? r.y : r.x) + 0.004 * (g.x + 0.6 * g.y) + 0.2 * uGlass;
+      vec3 hues = 0.5 * cos(6.2832 * (phase + vec3(0.0, 0.3333, 0.6667)));
+      y += uRimFilm * uGlass * exp(-ti / 1.4) * (0.55 + 0.45 * (1.0 - abs(n.x))) * 0.5 * hues;
+    }
     y = clamp(y, 0.0, 1.0);
     y += uVeil * uGlass * (1.0 - dot(y, vec3(0.2126, 0.7152, 0.0722)));
     if (uStyled > 0.0) {
-      y = styled(y, c, ti);
+      y = styled(y, ti);
     }
     if (uGlass < 1.0) {
       vec3 placed = placeOn(y);
@@ -226,10 +224,17 @@ vec3 lens(vec2 c, vec3 at) {
 
 void main() {
   vec2 c = FlutterFragCoord().xy - uSize * 0.5;
-  vec3 at = place(c);
-  if (at.z < -1.5) {
-    frag = vec4(0.0, 0.0, 0.0, shadowAt(c, at.xy));
+  if (uOnly > 0.5) {
+    // The words alone, as they are where the page under them lets them read and held where it doesn't; nothing else of a lens.
+    vec2 p = c + uSize * 0.5;
+    vec4 w = wordsAt(p);
+    frag = w.a < 0.004 ? vec4(0.0) : vec4(inkOn(softAt(p), w), w.a);
   } else {
-    frag = vec4(lens(c, at), 1.0);
+    vec3 at = place(c);
+    if (at.z < -1.5) {
+      frag = vec4(0.0, 0.0, 0.0, shadowAt(c, at.xy));
+    } else {
+      frag = vec4(lens(c, at), 1.0);
+    }
   }
 }

@@ -20,7 +20,7 @@ const _ink = Tones(
 );
 
 /// A rating of plain stars, with no glass: those chosen are filled in the accent, the rest are an outline in ink, and [labels] can name the value
-/// under them. A finger on a star makes it a little larger, and that is all.
+/// under them. A finger on a star makes it a little larger, and that is all; with a Mac's sizes ([GlassSizes]) nothing but the value changes.
 ///
 /// A tap sets the star tapped, a drag sweeps across, and the arrows step it (a single tab stop, the ring round the stars); a screen reader hears
 /// a slider, "Rating, 3 of 5". [readOnly] shows a value such as an average of 3.7, part of a star filled.
@@ -103,100 +103,101 @@ class GlassRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rtl = Directionality.of(context) == TextDirection.rtl,
-        grows = Moves.of(context) == Moves.all,
         desk = GlassSizes.isDesktopOf(context),
+        grows = !desk && Moves.of(context) == Moves.all,
         size = this.size ?? (desk ? 16.0 : 24.0);
-    return TonesChange(
-      brightness: brightness,
-      builder: (context, dark, strong) {
-        final ink = _ink.at(dark, strong),
-            chosen = color ?? GlassScope.accentOf(context),
-            line = ink.withValues(alpha: lerpDouble(.42, .7, strong));
-        // The ring follows the stars' states, which the stars are told as they are built, just before they are laid out.
-        var ring = false;
-        final stars = RawRating(
-          value: value,
-          onChanged: onChanged,
-          itemCount: count,
-          allowHalf: allowHalf,
-          readOnly: readOnly,
-          onChangeStart: onChangeStart,
-          onChangeEnd: onChangeEnd,
-          semanticLabel: semanticLabel,
-          semanticFormatterCallback: semanticFormatterCallback,
-          focusNode: focusNode,
-          autofocus: autofocus,
-          itemBuilder: (context, item) {
-            ring = item.states.contains(WidgetState.focused);
-            return SizedBox(
-              width: size + (desk ? 4 : 28),
-              height: math.max(desk ? 24 : 44, size + (desk ? 4 : 12)),
-              child: Center(
-                child: AnimatedScale(
-                  // The finger's star, a little larger; quietly, and not where less is to move.
-                  scale: grows && item.states.contains(WidgetState.pressed)
-                      ? 1.15
-                      : 1,
-                  duration: grows
-                      ? const Duration(milliseconds: 120)
-                      : Duration.zero,
-                  curve: Curves.easeOut,
-                  child: CustomPaint(
-                    size: Size.square(size),
-                    // Where a pointer would set it: what stays chosen as it is, what it would add half as strong, what it would take away an outline.
-                    painter: _Star(
-                      item.isPreview
-                          ? math.min(
-                              item.fill,
-                              (value - item.index).clamp(0.0, 1.0),
-                            )
-                          : item.fill,
-                      item.fill,
-                      chosen,
-                      line,
-                      rtl,
+    return _WhilePressed(
+      builder: (context, down) => TonesChange(
+        brightness: brightness,
+        builder: (context, dark, strong) {
+          final ink = _ink.at(dark, strong),
+              chosen = color ?? GlassScope.accentOf(context),
+              line = ink.withValues(alpha: lerpDouble(.42, .7, strong));
+          // The ring follows the stars' states, which the stars are told as they are built, just before they are laid out.
+          var ring = false;
+          final stars = RawRating(
+            value: value,
+            onChanged: onChanged,
+            itemCount: count,
+            allowHalf: allowHalf,
+            readOnly: readOnly,
+            onChangeStart: onChangeStart,
+            onChangeEnd: onChangeEnd,
+            semanticLabel: semanticLabel,
+            semanticFormatterCallback: semanticFormatterCallback,
+            focusNode: focusNode,
+            autofocus: autofocus,
+            itemBuilder: (context, item) {
+              ring = item.states.contains(WidgetState.focused);
+              // What a pointer over it would set. A Mac's shows that once it is pressed, as if set, and nothing before.
+              final asks = item.isPreview && !desk,
+                  kept = (value - item.index).clamp(0.0, 1.0),
+                  at = item.isPreview && desk && !down ? kept : item.fill;
+              return SizedBox(
+                width: size + (desk ? 4 : 28),
+                height: math.max(desk ? 24 : 44, size + (desk ? 4 : 12)),
+                child: Center(
+                  child: AnimatedScale(
+                    // The finger's star, a little larger; quietly, and not where less is to move.
+                    scale: grows && item.states.contains(WidgetState.pressed)
+                        ? 1.15
+                        : 1,
+                    duration: grows
+                        ? const Duration(milliseconds: 120)
+                        : Duration.zero,
+                    curve: Curves.easeOut,
+                    child: CustomPaint(
+                      size: Size.square(size),
+                      // Where a pointer would set it: what stays chosen as it is, what it would add half as strong, what it would take away an outline.
+                      painter: _Star(
+                        asks ? math.min(at, kept) : at,
+                        at,
+                        chosen,
+                        line,
+                        rtl,
+                      ),
                     ),
                   ),
                 ),
+              );
+            },
+            layoutBuilder: (context, items) => Ring(
+              shown: ring,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Row(mainAxisSize: MainAxisSize.min, children: items),
               ),
-            );
-          },
-          layoutBuilder: (context, items) => Ring(
-            shown: ring,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Row(mainAxisSize: MainAxisSize.min, children: items),
             ),
-          ),
-        );
-        final off = onChanged == null && !readOnly, named = labels;
-        if (named == null) return Faint(off: off, child: stars);
-        final at = math.max(value.round(), value > 0 ? 1 : 0) - 1;
-        return Faint(
-          off: off,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              stars,
-              SizedBox(height: desk ? 4 : 8),
-              // A screen reader hears the value from the stars.
-              ExcludeSemantics(
-                child: Text(
-                  at < 0 ? ' ' : named[at],
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: Sizes.of(context).body,
-                    height: 1.3,
-                    fontWeight: FontWeight.w600,
-                    color: ink,
-                    decoration: TextDecoration.none,
+          );
+          final off = onChanged == null && !readOnly, named = labels;
+          if (named == null) return Faint(off: off, child: stars);
+          final at = math.max(value.round(), value > 0 ? 1 : 0) - 1;
+          return Faint(
+            off: off,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                stars,
+                SizedBox(height: desk ? 4 : 8),
+                // A screen reader hears the value from the stars.
+                ExcludeSemantics(
+                  child: Text(
+                    at < 0 ? ' ' : named[at],
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: Sizes.of(context).body,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: ink,
+                      decoration: TextDecoration.none,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-        );
-      },
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -212,6 +213,32 @@ class GlassRating extends StatelessWidget {
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(IterableProperty<String>('labels', labels, defaultValue: null));
   }
+}
+
+// Builds again as a mouse goes down on it and lets go.
+class _WhilePressed extends StatefulWidget {
+  const _WhilePressed({required this.builder});
+
+  final Widget Function(BuildContext context, bool down) builder;
+
+  @override
+  State<_WhilePressed> createState() => _WhilePressedState();
+}
+
+class _WhilePressedState extends State<_WhilePressed> {
+  bool _down = false;
+
+  void _set(bool down) {
+    if (down != _down) setState(() => _down = down);
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) => _set(isMouse(e.kind)),
+    onPointerUp: (_) => _set(false),
+    onPointerCancel: (_) => _set(false),
+    child: widget.builder(context, _down),
+  );
 }
 
 // A star with rounded points: filled from the reading start as far as [fill] goes, half as strong on to [more], an outline beyond.

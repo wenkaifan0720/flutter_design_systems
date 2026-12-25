@@ -70,11 +70,13 @@ void main() {
     (t) async {
       await t.pumpWidget(stage(rail()));
       expect(lens(t).room!.axis, Axis.vertical);
-      // The test's font draws a name 12 points wide a letter: "Places" is 72, and 12 on each side.
-      expect(room(t).size, const Size(96, 4 * 54));
+      // The test's font draws a name 12 points wide a letter: "Places" is 72, and 12 on each side. The chosen tab's mark is 8 higher than
+      // its place, as a tab bar's is 13.1 wider than its 86, with half of that before the first tab and after the last.
+      expect(room(t).size, const Size(96, 4 * 54 + 8));
+      expect(lens(t).rect.size, const Size(96, 54 + 8));
       expect(
         t.getSize(find.byType(GlassTabBar)),
-        const Size(96 + 8, 4 * 54 + 8),
+        const Size(96 + 8, 4 * 54 + 8 + 8),
       );
       final middles = [
         for (final word in names) t.getCenter(find.text(word).first),
@@ -106,7 +108,8 @@ void main() {
     );
     await show(names);
     // "Places" is 66, and 10 on each side.
-    expect(room(t).size, const Size(86, 4 * 44));
+    expect(room(t).size, const Size(86, 4 * 44 + 7));
+    expect(lens(t).rect.size, const Size(86, 44 + 7));
     for (final (words, wide) in [
       (['Me', 'Us'], 60.0),
       (['Neighbourhoods', 'Us'], 104.0),
@@ -116,10 +119,10 @@ void main() {
     }
     // Its names stop at 14, their icons and tabs with them.
     await show(names, text: 3);
-    expect(room(t).size, const Size(6 * 14 + 20, 4 * 53));
+    expect(room(t).size, const Size(6 * 14 + 20, 4 * 53 + 8));
     final name = t.getRect(find.text('Glass').first);
     expect(name.height, closeTo(14 * 1.2, .5));
-    expect(name.bottom, lessThan(room(t).top + 3 * 53 - 2));
+    expect(name.bottom, lessThan(room(t).top + 4 + 3 * 53 - 2));
 
     // Its lens grows by as much less as its tabs are lower.
     await show(names);
@@ -130,7 +133,7 @@ void main() {
     }
     final risen = lens(t).rect;
     expect(risen.width, closeTo(86 + 16 * 44 / 54, .1));
-    expect(risen.height, closeTo(44 + 16.6 * 44 / 54, .1));
+    expect(risen.height, closeTo(44 + 7 + 16.6 * 44 / 54, .1));
     await finger.up();
     await t.pumpAndSettle();
   });
@@ -169,7 +172,7 @@ void main() {
             shape(),
             count < 4 && leading != null && trailing != null
                 ? const GlassShape.capsule()
-                : const GlassShape.rounded(31),
+                : const GlassShape.rounded(35),
             reason: '$count tabs, $leading, $trailing',
           );
         }
@@ -228,7 +231,11 @@ void main() {
           closeTo((6 * size).ceilToDouble() + 24, 1e-9),
           reason: '$text',
         );
-        expect(room(t).size.height, closeTo(4 * place, 1e-9), reason: '$text');
+        expect(
+          room(t).size.height,
+          closeTo(4 * place + (place * 13.1 / 86).roundToDouble(), 1e-9),
+          reason: '$text',
+        );
         expectWordsWhole(t, find.byType(GlassTabBar), reason: '$text');
       }
     },
@@ -251,7 +258,10 @@ void main() {
         expect(m.dx, closeTo(r.size.width / 2, 1e-9));
       }
       expect(middles[3].dy, greaterThan(from));
-      expect(bottoms.reduce(math.max), lessThanOrEqualTo(r.size.height + 3));
+      expect(
+        bottoms.reduce(math.max),
+        lessThanOrEqualTo(r.size.height + 3 + 1e-9),
+      );
       await t.pumpAndSettle();
       expect(lens(t).rect.center.dy, closeTo(r.middle(3), 1e-6));
     },
@@ -307,14 +317,15 @@ void main() {
     },
   );
 
-  // The chosen icon, drawn in red on a grey rail: how far it reaches down the rail's middle and across it.
-  Rect glyph(Seen seen, double x) {
+  // The chosen icon, drawn in red on a grey rail: how far it reaches down the rail's middle and across it, from [from] down: a held lens
+  // reaches its neighbour's name, which it shows in red too.
+  Rect glyph(Seen seen, double x, {double from = 0}) {
     bool red(double x, double y) {
       final c = seen.colour(Offset(x, y));
       return c[0] - math.max(c[1], c[2]) > 60;
     }
 
-    var top = 0.0;
+    var top = from;
     while (!red(x, top)) {
       top++;
     }
@@ -357,13 +368,13 @@ void main() {
         for (var i = 0; i < 60; i++) {
           await t.pump(const Duration(milliseconds: 16));
         }
-        final risen = glyph(await see(t), middle),
+        final risen = glyph(await see(t), middle, from: rest.top - 4),
             rect = lens(t).rect,
             r = lens(t).room!,
             along = r.middle(tab),
-            high = (54 + 16.6) / 2;
+            high = (54 + 8 + 16.6) / 2;
         // As a bar's lens grows: 16 across, so 4 past the glass on each side, and a little more where it presses against an end.
-        final past = tab == 1 ? 8.0 : 10.1;
+        final past = tab == 1 ? 8.0 : 9.89;
         expect(rect.left, closeTo(-past, .1));
         expect(rect.right, closeTo(r.size.width + past, .1));
         // 16.6 along, but no further than 3 past the ends.
@@ -530,7 +541,7 @@ void main() {
 
     for (final words in [more.sublist(0, 2), more.sublist(0, 3), names, more]) {
       for (final ends in [false, true]) {
-        final own = ends && words.length <= 3 ? 52.0 : 31.0;
+        final own = ends && words.length <= 3 ? 52.0 : 35.0;
         testWidgets(
           '${words.length} tabs ${ends ? 'with a mark and a picture' : 'alone'}: a card\'s corners only in a place that makes it higher than it is',
           (t) async {
@@ -571,9 +582,9 @@ void main() {
       );
       await t.pumpWidget(at(32));
       expect(round(t), 26);
-      // 8 round the tabs' 216, and 20 round what stands above them.
-      await t.pumpWidget(at(400 - 8 - 216 - 20));
-      expect(round(t), 31);
+      // 8 round the tabs' 224, and 20 round what stands above them.
+      await t.pumpWidget(at(400 - 8 - 224 - 20));
+      expect(round(t), 35);
       await t.pumpWidget(at(32));
       expect(round(t), 26);
     });
@@ -581,7 +592,7 @@ void main() {
     testWidgets("with a Mac's sizes, stretched, is that of a Mac's cards", (
       t,
     ) async {
-      for (final (height, corner) in [(null, 26.0), (460.0, 12.0)]) {
+      for (final (height, corner) in [(null, 29.5), (460.0, 12.0)]) {
         await t.pumpWidget(
           stage(
             GlassSizes.desktop(child: rail(height: height)),
@@ -690,4 +701,136 @@ void main() {
       );
     }
   }
+  group("the chosen tab's mark", () {
+    // How much higher than its place the mark is, as a tab bar's is wider than its 86, in whole points.
+    double over(double place) => (place * 13.1 / 86).roundToDouble();
+    Rect mark(WidgetTester t) => lens(t).rect.shift(room(t).topLeft);
+    // A tab's icon fills the size its rail gives it, in a slot a point larger on each side at the usual size of text.
+    Widget filled() => Builder(
+      builder: (context) => SizedBox.square(
+        dimension: IconTheme.of(context).size,
+        child: ColoredBox(color: IconTheme.of(context).color!),
+      ),
+    );
+    Rect iconOver(WidgetTester t, Rect line) => find
+        .byType(ColoredBox)
+        .evaluate()
+        .map((e) => t.getRect(find.byWidget(e.widget)))
+        .firstWhere(
+          (r) =>
+              r.width == r.height &&
+              r.width >= 20 &&
+              r.bottom <= line.top &&
+              r.bottom > line.top - 8 &&
+              (r.center.dx - line.center.dx).abs() < 1,
+        );
+
+    for (final desk in [false, true]) {
+      for (final count in [2, 3]) {
+        for (final text in [1.0, 1.4]) {
+          for (final way in TextDirection.values) {
+            testWidgets(
+              "is higher than its place by a tab bar's share, with as much room above its icon as under its name: $count tabs between a mark and a picture, ${desk ? "a Mac's" : "a finger's"} sizes, text $text, ${way.name}",
+              (t) async {
+                final words = names.sublist(0, count);
+                for (var chosen = 0; chosen < count; chosen++) {
+                  index = chosen;
+                  Widget part = GlassTabBar.rail(
+                    tabs: [
+                      for (final word in words)
+                        GlassTab(label: word, icon: filled()),
+                    ],
+                    index: chosen,
+                    onChanged: (_) {},
+                    leading: const SizedBox.square(dimension: 32),
+                    trailing: const SizedBox.square(dimension: 28),
+                    semanticLabel: 'Sections',
+                  );
+                  if (desk) part = GlassSizes.desktop(child: part);
+                  await t.pumpWidget(stage(part, text: text, way: way));
+                  await t.pumpAndSettle();
+                  final place =
+                      t.getCenter(find.text(words[1]).first).dy -
+                      t.getCenter(find.text(words[0]).first).dy;
+                  final m = mark(t),
+                      line = t.getRect(find.text(words[chosen]).first);
+                  expect(
+                    m.height,
+                    closeTo(place + over(place), 1e-6),
+                    reason: 'tab $chosen',
+                  );
+                  expect(m.width, room(t).width, reason: 'tab $chosen');
+                  expect(
+                    m.center.dy,
+                    closeTo(room(t).top + lens(t).room!.middle(chosen), 1e-6),
+                    reason: 'tab $chosen, on its place',
+                  );
+                  // The icon's slot: a point larger on each side, by as much more as the text is larger.
+                  final icon = iconOver(t, line),
+                      slot = icon.inflate(icon.width / (desk ? 20 : 24));
+                  expect(
+                    (slot.top - m.top) - (m.bottom - line.bottom),
+                    closeTo(0, .5),
+                    reason:
+                        'tab $chosen: ${slot.top - m.top} above its icon, ${m.bottom - line.bottom} under its name',
+                  );
+                  expectWordsWhole(
+                    t,
+                    find.byType(GlassTabBar),
+                    reason: 'tab $chosen',
+                  );
+                }
+              },
+            );
+          }
+        }
+      }
+
+      testWidgets(
+        "lies as far from the rail's end as from its sides at the first tab and the last, and grows from its own height held and pulled, ${desk ? "a Mac's" : "a finger's"} sizes",
+        (t) async {
+          for (final chosen in [0, 3]) {
+            index = chosen;
+            final part = desk ? GlassSizes.desktop(child: rail()) : rail();
+            await t.pumpWidget(stage(part));
+            await t.pumpAndSettle();
+            final glass = t.getRect(find.byType(GlassTabBar)), m = mark(t);
+            final side = m.left - glass.left;
+            expect(glass.right - m.right, closeTo(side, 1e-6));
+            expect(
+              chosen == 0 ? m.top - glass.top : glass.bottom - m.bottom,
+              closeTo(side, 1e-6),
+              reason: 'tab $chosen',
+            );
+          }
+          // Held, and pulled along the rail, it grows from its own height by as much as a tab bar's does along it.
+          index = 1;
+          final part = desk ? GlassSizes.desktop(child: rail()) : rail();
+          await t.pumpWidget(stage(part));
+          await t.pumpAndSettle();
+          final rest = lens(t).rect.height, place = desk ? 44.0 : 54.0;
+          final finger = await t.startGesture(at(t, 1));
+          for (var i = 0; i < 40; i++) {
+            await t.pump(const Duration(milliseconds: 16));
+          }
+          expect(
+            lens(t).rect.height,
+            closeTo(rest + 16.6 * place / 54, .1),
+            reason: 'held',
+          );
+          for (var i = 0; i < 6; i++) {
+            await finger.moveBy(Offset(0, place / 12));
+            await t.pump(const Duration(milliseconds: 16));
+            expect(
+              lens(t).rect.height,
+              greaterThan(rest + 8 * place / 54),
+              reason: 'pulled, frame $i',
+            );
+          }
+          await finger.up();
+          await t.pumpAndSettle();
+        },
+      );
+    }
+  });
 }

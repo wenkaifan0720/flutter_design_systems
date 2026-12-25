@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'change.dart';
+import 'concentric.dart';
 import 'dim.dart';
 import 'fonts.dart';
 import 'group.dart';
@@ -18,7 +19,9 @@ import 'page.dart';
 import 'presence.dart';
 import 'programs.dart';
 import 'run.dart';
+import 'sizes.dart' show GlassSizes;
 import 'slab.dart';
+import 'source.dart' show GlassSourceBox;
 import 'style.dart';
 import 'tone.dart';
 import 'tones.dart';
@@ -44,8 +47,9 @@ class GlassScope extends StatelessWidget {
     this.reduceTransparency,
     this.accent,
     this.style,
+    this.tintAmount,
     this.child,
-  });
+  }) : assert(tintAmount == null || (tintAmount >= -1 && tintAmount <= 1));
 
   /// Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
   ///
@@ -61,17 +65,26 @@ class GlassScope extends StatelessWidget {
   /// How the glass on it looks and moves. When null it is as the page around this one has it, or [GlassStyle.standard].
   final GlassStyle? style;
 
+  /// How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where
+  /// glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more,
+  /// so that what is on it stands out more. When null it is as the page around this one has it, or 0.
+  ///
+  /// No platform tells an app where its user has set Apple's slider, so an app that wants to follow it offers a setting of its own. It may
+  /// change while the app runs: only the glass is drawn again. With Reduce Transparency glass is as Apple draws it then, whatever the amount,
+  /// and with Increase Contrast only its frost follows the amount, as on Apple's.
+  final double? tintAmount;
+
   /// The [style] of the glass at [context].
   static GlassStyle styleOf(BuildContext context) => pageStyle(context);
 
-  /// The [accent]'s colour at [context], for its brightness and contrast. While an alert, a confirmation dialog, a sheet or a popover is
-  /// over it, it is grey, as iOS greys the tint under them; what they show keeps its colour.
-  static Color accentOf(BuildContext context) =>
-      greyedTint(context) ??
-      pageAccent(context).resolve(
-        MediaQuery.platformBrightnessOf(context),
-        highContrast: Needs.of(context).contrast,
-      );
+  /// The [accent]'s colour at [context], for its brightness and contrast.
+  ///
+  /// While an alert, a confirmation dialog, a sheet or a popover is over the page, the page's controls in this colour are grey, as iOS has
+  /// them: a [GlassButton] or a [GlassSwitch] given it, a [GlassSlider]. Words and pictures in it keep it.
+  static Color accentOf(BuildContext context) => pageAccent(context).resolve(
+    MediaQuery.platformBrightnessOf(context),
+    highContrast: Needs.of(context).contrast,
+  );
 
   /// Whether glass at [context] lets through only a hint of the page, so that the colours on it can follow.
   static bool reduceTransparencyOf(BuildContext context) =>
@@ -93,10 +106,10 @@ class GlassScope extends StatelessWidget {
           context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent,
       child: Fonts(
         child: style == null
-            ? _Page(child: child)
+            ? _Page(amount: tintAmount, child: child)
             : GlassStyleScope(
                 style: style!,
-                child: _Page(child: child),
+                child: _Page(amount: tintAmount, child: child),
               ),
       ),
     ),
@@ -117,41 +130,82 @@ GlassAccent pageAccent(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent ??
     GlassAccent.blue;
 
-/// The page's accent between its tones, [dark] and [strong] each from 0 to 1 as the parts ease between them; grey while an alert, a sheet
-/// or a popover is over it.
+/// The page's accent between its tones, [dark] and [strong] each from 0 to 1 as the parts ease between them: for words, pictures and
+/// charts, which keep it under an alert, a sheet or a popover.
 Color accentTone(BuildContext context, double dark, double strong) =>
-    greyedTint(context) ?? pageAccent(context).tones.at(dark, strong);
+    pageAccent(context).tones.at(dark, strong);
 
-/// The same as a fill under white words ([AccentTones.underWhite]).
+/// The same for a control, which is grey while an alert, a sheet or a popover is over its page; [what] is in it.
+Color controlTone(
+  BuildContext context,
+  double dark,
+  double strong, [
+  Tinted what = Tinted.fill,
+]) => greyed(context, accentTone(context, dark, strong), what);
+
+/// The [tint] an app gives a control: grey as [controlTone] is when it is the page's accent, and any other colour as it is.
+Color controlTint(
+  BuildContext context,
+  Color tint, [
+  Tinted what = Tinted.fill,
+]) => tint == GlassScope.accentOf(context) ? greyed(context, tint, what) : tint;
+
+/// What glass a control dyes in [tint] is on its way to, as [controlTint] says: a grey, on which [words] read at 4.5:1 where they are given.
+GlassFade? controlFade(BuildContext context, Color tint, [Color? words]) {
+  if (tint != GlassScope.accentOf(context)) return null;
+  final fade = greyedGlass(context);
+  return fade == null || words == null
+      ? fade
+      : (to: strongTint(fade.to, words), share: fade.share);
+}
+
+/// The accent of a control as a fill under white words ([AccentTones.underWhite]).
 Color accentUnderWhite(BuildContext context, double dark, double strong) =>
-    greyedTint(context) ?? pageAccent(context).underWhite.at(dark, strong);
+    greyed(context, pageAccent(context).underWhite.at(dark, strong));
 
-/// Whether the page keeps the system's blue, which some parts draw apart from an app's own accent, as Apple does; not while it is grey.
+/// The same under a chosen row of a table or a list: with a Mac's sizes deeper ([AccentTones.chosenRow]).
+Color accentRow(BuildContext context, double dark, double strong) =>
+    GlassSizes.isDesktopOf(context)
+    ? greyed(context, pageAccent(context).chosenRow.at(dark, strong))
+    : accentUnderWhite(context, dark, strong);
+
+/// Whether the page keeps the system's blue, which some parts draw apart from an app's own accent, as Apple does.
 bool systemBlue(BuildContext context) =>
-    greyedTint(context) == null && pageAccent(context) == GlassAccent.blue;
+    pageAccent(context) == GlassAccent.blue;
 
 class _Page extends SingleChildRenderObjectWidget {
-  const _Page({super.child});
+  const _Page({required this.amount, super.child});
+
+  final double? amount;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderGlassScope(MediaQuery.devicePixelRatioOf(context));
+      _RenderGlassScope(MediaQuery.devicePixelRatioOf(context), amount);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderGlassScope).dpr = MediaQuery.devicePixelRatioOf(
-        context,
-      );
+      (renderObject as _RenderGlassScope)
+        ..dpr = MediaQuery.devicePixelRatioOf(context)
+        ..amount = amount;
 }
 
 class _RenderGlassScope extends RenderProxyBox {
-  _RenderGlassScope(this._dpr);
+  _RenderGlassScope(this._dpr, this._amount);
 
   double _dpr;
   set dpr(double v) {
     if (v == _dpr) return;
     _dpr = v;
     markNeedsPaint();
+  }
+
+  // See GlassScope.tintAmount. The glass reads it as it is drawn: a new amount draws it again, and nothing on the page paints again.
+  double? _amount;
+  set amount(double? v) {
+    if (v == _amount) return;
+    _amount = v;
+    _page.layer?.ownAmount = v;
+    markNeedsCompositedLayerUpdate();
   }
 
   final _page = LayerHandle<PageLayer>();
@@ -194,7 +248,8 @@ class _RenderGlassScope extends RenderProxyBox {
     final page = _page.layer ??= PageLayer();
     page
       ..size = size
-      ..dpr = _dpr;
+      ..dpr = _dpr
+      ..ownAmount = _amount;
     context.pushLayer(page, super.paint, offset);
     // Only now is it known which they are. [GlassPrograms.news] brings it back here once they have come: that frame is the first to show.
     if (_waits != null && GlassPrograms.ready) {
@@ -270,45 +325,80 @@ Rect keepInside(Rect grown, Rect rest, Rect room) {
 @immutable
 class GlassShape {
   /// Fully rounded ends; a circle when the sides are equal.
-  const GlassShape.capsule() : radius = null, bottom = null;
+  const GlassShape.capsule()
+    : radius = null,
+      bottom = null,
+      concentric = false,
+      uniform = false;
 
   /// A rectangle with corners of [radius] that ease into its sides.
-  const GlassShape.rounded(double this.radius, {this.bottom});
+  const GlassShape.rounded(double this.radius, {this.bottom})
+    : concentric = false,
+      uniform = false;
 
-  /// The corner radius, or null for fully rounded ends.
+  /// Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there
+  /// less the distance to the container's sides, the larger of the two. In a card of 26 a button 8 points in has corners of 18, and one in
+  /// the middle has none.
+  ///
+  /// The containers are a [GlassCard], a [GlassListSection]'s card, a [GlassSheet], a [GlassPopover], a box of the app's own in a
+  /// [GlassContainerShape], and the page where the platform tells how round the screen's corners are. No corner is less round than
+  /// [minimum], and with [uniform] all four are as round as the roundest. Where nothing holds the part it has corners of [minimum], or without
+  /// one the outline it has by itself.
+  ///
+  /// Glass in a [GlassGroup] has four alike, as round as the roundest.
+  /// What opens over the page, as a sheet, a popover or a menu, lies in nothing. A picture takes such corners with a [GlassConcentricClip].
+  ///
+  /// ```dart
+  /// GlassButton(shape: const GlassShape.concentric(minimum: 8), onPressed: save, child: const Text('Save'))
+  /// ```
+  const GlassShape.concentric({double? minimum, this.uniform = false})
+    : radius = minimum,
+      bottom = null,
+      concentric = true;
+
+  /// The corner radius, or null for fully rounded ends. The least of one where it is [concentric].
   final double? radius;
 
   /// The radius of the two lower corners where it is another one, as on a sheet that follows the corners of the screen. Glass in a [GlassGroup]
   /// has only one.
   final double? bottom;
 
+  /// Whether its corners follow those of what holds the part.
+  final bool concentric;
+
+  /// Whether all four of its [concentric] corners are as round as the roundest.
+  final bool uniform;
+
   /// The radius on a glass of [size].
   double resolve(Size size) =>
       math.min(radius ?? double.infinity, size.shortestSide / 2);
 
-  /// It as a path around [rect], for what is drawn along its edge.
-  Path path(Rect rect) {
-    final r = Radius.circular(resolve(rect.size)),
-        b = bottom == null
-            ? r
-            : Radius.circular(math.min(bottom!, rect.shortestSide / 2));
-    return Path()..addRSuperellipse(
-      RSuperellipse.fromRectAndCorners(
-        rect,
-        topLeft: r,
-        topRight: r,
-        bottomLeft: b,
-        bottomRight: b,
-      ),
+  /// Its four corners on a box of [size].
+  @internal
+  BorderRadius cornersOn(Size size) {
+    final r = Radius.circular(resolve(size));
+    return BorderRadius.vertical(
+      top: r,
+      bottom: bottom == null
+          ? r
+          : Radius.circular(math.min(bottom!, size.shortestSide / 2)),
     );
   }
 
-  @override
-  bool operator ==(Object other) =>
-      other is GlassShape && other.radius == radius && other.bottom == bottom;
+  /// It as a path around [rect], for what is drawn along its edge.
+  Path path(Rect rect) =>
+      Path()..addRSuperellipse(cornersOn(rect.size).toRSuperellipse(rect));
 
   @override
-  int get hashCode => Object.hash(radius, bottom);
+  bool operator ==(Object other) =>
+      other is GlassShape &&
+      other.radius == radius &&
+      other.bottom == bottom &&
+      other.concentric == concentric &&
+      other.uniform == uniform;
+
+  @override
+  int get hashCode => Object.hash(radius, bottom, concentric, uniform);
 }
 
 /// What comes out of a [Glass] and points at the thing it belongs to, as on a popover.
@@ -368,8 +458,12 @@ class Glass extends StatefulWidget {
     this.shape = const GlassShape.capsule(),
     this.brightness,
     this.tint,
+    @internal this.fade,
     this.touch,
     this.shown = true,
+    this.from,
+    this.union,
+    @internal this.name,
     this.tail,
     this.child,
   });
@@ -386,13 +480,43 @@ class Glass extends StatefulWidget {
   /// A colour to dye the glass in, for what matters most on a screen. Its opacity is the strength of the dye.
   final Color? tint;
 
+  /// What the [tint] is on its way to, while something presented greys it.
+  @internal
+  final GlassFade? fade;
+
   /// How it answers a finger; not at all when null. It takes no part in gestures: buttons and sliders on it work as usual.
   final GlassTouch? touch;
 
   /// Whether it is there. It comes and goes by itself when this changes, and keeps its place in the layout meanwhile and afterwards.
   ///
-  /// Glass fades in and out. In a [GlassGroup] it comes out of the nearest glass within reach and goes back into it.
+  /// Glass fades in and out. In a [GlassGroup] it comes out of the nearest glass within reach and goes back into it, or out of [from].
   final bool shown;
+
+  /// The glass this one comes out of and goes back into, by its key: a [Glass], a [GlassButton] or a [GlassButtonGroup], looked up in this
+  /// one's [GlassGroup], however far away.
+  ///
+  /// Where that glass goes as this one comes, or comes as this one goes, the one turns into the other, as two views of one glass effect ID
+  /// do in Apple's containers: the glass moves from the one's box to the other's in the shape of the one it turns into, and what lies on each
+  /// fades where it is. Without it, glass comes out of the nearest glass within reach and fades in where there is none, as Apple's does;
+  /// reaching for glass further away is this package's own. Rigid glass ([GlassFeel.stickiness] 0) fades where it is instead, and for people
+  /// who ask for less motion nothing crosses the page: glass out of reach fades where it is, as Apple's does.
+  ///
+  /// While it comes or goes, exactly one piece of its group may have this key; none or two is an error that names it.
+  final Key? from;
+
+  /// Glass of one union in its [GlassGroup] is drawn as one glass, as Apple's glassEffectUnion does: in the shape of the first of it, fitted
+  /// over the box around all of it as SwiftUI fits a shape to a frame, so that a capsule, round glass too, spans it with round ends and other
+  /// corners keep theirs. Only a circle, which [GlassShape] does not offer, would stay a circle in the middle of the box and leave the others
+  /// without glass, as Apple's does. What lies on each stays where it is, with its own touch, focus and name. It is the first one's glass
+  /// too, tint and all; clear and regular glass, which never share a group, never join.
+  ///
+  /// Glass that joins gives up its own glass at once and the union's springs over to it; glass that parts grows again where it is while the
+  /// union's springs back. Alone, or outside a group, it is drawn as it is without one.
+  final Object? union;
+
+  /// The key it goes by in its group where that isn't its own: a [GlassButton]'s.
+  @internal
+  final Key? name;
 
   /// Its tail, if any, which comes out of its box. It is read when the glass is painted, so it can be set where the glass is laid out.
   ///
@@ -406,11 +530,27 @@ class Glass extends StatefulWidget {
   State<Glass> createState() => _GlassState();
 }
 
+/// Gives the glass in [child] a [presence] that something else moves, as a bar's search does with the bar's other buttons. Glass that is
+/// not shown itself keeps its own. Not exported.
+@internal
+class GlassLed extends InheritedWidget {
+  /// Creates it.
+  const GlassLed({super.key, required this.presence, required super.child});
+
+  /// How far the glass is there.
+  final GlassPresence presence;
+
+  @override
+  bool updateShouldNotify(GlassLed old) => old.presence != presence;
+}
+
 class _GlassState extends State<Glass> with TickerProviderStateMixin {
   GlassMotion? _motion;
   GlassPresence? _presence;
   GlassChange? _change;
+  GlassUnite? _unite;
   GlassLook? _look;
+  double _grey = 0;
 
   @override
   void initState() {
@@ -429,10 +569,19 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     _watch();
     if (widget.shown != old.shown) {
-      (_presence ??= GlassPresence(
-        this,
-        shown: old.shown,
-      )).go(shown: widget.shown, still: Moves.of(context) == Moves.none);
+      (_presence ??= GlassPresence(this, shown: old.shown)).go(
+        shown: widget.shown,
+        still: Moves.of(context) == Moves.none,
+        steady: GlassSteady.of(context),
+      );
+    }
+    if (widget.union != old.union) {
+      (_unite ??= GlassUnite(this)).go(
+        from: old.union,
+        to: widget.union,
+        calm: Moves.of(context) == Moves.calm,
+        still: Moves.of(context) == Moves.none,
+      );
     }
   }
 
@@ -446,21 +595,33 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
     _motion?.dispose();
     _presence?.dispose();
     _change?.dispose();
+    _unite?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final look = lookOf(context, widget.kind, widget.brightness, widget.tint),
+    final look = lookOf(
+          context,
+          widget.kind,
+          widget.brightness,
+          widget.tint,
+          null,
+          widget.fade,
+        ),
         before = _look;
     _look = look;
     _motion?.feel = Moves.of(context) == Moves.all
         ? pageStyle(context).feel
         : GlassFeel.standard;
+    // A tint that greys under what is presented, or comes back, has its own time.
+    final grey = TintDimScope.maybeOf(context)?.share() ?? 0,
+        greying = grey != _grey && before?.tint != null && look.tint != null;
+    _grey = grey;
     if (before != null && before != look) {
       (_change ??= GlassChange(
         this,
-      )).go(before, look, still: Moves.of(context) == Moves.none);
+      )).go(before, look, still: greying || Moves.of(context) == Moves.none);
     }
     final held = switch (widget.child) {
       null => null,
@@ -475,22 +636,36 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
               ),
       ),
     };
-    return GlassPane(
-      look: look,
-      shape: widget.shape,
-      dpr: MediaQuery.devicePixelRatioOf(context),
-      touch: Moves.of(context).touch(widget.touch),
-      motion: _motion,
-      presence: _presence,
-      change: _change,
-      from: GlassFromBar.of(context, look),
-      tail: widget.tail,
-      // What lies on a pane is no pane.
-      child: held != null && look.thin > 0
-          ? GlassPanel(thin: 0, child: held)
-          : held,
+    return placedGlass(
+      context,
+      widget.shape,
+      builder: (shape) => _pane(look, shape, held),
     );
   }
+
+  Widget _pane(GlassLook look, GlassShape shape, Widget? held) => GlassPane(
+    look: look,
+    shape: shape,
+    dpr: MediaQuery.devicePixelRatioOf(context),
+    touch: Moves.of(context).touch(widget.touch),
+    motion: _motion,
+    presence: widget.shown && !(_presence?.changing ?? false)
+        ? context.dependOnInheritedWidgetOfExactType<GlassLed>()?.presence ??
+              _presence
+        : _presence,
+    change: _change,
+    from: GlassFromBar.of(context, look),
+    id: widget.name ?? widget.key,
+    source: widget.from,
+    union: widget.union,
+    unite: _unite,
+    tail: widget.tail,
+    share: context.dependOnInheritedWidgetOfExactType<GlassShared>()?.share,
+    // What lies on a pane is no pane.
+    child: held != null && look.thin > 0
+        ? GlassPanel(thin: 0, child: held)
+        : held,
+  );
 
   // Clear glass turns dark for people who ask for less transparency or more contrast, and words and icons without a colour of their own
   // turn white with it.
@@ -514,6 +689,18 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
 /// How much there is of glass and of what lies on it, 0 to 1 each, where one of them comes or goes before the other.
 typedef GlassShare = ({double glass, double words});
 
+/// Says how much there is of the glass in [child] and of what lies on it. Not exported.
+class GlassShared extends InheritedWidget {
+  /// Creates it.
+  const GlassShared({super.key, required this.share, required super.child});
+
+  /// How much; all when null.
+  final GlassShare? share;
+
+  @override
+  bool updateShouldNotify(GlassShared old) => old.share != share;
+}
+
 /// One pane of glass with everything that moves it.
 class GlassPane extends SingleChildRenderObjectWidget {
   /// Creates it.
@@ -527,6 +714,10 @@ class GlassPane extends SingleChildRenderObjectWidget {
     this.presence,
     this.change,
     this.from,
+    this.id,
+    this.source,
+    this.union,
+    this.unite,
     this.drop,
     this.tail,
     this.share,
@@ -557,19 +748,33 @@ class GlassPane extends SingleChildRenderObjectWidget {
   /// The look of a bar it comes out of and how much of its own it has (see [GlassFromBar]); while it changes look, this goes first.
   final ({GlassLook look, double share})? from;
 
+  /// Its key in its group, and the key of the glass it comes out of; see [Glass.from].
+  final Key? id, source;
+
+  /// The glass it is drawn as one with; see [Glass.union].
+  final Object? union;
+
+  /// How far it is one with the rest of its [union] while it joins or parts.
+  final GlassUnite? unite;
+
   /// What is different about it on its way out of other glass.
   final GlassDrop? drop;
 
   /// See [Glass.tail].
   final ValueListenable<GlassTail?>? tail;
 
-  /// How much there is of it and of what lies on it; all when null. Not for glass in a [GlassGroup].
+  /// How much there is of it and of what lies on it; all when null. In a [GlassGroup], pieces that touch have as much glass as the one that has
+  /// most.
   final GlassShare? share;
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderGlass(look, shape, dpr, touch, motion, presence, change)
         ..from = from
+        ..id = id
+        ..source = source
+        ..union = union
+        ..unite = unite
         ..drop = drop
         ..tail = tail
         ..share = share;
@@ -579,6 +784,10 @@ class GlassPane extends SingleChildRenderObjectWidget {
       (renderObject as _RenderGlass)
         ..update(look, shape, dpr, touch, motion, presence, change)
         ..from = from
+        ..id = id
+        ..source = source
+        ..union = union
+        ..unite = unite
         ..drop = drop
         ..tail = tail
         ..share = share;
@@ -603,7 +812,7 @@ void unmarkToned(RenderObject? pane) {
   if (pane.attached) pane.markNeedsPaint();
 }
 
-class _RenderGlass extends RenderProxyBox {
+class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
   _RenderGlass(
     this._look,
     this._shape,
@@ -627,6 +836,30 @@ class _RenderGlass extends RenderProxyBox {
   GlassMotion? _motion;
   GlassPresence? _presence;
   GlassChange? _change;
+
+  @override
+  GlassLook get look => _look;
+  @override
+  GlassShape get shape => _shape;
+  @override
+  GlassTouch? get touch => _touch;
+  @override
+  GlassMotion? get motion => _motion;
+  @override
+  GlassChange? get change => _change;
+  @override
+  ContainerLayer? get held => _glass.layer;
+
+  @override
+  bool get lent => _lent;
+  bool _lent = false;
+  @override
+  set lent(bool value) {
+    if (value == _lent) return;
+    _lent = value;
+    // It may have left the page while it was lent.
+    if (attached) markNeedsPaint();
+  }
 
   void update(
     GlassLook look,
@@ -657,8 +890,33 @@ class _RenderGlass extends RenderProxyBox {
     }
     if (look == _look && shape == _shape && dpr == _dpr) return;
     _look = look;
+    if (shape != _shape) {
+      if (attached) changesOf(_shape)?.removeListener(markNeedsPaint);
+      if (attached) changesOf(shape)?.addListener(markNeedsPaint);
+    }
     _shape = shape;
     _dpr = dpr;
+    markNeedsPaint();
+  }
+
+  /// See [GlassPane.id].
+  Key? id, source;
+
+  /// See [GlassPane.union].
+  Object? get union => _union;
+  Object? _union;
+  set union(Object? value) {
+    if (value == _union) return;
+    _union = value;
+    markNeedsPaint();
+  }
+
+  GlassUnite? _unite;
+  set unite(GlassUnite? value) {
+    if (value == _unite) return;
+    if (attached) _unite?.removeListener(markNeedsPaint);
+    _unite = value;
+    if (attached) _unite?.addListener(markNeedsPaint);
     markNeedsPaint();
   }
 
@@ -674,18 +932,22 @@ class _RenderGlass extends RenderProxyBox {
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
+    changesOf(_shape)?.addListener(markNeedsPaint);
     _tail?.addListener(markNeedsPaint);
     _motion?.addListener(_posed);
     _presence?.addListener(_changed);
     _change?.addListener(markNeedsPaint);
+    _unite?.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
+    changesOf(_shape)?.removeListener(markNeedsPaint);
     _tail?.removeListener(markNeedsPaint);
     _change?.removeListener(markNeedsPaint);
     _motion?.removeListener(_posed);
     _presence?.removeListener(_changed);
+    _unite?.removeListener(markNeedsPaint);
     super.detach();
   }
 
@@ -746,6 +1008,7 @@ class _RenderGlass extends RenderProxyBox {
           kind: event.kind,
           dark: _look.dark,
           dyed: _look.tint != null,
+          filmed: (_look.optics?.rimFilm ?? 0) > 0,
         );
       case PointerMoveEvent():
         motion.move(event.pointer, event.localPosition);
@@ -917,6 +1180,39 @@ class _RenderGlass extends RenderProxyBox {
     return (fewestBoxes(found), mixed ? null : ink);
   }
 
+  // What the words on clear glass were like when it last lay still, untouched, and whether it was dark then; null where it holds none.
+  ({bool white, bool dark})? _wordsWere;
+
+  // Whether white words lie on clear glass of this [look]. Only while it lies [still] can they tell: on its way from light to dark they are
+  // on theirs, and black words end white, while an app's own white ones on light glass stay as they are.
+  bool _whiteOn(GlassLook look, {required bool still}) {
+    if (look.kind != GlassKind.clear || look.optics != null) return false;
+    if (still || _wordsWere == null) {
+      final (boxes, ink) = _words();
+      _wordsWere = boxes.isEmpty && !_drawnOn(child)
+          ? null
+          : (white: ink == null ? look.dark : ink > .5, dark: look.dark);
+    }
+    return switch (_wordsWere) {
+      null => false,
+      (:final white, :final dark) =>
+        white == dark && look.dark != dark ? look.dark : white,
+    };
+  }
+
+  // Whether anything draws on it, as a symbol painted on a canvas as large as its button.
+  static bool _drawnOn(RenderObject? o) {
+    if (o == null) return false;
+    if (o is RenderImage ||
+        o is RenderCustomPaint &&
+            (o.painter != null || o.foregroundPainter != null)) {
+      return true;
+    }
+    var found = false;
+    o.visitChildren((child) => found = found || _drawnOn(child));
+    return found;
+  }
+
   final _glass = LayerHandle<GlassLayer>();
 
   @override
@@ -953,13 +1249,23 @@ class _RenderGlass extends RenderProxyBox {
         look.optics == null || _drop != null
         ? (const [], null)
         : found ??= _words();
+    final tail = _tail?.value?.resolve(size),
+        corners = switch (_shape.cornersOn(size)) {
+          final c => [
+            for (final r in [
+              c.topLeft,
+              c.topRight,
+              c.bottomLeft,
+              c.bottomRight,
+            ])
+              r.x,
+          ],
+        };
     GlassLaws laws(GlassLook look) => GlassLaws(
       size: size,
-      radius: _shape.resolve(size),
-      foot: _shape.bottom == null
-          ? null
-          : math.min(_shape.bottom!, size.shortestSide / 2),
-      tail: _tail?.value?.resolve(size),
+      radius: math.max(corners[0], corners[1]),
+      corners: tail == null ? corners : null,
+      tail: tail,
       kind: look.kind,
       dark: look.dark,
       dense: look.dense,
@@ -968,15 +1274,26 @@ class _RenderGlass extends RenderProxyBox {
       read: look.read,
       rounded: _shape.radius == null,
       tint: look.tint,
+      fade: look.fade,
       optics: look.optics,
       words: words(look).$1,
       wordInk: words(look).$2,
+      white: _whiteOn(
+        look,
+        still:
+            before == null && _drop == null && identical(pose, GlassPose.rest),
+      ),
       thin: look.thin,
       thickest: _drop?.thick,
     );
     layer
       ..there = _share
-      ..toned = _toned > 0;
+      ..lent = _lent
+      ..toned = _toned > 0
+      ..id = id
+      ..source = source
+      ..union = _union
+      ..unite = _unite;
     layer.set(
       laws(_look),
       offset,
@@ -986,7 +1303,8 @@ class _RenderGlass extends RenderProxyBox {
       before: before == null ? null : laws(before),
       share: from?.share ?? _change?.share ?? 1,
     );
-    final turn = _turn;
+    // Lent, what lies on it is moved with the glass that is drawn for it.
+    final turn = _lent ? null : _turn;
     context.pushLayer(
       layer,
       turn == null
@@ -1036,12 +1354,24 @@ class GlassLayer extends PaneLayer {
   /// Whether toned words lie on it; see [GlassToned].
   bool toned = false;
 
+  /// Whether it is drawn elsewhere; see [GlassSourceBox].
+  bool lent = false;
+
   /// Device pixels per point.
   double get dpr => _dpr;
   double _dpr = 1;
 
   /// The group that draws it, if any.
   GlassGroupLayer? group;
+
+  /// Its key in its group, and the key of the glass it comes out of; see [Glass.from].
+  Key? id, source;
+
+  /// The glass it is drawn as one with in its group, and how far it is one with it; see [Glass.union].
+  Object? union;
+
+  /// See [union].
+  GlassUnite? unite;
 
   /// What to draw, and where in the parent layer.
   void set(
@@ -1082,13 +1412,15 @@ class GlassLayer extends PaneLayer {
   @override
   Iterable<Pane> panes(PageLayer page) {
     _slab.mark = null;
-    return group == null ? [_slab] : const [];
+    return group == null && !lent && there?.glass != 0 ? [_slab] : const [];
   }
 
   /// Has its glass draw [mark] in this frame, if it can; [turn] is the way from the mark's device pixels to the page's, which must be this
   /// glass's own but for where it begins.
   bool take(PaneMark mark, List<double> turn, PageLayer page) {
-    if (group != null || there != null || !_slab.takesMark) return false;
+    if (group != null || lent || there != null || !_slab.takesMark) {
+      return false;
+    }
     final own = _slab.placed(page);
     for (var i = 0; i < 4; i++) {
       if ((own[i] - turn[i]).abs() > 1e-6) return false;
@@ -1099,6 +1431,7 @@ class GlassLayer extends PaneLayer {
 
   @override
   void addToScene(ui.SceneBuilder builder) {
+    if (lent) return;
     if (group case final group?) return group.draw(builder, this);
     final fade = 255 * (_presence?.fade ?? 1),
         whole = (fade * (there?.glass ?? 1)).round(),
@@ -1122,18 +1455,37 @@ class GlassLayer extends PaneLayer {
       part(content, () {
         // Toned words are a step from the glass under them: where they fade apart from it, their layer starts from the glass, not from
         // nothing. Elsewhere in it the glass lies on itself and shows as it is.
-        if (toned) part(whole, () => _slab.draw(builder));
+        if (toned && content < 255) {
+          part(whole, () => _slab.draw(builder));
+        }
         addContent(builder);
       });
     }
 
-    if (builder is! PageRecorder) return draw();
+    if (builder is! PageRecorder || there?.glass == 0) return draw();
     _slab.prepare(builder);
     builder.glass(_slab.box(builder.page), draw);
   }
 
-  /// What is on the glass. The light of a touch falls on it as it does on the glass.
-  void addContent(ui.SceneBuilder builder) {
+  /// The glass that [layer] lies on, if any.
+  static GlassLayer? under(Layer layer) {
+    var l = layer.parent;
+    while (l != null && l is! GlassLayer) {
+      l = l.parent;
+    }
+    return l as GlassLayer?;
+  }
+
+  /// The glass alone, once more, for what lies on it in a layer of its own.
+  void addGlass(ui.SceneBuilder builder) => switch (group) {
+    _ when lent => null,
+    final group? => group.addGlass(builder, this),
+    _ => _slab.draw(builder),
+  };
+
+  /// What is on the glass. The light of a touch falls on it as it does on the glass. Without [withToned] it leaves out the toned words and
+  /// fills ([GlassToned]), which [addToned] adds alone.
+  void addContent(ui.SceneBuilder builder, {bool withToned = true}) {
     final pose = _pose,
         lit =
             pose.light + pose.lift > 0 &&
@@ -1163,12 +1515,15 @@ class GlassLayer extends PaneLayer {
     // Toned words are a step from the glass under them, and the light's layer would part them from it: they are left out of it and added
     // after it, where they take the light that is on the glass.
     final apart = lit && toned;
-    GlassToneLayer.hidden = apart;
+    GlassToneLayer.hidden = apart || !withToned;
     addChildrenToScene(builder);
     GlassToneLayer.hidden = false;
     if (lit) builder.pop();
-    if (apart) _addToned(this, builder);
+    if (apart && withToned) _addToned(this, builder);
   }
+
+  /// Adds only the toned words and fills on the glass, each in what moves and clips it there; see [addContent].
+  void addToned(ui.SceneBuilder builder) => _addToned(this, builder);
 
   // The toned words in [layer], each in what moves and clips it there, the rest left out.
   static void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
@@ -1199,6 +1554,14 @@ class GlassLayer extends PaneLayer {
             builder.pushClipRect(clipRect, clipBehavior: clipBehavior);
           case ClipRRectLayer(:final clipRRect?, :final clipBehavior):
             builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior);
+          case ClipRSuperellipseLayer(
+            :final clipRSuperellipse?,
+            :final clipBehavior,
+          ):
+            builder.pushClipRSuperellipse(
+              clipRSuperellipse,
+              clipBehavior: clipBehavior,
+            );
           case ClipPathLayer(:final clipPath?, :final clipBehavior):
             builder.pushClipPath(clipPath, clipBehavior: clipBehavior);
           case FollowerLayer() when child.getLastTransform() != null:

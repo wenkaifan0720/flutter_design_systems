@@ -2,6 +2,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'concentric.dart';
 import 'glass.dart';
 import 'run.dart';
 import 'scaled.dart';
@@ -35,11 +36,15 @@ class GlassFocusRing extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Ring(
-    shown: shown,
-    shape: shape,
-    lap: inside ? Ring.wide : 0,
-    child: child,
+  Widget build(BuildContext context) => placed(
+    shape,
+    without: const GlassShape.capsule(),
+    builder: (shape) => Ring(
+      shown: shown,
+      shape: shape,
+      lap: inside ? Ring.wide : 0,
+      child: child,
+    ),
   );
 }
 

@@ -76,6 +76,34 @@ void main() {
     },
   );
 
+  testWidgets('its card has a soft shadow under it, or none', (t) async {
+    await ready(t);
+    Future<int> under({required bool shadow, VoidCallback? onPressed}) async {
+      await t.pumpWidget(
+        stage(
+          SizedBox(
+            width: 320,
+            child: GlassStat(
+              label: 'Steps today',
+              value: '8,412',
+              shadow: shadow,
+              onPressed: onPressed,
+            ),
+          ),
+          color: page,
+        ),
+      );
+      final card = t.getRect(find.byType(GlassStat));
+      final seen = await see(t);
+      return seen.colour(card.bottomCenter + const Offset(0, 6))[0];
+    }
+
+    for (final press in [null, () {}]) {
+      expect(await under(shadow: true, onPressed: press), lessThan(236));
+      expect(await under(shadow: false, onPressed: press), 0xF2);
+    }
+  });
+
   testWidgets(
     'a rise is green and a fall red, unless less is better; the colour is never alone',
     (t) async {

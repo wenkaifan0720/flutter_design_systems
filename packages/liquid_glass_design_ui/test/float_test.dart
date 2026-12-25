@@ -414,15 +414,14 @@ void main() {
         await t.pumpAndSettle();
         expect(ran, ['Favorite']);
         expect(find.byKey(const Key('tile')), findsOneWidget);
-        final shown = t.widget<Opacity>(
-          find
-              .ancestor(
-                of: find.byKey(const Key('tile')),
-                matching: find.byType(Opacity),
-              )
-              .first,
+        expect(
+          t.getRect(find.byKey(const Key('tile'))),
+          Rect.fromCenter(
+            center: const Offset(220, 420),
+            width: 180,
+            height: 180,
+          ),
         );
-        expect(shown.opacity, 1);
       },
     );
 
@@ -465,32 +464,21 @@ void main() {
       expect(ran, isEmpty);
     });
 
-    testWidgets('hides the tile while it is lifted', (t) async {
+    testWidgets('leaves its place in the page empty while it is lifted', (
+      t,
+    ) async {
       await show(t);
       await hold(t);
-      final anchor = find
-          .byWidgetPredicate(
-            (w) => w is ColoredBox && w.key == const Key('tile'),
-          )
-          .evaluate()
-          .firstWhere(
-            (e) => find
-                .descendant(
-                  of: find.byType(CustomMultiChildLayout),
-                  matching: find.byKey(const Key('tile')),
-                )
-                .evaluate()
-                .every((l) => l != e),
-          );
-      final hidden = t.widget<Opacity>(
-        find
-            .ancestor(
-              of: find.byElementPredicate((e) => e == anchor),
-              matching: find.byType(Opacity),
-            )
-            .first,
+      expect(find.byKey(const Key('tile')), findsOneWidget);
+      expect(liftedOne(), findsOneWidget);
+      expect(
+        t.getRect(find.byType(GlassContextMenu)),
+        Rect.fromCenter(
+          center: const Offset(220, 420),
+          width: 180,
+          height: 180,
+        ),
       );
-      expect(hidden.opacity, 0);
     });
   });
 

@@ -32,8 +32,11 @@ const _openers = [
 
 // Where the arrow is right, though the check reads a control.
 bool _allowed(String part, String problem) =>
-    // A bubble opens its menu under a right-click; a plain click does nothing.
-    part == 'Chat bubble' && problem.startsWith('a control "') ||
+    // A bubble opens its menu under a right-click; a plain click does nothing. The composer's shows what was sent as bubbles.
+    (part == 'Chat bubble' || part == 'Composer') &&
+        problem.startsWith('a control "') &&
+        !problem.contains('"Send"') &&
+        !problem.contains('"Add"') ||
     // A chart is read by a pointer resting on it, as the check allows the others, which have no name of their own.
     problem.startsWith('a control "Total"') ||
     // A click just above or under a stepper's capsule, in the room round it, steps nothing.

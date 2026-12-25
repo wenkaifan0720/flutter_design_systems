@@ -3,8 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show inGlassBar;
 import 'faint.dart';
+import 'dim.dart' show Tinted, greyed;
 import 'glass.dart';
 import 'laws.dart';
+import 'lists.dart' show RowEnd;
+import 'mac_bezel.dart';
 import 'menu.dart';
 import 'menu_item.dart';
 import 'on_glass.dart';
@@ -43,9 +46,13 @@ const _glassBlue = Tones(
 /// in the accent, turning all accent as the grouped page colour comes. With [glass] it is a glass capsule instead, for a toolbar or over a photo. At the end of a [GlassListRow] its menu opens over it, as in
 /// an iPhone list; standing alone on a page, under its words.
 ///
+/// With a Mac's sizes ([GlassSizes]), off [glass], it is AppKit's pop-up button: a grey button 24 high, the value in the text's colour and a
+/// chevron up over a chevron down at its end, as wide as its longest option unless it is given a width; in a list's row, as SwiftUI draws
+/// a form's picker, the value with the chevrons in a grey disc after it.
+///
 /// It is a [GlassMenu]: a tap opens it, a finger that rests on it can slide on to an option and choose it by letting go, and the keys go
-/// through the options. With a Mac's sizes ([GlassSizes]) it is 24 high, 28 on glass and 36 in a bar, its words 13, and a mouse and the keys
-/// open a Mac's menu over it, the option chosen over the button's words. A screen reader hears a button named [semanticLabel] with the value after it. With [onChanged] null it can't be
+/// through the options. With a Mac's sizes it is 24 high, 28 on glass and 36 in a bar, its words 13, and a mouse and the keys open a Mac's
+/// menu over it, the option chosen over the button's words. A screen reader hears a button named [semanticLabel] with the value after it. With [onChanged] null it can't be
 /// used: grey, or faint on glass.
 ///
 /// ```dart
@@ -98,7 +105,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
-  // How far in its words start on glass, with a Mac's sizes.
+  // How far in its words start on glass and on AppKit's pop-up button, with a Mac's sizes.
   static const _deskStart = 12.0;
 
   String _label(T option) => labelOf?.call(option) ?? '$option';
@@ -115,11 +122,15 @@ class GlassMenuPicker<T> extends StatelessWidget {
     // 17, 21 and 23 points, and so under its name at accessibility 2 (93.3 for the words 100.7 to 140.4); its end 13.6 points past the
     // chevrons standing alone. Near the top of the screen it keeps under the safe area.
     final under = glass ? null : -(.597 * s + 7);
-    Widget menu(Widget child) => GlassMenu(
+    Widget menu(Widget child, {bool framed = false, double? over}) => GlassMenu(
       kind: kind,
       glass: glass,
+      framed: framed,
+      shape: framed
+          ? const GlassShape.rounded(macCorner)
+          : const GlassShape.capsule(),
       below: under,
-      over: glass ? _deskStart : 0,
+      over: over ?? (glass ? _deskStart : 0),
       brightness: brightness,
       semanticLabel: semanticLabel == null ? shown : '$semanticLabel, $shown',
       // Values keep their order wherever the menu opens, as one looks for them by it.
@@ -136,6 +147,27 @@ class GlassMenuPicker<T> extends StatelessWidget {
       // The value is in the button's name.
       child: ExcludeSemantics(child: child),
     );
+    if (!glass && desk) {
+      final labels = [for (final option in options) _label(option)];
+      var chosen = options.indexOf(value);
+      if (chosen < 0) {
+        labels.add(shown);
+        chosen = labels.length - 1;
+      }
+      final inRow = RowEnd.of(context);
+      return menu(
+        _MacPopUp(
+          labels: labels,
+          chosen: chosen,
+          off: onChanged == null,
+          inRow: inRow,
+          size: sizes.body,
+          brightness: brightness,
+        ),
+        framed: true,
+        over: inRow ? 0 : _deskStart,
+      );
+    }
     if (!glass) {
       return TonesChange(
         brightness: brightness,
@@ -146,7 +178,7 @@ class GlassMenuPicker<T> extends StatelessWidget {
               ? _off.at(dark, strong)
               : (onGlass
                     ? _labelInk.at(dark, strong)
-                    : accentTone(context, dark, strong));
+                    : controlTone(context, dark, strong, Tinted.words));
           final chevrons = onGlass
               ? _chevronsOnGlass(context, dark, strong)
               : ink;
@@ -231,12 +263,131 @@ class GlassMenuPicker<T> extends StatelessWidget {
   }
 }
 
+// A Mac's pop-up button, as AppKit draws it off screen (macOS 27.3, at 2 pixels a point): the grey ground 24 high and 6 round at its
+// corners, darker while held; its words 12 in from its start, the chevrons' middle 13.75 in from its end and 22.15 past the end of the
+// longest option's words, so that it is as wide as that one with 47.9 more (148.5 for 'Workshop series' at 100.6). In a list's row, as
+// SwiftUI draws a grouped form's picker: no ground behind the value, the chevrons in a grey disc 20 across, 12.5 after the value.
+class _MacPopUp extends StatefulWidget {
+  const _MacPopUp({
+    required this.labels,
+    required this.chosen,
+    required this.off,
+    required this.inRow,
+    required this.size,
+    required this.brightness,
+  });
+
+  final List<String> labels;
+  final int chosen;
+  final bool off, inRow;
+  final double size;
+  final Brightness? brightness;
+
+  @override
+  State<_MacPopUp> createState() => _MacPopUpState();
+}
+
+class _MacPopUpState extends State<_MacPopUp> {
+  bool _down = false;
+
+  void _up() => _down ? setState(() => _down = false) : null;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    behavior: HitTestBehavior.opaque,
+    onPointerDown: widget.off ? null : (_) => setState(() => _down = true),
+    onPointerUp: (_) => _up(),
+    onPointerCancel: (_) => _up(),
+    child: TonesChange(
+      brightness: widget.brightness,
+      builder: (context, dark, strong) {
+        final ink = (widget.off ? macOffInk : macInk).at(dark, strong),
+            ground =
+                (widget.off
+                        ? macOffGround
+                        : _down
+                        ? macHeld
+                        : macGround)
+                    .at(dark, strong);
+        Text words(String text) => Text(
+          text,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: widget.size, color: ink),
+        );
+        final chevrons = MacPopUpChevrons(color: ink);
+        if (widget.inRow) {
+          // SwiftUI's picker in a form: the value, 12.5 and a disc of 20 holding the chevrons, its edge 3.5 further in than a switch's or a
+          // stepper's.
+          return Padding(
+            padding: const EdgeInsetsDirectional.only(end: 3.5),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(child: words(widget.labels[widget.chosen])),
+                const SizedBox(width: 12.5),
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    shape: const CircleBorder(),
+                    color: ground,
+                  ),
+                  child: SizedBox.square(
+                    dimension: 20,
+                    child: Center(child: chevrons),
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+        return ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 24),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: ground,
+              borderRadius: const BorderRadius.all(Radius.circular(macCorner)),
+            ),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(
+                GlassMenuPicker._deskStart,
+                2,
+                13.75 - 4,
+                2,
+              ),
+              // As wide as the longest option, or as the room it is given, its chevrons at the end.
+              child: IntrinsicWidth(
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: IndexedStack(
+                        index: widget.chosen,
+                        alignment: AlignmentDirectional.centerStart,
+                        children: [for (final l in widget.labels) words(l)],
+                      ),
+                    ),
+                    const SizedBox(width: 22.15 - 4),
+                    chevrons,
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
 Color _chevronsOnGlass(BuildContext context, double dark, double strong) =>
     onPane(
       context,
-      systemBlue(context)
-          ? _glassBlue.at(dark, strong)
-          : accentTone(context, dark, strong),
+      greyed(
+        context,
+        systemBlue(context)
+            ? _glassBlue.at(dark, strong)
+            : accentTone(context, dark, strong),
+        Tinted.words,
+      ),
       dark,
     );
 

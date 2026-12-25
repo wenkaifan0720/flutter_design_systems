@@ -7,6 +7,7 @@ import 'button.dart';
 import 'glass.dart';
 import 'group.dart';
 import 'laws.dart';
+import 'motion.dart' show GlassSteady;
 import 'run.dart';
 import 'sizes.dart';
 
@@ -35,6 +36,10 @@ class GlassFabAction {
 /// A tap, Enter or Space opens and closes it; a tap beside it or Escape closes it. The actions lie along [direction], each out of its
 /// neighbour; with Reduce Motion they fade. Keep [open] and [onOpenChanged] to hold it from outside, or leave them for it to hold itself.
 ///
+/// Its actions are as large beside it as a finger's 48 beside its 56, or with a Mac's sizes 28 beside 36, at any [diameter], and their icons
+/// and the room between them go with them. It comes to rest at once: after a press it goes back to its size without passing it, and as its
+/// actions come out of it or go back in it swells a little, once and round its middle; rigid glass ([GlassFeel.growth] 0) doesn't swell.
+///
 /// ```dart
 /// GlassFab(
 ///   icon: const Icon(Symbols.add),
@@ -58,7 +63,7 @@ class GlassFab extends StatefulWidget {
     this.direction = AxisDirection.up,
     this.diameter,
     this.actionDiameter,
-    this.spacing = 12,
+    this.spacing,
     this.tint,
     this.color,
     this.kind = GlassKind.regular,
@@ -86,11 +91,16 @@ class GlassFab extends StatefulWidget {
   /// Where the actions lie: above it (up), or along a bar (left, right).
   final AxisDirection direction;
 
-  /// How large the button and its actions are: 56 and 48 when null, and 36 and 28 with a Mac's sizes ([GlassSizes]).
-  final double? diameter, actionDiameter;
+  /// How large the button is: 56 when null, and 36 with a Mac's sizes ([GlassSizes]).
+  final double? diameter;
 
-  /// How far apart they are.
-  final double spacing;
+  /// How large its actions are. When null they follow [diameter]: 48 at 56, and with a Mac's sizes 28 at 36, the same share at any other
+  /// diameter. Their icons are half as large as they are.
+  final double? actionDiameter;
+
+  /// How far apart the button and its actions are: when null 12 at the button's usual size, and more or less as [diameter] makes it larger
+  /// or smaller.
+  final double? spacing;
 
   /// The button's colour; the page's accent when null.
   final Color? tint;
@@ -182,6 +192,12 @@ class _GlassFabState extends State<GlassFab> {
         dir = widget.direction,
         empty = widget.actions.isEmpty;
     final horizontal = dir == AxisDirection.left || dir == AxisDirection.right;
+    // The actions and the room between them follow the button's size, at a Mac's sizes too.
+    final usual = desk ? 36.0 : 56.0,
+        diameter = widget.diameter ?? usual,
+        actionDiameter =
+            widget.actionDiameter ?? diameter * (desk ? 28 / 36 : 48 / 56),
+        spacing = widget.spacing ?? 12 * diameter / usual;
     final icon = widget.openIcon == null
         ? AnimatedRotation(
             turns: open ? .125 : 0,
@@ -200,7 +216,7 @@ class _GlassFabState extends State<GlassFab> {
       expanded: empty ? null : open,
       onPressed: empty ? null : () => _set(!open),
       focusNode: _button,
-      diameter: widget.diameter ?? (desk ? 36 : 56),
+      diameter: diameter,
       kind: widget.kind,
       brightness: widget.brightness,
       tint: widget.tint ?? GlassScope.accentOf(context),
@@ -215,7 +231,7 @@ class _GlassFabState extends State<GlassFab> {
             _set(false);
             action.onPressed();
           },
-          diameter: widget.actionDiameter ?? (desk ? 28 : 48),
+          diameter: actionDiameter,
           kind: widget.kind,
           brightness: widget.brightness,
           shown: i < _out,
@@ -233,22 +249,24 @@ class _GlassFabState extends State<GlassFab> {
               _button.requestFocus();
             },
         },
-        // Its pieces lie as far apart as the group reaches, so they rest round and each comes out of its neighbour.
-        child: GlassGroup(
-          spacing: widget.spacing,
-          child: Flex(
-            direction: horizontal ? Axis.horizontal : Axis.vertical,
-            mainAxisSize: MainAxisSize.min,
-            spacing: widget.spacing,
-            verticalDirection: dir == AxisDirection.up
-                ? VerticalDirection.up
-                : VerticalDirection.down,
-            textDirection: dir == AxisDirection.left
-                ? TextDirection.rtl
-                : dir == AxisDirection.right
-                ? TextDirection.ltr
-                : null,
-            children: [button, ...actions],
+        // Its pieces lie as far apart as the group reaches, so they rest round and each comes out of its neighbour, and come to rest at once.
+        child: GlassSteady(
+          child: GlassGroup(
+            spacing: spacing,
+            child: Flex(
+              direction: horizontal ? Axis.horizontal : Axis.vertical,
+              mainAxisSize: MainAxisSize.min,
+              spacing: spacing,
+              verticalDirection: dir == AxisDirection.up
+                  ? VerticalDirection.up
+                  : VerticalDirection.down,
+              textDirection: dir == AxisDirection.left
+                  ? TextDirection.rtl
+                  : dir == AxisDirection.right
+                  ? TextDirection.ltr
+                  : null,
+              children: [button, ...actions],
+            ),
           ),
         ),
       ),

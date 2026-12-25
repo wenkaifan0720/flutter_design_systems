@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTrigger;
 
 import 'change.dart' show GlassPanel;
+import 'concentric.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart';
@@ -275,14 +276,21 @@ class _GlassHoverCardState extends State<GlassHoverCard>
                             thin: 1,
                             child: Glass(
                               kind: widget.kind,
-                              shape: widget.shape ?? popoverShapeAt(context),
+                              shape:
+                                  alone(widget.shape) ??
+                                  popoverShapeAt(context),
                               brightness: widget.brightness,
                               tail: _tail,
                               // Taller than the room there is, it scrolls.
                               child: RepaintBoundary(
                                 child: SingleChildScrollView(
                                   primary: false,
-                                  child: Builder(builder: widget.content),
+                                  child: ShapeHolder(
+                                    shape:
+                                        alone(widget.shape) ??
+                                        popoverShapeAt(context),
+                                    child: Builder(builder: widget.content),
+                                  ),
                                 ),
                               ),
                             ),

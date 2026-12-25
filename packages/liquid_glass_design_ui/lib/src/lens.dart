@@ -384,11 +384,8 @@ class LensFeel {
         shrinkReach: rim.shrinkReach,
         zoom: rim.zoom,
         zoomDown: rim.zoomDown,
-        // Not much further between the places colours come from, and no further in: words would split into copies of themselves. Only glass
-        // that parts colours does: every other material shows its own body to the rim, and a thin film no band along it.
-        step: optics.dispersion > 0
-            ? rim.step * (1 + .5 * optics.dispersion)
-            : 0,
+        // A style's lens parts no colours at its rim: it shows its own body there.
+        step: 0,
         fringe: rim.fringe,
         side: rim.side,
         ends: rim.ends,
@@ -1092,6 +1089,7 @@ class LensPane extends SingleChildRenderObjectWidget {
     required this.dpr,
     this.look,
     this.keep = false,
+    this.only = false,
     super.child,
   });
 
@@ -1120,6 +1118,10 @@ class LensPane extends SingleChildRenderObjectWidget {
   /// Whether it stays inside the page as [keepInside] keeps glass: on a style that moves in its own way.
   final bool keep;
 
+  /// Whether it draws its words alone, held at [contrast] against the page under them, and nothing of a lens: for a sign on glass of its
+  /// own, as the chosen tab's in the circle of a tab bar that has shrunk.
+  final bool only;
+
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderLens(this);
 
@@ -1146,7 +1148,8 @@ class _RenderLens extends RenderProxyBox {
         value.contrast != old.contrast ||
         value.dark != old.dark ||
         value.dpr != old.dpr ||
-        value.look != old.look) {
+        value.look != old.look ||
+        value.only != old.only) {
       markNeedsPaint();
     }
   }
@@ -1178,6 +1181,12 @@ class _RenderLens extends RenderProxyBox {
     assert(debugCheckHasGlassPage(this));
     final motion = _widget.motion;
     if (motion.room == null) return;
+    // Words alone show as they are until the shaders are there.
+    if (_widget.only &&
+        (!GlassPrograms.ready || GlassPrograms.of(.lens) == null)) {
+      _lens.layer = null;
+      return super.paint(context, offset);
+    }
     motion.pageOf = _widget.keep ? _page : null;
     // A mark that is down is drawn by the glass under it where it can be, and looks so for the frame or two until a lens's shader has come.
     if (GlassPrograms.ready &&
@@ -1308,7 +1317,8 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
         grow = 1 + (room.swell - 1) * motion.rise;
     _row = row;
     _rect = motion.rect.shift(row.topLeft);
-    _mark = fill != null || !motion.down
+    // Words alone are never handed to the glass under them.
+    _mark = fill != null || !motion.down || pane.only
         ? null
         : (
             dark: pane.dark,
@@ -1353,10 +1363,9 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
       (motion.corner ?? 0) * dpr,
       ui.lerpDouble(rim.line, .44, pane.dark)! * (tinted ? _tintLine : 1),
       ui.lerpDouble(rim.ink, 1, pane.dark)! * (tinted ? _tintLine : 1),
-      // A style's chosen words keep 4.5:1 against the place under them, whatever its glass lets through (our own rule).
-      pane.look?.optics == null ? pane.contrast : math.max(pane.contrast, 4.5),
+      pane.contrast,
       upright ? 1 : 0, //
-      ..._material(pane.look),
+      ..._material(pane.look, only: pane.only),
     ];
     _soft = fill == null
         ? 1 - math.pow(motion.rise, 1.5).toDouble()
@@ -1382,12 +1391,17 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
     _drop();
   }
 
-  // What a page's style adds to the lens as it rises, after the contrast its words hold and whether it is upright: a thin film; 1, for a
-  // style's; and two places to fill out the four. All 0 for the measured lens.
-  static List<double> _material(GlassLook? look) => switch (look?.optics) {
-    final o? => [o.iridescence, 1, 0, 0],
-    null => const [0, 0, 0, 0],
-  };
+  // What a page's style adds to the lens as it rises, after the contrast its words hold and whether it is upright: 1, for a style's; how
+  // strongly a thin film's colours show along its rim; 1 where it draws its words alone; and a place to fill out the four. All 0 for the
+  // measured lens.
+  static List<double> _material(GlassLook? look, {bool only = false}) => [
+    ...switch (look?.optics) {
+      final o? => [1, o.rimFilm],
+      null => const [0, 0],
+    },
+    only ? 1 : 0,
+    0,
+  ];
 
   double _rise = 0;
 
@@ -1507,6 +1521,7 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
     if (_drawn) return _drop(); // the glass has drawn it
     // In a picture an app takes of a part of its page, a lens is as it was last on the page.
     if (builder is! PageRecorder) {
+      if (_mark != null) return _flat(builder);
       if (_picture case final p?) return builder.addPicture(_rect.topLeft, p);
       return addChildrenToScene(builder);
     }
@@ -1574,9 +1589,47 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
     );
   }
 
+  // A mark in such a picture, which may lie on another page as the bars' do while pages change: as much darker as it is on glass over a plain
+  // page, white or a dark interface's, and clear.
+  void _flat(ui.SceneBuilder builder) {
+    final (:dark, :tone, contrast: _, :corner) = _mark!;
+    final glass = ui.lerpDouble(.99, .15, dark)!,
+        shape = RSuperellipse.fromRectAndRadius(
+          _rect,
+          Radius.circular(corner > 0 ? corner / _dpr : _rect.shortestSide / 2),
+        ),
+        rec = ui.PictureRecorder();
+    ui.Canvas(rec).drawRSuperellipse(
+      shape,
+      Paint()
+        ..color = Color.fromRGBO(
+          0,
+          0,
+          0,
+          1 - (glass * (tone[0] + tone[1]) + tone[2]) / glass,
+        ),
+    );
+    _dropFlat();
+    _wash = rec.endRecording();
+    builder.addPicture(Offset.zero, _wash!);
+    _clip = builder.pushClipRSuperellipse(shape, clipBehavior: Clip.antiAlias);
+    addChildrenToScene(builder);
+    builder.pop();
+  }
+
+  ui.Picture? _wash;
+  ui.EngineLayer? _clip;
+
+  void _dropFlat() {
+    _wash?.dispose();
+    _clip?.dispose();
+    _wash = _clip = null;
+  }
+
   @override
   void dispose() {
     _drop();
+    _dropFlat();
     _photo.dispose();
     _shader?.dispose();
     super.dispose();

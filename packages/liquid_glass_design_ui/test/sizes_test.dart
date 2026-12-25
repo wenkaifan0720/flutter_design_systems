@@ -97,7 +97,8 @@ void main() {
     'a stepper': (
       GlassStepper(value: 1, onChanged: no),
       const Size(93, 40),
-      const Size(70, 24),
+      // A Mac's is AppKit's: two arrows one over the other.
+      const Size(20, 24),
     ),
     'a slider': (
       wide(GlassSlider(value: .5, onChanged: no)),
@@ -202,13 +203,13 @@ void main() {
     ),
     'pages': (
       GlassPagination(index: 0, count: 3, onChanged: no),
-      const Size(0, 30),
-      const Size(0, 24),
+      const Size(0, 44),
+      const Size(0, 36),
     ),
     'a path': (
       GlassBreadcrumb(items: const ['Home', 'Files'], onSelected: no),
       const Size(174.2, 0),
-      const Size(155.5, 0),
+      const Size(136.89, 0),
     ),
     'a day to choose': (
       GlassDatePicker(
@@ -218,7 +219,7 @@ void main() {
         lastDate: DateTime(2028),
       ),
       const Size(0, 34.33),
-      const Size(0, 24),
+      const Size(0, 26),
     ),
     'a calendar': (
       SizedBox(
@@ -241,7 +242,7 @@ void main() {
     'a colour well': (
       GlassColorWell(value: const Color(0xFF3366CC), onChanged: no),
       const Size(35.5, 35.5),
-      const Size(35.5 * 13 / 17, 35.5 * 13 / 17),
+      const Size(44, 24),
     ),
     'a card': (
       const GlassCard(child: SizedBox(width: 100, height: 40)),
@@ -518,10 +519,10 @@ void main() {
     }
     // Two keys on circles of 28, 4 in from the glass's edge and 8 apart.
     expect(desktop.first.width, 72);
-    // The words on the chosen segment's mark, 2 inside its place, have 14 beside them.
+    // The widest segment's words have 11.5 beside them.
     final place = desktop[1].width / 2,
         words = t.getSize(find.text('Longer').first);
-    expect((place - words.width) / 2 - 2, greaterThanOrEqualTo(13.5));
+    expect((place - words.width) / 2, closeTo(11.5, .5));
     await t.pumpWidget(bar(GlassSizes.touch));
     final touch = rects();
     expect(touch.first.height, 44);

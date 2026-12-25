@@ -1,20 +1,19 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/glass.dart' show GlassLayer;
+import 'package:liquid_glass_design_ui/src/laws.dart' show GlassLaws;
 
 import 'scene.dart';
 
-// Under a bar that words lie on, every style blurs what is behind at least as Apple's glass does, so that text there doesn't run into
-// the words; other glass keeps its style's own frost.
+// Under words on glass every style frosts the page as Apple's glass does, over the boxes the glass finds them in, so that text behind
+// doesn't run into them (our own rule): the glass knows where they lie. The glass keeps its style's own frost elsewhere, and glass that
+// words are read on keeps Apple's tone.
 void main() {
   const styles = [
     ('default', GlassStyle.standard),
     ('ice', GlassStyle.ice),
     ('soap bubble', GlassStyle.soapBubble),
-    ('crystal', GlassStyle.crystal),
   ];
   const icon = SizedBox.square(
     dimension: 22,
@@ -23,7 +22,7 @@ void main() {
 
   for (final (name, style) in styles) {
     testWidgets(
-      "$name: bars with words are frosted at least as Apple's glass is, other glass as the style is",
+      "$name: glass knows where its words lie, and keeps the style's frost and Apple's tone",
       (t) async {
         await ready(t);
         for (final (what, part, words) in <(String, Widget, bool)>[
@@ -92,26 +91,47 @@ void main() {
           (
             'a button',
             GlassButton(onPressed: () {}, child: const Text('Share')),
-            false,
+            true,
           ),
         ]) {
-          await t.pumpWidget(
-            stage(
-              KeyedSubtree(key: UniqueKey(), child: part),
-              style: style,
-            ),
-          );
-          await t.pump(const Duration(seconds: 1));
-          final frosts = [
-            for (final layer in t.layers.whereType<GlassLayer>())
-              layer.laws.optics?.frost ?? 1,
-          ];
-          expect(frosts, isNotEmpty, reason: '$name, $what');
-          expect(
-            frosts.reduce(math.min),
-            words ? math.max(style.optics.frost, 1) : style.optics.frost,
-            reason: '$name, $what',
-          );
+          Future<List<GlassLaws>> lawsOf(GlassStyle style) async {
+            await t.pumpWidget(
+              stage(
+                KeyedSubtree(key: UniqueKey(), child: part),
+                style: style,
+              ),
+            );
+            await t.pump(const Duration(seconds: 1));
+            return [
+              for (final layer in t.layers.whereType<GlassLayer>()) layer.laws,
+            ];
+          }
+
+          final apple = await lawsOf(GlassStyle.standard),
+              laws = await lawsOf(style);
+          expect(laws, isNotEmpty, reason: '$name, $what');
+          expect(laws, hasLength(apple.length), reason: '$name, $what');
+          for (final l in laws) {
+            expect(
+              l.optics?.frost ?? 1,
+              style.optics.frost,
+              reason: '$name, $what',
+            );
+          }
+          if (words && style != GlassStyle.standard) {
+            expect(
+              laws.any((l) => l.words.isNotEmpty),
+              isTrue,
+              reason: '$name, $what',
+            );
+          }
+          // Milky glass has a tone of its own wherever it is.
+          if (style.optics.milk == 0) {
+            for (var i = 0; i < laws.length; i++) {
+              if (laws[i].words.isEmpty) continue;
+              expect(laws[i].tone, apple[i].tone, reason: '$name, $what');
+            }
+          }
         }
       },
     );

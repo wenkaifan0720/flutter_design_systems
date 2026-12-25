@@ -9,7 +9,7 @@ void main() {
   testWidgets('the parts above the app shell are heard', (t) async {
     final semantics = t.ensureSemantics();
     t.view
-      ..physicalSize = const Size(1280, 3000) * 2
+      ..physicalSize = const Size(1280, 4000) * 2
       ..devicePixelRatio = 2;
     addTearDown(t.view.reset);
     await t.runAsync(() async {

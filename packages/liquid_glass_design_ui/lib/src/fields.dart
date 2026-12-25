@@ -2,26 +2,32 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'alert.dart' show glassDimDark, glassDimLight;
 import 'bar.dart' show GlassBarPlace, GlassNavigationBar, inGlassBar;
+import 'bar_flight.dart' show BarSign;
 import 'built_in_words.dart';
 import 'button.dart';
 import 'change.dart';
+import 'dim.dart' show greyed;
 import 'desk_menu.dart' show ShortcutKeySign;
 import 'edit_menu.dart' show GlassEditMenu;
 import 'faint.dart';
 import 'glass.dart';
 import 'group.dart';
+import 'reach.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'laws.dart';
+import 'mac_bezel.dart';
 import 'motion.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart';
+import 'search_tokens.dart' show TokenText;
 import 'sizes.dart';
 import 'step_pane.dart';
 import 'style.dart' show GlassOptics, pageStyle;
@@ -94,13 +100,55 @@ const _paperOff = Tones(
   Color(0xFFFAFAFA),
   Color(0xFF050505),
 );
+// A bordered field with a Mac's sizes, as AppKit's: white with a line of one point (235 on a white window); in the dark a paper of 24 and a
+// line of 43 (on a window of 33), which still show on a black page. Off, the paper greys a little, as on a phone.
+const _deskPaper = Tones(
+  Color(0xFFFFFFFF),
+  Color(0xFF181818),
+  Color(0xFFFFFFFF),
+  Color(0xFF181818),
+);
+const _deskPaperOff = Tones(
+  Color(0xFFFAFAFA),
+  Color(0xFF202020),
+  Color(0xFFFAFAFA),
+  Color(0xFF202020),
+);
+const _deskLine = Tones(
+  Color(0xFFEBEBEB),
+  Color(0xFF2B2C2C),
+  Color(0xFFB0B0B0),
+  Color(0xFF5E5E5E),
+);
+
+/// The paper of a field in a box with a Mac's sizes, on or off. The library exports it not.
+Color deskFieldPaper({
+  required bool on,
+  required double dark,
+  required double strong,
+}) => (on ? _deskPaper : _deskPaperOff).at(dark, strong);
+
+/// The line round a field in a box with a Mac's sizes, one point wide. The library exports it not.
+Color deskFieldLine(double dark, double strong) => _deskLine.at(dark, strong);
+
+/// The style a field takes when none is asked for: a box with a line with a Mac's sizes, a grey capsule elsewhere. The library exports it
+/// not.
+GlassTextFieldStyle fieldStyleOf(
+  BuildContext context,
+  GlassTextFieldStyle? asked,
+) =>
+    asked ??
+    (GlassSizes.isDesktopOf(context)
+        ? GlassTextFieldStyle.bordered
+        : GlassTextFieldStyle.filled);
+
 // Words that stand for what is to be typed: Apple's placeholder grey, much darker with more contrast.
-// With more contrast 4.5:1 at the least on a field, the filled one included.
+// With more contrast 4.5:1 at the least on a field, a filled one on a card or an alert included.
 const _hint = Tones(
   Color(0x4D3C3C43),
   Color(0x4DEBEBF5),
-  Color(0xCC3C3C43),
-  Color(0x8CEBEBF5),
+  Color(0xD93C3C43),
+  Color(0xA6EBEBF5),
 );
 // The same on a field of glass: ours, darker than Apple's, 4.5:1 at the least on a page of the glass's own shade.
 const _hintOnGlass = Tones(
@@ -194,6 +242,7 @@ class GlassTextField extends StatefulWidget {
     this.semanticLabel,
     this.leading,
     this.trailing,
+    this.textAlign = TextAlign.start,
     this.brightness,
   });
 
@@ -263,6 +312,9 @@ class GlassTextField extends StatefulWidget {
   /// Comes after the text, such as a button that clears it.
   final Widget? trailing;
 
+  /// Where the words and the hint lie across the field: at its end for a number, as Apple's are.
+  final TextAlign textAlign;
+
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
@@ -289,6 +341,16 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
   TextDirection? _wordsWay;
   // Whether it is typed in: its glass doesn't lean under a finger that moves the caret.
   bool _focused = false;
+  // Whether the keys are in its words, not on a key beside them, as a password's eye: a desktop's ring shows round one at a time.
+  bool _inWords = true;
+
+  void _keysMoved() {
+    final words =
+        FocusManager.instance.primaryFocus?.context
+            ?.findAncestorWidgetOfExactType<EditableText>() !=
+        null;
+    if (words != _inWords && mounted) setState(() => _inWords = words);
+  }
 
   @override
   void initState() {
@@ -314,6 +376,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
 
   @override
   void dispose() {
+    FocusManager.instance.removeListener(_keysMoved);
     _words.removeListener(_reword);
     _own?.dispose();
     super.dispose();
@@ -326,10 +389,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
         glass = widget.fieldStyle == GlassTextFieldStyle.glass;
     final single = widget.maxLines == 1,
         faint = !widget.enabled && !bordered && !glass;
+    final composer =
+        context.getInheritedWidgetOfExactType<ComposerField>() != null;
     final sizes = Sizes.of(context),
         desk = GlassSizes.isDesktopOf(context),
-        // In a Mac's bar as high as the keys beside it, and so is a capsule that grows with its lines, such as a message's.
-        high = desk && (inGlassBar(context) || !single)
+        // In a Mac's bar as high as the keys beside it, and so is a capsule that grows with its lines. A message's at the foot of a
+        // conversation is Messages' own: 40.7 high with a line on a phone, 28 on a Mac.
+        high = composer
+            ? (desk ? 28.0 : 40.67)
+            : desk && (inGlassBar(context) || !single)
             ? sizes.key
             : sizes.field;
     // Apple's: a box of 34 points with corners of 5 and 8 points beside the words; on glass a capsule of 48 with 16 beside them; in a row
@@ -343,25 +411,41 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
         : GlassShape.rounded(high / 2);
     // A bordered box keeps 4.3 points above and below its line, 34 high at least, so it grows with the text as Apple's does: 34, 36, 42, 48, 56
     // and 72 at 17, 23, 28, 33, 40 and 53 points (at six text sizes); with more lines 3.2 points (72.3 for three at 17).
-    final room = bordered
-        ? EdgeInsets.symmetric(
-            horizontal: 8,
-            vertical: single ? (desk ? 4 : 4.3) : 3.2,
+    // A message's keeps 16 before its words and 6.3 after what comes after them, which lies at its foot.
+    final EdgeInsetsGeometry room = composer
+        ? EdgeInsetsDirectional.only(
+            start: desk ? 12 : 16,
+            end: widget.trailing == null ? (desk ? 12 : 16) : (desk ? 4 : 6.33),
           )
+        : bordered
+        ? EdgeInsets.symmetric(horizontal: 8, vertical: single ? 0 : 3.2)
         : EdgeInsets.symmetric(
             horizontal: plain ? sizes.inset : (desk ? 12 : 16),
-            vertical: plain
-                ? (desk ? 8 : 15)
-                : (desk ? (single ? 6 : 10) : 13.8),
+            vertical: single
+                ? 0
+                : (plain ? (desk ? 8 : 15) : (desk ? 10 : 13.8)),
           );
+    // One line keeps that room above and below its words alone, so that what lies beside them, as a key a finger reaches, may stand
+    // taller than the line within the field's height.
+    final double line = composer || !single
+        ? 0
+        : bordered
+        ? (desk ? 4 : 4.3)
+        : plain
+        ? (desk ? 8 : 15)
+        : (desk ? 6 : 13.8);
     // Apple's lines stand 1.12 times their size and 3.1 points apart, more than the font's own: 22 at 17 points, 29.1 at 23, 34.3 at
     // 28; a Mac's 16 at its 13. One line keeps the font's.
     final size = MediaQuery.textScalerOf(context).scale(sizes.body),
-        apart = single
+        apart = composer
+            // Messages' lines stand 20 points apart at 17, as close as the font's own.
+            ? (desk ? 16 / 13 : 20 / 17)
+            : single
             ? null
             : desk
             ? 16 / 13
             : (1.12 * size + 3.1) / size;
+    final trailing = widget.trailing;
     final accent = GlassScope.accentOf(context),
         dpr = MediaQuery.devicePixelRatioOf(context),
         page = Directionality.of(context),
@@ -378,6 +462,19 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                   ? firstLetterWay(widget.hintText ?? '')
                   : null) ??
               page;
+    // A message's field holds what goes with its words over them, in the same glass, and its ring goes round all of the glass.
+    final composing = glass
+        ? context.getInheritedWidgetOfExactType<ComposerField>()
+        : null;
+    final ringShown = around ? _focused && _inWords : ringed;
+    // Apple's stands a little over the edge of a field on the page.
+    final double lap = !around
+        ? Ring.wide
+        : bordered
+        ? 1.5
+        : glass
+        ? 0
+        : .5;
     Widget field = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
@@ -385,6 +482,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
         return RawTextField(
           controller: _words,
           textDirection: way,
+          textAlign: widget.textAlign,
           focusNode: widget.focusNode,
           hintText: widget.hintText,
           enabled: widget.enabled,
@@ -416,30 +514,34 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             to: faint ? .5 : 1,
             seconds: Moves.of(context) == Moves.none ? 0 : GlassChange.duration,
             curve: Curves.easeInOut,
-            builder: (context, strength, child) => CustomPaint(
+            builder: (context, strength, child) => GlassStepFill(
+              toned: !bordered && !plain && !glass,
               painter: _FieldPainter(
                 shape,
                 bordered ? 0 : dark,
                 plain || glass ? 0 : strength,
                 bordered
-                    ? (widget.enabled ? _paper : _paperOff).at(dark, strong)
+                    ? desk
+                          ? deskFieldPaper(
+                              on: widget.enabled,
+                              dark: dark,
+                              strong: strong,
+                            )
+                          : (widget.enabled ? _paper : _paperOff).at(
+                              dark,
+                              strong,
+                            )
                     : null,
-                bordered ? _line.at(dark, strong) : null,
-                dpr,
+                bordered ? (desk ? _deskLine : _line).at(dark, strong) : null,
+                desk && bordered ? 1 : 1 / dpr,
               ),
+
               child: child,
             ),
             child: Ring(
-              shown: around ? _focused : ringed,
+              shown: composing == null && ringShown,
               shape: shape,
-              // Apple's stands a little over the edge of a field on the page.
-              lap: !around
-                  ? Ring.wide
-                  : bordered
-                  ? 1.5
-                  : glass
-                  ? 0
-                  : .5,
+              lap: lap,
               child: ConstrainedBox(
                 constraints: BoxConstraints(
                   minHeight: bordered
@@ -457,30 +559,39 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                         applyTextScaling: true,
                       ),
                       child: Row(
-                        crossAxisAlignment: single
+                        crossAxisAlignment: composer
+                            ? CrossAxisAlignment.end
+                            : single
                             ? CrossAxisAlignment.center
                             : CrossAxisAlignment.start,
-                        spacing: 8,
+                        spacing: composer ? (desk ? 4 : 6) : 8,
                         children: [
                           ?widget.leading,
                           Expanded(
-                            child: Directionality(
-                              textDirection: way,
-                              child: RawTextFieldHint(
-                                field: details,
-                                hint: Text(
-                                  widget.hintText ?? '',
-                                  style: TextStyle(
-                                    color: (glass ? _hintOnGlass : _hint).at(
-                                      dark,
-                                      strong,
+                            child: Padding(
+                              // A message's words 10.3 from its top and foot, 6 on a Mac.
+                              padding: EdgeInsets.symmetric(
+                                vertical: composer ? (desk ? 6 : 10.33) : line,
+                              ),
+                              child: Directionality(
+                                textDirection: way,
+                                child: RawTextFieldHint(
+                                  field: details,
+                                  hint: Text(
+                                    widget.hintText ?? '',
+                                    textAlign: widget.textAlign,
+                                    style: TextStyle(
+                                      color: (glass ? _hintOnGlass : _hint).at(
+                                        dark,
+                                        strong,
+                                      ),
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                          ?widget.trailing,
+                          ?trailing,
                         ],
                       ),
                     ),
@@ -493,20 +604,40 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       },
     );
     if (glass) {
-      field = Faint(
-        off: !widget.enabled,
-        child: Glass(
-          shape: shape,
-          brightness: widget.brightness,
-          touch: _focused || !widget.enabled ? null : fingerTouch,
-          child: field,
-        ),
+      // A message's field grows no higher than it may, its words scrolling within.
+      if (composing != null) {
+        field = ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: composing.maxHeight),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?composing.above,
+              if (composing.maxHeight.isFinite)
+                Flexible(child: field)
+              else
+                field,
+            ],
+          ),
+        );
+      }
+      field = Glass(
+        shape: shape,
+        brightness: widget.brightness,
+        touch: _focused || !widget.enabled ? null : fingerTouch,
+        child: field,
       );
+      if (composing != null) {
+        field = Ring(shown: ringShown, shape: shape, lap: lap, child: field);
+      }
+      field = Faint(off: !widget.enabled, child: field);
     }
     // A node of its own, whatever lies round it: a field merged into its neighbours, or into a stack it shares, is heard as part of them, and
     // on the web keys don't reach it.
     field = Semantics(
-      container: true,
+      // In a number field it is part of the field's node, which says its number and steps it.
+      container:
+          context.getInheritedWidgetOfExactType<_InNumberField>() == null,
       label: widget.semanticLabel,
       child: field,
     );
@@ -517,20 +648,28 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       onFocusChange: (on) {
         focusChanged(on);
         if (on != _focused) setState(() => _focused = on);
+        // Within it the keys may move between its words and a key beside them.
+        if (on && widget.trailing != null) {
+          FocusManager.instance.addListener(_keysMoved);
+          _keysMoved();
+        } else {
+          FocusManager.instance.removeListener(_keysMoved);
+          _inWords = true;
+        }
       },
       child: field,
     );
   }
 }
 
-class _FieldPainter extends CustomPainter {
+class _FieldPainter extends GlassStep {
   const _FieldPainter(
     this.shape,
     this.dark,
     this.strength,
     this.fill,
     this.line,
-    this.dpr,
+    this.lineWidth,
   );
 
   final GlassShape shape;
@@ -539,7 +678,8 @@ class _FieldPainter extends CustomPainter {
   // A bordered field's paper; a filled field has none and moves what is behind it instead.
   final Color? fill;
   final Color? line;
-  final double dpr;
+  // How wide the line is.
+  final double lineWidth;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -570,8 +710,8 @@ class _FieldPainter extends CustomPainter {
       }
     }
     if (line == null) return;
-    // One device pixel, inside the outline.
-    final w = 1 / dpr;
+    // Inside the outline.
+    final w = lineWidth;
     canvas.drawPath(
       shape.path((Offset.zero & size).deflate(w / 2)),
       Paint()
@@ -582,24 +722,33 @@ class _FieldPainter extends CustomPainter {
   }
 
   @override
+  _FieldPainter at(double strength) => _FieldPainter(
+    shape,
+    dark,
+    this.strength * strength,
+    fill,
+    line,
+    lineWidth,
+  );
+
+  @override
   bool shouldRepaint(_FieldPainter old) =>
       old.shape != shape ||
       old.dark != dark ||
       old.strength != strength ||
       old.fill != fill ||
       old.line != line ||
-      old.dpr != dpr;
+      old.lineWidth != lineWidth;
 }
 
 /// Small marks drawn as lines: a lens, a cross in a disc, a cross, a minus and a plus.
-enum _Glyph { lens, clear, cross, minus, plus }
+enum _Glyph { lens, fineLens, clear, cross, fineCross, minus, plus }
 
 class _GlyphPainter extends CustomPainter {
-  const _GlyphPainter(this.glyph, this.color, [this.hole]);
+  const _GlyphPainter(this.glyph, this.color);
 
   final _Glyph glyph;
   final Color color;
-  final Color? hole;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -609,28 +758,38 @@ class _GlyphPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..color = color;
     switch (glyph) {
-      case _Glyph.lens:
-        pen.strokeWidth = s * .11;
-        final r = s * .3, o = c + Offset(-s * .07, -s * .07);
+      case _Glyph.lens || _Glyph.fineLens:
+        // Measured on Apple's, in a square of 20 points: a ring 13.5 across and 1.7 thick, a handle of 2.3 that ends 16.4 from the ring's far
+        // side. A find bar's is drawn 1.4 and 1.9 thick.
+        final o = c - Offset(s * .0725, s * .085),
+            r = s * .295,
+            thick = s * (glyph == _Glyph.lens ? .085 : .07);
         canvas
-          ..drawCircle(o, r, pen)
+          ..drawCircle(o, r, pen..strokeWidth = thick)
           ..drawLine(
-            o + Offset(r, r) * .7071,
-            c + Offset(s * .38, s * .38),
-            pen,
+            o + Offset(r, r) * .82,
+            o + Offset(s * .425, s * .43),
+            pen..strokeWidth = thick * 1.36,
           );
       case _Glyph.clear:
-        canvas.drawCircle(c, s / 2, Paint()..color = color);
+        // The glass shows through its cross.
+        canvas
+          ..saveLayer(Offset.zero & size, Paint())
+          ..drawCircle(c, s / 2, Paint()..color = color);
         pen
-          ..strokeWidth = s * .11
-          ..color = hole ?? _white;
-        final d = s * .19;
+          ..strokeWidth = s * .1
+          ..color = _black
+          ..blendMode = BlendMode.dstOut;
+        final d = s * .165;
         canvas
           ..drawLine(c + Offset(-d, -d), c + Offset(d, d), pen)
-          ..drawLine(c + Offset(d, -d), c + Offset(-d, d), pen);
-      case _Glyph.cross:
-        pen.strokeWidth = s * .085;
-        final d = s * .3;
+          ..drawLine(c + Offset(d, -d), c + Offset(-d, d), pen)
+          ..restore();
+      case _Glyph.cross || _Glyph.fineCross:
+        // Measured on Apple's: a find bar's is 17 across and 1.6 thick, in a square of 20.
+        final fine = glyph == _Glyph.fineCross;
+        pen.strokeWidth = s * (fine ? .08 : .085);
+        final d = s * (fine ? .385 : .3);
         canvas
           ..drawLine(c + Offset(-d, -d), c + Offset(d, d), pen)
           ..drawLine(c + Offset(d, -d), c + Offset(-d, d), pen);
@@ -646,20 +805,58 @@ class _GlyphPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GlyphPainter old) =>
-      old.glyph != glyph || old.color != color || old.hole != hole;
+      old.glyph != glyph || old.color != color;
 }
 
-Widget _glyph(_Glyph glyph, Color color, double size, [Color? hole]) =>
-    SizedBox.square(
-      dimension: size,
-      child: CustomPaint(painter: _GlyphPainter(glyph, color, hole)),
-    );
+Widget _glyph(_Glyph glyph, Color color, double size) => SizedBox.square(
+  dimension: size,
+  child: CustomPaint(painter: _GlyphPainter(glyph, color)),
+);
+
+/// A capsule that is a step in the glass it lies on, as a filled field. Not exported.
+class FilledStep extends StatelessWidget {
+  /// Puts [child] on it.
+  const FilledStep({super.key, required this.child});
+
+  /// What is on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: null,
+    builder: (context, dark, _) => GlassStepFill(
+      painter: _FieldPainter(
+        const GlassShape.capsule(),
+        dark,
+        1,
+        Color.lerp(const Color(0x1F767680), const Color(0x3D767680), dark),
+        null,
+        1,
+      ),
+      child: child,
+    ),
+  );
+}
 
 // Apple's search bar grows its words with the text up to 20.6 points, x1.21 of 17.
-const _searchMost = 20.6 / 17;
+@internal
+const searchMost = 20.6 / 17;
+
+/// The cross on a search field's round button, for a tab bar's search button that opens into the field.
+@internal
+Widget searchCloseGlyph(Color color, double size) =>
+    _glyph(_Glyph.cross, color, size);
+
+/// The one on a find bar's.
+@internal
+Widget findCloseGlyph(Color color, double size) =>
+    _glyph(_Glyph.fineCross, color, size);
 
 /// A search field of glass, as Apple's at the foot of a screen: a capsule with a lens, a button that clears what is typed, and while it is
 /// in use a round button beside it that ends the search.
+///
+/// It is in use from when it gets the keyboard until that leaves it empty, or the round button ends it: the keyboard's search key puts the
+/// keyboard away, and the words and the round button stay beside what was found.
 ///
 /// The round button grows out of the field as it comes and flows back into it as it goes: that is its one change of shape. The field itself
 /// presses like a button until it has the keyboard. As Apple's search bar, it keeps its height at every text size and its words grow only
@@ -686,6 +883,7 @@ class GlassSearchField extends StatefulWidget {
     this.autofocus = false,
     this.kind = GlassKind.regular,
     this.brightness,
+    @internal this.opened = false,
   });
 
   /// The words searched for; the field keeps its own when null.
@@ -725,6 +923,10 @@ class GlassSearchField extends StatefulWidget {
   /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
+  /// Whether it is built with its round button out already, as where it takes the place of a tab bar's search button that has opened into it.
+  @internal
+  final bool opened;
+
   @override
   State<GlassSearchField> createState() => _GlassSearchFieldState();
 
@@ -742,19 +944,20 @@ class GlassSearchField extends StatefulWidget {
 // both ways, as the keyboard comes and goes. Quick at first, so the button comes out of the field where it will stay.
 const _roomTime = .23;
 
-class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
-  String get _hint =>
-      widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel;
-
+class _GlassSearchFieldState extends State<GlassSearchField> {
   TextEditingController? _ownText;
   FocusNode? _ownFocus;
-  bool _focused = false;
+  late bool _used = widget.opened;
 
   TextEditingController get _text =>
       widget.controller ?? (_ownText ??= TextEditingController());
   FocusNode get _focus =>
       widget.focusNode ??
       (_ownFocus ??= FocusNode(debugLabel: 'GlassSearchField'));
+
+  // Apple's: the search goes on without the keyboard while there are words.
+  void _focusChanged(bool on) =>
+      setState(() => _used = on || _used && _text.text.isNotEmpty);
 
   @override
   void dispose() {
@@ -763,14 +966,13 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
     super.dispose();
   }
 
-  void _clear() {
-    _text.clear();
-    widget.onChanged?.call('');
-  }
-
   void _close() {
     _focus.unfocus();
-    if (_text.text.isNotEmpty) _clear();
+    if (_text.text.isNotEmpty) {
+      _text.clear();
+      widget.onChanged?.call('');
+    }
+    setState(() => _used = false);
     widget.onClose?.call();
   }
 
@@ -784,7 +986,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
     // and its picture, and the other glass on the page keeps its backdrop. Apple's bar keeps its 48 points at every text size, and its words
     // and lens grow with the text only up to 20.6 points (x1.21, reached by xxxLarge and kept to accessibility 5).
     return MediaQuery.withClampedTextScaling(
-      maxScaleFactor: _searchMost,
+      maxScaleFactor: searchMost,
       child: Faint(
         off: !widget.enabled,
         child: SizedBox(
@@ -798,11 +1000,11 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
               lean: false,
               child: Row(
                 children: [
-                  Expanded(child: _field(context, high)),
+                  Expanded(child: _field(high)),
                   if (close != null)
                     // The field gives up room as the round button comes out of it; the glass is drawn by the group, so nothing here clips it.
                     Eased(
-                      to: _focused ? 1 : 0,
+                      to: _used ? 1 : 0,
                       seconds: Moves.of(context) == Moves.none ? 0 : _roomTime,
                       curve: Curves.easeOutCubic,
                       builder: (context, t, child) => SizedBox(
@@ -822,7 +1024,7 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
                           diameter: high,
                           kind: widget.kind,
                           brightness: widget.brightness,
-                          shown: _focused,
+                          shown: _used,
                           semanticLabel:
                               widget.closeLabel ??
                               RawWidgetsLocalizations.of(context)
@@ -848,7 +1050,184 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
     );
   }
 
-  Widget _field(BuildContext context, double high) => TonesChange(
+  Widget _field(double high) => SearchPill(
+    controller: _text,
+    focusNode: _focus,
+    high: high,
+    hintText: widget.hintText,
+    clearLabel: widget.clearLabel,
+    enabled: widget.enabled,
+    autofocus: widget.autofocus,
+    kind: widget.kind,
+    brightness: widget.brightness,
+    onChanged: widget.onChanged,
+    onSubmitted: widget.onSubmitted,
+    onFocusChange: _focusChanged,
+    onEscape: widget.onClose == null ? null : _close,
+  );
+}
+
+/// The glass of a search field: its lens, its words, and the button that clears them. [GlassSearchField] and a [GlassToolbar]'s search draw
+/// it. Not exported.
+@internal
+class SearchPill extends StatefulWidget {
+  /// Creates it.
+  const SearchPill({
+    super.key,
+    required this.controller,
+    required this.focusNode,
+    required this.high,
+    this.hintText,
+    this.clearLabel,
+    this.enabled = true,
+    this.autofocus = false,
+    this.kind = GlassKind.regular,
+    this.brightness,
+    this.onChanged,
+    this.onSubmitted,
+    this.onFocusChange,
+    this.onEscape,
+    this.onTapOutside,
+    this.arrange,
+    this.button,
+    this.glows = false,
+    this.flat = false,
+    this.filled = false,
+    this.room,
+    this.note,
+    this.clears = true,
+    this.finds = false,
+    this.action = TextInputAction.search,
+    this.onEditingComplete,
+    this.hintWay,
+    this.hintLook,
+    this.caret = true,
+  });
+
+  /// The words.
+  final TextEditingController controller;
+
+  /// The words' focus.
+  final FocusNode focusNode;
+
+  /// How high the glass is at least.
+  final double high;
+
+  /// See [GlassSearchField.hintText].
+  final String? hintText;
+
+  /// See [GlassSearchField.clearLabel].
+  final String? clearLabel;
+
+  /// See [GlassSearchField.enabled].
+  final bool enabled;
+
+  /// See [GlassSearchField.autofocus].
+  final bool autofocus;
+
+  /// See [GlassSearchField.kind].
+  final GlassKind kind;
+
+  /// See [GlassSearchField.brightness].
+  final Brightness? brightness;
+
+  /// See [GlassSearchField.onChanged].
+  final ValueChanged<String>? onChanged;
+
+  /// See [GlassSearchField.onSubmitted].
+  final ValueChanged<String>? onSubmitted;
+
+  /// Called as the words get the keyboard or lose it.
+  final ValueChanged<bool>? onFocusChange;
+
+  /// What Escape does; it clears the words when null.
+  final VoidCallback? onEscape;
+
+  /// What a touch outside it does; what one does to any field of Flutter's when null.
+  final TapRegionCallback? onTapOutside;
+
+  /// Lays out what is on the glass, the lens and the words with their button; side by side when null.
+  final Widget Function(BuildContext context, Widget lens, Widget words)?
+  arrange;
+
+  /// The button that lies on the glass while it is only that, with the lens for it; the glass then gives way under a finger as a button's, and
+  /// is as wide as that button where it may be.
+  final Widget Function(BuildContext context, Widget lens)? button;
+
+  /// Whether the light of the finger that has asked for the words stays on the glass.
+  final bool glows;
+
+  /// Whether its glass isn't there (see [GlassShared]): it lies flat on the page.
+  final bool flat;
+
+  /// Whether it is a step in the glass it lies on, as a filled field, and no glass of its own.
+  final bool filled;
+
+  /// How far what is on it stays from its ends; its own when null.
+  final EdgeInsetsGeometry? room;
+
+  /// What stands after the words, before the button that clears them.
+  final Widget? note;
+
+  /// Whether that button is there once something is typed.
+  final bool clears;
+
+  /// Whether it is a find bar's. Measured on Apple's: its hint and its clear button are fainter there, and its caret is black.
+  final bool finds;
+
+  /// What the keyboard's key does.
+  final TextInputAction action;
+
+  /// What it does with the keyboard; it goes when null.
+  final VoidCallback? onEditingComplete;
+
+  /// What tells that [hintLook] has changed.
+  final Listenable? hintWay;
+
+  /// How strong and how blurred, in points, the hint is while the field comes or goes. It fades by itself: under an [Opacity] it would be a
+  /// flat grey.
+  final (double, double) Function()? hintLook;
+
+  /// Whether the caret shows in a field that has the focus.
+  final bool caret;
+
+  @override
+  State<SearchPill> createState() => _SearchPillState();
+}
+
+class _SearchPillState extends State<SearchPill> with _KeyRing {
+  // Apple's secondary label.
+  static const _hint = Tones(
+    Color(0x993C3C43),
+    Color(0x99EBEBF5),
+    Color(0xCC3C3C43),
+    Color(0xB3EBEBF5),
+  );
+
+  bool _focused = false;
+
+  void _clear() {
+    widget.controller.clear();
+    _changed('');
+  }
+
+  // What was typed, without the letters that stand for tokens.
+  String _said(String text) => switch (widget.controller) {
+    TokenText(:final words) => words.text,
+    _ => text,
+  };
+
+  String? _last;
+  void _changed(String text) {
+    final words = _said(text);
+    // Not where only a token has gone.
+    if (words == _last && widget.controller is TokenText) return;
+    _last = words;
+    widget.onChanged?.call(words);
+  }
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
       // Clear glass is dark for everyone who asks for less transparency or more contrast: its words turn light then, as a button's do.
@@ -862,138 +1241,347 @@ class _GlassSearchFieldState extends State<GlassSearchField> with _KeyRing {
       final desk = GlassSizes.isDesktopOf(context),
           body = Sizes.of(context).body,
           size = MediaQuery.textScalerOf(context).scale(body),
-          grow = size / 17;
-      return Glass(
-        kind: widget.kind,
-        brightness: widget.brightness,
-        touch: _focused || !widget.enabled ? null : fingerTouch,
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onFocusChange: (on) {
-            focusChanged(on);
-            if (on != _focused) setState(() => _focused = on);
-          },
-          child: CallbackShortcuts(
-            bindings: {
-              const SingleActivator(LogicalKeyboardKey.escape):
-                  widget.onClose == null ? _clear : _close,
-            },
-            child: Ring(
-              shown: desk ? _focused : ringed,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: high),
-                child: Padding(
-                  padding: desk
-                      ? const EdgeInsetsDirectional.only(start: 10, end: 6)
-                      : const EdgeInsetsDirectional.only(start: 14, end: 12),
-                  child: Row(
-                    spacing: desk ? 6 : 8,
-                    children: [
-                      ExcludeSemantics(
-                        child: _glyph(_Glyph.lens, ink, 20 * grow),
-                      ),
-                      Expanded(
-                        child: Semantics(
-                          container: true,
-                          child: RawTextField(
-                            controller: _text,
-                            focusNode: _focus,
-                            hintText: _hint,
-                            enabled: widget.enabled,
-                            autofocus: widget.autofocus,
-                            keyboardType: TextInputType.text,
-                            textInputAction: TextInputAction.search,
-                            onChanged: widget.onChanged,
-                            onSubmitted: widget.onSubmitted,
-                            style: _wordsIn(ink, body),
-                            cursorColor: accent,
-                            selectionControls: _knobs(context, accent),
-                            contextMenuBuilder: _editMenu(widget.brightness),
-                            cursorWidth: 2,
-                            cursorRadius: const Radius.circular(1),
-                            selectionColor: accent.withValues(alpha: .25),
-                            keyboardAppearance: light > .5
-                                ? Brightness.dark
-                                : Brightness.light,
-                            builder: (context, details) => Padding(
-                              padding: EdgeInsets.symmetric(
-                                vertical: desk
-                                    ? math.max(0, (high - 1.2 * size) / 2)
-                                    : 13.8,
-                              ),
-                              child: RawTextFieldHint(
-                                field: details,
-                                // The secondary tone, a step from the glass under it; on clear glass made dark, the dark one. On a style's glass, the
-                                // stronger step, as on its panes, since its clearer glass lets more of the page through than Apple's (our own rules).
-                                hint: GlassWords(
-                                  brightness: shade
-                                      ? Brightness.dark
-                                      : widget.brightness,
-                                  panel:
-                                      pageStyle(context).optics !=
-                                      GlassOptics.standard,
-                                  child: DefaultGlassTextTone(
-                                    tone: GlassTextTone.secondary,
-                                    child: Text(_hint),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      ListenableBuilder(
-                        listenable: _text,
-                        builder: (context, _) =>
-                            _text.text.isEmpty || !widget.enabled
-                            ? const SizedBox.shrink()
-                            : Semantics(
+          grow = size / 17,
+          high = widget.high,
+          hint =
+              widget.hintText ??
+              RawWidgetsLocalizations.of(context).searchFieldLabel;
+      final lens = ExcludeSemantics(
+        child: _glyph(
+          widget.finds ? _Glyph.fineLens : _Glyph.lens,
+          ink,
+          20 * grow,
+        ),
+      );
+      Widget on({required Widget child}) => widget.filled
+          ? FilledStep(child: child)
+          : Glass(
+              kind: widget.kind,
+              brightness: widget.brightness,
+              touch: _focused || !widget.enabled || widget.flat
+                  ? (widget.glows ? afterglow : null)
+                  : widget.button != null
+                  ? const GlassTouch()
+                  : fingerTouch,
+              child: child,
+            );
+      return on(
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            // Not round the button: that has a focus of its own.
+            Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              includeSemantics: false,
+              onFocusChange: (on) {
+                focusChanged(on);
+                if (on == _focused) return;
+                setState(() => _focused = on);
+                widget.onFocusChange?.call(on);
+              },
+              child: CallbackShortcuts(
+                bindings: {
+                  const SingleActivator(LogicalKeyboardKey.escape):
+                      widget.onEscape ?? _clear,
+                },
+                child: Ring(
+                  shown: desk ? _focused : ringed,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: high),
+                    child: Padding(
+                      padding:
+                          widget.room ??
+                          (desk
+                              ? const EdgeInsetsDirectional.only(
+                                  start: 10,
+                                  end: 6,
+                                )
+                              // Measured on Apple's: the lens 14 points from the glass's end, the words 40.7, on a field 44 high 39.7.
+                              : const EdgeInsetsDirectional.only(
+                                  start: 12.2,
+                                  end: 10.4,
+                                )),
+                      child: _arranged(
+                        context,
+                        desk
+                            ? 6
+                            : high < 48
+                            ? 7.5
+                            : 8.5,
+                        lens,
+                        Row(
+                          spacing: desk ? 6 : 8,
+                          children: [
+                            Expanded(
+                              child: Semantics(
                                 container: true,
-                                button: true,
-                                label:
-                                    widget.clearLabel ??
-                                    BuiltInWords.of(context).clearText ??
-                                    RawWidgetsLocalizations.of(context)
-                                        .clearButtonTooltip,
-                                onTap: _clear,
-                                child: ExcludeSemantics(
-                                  child: MouseRegion(
-                                    cursor: SystemMouseCursors.click,
-                                    child: GestureDetector(
-                                      behavior: HitTestBehavior.opaque,
-                                      onTap: _clear,
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: _glyph(
-                                          _Glyph.clear,
-                                          ink.withValues(alpha: .85),
-                                          18 * grow,
-                                          light > .5 ? _black : _white,
-                                        ),
+                                customSemanticsActions: switch (widget
+                                    .controller) {
+                                  TokenText(:final tokens, :final remove)
+                                      when tokens.isNotEmpty =>
+                                    {
+                                      for (final token in tokens)
+                                        CustomSemanticsAction(
+                                          label:
+                                              '${RawWidgetsLocalizations.of(context).tagInputDeleteLabel} ${token.label}',
+                                        ): () =>
+                                            remove(token),
+                                    },
+                                  _ => null,
+                                },
+                                child: RawTextField(
+                                  controller: widget.controller,
+                                  focusNode: widget.focusNode,
+                                  // The cursor stays where it was when the focus comes back from a menu.
+                                  selectAllOnFocus: widget.finds ? false : null,
+                                  hintText: hint,
+                                  enabled: widget.enabled,
+                                  autofocus: widget.autofocus,
+                                  keyboardType: TextInputType.text,
+                                  textInputAction: widget.action,
+                                  onEditingComplete: widget.onEditingComplete,
+                                  onChanged: _changed,
+                                  onSubmitted: (text) =>
+                                      widget.onSubmitted?.call(_said(text)),
+                                  onTapOutside: widget.onTapOutside,
+                                  style: _wordsIn(ink, body),
+                                  cursorColor: !widget.caret
+                                      ? accent.withValues(alpha: 0)
+                                      : widget.finds
+                                      ? ink
+                                      : accent,
+                                  selectionControls: _knobs(context, accent),
+                                  contextMenuBuilder: _editMenu(
+                                    widget.brightness,
+                                  ),
+                                  cursorWidth: 2,
+                                  cursorRadius: const Radius.circular(1),
+                                  selectionColor: accent.withValues(alpha: .25),
+                                  keyboardAppearance: light > .5
+                                      ? Brightness.dark
+                                      : Brightness.light,
+                                  builder: (context, details) => Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      // In the middle of the glass at every size of the words.
+                                      vertical: math.max(
+                                        0,
+                                        (high - 1.2 * size) / 2,
+                                      ),
+                                    ),
+                                    child: RawTextFieldHint(
+                                      field: details,
+                                      // Apple's is never seen with the first letter.
+                                      fadeDuration: Duration.zero,
+                                      // The secondary tone, a step from the glass under it; on clear glass made dark, the dark one. On a style's glass, the
+                                      // stronger step, as on its panes, since its clearer glass lets more of the page through than Apple's (our own rules).
+                                      hint: ListenableBuilder(
+                                        listenable:
+                                            widget.hintWay ??
+                                            kAlwaysCompleteAnimation,
+                                        builder: (context, words) {
+                                          final (opacity, blur) =
+                                              widget.hintLook?.call() ??
+                                              (1.0, 0.0);
+                                          if (widget.flat) {
+                                            final color = _hint.at(
+                                              light,
+                                              strong,
+                                            );
+                                            return DefaultTextStyle.merge(
+                                              style: TextStyle(
+                                                color: color.withValues(
+                                                  alpha: color.a * opacity,
+                                                ),
+                                              ),
+                                              child: words!,
+                                            );
+                                          }
+                                          return GlassWords(
+                                            brightness: shade
+                                                ? Brightness.dark
+                                                : widget.brightness,
+                                            panel:
+                                                pageStyle(context).optics !=
+                                                GlassOptics.standard,
+                                            child: SoftGlassTextTone(
+                                              tone: widget.finds
+                                                  ? GlassTextTone.tertiary
+                                                  : GlassTextTone.secondary,
+                                              opacity: opacity,
+                                              blur: blur,
+                                              child: words!,
+                                            ),
+                                          );
+                                        },
+                                        child: Text(hint),
                                       ),
                                     ),
                                   ),
                                 ),
                               ),
+                            ),
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                ?widget.note,
+                                ListenableBuilder(
+                                  listenable: widget.controller,
+                                  builder: (context, _) => BarSign(
+                                    index: 2,
+                                    end: true,
+                                    child: _ClearMark(
+                                      shown:
+                                          widget.controller.text.isNotEmpty &&
+                                          widget.enabled &&
+                                          widget.clears,
+                                      label:
+                                          widget.clearLabel ??
+                                          BuiltInWords.of(context).clearText ??
+                                          RawWidgetsLocalizations.of(context)
+                                              .clearButtonTooltip,
+                                      onPressed: _clear,
+                                      color: widget.finds
+                                          ? ink.withValues(alpha: .22)
+                                          : desk
+                                          ? ink.withValues(alpha: .85)
+                                          : ink,
+                                      size: (desk ? 18 : 17) * grow,
+                                      box: 8 + 18 * grow,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+            if (widget.button case final button?) button(context, lens),
+          ],
         ),
       );
     },
   );
+
+  Widget _arranged(
+    BuildContext context,
+    double apart,
+    Widget lens,
+    Widget words,
+  ) =>
+      widget.arrange?.call(
+        context,
+        lens,
+        Padding(
+          padding: EdgeInsetsDirectional.only(start: apart),
+          child: words,
+        ),
+      ) ??
+      Row(
+        spacing: apart,
+        children: [
+          lens,
+          Expanded(child: words),
+        ],
+      );
 }
 
-/// A count to step up and down, as Apple's stepper: a grey capsule with a minus and a plus.
+// Measured on Apple's: the round mark that clears a search is a quarter strong under a finger. It stays so for .15 s after the words have
+// gone, and shrinks away in .1. Where they go by themselves, as when the search ends, it is gone in .07.
+class _ClearMark extends StatefulWidget {
+  const _ClearMark({
+    required this.shown,
+    required this.label,
+    required this.onPressed,
+    required this.color,
+    required this.size,
+    required this.box,
+  });
+
+  final bool shown;
+  final String label;
+  final VoidCallback onPressed;
+  final Color color;
+  final double size, box;
+
+  @override
+  State<_ClearMark> createState() => _ClearMarkState();
+}
+
+class _ClearMarkState extends State<_ClearMark> {
+  bool _down = false;
+
+  @override
+  void didUpdateWidget(_ClearMark old) {
+    super.didUpdateWidget(old);
+    if (widget.shown && !old.shown) _down = false;
+  }
+
+  void _press(bool down) => setState(() => _down = down);
+
+  @override
+  Widget build(BuildContext context) {
+    final moves = Moves.of(context);
+    return Eased(
+      to: widget.shown ? 1 : 0,
+      seconds: moves == Moves.none
+          ? 0
+          : widget.shown
+          ? .1
+          : _down
+          ? .25
+          : .07,
+      curve: !widget.shown && _down ? const Interval(.6, 1) : Curves.easeOut,
+      builder: (context, there, _) {
+        if (there == 0 && !widget.shown) return const SizedBox.shrink();
+        final mark = SizedBox.square(
+          dimension: widget.box,
+          child: Opacity(
+            opacity: (_down ? .25 : 1) * there,
+            child: Transform.scale(
+              scale: moves == Moves.all ? .7 + .3 * there : 1,
+              child: Center(
+                child: _glyph(_Glyph.clear, widget.color, widget.size),
+              ),
+            ),
+          ),
+        );
+        if (!widget.shown) {
+          return IgnorePointer(child: ExcludeSemantics(child: mark));
+        }
+        return Semantics(
+          container: true,
+          button: true,
+          label: widget.label,
+          onTap: widget.onPressed,
+          child: ExcludeSemantics(
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapDown: (_) => _press(true),
+                onTapCancel: () => _press(false),
+                onTap: widget.onPressed,
+                child: mark,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// A count to step up and down, as Apple's stepper: a grey capsule with a minus and a plus; with a Mac's sizes ([GlassSizes]) AppKit's, a
+/// pair of arrows one over the other, 20 by 24, greyed where it can't be used.
 ///
 /// One keyboard stop: the arrows step it, Home and End go to the ends; a screen reader hears its value and can raise or lower it. A finger
-/// held on a half steps again and again. The half that can go no further is faint. Needs a [GlassScope] above it.
+/// or a mouse held on a half steps again and again. The half that can go no further is faint. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassStepper(value: guests, min: 1, max: 12, semanticLabel: 'Guests', onChanged: (v) => setState(() => guests = v))
@@ -1089,8 +1677,10 @@ class _GlassStepperState extends State<GlassStepper> {
   @override
   Widget build(BuildContext context) {
     // Apple's keeps its size at every text size.
-    final change = widget.onChanged, size = _size;
-    // Off, it looks as it does on: Apple's stepper shows no change when disabled.
+    final change = widget.onChanged,
+        desk = GlassSizes.isDesktopOf(context),
+        size = desk ? macStepper : _size;
+    // Off, an iPhone's looks as it does on: its stepper shows no change when disabled; a Mac's greys, as AppKit's does.
     return RawValueHandle(
       value: widget.value.clamp(widget.min, widget.max),
       min: widget.min,
@@ -1107,10 +1697,7 @@ class _GlassStepperState extends State<GlassStepper> {
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,
       mouseCursor: MouseCursor.defer,
-      minimumSize: Size(
-        size.width,
-        GlassSizes.isDesktopOf(context) ? size.height : 40,
-      ),
+      minimumSize: Size(size.width, desk ? size.height : 40),
       builder: (context, states) => TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) {
@@ -1124,20 +1711,521 @@ class _GlassStepperState extends State<GlassStepper> {
               _glyph(glyph, on ? ink : end, 13.5 * size.height / 32);
           return Ring(
             shown: states.contains(WidgetState.focused),
+            shape: desk
+                ? const GlassShape.rounded(macCorner)
+                : const GlassShape.capsule(),
             child: StepPane(
               size: size,
               dark: dark,
               strong: strong,
               onStep: change == null ? null : _go,
               can: (up: more, down: less),
-              up: sign(_Glyph.plus, on: more),
-              down: sign(_Glyph.minus, on: less),
+              upright: desk,
+              up: desk ? null : sign(_Glyph.plus, on: more),
+              down: desk ? null : sign(_Glyph.minus, on: less),
             ),
           );
         },
       ),
     );
   }
+}
+
+/// A number to type, with a stepper beside it that steps it up and down, as Apple sets a field and a stepper side by side.
+///
+/// The number lies at the end of a soft grey capsule as wide as the widest number it can hold ([width]), the stepper is Apple's grey one
+/// with a minus and a plus. With a [label] it is a row: the label at the start, the field and the stepper at the end. With a Mac's sizes
+/// ([GlassSizes]) the field is AppKit's white box with a line, 24 high, with the accent's ring while it has the keyboard, and the stepper the
+/// Mac's small upright one, 20 by 24; [fieldStyle] asks for the grey capsule there. The number is written in the reader's digits
+/// and separators; one that is typed is taken with Enter or when the field is left, kept within [min] and [max], and one that doesn't read
+/// puts the last back. In the field Up and Down step it, Page Up and Page Down by [pageStep]. Held, a half of the stepper steps again and
+/// again, and the half that can go no further is grey. The stepper is no stop for the keyboard and no node for a screen reader: the field is
+/// both, and a screen reader raises and lowers it. Needs a [GlassScope] above it.
+///
+/// ```dart
+/// GlassNumberField(label: const Text('Guests'), value: guests, min: 1, max: 12, onChanged: (v) => setState(() => guests = v ?? 1))
+/// ```
+class GlassNumberField extends StatelessWidget {
+  /// Creates a number field.
+  const GlassNumberField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.label,
+    this.width,
+    this.min,
+    this.max,
+    this.step = 1,
+    this.pageStep,
+    this.fractionDigits,
+    this.controller,
+    this.focusNode,
+    this.autofocus = false,
+    this.hintText,
+    this.fieldStyle,
+    this.semanticLabel,
+    this.semanticFormatterCallback,
+    this.brightness,
+  }) : assert(step > 0),
+       assert(min == null || max == null || min <= max);
+
+  /// The number shown; null while the field is empty.
+  final double? value;
+
+  /// Called with the number as it is taken (Enter, the field left, a step), or null when the field is emptied. It is faint and doesn't
+  /// answer when null.
+  final ValueChanged<double?>? onChanged;
+
+  /// What the number is, in front of it, as "Guests". A [Text] is also what a screen reader calls the field, unless [semanticLabel] says
+  /// otherwise.
+  final Widget? label;
+
+  /// How wide the field is, without the stepper. When null, as wide as the widest number between [min] and [max] with its decimals, at
+  /// least 80 (a Mac's 64), and wider with larger text; four digits where there is no end.
+  final double? width;
+
+  /// The least number; null for none.
+  final double? min;
+
+  /// The greatest number; null for none.
+  final double? max;
+
+  /// How far a step goes: to the next multiple of it, counted from [min] or 0. One by default, whole numbers, with no decimal key.
+  final double step;
+
+  /// How far Page Up and Page Down go; ten steps when null.
+  final double? pageStep;
+
+  /// The decimals a typed number keeps; as many as [step] and [min] have when null.
+  final int? fractionDigits;
+
+  /// The text; the field keeps its own when null.
+  final TextEditingController? controller;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
+
+  /// {@macro design.autofocus}
+  final bool autofocus;
+
+  /// Shown while it is empty, in a faint grey.
+  final String? hintText;
+
+  /// The field's look: with a Mac's sizes a white box with a line ([GlassTextFieldStyle.bordered]), elsewhere a grey capsule
+  /// ([GlassTextFieldStyle.filled]), when null.
+  final GlassTextFieldStyle? fieldStyle;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// How a screen reader says the numbers a step goes to ("3 guests"); the number when null.
+  final String Function(double value)? semanticFormatterCallback;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  // Between the field and the stepper: ours, as between two parts side by side in a row; a Mac's as AppKit's date picker has it.
+  static double _gap(bool desk) => desk ? 4 : 8;
+
+  // Held on a half, a pointer steps after half a second, as Apple's stepper, and then every tenth: Apple's quicker pace.
+  static const _wait = Duration(milliseconds: 500),
+      _pace = Duration(milliseconds: 100);
+
+  // The decimals of [v], as it is written in the shortest way.
+  static int _decimals(double v) {
+    final s = v.toString(), dot = s.indexOf('.');
+    if (dot < 0 || s.contains('e')) return 0;
+    return s.substring(dot + 1).replaceFirst(RegExp(r'0+$'), '').length;
+  }
+
+  // As wide as the widest number it holds, with the field's room on each side: ours.
+  double _width(BuildContext context, bool desk, GlassTextFieldStyle style) {
+    final most = [
+          min,
+          max,
+        ].whereType<double>().fold(0.0, (a, v) => math.max(a, v.abs())),
+        whole = min == null || max == null
+            ? 4
+            : math.max(1, most.truncate().toString().length),
+        decimals =
+            fractionDigits ??
+            math.max(_decimals(step), min == null ? 0 : _decimals(min!)),
+        sign = (min ?? -1) < 0 ? '-' : '',
+        words = sign + '8' * whole + (decimals > 0 ? '.' + '8' * decimals : ''),
+        size = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body);
+    final painter = TextPainter(
+      text: TextSpan(
+        text: words,
+        style: DefaultTextStyle.of(context).style.copyWith(fontSize: size),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    final wide = painter.width;
+    painter.dispose();
+    return math.max(
+      desk ? 64 : 80,
+      (wide +
+              (style == GlassTextFieldStyle.bordered
+                  ? 16
+                  : desk
+                  ? 24
+                  : 32) +
+              2)
+          .ceilToDouble(),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context), on = onChanged != null;
+    final label = this.label,
+        named = semanticLabel ?? (label is Text ? label.data : null),
+        style = fieldStyleOf(context, fieldStyle),
+        wide = width ?? _width(context, desk, style);
+    final input = RawNumberField(
+      value: value,
+      onChanged: onChanged,
+      min: min,
+      max: max,
+      step: step,
+      pageStep: pageStep,
+      fractionDigits: fractionDigits,
+      controller: controller,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: named,
+      semanticFormatterCallback: semanticFormatterCallback,
+      repeatDelay: _wait,
+      repeatInterval: _pace,
+      fieldBuilder: (context, field) => _InNumberField(
+        child: GlassTextField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          keyboardType: field.keyboardType,
+          inputFormatters: field.inputFormatters,
+          onEditingComplete: field.onEditingComplete,
+          hintText: hintText,
+          enabled: on,
+          fieldStyle: style,
+          textAlign: TextAlign.end,
+          brightness: brightness,
+        ),
+      ),
+      // The room between the field and the stepper lies in the boxes of the halves beside it, undrawn and taking no tap, so that a screen
+      // reader's box of the field ends where its capsule does, as far as a tap reaches it.
+      buttonBuilder: (context, button) => _StepHalf(
+        button: button,
+        upright: desk,
+        before: desk || !button.isIncrement ? _gap(desk) : 0,
+        brightness: brightness,
+      ),
+      layoutBuilder: (context, field, decrement, increment) {
+        // A Mac's: AppKit's stepper beside a field, 20 by 24 and 4 from it, as the date picker's time has it.
+        final size = desk ? const Size(20, 24) : Sizes.of(context).stepper,
+            gap = _gap(desk),
+            rtl = Directionality.of(context) == TextDirection.rtl;
+        Widget steps = TonesChange(
+          brightness: brightness,
+          builder: (context, dark, strong) => desk
+              ? _MacSteps(
+                  room: gap,
+                  rtl: rtl,
+                  dark: dark,
+                  strong: strong,
+                  off: !on,
+                  can: (
+                    up: value == null || max == null || value! < max!,
+                    down: value == null || min == null || value! > min!,
+                  ),
+                  child: SizedBox(
+                    width: size.width + gap,
+                    height: size.height,
+                    child: Column(
+                      children: [
+                        Expanded(child: increment),
+                        Expanded(child: decrement),
+                      ],
+                    ),
+                  ),
+                )
+              : CustomPaint(
+                  foregroundPainter: _StepLine(
+                    stepColours(dark, strong).line,
+                    gap,
+                    rtl: rtl,
+                  ),
+                  child: ClipPath(
+                    clipper: _StepClip(gap, rtl: rtl),
+                    child: SizedBox(
+                      width: size.width + gap,
+                      height: size.height,
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: gap + size.width / 2,
+                            child: decrement,
+                          ),
+                          Expanded(child: increment),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+        );
+        if (!desk) steps = Reach(child: steps);
+        // Never wider than the room there is beside the stepper.
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: SizedBox(width: wide, child: field),
+            ),
+            steps,
+          ],
+        );
+      },
+    );
+    if (label == null) return input;
+    // The label as a row's words: the body's size, in ink, a faint grey when it can't be used. Where the field and the stepper don't fit
+    // beside it, as with large text, they go under it, as Apple's rows of a form do. It stands outside the field's node, which a tap reaches
+    // all over.
+    final words = TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) => DefaultTextStyle.merge(
+        style: TextStyle(
+          fontSize: Sizes.of(context).body,
+          color: on ? Color.lerp(_black, _white, dark) : _hint.at(dark, strong),
+        ),
+        child: named == null ? label : ExcludeSemantics(child: label),
+      ),
+    );
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: desk ? 8 : 16,
+        runSpacing: desk ? 4 : 8,
+        children: [words, input],
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('width', width, defaultValue: null))
+      ..add(DoubleProperty('min', min, defaultValue: null))
+      ..add(DoubleProperty('max', max, defaultValue: null))
+      ..add(DoubleProperty('step', step, defaultValue: 1.0))
+      ..add(
+        FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      );
+  }
+}
+
+// Round a number field's own text field, whose node is the number field's.
+class _InNumberField extends InheritedWidget {
+  const _InNumberField({required super.child});
+
+  @override
+  bool updateShouldNotify(_InNumberField old) => false;
+}
+
+// A half of a number field's stepper: its part of the grey capsule, darker while it is held, and its sign, grey where it can go no further.
+class _StepHalf extends StatelessWidget {
+  const _StepHalf({
+    required this.button,
+    required this.upright,
+    required this.before,
+    required this.brightness,
+  });
+
+  final RawNumberFieldButtonDetails button;
+  final bool upright;
+  // The room before it, towards the field: in its box, but neither drawn nor tapped.
+  final double before;
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: brightness,
+    builder: (context, dark, strong) {
+      final colours = stepColours(dark, strong),
+          up = button.isIncrement,
+          states = button.states,
+          ink = states.contains(WidgetState.disabled)
+              ? _hint.at(dark, strong)
+              : Color.lerp(_black, _white, dark)!;
+      if (upright) {
+        // A Mac's: AppKit's arrow on the ground that [_MacSteps] lays under both halves.
+        return Padding(
+          padding: EdgeInsetsDirectional.only(start: before),
+          child: MacArrow(
+            up: up,
+            color:
+                (states.contains(WidgetState.disabled)
+                        ? macOffInk
+                        : macArrowInk)
+                    .at(dark, strong),
+          ),
+        );
+      }
+      return Padding(
+        padding: EdgeInsetsDirectional.only(start: before),
+        child: ColoredBox(
+          color: states.contains(WidgetState.pressed)
+              ? colours.held
+              : colours.fill,
+          child: Center(
+            child: _glyph(
+              up ? _Glyph.plus : _Glyph.minus,
+              ink,
+              13.5 * Sizes.of(context).stepper.height / 32,
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// A Mac's stepper beside a number field: AppKit's ground under the field's two step buttons, which draw their arrows on it. The half a
+// pointer holds down takes the held grey and the line goes, while the pointer stays on that half, as AppKit's; a half that can go no
+// further takes none.
+class _MacSteps extends StatefulWidget {
+  const _MacSteps({
+    required this.room,
+    required this.rtl,
+    required this.dark,
+    required this.strong,
+    required this.off,
+    required this.can,
+    required this.child,
+  });
+
+  // The room before the stepper, towards the field: in the box, but not drawn.
+  final double room;
+  final bool rtl;
+  final double dark, strong;
+  final bool off;
+  final ({bool up, bool down}) can;
+  final Widget child;
+
+  @override
+  State<_MacSteps> createState() => _MacStepsState();
+}
+
+class _MacStepsState extends State<_MacSteps> {
+  int? _pointer; // the pointer that pressed, while it is down
+  bool? _pressed; // the half it pressed
+  bool? _held; // the half drawn held
+
+  // The half at [at], where one can be held there.
+  bool? _half(Offset at) {
+    final box = context.size;
+    if (box == null || widget.off) return null;
+    final steps = _capsule(box, widget.room, rtl: widget.rtl);
+    if (!steps.contains(at)) return null;
+    final up = at.dy < steps.center.dy;
+    return (up ? widget.can.up : widget.can.down) ? up : null;
+  }
+
+  void _show(bool? held) {
+    if (held != _held) setState(() => _held = held);
+  }
+
+  void _end(PointerEvent e) {
+    if (e.pointer != _pointer) return;
+    _pointer = _pressed = null;
+    _show(null);
+  }
+
+  @override
+  void didUpdateWidget(_MacSteps old) {
+    super.didUpdateWidget(old);
+    // A half that has gone as far as it can lets go.
+    if (_held case final up?
+        when widget.off || !(up ? widget.can.up : widget.can.down)) {
+      _held = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) {
+      if (_pointer != null) return;
+      _pointer = e.pointer;
+      _show(_pressed = _half(e.localPosition));
+    },
+    onPointerMove: (e) {
+      if (e.pointer != _pointer || _pressed == null) return;
+      _show(_half(e.localPosition) == _pressed ? _pressed : null);
+    },
+    onPointerUp: _end,
+    onPointerCancel: _end,
+    child: CustomPaint(
+      painter: MacStepPainter(
+        dark: widget.dark,
+        strong: widget.strong,
+        held: _held,
+        off: widget.off,
+        before: widget.room,
+        rtl: widget.rtl,
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
+// Where a stepper's capsule lies in its box: past the room before it, towards the field.
+Rect _capsule(Size size, double room, {required bool rtl}) =>
+    Rect.fromLTWH(rtl ? 0 : room, 0, size.width - room, size.height);
+
+// Apple's line between a stepper's halves: three quarters of its height.
+class _StepLine extends CustomPainter {
+  const _StepLine(this.color, this.room, {required this.rtl});
+
+  final Color color;
+  final double room;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = _capsule(size, room, rtl: rtl).center.dx, h = size.height * .375;
+    canvas.drawLine(
+      Offset(x, size.height / 2 - h),
+      Offset(x, size.height / 2 + h),
+      Paint()
+        ..color = color
+        ..strokeWidth = 1,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StepLine old) =>
+      old.color != color || old.room != room || old.rtl != rtl;
+}
+
+// A stepper's capsule, past the room before it.
+class _StepClip extends CustomClipper<Path> {
+  const _StepClip(this.room, {required this.rtl});
+
+  final double room;
+  final bool rtl;
+
+  @override
+  Path getClip(Size size) {
+    final r = _capsule(size, room, rtl: rtl);
+    return Path()..addRRect(
+      RRect.fromRectAndRadius(r, Radius.circular(r.shortestSide / 2)),
+    );
+  }
+
+  @override
+  bool shouldReclip(_StepClip old) => old.room != room || old.rtl != rtl;
 }
 
 // Apple's selection knobs on a phone or tablet (iOS 26.2): a dot 16 points across on a bar 2 points wide along the selection's edge,
@@ -1404,8 +2492,8 @@ const _macBlue = Tones(
 
 Color _chosen(BuildContext context, double dark, double strong) =>
     systemBlue(context)
-    ? _macBlue.at(dark, strong)
-    : accentTone(context, dark, strong);
+    ? greyed(context, _macBlue.at(dark, strong))
+    : controlTone(context, dark, strong);
 
 // Whether the window is not the key one: a Mac greys its chosen boxes then. Only a Mac's own app; a web page or a phone keeps its colours.
 mixin _KeyWindow<T extends StatefulWidget> on State<T>, WidgetsBindingObserver {
@@ -1967,6 +3055,7 @@ class _BoxPainter extends CustomPainter {
 const _swapTime = Duration(milliseconds: 250);
 
 /// A top bar whose search button gives way to a search field across the bar, and a page whose place the results take while the search is on.
+/// A search that is one of a bar's own buttons or fields, as Apple's, is a `GlassToolbarSearch`.
 ///
 /// At rest [barBuilder]'s bar lies over [child]; give its search button the `open` it is handed. Then the bar fades out and a
 /// [GlassSearchField] fades in on the bar's row, with the keyboard, and [resultsBuilder] takes the page's place. [child] stays built under
@@ -2992,4 +4081,26 @@ class _Settles extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Over a [GlassTextField], asks for a message's field at the foot of a conversation, as Messages' is: its lines 20 points apart at 17, the
+/// words 10.3 from its top and foot, corners as round as a line's field, and what comes after the words at its foot; [above] in the same
+/// glass over the words, and no higher than [maxHeight], its words scrolling within. Not exported.
+class ComposerField extends InheritedWidget {
+  /// Asks it of the field in [child].
+  const ComposerField({
+    super.key,
+    this.above,
+    this.maxHeight = double.infinity,
+    required super.child,
+  });
+
+  /// What lies over the words in the field's glass.
+  final Widget? above;
+
+  /// How high the field grows at the most, with what lies over its words.
+  final double maxHeight;
+
+  @override
+  bool updateShouldNotify(ComposerField old) => false;
 }

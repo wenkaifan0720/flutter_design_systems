@@ -193,7 +193,7 @@ abstract final class GlassPrograms {
     _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
   }
 
-  /// What a host draws on its page for one frame, to have it compiled. Nothing of it is to be seen.
+  /// What a host draws on its page, to have it compiled. Nothing of it is to be seen.
   static final trial = ValueNotifier<void Function(ui.Canvas)?>(null);
 
   // Comes back once [image] has been drawn, and frees it. One pixel is read back: that waits for all of it.
@@ -245,11 +245,15 @@ abstract final class GlassPrograms {
         image = page.toImageSync(64, 64),
         size = WarmUp.size,
         clock = Stopwatch()..start();
+    void clear() => trial.value = null;
     for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
+      // One on the page stays until the next takes its place, which saves the frame between them, or until somebody comes.
+      if (!onPage) clear();
       // The last frame of what moved may still have to be drawn: it goes first.
       if (await lull.next(
             after: clock.elapsed,
             soon: program == .lens || program == .glass,
+            waits: clear,
           ) &&
           WarmUp.web) {
         await _drawn(page.toImageSync(1, 1));
@@ -265,7 +269,6 @@ abstract final class GlassPrograms {
         // A frame that still waits to be drawn makes way for the next one.
         await lull.settled();
         await _drawn(page.toImageSync(1, 1));
-        trial.value = null;
         continue;
       }
       final rec = ui.PictureRecorder();
@@ -276,6 +279,7 @@ abstract final class GlassPrograms {
       );
       picture.dispose();
     }
+    clear();
     lull.dispose();
     image.dispose();
     page.dispose();

@@ -149,7 +149,7 @@ void main() {
         closeTo(screen - keyboard + 4.4, .5),
         reason: 'the content ends at the keyboard',
       );
-      // Apple's keeps to the keyboard's curve; ours sets off on the frame after the keyboard's first, so is at most a frame behind it.
+      // Apple's keeps to the keyboard's curve, in the same frame.
       double keyboardAt(int frame) =>
           1 - (1 + frame / 60 * 24) * math.exp(-frame / 60 * 24);
       final down = await move(t, keyboard, 0);
@@ -158,20 +158,55 @@ void main() {
         closeTo(rest, .5),
         reason: 'Apple: back to its medium height',
       );
-      for (var i = 2; i <= 20; i++) {
+      for (var i = 1; i <= 20; i++) {
         final on = (rest - up[i - 1]) / (rest - highest),
             off = (down[i - 1] - highest) / (rest - highest);
-        expect(
-          on,
-          inInclusiveRange(keyboardAt(i - 1) - .005, keyboardAt(i) + .005),
-          reason: 'up, frame $i',
-        );
-        expect(
-          off,
-          inInclusiveRange(keyboardAt(i - 1) - .005, keyboardAt(i) + .005),
-          reason: 'down, frame $i',
-        );
+        expect(on, closeTo(keyboardAt(i), .02), reason: 'up, frame $i');
+        expect(off, closeTo(keyboardAt(i), .01), reason: 'down, frame $i');
       }
+    },
+  );
+
+  testWidgets(
+    'it is as far as a keyboard that is seen late, as on a phone, whose first frame has it 40 ms on its way',
+    (t) async {
+      await show(t, const [.5, 1]);
+      final rest = top(t), highest = 62.0;
+      double at(double time) => 1 - (1 + time * 24) * math.exp(-time * 24);
+      for (final up in [true, false]) {
+        for (var time = .042; time < .4; time += .016667) {
+          keys.value = keyboard * (up ? at(time) : 1 - at(time));
+          await t.pump(const Duration(microseconds: 16667));
+          final share = (rest - top(t)) / (rest - highest);
+          expect(
+            up ? share : 1 - share,
+            closeTo(at(time), .03),
+            reason: '${up ? 'up' : 'down'}, ${(time * 1000).round()} ms',
+          );
+        }
+        keys.value = up ? keyboard : 0;
+        await t.pumpAndSettle();
+      }
+    },
+  );
+
+  testWidgets(
+    'a keyboard that is there at once, as in a browser, sends it on its way from the start',
+    (t) async {
+      await show(t, const [.5, 1]);
+      final rest = top(t);
+      keys.value = keyboard;
+      await t.pump();
+      expect(top(t), closeTo(rest, .5));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(top(t), inInclusiveRange(rest - 250, rest - 50));
+      await t.pumpAndSettle();
+      expect(top(t), closeTo(62, .5));
+      keys.value = 0;
+      await t.pump();
+      expect(top(t), closeTo(62, .5));
+      await t.pumpAndSettle();
+      expect(top(t), closeTo(rest, .5));
     },
   );
 

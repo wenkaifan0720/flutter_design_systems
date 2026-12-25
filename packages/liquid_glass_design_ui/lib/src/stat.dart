@@ -77,6 +77,7 @@ class GlassStat extends StatelessWidget {
     this.history,
     this.historySummary,
     this.footnote,
+    this.shadow = true,
     this.onPressed,
     this.enabled = true,
     this.brightness,
@@ -110,6 +111,9 @@ class GlassStat extends StatelessWidget {
 
   /// A line under the rest ("Updated 5 min ago"); null: none.
   final String? footnote;
+
+  /// Whether the soft shadow lies under its card. Without it the card looks as a [GlassListSection]'s does, to stand among them.
+  final bool shadow;
 
   /// Called after a tap, Enter or Space; the stat is a button when it is set.
   final VoidCallback? onPressed;
@@ -215,6 +219,7 @@ class GlassStat extends StatelessWidget {
         ? null
         : const GlassShape.rounded(24),
     padding: GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.all(18),
+    shadow: shadow,
     onPressed: onPressed,
     enabled: enabled,
     brightness: brightness,
@@ -253,6 +258,7 @@ class GlassStat extends StatelessWidget {
           ifFalse: 'a fall is good news',
         ),
       )
+      ..add(FlagProperty('shadow', value: shadow, ifFalse: 'no shadow'))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
 }

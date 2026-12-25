@@ -25,9 +25,9 @@ void main() {
   double gap(WidgetTester t, Path pane) {
     final lens = t.widget<LensPane>(find.byType(LensPane)).motion,
         mark = lens.rect.shift(t.getTopLeft(find.byType(LensPane)));
-    final edge = points(pane, 2);
+    final edge = points(pane, 1);
     var least = double.infinity;
-    for (final p in points(const GlassShape.capsule().path(mark), 3)) {
+    for (final p in points(const GlassShape.capsule().path(mark), 1.5)) {
       if (!pane.contains(p)) return -1;
       for (final q in edge) {
         least = math.min(least, (p - q).distanceSquared);
@@ -89,10 +89,16 @@ void main() {
                 text,
                 desk,
               );
+              final radius = t.layers
+                  .whereType<GlassLayer>()
+                  .single
+                  .laws
+                  .radius;
               expect(
                 gap(t, glass(t, GlassTabBar)),
-                // Both corners ease into their sides, the larger one over a longer way: 3.37 at the least.
-                inInclusiveRange(3.35, 4.1),
+                // The glass's corner eases into its sides over a longer way than the mark's round end: 1.8 % of its radius less at the
+                // least, 3.37 at 36 and 3.28 at 41.
+                inInclusiveRange(4 - .018 * radius - .02, 4.1),
                 reason:
                     'tab $index, ${height ?? 'its own'} high, text $text, desktop $desk',
               );
@@ -102,6 +108,48 @@ void main() {
       });
     }
   }
+
+  // With short names a rail is at its narrowest, and with large text its chosen mark is higher than it is wide: the glass is round about
+  // the mark's own ends all the same.
+  testWidgets('a rail of short names, its mark higher than it is wide', (
+    t,
+  ) async {
+    await ready(t, size: size);
+    for (final desk in [false, true]) {
+      for (final text in [1.3, 2.0, 3.1]) {
+        for (final index in [0, 2]) {
+          await show(
+            t,
+            KeyedSubtree(
+              key: UniqueKey(),
+              child: GlassTabBar.rail(
+                tabs: [
+                  for (final name in ['A', 'B', 'C'])
+                    GlassTab(label: name, icon: box(20)),
+                ],
+                index: index,
+                onChanged: (_) {},
+              ),
+            ),
+            text,
+            desk,
+          );
+          final mark = t.widget<LensPane>(find.byType(LensPane)).motion.rect;
+          expect(
+            mark.height,
+            greaterThan(mark.width),
+            reason: 'text $text, desktop $desk',
+          );
+          final radius = t.layers.whereType<GlassLayer>().single.laws.radius;
+          expect(
+            gap(t, glass(t, GlassTabBar)),
+            inInclusiveRange(4 - .018 * radius - .02, 4.1),
+            reason: 'tab $index, text $text, desktop $desk',
+          );
+        }
+      }
+    }
+  });
 
   for (var count = 2; count <= 5; count++) {
     testWidgets('a bar and a strip of $count tabs', (t) async {
@@ -155,7 +203,9 @@ void main() {
             SizedBox(
               key: UniqueKey(),
               width: 480,
+              // With a Mac's sizes only tabs have their mark inside the trough.
               child: GlassSegmentedControl<int>(
+                tabs: desk,
                 children: {for (var i = 0; i < count; i++) i: Text(names[i])},
                 value: value,
                 onChanged: (_) {},

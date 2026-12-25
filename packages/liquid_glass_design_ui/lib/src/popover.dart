@@ -3,25 +3,32 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
+        RawFocusShown,
         RawMotion,
         RawPopover,
         RawPopoverPadding,
         RawPopoverPlacement,
         RawPopoverTrigger;
 
-import 'bar.dart' show outOfGlassBar;
-import 'change.dart' show GlassPanel;
+import 'bar.dart' show inGlassBar, outOfGlassBar;
+import 'change.dart';
+import 'concentric.dart';
 import 'dim.dart';
+import 'enter.dart';
 import 'glass.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'resize.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'source.dart';
 import 'stays_under.dart';
+import 'tone.dart' show GlassWords;
+import 'unfold.dart';
 
 /// How far a popover is there. `doc/provenance.md` says where the numbers come from.
 class PopoverMotion extends ChangeNotifier {
@@ -193,8 +200,10 @@ GlassShape popoverShapeAt(BuildContext context) =>
 /// tail.
 ///
 /// It lies over it in the nearest [Overlay], which has to be inside the same [GlassScope]; under it or beside it where there is no room. While
-/// it is open the keyboard stays in it, Escape closes it, a tap beside it anywhere only closes it, and a screen reader reaches only it; the focus goes back to [child] if it came from
-/// there. Make [child] something the keyboard reaches, such as a [GlassButton].
+/// it is open the keyboard stays in it, Escape closes it, a tap beside it anywhere only closes it, and a screen reader reaches only it; the
+/// focus goes back to [child] if it came from there. Make [child] something the keyboard reaches, such as a [GlassButton].
+///
+/// Opened with a press while a field of the page has the on-screen keyboard, it leaves the field its focus, and the keyboard stays up.
 ///
 /// ```dart
 /// GlassPopover(
@@ -218,6 +227,7 @@ class GlassPopover extends StatefulWidget {
     this.feel = const GlassPopoverFeel(),
     this.semanticLabel,
     @internal this.greysTint = true,
+    @internal this.flows = false,
     required this.content,
     required this.child,
   });
@@ -257,6 +267,11 @@ class GlassPopover extends StatefulWidget {
   @internal
   final bool greysTint;
 
+  /// Whether it grows out of the glass of [child] and goes back into it where that is one piece of glass in a bar, as a menu does out of its
+  /// button: over it, without a tail. Elsewhere, and with a Mac's sizes, it points at [child].
+  @internal
+  final bool flows;
+
   /// What lies on it. It is as large as it wants to be, up to the room there is.
   final WidgetBuilder content;
 
@@ -268,7 +283,7 @@ class GlassPopover extends StatefulWidget {
 }
 
 class _GlassPopoverState extends State<GlassPopover>
-    with SingleTickerProviderStateMixin, StaysUnder {
+    with TickerProviderStateMixin, StaysUnder {
   // ui_core's popover holds the keys, the focus and what a screen reader hears; the glass moves by itself. It closes once the glass has
   // gone back, and the focus goes back as that starts.
   final _menu = MenuController();
@@ -287,10 +302,42 @@ class _GlassPopoverState extends State<GlassPopover>
   );
   late final _motion = PopoverMotion(this)..addListener(_moved);
   final _tail = ValueNotifier<GlassTail?>(null);
+
+  // Growing out of the glass of its child (see [GlassPopover.flows]): how it moves then, in place of [_motion], and that glass, which is lent
+  // to it meanwhile. No glass any more: it has nothing to go back into.
+  UnfoldMotion? _flow;
+  GlassSourceBox? _source;
+  bool _flows = false;
+  bool get _gone => _flows ? _flow!.gone : _motion.gone;
+
   late bool _there = widget.open;
   TintRaise? _tint; // the tint under it greys while it is there
 
+  late final RawFocusShown _keysLast;
+  @override
+  void initState() {
+    super.initState();
+    _keysLast = hearKeys();
+  }
+
   bool _begun = false;
+
+  // Opened with a press while a field of the page has the on-screen keyboard: the field keeps the focus, and the keyboard stays, as on
+  // iOS. A field in the content still takes it, asking for it or tapped.
+  bool _stays = false;
+
+  // Escape closes it from the page's field as well, before the field hears of it.
+  KeyEventResult _escape(KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        event.logicalKey != LogicalKeyboardKey.escape ||
+        !widget.open ||
+        covered ||
+        routeOver) {
+      return KeyEventResult.ignored;
+    }
+    widget.onOpenChanged?.call(false);
+    return KeyEventResult.handled;
+  }
 
   @override
   BuildContext? get openPlace => widget.open ? _inside.context : null;
@@ -324,6 +371,9 @@ class _GlassPopoverState extends State<GlassPopover>
     if (widget.open) {
       final now = FocusManager.instance.primaryFocus;
       _back = _anchor.hasFocus ? now : null;
+      _stays = typesOnScreen(context, now);
+      if (_stays) FocusManager.instance.addEarlyKeyEventHandler(_escape);
+      final desk = GlassSizes.isDesktopOf(context);
       if (_menu.isOpen) {
         // Back out while it went home.
         _there = true;
@@ -331,21 +381,58 @@ class _GlassPopoverState extends State<GlassPopover>
         // An overlay may not open while widgets are built: it opens in the next frame, while the glass still waits to set off.
         SchedulerBinding.instance.addPostFrameCallback((_) {
           if (!mounted || !widget.open) return;
+          if (!_stays) {
+            enter(
+              _inside,
+              may: () => mounted && widget.open && !routeOver,
+              keyed: _back != null && _keysLast.value,
+              desk: desk,
+            );
+          }
           _menu.open();
-          setState(() => _there = true);
-          _enter();
+          _source?.lent = true;
+          setState(() {
+            _there = true;
+            _stays = false;
+          });
         });
       }
     } else {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
       _tint?.drop();
       _tint = null;
       // Back to what it points at, once nothing in it holds the keyboard any more.
       SchedulerBinding.instance.addPostFrameCallback((_) => _giveBack());
     }
+    final moves = Moves.of(context);
+    if (widget.open && _gone) {
+      _source =
+          widget.flows &&
+              inGlassBar(context) &&
+              !GlassSizes.isDesktopOf(context)
+          ? loneGlassUnder(_anchor.context)
+          : null;
+      _flows = _source != null;
+    }
+    if (_flows) return _pour(moves);
     _motion
       ..feel = widget.feel
-      ..go(open: widget.open, moves: Moves.of(context));
+      ..go(open: widget.open, moves: moves);
   }
+
+  // Out of the glass of its child, or back into it: where that lies now, as the page may have changed under it.
+  void _pour(Moves moves) {
+    final flow = _flow ??= UnfoldMotion(this)..addListener(_moved);
+    if (widget.open) return flow.unfold(_placeOf(_source!), moves);
+    final now = loneGlassUnder(_anchor.context);
+    if (now != _source) {
+      _source?.lent = false;
+      _source = now?..lent = true;
+    }
+    now == null ? flow.vanish(moves) : flow.fold(moves, to: _placeOf(now));
+  }
+
+  Rect _placeOf(GlassSourceBox glass) => placeOf(glass, context).shift(-_inset);
 
   void _giveBack() {
     final back = _back;
@@ -363,7 +450,8 @@ class _GlassPopoverState extends State<GlassPopover>
 
   void _moved() {
     _greys();
-    if (!_motion.gone || !_there) return;
+    if (!_gone || !_there) return;
+    _source?.lent = false;
     setState(() => _there = false);
     SchedulerBinding.instance.addPostFrameCallback(
       (_) => mounted && !widget.open && _menu.isOpen ? shut(_menu) : null,
@@ -374,48 +462,29 @@ class _GlassPopoverState extends State<GlassPopover>
   void _greys() {
     if (!widget.open ||
         !widget.greysTint ||
-        _motion.gone ||
+        _gone ||
         GlassSizes.isDesktopOf(context)) {
       _tint?.drop();
       _tint = null;
       return;
     }
-    if (_motion.fade > 0 || _motion.scale > 0) {
-      _tint ??= TintDimScope.maybeOf(context)
-          ?.raise(PresentedLevel.of(context));
+    if (_flows ? _flow!.there : _motion.fade > 0 || _motion.scale > 0) {
+      _tint ??= TintDimScope.maybeOf(context)?.raise();
     }
-    if (_motion.resting) _tint?.rest();
-  }
-
-  // When the keyboard was not on what it points at, it goes onto the popover itself rather than its first stop, so that no ring shows for a
-  // finger, or before anything was pressed.
-  void _enter([int tries = 3]) {
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) {
-        if (!mounted || !widget.open || _back != null || routeOver) return;
-        if (_inside.context == null) {
-          return tries > 0 ? _enter(tries - 1) : null;
-        }
-        // A field in the content that took the keyboard itself (one that asks for it) keeps it.
-        FocusManager.instance.applyFocusChangesIfNeeded();
-        final now = FocusManager.instance.primaryFocus;
-        if (now != null &&
-            now != _inside &&
-            _inside.hasFocus &&
-            now.context?.findAncestorStateOfType<EditableTextState>() != null) {
-          return;
-        }
-        _inside.requestFocus();
-      })
-      ..ensureVisualUpdate();
+    if (_flows ? _flow!.resting : _motion.resting) _tint?.rest();
   }
 
   @override
   void dispose() {
     _tint?.drop();
+    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    _keysLast.dispose();
     _inside.dispose();
     _anchor.dispose();
     _motion.dispose();
+    _source?.lent = false;
+    _flow?.dispose();
+    _change?.dispose();
     _tail.dispose();
     super.dispose();
   }
@@ -427,9 +496,10 @@ class _GlassPopoverState extends State<GlassPopover>
     controller: _menu,
     trigger: RawPopoverTrigger.manual,
     motion: RawMotion.none,
+    focusOnOpen: !_stays,
     blockSemantics: true,
-    // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen.
-    consumeOutsideTaps: !covered,
+    // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
+    consumeOutsideTaps: widget.open && !covered,
     semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
@@ -448,7 +518,10 @@ class _GlassPopoverState extends State<GlassPopover>
       if (on) return;
       if (widget.open) widget.onOpenChanged?.call(false);
       if (_there) {
-        _motion.go(open: false, moves: Moves.none);
+        _source?.lent = false;
+        _flows
+            ? _flow!.fold(Moves.none)
+            : _motion.go(open: false, moves: Moves.none);
         setState(() => _there = false);
       }
     },
@@ -470,42 +543,27 @@ class _GlassPopoverState extends State<GlassPopover>
                   // The glass is laid out where the safe area of what it points at starts.
                   Positioned.fromRect(
                     rect: (_inset - overlayOrigin(context)) & info.maxSize,
-                    child: PopoverPlace(
-                      motion: _motion,
-                      tail: _tail,
-                      at: info.anchorRect.shift(-_inset),
-                      margin: EdgeInsets.all(widget.margin),
-                      place: widget.place,
-                      child: GlassPanel(
-                        thin: 1,
-                        child: Glass(
-                          kind: widget.kind,
-                          shape: widget.shape ?? popoverShapeAt(context),
-                          brightness: widget.brightness,
-                          tail: _tail,
-                          // A tap on it isn't one beside it.
-                          child: Listener(
-                            behavior: HitTestBehavior.opaque,
-                            // Going back, nothing in it takes the focus.
-                            child: ExcludeFocus(
-                              excluding: !widget.open,
-                              child: Focus(
-                                focusNode: _inside,
-                                includeSemantics: false,
-                                child: RepaintBoundary(
-                                  child: PresentedLevel(
-                                    level: PresentedLevel.of(this.context) + 1,
-                                    child: outOfGlassBar(
-                                      Builder(builder: widget.content),
-                                    ),
-                                  ),
-                                ),
+                    child: _flows
+                        ? _poured(context)
+                        : PopoverPlace(
+                            motion: _motion,
+                            tail: _tail,
+                            at: info.anchorRect.shift(-_inset),
+                            margin: EdgeInsets.all(widget.margin),
+                            place: widget.place,
+                            child: GlassPanel(
+                              thin: 1,
+                              child: Glass(
+                                kind: widget.kind,
+                                shape:
+                                    alone(widget.shape) ??
+                                    popoverShapeAt(context),
+                                brightness: widget.brightness,
+                                tail: _tail,
+                                child: _held,
                               ),
                             ),
                           ),
-                        ),
-                      ),
-                    ),
                   ),
                 ],
               ),
@@ -517,6 +575,110 @@ class _GlassPopoverState extends State<GlassPopover>
       child: Opener(opened: _motion.opened, child: widget.child),
     ),
   );
+
+  // What lies on the glass. A tap on it isn't one beside it.
+  Widget get _held {
+    final shape = alone(widget.shape) ?? popoverShapeAt(context);
+    return Listener(
+      behavior: HitTestBehavior.opaque,
+      // Going back, nothing in it takes the focus.
+      child: ExcludeFocus(
+        excluding: !widget.open,
+        child: Focus(
+          focusNode: _inside,
+          includeSemantics: false,
+          child: RepaintBoundary(
+            child: Presented(
+              child: outOfGlassBar(
+                // A list that runs past its foot ends in its round corners, as on Apple's.
+                ClipPath(
+                  clipper: ShapeClip(shape),
+                  child: ShapeHolder(
+                    shape: shape,
+                    child: Builder(builder: widget.content),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Its glass on the way from one look to another, where it isn't a [Glass] that sees to that itself.
+  GlassChange? _change;
+  GlassLook? _look;
+
+  // Over the middle of what it comes out of, 10 from the sides of the safe area and as far up or down as that goes.
+  static const _beside = EdgeInsets.symmetric(horizontal: 10);
+  static Offset _over(Rect from, Size glass, Rect room) => Offset(
+    (from.center.dx - glass.width / 2).clamp(
+      room.left,
+      math.max(room.left, room.right - glass.width),
+    ),
+    (from.center.dy - glass.height / 2).clamp(
+      room.top,
+      math.max(room.top, room.bottom - glass.height),
+    ),
+  );
+
+  Widget _poured(BuildContext context) {
+    final flow = _flow!,
+        source = _source,
+        shape = alone(widget.shape) ?? popoverShapeAt(context),
+        dpr = MediaQuery.devicePixelRatioOf(context),
+        look = lookOf(context, widget.kind, widget.brightness, null, 1),
+        before = _look;
+    _look = look;
+    if (before != null && before != look) {
+      (_change ??= GlassChange(
+        this,
+      )).go(before, look, still: Moves.of(context) == Moves.none);
+    }
+    return ListenableBuilder(
+      listenable: flow,
+      builder: (context, held) => UnfoldStage(
+        motion: flow,
+        margin: _beside,
+        alike:
+            source == null ||
+            source.look.kind == look.kind && source.look.dark == look.dark,
+        source: source == null
+            ? null
+            : () => UnfoldSource(motion: flow, source: source),
+        drop: () {
+          final radius = flow.radius(shape.radius ?? double.infinity);
+          return Visibility.maintain(
+            // Not seen before it is known how large it will be.
+            visible: flow.there,
+            child: GlassPane(
+              look: look,
+              shape: GlassShape.rounded(radius),
+              dpr: dpr,
+              change: _change,
+              drop: flow.moving ? flow.drop(dark: look.dark) : null,
+              share: flow.share,
+              child: UnfoldWords(
+                motion: flow,
+                look: flow.words,
+                dpr: dpr,
+                radius: radius,
+                content: true,
+                place: _over,
+                child: held,
+              ),
+            ),
+          );
+        },
+      ),
+      child: GlassWords(
+        brightness: look.dark ? Brightness.dark : Brightness.light,
+        panel: look.thin > 0,
+        child: _held,
+      ),
+    );
+  }
 }
 
 /// Puts its child, a glass, next to [at] and turns its [tail] there, out of whose tip it grows; or where [place] says. The popover,

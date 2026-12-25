@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart'
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
+import 'reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -33,7 +34,7 @@ const _second = Tones(
 /// No glass: a tag lies on a plain surface among the words it goes with. Only the cross is a control: on a desktop a soft circle comes round it under a pointer,
 /// darker in the light and lighter in the dark, pressed the circle and the capsule deepen, and while the cross has the keyboard its ring goes round
 /// the whole tag. Enter, Space, Delete and Backspace remove it. A screen reader hears its words, then the cross as a button called [deleteLabel]. Lay
-/// tags in a [Wrap], 8 points apart.
+/// tags in a [Wrap], 8 points apart: those with a cross and those without are of one height, and a tap a little above or below the cross reaches it too.
 ///
 /// ```dart
 /// Wrap(
@@ -108,13 +109,7 @@ class _GlassTagState extends State<GlassTag>
     if (widget.enabled) widget.onDeleted?.call();
   }
 
-  Widget _cross(double dark, double strong, double press) {
-    // A circle of 18 points (14 on a Mac), growing with the text up to half as much again. What a tap or a click reaches is the tag's height, from its end to the words, and
-    // never less than the least the platform's input needs: on a phone the tag stands that high.
-    final side =
-            (GlassSizes.isDesktopOf(context) ? 14.0 : 18.0) *
-            math.min(MediaQuery.textScalerOf(context).scale(1), 1.5),
-        least = RawTapTargets.of(context).sizeOn();
+  Widget _cross(double side, double dark, double strong, double press) {
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.backspace): _delete,
@@ -131,12 +126,8 @@ class _GlassTagState extends State<GlassTag>
         onStatesChanged: _changed,
         // It takes presses over the tag's whole height, to its end.
         builder: (context, states, _) => Container(
-          height: math.max(side + (side < 18 ? 4 : 6), least.height),
-          alignment: Alignment.center,
-          padding: EdgeInsetsDirectional.only(
-            start: math.max(4, least.width - side - 4),
-            end: 4,
-          ),
+          alignment: AlignmentDirectional.centerEnd,
+          padding: const EdgeInsetsDirectional.only(end: 4),
           child: AnimatedBuilder(
             animation: hover,
             builder: (context, _) => Container(
@@ -161,9 +152,15 @@ class _GlassTagState extends State<GlassTag>
   Widget build(BuildContext context) {
     final calm = Moves.of(context) == Moves.none,
         deletes = widget.onDeleted != null;
-    // On a Mac 18 high, words of 11: ours.
+    // On a Mac 18 high, words of 11: ours. With a cross and without it is as high as its words need, so that all in a row are alike.
     final desk = GlassSizes.isDesktopOf(context), side = desk ? 7.0 : 10.0;
-    return Semantics(
+    // The cross's circle is 18 points (14 on a Mac) and grows with the text up to half as much again. It is pressed from the tag's end to its words, and
+    // over no less than the platform's input needs.
+    final circle =
+            (desk ? 14.0 : 18.0) *
+            math.min(MediaQuery.textScalerOf(context).scale(1), 1.5),
+        room = math.max(circle + 8, RawTapTargets.of(context).sizeOn().width);
+    final tag = Semantics(
       container: true,
       child: Faint(
         off: !widget.enabled,
@@ -185,30 +182,35 @@ class _GlassTagState extends State<GlassTag>
                     shape: const StadiumBorder(),
                     color: fill,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
+                  child: Stack(
+                    alignment: AlignmentDirectional.centerStart,
                     children: [
-                      Flexible(
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.fromSTEB(
-                            side,
-                            desk ? 2 : 3,
-                            deletes ? 0 : side,
-                            desk ? 2 : 3,
+                      Padding(
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          side,
+                          desk ? 2 : 3,
+                          deletes ? room : side,
+                          desk ? 2 : 3,
+                        ),
+                        child: DefaultTextStyle.merge(
+                          style: TextStyle(
+                            fontSize: Sizes.of(context).second,
+                            height: desk ? 14 / 11 : null,
+                            color: _ink.at(dark, strong),
                           ),
-                          child: DefaultTextStyle.merge(
-                            style: TextStyle(
-                              fontSize: Sizes.of(context).second,
-                              height: desk ? 14 / 11 : null,
-                              color: _ink.at(dark, strong),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            child: widget.label,
-                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          child: widget.label,
                         ),
                       ),
-                      if (deletes) _cross(dark, strong, press),
+                      if (deletes)
+                        PositionedDirectional(
+                          top: 0,
+                          bottom: 0,
+                          end: 0,
+                          width: room,
+                          child: _cross(circle, dark, strong, press),
+                        ),
                     ],
                   ),
                 ),
@@ -218,6 +220,7 @@ class _GlassTagState extends State<GlassTag>
         ),
       ),
     );
+    return deletes ? EndReach(width: room, child: tag) : tag;
   }
 }
 

@@ -1,9 +1,17 @@
 // The chosen place of a control and the words on it, at rest: lens.frag draws them while the lens is up, bar.frag into the glass of a bar while
 // it is down. It takes uFill, uPlaceGlass, uDark, uHold and uStyled, as lens.frag describes them.
 
-// What the place makes of [x] at rest.
+// What the place makes of [x] at rest. Where its words hold a contrast, the mark under them is kept where they can, their hue kept: in the dark
+// no brighter than a light step of the accent holds it on (the luminance 0.69 of Apple's lighter blue over violet), in the light no darker
+// than black words do (our own rule: over a bright photograph by night the mark deepens a step, as Apple's does over violet).
 vec3 placeOn(vec3 x) {
   vec3 y = uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
+  if (uHold > 0.0 && uPlaceGlass > 0.5 && uStyled < 0.5) {
+    vec3 lin = pow(y, vec3(2.2));
+    float l = dot(lin, LUMA), most = 0.74 / uHold - 0.05, least = 0.05 * uHold - 0.05;
+    vec3 night = lin * min(1.0, most / max(l, 1e-4)), day = lin + (1.0 - lin) * max(least - l, 0.0) / max(1.0 - l, 1e-4);
+    y = pow(mix(day, night, uDark), vec3(1.0 / 2.2));
+  }
   return y;
 }
 
@@ -15,15 +23,11 @@ float seen(vec3 c) {
 
 float contrast(float a, float b) { return (max(a, b) + 0.05) / (min(a, b) + 0.05); }
 
-// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x]. On a style's glass too dark
-// for black words to read, or too light for white ones, they are white, or black (our own rule).
+// [ink] taken towards black in a light interface and white in a dark one, as little as keeps uHold against [x].
 vec3 held(vec3 ink, vec3 x) {
   float under = seen(x);
   vec3 to = vec3(uDark);
   if (contrast(seen(ink), under) >= uHold) return ink;
-  if (uStyled > 0.0 && contrast(seen(to), under) < uHold && contrast(seen(1.0 - to), under) > contrast(seen(to), under)) {
-    return 1.0 - to;
-  }
   float lo = 0.0, hi = 1.0;
   for (int i = 0; i < 8; i++) {
     float m = 0.5 * (lo + hi);

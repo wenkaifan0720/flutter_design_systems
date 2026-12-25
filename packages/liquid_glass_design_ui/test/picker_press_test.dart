@@ -5,7 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
-// What a colour well and a compact date picker show while they are pressed: on a phone and an iPad what Apple's do, on a desktop nothing yet.
+// What a colour well and a compact date picker show while they are pressed: on a phone and an iPad what Apple's do, on a desktop nothing: a day is
+// typed there.
 void main() {
   final everywhere = const TargetPlatformVariant({
     TargetPlatform.iOS,
@@ -86,17 +87,13 @@ void main() {
             await t.pump(const Duration(milliseconds: 50));
             seen.add(left() / whole);
           }
-          if (desk()) {
-            expect(seen, everyElement(1));
-          } else {
-            for (var i = 1; i < seen.length; i++) {
-              expect(seen[i], lessThanOrEqualTo(seen[i - 1]));
-            }
-            expect(
-              seen.last,
-              moreOrLessEquals(look == Brightness.dark ? .4 : .2, epsilon: .01),
-            );
+          for (var i = 1; i < seen.length; i++) {
+            expect(seen[i], lessThanOrEqualTo(seen[i - 1]));
           }
+          expect(
+            seen.last,
+            moreOrLessEquals(look == Brightness.dark ? .4 : .2, epsilon: .01),
+          );
           await press.up();
           await t.pump();
           // The picker is open: the words are in the accent, whole again.
@@ -104,7 +101,7 @@ void main() {
           expect(left(), 1);
           expect(find.byType(GlassCalendar), findsOneWidget);
         },
-        variant: everywhere,
+        variant: TargetPlatformVariant.only(TargetPlatform.iOS),
       );
     }
   }

@@ -32,6 +32,11 @@ bool _allowed(String part, String problem, {required bool rtl}) =>
       // Right to left, a line that wraps keeps the space it broke at hanging past its end, as text does; the clip check counts that space
       // (6.1 px of a 13-point line at 200 %) as words cut.
       'Stat' => rtl && problem.contains('are cut at their right by 6.1 px'),
+      // A closed folder's picture before its name and its chevron after it read to the face check as a box drawn round the name, whose
+      // foot is the picture's; nothing is drawn round it. Without the pictures the check passes.
+      'Tree' => RegExp(
+        r'a button "(Coast|Hills|Photos)": the ink of "\1" is [\d.]+ px from the foot of its face',
+      ).hasMatch(problem),
       _ => false,
     };
 

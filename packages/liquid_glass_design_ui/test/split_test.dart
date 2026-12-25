@@ -841,7 +841,11 @@ void main() {
     for (final box in t.widgetList(
       find.ancestor(of: find.text(words), matching: fills),
     )) {
-      if (box is! DecoratedBox) return (box as dynamic).color as Color;
+      if (box is! DecoratedBox) {
+        final look = (box as dynamic).look;
+        return (look as ({Color? color, double radius, TextDirection? way}))
+            .color;
+      }
       if (box.decoration case ShapeDecoration(:final color?)) return color;
     }
     return null;
