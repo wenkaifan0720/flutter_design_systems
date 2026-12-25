@@ -604,8 +604,9 @@ class ClayListTile extends StatelessWidget {
                   // Under large text, on a row narrower than sixteen of its
                   // words' ems (a phone's, at one and a half times the text
                   // and up), the row's end (its value, its control) stands
-                  // under its words at the row's end, as list rows stack at
-                  // large text: the words keep the row's width rather than
+                  // under its words, the value where they start and the
+                  // control at the row's end, as list rows stack at large
+                  // text: the words keep the row's width rather than
                   // break a word a line beside it. A list's rows share their
                   // width, so they all stack or none do. On a wider row (a
                   // desk's pane) the end stays beside its words, which wrap
@@ -619,26 +620,35 @@ class ClayListTile extends StatelessWidget {
                   if (largeText &&
                       narrow &&
                       (trailing != null || trailingText != null)) {
-                    final under = Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (trailingText != null)
-                          Flexible(
-                            child: Text(
-                              trailingText!,
-                              textAlign: TextAlign.end,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: valueStyle,
+                    final value = trailingText;
+                    // A value starts where the title does; a control keeps
+                    // the row's end.
+                    final under = value == null
+                        ? Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: trailing,
+                          )
+                        : Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: leading == null
+                                  ? 0
+                                  : leadingSize + ClaySpacing.medium,
                             ),
-                          ),
-                        if (trailing != null) ...[
-                          if (trailingText != null)
-                            const SizedBox(width: ClaySpacing.medium),
-                          Flexible(child: trailing!),
-                        ],
-                      ],
-                    );
+                            child: Row(
+                              children: [
+                                Expanded(child: Text(value, style: valueStyle)),
+                                if (trailing != null) ...[
+                                  const SizedBox(width: ClaySpacing.medium),
+                                  ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: box.maxWidth / 2,
+                                    ),
+                                    child: trailing,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          );
                     return Row(
                       children: [
                         Expanded(
@@ -648,10 +658,7 @@ class ClayListTile extends StatelessWidget {
                             children: [
                               heading,
                               const SizedBox(height: ClaySpacing.small),
-                              Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: under,
-                              ),
+                              under,
                             ],
                           ),
                         ),

@@ -1,6 +1,6 @@
 // At a large text size, on a row too narrow for its words and its end side by
-// side (a phone's), a row's value or control stands under its words, at the
-// row's end, as Material's list rows wrap theirs: the words take the row's
+// side (a phone's), a row's value or control stands under its words, the value
+// where they start and the control at the row's end: the words take the row's
 // whole width with every word whole, and every row of a slab does the same,
 // whatever it ends with. On a wide row (a desk's pane) and at the reader's own
 // size it stays on their line where the two fit; on a desk, a part too wide
@@ -91,7 +91,9 @@ void main() {
     final side = direction.name;
 
     testWidgets('at twice the size every row\'s end stands under its '
-        'words, at the row\'s end ($side)', (tester) async {
+        'words, a value at their start, a control at the row\'s end ($side)', (
+      tester,
+    ) async {
       await _show(tester, _slab(), direction: direction);
       final slab = tester.getRect(find.byType(ClayGroup));
       for (final (title, end) in _ends()) {
@@ -103,7 +105,12 @@ void main() {
           greaterThanOrEqualTo(words.bottom),
           reason: 'the end of "$title" stays beside its words',
         );
-        if (direction == TextDirection.ltr) {
+        if (title == 'Morning walk round the park') {
+          final edge = direction == TextDirection.ltr
+              ? at.left - words.left
+              : words.right - at.right;
+          expect(edge, moreOrLessEquals(0, epsilon: .5), reason: title);
+        } else if (direction == TextDirection.ltr) {
           expect(at.left, greaterThan(slab.center.dx), reason: title);
         } else {
           expect(at.right, lessThan(slab.center.dx), reason: title);

@@ -1,3 +1,8 @@
+## 5.4.3
+
+- `ClayListTile.trailingText` is whole where it stands under the title, at large text on a phone, and starts where the
+  title starts. It stood at the row's end, and a long one (an e-mail address) was cut after two lines.
+
 ## 5.4.2
 
 - `ClayScreen` keeps its body as its `footer` comes or goes. The page was built anew: it jumped to its top, a field
