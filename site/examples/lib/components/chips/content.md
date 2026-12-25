@@ -1,6 +1,14 @@
 # Chips
 
-A filter chip lets a reader apply or remove one condition without leaving the list. Its short label names the condition.
+Chips are small labels that each turn a filter on or off.
+
+**Use them** above a list, for a few filters people switch often.
+
+**Use instead:**
+
+- [Tag](../tag/) for a label that only informs.
+- [Segmented control](../segmented-control/) when exactly one is always on.
+- [Multi-select](../multi-select/) for labels chosen from a long list.
 
 ## Filter saved items
 

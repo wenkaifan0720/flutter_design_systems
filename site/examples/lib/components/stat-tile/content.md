@@ -1,6 +1,14 @@
 # Stat tile
 
-A stat tile states one figure with its name, and often its change against an earlier period. Use a row of them to give the headline numbers of a page at a glance; use a chart when the shape of the data over time matters more than its latest value.
+A stat tile shows one figure with its name, and often its change.
+
+**Use it** for the few figures people open a page for.
+
+**Use instead:**
+
+- [Line chart](../line-chart/) for how a figure came about.
+- [Description list](../description-list/) for many facts of one thing.
+- [Count badge](../badge/) for a small number beside a name.
 
 ## Read the week's figures
 

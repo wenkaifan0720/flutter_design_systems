@@ -1,6 +1,14 @@
 # Skeleton
 
-A skeleton reserves space for content that is still loading. Match the placeholder to what will appear there and give the wait a visible name.
+A skeleton shows the shape of content that is still loading.
+
+**Use it** for a page or a list that takes longer than a moment.
+
+**Use instead:**
+
+- [Circular progress](../circular-progress/) for a task people started.
+- [Empty state](../empty-state/) when there is nothing to load yet.
+- [Status view](../status-view/) when loading failed.
 
 ## Load file details
 

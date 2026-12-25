@@ -1,6 +1,14 @@
 # Navigation drawer
 
-A navigation drawer or sidebar gives destinations room for a full label. A persistent sidebar is useful when a wide layout has space beside the current page.
+A navigation drawer lists the places of an app at the side, with room for full names.
+
+**Use it** for many places, or places in groups.
+
+**Use instead:**
+
+- [Navigation rail](../navigation-rail/) for a few places with short names.
+- [Bottom navigation bar](../navigation-bar/) on a phone, for three to five places.
+- [Tree view](../tree-view/) for folders within folders.
 
 ## Choose from a sidebar
 

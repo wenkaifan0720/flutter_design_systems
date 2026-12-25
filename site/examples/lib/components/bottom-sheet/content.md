@@ -1,6 +1,14 @@
 # Bottom sheet
 
-A bottom sheet gives a short task or a few details their own surface while keeping the current page in place.
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](../side-sheet/) for details beside the page on a wide window.
+- [Action sheet](../action-sheet/) for a few commands on one item.
+- [Dialog](../dialog/) for a question that has to be answered.
 
 ## Read a delivery note
 

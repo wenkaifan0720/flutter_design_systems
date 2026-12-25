@@ -1,5 +1,6 @@
 {
   "widget": "GlassTabBar.rail",
+  "apiPath": "liquid_glass_design_ui/GlassTabBar/GlassTabBar.rail.html",
   "parameters": {
     "tabs": "The places, each a name with an icon above it.",
     "index": "The place chosen.",

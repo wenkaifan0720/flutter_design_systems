@@ -1,6 +1,13 @@
 # Empty state
 
-An empty state explains what belongs in a collection before its first item appears. When there is a natural first step, put that action beside the explanation.
+An empty state says what belongs in a place that has nothing in it yet.
+
+**Use it** for a list before its first item, with a way to add one.
+
+**Use instead:**
+
+- [Status view](../status-view/) when something went wrong.
+- [Skeleton](../skeleton/) while the content is loading.
 
 ## Start a reading list
 

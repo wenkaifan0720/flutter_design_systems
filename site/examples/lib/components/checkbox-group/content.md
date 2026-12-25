@@ -1,6 +1,14 @@
 # Checkbox group
 
-A checkbox group asks one question with several independent answers. Its legend names the question for every box, its help says what to choose, and its error explains what to fix for the set. Use a radio group when only one answer applies.
+A checkbox group is one question with several answers, any number of which can be chosen.
+
+**Use it** for a short list of answers that can all be in view.
+
+**Use instead:**
+
+- [Radio group](../radio-group/) when only one answer can be chosen.
+- [Multi-select](../multi-select/) for a list too long to show.
+- [Checkbox](../checkbox/) for a single yes or no.
 
 ## Choose alerts
 

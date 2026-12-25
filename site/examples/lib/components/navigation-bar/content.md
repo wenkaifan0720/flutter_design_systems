@@ -1,6 +1,14 @@
 # Bottom navigation bar
 
-A bottom navigation bar keeps the main destinations of an app within reach. Keep their labels and positions stable as people move between screens.
+A bottom navigation bar keeps the main places of an app within reach of the thumb.
+
+**Use it** on a phone, for three to five places.
+
+**Use instead:**
+
+- [Navigation rail](../navigation-rail/) on a wider window.
+- [Navigation drawer](../navigation-drawer/) for more places than fit.
+- [Tabs](../tabs/) for the sections of one page.
 
 ## Switch destinations
 

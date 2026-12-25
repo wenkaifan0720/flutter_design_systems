@@ -1,6 +1,14 @@
 # Button
 
-A button runs an action on the current screen. Give it a verb that tells the reader what will happen. Use a link to take someone to another destination.
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [Link](../link/) to take people to another page.
+- [Icon button](../icon-button/) where there is no room for words and everyone knows the symbol.
+- [Split button](../split-button/) for an action that comes in a few variants.
 
 ## Save a draft
 

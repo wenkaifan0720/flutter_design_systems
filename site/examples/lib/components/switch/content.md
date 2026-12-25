@@ -1,6 +1,13 @@
 # Switch
 
-A switch changes a setting immediately. Use a label that names the setting and keep it stable when the value changes.
+A switch turns one setting on or off, at once.
+
+**Use it** for a setting that needs no Save button, such as reminders.
+
+**Use instead:**
+
+- [Checkbox](../checkbox/) for a choice in a form that is sent later.
+- [Radio group](../radio-group/) for a setting with more than two answers.
 
 ## Set reminders
 

@@ -1,6 +1,13 @@
 # Pie or donut chart
 
-A pie or donut chart shows how a small number of categories divide a whole. Keep category names and amounts close to the slices.
+A pie or donut chart shows how a whole is divided.
+
+**Use it** for two to five parts of clearly different size.
+
+**Use instead:**
+
+- [Bar chart](../bar-chart/) for more parts, or parts of nearly the same size.
+- [Meter](../meter/) for one part of a whole.
 
 ## Compare budget shares
 

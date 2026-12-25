@@ -1,6 +1,14 @@
 # Description list
 
-A description list pairs each label with a value for one record. Use it when readers need to look up individual facts about the same thing.
+A description list sets labels and their values in pairs.
+
+**Use it** for the facts of one thing, such as a booking.
+
+**Use instead:**
+
+- [Table](../table/) for the facts of several things.
+- [Form field](../form-field/) for values people can change.
+- [Stat tile](../stat-tile/) for the one figure that matters most.
 
 ## Inspect a booking
 

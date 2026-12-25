@@ -1,6 +1,14 @@
 # Step progress
 
-A step indicator shows progress through a short, predictable sequence. Use step names that describe what the reader does at each stage.
+Step progress shows the steps of a task and which one people are at.
+
+**Use it** for a task of three to six steps in a fixed order, such as a checkout.
+
+**Use instead:**
+
+- [Linear progress](../linear-progress/) for work the app does by itself.
+- [Page indicator dots](../page-dots/) for pages without names.
+- [Timeline](../timeline/) for what has already happened.
 
 ## Review an order
 

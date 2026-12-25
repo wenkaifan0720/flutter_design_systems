@@ -1,6 +1,13 @@
 # Range slider
 
-A range slider sets a lower and upper bound together. It suits a filter where the distance between the two limits matters.
+A range slider sets a lowest and a highest value on one track.
+
+**Use it** for a filter with two ends, such as a price range.
+
+**Use instead:**
+
+- [Slider](../slider/) for a single value.
+- [Date range picker](../date-range-picker/) for a first and a last day.
 
 ## Choose a price range
 

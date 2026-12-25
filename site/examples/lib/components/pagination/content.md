@@ -1,6 +1,13 @@
 # Pagination
 
-Pagination gives a long set of results stable page boundaries. Keep the chosen page visible while its results change.
+Pagination divides a long list into numbered pages.
+
+**Use it** for results people go through in order, or come back to.
+
+**Use instead:**
+
+- [Page indicator dots](../page-dots/) for a few pages people swipe through.
+- [Scroll area](../scroll-area/) for a list that scrolls in its own part of the page.
 
 ## Browse result pages
 

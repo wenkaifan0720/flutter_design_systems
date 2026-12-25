@@ -1,6 +1,14 @@
 # Radio group
 
-Use radio buttons for one answer among a few visible alternatives. Keeping both choices in view makes their differences easy to compare.
+A radio group is one question with a few answers, one of which can be chosen.
+
+**Use it** for two to five answers people compare before they choose.
+
+**Use instead:**
+
+- [Select](../select/) for a longer list.
+- [Checkbox group](../checkbox-group/) when several answers can be chosen.
+- [Segmented control](../segmented-control/) for a short choice that takes effect at once.
 
 ## Choose a delivery method
 

@@ -116,6 +116,30 @@ main:focus { outline: 0; }
 .breadcrumb { display: flex; align-items: center; gap: 10px; margin-bottom: 11px; color: var(--muted); }
 .breadcrumb span { color: #8e9486; }
 .lead { max-width: 69ch; margin-top: 14px; font-size: 16px; line-height: 1.6; color: #50554a; }
+/* A page's title, the button that copies its text at the end of its line, and what the page is about. The button goes
+   under a title that needs the whole line, and on a phone under every title. */
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; column-gap: 24px; }
+.page-head > :not(h1, .page-text) { flex: 0 0 100%; }
+.page-head > :is(.lead, .when, .look-note) { flex-shrink: 1; }
+.page-text { display: flex; flex-wrap: wrap; align-items: center; column-gap: 16px; margin-block: 8px; }
+.page-text a { display: inline-flex; align-items: center; min-height: 40px; font-size: 13px; white-space: nowrap; }
+.copy-page { display: inline-flex; align-items: center; gap: 7px; min-height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--edge); border-radius: var(--corner); background: var(--paper); color: #51584a; font-size: 13px; white-space: nowrap; }
+.copy-page:hover { background: var(--hover); color: var(--ink); }
+.copy-page svg { flex: none; width: 15px; height: 15px; }
+.copy-page .tick, .copy-page.copied .sheets { visibility: hidden; }
+.copy-page.copied .tick { visibility: visible; }
+/* Both words keep their room, so that nothing moves as one takes the other's place. */
+.copy-words { display: grid; text-align: start; }
+.copy-words > span { grid-area: 1 / 1; }
+.copy-words > :last-child, .copied .copy-words > :first-child { visibility: hidden; }
+.copied .copy-words > :last-child { visibility: visible; }
+@media (scripting: none) { .copy-page { display: none; } }
+/* When to use a part, and what to use in its place: two rows with their names in a column. */
+.when { max-width: 78ch; margin-top: 16px; font-size: 14px; line-height: 1.55; text-wrap: pretty; }
+.when > * { display: grid; grid-template-columns: 6.3em minmax(0,1fr); column-gap: 12px; }
+.when > * + * { margin-top: 6px; }
+.when strong { font-size: 13px; line-height: 1.67; font-weight: 600; }
+.when ul { list-style: none; margin: 0; padding: 0; }
 .look-note { max-width: 69ch; margin-top: 6px; font-size: 13px; line-height: 1.5; color: #66705d; }
 .nojs-note { margin: 0 0 10px; }
 .look-pages { font-size: 13px; color: var(--muted); margin: 0 0 24px; }
@@ -446,6 +470,11 @@ html.locked { overflow: hidden; }
   main { padding: 26px var(--gutter) 48px; }
   .foot { padding: 0 var(--gutter) 28px; }
   .lead { font-size: 15px; }
+  .page-text { flex: 0 0 100%; margin-block: 10px 0; }
+  .copy-page { min-height: var(--control); }
+  /* The words run on from their names, across the whole page. */
+  .when > * { display: block; }
+  .when strong { font-size: inherit; }
   h2 { font-size: 23px; }
   pre { font-size: 12px; }
   .prow { grid-template-columns: minmax(0,1fr); }

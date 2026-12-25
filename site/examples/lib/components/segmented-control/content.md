@@ -1,6 +1,14 @@
 # Segmented control
 
-A segmented control offers a small set of mutually exclusive values. Keep the options short enough to compare at a glance.
+A segmented control is a row of short options, one of which is always on.
+
+**Use it** for two to five options that take effect at once, such as day, week or month.
+
+**Use instead:**
+
+- [Tabs](../tabs/) for sections with content of their own.
+- [Radio group](../radio-group/) for an answer in a form.
+- [Toggle group](../toggle-group/) for options that can be on together.
 
 ## Choose a reporting period
 

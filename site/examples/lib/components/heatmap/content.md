@@ -1,6 +1,13 @@
 # Heatmap
 
-A heatmap lays values out on a grid of rows and columns, each cell's colour standing for its value. Use it to find patterns across two categories, such as the hours of each weekday; use a bar chart to compare a few values exactly.
+A heatmap shows amounts as colours in a grid of rows and columns.
+
+**Use it** for a pattern across two scales, such as the hours of each weekday.
+
+**Use instead:**
+
+- [Bar chart](../bar-chart/) for comparing a few amounts exactly.
+- [Table](../table/) for the figures themselves.
 
 ## Read a week of activity
 

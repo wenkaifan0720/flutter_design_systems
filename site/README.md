@@ -48,6 +48,10 @@ The home page, search directory and look pages are static. Each component page l
 source and Flutter examples on demand, and Stint loads the selected edition separately. The `docs/` folder can sit
 below a path prefix, as it does on GitHub Pages.
 
+Each page but Stint is there as text too, at its own address with `.md` in place of the last slash (`docs/popover.md`,
+and `docs/popover/frosted.md` for one look): the generator writes it from what the page is made from, and Copy page
+copies it. `docs/llms.txt` lists the texts for a coding agent.
+
 The home page shows Stint in the look that is picked, from a picture of each: `assets/stint-<look>.webp`. When a look's
 Stint changes, take its picture again from the served build, then build the site once more. For Liquid Glass:
 

@@ -1,6 +1,14 @@
 # Bar chart
 
-A bar chart compares separate amounts against the same baseline. Give each bar a category readers can identify without colour.
+A bar chart compares amounts by the length of their bars.
+
+**Use it** for a few separate amounts, such as the orders of each month.
+
+**Use instead:**
+
+- [Line chart](../line-chart/) for many values over time.
+- [Pie or donut chart](../pie-chart/) for the parts of a whole.
+- [Heatmap](../heatmap/) for amounts in rows and columns.
 
 ## Compare monthly orders
 

@@ -1,6 +1,13 @@
 # Swipe actions
 
-Swipe actions keep a contextual command beside the row it affects. Give the command a short verb and make its result easy to undo.
+Swipe actions are commands that appear when a row is pulled aside.
+
+**Use them** on a phone, for one or two quick commands, such as archiving a message.
+
+**Use instead:**
+
+- [Action sheet](../action-sheet/) for more commands, or longer names.
+- [Menu](../menu/) for commands behind a button people can see.
 
 ## Archive a note
 

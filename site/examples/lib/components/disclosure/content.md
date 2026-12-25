@@ -1,6 +1,13 @@
 # Disclosure
 
-A disclosure lets readers open a short detail where they need it. Put enough information in the closed label for them to decide whether to expand it.
+A disclosure hides a detail under a line that opens it.
+
+**Use it** for something only some people need, such as pickup instructions.
+
+**Use instead:**
+
+- [Accordion](../accordion/) for several of them in a row.
+- [Popover](../popover/) for a note that leaves the page as it is.
 
 ## Read pickup instructions
 

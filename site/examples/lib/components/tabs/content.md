@@ -1,6 +1,14 @@
 # Tabs
 
-Tabs switch between related sections of the same view. Keep their names short and their order stable. Use a segmented control for choosing a value in a form.
+Tabs switch between the sections of one page.
+
+**Use them** for sections people look at one at a time, each with content of its own.
+
+**Use instead:**
+
+- [Segmented control](../segmented-control/) for another view of the same content.
+- [Bottom navigation bar](../navigation-bar/) for the main places of an app.
+- [Accordion](../accordion/) for sections people read one below the other.
 
 ## Switch sections
 

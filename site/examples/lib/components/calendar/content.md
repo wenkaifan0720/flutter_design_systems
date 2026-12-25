@@ -1,6 +1,12 @@
 # Inline calendar
 
-An inline calendar keeps dates visible while a reader compares days. Use it when the month grid belongs on the page alongside a schedule.
+An inline calendar keeps a month on the page, where people choose a day.
+
+**Use it** when people look at the days again and again, such as beside a schedule.
+
+**Use instead:**
+
+- [Date picker](../date-picker/) for a date in a form.
 
 ## Choose a day on the calendar
 

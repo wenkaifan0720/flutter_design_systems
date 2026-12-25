@@ -1,6 +1,14 @@
 # Menu
 
-A menu keeps related commands together until they are needed. Group options under a trigger whose name tells readers what they can change.
+A menu is a list of commands or choices that opens from a button.
+
+**Use it** when there are more commands than the screen has room for.
+
+**Use instead:**
+
+- [Select](../select/) for an answer in a form.
+- [Action sheet](../action-sheet/) for the commands on one item on a phone.
+- [Popover](../popover/) for a note or a control of another kind.
 
 ## Choose a sort order
 

@@ -1,6 +1,13 @@
 # Sparkline
 
-A sparkline gives a compact impression of change beside a value or a heading. Use a larger chart when readers need axes or exact comparisons.
+A sparkline is a small line without axes that shows where a value is heading.
+
+**Use it** beside a figure or a name.
+
+**Use instead:**
+
+- [Line chart](../line-chart/) when people need to read the values.
+- [Stat tile](../stat-tile/) for the figure itself.
 
 ## Read a five-day trend
 

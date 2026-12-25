@@ -24,7 +24,20 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
 
    A part that opens (a select's list, a menu, a popover, a tooltip) says how with `"opens": "click"` or `"opens": "hover"`; a field that suggests only as you type names what to type, as the page tells the reader to (`"openText": "Li"`). Its frame must hold it open as well as at rest: every option in sight, nothing cut at the foot. A frame of a set height shows its example at the top, with the space below it for what opens.
 
-3. Add `content.md` with a `#` title and an introductory paragraph explaining when to use the component. Give each example a `##` heading that matches its manifest title exactly and explain what to try. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
+3. Add `content.md` with a `#` title and one sentence that says what the component is. Below it, a line that starts with `**Use it**` (`**Use them**` for a plural, such as Tabs) says what it is for, and a list under `**Use instead:**` names up to three components that are better in another case, each as `- [Title](../component/)` and when. Leave the list out when there is no real neighbour, make sure the neighbours’ pages agree, and write what is true in every look. For instance, this is the Popover page’s.
+
+   ```md
+   A popover is a small panel beside the thing that opened it.
+
+   **Use it** for a short note, or one or two controls, about that thing.
+
+   **Use instead:**
+
+   - [Tooltip](../tooltip/) for a hint that shows while pointing at a control.
+   - [Menu](../menu/) for a list of commands.
+   ```
+
+   Give each example a `##` heading that matches its manifest title exactly and explain what to try. End with `## Shared behaviour`. Describe the keyboard, focus, screen reader, RTL and text scaling behaviour readers can observe. Check shared claims against the examples.
 4. For each look ID in `site/looks.json`, add a subfolder named for that ID. Check the published look’s public widget API. A present component gets an `api.json` and one Dart file per example. For `save-draft`, the path is `<look>/save_draft.dart` and the file exports a widget with a const zero-argument constructor, `SaveDraft`. The site displays and copies the exact file it compiles.
 
    ```json

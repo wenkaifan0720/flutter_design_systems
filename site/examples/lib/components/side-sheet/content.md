@@ -1,6 +1,14 @@
 # Side sheet
 
-A side sheet keeps details about the current item beside the page. Give the panel a heading so it is clear which item the details describe.
+A side sheet opens at the side of the window and keeps the page in place beside it.
+
+**Use it** on a wide window, for the details of an item or a short form.
+
+**Use instead:**
+
+- [Bottom sheet](../bottom-sheet/) on a phone.
+- [Resizable panels](../resizable-panels/) for two views that are always open.
+- [Dialog](../dialog/) for a question that has to be answered.
 
 ## Inspect a file
 

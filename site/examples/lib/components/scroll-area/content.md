@@ -1,6 +1,13 @@
 # Scroll area
 
-A scroll area keeps a long sequence in a bounded part of the screen. Give the region a name and enough height to show where one item ends and the next begins.
+A scroll area keeps long content in a part of the page that scrolls by itself.
+
+**Use it** when what is around it has to stay in view.
+
+**Use instead:**
+
+- [Pagination](../pagination/) for a long list in numbered pages.
+- [Carousel](../carousel/) for a few items people look at one at a time.
 
 ## Browse the stops
 

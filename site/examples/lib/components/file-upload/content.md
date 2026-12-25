@@ -1,6 +1,8 @@
 # File upload
 
-A file input lets someone select a document from their device. Use a label that says what the attachment is for.
+A file upload takes a file from someone’s device.
+
+**Use it** for a document or a picture that goes with a form.
 
 ## Attach a file
 

@@ -1,6 +1,13 @@
 # Floating action button
 
-A floating action button keeps one frequent action within reach over a view. Choose the action that creates or starts the main item on that screen.
+A floating action button stays within reach while the page scrolls.
+
+**Use it** for the one thing people most often start on this screen, such as a new note.
+
+**Use instead:**
+
+- [Button](../button/) for every other action.
+- [App bar](../app-bar/) for an action on the page itself, such as saving it.
 
 ## Create a note
 

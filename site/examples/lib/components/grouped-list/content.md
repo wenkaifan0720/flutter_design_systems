@@ -1,6 +1,14 @@
 # Grouped list
 
-A grouped list puts related rows under one subject. Use it when the rows make more sense together than they would as separate cards.
+A grouped list puts rows that belong together under one name.
+
+**Use it** for settings and other short lists.
+
+**Use instead:**
+
+- [List row](../list-row/) for one long list without groups.
+- [Card](../card/) for content that isn’t a list.
+- [Section header](../section-header/) for a name above anything else.
 
 ## Choose a delivery channel
 

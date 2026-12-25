@@ -204,9 +204,7 @@ void renderDirectories() {
     (e) =>
         '<option value="${e.key}"${e.key == start ? ' selected' : ''}>${escape(e.value['name'])}</option>',
   );
-  final setups = lookSetups({
-    for (final e in ours) e.key: e.value['package'] as String,
-  });
+  final setups = lookSetups;
   final fallbacks = [
     for (final e in ours)
       if (!setups.containsKey(e.key)) e.key,
@@ -231,8 +229,8 @@ void renderDirectories() {
     script: 'home.js',
     content:
         '''
-      <h1>Flutter Design Systems</h1>
-      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p>
+      <div class="page-head"><h1>Flutter Design Systems</h1>${pageText('./', textPath('index'))}
+      <p class="lead">${numberWord(ours.length)} design systems for Flutter, one package per look, all built on one foundation, <code>ui_core</code>. Start with the look’s app widget and its default palette. Explore its style presets or bring your own colours, in light and dark themes.</p></div>
       ${actions(['<a class="primary-link" href="#components">Browse components <span aria-hidden="true">↓</span></a>', '<a class="second-link" data-follow-look href="stint/">Try Stint <span aria-hidden="true">→</span></a>'])}
       <div id="start" data-start="$start">
         <section class="step" id="looks"><div class="step-head"><h2 data-step="1">Pick one of ${ours.length} looks</h2><a href="looks/">All design systems <span aria-hidden="true">→</span></a></div><div class="picks">$picks</div>${lookSelect('id="start-look" aria-label="Design system"', options, swatchId: 'start-swatch', selected: start)}</section>
@@ -247,13 +245,19 @@ void renderDirectories() {
       <section class="directory-section home-looks"><h2>Design systems</h2>${lookCards('./', level: 3)}</section>
       <section class="directory-section" id="components"><h2>Components</h2>${componentDirectory('./')}</section>''',
   );
+  homeText(intro, start, own: false);
+  for (final e in ours) {
+    homeText(intro, e.key, own: true);
+  }
+  textFile(textPath('looks'), ['# Design systems', ...looksList(level: 2)]);
   pageFile(
     'looks/index.html',
     root: '../',
     slug: 'looks',
     title: 'Design systems',
     description: 'Browse Flutter components in each design system.',
-    content: '<h1>Design systems</h1>${lookCards('../', level: 2)}',
+    content:
+        '<div class="page-head"><h1>Design systems</h1>${pageText('../', textPath('looks'))}</div>${lookCards('../', level: 2)}',
   );
   for (final e in looks.entries) {
     final name = escape(e.value['name']);
@@ -267,6 +271,7 @@ void renderDirectories() {
     final lead = reference == null
         ? 'Explore the controls in $name and the Dart code behind them.'
         : 'Flutter’s own $reference library, <code>$package</code>, shown beside the design systems for comparison. Each component page shows the $reference widget a Flutter developer would reach for, or says that $reference has none.';
+    lookText(id);
     pageFile(
       'looks/$id/index.html',
       root: '../../',
@@ -279,8 +284,8 @@ void renderDirectories() {
       content:
           '''
       <div class="breadcrumb"><a href="../">Design systems</a> <span aria-hidden="true">/</span> ${escape(group.name)}</div>
-      <h1>$name</h1>
-      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}
+      <div class="page-head"><h1>$name</h1>${pageText('../../', textPath('looks', id))}
+      <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}</div>
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
       ${reference == null ? lookFacts(id, e.value) : ''}
@@ -334,7 +339,7 @@ String lookFacts(String id, Json look) {
   final parts = (look['parts'] as Map).entries
       .map(
         (entry) =>
-            '<li><a href="https://pub.dev/documentation/$package/${look['version']}/${entry.value}"><code>${escape(entry.key)}</code></a></li>',
+            '<li><a href="https://pub.dev/documentation/$package/latest/${entry.value}"><code>${escape(entry.key)}</code></a></li>',
       )
       .join();
   final recipeCode = <String, String>{};

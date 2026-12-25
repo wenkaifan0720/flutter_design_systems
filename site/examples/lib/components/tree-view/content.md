@@ -1,6 +1,14 @@
 # Tree view
 
-A tree lets readers explore a hierarchy without leaving the current view. Use short, distinct names so a reader can follow the path back to a parent.
+A tree view shows items within items, which open and close in place.
+
+**Use it** for folders and other things several levels deep.
+
+**Use instead:**
+
+- [Breadcrumbs](../breadcrumbs/) for the way back from one page.
+- [Accordion](../accordion/) for a single level.
+- [Navigation drawer](../navigation-drawer/) for the main places of an app.
 
 ## Browse folders
 

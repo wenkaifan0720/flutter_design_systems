@@ -1,6 +1,13 @@
 # Data table
 
-Use a data table when readers need to work with the records they are comparing. Sorting a numeric column should order its values by size.
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](../table/) for figures people only read.
+- [List row](../list-row/) for items people open one by one.
 
 ## Sort the stock list
 

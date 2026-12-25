@@ -1,6 +1,14 @@
 # Table
 
-Use a table to compare the same facts across several items. Short column labels help readers move between a value and the item it belongs to.
+A table sets the same facts of several items side by side.
+
+**Use it** for comparing a few items, such as the prices of three plans.
+
+**Use instead:**
+
+- [Data table](../data-table/) for rows people sort.
+- [Description list](../description-list/) for the facts of one item.
+- [List row](../list-row/) for items with one or two facts.
 
 ## Compare costs
 

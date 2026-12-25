@@ -1,6 +1,14 @@
 # Text field
 
-Use a text field for a short, single-line answer such as the name of a draft. A visible label still identifies the field after someone starts typing.
+A text field takes an answer of a few words on one line.
+
+**Use it** for a name, a title or another short answer in people’s own words.
+
+**Use instead:**
+
+- [Text area](../text-area/) for an answer of several lines.
+- [Select](../select/) when the possible answers are known.
+- [Search field](../search-field/) for finding something in a list.
 
 ## Name a draft
 

@@ -1,6 +1,13 @@
 # Avatar
 
-An avatar identifies a person in a small space. Initials give the reader a recognizable fallback when a photo is unavailable.
+An avatar stands for a person, with a photo or initials.
+
+**Use it** beside a name, or where there is no room for one.
+
+**Use instead:**
+
+- [Avatar group](../avatar-group/) for several people.
+- [Media with fallback](../media/) for a picture of anything else.
 
 ## Switch reviewers
 

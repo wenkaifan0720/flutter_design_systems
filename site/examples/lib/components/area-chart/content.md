@@ -1,6 +1,13 @@
 # Area chart
 
-An area chart shows the size of a quantity across an interval. A running total makes the filled area straightforward to interpret.
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](../line-chart/) for a value that rises and falls.
+- [Bar chart](../bar-chart/) for separate amounts.
 
 ## Track cumulative spending
 

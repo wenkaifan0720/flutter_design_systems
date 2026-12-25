@@ -1,6 +1,13 @@
 # One-time code
 
-A one-time code field collects a short code as one value, even when it draws separate places for each digit. Use it when the code length is known in advance.
+A one-time code field takes a code of a known length, with a place for each character.
+
+**Use it** for a code from a message or an app that confirms who is signing in.
+
+**Use instead:**
+
+- [Password field](../password-field/) for a secret people keep.
+- [Text field](../text-field/) for a code whose length can differ.
 
 ## Enter a code
 

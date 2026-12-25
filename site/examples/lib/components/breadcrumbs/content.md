@@ -1,6 +1,13 @@
 # Breadcrumbs
 
-Breadcrumbs show where a page sits within a hierarchy. Each ancestor leads back to a broader view and the last crumb names the current location.
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [Tree view](../tree-view/) to show the other folders too.
+- [Step progress](../step-progress/) for the steps of a task.
 
 ## Go up to a parent folder
 

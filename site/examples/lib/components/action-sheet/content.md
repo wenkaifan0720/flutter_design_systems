@@ -1,6 +1,14 @@
 # Action sheet
 
-An action sheet gathers a few operations on one item. Include a way to dismiss it without making a choice.
+An action sheet lists a few commands for one item, with a way to cancel.
+
+**Use it** on a phone, for two to five commands.
+
+**Use instead:**
+
+- [Menu](../menu/) on a desktop.
+- [Bottom sheet](../bottom-sheet/) for details or a short task.
+- [Dialog](../dialog/) for a question that has to be answered.
 
 ## Choose a file action
 

@@ -1,6 +1,14 @@
 # Search field
 
-Use a search field to narrow a collection by the words someone remembers. Keep the matches close to the query so it is clear what changed.
+A search field narrows a list to what matches the words typed into it.
+
+**Use it** for a list too long to look through.
+
+**Use instead:**
+
+- [Combobox](../combobox/) for one answer in a form, from a long list.
+- [Command palette](../command-palette/) for finding a command by its name.
+- [Text field](../text-field/) for an answer that is kept.
 
 ## Find a title
 

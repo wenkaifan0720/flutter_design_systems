@@ -15,6 +15,8 @@
 //   chosen there, and starts within 160 px of the top.
 // - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut.
 //   The three devices keep one line in text of twice the size.
+// - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
+//   page's text for the chosen look.
 // - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
 //   too long for it.
 //
@@ -114,6 +116,19 @@ function readRows() {
     return boxes;
   }
   const all = selector => [...document.querySelectorAll(selector)].filter(seen);
+
+  // The page's title and the button that copies its text.
+  const pageText = document.querySelector('.page-text');
+  if (pageText) {
+    oneRow('title', [...pageText.querySelectorAll('.copy-page, a')], {gap: 8, frame: box(pageText)});
+    const title = document.querySelector('.page-head h1');
+    const {height} = box(title);
+    if (Math.max(box(title).left, box(pageText).left) < Math.min(box(title).right, box(pageText).right) &&
+      box(pageText).top < box(title).bottom) problems.push('title: the button stands on it');
+    pageText.style.display = 'none';
+    if (box(title).height < height - 1) problems.push('title: it wraps for the button');
+    pageText.style.display = '';
+  }
 
   // The header.
   const mast = document.querySelector('.mast');
@@ -261,6 +276,12 @@ async function open(tab, name, path) {
 for (const [name, path] of PAGES) {
   for (const width of WIDTHS) {
     const tab = await browser.newPage({viewport: {width, height: heightFor(width)}});
+    // What a page copies is read here, not put on the clipboard of whoever runs this.
+    await tab.addInitScript(() => {
+      navigator.clipboard.write = async ([item]) => {
+        window.copiedText = await (await item.getType('text/plain')).text();
+      };
+    });
     try {
       await open(tab, name, path);
       check(name, width, await tab.evaluate(readRows));
@@ -338,6 +359,23 @@ for (const [name, path] of PAGES) {
           return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
         }, other, {timeout: 15000}).then(() => true, () => false);
         check(name, width, [...(follows ? [] : ['the picture is not of the picked look']), ...await tab.evaluate(readRows)]);
+      }
+
+      // Copy page, on a component page in another look than the one it opened in.
+      if (await tab.locator('.copy-page').count()) {
+        if (name === 'component') {
+          await tab.selectOption('#look', 'frosted');
+          await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md'), null, {timeout: 15000}).catch(() => {});
+        }
+        const address = await tab.locator('#page-text').evaluate(link => link.href);
+        const text = await (await tab.request.get(address)).text();
+        await tab.click('.copy-page');
+        const copied = await tab.waitForFunction(() => document.querySelector('.copy-page.copied') &&
+          document.querySelector('.page-text [role="status"]').textContent === 'Copied', null, {timeout: 15000}).then(() => true, () => false);
+        const same = await tab.evaluate(() => window.copiedText) === text;
+        check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
+          ...(name === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
+          ...(copied ? [] : ['Copied is not shown and spoken'])]);
       }
     } catch (error) {
       check(name, width, ['the check broke: ' + error.message.split('\n')[0]]);

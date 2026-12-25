@@ -1,6 +1,14 @@
 # App shell
 
-An app shell holds the app’s top-level destinations and their navigation: a tab bar on a phone, a rail or a sidebar on a wider window. Each destination keeps its own pages, so a page opened in one destination is still there when the reader comes back to it. Use the look’s app shell for an app’s top-level destinations.
+An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one.
+
+**Use it** around the whole app, so that each place keeps its page while people move between them.
+
+**Use instead:**
+
+- [Bottom navigation bar](../navigation-bar/) for the bar alone.
+- [Navigation rail](../navigation-rail/) for the rail alone.
+- [Tabs](../tabs/) for the sections of one page.
 
 ## Navigate a workspace
 

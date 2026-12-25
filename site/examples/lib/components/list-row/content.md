@@ -1,6 +1,14 @@
 # List row
 
-Use a list row for one item in a collection. A short title identifies the item and a second line can carry its status.
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [Card](../card/) for an item with more content and actions of its own.
+- [Grouped list](../grouped-list/) for rows that belong under one name.
+- [Table](../table/) for comparing several facts of each item.
 
 ## Read a message
 

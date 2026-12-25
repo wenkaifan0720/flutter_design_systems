@@ -13,6 +13,8 @@ class SiteServer(ThreadingHTTPServer):
 
 class SiteHandler(SimpleHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
+    # A page's text, sent as GitHub Pages sends it.
+    extensions_map = {**SimpleHTTPRequestHandler.extensions_map, ".md": "text/markdown; charset=utf-8"}
 
     def end_headers(self):
         # Told nothing, a browser keeps a file for as long as it likes, and mixes those of two builds.

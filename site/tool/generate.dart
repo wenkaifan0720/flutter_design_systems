@@ -11,6 +11,7 @@ import 'version.dart';
 
 part 'pages.dart';
 part 'preset_samples.dart';
+part 'texts.dart';
 
 typedef Json = Map<String, dynamic>;
 
@@ -126,10 +127,11 @@ String? setupBlock(String readme, String package) {
 /// pages are set to: what a phone shows without scrolling sideways.
 const sampleWidth = 44;
 
-/// The setup of each look in [packages] that has one, by look.
-Map<String, String> lookSetups(Map<String, String> packages) => setSamples({
-  for (final MapEntry(key: id, value: package) in packages.entries)
-    id: ?lookSetup(package),
+/// The setup of each design system that has one, by look.
+final lookSetups = setSamples({
+  for (final group in lookGroups)
+    for (final look in group.looks)
+      look.key: ?lookSetup(look.value['package'] as String),
 });
 
 /// Each of [samples], set in lines of at most [sampleWidth] characters where
@@ -351,6 +353,93 @@ Map<String, Component> discoverComponents() {
   return {for (final component in entries) component.slug: component};
 }
 
+/// A part to use in place of another: its page, and when, in the words that follow its name.
+typedef Instead = ({String slug, String line});
+
+/// A component page's words (content.md): what the part is ([lead]), when to
+/// use it and what to use in its place, and the page's sections by heading.
+class PageWords {
+  PageWords(this.lead, this.useIt, this.use, this.instead, this.sections);
+
+  final String lead;
+
+  /// "Use it", or "Use them" for a part whose name is a plural, such as Tabs.
+  final String useIt;
+
+  /// The words after it: "for a short note about one thing."
+  final String use;
+  final List<Instead> instead;
+  final Map<String, String> sections;
+}
+
+final _pageWords = <String, PageWords>{};
+
+PageWords pageWords(String slug) => _pageWords[slug] ??= () {
+  final component = components[slug]!;
+  final text = File.fromUri(component.folder.uri.resolve('content.md'))
+      .readAsStringSync();
+  final parts = text.trim().split(RegExp(r'^## ', multiLine: true));
+  final head = parts
+      .removeAt(0)
+      .split('\n')
+      .skip(1)
+      .join('\n')
+      .trim()
+      .split(RegExp(r'\n\n+'));
+  final sections = {
+    for (final part in parts)
+      part.substring(0, part.indexOf('\n')): part
+          .substring(part.indexOf('\n'))
+          .trim(),
+  };
+  for (final heading in [...component.examples.values, 'Shared behaviour']) {
+    if (sections[heading]?.isNotEmpty != true) {
+      throw StateError(
+        '$slug/content.md needs a nonempty "## $heading" section',
+      );
+    }
+  }
+  const useInstead = '**Use instead:**';
+  final useIt = RegExp(r'^\*\*(Use (?:it|them))\*\* (.+)$');
+  final at = head.indexWhere(useIt.hasMatch);
+  if (at < 1) {
+    throw StateError(
+      '$slug/content.md says in a line what the part is, then in one that starts with "**Use it**" what it is for',
+    );
+  }
+  var instead = <Instead>[];
+  final rest = head.sublist(at + 1);
+  if (rest.isNotEmpty) {
+    if (rest.length != 2 || rest.first != useInstead) {
+      throw StateError(
+        '$slug/content.md: after "Use it" stands "$useInstead" and its list, or nothing',
+      );
+    }
+    instead = [
+      for (final line in rest.last.split('\n'))
+        if (RegExp(r'^- \[(.+)\]\(\.\./([a-z0-9-]+)/\) (.+)$').firstMatch(line)
+            case final m? when components[m[2]!]?.title == m[1])
+          (slug: m[2]!, line: m[3]!)
+        else
+          throw StateError(
+            '$slug/content.md: "$line" is not "- [Title](../component/) when to use it", with that component’s title',
+          ),
+    ];
+    if (instead.length > 3 || instead.any((other) => other.slug == slug)) {
+      throw StateError(
+        '$slug/content.md names at most three other components to use instead',
+      );
+    }
+  }
+  return PageWords(
+    head.take(at).join('\n\n'),
+    useIt.firstMatch(head[at])![1]!,
+    useIt.firstMatch(head[at])![2]!,
+    instead,
+    sections,
+  );
+}();
+
 void write(File file, String content) {
   if (file.existsSync() && file.readAsStringSync() == content) return;
   file.parent.createSync(recursive: true);
@@ -499,27 +588,20 @@ String nav(String current, String root) {
   return result.toString();
 }
 
-String bodyFor(
+/// An example of [slug] in the look [id] as a reader runs it: its file, and a
+/// main function with the look's own app widget.
+({String path, String code}) exampleSource(
   String id,
   String slug,
-  Component component,
-  Map<String, String> prose,
+  String example,
 ) {
   final look = looks[id]!;
-  final entry = component.api[id]!;
-  if (entry['gap'] case final String reason) {
-    return isReference(id)
-        ? '<p class="gap">${escape(reason)}</p>'
-        : '<p class="gap">Not in ${escape(look['name'])}: ${escape(reason)}</p>';
-  }
-  final keyboardNote = entry['keyboardNote'] as String?;
-  final result = StringBuffer();
-  for (final MapEntry(key: example, value: heading)
-      in component.examples.entries) {
-    final path = sourcePath(id, slug, example);
-    final source = File.fromUri(libraries.uri.resolve(path)).readAsStringSync();
-    final home = 'Center(child: ${titleCase(example)}())';
-    final exampleSource = [
+  final path = sourcePath(id, slug, example);
+  final source = File.fromUri(libraries.uri.resolve(path)).readAsStringSync();
+  final home = 'Center(child: ${titleCase(example)}())';
+  return (
+    path: path,
+    code: [
       source.trimRight(),
       '',
       'void main() => runApp(',
@@ -542,8 +624,39 @@ String bodyFor(
       },
       '  ),',
       ');',
-    ].join('\n');
-    final code = highlight.parse(exampleSource, language: 'dart').toHtml();
+    ].join('\n'),
+  );
+}
+
+/// The page on pub.dev of the widget or function that [entry], a component's
+/// api.json, names.
+String apiReference(Json look, Json entry) {
+  final widget = entry['widget'] as String;
+  final package = look['package'] as String;
+  final library = entry['library'] as String? ?? package;
+  final suffix = widget.startsWith(RegExp('[A-Z]')) ? '-class.html' : '.html';
+  return 'https://pub.dev/documentation/$package/latest/${entry['apiPath'] ?? '$library/${widget.contains('.') ? '${widget.replaceAll('.', '/')}.html' : '$widget$suffix'}'}';
+}
+
+String bodyFor(
+  String id,
+  String slug,
+  Component component,
+  Map<String, String> prose,
+) {
+  final look = looks[id]!;
+  final entry = component.api[id]!;
+  if (entry['gap'] case final String reason) {
+    return isReference(id)
+        ? '<p class="gap">${escape(reason)}</p>'
+        : '<p class="gap">Not in ${escape(look['name'])}: ${escape(reason)}</p>';
+  }
+  final keyboardNote = entry['keyboardNote'] as String?;
+  final result = StringBuffer();
+  for (final MapEntry(key: example, value: heading)
+      in component.examples.entries) {
+    final (:path, code: source) = exampleSource(id, slug, example);
+    final code = highlight.parse(source, language: 'dart').toHtml();
     result.write('''
 <section class="example" id="$example" data-example="$example">
   <div class="section-title"><h2>${escape(heading)}</h2><a class="permalink" href="#$example" aria-label="Link to ${escape(heading)}">#</a></div>
@@ -576,11 +689,7 @@ String bodyFor(
   }
   final params = entry['parameters'] as Json;
   final widget = entry['widget'] as String;
-  final pkg = look['package'] as String;
-  final library = entry['library'] as String? ?? pkg;
-  final suffix = widget.startsWith(RegExp('[A-Z]')) ? '-class.html' : '.html';
-  final reference =
-      'https://pub.dev/documentation/$pkg/${look['version'] ?? 'latest'}/${entry['apiPath'] ?? '$library/${widget.contains('.') ? '${widget.replaceAll('.', '/')}.html' : '$widget$suffix'}'}';
+  final reference = apiReference(look, entry);
   result.write('''
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
@@ -589,27 +698,23 @@ String bodyFor(
   return result.toString();
 }
 
+/// When to use a component, and what to use in its place.
+String whenToUse(PageWords words, String root) {
+  final others = [
+    for (final other in words.instead)
+      '<li><a data-component="${other.slug}" href="$root${other.slug}/">${escape(components[other.slug]!.title)}</a> ${escape(other.line)}</li>',
+  ].join();
+  return '<div class="when"><p><strong>${words.useIt}</strong> <span>${escape(words.use)}</span></p>'
+      '${others.isEmpty ? '' : '<div><strong id="use-instead">Use instead</strong><ul aria-labelledby="use-instead">$others</ul></div>'}</div>';
+}
+
 void renderComponent(String slug, String root, String relativeFile) {
   final component = components[slug]!;
-  final text = File.fromUri(component.folder.uri.resolve('content.md'))
-      .readAsStringSync();
-  final sections = text.trim().split(RegExp(r'^## ', multiLine: true));
-  final lead = sections.removeAt(0).split('\n').skip(1).join('\n').trim();
-  final prose = <String, String>{};
-  for (final section in sections) {
-    final newline = section.indexOf('\n');
-    prose[section.substring(0, newline)] = section.substring(newline).trim();
-  }
-  for (final heading in [...component.examples.values, 'Shared behaviour']) {
-    if (prose[heading]?.isNotEmpty != true) {
-      throw StateError(
-        '$slug/content.md needs a nonempty "## $heading" section',
-      );
-    }
-  }
+  final words = pageWords(slug);
   final defaultLook = looks.keys.first;
   final bodies = {
-    for (final id in looks.keys) id: bodyFor(id, slug, component, prose),
+    for (final id in looks.keys)
+      id: bodyFor(id, slug, component, words.sections),
   };
   for (final entry in bodies.entries) {
     write(
@@ -630,7 +735,9 @@ void renderComponent(String slug, String root, String relativeFile) {
       'slug': slug,
       'title': escape(component.title),
       'group': escape(component.group),
-      'lead': html(lead),
+      'lead': html(words.lead),
+      'when': whenToUse(words, root),
+      'pageText': pageText(root, textPath(slug, own ? id : null)),
       'lookPicker': lookPicker('look', selected: id),
       'styleRows':
           chipRow('label-style', 'Style', 'preset') +
@@ -641,7 +748,7 @@ void renderComponent(String slug, String root, String relativeFile) {
       'own': own ? ' data-own' : '',
       'lookLinks': lookLinks,
       'body': bodies[id]!,
-      'behaviour': html(prose['Shared behaviour']!),
+      'behaviour': html(words.sections['Shared behaviour']!),
     });
     pageFile(
       file,
@@ -650,10 +757,11 @@ void renderComponent(String slug, String root, String relativeFile) {
       title: own
           ? '${component.title} in ${looks[id]!['name']}'
           : component.title,
-      description: plainText(lead),
+      description: plainText(words.lead),
       content: fragment,
       script: 'site.js',
     );
+    componentText(slug, words, id, own: own);
   }
 
   page(defaultLook, root, relativeFile, own: false);
@@ -701,6 +809,7 @@ void main(List<String> args) {
   renderDirectories();
   renderStint();
   renderNotFound();
+  llmsText();
   stdout.writeln(
     '${components.length} component pages, ${looks.length} looks, ${timer.elapsedMilliseconds} ms',
   );

@@ -1,6 +1,12 @@
 # Pull to refresh
 
-Pull to refresh asks for a new version of an existing list. Keep the last result visible while the update runs so the reader can tell what changed.
+Pull to refresh loads a list again when people pull it down from the top.
+
+**Use it** on a phone, for a list that changes while people are away.
+
+**Use instead:**
+
+- [Button](../button/) on a desktop, where nobody pulls a page.
 
 ## Update the board
 

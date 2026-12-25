@@ -1,6 +1,14 @@
 # App bar
 
-An app bar identifies the current screen and keeps its most relevant actions close. Save belongs here when it applies to the whole note.
+An app bar names the current page and holds its main actions.
+
+**Use it** at the top of a page, for its title and one or two actions, such as Save.
+
+**Use instead:**
+
+- [Toolbar](../toolbar/) for the tools that work on the content.
+- [Menu bar](../menu-bar/) for all the commands of a desktop app.
+- [Section header](../section-header/) for the name of one part of a page.
 
 ## Save a note from the app bar
 

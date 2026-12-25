@@ -1,6 +1,13 @@
 # Count badge
 
-A count badge adds a short quantity to a named item. Keep the thing being counted close enough that the number has a meaning.
+A count badge shows a small number beside a name or a symbol.
+
+**Use it** for things that wait, such as unread messages.
+
+**Use instead:**
+
+- [Tag](../tag/) for a word.
+- [Stat tile](../stat-tile/) for a figure that matters by itself.
 
 ## Read messages
 

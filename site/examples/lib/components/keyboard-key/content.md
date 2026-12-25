@@ -1,6 +1,8 @@
 # Keyboard key
 
-A keyboard key label shows which key runs a command. Place it beside the name of the command, within the part of the interface where the shortcut works.
+A keyboard key label shows which key runs a command.
+
+**Use it** beside the name of a command that has a shortcut.
 
 ## Reset a counter
 

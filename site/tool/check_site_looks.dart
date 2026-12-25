@@ -46,7 +46,8 @@ const designSystems = [
 /// checks each look's page, its place in the home page's and Stint's groups,
 /// its Stint edition and its part of every component page, and that every page
 /// loads its scripts, styles and icon with the version of their content and,
-/// once the example apps are built, names that build.
+/// once the example apps are built, names that build. Every page but Stint has
+/// its text, with the page's own code and links that lead somewhere.
 ///
 ///   dart tool/check_site_looks.dart [built docs directory]
 void main(List<String> args) {
@@ -168,7 +169,9 @@ void main(List<String> args) {
         problems.add('Stint draws no chip colours for $id');
       }
     }
-    problems.addAll(staleAddresses(Directory(docs)));
+    problems
+      ..addAll(staleAddresses(Directory(docs)))
+      ..addAll(texts(Directory(docs), expected, components));
   }
   if (problems.isNotEmpty) {
     for (final problem in problems.take(40)) {
@@ -230,6 +233,82 @@ List<String> readmeGroups(
   return problems;
 }
 
+/// What is wrong with the pages' texts in [docs]: a page without one, a link to
+/// a page of this site that the build does not have, and code that is not the
+/// page's own.
+List<String> texts(
+  Directory docs,
+  List<String> looks,
+  List<String> components,
+) {
+  final problems = <String>[];
+  final links = RegExp(
+    r'https://wenkaifan0720\.github\.io/flutter_design_systems/docs/([\w./-]*[\w/])',
+  );
+  String read(String path) {
+    final file = File('${docs.path}/$path');
+    if (!file.existsSync()) {
+      problems.add('the build has no $path');
+      return '';
+    }
+    final text = file.readAsStringSync();
+    for (final m in links.allMatches(text)) {
+      final target = '${docs.path}/${m[1]}';
+      if (!File(target).existsSync() &&
+          !File('$target/index.html').existsSync()) {
+        problems.add('$path links to ${m[1]}, which the build does not have');
+      }
+    }
+    return text;
+  }
+
+  final source = RegExp(
+    r'<pre[^>]* aria-label="Dart source"><code>(.*?)</code></pre>',
+    dotAll: true,
+  );
+  final block = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
+  final llms = read('llms.txt');
+  read('index.md');
+  read('looks.md');
+  for (final id in looks) {
+    if (read('looks/$id.md').isNotEmpty &&
+        !llms.contains('/docs/looks/$id.md)') &&
+        !references.containsKey(id)) {
+      problems.add('llms.txt does not list $id');
+    }
+  }
+  for (final slug in components) {
+    if (!llms.contains('/docs/$slug.md)')) {
+      problems.add('llms.txt does not list $slug');
+    }
+    read('$slug.md');
+    for (final id in looks) {
+      final page = File('${docs.path}/$slug/parts/$id.html');
+      if (!page.existsSync()) continue;
+      final shown = [
+        for (final m in source.allMatches(page.readAsStringSync()))
+          plain(m[1]!.replaceAll(RegExp('<[^>]+>'), '')).trim(),
+      ];
+      final written = [
+        for (final m in block.allMatches(read('$slug/$id.md'))) m[1]!.trim(),
+      ];
+      if (shown.join('\n\n') != written.join('\n\n')) {
+        problems.add('$slug/$id.md does not have the code of its page');
+      }
+    }
+  }
+  return problems;
+}
+
+/// [html] with its character references written out.
+String plain(String html) => html
+    .replaceAll('&quot;', '"')
+    .replaceAll('&#39;', "'")
+    .replaceAll('&#47;', '/')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&amp;', '&');
+
 /// The addresses in the pages of [docs] that a browser could answer with a file
 /// of an earlier build: a script, a style sheet, an icon or a picture without
 /// the version of its content, and a page that doesn't name the build of its
@@ -284,15 +363,7 @@ bool chipColours(String id, String stint, Map look) {
   final attribute = reference ? 'data-palettes' : 'data-style-colours';
   final value = RegExp('$attribute="([^"]*)"').firstMatch(option ?? '')?[1];
   if (value == null) return false;
-  final drawn = jsonDecode(
-    value
-        .replaceAll('&quot;', '"')
-        .replaceAll('&#39;', "'")
-        .replaceAll('&#47;', '/')
-        .replaceAll('&lt;', '<')
-        .replaceAll('&gt;', '>')
-        .replaceAll('&amp;', '&'),
-  );
+  final drawn = jsonDecode(plain(value));
   bool painted(Object? colours) =>
       colours is Map &&
       [

@@ -1,6 +1,13 @@
 # Avatar group
 
-An avatar group shows who is involved when space is limited. Keep the full membership available when the group can show only a few faces.
+An avatar group shows several people in little room.
+
+**Use it** for the people in a project or a call.
+
+**Use instead:**
+
+- [Avatar](../avatar/) for one person.
+- [List row](../list-row/) when people need the names.
 
 ## Invite a reviewer
 

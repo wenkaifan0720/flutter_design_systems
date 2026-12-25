@@ -1,6 +1,14 @@
 # Line chart
 
-A line chart joins measurements in order so changes in direction are easy to see. Keep the intervals consistent and name the units.
+A line chart shows how a value rises and falls over time.
+
+**Use it** for many values in order, such as a balance each day.
+
+**Use instead:**
+
+- [Bar chart](../bar-chart/) for a few separate amounts.
+- [Area chart](../area-chart/) for an amount that adds up.
+- [Sparkline](../sparkline/) for the direction alone, beside a figure.
 
 ## Compare daily balances
 

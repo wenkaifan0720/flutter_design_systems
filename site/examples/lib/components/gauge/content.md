@@ -1,6 +1,14 @@
 # Gauge
 
-A gauge shows one reading on a dial between a minimum and a maximum, often with zones that say when the reading is fine, high or too high. Use it for a single measure people check at a glance; use a meter for a level in a row of text, and a progress indicator for a task that finishes.
+A gauge shows one reading between a lowest and a highest value, as on a dial.
+
+**Use it** for a reading people check at a glance, such as the load of a server.
+
+**Use instead:**
+
+- [Meter](../meter/) for a small bar in a row or a card.
+- [Dial picker](../dial-picker/) for a value people set.
+- [Circular progress](../circular-progress/) for a task that is running.
 
 ## Check storage use
 

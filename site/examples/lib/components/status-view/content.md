@@ -1,6 +1,13 @@
 # Status view
 
-A status view explains what happened to a whole region of a page. When the reader can recover, put an action beside the explanation.
+A status view says what happened to a part of the page and what people can do about it.
+
+**Use it** in place of content that could not be shown, with a way to try again.
+
+**Use instead:**
+
+- [Empty state](../empty-state/) for a list with nothing in it yet.
+- [Banner](../banner/) when the rest can still be used.
 
 ## Retry a file list
 

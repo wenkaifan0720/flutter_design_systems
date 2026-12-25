@@ -1,6 +1,13 @@
 # Meter
 
-A meter compares a current amount with a known limit. It can stay at the same value until the thing being measured changes.
+A meter shows how much of a limited amount is in use.
+
+**Use it** for storage, seats or another amount with a limit.
+
+**Use instead:**
+
+- [Linear progress](../linear-progress/) for a task that comes to an end.
+- [Gauge](../gauge/) for one reading shown large.
 
 ## Check room capacity
 

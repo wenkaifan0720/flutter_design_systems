@@ -1,6 +1,13 @@
 # Page indicator dots
 
-Page dots show a position within a short, fixed sequence. A nearby page name helps distinguish the destinations represented by the marks.
+Page dots show how many pages a short series has, and which is in view.
+
+**Use them** below a few pages people swipe through.
+
+**Use instead:**
+
+- [Pagination](../pagination/) for a long list.
+- [Step progress](../step-progress/) for steps that have names.
 
 ## Browse three pages
 

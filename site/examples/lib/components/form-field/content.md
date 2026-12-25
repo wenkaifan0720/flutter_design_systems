@@ -1,6 +1,13 @@
 # Form field
 
-A form field puts a label, instructions and validation beside one input. Keep the instructions close enough to read while correcting an entry.
+A form field puts a label, a hint and an error message around one input.
+
+**Use it** around each input in a form.
+
+**Use instead:**
+
+- [Checkbox group](../checkbox-group/) for several boxes under one question.
+- [Tooltip](../tooltip/) for a hint about a button.
 
 ## Name a project
 

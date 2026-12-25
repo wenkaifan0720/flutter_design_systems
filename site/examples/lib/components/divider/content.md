@@ -1,6 +1,13 @@
 # Divider
 
-A divider marks a boundary inside a short run of content. Keep the text on both sides meaningful even when the rule is invisible.
+A divider is a line between two parts of a page.
+
+**Use it** where space alone doesn’t keep them apart.
+
+**Use instead:**
+
+- [Section header](../section-header/) for a break that needs a name.
+- [Card](../card/) for a part that stands by itself.
 
 ## Read a receipt
 
