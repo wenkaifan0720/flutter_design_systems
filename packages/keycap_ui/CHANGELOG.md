@@ -5,6 +5,12 @@
 - `KeycapThemeData.wellDepth`: how deep the wells are cut (a card's, a field's, a slider's slot, the socket round a key on
   a card), in logical pixels. 2 by default, as before; at 0 only the floor and its edge are left.
 
+### Fixed
+
+- `KeycapListTile.trailingText` stands under the title, whole, where it leaves the title no room for its longest word: a
+  long e-mail address on a phone, or a shorter one at a large text size. The value ran off the row, and the title was
+  gone. A row with room for both looks as it did. Asks for ui_core ^3.12.0.
+
 ## 5.3.2
 
 - A page takes far less graphics memory in a web build without WebAssembly, and on a phone it scrolls more smoothly. The

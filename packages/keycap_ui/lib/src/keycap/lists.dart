@@ -366,7 +366,8 @@ class KeycapListTile extends StatelessWidget {
   final Widget? trailing;
 
   /// A value at its end, printed on the row (a time, a count, a status
-  /// such as "Just now"): read, not pressed.
+  /// such as "Just now"): read, not pressed. One with no room beside the
+  /// title's longest word (an e-mail address) stands under the title, whole.
   final Widget? trailingText;
 
   /// The value a row that opens a choice holds ("Inbox", "Every minute"),
@@ -484,31 +485,29 @@ class KeycapListTile extends StatelessWidget {
                 const SizedBox(width: KeycapSpacing.medium + 2),
               ],
               Expanded(
-                child: value == null
-                    ? words
-                    : _WordsAndValue(
-                        words: words,
-                        value: KeycapValueCap(
-                          label: value!,
-                          pressed: states.contains(WidgetState.pressed),
-                          enabled: enabled && onTap != null,
+                child: RawBesideOrUnder(
+                  spacing: KeycapSpacing.medium,
+                  underSpacing: KeycapSpacing.tight,
+                  end: trailingText == null
+                      ? null
+                      : keycapText(
+                          trailingText!,
+                          style: theme.textTheme.secondary.copyWith(
+                            color: off ? c.textDisabled : c.textMuted,
+                          ),
                         ),
-                      ),
-              ),
-              if (trailingText != null) ...[
-                const SizedBox(width: KeycapSpacing.medium),
-                Flexible(
-                  flex: 0,
-                  child: keycapText(
-                    trailingText!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.secondary.copyWith(
-                      color: off ? c.textDisabled : c.textMuted,
-                    ),
-                  ),
+                  child: value == null
+                      ? words
+                      : _WordsAndValue(
+                          words: words,
+                          value: KeycapValueCap(
+                            label: value!,
+                            pressed: states.contains(WidgetState.pressed),
+                            enabled: enabled && onTap != null,
+                          ),
+                        ),
                 ),
-              ],
+              ),
               if (trailing != null) ...[
                 const SizedBox(width: KeycapSpacing.medium),
                 trailing!,
