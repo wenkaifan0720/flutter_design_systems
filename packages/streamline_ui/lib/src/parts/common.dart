@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWholeLetters;
 
 import '../theme/fonts.dart';
 import 'card.dart' show StreamlineCard;
@@ -178,7 +179,10 @@ Widget legendOf(
     semanticsLabel: child.semanticsLabel ?? (shown == words ? null : words),
     style: streamlineScriptStyle(style.merge(child.style), shown),
   );
-  return _Snug(wraps: maxLines > 1, child: text);
+  return _Snug(
+    wraps: maxLines > 1,
+    child: RawWholeLetters(child: text),
+  );
 }
 
 /// The corners of a key [height] tall: round ends, until a second line makes

@@ -46,7 +46,8 @@ class StreamlineListTile extends StatelessWidget {
   /// A widget before the words, such as a [StreamlineSocket].
   final Widget? leading;
 
-  /// A widget after the words, such as a value or a switch.
+  /// A widget after the words, such as a value or a switch, or under them
+  /// where it leaves the title no room for its longest word.
   final Widget? trailing;
 
   /// Called when the row is pressed; null for a row that takes no press.
@@ -71,36 +72,39 @@ class StreamlineListTile extends StatelessWidget {
           children: [
             if (leading != null) ...[leading!, const Gap(14)],
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
-                    child: title,
-                  ),
-                  if (subtitle != null)
+              child: RawBesideOrUnder(
+                spacing: 12,
+                underSpacing: 4,
+                end: trailing == null
+                    ? null
+                    : IconTheme.merge(
+                        data: IconThemeData(color: c.inkSoft, size: 20),
+                        child: trailing!,
+                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     DefaultTextStyle.merge(
-                      // Chosen, the plate is latched in and tinted, and the
-                      // small type's soft ink fell under 4.5:1 on it by day;
-                      // the subtitle takes the ink, as the title does.
-                      style: selected
-                          ? theme.textTheme.small.copyWith(color: c.ink)
-                          : theme.textTheme.small,
-                      child: subtitle!,
+                      style: theme.textTheme.body.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
+                      child: title,
                     ),
-                ],
+                    if (subtitle != null)
+                      DefaultTextStyle.merge(
+                        // Chosen, the plate is latched in and tinted, and the
+                        // small type's soft ink fell under 4.5:1 on it by day;
+                        // the subtitle takes the ink, as the title does.
+                        style: selected
+                            ? theme.textTheme.small.copyWith(color: c.ink)
+                            : theme.textTheme.small,
+                        child: subtitle!,
+                      ),
+                  ],
+                ),
               ),
             ),
-            if (trailing != null) ...[
-              const Gap(12),
-              IconTheme.merge(
-                data: IconThemeData(color: c.inkSoft, size: 20),
-                child: trailing!,
-              ),
-            ],
           ],
         ),
       ),

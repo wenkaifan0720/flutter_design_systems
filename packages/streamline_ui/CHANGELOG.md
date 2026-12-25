@@ -1,3 +1,10 @@
+## 5.1.2
+
+- `StreamlineListTile.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a
+  long e-mail address on a phone, or a shorter value at a large text size. The title broke inside its word, and the
+  value ran off the row. A row with room for both looks as it did. Asks for ui_core ^3.12.0.
+- A key's legend that ends in an ellipsis keeps the accents of its capitals (É, Ü). Its line cut them off.
+
 ## 5.1.1
 
 - `StreamlineFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
