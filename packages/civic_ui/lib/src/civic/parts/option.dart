@@ -161,9 +161,9 @@ class CivicOptionContent extends StatelessWidget {
     // The box: an app's size and outline as given, else Civic's square (a
     // radio's circle) at the theme's choice box.
     final boxSize = civicAskedSize(so, Size.square(t.choiceBox));
-    final outline = civicGivesOutline(so)
-        ? civicShape(t, so, RawCorner.none)
-        : null;
+    final outline = round && !civicGivesOutline(so)
+        ? null
+        : civicFieldOutline(t, so, most: boxSize.shortestSide / 4);
     final direction = Directionality.of(context);
     final drop = math.max(0.0, (boxSize.height - scaled) / 2);
     final boxDrop = math.max(0.0, (scaled - boxSize.height) / 2);

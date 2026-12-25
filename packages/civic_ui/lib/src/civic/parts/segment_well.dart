@@ -129,7 +129,7 @@ Widget civicSegmentWell(
                 ? t.textDisabled
                 : so.side?.color ?? t.border),
         edge: so.side?.width,
-        shape: civicGivesOutline(so) ? civicShape(t, so, RawCorner.none) : null,
+        shape: civicFieldOutline(t, so, most: height / 2),
         focused: states.contains(WidgetState.focused),
         // A text field's measures: 48 high with its edge, the figures 12 in.
         child: Padding(

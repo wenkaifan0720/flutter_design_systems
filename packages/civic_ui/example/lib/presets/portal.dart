@@ -22,6 +22,9 @@ const CivicPreset portal = CivicPreset(
 // A check's or a radio's box: 24 points, its target still the tap floor.
 final _box = CivicStyle.from(fixedSize: const Size.square(24));
 
+// Its fields and its checks stay square beside its rounder buttons.
+final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));
+
 CivicThemeData _style(CivicThemeData base) => base
     .mapText((text) => text.apply(fontSizeFactor: 0.9))
     .copyWith(
@@ -36,7 +39,9 @@ CivicThemeData _style(CivicThemeData base) => base
       ),
       density: RawDensity.compact,
       controlHeight: 40,
-      checkboxStyle: _box,
+      checkboxStyle: _box.merge(_square),
+      textFieldStyle: _square,
+      selectStyle: _square,
       radioStyle: _box,
       // Cards stand on the page in a hairline, not a fill of their own.
       cardStyle: CivicStyle.from(side: BorderSide(color: base.rule)),

@@ -87,7 +87,8 @@ final app = CivicApp(
   pins it.
 - **Density.** `CivicThemeData.density` (a ui_core `RawDensity`).
 - **Corners.** `CivicThemeData.shapeScheme` sets the corner steps, each drawn as given: start from
-  `CivicThemeData.defaultShapeScheme`, Civic's own (2, 4, 8, 12 and 16).
+  `CivicThemeData.defaultShapeScheme`, Civic's own (2, 4, 8, 12 and 16). Fields and checkboxes are square on Civic's own
+  corners; past a small step of 4 they round too, from 8 as much as a button.
 - **The look's signature.** On `CivicThemeData`: `edge` (`CivicEdge`: how deep a button's solid edge stands, in which
   colour and whether a press sinks onto it; `CivicEdge.flat` for none), `fieldSide` (a field's edge, Civic's 2 wide:
   its width draws every field's, select's and date well's edge), `noticeRule` (the rule a hint, a warning, an inset

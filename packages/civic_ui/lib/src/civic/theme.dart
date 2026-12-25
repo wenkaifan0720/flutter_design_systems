@@ -1030,9 +1030,11 @@ final class CivicThemeData with Diagnosticable {
   /// Civic's shapes: its corner steps, as given. A bar, a badge and a
   /// sheet's handle take extra small; a button, a tag, a tooltip, a menu and
   /// an open list small; a card, a dialog and a sheet medium; large and extra
-  /// large are an app's, for a part it rounds further. Civic's own fields,
-  /// selects, rows, table cells and notices are square and its radios,
-  /// switches and avatars round; a part's style changes any of them.
+  /// large are an app's, for a part it rounds further. Fields, selects,
+  /// search and date wells and checkboxes follow small too, a little tighter:
+  /// square at Civic's own 4, round once an app rounds its buttons further.
+  /// Rows, table cells and notices are square and radios, switches and
+  /// avatars round; a part's style changes any of them.
   ///
   /// ```dart
   /// CivicThemeData.light().copyWith(shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(corners: CivicThemeData.defaultShapeScheme.corners.copyWith(medium: 4)))

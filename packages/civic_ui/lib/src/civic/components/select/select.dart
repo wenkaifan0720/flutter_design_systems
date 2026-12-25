@@ -280,9 +280,8 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                         : wrong
                         ? t.danger
                         : civicFieldEdgeColorOf(t, so));
-                final outline = civicGivesOutline(so)
-                    ? civicShape(t, so, RawCorner.none)
-                    : null;
+                final height = civicGrownControlHeightOf(context, so);
+                final outline = civicFieldOutline(t, so, most: height / 2);
                 final direction = Directionality.of(context);
                 // A keyboard focus rings it, and so do its open list and a
                 // press held on it: a field takes its ring as the pointer
@@ -313,7 +312,7 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                         textDirection: direction,
                       ),
                       child: SizedBox(
-                        height: civicGrownControlHeightOf(context, so),
+                        height: height,
                         child: Padding(
                           // The words stand where a text field's do, past the
                           // edge, so a form's answers line up down the page and

@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../material.dart';
+import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
 import '../../parts/style_slots.dart';
 import '../../parts/words.dart';
@@ -97,8 +98,9 @@ class CivicCodeField extends StatefulWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -196,6 +198,11 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
                           : widget.enabled
                           ? t.border
                           : t.textDisabled),
+                  shape: civicFieldOutline(
+                    t,
+                    so,
+                    most: civicGrownControlHeightOf(context, so) / 2,
+                  ),
                   focused: _focus.hasFocus,
                   child: Padding(
                     padding:

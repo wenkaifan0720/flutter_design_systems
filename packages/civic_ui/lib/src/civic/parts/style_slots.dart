@@ -164,6 +164,9 @@ OutlinedBorder civicInset(
     RoundedSuperellipseBorder(:final borderRadius) => RoundedSuperellipseBorder(
       borderRadius: less(borderRadius),
     ),
+    RawCornerBorder(full: false, :final borderRadius) => bare.copyWith(
+      borderRadius: less(borderRadius),
+    ),
     _ => bare,
   };
 }

@@ -488,9 +488,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
                 : civicFieldEdgeColorOf(t, so));
         final ew = civicFieldEdgeOf(t, so);
         final height = civicGrownControlHeightOf(context, so);
-        final outline = civicGivesOutline(so)
-            ? civicShape(t, so, RawCorner.none)
-            : null;
+        final outline = civicFieldOutline(t, so, most: height / 2);
         final width = widget.widthInCharacters;
         // One control: a focus on the box or on what is joined to it (the
         // search button) rings the whole.
@@ -687,13 +685,10 @@ class _CivicTextFieldState extends State<CivicTextField> {
     // concentric, square where it meets the words.
     final inner = height - 2 * ew;
     final ink = context.civicText.label.copyWith(color: t.textPrimary);
-    final frame = civicGivesOutline(so)
-        ? civicInset(
-            civicShape(t, so, RawCorner.none),
-            ew,
-            Directionality.of(context),
-          )
-        : null;
+    final outline = civicFieldOutline(t, so, most: height / 2);
+    final frame = outline == null
+        ? null
+        : civicInset(outline, ew, Directionality.of(context));
     Widget box(Widget child, {required bool margin}) => ExcludeSemantics(
       child: Container(
         margin: margin ? EdgeInsets.symmetric(vertical: ew) : null,

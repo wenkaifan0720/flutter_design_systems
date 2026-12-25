@@ -1,3 +1,14 @@
+## 5.4.1
+
+### Fixed
+
+- `CivicThemeData.shapeScheme` reaches text fields, search, selects, date and code fields and checkboxes. They stayed
+  square whatever it said. **An app that sets rounder corners sees its fields change:** they start to round where the
+  small step passes Civic's own 4, and from 8 are as round as a button. On Civic's own corners, or squarer ones, nothing
+  changes. To keep them square, give `textFieldStyle`, `selectStyle` and `checkboxStyle` the corners
+  `RawCorners.all(RawCorner.none)`.
+- `CivicCodeField` takes its style's `shape`, `borderRadius` and `corners`, as the other fields do.
+
 ## 5.4.0
 
 ### Added

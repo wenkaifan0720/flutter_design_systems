@@ -212,14 +212,14 @@ class _SearchButton extends StatelessWidget {
         // Over the field's end edge: the field's end corners, square at its
         // start, unless its own style shapes it.
         final field = RawStyleOf([fieldStyle, t.textFieldStyle], const {});
+        final own = civicFieldOutline(
+          t,
+          field,
+          most: civicGrownControlHeightOf(context, field) / 2,
+        );
         final shape =
             civicNestedOutline(t, style, states) ??
-            (civicGivesOutline(field)
-                ? civicSeamed(
-                    civicShape(t, field, RawCorner.none),
-                    start: false,
-                  )
-                : null);
+            (own == null ? null : civicSeamed(own, start: false));
         return CivicSpringValue(
           value: states.contains(WidgetState.pressed)
               ? 1

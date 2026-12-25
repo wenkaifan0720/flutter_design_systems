@@ -1,10 +1,13 @@
 /// The outline a shaped part of Civic draws.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
+import 'style_slots.dart' show civicGivesOutline;
 
 /// The outline of a part whose own corners take [step]: its style's
 /// `shape` when it gives one (drawn as given), else its `borderRadius`,
@@ -68,6 +71,31 @@ OutlinedBorder civicShapeOf(
   return t.shapeScheme.corners.borderOf(held, side: side);
 }
 
+/// The outline of a field, a select or a check's box: an app's when its style
+/// gives one, else [CivicThemeData.shapeScheme]'s. Null draws it square, as
+/// Civic's own scale does.
+///
+/// Civic's fields are square beside buttons rounded by 4, so a field starts
+/// to round where an app's small step passes that, and from 8 is as round as
+/// a button. [most] is the roundest it gets: half a field's one line, or a
+/// quarter of a check's box, which never turns into a radio.
+OutlinedBorder? civicFieldOutline(
+  CivicThemeData t,
+  RawStyleOf so, {
+  required double most,
+}) {
+  if (civicGivesOutline(so)) return civicShape(t, so, RawCorner.none);
+  final corners = t.shapeScheme.corners;
+  final own = CivicThemeData.defaultShapeScheme.corners.small;
+  final radius = math.min(
+    math.min(corners.small, 2 * (corners.small - own)),
+    most,
+  );
+  return radius <= 0
+      ? null
+      : corners.copyWith(small: radius).border(RawCorner.small);
+}
+
 /// [shape] with the corners it doesn't reach squared: its start two unless
 /// [start], its end two unless [end], its bottom two unless [bottom]. A part
 /// joined to another (a split button's halves) meets it square at the seam,
@@ -111,6 +139,9 @@ OutlinedBorder civicSeamed(
       borderRadius: cut(borderRadius),
     ),
     RoundedSuperellipseBorder(:final borderRadius) => shape.copyWith(
+      borderRadius: cut(borderRadius),
+    ),
+    RawCornerBorder(full: false, :final borderRadius) => shape.copyWith(
       borderRadius: cut(borderRadius),
     ),
     // Radii past half its height draw as its round ends.
