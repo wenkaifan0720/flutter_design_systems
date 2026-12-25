@@ -125,7 +125,8 @@ class MinimalListTile extends StatelessWidget {
   final Widget? trailing;
 
   /// The trailing figure, printed in mono in the quiet text colour: `12d`, `09:30`,
-  /// `€1,284`.
+  /// `€1,284`. One with no room beside the title's longest word stands under
+  /// it, whole.
   final Widget? meta;
 
   /// A fixed width for [meta]'s column, end-aligned (a longer figure scales
@@ -245,18 +246,18 @@ class MinimalListTile extends StatelessWidget {
             minimalText(
               meta,
               style: t.mono.c(t.mutedForeground),
-              maxLines: 1,
               semanticsLabel: metaLabel,
             ),
           );
 
     // The title and what stands under it.
+    final breath = room == null
+        ? EdgeInsets.symmetric(
+            vertical: twoLines ? MinimalSpacing.s8 : MinimalSpacing.s4,
+          )
+        : EdgeInsets.only(top: room.top, bottom: room.bottom);
     final Widget words = Padding(
-      padding: room == null
-          ? EdgeInsets.symmetric(
-              vertical: twoLines ? MinimalSpacing.s8 : MinimalSpacing.s4,
-            )
-          : EdgeInsets.only(top: room.top, bottom: room.bottom),
+      padding: breath,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,22 +387,29 @@ class MinimalListTile extends StatelessWidget {
               const SizedBox.square(dimension: _gap),
             ],
             Expanded(
-              child: endPart == null
-                  ? words
-                  : MinimalRowLine(title: words, end: endPart, gap: _gap),
-            ),
-            if (metaText != null && !stacked) ...[
-              const SizedBox.square(dimension: _gap),
-              if (metaWidth == null)
-                metaText
-              else
-                SizedBox(
-                  width: metaWidth,
-                  child: Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: FittedBox(fit: BoxFit.scaleDown, child: metaText),
-                  ),
+              // A figure with no room beside the title (an e-mail address)
+              // stands under it, whole, the row then one of two lines.
+              child: RawBesideOrUnder(
+                spacing: _gap,
+                underPadding: EdgeInsets.only(
+                  top: room == null ? MinimalSpacing.s8 - breath.top : 0,
+                  bottom: room == null ? MinimalSpacing.s8 : breath.bottom,
                 ),
+                end: stacked || metaWidth != null ? null : metaText,
+                child: endPart == null
+                    ? words
+                    : MinimalRowLine(title: words, end: endPart, gap: _gap),
+              ),
+            ),
+            if (metaText != null && !stacked && metaWidth != null) ...[
+              const SizedBox.square(dimension: _gap),
+              SizedBox(
+                width: metaWidth,
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: FittedBox(fit: BoxFit.scaleDown, child: metaText),
+                ),
+              ),
             ],
             if (chevron) ...[
               const SizedBox.square(dimension: MinimalSpacing.s4),

@@ -4,6 +4,9 @@
 
 - `MinimalCommand.show` opens in the theme round the button that opens it. It took the app's, so a page or a part
   under a `MinimalTheme` of its own opened a palette in another one.
+- `MinimalListTile.meta` stands under the title, whole, where it leaves the title no room for its longest word: a long
+  e-mail address on a phone, or a shorter one at a large text size. It ran off the row, and at large text it was cut. A
+  row with room for both, and rows with a `metaWidth`, look as they did. Asks for ui_core ^3.12.0.
 
 ## 5.3.0
 
