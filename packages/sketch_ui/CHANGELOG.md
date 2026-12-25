@@ -1,7 +1,8 @@
 ## 5.3.2
 
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.
-  On a phone on its side it showed a week or two, and the rest of the month was out of reach.
+  On a phone on its side it showed a week or two, and the rest of the month was out of reach. It opens with the chosen
+  day's week in view, or today's.
 
 ## 5.3.1
 

@@ -156,6 +156,9 @@ void main() {
             expect(panel.bottom, lessThan(middle));
           }
 
+          // It opens with the chosen week in view.
+          expect(_inReach(tester, _text('12').first), isTrue);
+
           for (var day = 1; day <= 31; day++) {
             final figures = _text('$day');
             for (var i = 0; i < figures.evaluate().length; i++) {
@@ -231,6 +234,39 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await _settle(tester);
     expect(chosen, DateTime(2026, 8, 26));
+  });
+
+  testWidgets('with no day chosen it opens at today', (tester) async {
+    await _open(
+      tester,
+      (
+        widget: SketchDateTimePicker(
+          labelText: 'Call at',
+          value: null,
+          firstDate: _first,
+          lastDate: _last,
+          currentDate: DateTime(2026, 8, 19),
+          onChanged: (_) {},
+        ),
+        opens: find.byType(SketchIconButton),
+      ),
+      const Size(740, 360),
+      top: 130,
+    );
+    expect(_inReach(tester, _text('19')), isTrue);
+  });
+
+  testWidgets('a month turned to stays where the scroll was', (tester) async {
+    await _open(tester, _date(), const Size(740, 360), top: 130);
+    final position = tester.state<ScrollableState>(_scroll).position;
+    position.jumpTo(0);
+    await tester.pump();
+    for (final turn in ['Next month', 'Previous month']) {
+      await tester.tap(find.bySemanticsLabel(turn));
+      await _settle(tester);
+      expect(position.pixels, 0, reason: turn);
+    }
+    expect(_text('12'), findsOne);
   });
 
   testWidgets('with room for the month nothing scrolls', (tester) async {
