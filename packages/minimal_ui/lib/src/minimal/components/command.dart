@@ -183,7 +183,12 @@ class MinimalCommand extends StatefulWidget {
     Widget? emptyTitle,
     MinimalStyle? style,
   }) async {
+    // The theme round the button that opens it, as the look's dialogs take.
     final t = context.minimalTheme;
+    final themes = InheritedTheme.capture(
+      from: context,
+      to: Navigator.of(context, rootNavigator: true).context,
+    );
     final words = MinimalLocalizations.of(context);
     MinimalCommandItem? chosen;
     await showRawCommandPalette(
@@ -204,7 +209,7 @@ class MinimalCommand extends StatefulWidget {
         },
       ),
       surfaceBuilder: (context, palette) =>
-          _Card(subtitle: subtitle, child: palette),
+          themes.wrap(_Card(subtitle: subtitle, child: palette)),
     );
     return chosen;
   }
