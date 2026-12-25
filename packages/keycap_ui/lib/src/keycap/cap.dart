@@ -459,7 +459,7 @@ class KeycapCap extends StatelessWidget {
         (decoration.shadows != null || decoration.shadow.a > 0);
     final seat =
         stands && (ground == KeycapGround.card || ground == KeycapGround.sheet)
-        ? _Seat.of(KeycapTheme.of(context).colors)
+        ? _Seat.of(KeycapTheme.of(context))
         : null;
     return CustomPaint(
       painter: _CapPainter(
@@ -618,19 +618,37 @@ bool _oneCorner(RRect box) {
       r == box.blRadius;
 }
 
+// How wide the light lies along the front of a cut of [depth]: a pixel, less
+// in a cut shallower than one.
+double _lipOf(double depth) => math.min(1, depth);
+
+// The colours of a cut's edge from its back to its front: in shade behind,
+// lit in front, plain where nothing is cut.
+List<Color> _cutEdge(Color edge, Color shade, Color lip, double depth) {
+  final cut = _lipOf(depth);
+  Color on(Color over) =>
+      Color.alphaBlend(over.withValues(alpha: over.a * cut), edge);
+  return [on(shade), edge, on(lip)];
+}
+
 // The socket a cap sits in on a card or a sheet: a well cut to the cap's
 // foot, in the well's own colours.
 @immutable
 class _Seat {
-  const _Seat(this.floor, this.shade, this.lip, this.edge);
+  const _Seat(this.floor, this.shade, this.lip, this.edge, this.depth);
 
-  factory _Seat.of(KeycapColors c) =>
-      _Seat(c.well, c.wellShade, c.wellLip, c.edge);
+  factory _Seat.of(KeycapThemeData theme) {
+    final c = theme.colors;
+    return _Seat(c.well, c.wellShade, c.wellLip, c.edge, theme.wellDepth);
+  }
 
   final Color floor;
   final Color shade;
   final Color lip;
   final Color edge;
+
+  // How deep the socket is cut.
+  final double depth;
 
   // How far the cut stands off the cap's foot.
   static const double gap = 2.5;
@@ -641,10 +659,11 @@ class _Seat {
       other.floor == floor &&
       other.shade == shade &&
       other.lip == lip &&
-      other.edge == edge;
+      other.edge == edge &&
+      other.depth == depth;
 
   @override
-  int get hashCode => Object.hash(floor, shade, lip, edge);
+  int get hashCode => Object.hash(floor, shade, lip, edge, depth);
 }
 
 class _CapPainter extends CustomPainter {
@@ -715,16 +734,16 @@ class _CapPainter extends CustomPainter {
       if (shape == null) {
         band
           ..addRRect(cut)
-          ..addRRect(cut.shift(const Offset(0, KeycapMetrics.plateDepth)));
-        lip.addRRect(cut.shift(const Offset(0, -1)));
+          ..addRRect(cut.shift(Offset(0, seat.depth)));
+        lip.addRRect(cut.shift(Offset(0, -_lipOf(seat.depth))));
       } else {
         band
           ..addPath(outline(cut), Offset.zero)
-          ..addPath(
-            outline(cut.shift(const Offset(0, KeycapMetrics.plateDepth))),
-            Offset.zero,
-          );
-        lip.addPath(outline(cut.shift(const Offset(0, -1))), Offset.zero);
+          ..addPath(outline(cut.shift(Offset(0, seat.depth))), Offset.zero);
+        lip.addPath(
+          outline(cut.shift(Offset(0, -_lipOf(seat.depth)))),
+          Offset.zero,
+        );
       }
       canvas
         ..drawPath(band, Paint()..color = seat.shade)
@@ -738,11 +757,7 @@ class _CapPainter extends CustomPainter {
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.alphaBlend(seat.shade, seat.edge),
-              seat.edge,
-              Color.alphaBlend(seat.lip, seat.edge),
-            ],
+            colors: _cutEdge(seat.edge, seat.shade, seat.lip, seat.depth),
             stops: const [0, 0.35, 1],
           ).createShader(cut.outerRect),
       );
@@ -1318,6 +1333,7 @@ class KeycapWell extends StatelessWidget {
           (page ? c.page : c.well),
       shade: c.wellShade,
       lip: c.wellLip,
+      depth: theme.wellDepth,
       edge: signal == null
           ? layered.sideColor ?? side?.color ?? c.edge
           : c.edge,
@@ -1453,6 +1469,7 @@ class _WellLook {
     required this.floor,
     required this.shade,
     required this.lip,
+    required this.depth,
     required this.edge,
     required this.rim,
     required this.light,
@@ -1461,6 +1478,9 @@ class _WellLook {
   final Color floor;
   final Color shade;
   final Color lip;
+
+  /// How deep the well is cut.
+  final double depth;
   final Color edge;
   final Color rim;
   final Color light;
@@ -1469,6 +1489,7 @@ class _WellLook {
     floor: Color.lerp(a.floor, b.floor, t)!,
     shade: Color.lerp(a.shade, b.shade, t)!,
     lip: Color.lerp(a.lip, b.lip, t)!,
+    depth: lerpDouble(a.depth, b.depth, t)!,
     edge: Color.lerp(a.edge, b.edge, t)!,
     rim: Color.lerp(a.rim, b.rim, t)!,
     light: Color.lerp(a.light, b.light, t)!,
@@ -1480,12 +1501,13 @@ class _WellLook {
       other.floor == floor &&
       other.shade == shade &&
       other.lip == lip &&
+      other.depth == depth &&
       other.edge == edge &&
       other.rim == rim &&
       other.light == light;
 
   @override
-  int get hashCode => Object.hash(floor, shade, lip, edge, rim, light);
+  int get hashCode => Object.hash(floor, shade, lip, depth, edge, rim, light);
 }
 
 class _WellPainter extends CustomPainter {
@@ -1551,13 +1573,13 @@ class _WellPainter extends CustomPainter {
     // plate and never as a tray or a card.
     final band = Path()..fillType = PathFillType.evenOdd;
     add(band, well);
-    add(band, well.shift(const Offset(0, KeycapMetrics.plateDepth)));
+    add(band, well.shift(Offset(0, look.depth)));
     canvas.drawPath(band, Paint()..color = look.shade);
     // The light caught along the bottom inside edge.
     final lip = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(rect.inflate(12));
-    add(lip, well.shift(const Offset(0, -1)));
+    add(lip, well.shift(Offset(0, -_lipOf(look.depth))));
     canvas.save();
     canvas.clipRect(Rect.fromLTRB(0, size.height / 2, size.width, size.height));
     canvas.drawPath(lip, Paint()..color = look.lip);
@@ -1573,11 +1595,7 @@ class _WellPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color.alphaBlend(look.shade, look.edge),
-            look.edge,
-            Color.alphaBlend(look.lip, look.edge),
-          ],
+          colors: _cutEdge(look.edge, look.shade, look.lip, look.depth),
           stops: const [0, 0.35, 1],
         ).createShader(rect),
     );

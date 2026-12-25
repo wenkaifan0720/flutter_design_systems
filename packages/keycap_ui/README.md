@@ -94,6 +94,7 @@ Every value Keycap draws is open.
   keyboard's letters are) or `.bottomStart` (as its modifiers are).
 - **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
   grain), `.abs` (a gloss across the top) or any `KeycapFinish(sheen:, grain:)`.
+- **Wells.** `wellDepth:` sets how deep the fields, the cards and the slots are cut into the case, 2 px by default.
 - **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
   `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
   `strength`.

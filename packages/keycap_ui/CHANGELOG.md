@@ -1,3 +1,10 @@
+## 5.4.0
+
+### Added
+
+- `KeycapThemeData.wellDepth`: how deep the wells are cut (a card's, a field's, a slider's slot, the socket round a key on
+  a card), in logical pixels. 2 by default, as before; at 0 only the floor and its edge are left.
+
 ## 5.3.2
 
 - A page takes far less graphics memory in a web build without WebAssembly, and on a phone it scrolls more smoothly. The

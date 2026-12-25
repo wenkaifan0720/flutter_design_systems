@@ -4,6 +4,8 @@
 /// (which of a few pages shows).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -733,7 +735,10 @@ class KeycapPageDots extends StatelessWidget {
                     border: Border(
                       top: BorderSide(
                         color: c.wellShade.withValues(
-                          alpha: c.wellShade.a * (1 - t.clamp(0.0, 1.0)),
+                          alpha:
+                              c.wellShade.a *
+                              (1 - t.clamp(0.0, 1.0)) *
+                              math.min(1, theme.wellDepth),
                         ),
                       ),
                     ),

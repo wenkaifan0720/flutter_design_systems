@@ -46,8 +46,11 @@ class _SlotPainter extends CustomPainter {
     required this.rtl,
     required this.ticks,
     required this.fill,
+    required this.depth,
   });
 
+  /// How deep the slot is cut.
+  final double depth;
   final KeycapColors colors;
   final double start;
   final double end;
@@ -76,7 +79,7 @@ class _SlotPainter extends CustomPainter {
         Path()
           ..fillType = PathFillType.evenOdd
           ..addRRect(groove)
-          ..addRRect(groove.shift(const Offset(0, KeycapMetrics.plateDepth))),
+          ..addRRect(groove.shift(Offset(0, depth))),
         Paint()..color = c.wellShade,
       )
       ..restore();
@@ -85,7 +88,7 @@ class _SlotPainter extends CustomPainter {
       Offset(slot.left + _slot / 2, slot.bottom + 0.5),
       Offset(slot.right - _slot / 2, slot.bottom + 0.5),
       Paint()
-        ..color = c.wellLip
+        ..color = c.wellLip.withValues(alpha: c.wellLip.a * math.min(1, depth))
         ..strokeWidth = 1,
     );
     var a = start * size.width;
@@ -124,6 +127,7 @@ class _SlotPainter extends CustomPainter {
       old.rtl != rtl ||
       old.ticks != ticks ||
       old.fill != fill ||
+      old.depth != depth ||
       old.colors != colors;
 }
 
@@ -373,6 +377,7 @@ class _KeycapSliderState extends State<KeycapSlider> {
                             enabled: enabled,
                             rtl: rtl,
                             fill: layered.backgroundColor ?? c.accent.top,
+                            depth: theme.wellDepth,
                             ticks:
                                 widget.divisions != null &&
                                     widget.divisions! <= 20
@@ -526,6 +531,7 @@ class KeycapRangeSlider extends StatelessWidget {
               enabled: track.enabled,
               rtl: rtl,
               fill: layered.backgroundColor ?? c.accent.top,
+              depth: theme.wellDepth,
               ticks: divisions != null && divisions! <= 20 ? divisions! : 0,
             ),
           ),

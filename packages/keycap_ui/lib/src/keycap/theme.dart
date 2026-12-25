@@ -1012,7 +1012,7 @@ abstract final class KeycapMetrics {
   static const double keyGap = 4;
 
   /// How thick the plate shows along the top inside edge of a well cut
-  /// into it.
+  /// into it, unless the theme cuts deeper ([KeycapThemeData.wellDepth]).
   static const double plateDepth = 2;
 
   /// The width of the band 5.1 drew round a focused key's foot. Keyboard
@@ -1758,6 +1758,7 @@ class KeycapThemeData with Diagnosticable {
     this.profile = KeycapProfile.classic,
     this.legend = KeycapLegendPlacement.centred,
     this.finish = KeycapFinish.smooth,
+    this.wellDepth = KeycapMetrics.plateDepth,
     this.backlight = KeycapBacklight.accent,
     this.tapTargets = RawTapTargets.fallback,
     this.glyphs = lucide,
@@ -1902,6 +1903,12 @@ class KeycapThemeData with Diagnosticable {
 
   /// The plastic's finish on every cap's top. Smooth by default.
   final KeycapFinish finish;
+
+  /// How deep the wells are cut (a field's, a card's, a track's, the socket
+  /// round a key on a card), in logical pixels: 2 by default. A deeper one
+  /// shows more of the plate along its top; at 0 only its floor and its edge
+  /// are left.
+  final double wellDepth;
 
   /// The keyboard's backlight: the accent key's, in dark mode, by default. Off
   /// under the platform's high contrast whatever this says.
@@ -2196,6 +2203,7 @@ class KeycapThemeData with Diagnosticable {
     KeycapProfile? profile,
     KeycapLegendPlacement? legend,
     KeycapFinish? finish,
+    double? wellDepth,
     KeycapBacklight? backlight,
     RawTapTargets? tapTargets,
     RawGlyphs? glyphs,
@@ -2275,6 +2283,7 @@ class KeycapThemeData with Diagnosticable {
     profile: profile ?? this.profile,
     legend: legend ?? this.legend,
     finish: finish ?? this.finish,
+    wellDepth: wellDepth ?? this.wellDepth,
     backlight: backlight ?? this.backlight,
     tapTargets: tapTargets ?? this.tapTargets,
     glyphs: glyphs ?? this.glyphs,
@@ -2423,6 +2432,7 @@ class KeycapThemeData with Diagnosticable {
       profile: KeycapProfile.lerp(a.profile, b.profile, t),
       legend: t < 0.5 ? a.legend : b.legend,
       finish: KeycapFinish.lerp(a.finish, b.finish, t),
+      wellDepth: lerpDouble(a.wellDepth, b.wellDepth, t)!,
       backlight: KeycapBacklight.lerp(a.backlight, b.backlight, t),
       tapTargets: t < 0.5 ? a.tapTargets : b.tapTargets,
       glyphs: RawGlyphs.lerp(a.glyphs, b.glyphs, t),
@@ -2503,6 +2513,7 @@ class KeycapThemeData with Diagnosticable {
       other.profile == profile &&
       other.legend == legend &&
       other.finish == finish &&
+      other.wellDepth == wellDepth &&
       other.backlight == backlight &&
       other.tapTargets == tapTargets &&
       other.glyphs == glyphs &&
@@ -2519,6 +2530,7 @@ class KeycapThemeData with Diagnosticable {
     profile,
     legend,
     finish,
+    wellDepth,
     backlight,
     tapTargets,
     glyphs,
@@ -2538,6 +2550,13 @@ class KeycapThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<KeycapProfile>('profile', profile))
       ..add(EnumProperty<KeycapLegendPlacement>('legend', legend))
       ..add(DiagnosticsProperty<KeycapFinish>('finish', finish))
+      ..add(
+        DoubleProperty(
+          'wellDepth',
+          wellDepth,
+          defaultValue: KeycapMetrics.plateDepth,
+        ),
+      )
       ..add(DiagnosticsProperty<KeycapBacklight>('backlight', backlight))
       ..add(DiagnosticsProperty<RawTapTargets>('tapTargets', tapTargets))
       ..add(
