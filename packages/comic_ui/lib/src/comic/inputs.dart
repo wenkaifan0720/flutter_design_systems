@@ -22,7 +22,7 @@ import 'parts/pop.dart';
 import 'parts/track.dart';
 import 'editing.dart';
 import 'localizations.dart';
-import 'pickers.dart' show ComicDatePicker;
+import 'pickers.dart' show ComicDatePicker, comicMonthDialogStyleOf;
 import 'press.dart';
 import 'raised.dart';
 import 'slider.dart' show ComicSlider;
@@ -1599,7 +1599,6 @@ class ComicCalendar extends StatelessWidget {
       firstWeekday: firstWeekday,
       autofocus: autofocus,
       showOutsideDays: false,
-      minDayWidth: comicTargetOf(context),
       weekdayLabel: (weekday) => words.weekdaysShort[(weekday - 1) % 7],
       headerBuilder: (context, header) => Row(
         children: [
@@ -1618,10 +1617,16 @@ class ComicCalendar extends StatelessWidget {
               liveRegion: true,
               child: MediaQuery.withClampedTextScaling(
                 maxScaleFactor: comicCalendarScaleMost,
-                child: Text(
-                  header.label,
-                  style: comicTextStyle(t.type.title, look),
-                  textAlign: TextAlign.center,
+                // Clear of the arrows beside it and their print.
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: ComicSpace.tight,
+                  ),
+                  child: Text(
+                    header.label,
+                    style: comicTextStyle(t.type.title, look),
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),
@@ -2044,9 +2049,17 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
     // year's ("Nov 9 – Nov 13"), so the span stays on one line of the heading.
     final year = (widget.currentDate ?? DateTime.now()).year;
     final words = span == null
-        ? ComicLocalizations.of(context).chooseDate
+        ? '${dates.dateRangeStartLabel} – ${dates.dateRangeEndLabel}'
         : '${(end == null || end.year == span.start.year ? dates.formatShortMonthDay : dates.formatMediumDate)(span.start)} – '
               '${end == null ? '…' : (end.year == span.start.year && end.year == year ? dates.formatShortMonthDay : dates.formatMediumDate)(end)}';
+    final heading = Text(
+      words,
+      style: comicDisplayFor(
+        words,
+        t.type.section,
+        locale: Localizations.maybeLocaleOf(context),
+      ),
+    );
     return comicErrorField(
       errorText: widget.errorText,
       enabled: widget.onChanged != null,
@@ -2057,14 +2070,14 @@ class _ComicDateRangePickerState extends State<ComicDateRangePicker> {
         children: [
           Semantics(
             liveRegion: true,
-            child: Text(
-              words,
-              style: comicDisplayFor(
-                words,
-                t.type.section,
-                locale: Localizations.maybeLocaleOf(context),
-              ),
-            ),
+            // The two words stay on one line: the first day chosen, which takes one, would else move the month up.
+            child: span == null
+                ? FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: heading,
+                  )
+                : heading,
           ),
           const SizedBox(height: ComicSpace.close),
           ComicCalendar(
@@ -2108,7 +2121,8 @@ Future<RawDateRange?> showComicDateRangePicker(
     context,
     builder: (context) => StatefulBuilder(
       builder: (context, setState) => ComicDialog(
-        title: Text(title ?? ComicLocalizations.of(context).chooseDate),
+        style: comicMonthDialogStyleOf(context),
+        title: Text(title ?? ComicLocalizations.of(context).chooseDates),
         content: [
           ComicDateRangePicker(
             firstDate: firstDate,

@@ -63,9 +63,13 @@ abstract class ComicLocalizations {
   /// A select's prompt and a picker's confirming button.
   String get choose;
 
-  /// A date picker's title, and a range picker's heading until a day is chosen. In a language other than English,
-  /// ui_core's (`RawPickerWords`: Select date, in that language).
+  /// A date picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select date, in that
+  /// language).
   String get chooseDate;
+
+  /// A date range picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select range, in that
+  /// language); a language of your own says its [chooseDate] until it gives this one.
+  String get chooseDates => chooseDate;
 
   /// A time picker's title. In a language other than English, ui_core's (`RawPickerWords`: Select time, in that
   /// language).
@@ -193,6 +197,8 @@ class ComicLocalizationsEn extends ComicLocalizations {
   @override
   String get chooseDate => 'Choose a date';
   @override
+  String get chooseDates => 'Choose dates';
+  @override
   String get chooseTime => 'Choose a time';
   @override
   String get mainNavigation => 'Main';
@@ -303,6 +309,8 @@ class _ComicLocalizationsShared extends ComicLocalizationsEn {
   String get resize => _shared.splitViewHandleLabel;
   @override
   String get chooseDate => _shared.datePickerHelpText;
+  @override
+  String get chooseDates => _shared.dateRangePickerHelpText;
   @override
   String get chooseTime => _shared.timePickerDialHelpText;
   @override

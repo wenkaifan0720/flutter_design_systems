@@ -1,3 +1,19 @@
+## 5.5.0
+
+### Added
+
+- `ComicLocalizations.chooseDates`: the date range dialog's title. It comes in every language ui_core speaks; words of
+  your own say their `chooseDate` until they give it.
+
+### Fixed
+
+- The date, date range and date and time dialogs show the whole week on narrow phones. At 320 wide Saturday and Sunday
+  were out of view, and at 360 with larger text Sunday was. The seven days now share the width; the dialog's sides give
+  way first, then large numbers shrink to fit. A `ComicDatePicker` in a narrow box does the same.
+- A chosen day in a `ComicCalendar` keeps its whole outline on a narrow phone. The day beside it covered one edge.
+- The date range dialog is titled "Choose dates" and says "Start date – End date" until a day is chosen. It said "Choose
+  a date" twice.
+
 ## 5.4.1
 
 ### Fixed

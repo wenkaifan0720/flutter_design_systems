@@ -15,7 +15,8 @@ import 'parts/corners.dart';
 import 'parts/glyph.dart';
 import 'parts/style_guard.dart';
 import 'parts/track.dart' show comicFieldTextStartAt;
-import 'pickers.dart' show ComicDatePicker, ComicTime, comicMonthWidthOf;
+import 'pickers.dart'
+    show ComicDatePicker, ComicTime, comicMonthDialogStyleOf, comicMonthWidthOf;
 import 'press.dart';
 import 'raised.dart';
 import 'rows.dart' show ComicFormField;
@@ -124,6 +125,7 @@ class ComicDateTimePicker extends StatelessWidget {
             },
             onCancel: () => Navigator.of(context).pop(),
             builder: (context, picker) => ComicDialog(
+              style: comicMonthDialogStyleOf(context),
               title: Text(
                 labelText ?? ComicLocalizations.of(context).chooseDate,
               ),

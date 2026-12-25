@@ -934,6 +934,8 @@ class KitComicWordsArabic extends ComicLocalizationsEn {
   @override
   String get chooseDate => 'اختر تاريخًا';
   @override
+  String get chooseDates => 'اختر التواريخ';
+  @override
   String get chooseTime => 'اختر وقتًا';
   @override
   List<String> get weekdaysShort => const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];

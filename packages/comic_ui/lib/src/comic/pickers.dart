@@ -288,6 +288,11 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     final t = ComicTheme.of(context),
         dates = RawWidgetsLocalizations.of(context);
     final (minimumDayWidth, narrowestDay) = _dayWidths(context, widget.style);
+    final (_, leastDay) = _dayWidths(
+      context,
+      widget.style,
+      TextScaler.noScaling,
+    );
     final count = DateTime(_month.year, _month.month + 1, 0).day;
     final lead = (_month.weekday - widget.firstWeekday + 7) % 7;
     final heading = widget.monthNames == null
@@ -506,7 +511,15 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
       liveRegion: true,
       child: MediaQuery.withClampedTextScaling(
         maxScaleFactor: comicCalendarScaleMost,
-        child: Text(heading, style: t.type.title, textAlign: TextAlign.center),
+        // Clear of the arrows beside it and their print.
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: ComicSpace.tight),
+          child: Text(
+            heading,
+            style: t.type.title,
+            textAlign: TextAlign.center,
+          ),
+        ),
       ),
     );
     return comicSized(
@@ -525,7 +538,8 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
             lead,
             cell,
             minimumDayWidth,
-            math.max(narrowestDay, _narrowestDay),
+            narrowestDay,
+            math.min(leastDay, narrowestDay),
             rule,
             comicPartShape(t, rest, RawCorner.small),
           ),
@@ -544,6 +558,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     Widget Function(int) cell,
     double minimumDayWidth,
     double narrowestDay,
+    double leastDay,
     BorderSide rule,
     OutlinedBorder ruleShape,
   ) {
@@ -576,15 +591,23 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
             ),
           const SizedBox(height: ComicSpace.close),
           // The weekdays and days grow at most twice, as Material's calendar on a phone: larger, seven initials touch
-          // and seven days' numbers outgrew a phone, the grid scrolling sideways. Where seven fit at their narrowest
-          // (a phone's dialog), they share the width, as Material's calendar's days do, rather than cut Sunday off;
-          // where they don't, each keeps a touch's width and the month scrolls.
-          MediaQuery.withClampedTextScaling(
-            maxScaleFactor: comicCalendarScaleMost,
+          // and seven days' numbers outgrew a phone, the grid scrolling sideways. The seven share the width, as
+          // Material's calendar's days do, rather than cut Sunday off: where large text outgrows a day (a small phone's
+          // dialog), the month's words and numbers shrink together, never under their own size. Only where they don't
+          // fit at that size does each keep a touch's width and the month scroll.
+          MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: _monthScaler(
+                context,
+                box.maxWidth / 7,
+                narrowestDay,
+                leastDay,
+              ),
+            ),
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: SizedBox(
-                width: box.hasBoundedWidth && box.maxWidth >= 7 * narrowestDay
+                width: box.hasBoundedWidth && box.maxWidth >= 7 * leastDay
                     ? box.maxWidth
                     : math.max(
                         7 * minimumDayWidth,
@@ -929,9 +952,6 @@ class ComicTimePicker extends StatelessWidget {
   }
 }
 
-/// The narrowest a day's column gets before the month scrolls sideways: Material's calendar's day.
-const double _narrowestDay = 40;
-
 /// The least space between a day's number and its outline, as every Comic part keeps round its content.
 const double _dayClearance = 4;
 
@@ -1191,6 +1211,7 @@ Future<DateTime?> showComicDatePicker(
         // widest the month left a strip of empty paper at its end.
         child: IntrinsicWidth(
           child: ComicDialog(
+            style: comicMonthDialogStyleOf(context),
             title: Text(title ?? ComicLocalizations.of(context).chooseDate),
             content: [
               _NaturalWidth(
@@ -1297,13 +1318,58 @@ TextStyle _dayFigure(
 double comicMonthWidthOf(BuildContext context, [ComicStyle? style]) =>
     7 * _dayWidths(context, style).$1;
 
-(double, double) _dayWidths(BuildContext context, ComicStyle? style) {
+/// The dialog's own style round a month. On a phone too narrow for seven days of a touch's width with their numbers at
+/// the reader's text size, its sides give way, from 16 to 8, before the days do. Null wherever the month has its room,
+/// and under a theme that sets its dialogs' padding.
+ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
+  final t = ComicTheme.of(context), media = MediaQuery.of(context);
+  final look = comicStyleOf([t.components.dialogStyle], const {});
+  if (t.desk || look.padding(Directionality.of(context)) != null) return null;
+  final day = math.max(comicTargetOf(context), _dayWidths(context, null).$2);
+  // What a dialog leaves its content on a phone, less its sides: a gap to the window's edges, its print and its rim.
+  final room =
+      media.size.width -
+      media.padding.horizontal -
+      2 * ComicSpace.gap -
+      comicRaisedPlate * t.depth -
+      2 * comicBorderSide(t, look, t.colors.nightLine, 3).width;
+  final side = ((room - 7 * day) / 2).clamp(ComicSpace.close, ComicSpace.gap);
+  if (side == ComicSpace.gap) return null;
+  return ComicStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: side, vertical: ComicSpace.gap),
+    ),
+  );
+}
+
+/// A month's text size where a day is [day] wide: the reader's, at most twice, down to the size at which its widest
+/// number stands clear of its outline. A day is [narrowest] wide at the reader's size and [least] at the text's own.
+TextScaler _monthScaler(
+  BuildContext context,
+  double day,
+  double narrowest,
+  double least,
+) {
+  final reader = MediaQuery.textScalerOf(context)
+      .clamp(maxScaleFactor: comicCalendarScaleMost);
+  if (day >= narrowest || day < least) return reader;
+  final size = ComicTheme.of(context).type.body.fontSize!;
+  final share = (day - least) / (narrowest - least);
+  return TextScaler.linear(1 + (reader.scale(size) / size - 1) * share);
+}
+
+(double, double) _dayWidths(
+  BuildContext context,
+  ComicStyle? style, [
+  TextScaler? textScaler,
+]) {
   // Reserve the measured day label and its actual outline insets. An
   // arbitrary text allowance made even an ordinary phone scroll sideways.
   // The numbers grow at most twice (see [_grid]), so they are measured so.
   // A day keeps its cell's width (48) where seven fit; where they don't (a
-  // phone's dialog) they narrow, but never so far that a number comes within
-  // 4 of its day's outline, the corner's curve included.
+  // phone's dialog) they narrow, and no number comes within 4 of its day's
+  // outline, the corner's curve included. [textScaler] measures the numbers
+  // at another size than the reader's.
   final t = ComicTheme.of(context);
   var minimumDayWidth = ComicDatePicker.dayWidth, narrowestDay = 0.0;
   final direction = Directionality.of(context);
@@ -1329,8 +1395,9 @@ double comicMonthWidthOf(BuildContext context, [ComicStyle? style]) =>
     final corner = comicCornerInset(shape, direction);
     final painter = TextPainter(
       textDirection: direction,
-      textScaler: MediaQuery.textScalerOf(context)
-          .clamp(maxScaleFactor: comicCalendarScaleMost),
+      textScaler: (textScaler ?? MediaQuery.textScalerOf(context)).clamp(
+        maxScaleFactor: comicCalendarScaleMost,
+      ),
     );
     for (var day = 1; day <= 31; day++) {
       painter.text = TextSpan(

@@ -44,7 +44,19 @@ void main() {
   test("in English a picker keeps Comic's own title", () {
     final words = ComicLocalizations.forLocale(const Locale('en'));
     expect(words.chooseDate, 'Choose a date');
+    expect(words.chooseDates, 'Choose dates');
     expect(words.chooseTime, 'Choose a time');
+  });
+
+  test("a range picker's title comes in every language ui_core speaks", () {
+    for (final locale in RawWidgetsLocalizations.supportedLocales) {
+      if (locale.languageCode == 'en') continue;
+      expect(
+        ComicLocalizations.forLocale(locale).chooseDates,
+        RawWidgetsLocalizations.forLocale(locale).dateRangePickerHelpText,
+        reason: '$locale',
+      );
+    }
   });
 
   test("in another language a picker's title is ui_core's", () {
@@ -83,7 +95,7 @@ void main() {
             firstDate: DateTime(2026),
             lastDate: DateTime(2027),
           ),
-          (w) => w.datePickerHelpText,
+          (w) => w.dateRangePickerHelpText,
         ),
       ]) {
     testWidgets("the $name picker's dialog says ui_core's title in German", (
