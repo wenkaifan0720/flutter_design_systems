@@ -880,8 +880,9 @@ class CyberdeckListTile extends StatelessWidget {
   /// A glyph or a thumbnail at its start.
   final Widget? leading;
 
-  /// A mark, a tag or a figure at its end, read with the row. A control goes
-  /// in [action].
+  /// A mark, a tag or a figure at its end, read with the row, or under its
+  /// words where it leaves the title no room for its longest word. A control
+  /// goes in [action].
   final Widget? trailing;
 
   /// Called when the row is pressed; null for a row that is not a button.
@@ -1057,68 +1058,69 @@ class CyberdeckListTile extends StatelessWidget {
               ],
               if (leading != null) ...[leading!, SizedBox(width: colGap)],
               Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    DefaultTextStyle(
-                      style: cyberdeckTextOf(
-                        theme.textTheme.bodyStrong.copyWith(color: ink),
-                        layered.textStyle,
-                      ),
-                      maxLines: stackTrailing ? 3 : 2,
-                      overflow: TextOverflow.ellipsis,
-                      child: title,
-                    ),
-                    if (subtitle != null)
+                child: RawBesideOrUnder(
+                  spacing: CyberdeckSpacing.medium,
+                  underSpacing: CyberdeckSpacing.small,
+                  // In a frame's column of its own width it stands after the
+                  // column's rule instead.
+                  end: trailing == null || stackTrailing || trailingW != null
+                      ? null
+                      : DefaultTextStyle(
+                          style: theme.textTheme.mono.copyWith(color: muted),
+                          child: trailing!,
+                        ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                       DefaultTextStyle(
-                        style: theme.textTheme.secondary.copyWith(color: muted),
+                        style: cyberdeckTextOf(
+                          theme.textTheme.bodyStrong.copyWith(color: ink),
+                          layered.textStyle,
+                        ),
                         maxLines: stackTrailing ? 3 : 2,
                         overflow: TextOverflow.ellipsis,
-                        child: subtitle!,
+                        child: title,
                       ),
-                    if (stackTrailing) ...[
-                      const SizedBox(height: CyberdeckSpacing.small),
-                      DefaultTextStyle(
-                        style: theme.textTheme.mono.copyWith(color: muted),
-                        child: trailing!,
-                      ),
+                      if (subtitle != null)
+                        DefaultTextStyle(
+                          style: theme.textTheme.secondary.copyWith(
+                            color: muted,
+                          ),
+                          maxLines: stackTrailing ? 3 : 2,
+                          overflow: TextOverflow.ellipsis,
+                          child: subtitle!,
+                        ),
+                      if (stackTrailing) ...[
+                        const SizedBox(height: CyberdeckSpacing.small),
+                        DefaultTextStyle(
+                          style: theme.textTheme.mono.copyWith(color: muted),
+                          child: trailing!,
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
-              if (!stackTrailing &&
-                  (trailing != null || trailingW != null)) ...[
-                if (trailingW != null) ...[
-                  Container(
-                    width: 1,
-                    margin: EdgeInsetsDirectional.symmetric(
-                      horizontal: ruleGap,
-                    ),
-                    color: colDivider,
+              if (!stackTrailing && trailingW != null) ...[
+                Container(
+                  width: 1,
+                  margin: EdgeInsetsDirectional.symmetric(horizontal: ruleGap),
+                  color: colDivider,
+                ),
+                SizedBox(
+                  width: trailingW,
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: trailing == null
+                        ? const SizedBox.shrink()
+                        : DefaultTextStyle(
+                            style: theme.textTheme.mono.copyWith(color: muted),
+                            child: trailing!,
+                          ),
                   ),
-                  SizedBox(
-                    width: trailingW,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: trailing == null
-                          ? const SizedBox.shrink()
-                          : DefaultTextStyle(
-                              style: theme.textTheme.mono.copyWith(
-                                color: muted,
-                              ),
-                              child: trailing!,
-                            ),
-                    ),
-                  ),
-                ] else ...[
-                  const SizedBox(width: CyberdeckSpacing.medium),
-                  DefaultTextStyle(
-                    style: theme.textTheme.mono.copyWith(color: muted),
-                    child: trailing!,
-                  ),
-                ],
+                ),
               ],
             ],
           ),
