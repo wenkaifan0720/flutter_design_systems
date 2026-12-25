@@ -67,7 +67,7 @@ class PackageLibrary {
     final element = this[type];
     final maker = switch (element) {
       TopLevelFunctionElement() => element,
-      InterfaceElement() when rest.isNotEmpty => element.getMethod(rest.single),
+      InterfaceElement() when rest.isNotEmpty => _named(element, rest.single),
       InterfaceElement() =>
         element.constructors
                 .where((c) => !c.name!.startsWith('_'))
@@ -129,9 +129,9 @@ class PackageLibrary {
     if (element is EnumElement) return _enumLine(element);
     if (element is! InterfaceElement) return '`$type`';
     if (rest.isNotEmpty) {
-      final method = element.getMethod(rest.single);
-      if (method == null) throw StateError('$type has no ${rest.single}');
-      return _signature(method, name, notes);
+      final maker = _named(element, rest.single);
+      if (maker == null) throw StateError('$type has no ${rest.single}');
+      return _signature(maker, name, notes);
     }
     final makers = [
       if (element is! ClassElement || !element.isAbstract)
@@ -302,6 +302,10 @@ class PackageLibrary {
     final types = element.typeParameters.map((t) => t.name).join(', ');
     return types.isEmpty ? element.name! : '${element.name}<$types>';
   }
+
+  /// The function or the constructor of [type] with this name.
+  static ExecutableElement? _named(InterfaceElement type, String name) =>
+      type.getMethod(name) ?? type.getNamedConstructor(name);
 
   static String _signature(
     ExecutableElement element,
