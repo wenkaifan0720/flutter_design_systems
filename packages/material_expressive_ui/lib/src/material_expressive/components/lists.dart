@@ -672,6 +672,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
       child: Padding(
         padding: padding,
         child: _ItemLayout(
+          trailingSpace: ExpressiveListTokens.itemBetweenSpace,
           verticalPadding: padding.vertical,
           heightAdjustment: t.density.vertical * 4,
           multilineHeight: textScaler.scale(
@@ -703,9 +704,7 @@ class _ExpressiveListTileState extends State<ExpressiveListTile> {
                       customIconSize ??
                       ExpressiveListTokens.itemTrailingIconSize,
                   textStyle: customText,
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ExpressiveListTokens.itemBetweenSpace,
-                  ),
+                  padding: EdgeInsetsDirectional.zero,
                   child: widget.trailing!,
                 ),
           overline: widget.overline == null
@@ -967,6 +966,7 @@ enum _Slot { leading, trailing, overline, headline, supporting }
 class _ItemLayout
     extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
   const _ItemLayout({
+    required this.trailingSpace,
     required this.verticalPadding,
     this.heightAdjustment = 0,
     required this.multilineHeight,
@@ -978,6 +978,7 @@ class _ItemLayout
     this.supporting,
   });
 
+  final double trailingSpace;
   final double verticalPadding;
   final double heightAdjustment;
   final double multilineHeight;
@@ -1003,6 +1004,7 @@ class _ItemLayout
   @override
   _RenderItemLayout createRenderObject(BuildContext context) =>
       _RenderItemLayout(
+        trailingSpace: trailingSpace,
         verticalPadding: verticalPadding,
         heightAdjustment: heightAdjustment,
         multilineHeight: multilineHeight,
@@ -1015,6 +1017,7 @@ class _ItemLayout
     _RenderItemLayout renderObject,
   ) {
     renderObject
+      ..trailingSpace = trailingSpace
       ..verticalPadding = verticalPadding
       ..heightAdjustment = heightAdjustment
       ..multilineHeight = multilineHeight
@@ -1028,11 +1031,19 @@ typedef _Measure = Size Function(RenderBox child, BoxConstraints constraints);
 class _RenderItemLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
   _RenderItemLayout({
+    required this._trailingSpace,
     required this._verticalPadding,
     required this._heightAdjustment,
     required this._multilineHeight,
     required this._textDirection,
   });
+
+  double _trailingSpace;
+  set trailingSpace(double value) {
+    if (value == _trailingSpace) return;
+    _trailingSpace = value;
+    markNeedsLayout();
+  }
 
   double _heightAdjustment;
   set heightAdjustment(double value) {
@@ -1103,6 +1114,24 @@ class _RenderItemLayout extends RenderBox
   static double _align(double size, double space) =>
       space < _breakpoint ? (space - size) * 0.5 : 0;
 
+  /// Whether a trailing part [trailing] wide leaves the row's words their
+  /// longest word of the [room] the two share. One that doesn't stands under
+  /// the words.
+  bool _besideWords(double room, double trailing) {
+    bool fits(RenderBox? words) =>
+        words == null ||
+        RawBesideOrUnder.hasRoomBeside(
+          words,
+          width: room,
+          end: trailing,
+          spacing: _trailingSpace,
+        );
+    // The lines over and under the title give way to a small part, a switch
+    // or a glyph.
+    return fits(_headline) &&
+        (trailing * 2 <= room || (fits(_overline) && fits(_supporting)));
+  }
+
   ({
     Size size,
     Size leading,
@@ -1110,6 +1139,7 @@ class _RenderItemLayout extends RenderBox
     Size overline,
     Size headline,
     Size supporting,
+    bool under,
   })
   _measure(BoxConstraints constraints, _Measure measure) {
     final loose = BoxConstraints(
@@ -1127,8 +1157,17 @@ class _RenderItemLayout extends RenderBox
     var y = 0.0;
     final leading = sized(_leading, loose);
     x += leading.width;
-    final trailing = sized(_trailing, offset(x, 0));
-    x += trailing.width;
+    var trailing = sized(
+      _trailing,
+      offset(x + (_trailing == null ? 0 : _trailingSpace), 0),
+    );
+    final room = loose.maxWidth - x;
+    final under = _trailing != null && !_besideWords(room, trailing.width);
+    if (under) {
+      trailing = sized(_trailing, offset(x, 0));
+    } else if (_trailing != null) {
+      x += _trailingSpace + trailing.width;
+    }
     final overline = sized(_overline, offset(x, 0));
     y += overline.height;
     final headline = sized(_headline, offset(x, y));
@@ -1136,15 +1175,18 @@ class _RenderItemLayout extends RenderBox
     final supporting = sized(_supporting, offset(x, y));
 
     final multi = _supporting != null && supporting.height > _multilineHeight;
-    final main = overline.height + headline.height + supporting.height;
+    final main =
+        overline.height +
+        headline.height +
+        supporting.height +
+        (under ? trailing.height : 0);
     final width = constraints.hasBoundedWidth
         ? constraints.maxWidth
-        : leading.width +
+        : x +
               math.max(
                 headline.width,
                 math.max(overline.width, supporting.width),
-              ) +
-              trailing.width;
+              );
     final calculated = math.max(
       leading.height,
       math.max(main, trailing.height),
@@ -1169,6 +1211,7 @@ class _RenderItemLayout extends RenderBox
       overline: overline,
       headline: headline,
       supporting: supporting,
+      under: under,
     );
   }
 
@@ -1198,18 +1241,27 @@ class _RenderItemLayout extends RenderBox
 
     place(_leading, 0, _align(m.leading.height, size.height));
     final mainX = m.leading.width;
-    final total = m.overline.height + m.headline.height + m.supporting.height;
+    final total =
+        m.overline.height +
+        m.headline.height +
+        m.supporting.height +
+        (m.under ? m.trailing.height : 0);
     var y = _align(total, size.height);
     place(_overline, mainX, y);
     y += m.overline.height;
     place(_headline, mainX, y);
     y += m.headline.height;
     place(_supporting, mainX, y);
-    place(
-      _trailing,
-      size.width - m.trailing.width,
-      _align(m.trailing.height, size.height),
-    );
+    y += m.supporting.height;
+    if (m.under) {
+      place(_trailing, mainX, y);
+    } else {
+      place(
+        _trailing,
+        size.width - m.trailing.width,
+        _align(m.trailing.height, size.height),
+      );
+    }
   }
 
   @override
@@ -1224,7 +1276,7 @@ class _RenderItemLayout extends RenderBox
     double w(RenderBox? child) => child == null ? 0 : of(child);
     return w(_leading) +
         math.max(w(_headline), math.max(w(_overline), w(_supporting))) +
-        w(_trailing);
+        (_trailing == null ? 0 : _trailingSpace + w(_trailing));
   }
 
   @override
@@ -1249,13 +1301,23 @@ class _RenderItemLayout extends RenderBox
     }
 
     final leading = take(_leading);
-    final trailing = take(_trailing);
+    final end = _trailing?.getMaxIntrinsicWidth(double.infinity) ?? 0;
+    final under = _trailing != null && !_besideWords(remaining, end);
+    final double trailing;
+    if (under) {
+      trailing = of(_trailing!, remaining);
+    } else {
+      if (_trailing != null) {
+        remaining = math.max(0, remaining - _trailingSpace);
+      }
+      trailing = take(_trailing);
+    }
     double h(RenderBox? child) => child == null ? 0 : of(child, remaining);
     final overline = h(_overline);
     final supporting = h(_supporting);
     final headline = h(_headline);
     final multi = supporting > _multilineHeight;
-    final main = overline + headline + supporting;
+    final main = overline + headline + supporting + (under ? trailing : 0);
     final min = math.max(
       0.0,
       _containerHeight(overline > 0, supporting > 0, multi) - _verticalPadding,
