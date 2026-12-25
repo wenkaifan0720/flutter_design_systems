@@ -1,3 +1,11 @@
+## 5.1.3
+
+- `HologramListRow.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a
+  long e-mail address on a phone, or a shorter value at a large text size. The value ran off the row, and the title was
+  gone. A row with room for both looks as it did. Asks for ui_core ^3.12.0.
+- The name at the head of an extended `HologramNavigationRail` is whole in larger text: its band grows with it. The feet
+  of its letters were cut off.
+
 ## 5.1.2
 
 - `HologramFloatingButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.

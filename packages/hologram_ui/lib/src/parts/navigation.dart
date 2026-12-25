@@ -590,9 +590,12 @@ class HologramNavigationRail extends StatelessWidget {
                     padding: const EdgeInsetsDirectional.only(start: 12),
                     // The app's name in a band as tall as an app bar's, on
                     // its middle as the bar's title is: it reads on one line
-                    // with the page's title beside it.
-                    child: SizedBox(
-                      height: theme.controlHeight + 4,
+                    // with the page's title beside it. A name in larger text
+                    // makes it taller.
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: theme.controlHeight + 4,
+                      ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: DefaultTextStyle(

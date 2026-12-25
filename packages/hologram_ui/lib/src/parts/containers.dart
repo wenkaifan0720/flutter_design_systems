@@ -113,7 +113,8 @@ class HologramListRow extends StatelessWidget {
   /// A glyph or picture at the start.
   final Widget? leading;
 
-  /// A value or control at the end.
+  /// A value or control at the end, or under the words where it leaves the
+  /// title no room for its longest word.
   final Widget? trailing;
 
   /// Called on a tap; null for a row that is not a target.
@@ -166,49 +167,52 @@ class HologramListRow extends StatelessWidget {
                   const SizedBox(width: 14),
                 ],
                 Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DefaultTextStyle(
-                        style: theme.textTheme.body
-                            .copyWith(
-                              color: hologramWords(theme, states, c.ink),
-                            )
-                            .merge(look.textStyle),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        child: title,
-                      ),
-                      if (second != null)
-                        DefaultTextStyle(
-                          style: theme.textTheme.secondary.copyWith(
-                            color: hologramWords(theme, states, c.inkMuted),
+                  child: RawBesideOrUnder(
+                    spacing: 12,
+                    underSpacing: 4,
+                    end: tail == null
+                        ? null
+                        : DefaultTextStyle(
+                            style: theme.textTheme.label.copyWith(
+                              color: hologramWords(theme, states, c.inkMuted),
+                            ),
+                            child: IconTheme.merge(
+                              data: IconThemeData(color: c.inkMuted, size: 18),
+                              // A control here stands its box on the row's end
+                              // edge, where a switch's track and a value end.
+                              child: HologramControlPlace(
+                                alignment: AlignmentDirectional.centerEnd,
+                                child: tail,
+                              ),
+                            ),
                           ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        DefaultTextStyle(
+                          style: theme.textTheme.body
+                              .copyWith(
+                                color: hologramWords(theme, states, c.ink),
+                              )
+                              .merge(look.textStyle),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          child: second,
+                          child: title,
                         ),
-                    ],
+                        if (second != null)
+                          DefaultTextStyle(
+                            style: theme.textTheme.secondary.copyWith(
+                              color: hologramWords(theme, states, c.inkMuted),
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            child: second,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-                if (tail != null) ...[
-                  const SizedBox(width: 12),
-                  DefaultTextStyle(
-                    style: theme.textTheme.label.copyWith(
-                      color: hologramWords(theme, states, c.inkMuted),
-                    ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: c.inkMuted, size: 18),
-                      // A control here stands its box on the row's end edge,
-                      // where a switch's track and a value end.
-                      child: HologramControlPlace(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: tail,
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
