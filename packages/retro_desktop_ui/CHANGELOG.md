@@ -1,3 +1,10 @@
+## 5.5.3
+
+### Fixed
+
+- `showRetroDesktopSheet` opens in the theme round the button that opens it. It took the app's, so a page or a part under
+  a `RetroDesktopTheme` of its own opened a sheet in another one.
+
 ## 5.5.2
 
 ### Fixed

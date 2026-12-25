@@ -410,47 +410,59 @@ Future<T?> showRetroDesktopSheet<T>(
   RawSheetEdge edge = RawSheetEdge.end,
   double width = 360,
   Widget? icon,
-}) => Navigator.of(context).push<T>(
-  _SideSheetRoute<T>(
-    edge: edge,
-    width: width,
-    semanticLabel: title,
-    // Nothing behind a window is dimmed (the look's stacking law).
-    barrierColor: const Color(0x00000000),
-    time: RetroDesktopMotion.of(context).travel,
-    // A window standing on the desk, 8 off the screen's edges and the bar above it, its shadow showing: against the
-    // top bar its top line doubled the bar's into one heavy rule. On a desk it is as tall as what it holds, from the
-    // top, up to the screen's height (stretched to the foot, a short form stood over a tall empty grey window); on a
-    // phone it runs the screen's height, as a phone's sheet does. Where a menu bar runs across the screen it stands
-    // 8 below the bar, as an alert does: nothing the look raises covers the bar.
-    builder: (context, sheet) {
-      final window = RetroDesktopSheet(
-        title: Text(title),
-        icon: icon,
-        onClose: sheet.close,
-        child: builder(context),
-      );
-      return ValueListenableBuilder<double>(
-        valueListenable: retroDesktopBarFoot,
-        builder: (context, foot, child) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            RetroDesktopSpacing.s8,
-            foot + RetroDesktopSpacing.s8,
-            RetroDesktopSpacing.s8,
-            RetroDesktopSpacing.s8,
-          ),
-          child: child,
+}) {
+  // The theme round the button that opens it, in the page's colours, as the look's other windows take.
+  final theme = RetroDesktopTheme.of(context);
+  final carried = theme.copyWith(colors: theme.page);
+  return Navigator.of(context).push<T>(
+    _SideSheetRoute<T>(
+      edge: edge,
+      width: width,
+      semanticLabel: title,
+      // Nothing behind a window is dimmed (the look's stacking law).
+      barrierColor: const Color(0x00000000),
+      time: RetroDesktopMotion.of(context).travel,
+      // A window standing on the desk, 8 off the screen's edges and the bar above it, its shadow showing: against the
+      // top bar its top line doubled the bar's into one heavy rule. On a desk it is as tall as what it holds, from the
+      // top, up to the screen's height (stretched to the foot, a short form stood over a tall empty grey window); on a
+      // phone it runs the screen's height, as a phone's sheet does. Where a menu bar runs across the screen it stands
+      // 8 below the bar, as an alert does: nothing the look raises covers the bar.
+      builder: (context, sheet) => RetroDesktopTheme(
+        data: carried,
+        child: Builder(
+          builder: (context) {
+            final window = RetroDesktopSheet(
+              title: Text(title),
+              icon: icon,
+              onClose: sheet.close,
+              child: builder(context),
+            );
+            return ValueListenableBuilder<double>(
+              valueListenable: retroDesktopBarFoot,
+              builder: (context, foot, child) => Padding(
+                padding: EdgeInsets.fromLTRB(
+                  RetroDesktopSpacing.s8,
+                  foot + RetroDesktopSpacing.s8,
+                  RetroDesktopSpacing.s8,
+                  RetroDesktopSpacing.s8,
+                ),
+                child: child,
+              ),
+              child: RetroDesktopTheme.of(context).desk
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Flexible(child: _AsTallAsItHolds(child: window)),
+                      ],
+                    )
+                  : window,
+            );
+          },
         ),
-        child: RetroDesktopTheme.of(context).desk
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [Flexible(child: _AsTallAsItHolds(child: window))],
-              )
-            : window,
-      );
-    },
-  ),
-);
+      ),
+    ),
+  );
+}
 
 // The window at its own height, up to the height it is given: measured once with room to spare, then laid out at the
 // lesser. (IntrinsicHeight can't ask the title bar, a LayoutBuilder.)
