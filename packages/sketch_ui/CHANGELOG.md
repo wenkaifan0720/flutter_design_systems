@@ -1,3 +1,8 @@
+## 5.3.2
+
+- A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.
+  On a phone on its side it showed a week or two, and the rest of the month was out of reach.
+
 ## 5.3.1
 
 - `SketchAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next

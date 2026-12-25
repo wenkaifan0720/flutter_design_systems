@@ -427,7 +427,9 @@ const _calendarPlacement = RawPopoverPlacement(
   margin: SketchSpacing.small,
   matchAnchorWidth: false,
   maxWidth: 760,
-  preferredExtent: 380,
+  // The side that holds the month whole, else the roomier one, where it
+  // scrolls.
+  fit: RawPopoverFit.whole,
 );
 
 // A calendar with a Clear key under it, at its end, while the field holds a
@@ -450,14 +452,31 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The sheet of paper [calendar] stands on, no taller than the room beside its
+// field: where the month is taller it scrolls, inside the pencil line, which
+// wobbles and so keeps a gap of its own.
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   builder: (context) => SketchPanelReveal(
     animation: info.animation,
     below: info.side != RawPopoverSide.above,
     child: SketchPanel(
       style: RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.all(SketchSpacing.medium),
-      child: calendar,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SketchSpacing.medium,
+        vertical: SketchSpacing.tight,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: math.max(0, info.maxSize.height - 2 * SketchSpacing.tight),
+        ),
+        child: SingleChildScrollView(
+          primary: false,
+          padding: const EdgeInsets.symmetric(
+            vertical: SketchSpacing.medium - SketchSpacing.tight,
+          ),
+          child: calendar,
+        ),
+      ),
     ),
   ),
 );

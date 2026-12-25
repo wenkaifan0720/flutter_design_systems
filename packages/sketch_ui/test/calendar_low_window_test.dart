@@ -1,0 +1,241 @@
+// The calendar a date field opens in a low window, a phone's on its side: it
+// opens on the side of the field with more room and scrolls there, every day
+// and button in reach.
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:sketch_ui/sketch_ui.dart';
+
+const _windows = [
+  (Size(740, 360), TextDirection.ltr),
+  (Size(740, 360), TextDirection.rtl),
+  (Size(915, 412), TextDirection.ltr),
+  (Size(800, 480), TextDirection.ltr),
+];
+
+// How far the field stands from the top: the room is under it, about even, and
+// over it.
+const _tops = [16.0, 130.0, 230.0];
+
+final _first = DateTime(2025);
+final _last = DateTime(2028);
+
+// August 2026: six weeks, the 1st a Saturday.
+final _day = DateTime(2026, 8, 12);
+
+typedef _Field = ({Widget widget, Finder opens});
+
+_Field _date([ValueChanged<DateTime?>? onChanged]) => (
+  widget: SketchDatePicker(
+    labelText: 'Date',
+    value: _day,
+    firstDate: _first,
+    lastDate: _last,
+    onChanged: onChanged ?? (_) {},
+  ),
+  opens: find.byType(SketchDatePicker),
+);
+
+_Field _range() => (
+  widget: SketchDateRangePicker(
+    labelText: 'Away',
+    value: SketchDateRange(start: _day, end: DateTime(2026, 8, 20)),
+    firstDate: _first,
+    lastDate: _last,
+    onChanged: (_) {},
+  ),
+  opens: find.byType(SketchDateRangePicker),
+);
+
+_Field _dateTime([ValueChanged<DateTime?>? onChanged]) => (
+  widget: SketchDateTimePicker(
+    labelText: 'Call at',
+    value: DateTime(2026, 8, 12, 9, 30),
+    firstDate: _first,
+    lastDate: _last,
+    onChanged: onChanged ?? (_) {},
+  ),
+  opens: find.byType(SketchIconButton),
+);
+
+Future<void> _settle(WidgetTester tester) async {
+  for (var i = 0; i < 20; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+Future<void> _open(
+  WidgetTester tester,
+  _Field field,
+  Size window, {
+  double top = 16,
+  double textScale = 1,
+  TextDirection direction = TextDirection.ltr,
+}) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = window;
+  addTearDown(tester.view.reset);
+  tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  await tester.pumpWidget(
+    SketchApp(
+      builder: (context, app) =>
+          Directionality(textDirection: direction, child: app!),
+      home: Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(16, top, 16, 0),
+          child: field.widget,
+        ),
+      ),
+    ),
+  );
+  await _settle(tester);
+  await tester.tap(field.opens);
+  await _settle(tester);
+  expect(find.byType(SketchCalendar), findsOne);
+}
+
+Finder get _scroll => find
+    .ancestor(
+      of: find.byType(SketchCalendar),
+      matching: find.byType(Scrollable),
+    )
+    .first;
+
+// Whether a press on the middle of [finder] lands on it.
+bool _inReach(WidgetTester tester, Finder finder) {
+  final box = tester.renderObject<RenderBox>(finder);
+  final at = box.localToGlobal(box.size.center(Offset.zero));
+  final view = Offset.zero & (tester.view.physicalSize);
+  return view.contains(at) &&
+      tester.hitTestOnBinding(at).path.any((entry) => entry.target == box);
+}
+
+Future<void> _expectReached(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pump();
+  expect(_inReach(tester, finder), isTrue, reason: '$finder');
+}
+
+Finder _text(String text) => find.descendant(
+  of: find.byType(SketchCalendar),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is RichText && widget.text.toPlainText() == text,
+  ),
+);
+
+// Whether the days hold the keyboard.
+bool _gridFocused() =>
+    FocusManager.instance.primaryFocus?.debugLabel == 'RawCalendarDatePicker';
+
+void main() {
+  for (final (window, direction) in _windows) {
+    for (final top in _tops) {
+      final at =
+          '${window.width.toInt()} x ${window.height.toInt()}, the field '
+          '${top.toInt()} from the top, ${direction.name}';
+      for (final (name, field) in [
+        ('date', _date()),
+        ('range', _range()),
+        ('date and time', _dateTime()),
+      ]) {
+        testWidgets('$name calendar: $at', (tester) async {
+          await _open(tester, field, window, top: top, direction: direction);
+          expect(tester.takeException(), isNull);
+
+          // All of it on the screen, over or under the field, where there
+          // is more room.
+          final panel = tester.getRect(_scroll);
+          final middle = tester.getCenter(find.byWidget(field.widget)).dy;
+          expect(panel.top, greaterThanOrEqualTo(8));
+          expect(panel.bottom, lessThanOrEqualTo(window.height - 8));
+          if (top == _tops.first) {
+            expect(panel.top, greaterThan(middle));
+          } else if (top == _tops.last) {
+            expect(panel.bottom, lessThan(middle));
+          }
+
+          for (var day = 1; day <= 31; day++) {
+            final figures = _text('$day');
+            for (var i = 0; i < figures.evaluate().length; i++) {
+              await _expectReached(tester, figures.at(i));
+            }
+          }
+          if (name == 'date and time') {
+            await _expectReached(tester, find.text('Cancel'));
+            await _expectReached(tester, find.text('OK'));
+          }
+          expect(tester.takeException(), isNull);
+        });
+      }
+    }
+  }
+
+  testWidgets('a day of the last week is chosen, text at 130 %', (
+    tester,
+  ) async {
+    DateTime? chosen;
+    await _open(
+      tester,
+      _date((day) => chosen = day),
+      const Size(740, 360),
+      top: 130,
+      textScale: 1.3,
+    );
+    await _expectReached(tester, _text('31').last);
+    await tester.tap(_text('31').last);
+    await _settle(tester);
+    expect(chosen, DateTime(2026, 8, 31));
+    expect(find.byType(SketchCalendar), findsNothing);
+  });
+
+  testWidgets('a date and a time are set', (tester) async {
+    DateTime? chosen;
+    await _open(
+      tester,
+      _dateTime((when) => chosen = when),
+      const Size(740, 360),
+      top: 130,
+    );
+    await _expectReached(tester, _text('25'));
+    await tester.tap(_text('25'));
+    await _settle(tester);
+    await _expectReached(tester, find.text('OK'));
+    await tester.tap(find.text('OK'));
+    await _settle(tester);
+    expect(chosen, DateTime(2026, 8, 25, 9, 30));
+    expect(find.byType(SketchCalendar), findsNothing);
+  });
+
+  testWidgets('the arrow keys bring the day they reach into view', (
+    tester,
+  ) async {
+    DateTime? chosen;
+    await _open(
+      tester,
+      _date((day) => chosen = day),
+      const Size(740, 360),
+      top: 130,
+    );
+    for (var i = 0; i < 12 && !_gridFocused(); i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _settle(tester);
+    }
+    expect(_gridFocused(), isTrue);
+    for (final day in ['19', '26']) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await _settle(tester);
+      expect(_inReach(tester, _text(day).last), isTrue, reason: day);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await _settle(tester);
+    expect(chosen, DateTime(2026, 8, 26));
+  });
+
+  testWidgets('with room for the month nothing scrolls', (tester) async {
+    await _open(tester, _date(), const Size(390, 844), top: 100);
+    final position = tester.state<ScrollableState>(_scroll).position;
+    expect(position.maxScrollExtent, 0);
+  });
+}
