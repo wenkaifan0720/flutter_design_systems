@@ -236,6 +236,8 @@ class _WordCanvas extends TestRecordingCanvas {
 
   @override
   void drawParagraph(ui.Paragraph paragraph, Offset offset) {
+    // Words drawn into no room at all are not seen.
+    if (_clip?.isEmpty ?? false) return;
     for (final line in paragraph.computeLineMetrics()) {
       if (line.width < 1) continue;
       // The letters' own height, inside the line's.

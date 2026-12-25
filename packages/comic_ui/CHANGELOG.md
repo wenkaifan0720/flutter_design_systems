@@ -17,6 +17,8 @@
   said.
 - A `ComicThought`'s cloud is drawn in `ComicThemeData.pen`, at its weight and in its hand. It was always an even line
   of 2.5.
+- A label that ends in an ellipsis keeps its letters whole: in chips, in a `ComicNavigationRail` and under a gauge's or
+  a dial's figure. Its line cut off the feet of a g or a y, and the accents of capitals. Asks for ui_core ^3.12.0.
 
 ## 5.4.1
 

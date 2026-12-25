@@ -2,6 +2,7 @@
 // rail's stop and the drawer's row. The navigation parts (ComicNavigationBar, ComicNavigationRail, ComicNavigationDrawer,
 // the masthead) and ComicAppShell, whose places ui_core's shell presses and names, draw the same ones.
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWholeLetters;
 
 import '../nav.dart';
 import '../press.dart';
@@ -223,18 +224,20 @@ Widget comicRailItem(
         const SizedBox(height: ComicSpace.tight),
         SizedBox(
           width: 80,
-          child: comicText(
-            item.labelWidget ?? Text(item.short),
-            t.type.letter(
-              15,
-              lineHeight: 1,
-              color: on ? c.text : c.textSecondary,
-              tracking: .06,
+          child: RawWholeLetters(
+            child: comicText(
+              item.labelWidget ?? Text(item.short),
+              t.type.letter(
+                15,
+                lineHeight: 1,
+                color: on ? c.text : c.textSecondary,
+                tracking: .06,
+              ),
+              maxLines: 1,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              capitals: true,
             ),
-            maxLines: 1,
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
-            capitals: true,
           ),
         ),
       ],

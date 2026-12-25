@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWholeLetters;
 
 /// The reading in the middle of an arc over what it measures. The reading
 /// shrinks to stay inside the arc, the label never under its own size: a long
@@ -105,13 +106,15 @@ class ComicArcWords extends StatelessWidget {
                 ),
                 child: number,
               ),
-              Text(
-                label,
-                maxLines: wraps ? 2 : 1,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                textScaler: grown,
-                style: labelStyle,
+              RawWholeLetters(
+                child: Text(
+                  label,
+                  maxLines: wraps ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  textScaler: grown,
+                  style: labelStyle,
+                ),
               ),
             ],
           ),
