@@ -45,6 +45,13 @@
           value: volume,
           max: <span class="hljs-number">100</span>,
           step: <span class="hljs-number">5</span>,
+          ticks: <span class="hljs-keyword">const</span> [
+            GlassSliderTick(<span class="hljs-number">0</span>),
+            GlassSliderTick(<span class="hljs-number">25</span>),
+            GlassSliderTick(<span class="hljs-number">50</span>),
+            GlassSliderTick(<span class="hljs-number">75</span>),
+            GlassSliderTick(<span class="hljs-number">100</span>),
+          ],
           semanticLabel: <span class="hljs-string">'Volume'</span>,
           onChanged: (next) =&gt; setState(() =&gt; volume = next),
         ),
@@ -64,6 +71,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.2.2&#47;liquid_glass_design_ui&#47;GlassSlider-class.html">GlassSlider API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Where the knob is, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>onChanged</code></dt><dd>Called while the knob is pulled, and once more with where it will rest; also for keys and screen readers.</dd></div><div><dt><code>onChangeEnd</code></dt><dd>Called with the value when the knob is touched, and when it is let go.</dd></div><div><dt><code>min</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>max</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; a twentieth of the way when null.</dd></div><div><dt><code>color</code></dt><dd>The colour of the line up to the knob; a blue when null.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>How a screen reader says a value; as a share of the way in percent when null.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;0.3.0&#47;liquid_glass_design_ui&#47;GlassSlider-class.html">GlassSlider API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>Where the knob is, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>onChanged</code></dt><dd>Called while the knob is pulled, and once more with where it will rest; also for keys and screen readers.</dd></div><div><dt><code>onChangeEnd</code></dt><dd>Called with the value when the knob is touched, and when it is let go.</dd></div><div><dt><code>min</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>max</code></dt><dd>The values at the two ends.</dd></div><div><dt><code>step</code></dt><dd>How far the values the knob can rest on are apart; anywhere when null.</dd></div><div><dt><code>ticks</code></dt><dd>Marks under the line. Without a <code>step</code>, marks without a name are the only values, and marks with one catch the knob close by.</dd></div><div><dt><code>neutralValue</code></dt><dd>The value from which the line is coloured to the knob; from its start when null.</dd></div><div><dt><code>showThumb</code></dt><dd>Whether it has a knob; without one the line is pulled from anywhere.</dd></div><div><dt><code>color</code></dt><dd>The colour of the line up to the knob; a blue when null.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>How a screen reader says a value; as a share of the way in percent when null.</dd></div></dl>
 </section>
