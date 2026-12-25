@@ -77,7 +77,7 @@ class _StintTerminalState extends State<StintTerminal> {
         debugShowCheckedModeBanner: false,
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_JapaneseControls()],
+        localizationsDelegates: const [_StintControls()],
         home: _Console(key: console, state: state),
         builder: (ctx, child) => StintTapTargets(
           settings: prefs,

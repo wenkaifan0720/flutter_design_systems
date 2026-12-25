@@ -232,14 +232,19 @@ extension _Queue on _ConsoleState {
                     key: const ValueKey('task-rows'),
                     title: Text(w.totalTasks(list.length)),
                     padding: EdgeInsets.zero,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final (i, t) in list.indexed) ...[
-                          if (i > 0) const _RowRule(),
-                          row(t),
-                        ],
-                      ],
+                    child: LayoutBuilder(
+                      builder: (ctx, box) {
+                        final columns = _columns(ctx, list, box.maxWidth);
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            for (final (i, t) in list.indexed) ...[
+                              if (i > 0) const _RowRule(),
+                              row(t, columns),
+                            ],
+                          ],
+                        );
+                      },
                     ),
                   ),
           ),
@@ -248,14 +253,47 @@ extension _Queue on _ConsoleState {
     );
   }
 
-  Widget row(Task t) {
+  /// The columns of rows on one line: the longest name whole, and beside it
+  /// the project and the date, or the date alone where the two have no room.
+  /// A narrow list stands each row's words in lines, with both.
+  ({int titles, bool projects}) _columns(
+    BuildContext context,
+    List<Task> list,
+    double width,
+  ) {
+    final grid = context.termGrid;
+    int longest(String Function(Task) words) => list.fold(
+      0,
+      (most, t) =>
+          math.max(most, (grid.widthOf(words(t)) / grid.cellWidth).ceil()),
+    );
+    // The mark, a cell and the name.
+    final titles = math.max(30, longest((t) => w.text(t.title)) + 3);
+    // A row gives its menu key three cells, or a finger's target, and a cell.
+    final key =
+        math.max(termMinTapTargetSize(context).width, grid.cols(3)) +
+        grid.cellWidth;
+    final room = grid.colsIn(width - key);
+    return (
+      titles: titles,
+      // By the rest it stands in lines, or keeps a cell at each edge.
+      projects:
+          room < TermListTile.besideCols ||
+          titles + 1 + longest(_projectAndDate) <= room - 2,
+    );
+  }
+
+  String _projectAndDate(Task t) =>
+      '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}';
+
+  Widget row(Task t, ({int titles, bool projects}) columns) {
     final title = w.text(t.title),
-        meta = '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}';
+        meta = columns.projects ? _projectAndDate(t) : w.shortDate(t.due);
     return _Line(
       name: title,
       meta: meta,
       mark: t.done ? '✓' : '·',
-      titleCols: MediaQuery.sizeOf(context).width >= 1380 ? 30 : null,
+      titleCols: columns.titles,
       onOpen: () => c.selecting ? c.toggleSelection(t.id) : open(t),
       selected: c.selecting
           ? c.selected.contains(t.id)
@@ -395,9 +433,7 @@ extension _Queue on _ConsoleState {
   Widget filtersKey(bool wide) {
     final f = c.filters;
     Widget key(VoidCallback onPressed) => TermButton(
-      label: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      label: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
       onPressed: onPressed,
     );
     if (!wide) return key(filterQueue);

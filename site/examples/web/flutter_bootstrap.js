@@ -24,4 +24,7 @@ if (window === window.parent) {
   window.addEventListener('hashchange', sizePreview);
   config.hostElement = host;
 }
+// Stint's Chinese is Simplified, and the engine picks its font for Chinese by the browser's language: a browser set to
+// Japanese, Korean or Traditional Chinese would draw some of the characters in those forms.
+if (/^(ja|ko|zh)\b/i.test(navigator.language)) Object.defineProperty(navigator, 'language', { value: 'zh-CN' });
 _flutter.loader.load({ config });

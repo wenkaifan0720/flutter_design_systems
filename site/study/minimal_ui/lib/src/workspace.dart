@@ -229,26 +229,12 @@ class _WorkspaceState extends State<_Workspace> {
                 color: ink,
                 fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
               );
-              final text = LayoutBuilder(
-                builder: (ctx, box) {
-                  // A tab too narrow for German's 'Zeiterfassung' on one line
-                  // (a phone at a large text size) names it 'Stunden'; its
-                  // spoken name stays whole.
-                  final short =
-                      !side &&
-                      item.label == w.time &&
-                      textWidth(
-                            ctx,
-                            w.time,
-                            style.copyWith(fontWeight: FontWeight.w600),
-                          ) >
-                          box.maxWidth;
-                  return Text(
-                    short ? w.timeShort : item.label,
-                    style: style,
-                    textAlign: side ? TextAlign.start : TextAlign.center,
-                  );
-                },
+              final text = StintTitle(
+                item.label,
+                style: style,
+                alignment: side
+                    ? AlignmentDirectional.centerStart
+                    : Alignment.center,
               );
               return Container(
                 alignment: side ? AlignmentDirectional.centerStart : null,

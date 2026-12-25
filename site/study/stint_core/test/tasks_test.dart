@@ -45,8 +45,8 @@ void main() {
     table.sort('estimate');
     expect(table.sortOf('estimate'), RawSortDirection.descending);
     expect(table.pageRows.first.estimate, 120);
-    c.settings.update(() => c.settings.language = StintLanguage.de);
-    expect(table.columns.first.label, 'Titel');
+    c.settings.update(() => c.settings.language = StintLanguage.es);
+    expect(table.columns.first.label, 'Título');
     expect(table.text(table.pageRows.first, table.columns[1]), isNotEmpty);
   });
 

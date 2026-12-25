@@ -511,8 +511,8 @@ String studyPanel(String first) {
       '${choice('lang', 'Language', [
         ['en', 'English', '', 'en'],
         ['ar', 'العربية', '', 'ar'],
-        ['ja', '日本語', '', 'ja'],
-        ['de', 'Deutsch', '', 'de'],
+        ['zh', '简体中文', '', 'zh-Hans'],
+        ['es', 'Español', '', 'es'],
       ])}'
       '<div class="sgroup" role="group" aria-labelledby="group-access"><span class="sg-title" id="group-access">Accessibility</span>'
       '<div class="toggles">${[toggle('motion', 'Reduce motion'), toggle('bold', 'Bold text'), toggle('targets', 'Show tap targets'), toggle('reader', 'Show screen reader stops')].join()}</div></div>'

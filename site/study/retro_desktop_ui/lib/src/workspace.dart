@@ -326,10 +326,12 @@ class _WorkspaceState extends State<_Workspace> {
                 final ink = selected
                     ? desk.colors.onHighlight
                     : desk.colors.text;
-                final name = Text(
+                final name = StintTitle(
                   d.label,
                   style: style.copyWith(color: ink),
-                  textAlign: bar ? TextAlign.center : TextAlign.start,
+                  alignment: bar
+                      ? Alignment.center
+                      : AlignmentDirectional.centerStart,
                 );
                 final icon = IconTheme(
                   data: IconThemeData(size: bar ? 17 : 20, color: ink),
@@ -405,8 +407,13 @@ class _WorkspaceState extends State<_Workspace> {
                   );
                 }
                 final full = n.mode == RawNavigationMode.sidebar;
+                // As wide as its longest place in large text: the 96 are the
+                // window's own edges, a row's and its icon's.
+                final longest = Place.values
+                    .map((p) => textWidth(ctx, w.place(p), desk.textTheme.row))
+                    .reduce(math.max);
                 return SizedBox(
-                  width: full ? 220 : 72,
+                  width: full ? math.max(220, longest + 96) : 72,
                   child: Align(
                     alignment: AlignmentDirectional.topStart,
                     child: Padding(

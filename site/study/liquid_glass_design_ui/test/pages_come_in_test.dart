@@ -54,7 +54,7 @@ void main() {
       for (var i = 1; i < walk.length; i++) {
         final from = Place.values[walk[i - 1]], to = Place.values[walk[i]], why = '$from to $to';
         final stood = places(from);
-        await tester.tap(find.descendant(of: tabs, matching: find.text(phone && to == Place.projects ? w.projectsShort : w.place(to))).first);
+        await tester.tap(find.descendant(of: tabs, matching: find.text(w.place(to))).first);
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 96));
         expect(places(from), stood, reason: '$why: what goes stays where it stood');

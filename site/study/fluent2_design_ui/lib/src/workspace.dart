@@ -358,13 +358,15 @@ class _WorkspaceState extends State<_Workspace> {
                 size: 21,
                 color: active ? theme.accentText : theme.textSecondary,
               );
-              final label = Text(
+              final label = StintTitle(
                 item.label,
+                alignment: phone
+                    ? Alignment.center
+                    : AlignmentDirectional.centerStart,
                 style: (phone ? theme.caption1 : theme.body1).copyWith(
                   color: theme.textPrimary,
                   fontWeight: active ? FontWeight.w600 : null,
                 ),
-                textAlign: phone ? TextAlign.center : null,
               );
               return Container(
                 margin: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),

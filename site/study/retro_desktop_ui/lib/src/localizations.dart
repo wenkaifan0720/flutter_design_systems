@@ -5,14 +5,14 @@ class _DesktopWordsDelegate
   const _DesktopWordsDelegate();
   @override
   bool isSupported(Locale locale) =>
-      ['ar', 'en', 'ja', 'de'].contains(locale.languageCode);
+      ['ar', 'en', 'zh', 'es'].contains(locale.languageCode);
   @override
   Future<RetroDesktopLocalizations> load(Locale locale) async {
     await initializeDateFormatting(locale.languageCode);
     return switch (locale.languageCode) {
       'ar' => const _ArabicDesktopWords(),
-      'ja' => const _JapaneseDesktopWords(),
-      'de' => const _GermanDesktopWords(),
+      'zh' => const _ChineseDesktopWords(),
+      'es' => const _SpanishDesktopWords(),
       _ => const RetroDesktopLocalizationsEn(),
     };
   }
@@ -88,13 +88,13 @@ class _ArabicDesktopWords extends RetroDesktopLocalizationsEn {
   String get laterTabs => 'علامات التبويب التالية';
 }
 
-class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
-  const _JapaneseDesktopWords() : super(localeName: 'ja');
-  static const words = StintWords(StintLanguage.ja);
+class _ChineseDesktopWords extends RetroDesktopLocalizationsEn {
+  const _ChineseDesktopWords() : super(localeName: 'zh');
+  static const words = StintWords(StintLanguage.zh);
   @override
-  String get dropFiles => 'ここにファイルをドロップ';
+  String get dropFiles => '将文件拖放到此处';
   @override
-  String get chooseFiles => 'ファイルを選択';
+  String get chooseFiles => '选择文件';
   @override
   String get pages => words.pages;
   @override
@@ -106,62 +106,62 @@ class _JapaneseDesktopWords extends RetroDesktopLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get tryAgain => '再試行';
+  String get tryAgain => '重试';
   @override
-  String get choose => '選択';
+  String get choose => '选择';
   @override
-  String get chooseDate => '日付を選択';
+  String get chooseDate => '选择日期';
   @override
-  String get chooseTime => '時刻を選択';
+  String get chooseTime => '选择时间';
   @override
-  String get hour => '時';
+  String get hour => '小时';
   @override
-  String get minute => '分';
+  String get minute => '分钟';
   @override
-  String get period => '午前/午後';
+  String get period => '上午或下午';
   @override
-  String get am => '午前';
+  String get am => '上午';
   @override
-  String get pm => '午後';
+  String get pm => '下午';
   @override
-  String get mainNavigation => 'メインナビゲーション';
+  String get mainNavigation => '主导航';
   @override
-  String get tabs => 'タブ';
+  String get tabs => '标签页';
   @override
-  String get average => '平均';
+  String get average => '平均值';
   @override
-  String get cut => '切り取り';
+  String get cut => '剪切';
   @override
-  String get copy => 'コピー';
+  String get copy => '复制';
   @override
-  String get paste => '貼り付け';
+  String get paste => '粘贴';
   @override
-  String get selectAll => 'すべて選択';
+  String get selectAll => '全选';
   @override
-  String get lookUp => '調べる';
+  String get lookUp => '查询';
   @override
-  String get searchWeb => 'ウェブを検索';
+  String get searchWeb => '搜索网页';
   @override
-  String get share => '共有';
+  String get share => '分享';
   @override
-  String get scanText => 'テキストをスキャン';
+  String get scanText => '扫描文本';
   @override
-  String get less => '少なく';
+  String get less => '减少';
   @override
-  String get more => '多く';
+  String get more => '增加';
   @override
-  String get earlierTabs => '前のタブ';
+  String get earlierTabs => '前面的标签页';
   @override
-  String get laterTabs => '次のタブ';
+  String get laterTabs => '后面的标签页';
 }
 
-class _GermanDesktopWords extends RetroDesktopLocalizationsEn {
-  const _GermanDesktopWords() : super(localeName: 'de');
-  static const words = StintWords(StintLanguage.de);
+class _SpanishDesktopWords extends RetroDesktopLocalizationsEn {
+  const _SpanishDesktopWords() : super(localeName: 'es');
+  static const words = StintWords(StintLanguage.es);
   @override
-  String get dropFiles => 'Dateien hier ablegen';
+  String get dropFiles => 'Suelta los archivos aquí';
   @override
-  String get chooseFiles => 'Dateien auswählen';
+  String get chooseFiles => 'Elegir archivos';
   @override
   String get pages => words.pages;
   @override
@@ -173,51 +173,51 @@ class _GermanDesktopWords extends RetroDesktopLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get tryAgain => 'Erneut versuchen';
+  String get tryAgain => 'Reintentar';
   @override
-  String get choose => 'Auswählen';
+  String get choose => 'Elegir';
   @override
-  String get chooseDate => 'Datum auswählen';
+  String get chooseDate => 'Elegir fecha';
   @override
-  String get chooseTime => 'Uhrzeit auswählen';
+  String get chooseTime => 'Elegir hora';
   @override
-  String get hour => 'Stunde';
+  String get hour => 'Hora';
   @override
-  String get minute => 'Minute';
+  String get minute => 'Minuto';
   @override
-  String get period => 'Tageszeit';
+  String get period => 'a. m. o p. m.';
   @override
-  String get am => 'AM';
+  String get am => 'a. m.';
   @override
-  String get pm => 'PM';
+  String get pm => 'p. m.';
   @override
-  String get mainNavigation => 'Hauptnavigation';
+  String get mainNavigation => 'Navegación principal';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => 'Pestañas';
   @override
-  String get average => 'Durchschnitt';
+  String get average => 'Promedio';
   @override
-  String get cut => 'Ausschneiden';
+  String get cut => 'Cortar';
   @override
-  String get copy => 'Kopieren';
+  String get copy => 'Copiar';
   @override
-  String get paste => 'Einsetzen';
+  String get paste => 'Pegar';
   @override
-  String get selectAll => 'Alle auswählen';
+  String get selectAll => 'Seleccionar todo';
   @override
-  String get lookUp => 'Nachschlagen';
+  String get lookUp => 'Consultar';
   @override
-  String get searchWeb => 'Im Web suchen';
+  String get searchWeb => 'Buscar en la web';
   @override
-  String get share => 'Teilen';
+  String get share => 'Compartir';
   @override
-  String get scanText => 'Text scannen';
+  String get scanText => 'Escanear texto';
   @override
-  String get less => 'Weniger';
+  String get less => 'Menos';
   @override
-  String get more => 'Mehr';
+  String get more => 'Más';
   @override
-  String get earlierTabs => 'Vorherige Tabs';
+  String get earlierTabs => 'Pestañas anteriores';
   @override
-  String get laterTabs => 'Nächste Tabs';
+  String get laterTabs => 'Pestañas siguientes';
 }

@@ -202,22 +202,22 @@ String _letters(String s) => s.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
 
 /// This edition's own words: the glass styles to try.
 extension _GlassStyleWords on StintWords {
-  String _say(String en, String ar, String ja, String de) => switch (language) {
+  String _say(String en, String ar, String zh, String es) => switch (language) {
     StintLanguage.en => en,
     StintLanguage.ar => ar,
-    StintLanguage.ja => ja,
-    StintLanguage.de => de,
+    StintLanguage.zh => zh,
+    StintLanguage.es => es,
   };
 
   /// The setting's name.
-  String get glass => _say('Glass', 'الزجاج', 'ガラス', 'Glas');
+  String get glass => _say('Glass', 'الزجاج', '玻璃', 'Vidrio');
 
   /// A style of [glassStyles] by its name there.
   String glassStyleName(String name) => switch (name) {
-    'Ice' => _say('Ice', 'جليد', '氷', 'Eis'),
-    'Soap bubble' => _say('Soap bubble', 'فقاعة صابون', 'シャボン玉', 'Seifenblase'),
-    'Crystal' => _say('Crystal', 'كريستال', 'クリスタル', 'Kristall'),
-    _ => _say('Default', 'افتراضي', '標準', 'Standard'),
+    'Ice' => _say('Ice', 'جليد', '冰', 'Hielo'),
+    'Soap bubble' => _say('Soap bubble', 'فقاعة صابون', '肥皂泡', 'Burbuja'),
+    'Crystal' => _say('Crystal', 'كريستال', '水晶', 'Cristal'),
+    _ => _say('Default', 'افتراضي', '默认', 'Estándar'),
   };
 }
 
@@ -386,7 +386,7 @@ class _Desk extends State<_Workspace> {
     }
   }
 
-  // In a browser a font such as the Japanese one comes after the first frame: what a page measured for its words, as the names of a chart's
+  // In a browser a font such as the Chinese one comes after the first frame: what a page measured for its words, as the names of a chart's
   // weeks, is measured again.
   void _fontArrived() => setState(() {});
 
@@ -853,7 +853,7 @@ class _Desk extends State<_Workspace> {
     index: c.place.index,
     onChanged: (i) => go(Place.values[i]),
     // Projects by its short name, which fits the bar's slot in every language.
-    tabs: [for (final p in Place.values) GlassTab(label: p == Place.projects ? w.projectsShort : w.place(p), icon: Icon(_barIcons[p.index]))],
+    tabs: [for (final p in Place.values) GlassTab(label: w.place(p), icon: Icon(_barIcons[p.index]))],
   );
 
   /// Whether Show Sidebar is a key of its own at the start of a page's bar: where the sidebar is hidden and a pushed page has hidden the

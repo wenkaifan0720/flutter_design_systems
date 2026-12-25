@@ -72,7 +72,7 @@ extension _Projects on _WorkspaceState {
 
   /// The place's bar.
   Widget get _projectsBar =>
-      NeumorphicAppBar(title: Text(w.projects), actions: [command]);
+      NeumorphicAppBar(title: StintTitle(w.projects), actions: [command]);
 
   /// The list pane: Neumorphic's panes stand side by side with no seam.
   Widget _listPane(bool sideBySide, Widget child) => child;

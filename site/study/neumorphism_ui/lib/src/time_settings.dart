@@ -22,7 +22,10 @@ extension _Timesheet on _WorkspaceState {
                     spacing: _columnGap,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 300, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 340 : 300,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[
@@ -167,7 +170,7 @@ extension _Timesheet on _WorkspaceState {
                     for (final day in days)
                       bounds.maxWidth / MediaQuery.textScalerOf(ctx).scale(1) <
                               230
-                          ? w.weekdayShort(day).substring(0, 1)
+                          ? w.weekdayNarrow(day)
                           : w.weekdayShort(day),
                   ],
                   now: week == mondayOf(studyToday)

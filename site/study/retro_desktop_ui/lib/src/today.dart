@@ -35,10 +35,19 @@ extension _Today on _WorkspaceState {
         if (tasks.isNotEmpty)
           Text(w.progress(tasks.where((t) => t.done).length, tasks.length)),
       ],
-      statusAction: RetroDesktopButton(
-        Text(w.viewTasks),
-        key: const ValueKey('today-view-tasks'),
-        onPressed: () => go(Place.tasks),
+      // Its words wrap (long ones, in large text) before they take the room
+      // of the status beside them.
+      statusAction: LayoutBuilder(
+        builder: (_, foot) => ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: foot.maxWidth * (large ? .5 : .62),
+          ),
+          child: RetroDesktopButton(
+            Text(w.viewTasks),
+            key: const ValueKey('today-view-tasks'),
+            onPressed: () => go(Place.tasks),
+          ),
+        ),
       ),
       // Flush, as the other windows' wells stand: the list brings its own
       // sunken box.

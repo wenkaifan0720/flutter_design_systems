@@ -4,13 +4,13 @@ class _WordsDelegate extends LocalizationsDelegate<FrostedLocalizations> {
   const _WordsDelegate();
   @override
   bool isSupported(Locale locale) =>
-      ['en', 'ar', 'ja', 'de'].contains(locale.languageCode);
+      ['en', 'ar', 'zh', 'es'].contains(locale.languageCode);
   @override
   Future<FrostedLocalizations> load(Locale locale) async =>
       switch (locale.languageCode) {
         'ar' => const _ArabicGlass(),
-        'ja' => const _JapaneseGlass(),
-        'de' => const _GermanGlass(),
+        'zh' => const _ChineseGlass(),
+        'es' => const _SpanishGlass(),
         _ => const _EnglishGlass(),
       };
   @override
@@ -113,8 +113,8 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   String get noData => w.noEntries;
 }
 
-class _JapaneseGlass extends FrostedLocalizationsEn {
-  const _JapaneseGlass();
+class _ChineseGlass extends FrostedLocalizationsEn {
+  const _ChineseGlass();
   // A chart's series, as ui_core says a chart's range and extremes.
   @override
   String seriesSummary({
@@ -124,7 +124,7 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
     required String high,
     required String low,
   }) {
-    final say = RawWidgetsLocalizations.forLocale(const Locale('ja'));
+    final say = RawWidgetsLocalizations.forLocale(const Locale('zh'));
     return '$name: ${say.chartRangeLabel(first, last)}'
         '${say.listSeparator}${say.chartExtremesLabel(low, high)}';
   }
@@ -132,16 +132,16 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   // A project's stage as "Step 2 of 4", in the reader's language.
   @override
   String step(int step, int count) =>
-      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+      RawWidgetsLocalizations.forLocale(const Locale('zh'))
           .tourStepLabel(step, count);
   @override
-  String get remove => '削除';
+  String get remove => '移除';
 
   @override
-  String get chooseFile => 'ファイルを選択';
+  String get chooseFile => '选择文件';
   @override
-  String get dropFile => 'またはここにドロップ';
-  static const words = StintWords(StintLanguage.ja);
+  String get dropFile => '或拖放到此处';
+  static const words = StintWords(StintLanguage.zh);
   @override
   String page(int page, int count) => words.pageOf(page, count);
   @override
@@ -171,39 +171,39 @@ class _JapaneseGlass extends FrostedLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get tryAgain => '再試行';
+  String get tryAgain => '重试';
   @override
-  String get sections => 'セクション';
+  String get sections => '版块';
   @override
-  String get profileAndSettings => 'プロフィールと設定';
+  String get profileAndSettings => '个人资料和设置';
   @override
-  String get notifications => 'お知らせ';
+  String get notifications => '通知';
   @override
   String get month => '月';
   @override
-  String get selectAll => 'すべて選択';
+  String get selectAll => '全选';
   @override
-  String get select => '選択';
+  String get select => '选择';
   @override
-  String get selectDate => '日付を選択';
+  String get selectDate => '选择日期';
   @override
-  String get selectTime => '時刻を選択';
+  String get selectTime => '选择时间';
   @override
-  String get previous => '前へ';
+  String get previous => '上一个';
   @override
-  String get next => '次へ';
+  String get next => '下一个';
   @override
-  String get hour => '時';
+  String get hour => '小时';
   @override
-  String get minute => '分';
+  String get minute => '分钟';
   @override
-  String get am => '午前';
+  String get am => '上午';
   @override
-  String get pm => '午後';
+  String get pm => '下午';
 }
 
-class _GermanGlass extends FrostedLocalizationsEn {
-  const _GermanGlass();
+class _SpanishGlass extends FrostedLocalizationsEn {
+  const _SpanishGlass();
   // A chart's series, as ui_core says a chart's range and extremes.
   @override
   String seriesSummary({
@@ -213,7 +213,7 @@ class _GermanGlass extends FrostedLocalizationsEn {
     required String high,
     required String low,
   }) {
-    final say = RawWidgetsLocalizations.forLocale(const Locale('de'));
+    final say = RawWidgetsLocalizations.forLocale(const Locale('es'));
     return '$name: ${say.chartRangeLabel(first, last)}'
         '${say.listSeparator}${say.chartExtremesLabel(low, high)}';
   }
@@ -221,16 +221,16 @@ class _GermanGlass extends FrostedLocalizationsEn {
   // A project's stage as "Step 2 of 4", in the reader's language.
   @override
   String step(int step, int count) =>
-      RawWidgetsLocalizations.forLocale(const Locale('de'))
+      RawWidgetsLocalizations.forLocale(const Locale('es'))
           .tourStepLabel(step, count);
   @override
-  String get remove => 'Entfernen';
+  String get remove => 'Quitar';
 
   @override
-  String get chooseFile => 'Datei auswählen';
+  String get chooseFile => 'Elegir archivo';
   @override
-  String get dropFile => 'oder hier ablegen';
-  static const words = StintWords(StintLanguage.de);
+  String get dropFile => 'o suéltalo aquí';
+  static const words = StintWords(StintLanguage.es);
   @override
   String page(int page, int count) => words.pageOf(page, count);
   @override
@@ -260,33 +260,33 @@ class _GermanGlass extends FrostedLocalizationsEn {
   @override
   String get noData => words.noEntries;
   @override
-  String get tryAgain => 'Erneut versuchen';
+  String get tryAgain => 'Reintentar';
   @override
-  String get sections => 'Bereiche';
+  String get sections => 'Secciones';
   @override
-  String get profileAndSettings => 'Profil und Einstellungen';
+  String get profileAndSettings => 'Perfil y ajustes';
   @override
-  String get notifications => 'Benachrichtigungen';
+  String get notifications => 'Notificaciones';
   @override
-  String get month => 'Monat';
+  String get month => 'Mes';
   @override
-  String get selectAll => 'Alle auswählen';
+  String get selectAll => 'Seleccionar todo';
   @override
-  String get select => 'Auswählen';
+  String get select => 'Seleccionar';
   @override
-  String get selectDate => 'Datum auswählen';
+  String get selectDate => 'Elegir fecha';
   @override
-  String get selectTime => 'Uhrzeit auswählen';
+  String get selectTime => 'Elegir hora';
   @override
-  String get previous => 'Zurück';
+  String get previous => 'Anterior';
   @override
-  String get next => 'Weiter';
+  String get next => 'Siguiente';
   @override
-  String get hour => 'Stunde';
+  String get hour => 'Hora';
   @override
-  String get minute => 'Minute';
+  String get minute => 'Minuto';
   @override
-  String get am => 'AM';
+  String get am => 'a. m.';
   @override
-  String get pm => 'PM';
+  String get pm => 'p. m.';
 }

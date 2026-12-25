@@ -247,9 +247,9 @@ class _WorkspaceState extends State<_Workspace> {
         child: item.icon,
       );
       final lamp = ApplianceLamp(lit: active, size: 6);
-      final label = Text(
+      final label = StintTitle(
         item.label,
-        textAlign: side ? TextAlign.start : TextAlign.center,
+        alignment: side ? AlignmentDirectional.centerStart : Alignment.center,
         style: (side ? theme.textTheme.body : theme.textTheme.secondary)
             .copyWith(color: colors.text),
       );
@@ -365,7 +365,11 @@ class _WorkspaceState extends State<_Workspace> {
                   if (side)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 13),
-                      child: ApplianceSectionHeader(Text(w.teamName)),
+                      child: StintFit(
+                        names: [w.teamName],
+                        letters: 9,
+                        child: ApplianceSectionHeader(Text(w.teamName)),
+                      ),
                     ),
                   ...nav.destinations,
                 ],

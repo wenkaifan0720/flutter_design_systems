@@ -199,9 +199,9 @@ class _StudyState extends State<_Study> {
     PaintingBinding.instance.systemFonts.addListener(_fontsArrived);
   }
 
-  /// Japanese draws with a fallback font fetched on first use. Text already
+  /// Chinese draws with a fallback font fetched on first use. Text already
   /// laid out takes it on its own, but a builder that measured a word
-  /// before it arrived ("does 15時間45分 fit?") chose with the wrong width,
+  /// before it arrived ("does 15 小时 45 分钟 fit?") chose with the wrong width,
   /// so every part of the app builds again, keeping its state.
   void _fontsArrived() {
     void again(Element element) {
@@ -210,13 +210,13 @@ class _StudyState extends State<_Study> {
     }
 
     if (mounted) (context as Element).visitChildren(again);
-    if (!_settling && _settings.language == StintLanguage.ja) {
+    if (!_settling && _settings.language == StintLanguage.zh) {
       _settle?.cancel();
       _settle = Timer(const Duration(milliseconds: 500), _settleFonts);
     }
   }
 
-  /// The engine fetches Japanese in a dozen pieces and lays text out again
+  /// The engine fetches Chinese in a dozen pieces and lays text out again
   /// as each lands, yet now and then a word keeps an empty box until the
   /// next layout (a window resize clears it). Half a second after the last
   /// piece, the app takes the fonts once more, as the engine announces them.

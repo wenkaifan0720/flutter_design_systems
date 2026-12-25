@@ -62,7 +62,14 @@ class _WeekSummary extends StatelessWidget {
     final widestPart = [count, ...hours.split(' ')]
         .map((s) => _labelSize(context, s, valueStyle).width.ceilToDouble())
         .reduce((a, b) => a > b ? a : b);
-    final valueWidth = room > widestPart ? room : widestPart;
+    // A line a little too long for the tile ('15 h 45 min') is set smaller on
+    // one line, in both tiles; the longest take two.
+    final whole = _labelSize(context, hours, valueStyle).width.ceilToDouble();
+    final valueWidth = room < whole && room >= whole * .7
+        ? whole
+        : room > widestPart
+        ? room
+        : widestPart;
     Widget tile(String id, String label, String value) {
       return ApplianceSurface(
         key: ValueKey('today-stat-$id'),

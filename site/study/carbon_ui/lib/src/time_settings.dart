@@ -41,7 +41,10 @@ extension _TimeAndSettings on _WorkspaceState {
                     spacing: CarbonSpacing.spacing07,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 280, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 340 : 280,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[
@@ -140,13 +143,18 @@ extension _TimeAndSettings on _WorkspaceState {
     final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
     final (:hours, scale: full) = c.weekProgress;
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final gauge = CarbonGauge(
-      value: hours,
-      max: full,
-      label: w.weekTotal,
-      valueFormat: w.hoursFormat,
-      semanticValue: w.ofTarget(total, target),
-      size: 160 * scale.clamp(1, 1.6),
+    // The gauge grows to 1.6 times its size at most, its words no further.
+    final gauge = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.6,
+      child: CarbonGauge(
+        value: hours,
+        max: full,
+        // Its half ring has no room for a long name.
+        label: w.weekTotalShort,
+        valueFormat: w.hoursFormat,
+        semanticValue: w.ofTarget(total, target),
+        size: 160 * scale.clamp(1, 1.6),
+      ),
     );
     final goal = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,7 +275,10 @@ extension _TimeAndSettings on _WorkspaceState {
       value: values.join(w.listSeparator),
       child: ExcludeSemantics(
         child: CarbonBarChart(
-          categories: [for (final day in days) w.weekdayShort(day)],
+          categories: [
+            for (final day in days)
+              largeText(context) ? w.weekdayNarrow(day) : w.weekdayShort(day),
+          ],
           series: [
             RawChartSeries(
               label: w.logged,

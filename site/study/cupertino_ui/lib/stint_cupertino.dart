@@ -407,7 +407,7 @@ class _Desk extends State<_Workspace> {
                                         for (final p in Place.values)
                                           _RowTile(
                                             leading: Icon(icons[p.index]),
-                                            title: Text(w.place(p)),
+                                            title: StintTitle(w.place(p)),
                                             // Lit and said as selected: the
                                             // place that is open.
                                             selected: c.place == p,
@@ -437,21 +437,26 @@ class _Desk extends State<_Workspace> {
                       ),
                     ),
                     if (phone && !paged)
-                      CupertinoTabBar(
-                        inactiveColor: _secondaryInk(context),
-                        height:
-                            50 +
-                            (MediaQuery.textScalerOf(context).scale(13) - 13) *
-                                2,
-                        currentIndex: c.place.index,
-                        onTap: (i) => go(Place.values[i]),
-                        items: [
-                          for (final p in Place.values)
-                            BottomNavigationBarItem(
-                              icon: Icon(icons[p.index]),
-                              label: w.place(p),
-                            ),
-                        ],
+                      StintFit(
+                        names: [for (final p in Place.values) w.place(p)],
+                        letters: 7,
+                        child: CupertinoTabBar(
+                          inactiveColor: _secondaryInk(context),
+                          height:
+                              50 +
+                              (MediaQuery.textScalerOf(context).scale(13) -
+                                      13) *
+                                  2,
+                          currentIndex: c.place.index,
+                          onTap: (i) => go(Place.values[i]),
+                          items: [
+                            for (final p in Place.values)
+                              BottomNavigationBarItem(
+                                icon: Icon(icons[p.index]),
+                                label: w.place(p),
+                              ),
+                          ],
+                        ),
                       ),
                   ],
                 ),

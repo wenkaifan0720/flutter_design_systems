@@ -107,7 +107,10 @@ extension _Tasks on _Desk {
                   showSelectedIcon: false,
                   segments: [
                     for (final l in TaskLayout.values)
-                      ButtonSegment(value: l, label: Text(w.layoutName(l))),
+                      ButtonSegment(
+                        value: l,
+                        label: StintTitle(w.layoutName(l)),
+                      ),
                   ],
                   selected: {c.taskLayout},
                   onSelectionChanged: (next) => show(next.first),
@@ -546,7 +549,7 @@ class _TaskTabsState extends State<_TaskTabs>
                 mainAxisSize: MainAxisSize.min,
                 spacing: 6,
                 children: [
-                  Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
+                  Flexible(child: StintTitle(label)),
                   Semantics(
                     label: w.unreadCount(unread),
                     excludeSemantics: true,

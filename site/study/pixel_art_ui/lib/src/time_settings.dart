@@ -23,7 +23,10 @@ extension _TimeAndSettings on _WorkspaceState {
               children: [
                 Expanded(child: tabs),
                 const PixelGapX(12),
-                SizedBox(width: grid.art(160), child: _weekSwitch()),
+                SizedBox(
+                  width: grid.art(large ? 215 : 160),
+                  child: _weekSwitch(),
+                ),
               ],
             )
           else ...[
@@ -155,10 +158,13 @@ extension _TimeAndSettings on _WorkspaceState {
             weekChart(week),
           ],
           const PixelGapY(6),
-          PixelButton.primary(
-            icon: const PixelIcon(PixelIcons.add),
-            onPressed: addTime,
-            child: Text(w.addEntry),
+          PixelTheme.withClampedTextScaling(
+            maxScaleFactor: StintFit.scaleFor([w.addEntry], letters: 10),
+            child: PixelButton.primary(
+              icon: const PixelIcon(PixelIcons.add),
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
           ),
         ],
       ),
@@ -204,9 +210,16 @@ extension _TimeAndSettings on _WorkspaceState {
                     subtitle: Text(
                       '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}${large ? '\n${w.duration(e.end - e.start)}' : ''}',
                     ),
+                    // Chinese fills its lines to the end: clear of the
+                    // project's name beside it.
                     trailing: large
                         ? null
-                        : PixelText(w.duration(e.end - e.start)),
+                        : Padding(
+                            padding: EdgeInsetsDirectional.only(
+                              start: w.language == StintLanguage.zh ? 8 : 0,
+                            ),
+                            child: PixelText(w.duration(e.end - e.start)),
+                          ),
                   ),
               ],
             ),
@@ -227,7 +240,10 @@ extension _TimeAndSettings on _WorkspaceState {
       value: values.join(w.listSeparator),
       child: ExcludeSemantics(
         child: PixelBarChart(
-          labels: [for (final day in days) w.weekdayShort(day)],
+          labels: [
+            for (final day in days)
+              large ? w.weekdayNarrow(day) : w.weekdayShort(day),
+          ],
           series: [
             PixelChartSeries(w.logged, [for (final m in minutes) m / 60]),
           ],

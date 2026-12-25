@@ -86,6 +86,10 @@ extension _Tasks on _WorkspaceState {
   Widget taskList({required bool wide, required bool table}) {
     final rows = c.visible;
     return ComicScaffold(
+      // The table's columns grow with their words, as far as the window goes.
+      maxWidth:
+          ComicScaffold.readableWidth *
+          (table ? math.max(1, MediaQuery.textScalerOf(context).scale(1)) : 1),
       topBar: ComicAppBar(
         title: Text(w.tasks),
         actions: [
@@ -113,8 +117,13 @@ extension _Tasks on _WorkspaceState {
                   runSpacing: 5,
                   children: [
                     filtersKey(wide),
+                    // As wide as its words: a long pair takes a row, not two
+                    // lines beside the Filters key.
                     ComicButton(
                       icon: Icon(ComicGlyphs.check),
+                      style: const ComicStyle(
+                        maximumSize: WidgetStatePropertyAll(Size.infinite),
+                      ),
                       onPressed: () => c.toggleSelection(),
                       child: Text(c.selecting ? w.stopSelecting : w.select),
                     ),
@@ -347,9 +356,7 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters;
     Widget key(VoidCallback onPressed) => ComicButton(
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filters);
     return ComicPopover(

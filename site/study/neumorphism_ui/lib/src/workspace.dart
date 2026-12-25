@@ -237,11 +237,13 @@ class _WorkspaceState extends State<_Workspace> {
                 data: IconThemeData(size: 20, color: ink),
                 child: d.icon,
               );
-              final name = Text(
+              final name = StintTitle(
                 d.label,
+                alignment: side
+                    ? AlignmentDirectional.centerStart
+                    : Alignment.center,
                 style: (side ? plaster.textTheme.body : plaster.textTheme.micro)
                     .copyWith(color: ink),
-                textAlign: side ? TextAlign.start : TextAlign.center,
               );
               final inside = ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),

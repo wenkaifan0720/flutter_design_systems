@@ -266,12 +266,25 @@ extension _Projects on _WorkspaceState {
                       _people(plan),
                     ],
                   ),
-                  SketchStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        Text(w.stageName(stage)),
+                  StintSteps(
+                    names: [
+                      for (final s in ProjectStage.values) w.stageName(s),
                     ],
-                    currentStep: plan.stage.index,
+                    current: plan.stage.index,
+                    heard: w.stageOf(plan.stage),
+                    inset: SketchSpacing.tight,
+                    styleOf: (step) => type.bodySmall.copyWith(
+                      color: step == plan.stage.index
+                          ? colors.text
+                          : colors.textMuted,
+                      fontWeight: step == plan.stage.index
+                          ? FontWeight.w600
+                          : null,
+                    ),
+                    builder: (names) => SketchStepProgress(
+                      steps: [for (final name in names) Text(name)],
+                      currentStep: plan.stage.index,
+                    ),
                   ),
                   if (next != null)
                     Align(

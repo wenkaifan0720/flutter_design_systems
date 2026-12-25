@@ -162,6 +162,34 @@ extension _Projects on _ServiceState {
     w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
   ]);
 
+  /// A project's place among its stages: each name under its step or, where a
+  /// step is too narrow for a word, the line a phone has, "Step 1 of 4:
+  /// Planning".
+  Widget _steps(ProjectStage stage) => LayoutBuilder(
+    builder: (context, box) {
+      final names = [for (final s in ProjectStage.values) w.stageName(s)];
+      final text = context.civicText, media = MediaQuery.of(context);
+      final step = box.maxWidth / names.length - CivicSpacing.s4;
+      final tick = media.textScaler.scale(18) + CivicSpacing.s4;
+      final whole = [
+        for (final (i, name) in names.indexed)
+          textWidth(
+                context,
+                name,
+                i == stage.index ? text.label : text.bodySmall,
+              ) +
+              (i < stage.index ? tick : 0),
+      ].every((width) => width <= step);
+      final steps = CivicStepIndicator(steps: names, currentStep: stage.index);
+      return whole
+          ? steps
+          : MediaQuery(
+              data: media.copyWith(size: Size(0, media.size.height)),
+              child: steps,
+            );
+    },
+  );
+
   /// The people on [plan], their avatars overlapping, the lead first.
   Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
     label: w.peopleOn(c.peopleOn(plan.project)),
@@ -257,13 +285,7 @@ extension _Projects on _ServiceState {
                       _people(plan),
                     ],
                   ),
-                  CivicStepIndicator(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        w.stageName(stage),
-                    ],
-                    currentStep: plan.stage.index,
-                  ),
+                  _steps(plan.stage),
                   if (next != null)
                     Align(
                       alignment: AlignmentDirectional.centerStart,

@@ -24,7 +24,7 @@ extension _Timesheet on _WorkspaceState {
           ],
           labels: [
             for (final d in days)
-              short ? w.weekdayShort(d).substring(0, 1) : w.weekdayShort(d),
+              short ? w.weekdayNarrow(d) : w.weekdayShort(d),
           ],
           format: (hours) => w.duration((hours * 60).round()),
         );
@@ -143,7 +143,8 @@ extension _Timesheet on _WorkspaceState {
     final gauge = RetroDesktopGauge(
       value: hours,
       max: full,
-      label: w.weekTotal,
+      // Its ring has no room for a long name.
+      label: w.weekTotalShort,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 160 * scale.clamp(1, 1.6),
@@ -170,7 +171,7 @@ extension _Timesheet on _WorkspaceState {
           ],
         ),
       dailyChart(c.week),
-      // A phone's block button: German's words need the window's width on one
+      // A phone's block button: Spanish's words need the window's width on one
       // line.
       RetroDesktopButton(
         Text(w.addEntry),

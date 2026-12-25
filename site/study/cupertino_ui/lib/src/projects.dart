@@ -54,7 +54,7 @@ extension _Projects on _Desk {
     padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 4),
     child: SizedBox(
       width: double.infinity,
-      child: CupertinoSlidingSegmentedControl<ProjectView>(
+      child: _Segments<ProjectView>(
         key: projectTabs,
         groupValue: c.projectView,
         onValueChanged: (view) {

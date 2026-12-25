@@ -320,10 +320,10 @@ class _WorkspaceState extends State<_Workspace> {
                             StudioLamp(on: selected, size: 5),
                           ],
                         ),
-                        Text(
+                        StintTitle(
                           d.label,
                           style: rack.textTheme.caption.copyWith(color: ink),
-                          textAlign: TextAlign.center,
+                          alignment: Alignment.center,
                         ),
                       ],
                     ),

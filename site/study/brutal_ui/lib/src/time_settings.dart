@@ -100,7 +100,7 @@ extension _Timesheet on _StudioState {
     final gauge = BrutalGauge(
       value: hours,
       max: full,
-      label: w.weekTotal,
+      label: largeText(context) ? w.weekTotalShort : w.weekTotal,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 168 * scale.clamp(1, 1.6),

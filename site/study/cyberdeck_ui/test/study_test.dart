@@ -70,6 +70,24 @@ void main() {
     }
   }
 
+  testWidgets('The places read in the capitals the look sets', (tester) async {
+    for (final width in [390.0, 1440.0]) {
+      window(tester, width);
+      await launch(tester, const StintLaunch());
+      for (final place in Place.values) {
+        final name = const StintWords(StintLanguage.en).place(place);
+        expect(
+          find.descendant(
+            of: find.byType(StintTitle),
+            matching: find.text(name.toUpperCase()),
+          ),
+          findsOneWidget,
+          reason: '$name at $width',
+        );
+      }
+    }
+  });
+
   testWidgets('phone week switcher keeps its keys beside the range at 2x', (
     tester,
   ) async {

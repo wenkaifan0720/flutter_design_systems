@@ -117,9 +117,16 @@ extension _Projects on _WorkspaceState {
                       _clientGroup(client.id, [
                         for (final plan in c.projectsFor(client.id))
                           MinimalListTile(
-                            title: Text(c.projectName(plan.project)),
-                            subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            title: Text(
+                              c.projectName(plan.project),
+                              maxLines: 2,
+                            ),
+                            subtitle: Text(_projectLine(plan), maxLines: 2),
+                            // In large text the row is its words'; the project's page
+                            // shows its people.
+                            trailing: largeText(context)
+                                ? null
+                                : _people(plan, most: 3),
                             style: _washed(context),
                             onTap: () => c.openProject(plan.project),
                           ),

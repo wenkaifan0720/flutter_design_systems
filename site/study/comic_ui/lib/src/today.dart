@@ -466,8 +466,9 @@ extension _Today on _WorkspaceState {
       ('today-stat-hours', w.hoursThisWeek, w.duration(c.totalMinutes(week))),
     ];
     final valueStyle = t.type.number(28);
-    // On a phone, words too long for half the panel (large text) stack the
-    // two tiles, each the chart's width, rather than wrap them word by word.
+    // In large text the two tiles stack, each the chart's width, rather than
+    // wrap their words letter by letter: beside other panels always, on a
+    // phone where the words are too long for half the panel.
     final scaler = MediaQuery.textScalerOf(context);
     double span(String text, TextStyle style) => TextPainter.computeWidth(
       text: TextSpan(text: text, style: style),
@@ -476,13 +477,13 @@ extension _Today on _WorkspaceState {
     );
     final half = (MediaQuery.sizeOf(context).width - 100) / 2;
     final stack =
-        t.window == RawWindowSizeClass.compact &&
         scaler.scale(1) >= 1.5 &&
-        readings.any(
-          (r) =>
-              span(r.$2.toUpperCase(), t.type.label) > half ||
-              span(r.$3, valueStyle) > half,
-        );
+        (t.window != RawWindowSizeClass.compact ||
+            readings.any(
+              (r) =>
+                  span(r.$2.toUpperCase(), t.type.label) > half ||
+                  span(r.$3, valueStyle) > half,
+            ));
     // Two tiles of one width fill the chart's measure, the label at the top
     // and the figure under it; a long figure wraps between its number-and-
     // unit pairs inside its tile.

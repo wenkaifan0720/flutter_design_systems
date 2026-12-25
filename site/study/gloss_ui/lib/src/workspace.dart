@@ -242,14 +242,16 @@ class _WorkspaceState extends State<_Workspace> {
             );
             // Words on the bar's chrome are letterpressed, as the package's
             // own bottom bar presses its labels.
-            final label = Text(
+            final label = StintTitle(
               item.label,
+              alignment: side
+                  ? AlignmentDirectional.centerStart
+                  : Alignment.center,
               style: glossLetterpress(
                 (side ? theme.textTheme.label : theme.textTheme.caption)
                     .copyWith(color: ink),
                 colors,
               ),
-              textAlign: side ? TextAlign.start : TextAlign.center,
             );
             // As the package's sidebar does: the current place is the panel's
             // floor lit, a jade gel level with it, and a row under the pointer

@@ -251,10 +251,14 @@ class _EditorState extends State<_Editor> {
                   ? _writeComment()
                   : CarbonTooltip(
                       message: widget.studio.shortcut(LogicalKeyboardKey.keyS),
-                      child: CarbonButton.primary(
-                        icon: const Icon(CarbonIcons.checkmark),
-                        onPressed: d.dirty ? widget.studio.save : null,
-                        child: Text(w.save),
+                      child: StintFit(
+                        names: [w.save],
+                        letters: 13,
+                        child: CarbonButton.primary(
+                          icon: const Icon(CarbonIcons.checkmark),
+                          onPressed: d.dirty ? widget.studio.save : null,
+                          child: Text(w.save),
+                        ),
                       ),
                     ),
               body: Column(

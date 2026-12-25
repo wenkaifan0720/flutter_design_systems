@@ -377,9 +377,7 @@ extension _Jobs on _WorkspaceState {
     Widget key(VoidCallback onPressed) => ApplianceButton(
       icon: const Icon(LucideIcons.slidersHorizontal, size: 16),
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filterSheet);
     return AppliancePopover(

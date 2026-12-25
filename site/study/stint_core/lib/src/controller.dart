@@ -64,7 +64,7 @@ class StintLaunch {
         'night' || 'dark' => Appearance.night,
         _ => Appearance.system,
       },
-      // dir=rtl: links from before Japanese and German open in Arabic.
+      // dir=rtl: links from before there was a lang open in Arabic.
       language: p['dir'] == 'rtl'
           ? StintLanguage.ar
           : StintLanguage.forCode(p['lang']),

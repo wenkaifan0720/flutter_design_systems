@@ -321,9 +321,8 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
-      // A phone's bar is too narrow for German's 'Zeiterfassung' and
-      // 'Einstellungen', and Arabic's 'الإعدادات', at any size: there they
-      // are 'Stunden' and 'Optionen', and 'الضبط'.
+      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
+      // 'الضبط'.
       final bar =
           PolariscopeScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
@@ -350,7 +349,6 @@ class _WorkspaceState extends State<_Workspace> {
               PolariscopeDestination(
                 icon: PolariscopeIcon(_places[p.index]),
                 label: switch (p) {
-                  Place.time when bar => w.timeShort,
                   Place.settings when bar => w.settingsShort,
                   _ => w.place(p),
                 },
@@ -369,10 +367,14 @@ class _WorkspaceState extends State<_Workspace> {
           action:
               PolariscopeScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
                   RawNavigationMode.sidebar
-              ? PolariscopeButton.primary(
-                  icon: const PolariscopeIcon(PolariscopeIcons.plus),
-                  onPressed: addTime,
-                  child: Text(w.addEntry),
+              ? StintFit(
+                  names: [w.addEntry],
+                  letters: 10,
+                  child: PolariscopeButton.primary(
+                    icon: const PolariscopeIcon(PolariscopeIcons.plus),
+                    onPressed: addTime,
+                    child: Text(w.addEntry),
+                  ),
                 )
               : PolariscopeTooltip(
                   message: w.addEntry,

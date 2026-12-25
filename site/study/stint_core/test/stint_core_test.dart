@@ -201,45 +201,64 @@ void main() {
     expect(model.place, Place.today);
     model.dispose();
   });
-  test('Japanese and German read as a native speaker writes them', () {
-    const ja = StintWords(StintLanguage.ja), de = StintWords(StintLanguage.de);
+  test('Chinese and Spanish read as a native speaker writes them', () {
+    const zh = StintWords(StintLanguage.zh), es = StintWords(StintLanguage.es);
     final day = DateTime(2026, 11, 20);
-    expect(ja.duration(90), '1\u2060時\u2060間\u200b30\u2060分');
-    expect(ja.durationLines(90), '1\u2060時\u2060間\n30\u2060分');
-    expect(ja.weekdayLetters.first, '月');
-    expect(ja.shortDate(day), '11月20日');
-    expect(ja.dueDate(day), '2026年11月20日');
-    expect(ja.weekRange(DateTime(2026, 11, 16), compact: true), '11月16日～22日');
-    expect(ja.totalTasks(5), '5件のタスク');
-    expect(ja.parseMinutes('９０'), 90);
-    expect(de.duration(90), '1\u00a0h 30\u00a0min');
-    expect(de.shortDate(day), '20. Nov.');
+    expect(zh.duration(90), '1\u00a0小\u2060时 30\u00a0分\u2060钟');
+    expect(zh.durationLines(90), '1\u00a0小\u2060时\n30\u00a0分\u2060钟');
+    expect(zh.weekdayLetters.first, '一');
+    expect(zh.weekdayNarrow(day), '五');
+    // A date holds together on its line; without its joiners it reads so.
+    String read(String date) => date.replaceAll('\u2060', '');
+    expect(zh.shortDate(day), '11\u2060月\u206020\u2060日');
+    expect(read(zh.shortDate(day)), '11月20日');
+    expect(read(zh.dueDate(day)), '2026年11月20日');
+    expect(read(zh.dayHeading(day)), '11月20日 周五');
     expect(
-      de.weekRange(DateTime(2026, 12, 28), compact: true),
-      '28. Dez. – 3. Jan.',
+      read(zh.weekRange(DateTime(2026, 11, 16), compact: true)),
+      '11月16日–22日',
     );
-    expect(de.percent(1.5), '150\u00a0%');
-    expect(de.rowCount(1), '1 Zeile');
+    expect(zh.totalTasks(5), '5 个任务');
+    expect(zh.parseMinutes('９０'), 90);
+    expect(es.duration(90), '1\u00a0h 30\u00a0min');
+    expect(es.shortDate(day), '20\u00a0nov');
+    expect(es.dayHeading(day), 'vie, 20\u00a0nov');
+    expect(es.weekdayNarrow(day), 'V');
     expect(
-      de.timeSavedBeforeSwitch('X'),
-      'Deine Zeit für „X“ wird vor dem Wechsel gespeichert.',
+      es.weekRange(DateTime(2026, 12, 28), compact: true),
+      '28\u00a0dic – 3\u00a0ene',
+    );
+    expect(es.percent(1.5), '150\u00a0%');
+    expect(es.rowCount(1), '1 fila');
+    expect(es.statusName(TaskStatus.done), 'Completadas');
+    expect(es.done, 'Completada', reason: 'one task');
+    expect(
+      es.timeSavedBeforeSwitch('X'),
+      'Tu tiempo en “X” se guarda antes de cambiar.',
     );
     const en = StintWords();
     for (final task in seedTasks()) {
-      expect(ja.text(task.title), isNot(en.text(task.title)));
-      expect(de.text(task.title).trim(), isNotEmpty);
+      expect(zh.text(task.title), isNot(en.text(task.title)));
+      expect(es.text(task.title), isNot(en.text(task.title)));
     }
     for (final language in StintLanguage.values) {
       expect(StintLanguage.forCode(language.name), language);
       expect(language.rtl, language == StintLanguage.ar);
     }
-    expect(StintLanguage.forCode('fr'), StintLanguage.en);
+    // Older links ask for Japanese and German, which Stint no longer speaks.
+    for (final code in ['ja', 'de', 'fr']) {
+      expect(
+        StintLaunch.fromUri(Uri.parse('https://example.test/?lang=$code'))
+            .language,
+        StintLanguage.en,
+      );
+    }
     expect(
-      StintLaunch.fromUri(Uri.parse('https://example.test/?lang=ja')).language,
-      StintLanguage.ja,
+      StintLaunch.fromUri(Uri.parse('https://example.test/?lang=zh')).language,
+      StintLanguage.zh,
     );
     expect(
-      StintLaunch.fromUri(Uri.parse('https://example.test/?dir=rtl&lang=de'))
+      StintLaunch.fromUri(Uri.parse('https://example.test/?dir=rtl&lang=es'))
           .language,
       StintLanguage.ar,
     );
@@ -300,12 +319,12 @@ void main() {
 
   test('week readings too wide for their slot read h:mm, never decimal '
       'hours', () {
-    const en = StintWords(), de = StintWords(StintLanguage.de);
+    const en = StintWords(), es = StintWords(StintLanguage.es);
     const ar = StintWords(StintLanguage.ar);
     expect(en.hours(165), '2:45');
     expect(en.hours(168), '2:48');
     expect(en.hours(60), '1:00');
-    expect(de.hours(5), '0:05');
+    expect(es.hours(5), '0:05');
     expect(ar.hours(165), '٢:٤٥');
   });
 
@@ -528,8 +547,8 @@ void main() {
     );
     expect(borrowed.settings, same(settings));
     borrowed.dispose();
-    settings.update(() => settings.language = StintLanguage.de);
-    expect(settings.words.language, StintLanguage.de);
+    settings.update(() => settings.language = StintLanguage.es);
+    expect(settings.words.language, StintLanguage.es);
     settings.dispose();
   });
 

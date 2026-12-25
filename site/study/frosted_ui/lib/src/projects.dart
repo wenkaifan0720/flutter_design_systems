@@ -117,9 +117,16 @@ extension _Projects on _WorkspaceState {
                       _clientGroup(client.id, [
                         for (final plan in c.projectsFor(client.id))
                           FrostedListTile(
-                            title: Text(c.projectName(plan.project)),
-                            meta: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            title: Text(
+                              c.projectName(plan.project),
+                              maxLines: 2,
+                            ),
+                            meta: Text(_projectLine(plan), maxLines: 2),
+                            // In large text the row is its words'; the project's page
+                            // shows its people.
+                            trailing: largeText(context)
+                                ? null
+                                : _people(plan, most: 3),
                             onPressed: () => c.openProject(plan.project),
                           ),
                       ]),
@@ -145,7 +152,7 @@ extension _Projects on _WorkspaceState {
     label: w.peopleOn(c.peopleOn(plan.project)),
     child: ExcludeSemantics(
       child: FrostedAvatarGroup(
-        [for (final person in plan.members) c.personName(person)],
+        [for (final person in plan.members) w.avatarName(c.personName(person))],
         max: most,
         size: 32,
       ),

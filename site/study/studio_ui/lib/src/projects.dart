@@ -65,11 +65,15 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The place's two views, under its bar.
-  Widget get _projectTabs => StudioTabBar(
-    key: projectTabs,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [Text(w.projects), Text(w.team)],
+  Widget get _projectTabs => StintFit(
+    names: [w.projects, w.team],
+    letters: 7,
+    child: StudioTabBar(
+      key: projectTabs,
+      selectedIndex: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      tabs: [Text(w.projects), Text(w.team)],
+    ),
   );
 
   /// The place's bar.
@@ -123,7 +127,11 @@ extension _Projects on _WorkspaceState {
                           StudioListTile(
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            // In large text the row is its words'; the project's
+                            // page shows its people.
+                            trailing: largeText(context)
+                                ? null
+                                : _people(plan, most: 3),
                             showChevron: false,
                             onTap: () => c.openProject(plan.project),
                           ),
@@ -149,10 +157,14 @@ extension _Projects on _WorkspaceState {
   Widget _people(ProjectPlan plan, {int most = 4}) => Semantics(
     label: w.peopleOn(c.peopleOn(plan.project)),
     child: ExcludeSemantics(
-      child: StudioAvatarGroup(
-        names: [for (final person in plan.members) c.personName(person)],
-        max: most,
-        size: 32,
+      // One size at every text size: the group's faces grow with the text and
+      // its own room does not, so larger text cut them.
+      child: MediaQuery.withNoTextScaling(
+        child: StudioAvatarGroup(
+          names: [for (final person in plan.members) c.personName(person)],
+          max: most,
+          size: 32,
+        ),
       ),
     ),
   );
@@ -314,12 +326,24 @@ extension _Projects on _WorkspaceState {
                         _people(plan),
                       ],
                     ),
-                    StudioStepProgress(
-                      steps: [
-                        for (final stage in ProjectStage.values)
-                          Text(w.stageName(stage)),
+                    StintSteps(
+                      names: [
+                        for (final s in ProjectStage.values) w.stageName(s),
                       ],
-                      currentStep: plan.stage.index,
+                      current: plan.stage.index,
+                      heard: w.stageOf(plan.stage),
+                      styleOf: (step) => type.caption.copyWith(
+                        color: step <= plan.stage.index
+                            ? colors.legend
+                            : colors.legendMuted,
+                        fontWeight: step == plan.stage.index
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                      ),
+                      builder: (names) => StudioStepProgress(
+                        steps: [for (final name in names) Text(name)],
+                        currentStep: plan.stage.index,
+                      ),
                     ),
                     if (next != null)
                       Align(

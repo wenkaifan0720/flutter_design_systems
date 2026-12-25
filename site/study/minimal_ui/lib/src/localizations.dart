@@ -1,7 +1,7 @@
 part of '../stint_minimal.dart';
 
 final _stintControls = [
-  for (final language in [StintLanguage.ar, StintLanguage.ja, StintLanguage.de])
+  for (final language in [StintLanguage.ar, StintLanguage.zh, StintLanguage.es])
     MinimalLocalizations.delegateOf(
       _StintControls(
         RawWidgetsLocalizations.forLocale(language.locale),
@@ -59,16 +59,16 @@ class _StintControls extends MinimalLocalizationsEn {
     final range = '${words.number(first)}–${words.number(last)}';
     return switch (words.language) {
       StintLanguage.ar => '$range من ${words.number(count)}',
-      StintLanguage.ja => '${words.number(count)}件中 $range件',
-      StintLanguage.de => '$range von ${words.number(count)}',
+      StintLanguage.zh => '第 $range 项，共 ${words.number(count)} 项',
+      StintLanguage.es => '$range de ${words.number(count)}',
       _ => super.rowsOf(first, last, count),
     };
   }
 
   @override
   String nothingMatches(String query) => switch (words.language) {
-    StintLanguage.ja => '${shared.noResultsLabel}「$query」',
-    StintLanguage.de => '${shared.noResultsLabel}: „$query“',
+    StintLanguage.zh => '没有“$query”的搜索结果',
+    StintLanguage.es => '${shared.noResultsLabel} para “$query”',
     _ => '${shared.noResultsLabel} «$query»',
   };
 }

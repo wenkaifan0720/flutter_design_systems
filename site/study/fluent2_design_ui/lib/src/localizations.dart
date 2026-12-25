@@ -4,12 +4,12 @@ class _StintControls extends LocalizationsDelegate<Fluent2Localizations> {
   const _StintControls();
   @override
   bool isSupported(Locale locale) =>
-      ['ar', 'ja', 'de'].contains(locale.languageCode);
+      ['ar', 'zh', 'es'].contains(locale.languageCode);
   @override
   Future<Fluent2Localizations> load(Locale locale) =>
       SynchronousFuture(switch (locale.languageCode) {
-        'ja' => const _Fluent2Japanese(),
-        'de' => const _Fluent2German(),
+        'zh' => const _Fluent2Chinese(),
+        'es' => const _Fluent2Spanish(),
         _ => const _Fluent2Arabic(),
       });
   @override
@@ -187,35 +187,35 @@ class _Fluent2Arabic extends Fluent2LocalizationsEn {
       "${months[date.month - 1]} ${const StintWords(StintLanguage.ar).number(date.year)}";
 }
 
-class _Fluent2Japanese extends Fluent2LocalizationsEn {
+class _Fluent2Chinese extends Fluent2LocalizationsEn {
   @override
   String removeLabel(String label) =>
-      const StintWords(StintLanguage.ja).remove(label);
+      const StintWords(StintLanguage.zh).remove(label);
   @override
-  String pageNumber(int page) => '$pageページ';
+  String pageNumber(int page) => '第 $page 页';
   @override
-  String currentPage(String label) => '$label、現在のページ';
-  const _Fluent2Japanese();
+  String currentPage(String label) => '$label，当前页面';
+  const _Fluent2Chinese();
 
   @override
-  String get previousSlide => '前のスライド';
+  String get previousSlide => '上一张幻灯片';
   @override
-  String get nextSlide => '次のスライド';
-  static const words = StintWords(StintLanguage.ja);
+  String get nextSlide => '下一张幻灯片';
+  static const words = StintWords(StintLanguage.zh);
   @override
-  String backTo(String where) => '$whereに戻る';
+  String backTo(String where) => '返回$where';
   @override
-  String moreOptionsFor(String label) => '$labelのその他のオプション';
+  String moreOptionsFor(String label) => '$label的更多选项';
   @override
-  String remove(String label) => '$labelを削除';
+  String remove(String label) => '移除“$label”';
   @override
-  String stepOf(int step, int steps) => 'ステップ $step/$steps';
+  String stepOf(int step, int steps) => '第 $step 步，共 $steps 步';
   @override
-  String accountSettings(String name) => '$name、プロフィールと設定';
+  String accountSettings(String name) => '$name，个人资料和设置';
   @override
-  String pageOf(int page, int count) => '$page / $countページ';
+  String pageOf(int page, int count) => '第 $page 页，共 $count 页';
   @override
-  String notificationsUnread(int count) => '通知、未読 $count 件';
+  String notificationsUnread(int count) => '通知，$count 条未读';
   @override
   List<String> get months => words.monthNames;
   @override
@@ -224,153 +224,152 @@ class _Fluent2Japanese extends Fluent2LocalizationsEn {
   List<String> get weekdaysShort => words.weekdayNames;
   @override
   String fullDate(DateTime date) =>
-      '${words.dueDate(date)}（${words.weekday(date)}）';
+      '${words.dueDate(date)} ${words.weekday(date)}';
   @override
   String shortDate(DateTime date) => words.shortDate(date);
   @override
   String monthYear(DateTime date) => '${date.year}年${months[date.month - 1]}';
   @override
-  String get dismiss => '閉じる';
+  String get dismiss => '关闭';
   @override
-  String get tryAgain => '再試行';
+  String get tryAgain => '重试';
   @override
-  String get send => '送信';
+  String get send => '发送';
   @override
-  String get attachFile => 'ファイルを添付';
+  String get attachFile => '添加附件';
   @override
-  String get emoji => '絵文字';
+  String get emoji => '表情符号';
   @override
-  String get filters => 'フィルター';
+  String get filters => '筛选';
   @override
-  String get removeAction => '削除';
+  String get removeAction => '移除';
   @override
-  String get newItem => '新規';
+  String get newItem => '新建';
   @override
-  String get morePlaces => 'その他の場所';
+  String get morePlaces => '更多页面';
   @override
   String morePlacesCount(int count) =>
-      '$morePlaces、${const StintWords(StintLanguage.ja).number(count)}';
+      '$morePlaces，${const StintWords(StintLanguage.zh).number(count)}';
   // A chart line's span, in the reader's language.
   @override
   String fromTo(String from, String to) =>
-      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+      RawWidgetsLocalizations.forLocale(const Locale('zh'))
           .chartRangeLabel(from, to);
   @override
   String get notifications => '通知';
   @override
-  String get profileAndSettings => 'プロフィールと設定';
+  String get profileAndSettings => '个人资料和设置';
   @override
-  String get chooseTime => '時刻を選択';
+  String get chooseTime => '选择时间';
   @override
-  String get chooseDate => '日付を選択';
+  String get chooseDate => '选择日期';
   @override
-  String get chooseDates => '日付を選択';
+  String get chooseDates => '选择日期';
   @override
-  String get dropFiles => 'ここにファイルをドラッグ';
+  String get dropFiles => '将文件拖到此处';
   @override
-  String get browseFiles => 'ファイルを参照';
+  String get browseFiles => '浏览文件';
   @override
-  String get cut => '切り取り';
+  String get cut => '剪切';
   @override
-  String get copy => 'コピー';
+  String get copy => '复制';
   @override
-  String get paste => '貼り付け';
+  String get paste => '粘贴';
   @override
-  String get selectAll => 'すべて選択';
+  String get selectAll => '全选';
   @override
-  String get share => '共有';
+  String get share => '分享';
   @override
-  String get other => 'その他';
+  String get other => '其他';
   @override
-  String get menu => 'メニュー';
+  String get menu => '菜单';
   @override
-  String get selectAnOption => 'オプションを選択';
+  String get selectAnOption => '请选择';
   @override
-  String get selectADate => '日付を選択...';
+  String get selectADate => '选择日期';
   @override
-  String get addPeople => 'ユーザーを追加';
+  String get addPeople => '添加人员';
   @override
-  String get typeAMessage => 'メッセージを入力';
+  String get typeAMessage => '输入消息';
   @override
-  String get message => 'メッセージ';
+  String get message => '消息';
   @override
-  String get create => '作成';
+  String get create => '创建';
   @override
-  String get expandNavigation => 'ナビゲーションを展開';
+  String get expandNavigation => '展开导航';
   @override
-  String get collapseNavigation => 'ナビゲーションを折りたたむ';
+  String get collapseNavigation => '收起导航';
   @override
-  String get gotIt => 'OK';
+  String get gotIt => '知道了';
   @override
-  String get information => '情報';
+  String get information => '信息';
   @override
   String get success => '成功';
   @override
   String get warning => '警告';
   @override
-  String get error => 'エラー';
+  String get error => '错误';
   @override
-  String get opensList => 'リストを開きます';
+  String get opensList => '打开列表';
   @override
-  String get opensMenu => '操作メニューを開きます';
+  String get opensMenu => '打开菜单';
   @override
-  String get opensCalendar => 'カレンダーを開きます';
+  String get opensCalendar => '打开日历';
   @override
-  String get opensSearch => '検索を開きます';
+  String get opensSearch => '打开搜索';
   @override
-  String get increase => '増やす';
+  String get increase => '增加';
   @override
-  String get decrease => '減らす';
+  String get decrease => '减少';
   @override
-  String get hour => '時';
+  String get hour => '小时';
   @override
-  String get minute => '分';
+  String get minute => '分钟';
   @override
-  String get am => '午前';
+  String get am => '上午';
   @override
-  String get pm => '午後';
+  String get pm => '下午';
   @override
-  String get toolbar => 'ツールバー';
+  String get toolbar => '工具栏';
   @override
-  String get selectAllRows => 'すべての行を選択';
+  String get selectAllRows => '选择所有行';
   @override
-  String get lookUp => '調べる';
+  String get lookUp => '查询';
   @override
-  String get searchWeb => 'ウェブを検索';
+  String get searchWeb => '搜索网页';
   @override
-  String get scanText => 'テキストをスキャン';
+  String get scanText => '扫描文本';
 }
 
-class _Fluent2German extends Fluent2LocalizationsEn {
+class _Fluent2Spanish extends Fluent2LocalizationsEn {
   @override
   String removeLabel(String label) =>
-      const StintWords(StintLanguage.de).remove(label);
+      const StintWords(StintLanguage.es).remove(label);
   @override
-  String pageNumber(int page) => 'Seite $page';
+  String pageNumber(int page) => 'Página $page';
   @override
-  String currentPage(String label) => '$label, aktuelle Seite';
-  const _Fluent2German();
+  String currentPage(String label) => '$label, página actual';
+  const _Fluent2Spanish();
 
   @override
-  String get previousSlide => 'Vorherige Folie';
+  String get previousSlide => 'Diapositiva anterior';
   @override
-  String get nextSlide => 'Nächste Folie';
-  static const words = StintWords(StintLanguage.de);
+  String get nextSlide => 'Diapositiva siguiente';
+  static const words = StintWords(StintLanguage.es);
   @override
-  String backTo(String where) => 'Zurück zu $where';
+  String backTo(String where) => 'Volver a $where';
   @override
-  String moreOptionsFor(String label) => 'Weitere Optionen für $label';
+  String moreOptionsFor(String label) => 'Más opciones para $label';
   @override
-  String remove(String label) => '$label entfernen';
+  String remove(String label) => 'Quitar $label';
   @override
-  String stepOf(int step, int steps) => 'Schritt $step von $steps';
+  String stepOf(int step, int steps) => 'Paso $step de $steps';
   @override
-  String accountSettings(String name) => '$name, Profil und Einstellungen';
+  String accountSettings(String name) => '$name, perfil y ajustes';
   @override
-  String pageOf(int page, int count) => 'Seite $page von $count';
+  String pageOf(int page, int count) => 'Página $page de $count';
   @override
-  String notificationsUnread(int count) =>
-      'Benachrichtigungen, $count ungelesen';
+  String notificationsUnread(int count) => 'Notificaciones, $count sin leer';
   @override
   List<String> get months => words.monthNames;
   @override
@@ -379,119 +378,119 @@ class _Fluent2German extends Fluent2LocalizationsEn {
   List<String> get weekdaysShort => words.weekdayNames;
   @override
   String fullDate(DateTime date) =>
-      '${words.weekday(date)}., ${words.dueDate(date)}';
+      '${words.weekday(date)}, ${words.dueDate(date)}';
   @override
   String shortDate(DateTime date) => words.shortDate(date);
   @override
   String monthYear(DateTime date) => '${months[date.month - 1]} ${date.year}';
   @override
-  String get dismiss => 'Schließen';
+  String get dismiss => 'Cerrar';
   @override
-  String get tryAgain => 'Erneut versuchen';
+  String get tryAgain => 'Reintentar';
   @override
-  String get send => 'Senden';
+  String get send => 'Enviar';
   @override
-  String get attachFile => 'Datei anhängen';
+  String get attachFile => 'Adjuntar archivo';
   @override
-  String get emoji => 'Emoji';
+  String get emoji => 'Emojis';
   @override
-  String get filters => 'Filter';
+  String get filters => 'Filtros';
   @override
-  String get removeAction => 'Entfernen';
+  String get removeAction => 'Quitar';
   @override
-  String get newItem => 'Neu';
+  String get newItem => 'Nuevo';
   @override
-  String get morePlaces => 'Weitere Orte';
+  String get morePlaces => 'Más secciones';
   @override
   String morePlacesCount(int count) =>
-      '$morePlaces, ${const StintWords(StintLanguage.de).number(count)}';
+      '$morePlaces, ${const StintWords(StintLanguage.es).number(count)}';
   // A chart line's span, in the reader's language.
   @override
   String fromTo(String from, String to) =>
-      RawWidgetsLocalizations.forLocale(const Locale('de'))
+      RawWidgetsLocalizations.forLocale(const Locale('es'))
           .chartRangeLabel(from, to);
   @override
-  String get notifications => 'Benachrichtigungen';
+  String get notifications => 'Notificaciones';
   @override
-  String get profileAndSettings => 'Profil und Einstellungen';
+  String get profileAndSettings => 'Perfil y ajustes';
   @override
-  String get chooseTime => 'Uhrzeit auswählen';
+  String get chooseTime => 'Elegir hora';
   @override
-  String get chooseDate => 'Datum auswählen';
+  String get chooseDate => 'Elegir fecha';
   @override
-  String get chooseDates => 'Daten auswählen';
+  String get chooseDates => 'Elegir fechas';
   @override
-  String get dropFiles => 'Dateien hierher ziehen';
+  String get dropFiles => 'Arrastra los archivos aquí';
   @override
-  String get browseFiles => 'Dateien durchsuchen';
+  String get browseFiles => 'Explorar archivos';
   @override
-  String get cut => 'Ausschneiden';
+  String get cut => 'Cortar';
   @override
-  String get copy => 'Kopieren';
+  String get copy => 'Copiar';
   @override
-  String get paste => 'Einsetzen';
+  String get paste => 'Pegar';
   @override
-  String get selectAll => 'Alle auswählen';
+  String get selectAll => 'Seleccionar todo';
   @override
-  String get share => 'Teilen';
+  String get share => 'Compartir';
   @override
-  String get other => 'Sonstiges';
+  String get other => 'Otros';
   @override
-  String get menu => 'Menü';
+  String get menu => 'Menú';
   @override
-  String get selectAnOption => 'Option auswählen';
+  String get selectAnOption => 'Elige una opción';
   @override
-  String get selectADate => 'Datum auswählen …';
+  String get selectADate => 'Elige una fecha';
   @override
-  String get addPeople => 'Personen hinzufügen';
+  String get addPeople => 'Añadir personas';
   @override
-  String get typeAMessage => 'Nachricht eingeben';
+  String get typeAMessage => 'Escribe un mensaje';
   @override
-  String get message => 'Nachricht';
+  String get message => 'Mensaje';
   @override
-  String get create => 'Erstellen';
+  String get create => 'Crear';
   @override
-  String get expandNavigation => 'Navigation erweitern';
+  String get expandNavigation => 'Expandir navegación';
   @override
-  String get collapseNavigation => 'Navigation reduzieren';
+  String get collapseNavigation => 'Contraer navegación';
   @override
-  String get gotIt => 'Verstanden';
+  String get gotIt => 'Entendido';
   @override
-  String get information => 'Information';
+  String get information => 'Información';
   @override
-  String get success => 'Erfolg';
+  String get success => 'Correcto';
   @override
-  String get warning => 'Warnung';
+  String get warning => 'Advertencia';
   @override
-  String get error => 'Fehler';
+  String get error => 'Error';
   @override
-  String get opensList => 'Öffnet die Liste';
+  String get opensList => 'Abre la lista';
   @override
-  String get opensMenu => 'Öffnet ein Aktionsmenü';
+  String get opensMenu => 'Abre un menú';
   @override
-  String get opensCalendar => 'Öffnet den Kalender';
+  String get opensCalendar => 'Abre el calendario';
   @override
-  String get opensSearch => 'Öffnet die Suche';
+  String get opensSearch => 'Abre la búsqueda';
   @override
-  String get increase => 'Erhöhen';
+  String get increase => 'Aumentar';
   @override
-  String get decrease => 'Verringern';
+  String get decrease => 'Reducir';
   @override
-  String get hour => 'Stunde';
+  String get hour => 'Hora';
   @override
-  String get minute => 'Minute';
+  String get minute => 'Minuto';
   @override
-  String get am => 'AM';
+  String get am => 'a. m.';
   @override
-  String get pm => 'PM';
+  String get pm => 'p. m.';
   @override
-  String get toolbar => 'Symbolleiste';
+  String get toolbar => 'Barra de herramientas';
   @override
-  String get selectAllRows => 'Alle Zeilen auswählen';
+  String get selectAllRows => 'Seleccionar todas las filas';
   @override
-  String get lookUp => 'Nachschlagen';
+  String get lookUp => 'Consultar';
   @override
-  String get searchWeb => 'Im Web suchen';
+  String get searchWeb => 'Buscar en la web';
   @override
-  String get scanText => 'Text scannen';
+  String get scanText => 'Escanear texto';
 }

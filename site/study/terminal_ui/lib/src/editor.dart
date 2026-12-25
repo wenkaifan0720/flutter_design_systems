@@ -832,7 +832,7 @@ class _ViewerState extends State<_Viewer> {
                 w.metaLine([
                   w.fileSize(a.size),
                   c.personName(a.person),
-                  w.stamp(a.at, c.repository.now()),
+                  w.stampInLine(a.at, c.repository.now()),
                 ]),
                 style: theme.textStyle.copyWith(color: theme.dim),
               ),

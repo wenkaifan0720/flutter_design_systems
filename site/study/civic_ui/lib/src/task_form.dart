@@ -151,7 +151,7 @@ class _TaskFormState extends State<_TaskForm> {
   Widget _file(Attachment a, List<Attachment> shown) {
     final row = CivicListRow(
       leading: ExcludeSemantics(child: _thumb(a)),
-      title: Text(w.text(a.name)),
+      title: Text(w.fileTitle(a.name), semanticsLabel: w.text(a.name)),
       subtitle: Text(
         a.uploading
             ? w.uploading(a.sent)

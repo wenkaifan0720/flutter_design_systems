@@ -58,7 +58,9 @@ extension _Time on _Desk {
         GlassButton.round(diameter: 40, semanticLabel: w.previousWeek, onPressed: () => c.shiftWeek(-1), icon: const Icon(CupertinoIcons.left_chevron, size: 18)),
         Expanded(
           child: Text(
-            w.weekRange(c.week),
+            // Between the keys, large text has room for the month once.
+            w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
+            semanticsLabel: w.weekRange(c.week),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
@@ -88,7 +90,7 @@ extension _Time on _Desk {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            GlassGauge(value: progress.hours, max: progress.scale, label: Text(w.weekTarget), valueLabel: Text(w.ofTarget(total, s.weekTarget)), semanticLabel: w.weekTarget),
+            GlassGauge(value: progress.hours, max: progress.scale, label: Text(w.weekTarget), valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center), semanticLabel: w.weekTarget),
             // Centred, as the gauge's name and value are (SwiftUI's Gauge in a Form).
             Text(
               w.toTarget(total, s.weekTarget),

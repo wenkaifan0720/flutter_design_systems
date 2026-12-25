@@ -408,9 +408,7 @@ extension _TasksService on _ServiceState {
     final f = c.filters;
     Widget key(VoidCallback onPressed) => CivicLink(
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filters);
     return CivicPopover(

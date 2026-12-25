@@ -481,9 +481,7 @@ extension _Tasks on _WorkspaceState {
     Widget key(VoidCallback onPressed) => GlossButton(
       icon: const Icon(LucideIcons.listFilter, size: 16),
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filterSheet);
     return GlossPopover(

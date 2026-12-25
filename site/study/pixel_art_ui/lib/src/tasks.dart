@@ -110,10 +110,17 @@ extension _Tasks on _WorkspaceState {
       // Side by side while each key's words fit its half on one line.
       StintPair(
         first: filtersKey(wide),
-        second: PixelButton(
-          icon: PixelIcon(c.selecting ? PixelIcons.close : PixelIcons.success),
-          onPressed: () => c.toggleSelection(),
-          child: Text(c.selecting ? w.stopSelecting : w.select),
+        second: PixelTheme.withClampedTextScaling(
+          maxScaleFactor: StintFit.scaleFor([
+            c.selecting ? w.stopSelecting : w.select,
+          ], letters: 12),
+          child: PixelButton(
+            icon: PixelIcon(
+              c.selecting ? PixelIcons.close : PixelIcons.success,
+            ),
+            onPressed: () => c.toggleSelection(),
+            child: Text(c.selecting ? w.stopSelecting : w.select),
+          ),
         ),
         spacing: grid.art(4),
         runSpacing: grid.art(3),
@@ -465,9 +472,7 @@ extension _Tasks on _WorkspaceState {
     Widget key(VoidCallback onPressed) => PixelButton(
       icon: const PixelIcon(PixelIcons.filter),
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filterSheet);
     return PixelPopover(

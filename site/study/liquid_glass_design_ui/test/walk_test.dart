@@ -38,7 +38,7 @@ void main() {
       await tester.pumpAndSettle();
       final phone = size.width < 600, places = find.byType(phone ? GlassTabBar : GlassSidebar<Place>);
       for (final place in [...Place.values, ...Place.values.reversed.skip(1)]) {
-        final label = phone && place == Place.projects ? w.projectsShort : w.place(place);
+        final label = w.place(place);
         await tester.tap(find.descendant(of: places, matching: find.text(label)).first);
         await tester.pumpAndSettle();
         for (final other in Place.values) {

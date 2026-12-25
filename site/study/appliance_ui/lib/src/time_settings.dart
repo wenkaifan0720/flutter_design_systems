@@ -106,13 +106,17 @@ extension _TimesheetAndSettings on _WorkspaceState {
     final (:hours, scale: full) = c.weekProgress;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final type = theme.textTheme;
-    final gauge = ApplianceGauge(
-      value: hours,
-      max: full,
-      label: w.weekTotal,
-      valueFormat: w.hoursFormat,
-      semanticValue: w.ofTarget(total, target),
-      size: 160 * scale.clamp(1, 1.6),
+    // The gauge grows to 1.6 times its size at most, its words no further.
+    final gauge = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.6,
+      child: ApplianceGauge(
+        value: hours,
+        max: full,
+        label: w.weekTotal,
+        valueFormat: w.hoursFormat,
+        semanticValue: w.ofTarget(total, target),
+        size: 160 * scale.clamp(1, 1.6),
+      ),
     );
     final goal = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

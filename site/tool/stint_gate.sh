@@ -13,9 +13,10 @@
 # writes them, so the checks run on a fresh checkout too.
 # 1. Strict analysis of the Stint editions and the site examples.
 # 2. Every Stint test suite: stint_core and each edition, which runs the shared Today check in English and Arabic,
-#    then every edition's places in Japanese and German at phone and desktop width, and every edition in each
-#    accent the Stint page offers, by day and night, and every edition's words whole, notices in their pane, tabs
-#    the same ones as their page changes and nothing at a page's foot behind the bar (site/examples/test).
+#    then every edition's places in Chinese and Spanish at phone and desktop width, and every edition in each
+#    accent the Stint page offers, by day and night, and every edition's words whole at large text and at each line's
+#    end, notices in their pane, tabs the same ones as their page changes and nothing at a page's foot behind the bar
+#    (site/examples/test).
 # Then build the site and run site/tool/stint_click_test.mjs (see site/study/README.md).
 set -euo pipefail
 
@@ -78,8 +79,8 @@ for edition in ${editions[@]+"${editions[@]}"}; do
   if ! (cd "study/$edition" && flutter test --no-pub ${share[@]+"${share[@]}"}); then failed+=("$edition"); fi
 done
 if $examples; then
-  echo '== Tests: every edition in Japanese and German, in every accent, its words whole, its notices placed, its tabs kept and its foot clear'
-  if ! (cd examples && flutter test --no-pub test/stint_languages_test.dart test/stint_accent_test.dart test/stint_fit_test.dart test/stint_tabs_keep_state_test.dart test/stint_page_foot_test.dart); then failed+=(languages/accents/fit/tabs/foot); fi
+  echo '== Tests: every edition in Chinese and Spanish, in every accent, its words whole, its notices placed, its tabs kept and its foot clear'
+  if ! (cd examples && flutter test --no-pub test/stint_languages_test.dart test/stint_accent_test.dart test/stint_fit_test.dart test/stint_whole_words_test.dart test/stint_tabs_keep_state_test.dart test/stint_page_foot_test.dart); then failed+=(languages/accents/fit/words/tabs/foot); fi
 fi
 if [[ ${#failed[@]} -gt 0 ]]; then
   echo "Failed suites: ${failed[*]}"

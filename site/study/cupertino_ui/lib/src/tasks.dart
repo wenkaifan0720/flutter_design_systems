@@ -143,7 +143,7 @@ extension _Tasks on _Desk {
                 child: Semantics(
                   container: true,
                   label: w.view,
-                  child: CupertinoSlidingSegmentedControl<TaskLayout>(
+                  child: _Segments<TaskLayout>(
                     groupValue: c.taskLayout,
                     children: {
                       for (final l in TaskLayout.values)
@@ -505,7 +505,7 @@ extension _Tasks on _Desk {
         spacing: 6,
         children: [
           Text(label, style: TextStyle(color: _secondaryInk(context))),
-          CupertinoSlidingSegmentedControl<T>(
+          _Segments<T>(
             groupValue: value,
             children: {
               for (final MapEntry(key: v, value: name) in names.entries)
@@ -822,7 +822,7 @@ class _EditorState extends State<_Editor> {
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
       children: [
-        Flexible(child: Text(w.comments, overflow: TextOverflow.ellipsis)),
+        Flexible(child: StintTitle(w.comments)),
         Semantics(
           label: w.unreadCount(unread),
           excludeSemantics: true,
@@ -1108,7 +1108,7 @@ class _EditorState extends State<_Editor> {
               // its segments' width, centred, as iPadOS sets one in content.
               child: _segmentsPlace(
                 context,
-                CupertinoSlidingSegmentedControl<TaskView>(
+                _Segments<TaskView>(
                   groupValue: c.taskView,
                   children: {
                     for (final view in TaskView.values)
@@ -1216,7 +1216,7 @@ class _EditorState extends State<_Editor> {
                                   spacing: 8,
                                   children: [
                                     Text(w.priority),
-                                    CupertinoSlidingSegmentedControl<Priority>(
+                                    _Segments<Priority>(
                                       groupValue: t.priority,
                                       children: {
                                         for (final v in Priority.values)
@@ -1767,3 +1767,36 @@ class _ViewerState extends State<_Viewer> {
 /// as iPadOS sets one in content.
 Widget _segmentsPlace(BuildContext context, Widget control) =>
     MediaQuery.sizeOf(context).width >= 600 ? Center(child: control) : control;
+
+/// iOS's segmented control. Its words grow with the reader's text only as far
+/// as the control has room for, as iOS keeps its own at one size, and each
+/// stays whole on one line.
+class _Segments<T extends Object> extends StatelessWidget {
+  const _Segments({
+    super.key,
+    required this.groupValue,
+    required this.children,
+    required this.onValueChanged,
+  });
+
+  final T? groupValue;
+  final Map<T, Widget> children;
+  final ValueChanged<T?> onValueChanged;
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: 1.3,
+    child: CupertinoSlidingSegmentedControl<T>(
+      groupValue: groupValue,
+      onValueChanged: onValueChanged,
+      children: {
+        for (final MapEntry(:key, :value) in children.entries)
+          key: DefaultTextStyle.merge(
+            softWrap: false,
+            overflow: TextOverflow.visible,
+            child: value,
+          ),
+      },
+    ),
+  );
+}

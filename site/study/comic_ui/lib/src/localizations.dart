@@ -4,12 +4,12 @@ class _StintControls extends LocalizationsDelegate<ComicLocalizations> {
   const _StintControls();
   @override
   bool isSupported(Locale locale) =>
-      ['ar', 'ja', 'de'].contains(locale.languageCode);
+      ['ar', 'zh', 'es'].contains(locale.languageCode);
   @override
   Future<ComicLocalizations> load(Locale locale) =>
       SynchronousFuture(switch (locale.languageCode) {
-        'ja' => const _ComicJapanese(),
-        'de' => const _ComicGerman(),
+        'zh' => const _ComicChinese(),
+        'es' => const _ComicSpanish(),
         _ => const _ComicArabic(),
       });
   @override
@@ -106,180 +106,180 @@ class _ComicArabic extends ComicLocalizationsEn {
   List<String> get weekdaysShort => const ['ن', 'ث', 'ر', 'خ', 'ج', 'س', 'ح'];
 }
 
-class _ComicJapanese extends ComicLocalizationsEn {
-  const _ComicJapanese();
-  static const words = StintWords(StintLanguage.ja);
+class _ComicChinese extends ComicLocalizationsEn {
+  const _ComicChinese();
+  static const words = StintWords(StintLanguage.zh);
   @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
   @override
-  String rating(int count, int total) => '$total中$count';
+  String rating(int count, int total) => '$count/$total';
   @override
-  String rate(int count, int total) => '$total中$countで評価';
+  String rate(int count, int total) => '评为 $count/$total';
   @override
-  String page(int page, int total) => '$page / $totalページ';
+  String page(int page, int total) => '第 $page 页，共 $total 页';
   @override
-  String removeFile(String name) => '$nameを削除';
+  String removeFile(String name) => '移除“$name”';
   @override
-  String rangeFrom(String label) => '$label（開始）';
+  String rangeFrom(String label) => '$label，开始';
   @override
-  String rangeTo(String label) => '$label（終了）';
+  String rangeTo(String label) => '$label，结束';
   @override
-  String get dismiss => '閉じる';
+  String get dismiss => '关闭';
   @override
-  String get tryAgain => '再試行';
+  String get tryAgain => '重试';
   @override
-  String get send => '送信';
+  String get send => '发送';
   @override
-  String get less => '少なく';
+  String get less => '减少';
   @override
-  String get more => '多く';
+  String get more => '增加';
   @override
-  String get choose => '選択';
+  String get choose => '选择';
   @override
-  String get chooseDate => '日付を選択';
+  String get chooseDate => '选择日期';
   @override
-  String get chooseTime => '時刻を選択';
+  String get chooseTime => '选择时间';
   @override
-  String get mainNavigation => 'メイン';
+  String get mainNavigation => '主导航';
   @override
-  String get tabs => 'タブ';
+  String get tabs => '标签页';
   @override
-  String get average => '平均';
+  String get average => '平均值';
   @override
-  String get cut => '切り取り';
+  String get cut => '剪切';
   @override
-  String get copy => 'コピー';
+  String get copy => '复制';
   @override
-  String get paste => '貼り付け';
+  String get paste => '粘贴';
   @override
-  String get selectAll => 'すべて選択';
+  String get selectAll => '全选';
   @override
-  String get delete => '削除';
+  String get delete => '删除';
   @override
-  String get lookUp => '調べる';
+  String get lookUp => '查询';
   @override
-  String get searchWeb => 'ウェブを検索';
+  String get searchWeb => '搜索网页';
   @override
-  String get share => '共有';
+  String get share => '分享';
   @override
-  String get scanText => 'テキストをスキャン';
+  String get scanText => '扫描文本';
   @override
-  String get breadcrumbs => '現在地';
+  String get breadcrumbs => '导航路径';
   @override
-  String get previous => '前へ';
+  String get previous => '上一个';
   @override
-  String get next => '次へ';
+  String get next => '下一个';
   @override
-  String get dropFiles => 'ここにファイルをドロップ';
+  String get dropFiles => '将文件拖放到此处';
   @override
-  String get chooseFiles => 'ファイルを選択';
+  String get chooseFiles => '选择文件';
   @override
-  String get noData => '表示するものはまだありません';
+  String get noData => '暂无内容';
   @override
-  String get stepDone => '完了';
+  String get stepDone => '已完成';
   @override
-  String get stepNow => '進行中';
+  String get stepNow => '进行中';
   @override
-  String get stepUpcoming => '予定';
+  String get stepUpcoming => '未开始';
   @override
-  String get searchCommands => 'コマンドを入力';
+  String get searchCommands => '输入命令';
   @override
-  String get selectRow => '行を選択';
+  String get selectRow => '选择行';
   @override
-  String get selectPage => 'このページを選択';
+  String get selectPage => '选择此页';
   @override
-  String get resize => 'サイズを変更';
+  String get resize => '调整大小';
   @override
-  String get notifications => 'お知らせ';
+  String get notifications => '通知';
 }
 
-class _ComicGerman extends ComicLocalizationsEn {
-  const _ComicGerman();
-  static const words = StintWords(StintLanguage.de);
+class _ComicSpanish extends ComicLocalizationsEn {
+  const _ComicSpanish();
+  static const words = StintWords(StintLanguage.es);
   @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
   @override
-  String rating(int count, int total) => '$count von $total';
+  String rating(int count, int total) => '$count de $total';
   @override
-  String rate(int count, int total) => 'Mit $count von $total bewerten';
+  String rate(int count, int total) => 'Puntuar con $count de $total';
   @override
-  String page(int page, int total) => 'Seite $page von $total';
+  String page(int page, int total) => 'Página $page de $total';
   @override
-  String removeFile(String name) => '$name entfernen';
+  String removeFile(String name) => 'Quitar $name';
   @override
-  String rangeFrom(String label) => '$label, von';
+  String rangeFrom(String label) => '$label, desde';
   @override
-  String rangeTo(String label) => '$label, bis';
+  String rangeTo(String label) => '$label, hasta';
   @override
-  String get dismiss => 'Schließen';
+  String get dismiss => 'Cerrar';
   @override
-  String get tryAgain => 'Erneut versuchen';
+  String get tryAgain => 'Reintentar';
   @override
-  String get send => 'Senden';
+  String get send => 'Enviar';
   @override
-  String get less => 'Weniger';
+  String get less => 'Menos';
   @override
-  String get more => 'Mehr';
+  String get more => 'Más';
   @override
-  String get choose => 'Auswählen';
+  String get choose => 'Elegir';
   @override
-  String get chooseDate => 'Datum auswählen';
+  String get chooseDate => 'Elegir fecha';
   @override
-  String get chooseTime => 'Uhrzeit auswählen';
+  String get chooseTime => 'Elegir hora';
   @override
-  String get mainNavigation => 'Hauptmenü';
+  String get mainNavigation => 'Navegación principal';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => 'Pestañas';
   @override
-  String get average => 'Durchschnitt';
+  String get average => 'Promedio';
   @override
-  String get cut => 'Ausschneiden';
+  String get cut => 'Cortar';
   @override
-  String get copy => 'Kopieren';
+  String get copy => 'Copiar';
   @override
-  String get paste => 'Einsetzen';
+  String get paste => 'Pegar';
   @override
-  String get selectAll => 'Alle auswählen';
+  String get selectAll => 'Seleccionar todo';
   @override
-  String get delete => 'Löschen';
+  String get delete => 'Eliminar';
   @override
-  String get lookUp => 'Nachschlagen';
+  String get lookUp => 'Consultar';
   @override
-  String get searchWeb => 'Im Web suchen';
+  String get searchWeb => 'Buscar en la web';
   @override
-  String get share => 'Teilen';
+  String get share => 'Compartir';
   @override
-  String get scanText => 'Text scannen';
+  String get scanText => 'Escanear texto';
   @override
-  String get breadcrumbs => 'Du bist hier';
+  String get breadcrumbs => 'Ruta de navegación';
   @override
-  String get previous => 'Zurück';
+  String get previous => 'Anterior';
   @override
-  String get next => 'Weiter';
+  String get next => 'Siguiente';
   @override
-  String get dropFiles => 'Dateien hier ablegen';
+  String get dropFiles => 'Suelta los archivos aquí';
   @override
-  String get chooseFiles => 'Dateien auswählen';
+  String get chooseFiles => 'Elegir archivos';
   @override
-  String get noData => 'Noch nichts anzuzeigen';
+  String get noData => 'Aún no hay nada que mostrar';
   @override
-  String get stepDone => 'Erledigt';
+  String get stepDone => 'Completada';
   @override
-  String get stepNow => 'Jetzt';
+  String get stepNow => 'En curso';
   @override
-  String get stepUpcoming => 'Demnächst';
+  String get stepUpcoming => 'Pendiente';
   @override
-  String get searchCommands => 'Befehl eingeben';
+  String get searchCommands => 'Escribe un comando';
   @override
-  String get selectRow => 'Zeile auswählen';
+  String get selectRow => 'Seleccionar fila';
   @override
-  String get selectPage => 'Diese Seite auswählen';
+  String get selectPage => 'Seleccionar esta página';
   @override
-  String get resize => 'Größe ändern';
+  String get resize => 'Cambiar tamaño';
   @override
-  String get notifications => 'Benachrichtigungen';
+  String get notifications => 'Notificaciones';
 }

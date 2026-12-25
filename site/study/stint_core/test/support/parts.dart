@@ -53,10 +53,15 @@ enum Without {
 /// [detailReplacesList] is for an edition that opens a task in the list's
 /// place on a wide window, as an iPad pushes it: no other task shows beside
 /// it there.
+///
+/// [loadFonts] loads the edition's own faces before a page is measured. The
+/// test font draws every letter an em wide: a figure and its Chinese unit that
+/// fit a phone's tile in the edition's face overflow it in the test font.
 void checkParts({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Set<Without> without = const {},
   bool detailReplacesList = false,
+  Future<void> Function()? loadFonts,
 }) {
   const w = StintWords();
   bool has(Without part) => !without.contains(part);
@@ -73,6 +78,7 @@ void checkParts({
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, height);
     addTearDown(tester.view.reset);
+    if (loadFonts != null) await tester.runAsync(loadFonts);
     final launch = StintLaunch.fromUri(
       Uri.parse('https://stint.example/?$query'),
     );
@@ -221,8 +227,8 @@ void checkParts({
     for (final (name, options) in [
       ('day', ''),
       ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
-      ('German at 150%', '&lang=de&scale=1.5'),
-      ('Japanese, compact', '&lang=ja&density=compact'),
+      ('Spanish at 150%', '&lang=es&scale=1.5'),
+      ('Chinese, compact', '&lang=zh&density=compact'),
     ]) {
       testWidgets('the parts fit ${width.round()}, $name', (tester) async {
         for (final page in [
@@ -274,7 +280,7 @@ void checkParts({
     }
   }
 
-  for (final language in ['ar', 'ja']) {
+  for (final language in ['ar', 'zh']) {
     testWidgets('nothing is said in English in $language', (tester) async {
       final own = StintWords(
         StintLaunch.fromUri(Uri.parse('?lang=$language')).language,
@@ -282,7 +288,7 @@ void checkParts({
       // Names that stay as they are: the app's, a task's number, a language's
       // own and a key's.
       final names = RegExp(
-        r'\b(Stint|ST-\d+|ID|English|Deutsch|Control|Command|Ctrl|Cmd|Alt|'
+        r'\b(Stint|ST-\d+|ID|English|Español|Control|Command|Ctrl|Cmd|Alt|'
         r'PDF|HEIC|KB|MB)\b|\.(png|jpe?g|heic|pdf)\b|_v\d',
         caseSensitive: false,
       );

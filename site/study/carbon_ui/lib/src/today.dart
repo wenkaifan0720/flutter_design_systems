@@ -748,10 +748,15 @@ class _Stat extends StatelessWidget {
             ),
             // The timer is the figure Today leads with; a stat reads a step
             // under it, so a narrow column keeps its value on one line.
-            Text(
-              value,
-              style: type.heading04.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                value,
+                softWrap: false,
+                style: type.heading04.copyWith(
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
               ),
             ),
           ],

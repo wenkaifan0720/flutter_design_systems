@@ -395,7 +395,7 @@ class _WorkspaceState extends State<_Workspace> {
     final peak = minutes.fold(1, (a, b) => a > b ? a : b);
     final dayStyle = t.type.text(14, 1.2, weight: FontWeight.w700);
     // The readings' column as wide as the widest reading's laid-out line:
-    // the web's intrinsic width runs short for Japanese, and an end-aligned
+    // the web's intrinsic width runs short for Chinese, and an end-aligned
     // reading on one line would lose its last glyph.
     final figures = minutes
         .map((m) => textWidth(context, w.duration(m), dayStyle))

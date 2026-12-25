@@ -511,7 +511,7 @@ extension _Register on _BookState {
   Widget filtersKey(bool wide) {
     final f = c.filters;
     Widget key(VoidCallback onPressed) => LedgerButton(
-      Text(f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})'),
+      Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
       icon: Icon(LucideIcons.listFilter),
       size: LedgerButtonSize.medium,
       onPressed: onPressed,

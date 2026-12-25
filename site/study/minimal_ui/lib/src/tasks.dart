@@ -405,9 +405,7 @@ extension _TaskList on _WorkspaceState {
       icon: Icon(LucideIcons.listFilter),
       variant: MinimalButtonVariant.secondary,
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filterSheet);
     return MinimalPopover(

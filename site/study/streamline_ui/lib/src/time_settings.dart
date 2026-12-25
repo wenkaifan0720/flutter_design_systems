@@ -6,13 +6,16 @@ extension _TimeAndSettings on _WorkspaceState {
     actions: [command],
     scrolled((width) {
       final wide = width >= 760;
-      final tabs = StreamlineTabBar(
-        semanticLabel: w.time,
-        tabs: [
-          for (final v in TimeView.values) StreamlineTab(label: w.timeView(v)),
-        ],
-        selectedIndex: c.timeView.index,
-        onChanged: (i) => c.showTime(TimeView.values[i]),
+      final tabs = _wholeTabs(
+        StreamlineTabBar(
+          semanticLabel: w.time,
+          tabs: [
+            for (final v in TimeView.values)
+              StreamlineTab(label: w.timeView(v)),
+          ],
+          selectedIndex: c.timeView.index,
+          onChanged: (i) => c.showTime(TimeView.values[i]),
+        ),
       );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -392,7 +395,11 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.weekTarget / 60,
             min: 5,
             max: 60,
-            majorEvery: 5,
+            // In larger text every other number, so that none meets the
+            // next.
+            majorEvery: MediaQuery.textScalerOf(context).scale(1) > 1.15
+                ? 10
+                : 5,
             format: (hours, _) => w.duration((hours * 60).round()),
             semanticLabel: w.weekTarget,
             onChanged: (hours) =>

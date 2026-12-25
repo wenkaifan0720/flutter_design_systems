@@ -153,7 +153,11 @@ extension _Projects on _BookState {
                       LedgerRow(
                         title: Text(c.projectName(plan.project)),
                         subtitle: Text(_projectLine(plan)),
-                        trailing: _people(plan, most: 3),
+                        // In large text the row is its words'; the project's
+                        // page shows its people.
+                        trailing: largeText(context)
+                            ? null
+                            : _people(plan, most: 3),
                       ),
                       semanticLabel: [
                         c.projectName(plan.project),
@@ -188,7 +192,9 @@ extension _Projects on _BookState {
     label: w.peopleOn(c.peopleOn(plan.project)),
     child: ExcludeSemantics(
       child: LedgerAvatarStack(
-        names: [for (final person in plan.members) c.personName(person)],
+        names: [
+          for (final person in plan.members) w.avatarName(c.personName(person)),
+        ],
         max: most,
         size: 28,
       ),
@@ -283,12 +289,39 @@ extension _Projects on _BookState {
                         _people(plan),
                       ],
                     ),
-                    LedgerStepProgress(
-                      steps: [
-                        for (final stage in ProjectStage.values)
-                          Text(w.stageName(stage)),
-                      ],
-                      currentStep: plan.stage.index,
+                    LayoutBuilder(
+                      builder: (ctx, strip) {
+                        final names = [
+                          for (final stage in ProjectStage.values)
+                            w.stageName(stage),
+                        ];
+                        // The size that keeps the longest name (Spanish's
+                        // "Planificación") whole in its part of the strip.
+                        final each = strip.maxWidth / names.length - 2;
+                        final longest = names
+                            .map(
+                              (name) => textWidth(
+                                ctx,
+                                name.toUpperCase(),
+                                t.meta.medium,
+                              ),
+                            )
+                            .reduce(math.max);
+                        return LedgerStepProgress(
+                          steps: [for (final name in names) Text(name)],
+                          currentStep: plan.stage.index,
+                          style: longest <= each
+                              ? null
+                              : LedgerStyle(
+                                  textStyle: WidgetStatePropertyAll(
+                                    TextStyle(
+                                      fontSize:
+                                          t.meta.fontSize! * each / longest,
+                                    ),
+                                  ),
+                                ),
+                        );
+                      },
                     ),
                     if (next != null)
                       Align(

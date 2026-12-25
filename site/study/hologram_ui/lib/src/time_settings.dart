@@ -31,7 +31,10 @@ extension _TimeAndSettings on _WorkspaceState {
                     spacing: 32,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 280, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 340 : 280,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[

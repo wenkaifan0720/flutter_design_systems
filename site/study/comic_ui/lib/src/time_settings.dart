@@ -24,7 +24,10 @@ extension _TimeAndSettings on _WorkspaceState {
                     spacing: 24,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 280, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 340 : 280,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[
@@ -238,7 +241,7 @@ extension _TimeAndSettings on _WorkspaceState {
                 ),
                 Expanded(
                   child: ComicPanelHead(
-                    Text(c.personName('maya')),
+                    StintTitle(c.personName('maya')),
                     sub: Text(w.teamName),
                   ),
                 ),

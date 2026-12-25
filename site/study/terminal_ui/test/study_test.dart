@@ -436,6 +436,14 @@ void main() {
   });
 
   // The card's title names the teammate; its lines say the rest.
+  testWidgets("A desktop's task rows name the project beside the date", (
+    t,
+  ) async {
+    window(t, 1440);
+    await show(t, const StintLaunch(place: Place.tasks));
+    expect(text('Workshop series · Nov 20'), findsOneWidget);
+  });
+
   testWidgets("a teammate's card names them once, in its title", (
     tester,
   ) async {

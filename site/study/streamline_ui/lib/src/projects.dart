@@ -81,15 +81,17 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The place's two views, under its bar.
-  Widget get _projectTabs => StreamlineTabBar(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [
-      StreamlineTab(label: w.projects),
-      StreamlineTab(label: w.team),
-    ],
+  Widget get _projectTabs => _wholeTabs(
+    StreamlineTabBar(
+      key: projectTabs,
+      semanticLabel: w.projects,
+      selectedIndex: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      tabs: [
+        StreamlineTab(label: w.projects),
+        StreamlineTab(label: w.team),
+      ],
+    ),
   );
 
   /// The place's bar.
@@ -333,12 +335,26 @@ extension _Projects on _WorkspaceState {
                               _people(plan),
                             ],
                           ),
-                          StreamlineStepProgress(
-                            steps: [
-                              for (final stage in ProjectStage.values)
-                                w.stageName(stage),
+                          StintSteps(
+                            names: [
+                              for (final s in ProjectStage.values)
+                                w.stageName(s),
                             ],
                             current: plan.stage.index,
+                            heard: w.stageOf(plan.stage),
+                            inset: 4,
+                            styleOf: (step) => type.small.copyWith(
+                              color: step <= plan.stage.index
+                                  ? colors.ink
+                                  : colors.inkSoft,
+                              fontWeight: step == plan.stage.index
+                                  ? FontWeight.w600
+                                  : FontWeight.w400,
+                            ),
+                            builder: (names) => StreamlineStepProgress(
+                              steps: names,
+                              current: plan.stage.index,
+                            ),
                           ),
                           if (next != null)
                             Align(

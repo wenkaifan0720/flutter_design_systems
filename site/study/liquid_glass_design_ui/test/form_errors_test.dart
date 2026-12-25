@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final (code, language) in const [('en', StintLanguage.en), ('ar', StintLanguage.ar), ('de', StintLanguage.de)]) {
+  for (final (code, language) in const [('en', StintLanguage.en), ('ar', StintLanguage.ar), ('es', StintLanguage.es)]) {
     final w = StintWords(language), rtl = language == StintLanguage.ar;
     double startOf(Rect r) => rtl ? r.right : r.left;
     // The box of what is typed in the field called [label], from its first word on.

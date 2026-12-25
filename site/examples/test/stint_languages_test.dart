@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
-/// Every edition's four places open in Japanese and German, the languages
+/// Every edition's four places open in Chinese and Spanish, the languages
 /// the Stint page's quick controls add, at phone and desktop width, with
 /// nothing overflowing and no error. English and Arabic are each edition's
 /// own suite.
@@ -15,7 +15,7 @@ void main() {
       .keys
       .cast<String>();
   for (final look in looks) {
-    for (final language in [StintLanguage.ja, StintLanguage.de]) {
+    for (final language in [StintLanguage.zh, StintLanguage.es]) {
       for (final size in [const Size(390, 844), const Size(1440, 960)]) {
         testWidgets('$look in ${language.name} at ${size.width.round()}', (
           tester,

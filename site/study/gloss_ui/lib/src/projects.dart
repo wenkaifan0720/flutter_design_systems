@@ -271,12 +271,25 @@ extension _Projects on _WorkspaceState {
                         _people(plan),
                       ],
                     ),
-                    GlossStepProgress(
-                      steps: [
-                        for (final stage in ProjectStage.values)
-                          w.stageName(stage),
+                    StintSteps(
+                      names: [
+                        for (final s in ProjectStage.values) w.stageName(s),
                       ],
-                      currentStep: plan.stage.index,
+                      current: plan.stage.index,
+                      heard: w.stageOf(plan.stage),
+                      column: 72,
+                      styleOf: (step) => type.caption.copyWith(
+                        color: step == plan.stage.index
+                            ? colors.text
+                            : colors.textSecondary,
+                        fontWeight: step == plan.stage.index
+                            ? FontWeight.w600
+                            : null,
+                      ),
+                      builder: (names) => GlossStepProgress(
+                        steps: names,
+                        currentStep: plan.stage.index,
+                      ),
                     ),
                     if (next != null)
                       Align(

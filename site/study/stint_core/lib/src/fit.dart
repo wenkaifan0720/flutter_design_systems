@@ -40,29 +40,85 @@ class WeekReadings {
 /// a length or a tag, goes under the row's words: beside them it leaves a
 /// phone's column too narrow for a long word.
 bool largeText(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    MediaQuery.textScalerOf(context).scale(1) >= 1.4;
 
-/// A page's one-word name on one line: set smaller where the reader's text
-/// size would break the word ('Zeiterfassung' beside a bar's buttons).
+/// A short name on one line: set smaller where the reader's text size would
+/// break or cut its word, as a page's name beside a bar's buttons
+/// ('Proyectos') or a place's in the tab bar.
 class StintTitle extends StatelessWidget {
-  /// [name] in the bar's own title style.
-  const StintTitle(this.name, {super.key});
+  /// [name] in the style around it, or in [style].
+  const StintTitle(
+    this.name, {
+    super.key,
+    this.style,
+    this.alignment = AlignmentDirectional.centerStart,
+  });
 
-  /// The page's name.
+  /// The page's, tab's or key's name.
   final String name;
+
+  /// The name's style, merged over the one around it.
+  final TextStyle? style;
+
+  /// Where the name stands in a place wider than it.
+  final AlignmentGeometry alignment;
 
   @override
   Widget build(BuildContext context) => FittedBox(
     fit: BoxFit.scaleDown,
-    alignment: AlignmentDirectional.centerStart,
-    child: Text(name, softWrap: false),
+    alignment: alignment,
+    child: Text(name, style: style, softWrap: false),
+  );
+}
+
+/// [child], a key or a tab bar that would break or cut its [names] in larger
+/// text: they grow to twice their size only as far as [letters] letters go.
+/// A longer name ('Añadir registro') grows less, so that it stays whole on
+/// its line.
+///
+/// For a look's own part, which draws the words it is given itself; words
+/// drawn here fit as a [StintTitle].
+class StintFit extends StatelessWidget {
+  /// Creates a [StintFit].
+  const StintFit({
+    super.key,
+    required this.names,
+    required this.letters,
+    required this.child,
+  });
+
+  /// The words the part shows, each on a line of its own.
+  final List<String> names;
+
+  /// How many letters the part has room for at twice their size.
+  final int letters;
+
+  /// The part.
+  final Widget child;
+
+  /// How far [names] may grow in a part with room for [letters] letters at
+  /// twice their size, for a look that scales its type itself.
+  static double scaleFor(List<String> names, {required int letters}) {
+    // A Chinese character is as wide as two letters.
+    int length(String name) =>
+        name.runes.fold(0, (sum, rune) => sum + (rune >= 0x2e80 ? 2 : 1));
+    final longest = names.map(length).fold(0, math.max);
+    return longest <= letters
+        ? double.infinity
+        : math.max(1, 2 * letters / longest);
+  }
+
+  @override
+  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
+    maxScaleFactor: scaleFor(names, letters: letters),
+    child: child,
   );
 }
 
 /// How wide [text] sets on one line in [style] (merged over the ambient text
 /// style) at the reader's text size: the line's own width, which on the web
 /// can exceed the paragraph's intrinsic width where a line runs through
-/// fallback faces (Japanese in a Latin face).
+/// fallback faces (Chinese in a Latin face).
 double textWidth(BuildContext context, String text, TextStyle style) {
   final painter = TextPainter(
     text: TextSpan(
@@ -195,7 +251,7 @@ class RenderStintPair extends RenderBox
     markNeedsLayout();
   }
 
-  // Fonts that land after a layout (Japanese on the web, fetched on first
+  // Fonts that land after a layout (Chinese on the web, fetched on first
   // use) change the words' widths, and the words then lay out again on their
   // own, below the buttons: the pair lays both buttons out afresh, words and
   // all, and decides again.
@@ -297,7 +353,7 @@ class RenderStintPair extends RenderBox
   /// Whether words in [box] break onto a second line or are cut, as laid
   /// out: each paragraph's words, set on one line, against the width its
   /// parent gave it. The web's intrinsic widths run short for some text
-  /// (Japanese in a fallback face), so a half that seemed wide enough can
+  /// (Chinese in a fallback face), so a half that seemed wide enough can
   /// still break them; a line's own width does not.
   static bool _broken(RenderObject box) {
     var broken = false;

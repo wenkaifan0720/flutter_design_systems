@@ -1,6 +1,6 @@
 // The comment field's keys are the same in every look: Enter sends what was
 // written and the field keeps the focus, Shift+Enter starts a line and
-// sends nothing, and Enter on a word still being composed (as Japanese is
+// sends nothing, and Enter on a word still being composed (as Chinese is
 // typed) leaves it with the input method.
 import 'dart:convert';
 import 'dart:io';
@@ -85,15 +85,15 @@ void main() {
       await tester.showKeyboard(field);
       tester.testTextInput.updateEditingValue(
         const TextEditingValue(
-          text: 'にほん',
-          selection: TextSelection.collapsed(offset: 3),
-          composing: TextRange(start: 0, end: 3),
+          text: 'ni hao',
+          selection: TextSelection.collapsed(offset: 6),
+          composing: TextRange(start: 0, end: 6),
         ),
       );
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await _settle(tester);
-      expect(state.textEditingValue.text, 'にほん', reason: 'composing');
+      expect(state.textEditingValue.text, 'ni hao', reason: 'composing');
 
       await tester.enterText(field, _written);
       await tester.pump();

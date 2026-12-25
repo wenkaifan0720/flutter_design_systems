@@ -615,6 +615,24 @@ extension _Today on _BookState {
     final title = w.text(task.title), project = c.projectName(task.project);
     final motion = LedgerMotion.of(context).baseDuration;
     final running = c.data.timer?.taskId == task.id;
+    // The task the timer runs on says so at the row's end, as the ledger marks
+    // a live entry: a word ringed in the green, in mono capitals. It moves with
+    // a switch and lifts on stop. In large text it stands under the words:
+    // beside them it would leave a phone's row no room for a title.
+    final below = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    final mark = AnimatedSwitcher(
+      duration: motion,
+      switchInCurve: LedgerMotion.of(context).baseCurve,
+      child: running
+          ? ExcludeSemantics(
+              key: const ValueKey('today-plan-running'),
+              child: LedgerTag(
+                Text(w.runningTimer),
+                tone: LedgerTagTone.unread,
+              ),
+            )
+          : const SizedBox.shrink(),
+    );
     return StintRow(
       reach: EdgeInsetsDirectional.only(
         start: _PressRow._reach,
@@ -662,25 +680,11 @@ extension _Today on _BookState {
                       project,
                       style: ink.bodySmall.colored(ink.textSecondary),
                     ),
+                    if (below) mark,
                   ],
                 ),
               ),
-              // The task the timer runs on says so at the row's end, as the
-              // ledger marks a live entry: a word ringed in the green, in
-              // mono capitals. It moves with a switch and lifts on stop.
-              AnimatedSwitcher(
-                duration: motion,
-                switchInCurve: LedgerMotion.of(context).baseCurve,
-                child: running
-                    ? ExcludeSemantics(
-                        key: const ValueKey('today-plan-running'),
-                        child: LedgerTag(
-                          Text(w.runningTimer),
-                          tone: LedgerTagTone.unread,
-                        ),
-                      )
-                    : const SizedBox.shrink(),
-              ),
+              if (!below) mark,
             ],
           ),
         ),

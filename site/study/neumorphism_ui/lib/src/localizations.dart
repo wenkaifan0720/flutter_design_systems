@@ -5,14 +5,14 @@ class _PlasterWordsDelegate
   const _PlasterWordsDelegate();
   @override
   bool isSupported(Locale locale) =>
-      ['ar', 'en', 'ja', 'de'].contains(locale.languageCode);
+      ['ar', 'en', 'zh', 'es'].contains(locale.languageCode);
   @override
   Future<NeumorphicLocalizations> load(Locale locale) async {
     await initializeDateFormatting(locale.languageCode);
     return switch (locale.languageCode) {
       'ar' => const _ArabicPlasterWords(),
-      'ja' => const _JapanesePlasterWords(),
-      'de' => const _GermanPlasterWords(),
+      'zh' => const _ChinesePlasterWords(),
+      'es' => const _SpanishPlasterWords(),
       _ => const NeumorphicLocalizationsEn(),
     };
   }
@@ -141,9 +141,9 @@ class _ArabicPlasterWords extends NeumorphicLocalizationsEn {
   String get refreshed => 'تم التحديث';
 }
 
-class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
-  const _JapanesePlasterWords() : super(localeName: 'ja');
-  static const words = StintWords(StintLanguage.ja);
+class _ChinesePlasterWords extends NeumorphicLocalizationsEn {
+  const _ChinesePlasterWords() : super(localeName: 'zh');
+  static const words = StintWords(StintLanguage.zh);
   @override
   String pageOf(int page, int count) => words.pageOf(page, count);
   @override
@@ -161,109 +161,109 @@ class _JapanesePlasterWords extends NeumorphicLocalizationsEn {
   // A project's stage as "Step 2 of 4", in the reader's language.
   @override
   String stepOf(int step, int count) =>
-      RawWidgetsLocalizations.forLocale(const Locale('ja'))
+      RawWidgetsLocalizations.forLocale(const Locale('zh'))
           .tourStepLabel(step, count);
   @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
   @override
-  String get close => '閉じる';
+  String get close => '关闭';
   @override
-  String get back => '戻る';
+  String get back => '返回';
   @override
-  String get dismiss => '閉じる';
+  String get dismiss => '关闭';
   @override
-  String get loading => '読み込み中';
+  String get loading => '正在加载';
   @override
-  String get tryAgain => '再試行';
+  String get tryAgain => '重试';
   @override
-  String get clearSearch => '検索をクリア';
+  String get clearSearch => '清除搜索';
   @override
-  String get choose => '選択';
+  String get choose => '选择';
   @override
-  String get cancel => 'キャンセル';
+  String get cancel => '取消';
   @override
-  String get chooseDate => '日付を選択';
+  String get chooseDate => '选择日期';
   @override
-  String get previousMonth => '前の月';
+  String get previousMonth => '上个月';
   @override
-  String get nextMonth => '次の月';
+  String get nextMonth => '下个月';
   @override
-  String get previous => '前へ';
+  String get previous => '上一个';
   @override
-  String get next => '次へ';
+  String get next => '下一个';
   @override
-  String get chooseTime => '時刻を選択';
+  String get chooseTime => '选择时间';
   @override
-  String get hour => '時';
+  String get hour => '小时';
   @override
-  String get minute => '分';
+  String get minute => '分钟';
   @override
-  String get period => '午前/午後';
+  String get period => '上午或下午';
   @override
-  String get am => '午前';
+  String get am => '上午';
   @override
-  String get pm => '午後';
+  String get pm => '下午';
   @override
-  String get mainNavigation => 'メインナビゲーション';
+  String get mainNavigation => '主导航';
   @override
-  String get tabs => 'タブ';
+  String get tabs => '标签页';
   @override
-  String get average => '平均';
+  String get average => '平均值';
   @override
-  String get cut => '切り取り';
+  String get cut => '剪切';
   @override
-  String get copy => 'コピー';
+  String get copy => '复制';
   @override
-  String get paste => '貼り付け';
+  String get paste => '粘贴';
   @override
-  String get selectAll => 'すべて選択';
+  String get selectAll => '全选';
   @override
-  String get delete => '削除';
+  String get delete => '删除';
   @override
-  String get lookUp => '調べる';
+  String get lookUp => '查询';
   @override
-  String get searchWeb => 'ウェブを検索';
+  String get searchWeb => '搜索网页';
   @override
-  String get share => '共有';
+  String get share => '分享';
   @override
-  String get scanText => 'テキストをスキャン';
+  String get scanText => '扫描文本';
   @override
-  String get search => '検索';
+  String get search => '搜索';
   @override
-  String get today => '今日';
+  String get today => '今天';
   @override
-  String get noResults => '結果はありません';
+  String get noResults => '没有结果';
   @override
-  String get moreOptions => 'その他のオプション';
+  String get moreOptions => '更多选项';
   @override
-  String get notifications => 'お知らせ';
+  String get notifications => '通知';
   @override
-  String get menu => 'メニュー';
+  String get menu => '菜单';
   @override
-  String get nothingToShow => '表示するデータはありません';
+  String get nothingToShow => '暂无内容';
   @override
-  String get success => '完了';
+  String get success => '成功';
   @override
-  String get information => 'お知らせ';
+  String get information => '提示';
   @override
-  String get warning => '注意';
+  String get warning => '警告';
   @override
-  String get error => 'エラー';
+  String get error => '错误';
   @override
-  String get pullToRefresh => '引っ張って更新';
+  String get pullToRefresh => '下拉刷新';
   @override
-  String get releaseToRefresh => '指を離して更新';
+  String get releaseToRefresh => '松开刷新';
   @override
-  String get refreshing => '更新中';
+  String get refreshing => '正在刷新';
   @override
-  String get refreshed => '更新しました';
+  String get refreshed => '已刷新';
 }
 
-class _GermanPlasterWords extends NeumorphicLocalizationsEn {
-  const _GermanPlasterWords() : super(localeName: 'de');
-  static const words = StintWords(StintLanguage.de);
+class _SpanishPlasterWords extends NeumorphicLocalizationsEn {
+  const _SpanishPlasterWords() : super(localeName: 'es');
+  static const words = StintWords(StintLanguage.es);
   @override
   String pageOf(int page, int count) => words.pageOf(page, count);
   @override
@@ -281,102 +281,102 @@ class _GermanPlasterWords extends NeumorphicLocalizationsEn {
   // A project's stage as "Step 2 of 4", in the reader's language.
   @override
   String stepOf(int step, int count) =>
-      RawWidgetsLocalizations.forLocale(const Locale('de'))
+      RawWidgetsLocalizations.forLocale(const Locale('es'))
           .tourStepLabel(step, count);
   @override
   List<String> get months => words.monthNames;
   @override
   List<String> get weekdaysShort => words.weekdayNames;
   @override
-  String get close => 'Schließen';
+  String get close => 'Cerrar';
   @override
-  String get back => 'Zurück';
+  String get back => 'Atrás';
   @override
-  String get dismiss => 'Schließen';
+  String get dismiss => 'Cerrar';
   @override
-  String get loading => 'Wird geladen';
+  String get loading => 'Cargando';
   @override
-  String get tryAgain => 'Erneut versuchen';
+  String get tryAgain => 'Reintentar';
   @override
-  String get clearSearch => 'Suche leeren';
+  String get clearSearch => 'Borrar búsqueda';
   @override
-  String get choose => 'Auswählen';
+  String get choose => 'Elegir';
   @override
-  String get cancel => 'Abbrechen';
+  String get cancel => 'Cancelar';
   @override
-  String get chooseDate => 'Datum auswählen';
+  String get chooseDate => 'Elegir fecha';
   @override
-  String get previousMonth => 'Vorheriger Monat';
+  String get previousMonth => 'Mes anterior';
   @override
-  String get nextMonth => 'Nächster Monat';
+  String get nextMonth => 'Mes siguiente';
   @override
-  String get previous => 'Zurück';
+  String get previous => 'Anterior';
   @override
-  String get next => 'Weiter';
+  String get next => 'Siguiente';
   @override
-  String get chooseTime => 'Uhrzeit auswählen';
+  String get chooseTime => 'Elegir hora';
   @override
-  String get hour => 'Stunde';
+  String get hour => 'Hora';
   @override
-  String get minute => 'Minute';
+  String get minute => 'Minuto';
   @override
-  String get period => 'Tageszeit';
+  String get period => 'a. m. o p. m.';
   @override
-  String get am => 'AM';
+  String get am => 'a. m.';
   @override
-  String get pm => 'PM';
+  String get pm => 'p. m.';
   @override
-  String get mainNavigation => 'Hauptnavigation';
+  String get mainNavigation => 'Navegación principal';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => 'Pestañas';
   @override
-  String get average => 'Durchschnitt';
+  String get average => 'Promedio';
   @override
-  String get cut => 'Ausschneiden';
+  String get cut => 'Cortar';
   @override
-  String get copy => 'Kopieren';
+  String get copy => 'Copiar';
   @override
-  String get paste => 'Einsetzen';
+  String get paste => 'Pegar';
   @override
-  String get selectAll => 'Alle auswählen';
+  String get selectAll => 'Seleccionar todo';
   @override
-  String get delete => 'Löschen';
+  String get delete => 'Eliminar';
   @override
-  String get lookUp => 'Nachschlagen';
+  String get lookUp => 'Consultar';
   @override
-  String get searchWeb => 'Im Web suchen';
+  String get searchWeb => 'Buscar en la web';
   @override
-  String get share => 'Teilen';
+  String get share => 'Compartir';
   @override
-  String get scanText => 'Text scannen';
+  String get scanText => 'Escanear texto';
   @override
-  String get search => 'Suchen';
+  String get search => 'Buscar';
   @override
-  String get today => 'Heute';
+  String get today => 'Hoy';
   @override
-  String get noResults => 'Keine Ergebnisse';
+  String get noResults => 'Sin resultados';
   @override
-  String get moreOptions => 'Weitere Optionen';
+  String get moreOptions => 'Más opciones';
   @override
-  String get notifications => 'Benachrichtigungen';
+  String get notifications => 'Notificaciones';
   @override
-  String get menu => 'Menü';
+  String get menu => 'Menú';
   @override
-  String get nothingToShow => 'Keine Daten';
+  String get nothingToShow => 'Aún no hay nada que mostrar';
   @override
-  String get success => 'Erfolg';
+  String get success => 'Correcto';
   @override
-  String get information => 'Hinweis';
+  String get information => 'Información';
   @override
-  String get warning => 'Warnung';
+  String get warning => 'Advertencia';
   @override
-  String get error => 'Fehler';
+  String get error => 'Error';
   @override
-  String get pullToRefresh => 'Zum Aktualisieren ziehen';
+  String get pullToRefresh => 'Desliza para actualizar';
   @override
-  String get releaseToRefresh => 'Zum Aktualisieren loslassen';
+  String get releaseToRefresh => 'Suelta para actualizar';
   @override
-  String get refreshing => 'Wird aktualisiert';
+  String get refreshing => 'Actualizando';
   @override
-  String get refreshed => 'Aktualisiert';
+  String get refreshed => 'Actualizado';
 }

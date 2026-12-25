@@ -533,56 +533,60 @@ class _Places extends StatelessWidget {
     final label = Theme.of(context).textTheme.labelLarge;
     return SizedBox(
       width: 184,
-      child: ListView(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        children: [
-          for (final (i, p) in places.indexed)
-            Semantics(
-              container: true,
-              selected: i == selected,
-              child: Material(
-                color: i == selected
-                    ? scheme.secondaryContainer
-                    : const Color(0x00000000),
-                shape: const StadiumBorder(),
-                child: InkWell(
-                  customBorder: const StadiumBorder(),
-                  onTap: () => onSelected(i),
-                  child: SizedBox(
-                    height: 56,
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: 16,
-                        end: 24,
-                      ),
-                      child: Row(
-                        spacing: 12,
-                        children: [
-                          Icon(
-                            p.icon,
-                            color: i == selected
-                                ? scheme.onSecondaryContainer
-                                : scheme.onSurfaceVariant,
-                          ),
-                          Expanded(
-                            child: Text(
-                              p.label,
-                              overflow: TextOverflow.ellipsis,
-                              style: label?.copyWith(
-                                color: i == selected
-                                    ? scheme.onSecondaryContainer
-                                    : scheme.onSurfaceVariant,
+      // One size for all the names, whichever is the longest.
+      child: StintFit(
+        names: [for (final p in places) p.label],
+        letters: 6,
+        child: ListView(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          children: [
+            for (final (i, p) in places.indexed)
+              Semantics(
+                container: true,
+                selected: i == selected,
+                child: Material(
+                  color: i == selected
+                      ? scheme.secondaryContainer
+                      : const Color(0x00000000),
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: () => onSelected(i),
+                    child: SizedBox(
+                      height: 56,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(
+                          start: 16,
+                          end: 24,
+                        ),
+                        child: Row(
+                          spacing: 12,
+                          children: [
+                            Icon(
+                              p.icon,
+                              color: i == selected
+                                  ? scheme.onSecondaryContainer
+                                  : scheme.onSurfaceVariant,
+                            ),
+                            Expanded(
+                              child: StintTitle(
+                                p.label,
+                                style: label?.copyWith(
+                                  color: i == selected
+                                      ? scheme.onSecondaryContainer
+                                      : scheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

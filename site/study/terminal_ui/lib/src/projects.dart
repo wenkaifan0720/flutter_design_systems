@@ -253,15 +253,14 @@ extension _Projects on _ConsoleState {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 12.0,
                     children: [
-                      Row(
+                      // The people at the line's end, or under a name that
+                      // needs the line.
+                      Wrap(
+                        alignment: WrapAlignment.spaceBetween,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         spacing: 12.0,
                         children: [
-                          Expanded(
-                            child: Text(
-                              c.clientName(plan.client),
-                              style: t.dimStyle,
-                            ),
-                          ),
+                          Text(c.clientName(plan.client), style: t.dimStyle),
                           _people(plan),
                         ],
                       ),

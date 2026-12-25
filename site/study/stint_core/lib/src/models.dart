@@ -6,7 +6,7 @@ import 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
 import 'words.dart' show StintLanguage;
 
-/// Seed content in English, Arabic, Japanese and German. A teammate's own
+/// Seed content in English, Arabic, Chinese and Spanish. A teammate's own
 /// text is shown as entered ([TranslatedText.asEntered]).
 typedef TeamText = (String, String, String, String);
 
@@ -17,8 +17,8 @@ extension TranslatedText on TeamText {
   String inLanguage(StintLanguage language) => switch (language) {
     StintLanguage.en => $1,
     StintLanguage.ar => $2,
-    StintLanguage.ja => $3,
-    StintLanguage.de => $4,
+    StintLanguage.zh => $3,
+    StintLanguage.es => $4,
   };
   TeamText edit(String input, StintLanguage language) =>
       input == inLanguage(language) ? this : asEntered(input);

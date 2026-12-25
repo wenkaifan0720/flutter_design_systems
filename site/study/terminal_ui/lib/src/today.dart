@@ -782,6 +782,9 @@ extension _ConsoleToday on _ConsoleState {
       final titleCols = grid.colsIn(lead + grid.cellWidth + title) + 1;
       final beside =
           grid.cols(titleCols + 3) + meta <= box.maxWidth || meta == 0;
+      // On a row of one line the short words where the whole ones would be cut.
+      final short =
+          !beside && box.maxWidth >= grid.cols(TermListTile.besideCols);
       String named(_Row r) => [r.lead, r.title, ?r.meta]
           .map((words) => words.trim())
           .where((words) => words.isNotEmpty && words != _more)
@@ -798,7 +801,10 @@ extension _ConsoleToday on _ConsoleState {
                   r.leading ??
                   _Lead(r.lead, mark: r.leadKey, style: r.leadStyle),
               title: Text(r.title),
-              subtitle: r.meta == null ? null : Text(r.meta!),
+              subtitle: switch (short ? r.short ?? r.meta : r.meta) {
+                final words? => Text(words),
+                null => null,
+              },
               titleCols: titleCols,
               onTap: r.onTap,
               semanticLabel: named(r),
@@ -938,7 +944,8 @@ extension _ConsoleToday on _ConsoleState {
               lead: _more,
               leadKey: ValueKey('today-later-lead-${t.id}'),
               title: w.text(t.title),
-              meta: '${c.projectName(t.project)}$_dot${w.weekday(t.due)}',
+              meta: w.metaLine([c.projectName(t.project), w.weekday(t.due)]),
+              short: w.weekday(t.due),
               onTap: () => open(t),
             ),
         ]),
@@ -983,18 +990,27 @@ extension _ConsoleToday on _ConsoleState {
         : StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, now) => TermTimeline(
-              key: const ValueKey('today-feed'),
-              entries: [
-                for (final (i, e) in c.data.activity.indexed)
-                  TermTimelineEntry(
-                    title: Text(w.eventAction(e, c.personName(e.person))),
-                    time: w.timeAgo(e.at, now.data!),
-                    detail: w.text(e.subject),
-                    tone: i == 0 ? TermTone.success : TermTone.neutral,
-                  ),
-              ],
-            ),
+            builder: (context, now) {
+              // Large text on a phone: a column of times leaves the words
+              // too narrow, so each time stands under them.
+              final under =
+                  largeText(context) && MediaQuery.sizeOf(context).width < 600;
+              return TermTimeline(
+                key: const ValueKey('today-feed'),
+                entries: [
+                  for (final (i, e) in c.data.activity.indexed)
+                    TermTimelineEntry(
+                      title: Text(w.eventAction(e, c.personName(e.person))),
+                      time: under ? null : w.timeAgo(e.at, now.data!),
+                      detail: [
+                        w.text(e.subject),
+                        if (under) w.timeAgo(e.at, now.data!),
+                      ].join('\n'),
+                      tone: i == 0 ? TermTone.success : TermTone.neutral,
+                    ),
+                ],
+              );
+            },
           ),
   );
 }
@@ -1010,6 +1026,7 @@ class _Row {
     this.leading,
     this.leadStyle,
     this.meta,
+    this.short,
     this.onTap,
   });
   final String lead, title;
@@ -1023,6 +1040,9 @@ class _Row {
   final Widget? leading;
   final TextStyle? leadStyle;
   final String? meta;
+
+  /// What stands in place of [meta] on a row of one line that would cut it.
+  final String? short;
   final VoidCallback? onTap;
 
   /// The lead's cells as set: its mark, a cell, its words.

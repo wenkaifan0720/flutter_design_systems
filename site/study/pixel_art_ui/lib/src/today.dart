@@ -668,10 +668,11 @@ class _Reading extends StatelessWidget {
             maxLines: 2,
           ),
           const PixelGapY(1),
+          // Hours and minutes in Chinese take a line each.
           PixelText(
             value,
             style: theme.textTheme.title.copyWith(color: c.text),
-            maxLines: 1,
+            maxLines: 2,
           ),
         ],
       ),

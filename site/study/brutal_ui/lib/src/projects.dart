@@ -72,7 +72,7 @@ extension _Projects on _StudioState {
 
   /// The place's bar.
   Widget get _projectsBar =>
-      BrutalAppBar(title: Text(w.projects), actions: [command]);
+      BrutalAppBar(title: StintTitle(w.projects), actions: [command]);
 
   /// The list pane: side by side, a rule in the ink stands at its end, as
   /// the task list's does.
@@ -147,7 +147,11 @@ extension _Projects on _StudioState {
                           BrutalListTile(
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            // In large text the row is its words'; the project's
+                            // page shows its people.
+                            trailing: largeText(context)
+                                ? null
+                                : _people(plan, most: 3),
                             onTap: () => c.openProject(plan.project),
                           ),
                       ]),

@@ -237,19 +237,30 @@ class _WorkspaceState extends State<_Workspace> {
               onPressed: addTime,
             ),
           ),
-          wideAction: KeycapButton.accent(
-            icon: const Icon(LucideIcons.plus),
-            onPressed: addTime,
-            child: Text(w.addEntry),
+          wideAction: StintFit(
+            names: [w.addEntry],
+            letters: 10,
+            child: KeycapButton.accent(
+              icon: const Icon(LucideIcons.plus),
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
           ),
           sideFooter: KeycapListGroup(
             children: [
               KeycapListTile(
-                leading: ExcludeSemantics(
-                  child: KeycapAvatar(name: c.personName('maya'), size: 36),
-                ),
-                title: Text(c.personName('maya')),
+                // In large text the words need the whole width.
+                leading: largeText(context)
+                    ? null
+                    : ExcludeSemantics(
+                        child: KeycapAvatar(
+                          name: c.personName('maya'),
+                          size: 36,
+                        ),
+                      ),
+                title: StintTitle(c.personName('maya')),
                 subtitle: Text(w.teamName),
+                maxSubtitleLines: 2,
                 showChevron: false,
                 semanticLabel: '${w.account}, ${c.personName('maya')}',
                 onTap: () => go(Place.settings),

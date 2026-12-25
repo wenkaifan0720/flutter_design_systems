@@ -107,9 +107,16 @@ extension _Projects on _WorkspaceState {
                       _clientGroup(client.id, [
                         for (final plan in c.projectsFor(client.id))
                           ApplianceListTile(
-                            title: Text(c.projectName(plan.project)),
+                            title: Text(
+                              c.projectName(plan.project),
+                              maxLines: 2,
+                            ),
                             subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            // In large text the row is its words'; the project's page
+                            // shows its people.
+                            trailing: largeText(context)
+                                ? null
+                                : _people(plan, most: 3),
                             onTap: () => c.openProject(plan.project),
                           ),
                       ]),

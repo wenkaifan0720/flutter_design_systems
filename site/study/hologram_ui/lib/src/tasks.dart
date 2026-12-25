@@ -490,9 +490,7 @@ extension _Tasks on _WorkspaceState {
     Widget key(VoidCallback onPressed) => HologramButton(
       icon: const Icon(LucideIcons.listFilter),
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filterSheet);
     return HologramPopover(

@@ -232,9 +232,11 @@ class _WorkspaceState extends State<_Workspace> {
                   data: IconThemeData(size: bar ? 19 : 21, color: ink),
                   child: d.icon,
                 );
-                final label = Text(
+                final label = StintTitle(
                   d.label,
-                  textAlign: bar ? TextAlign.center : TextAlign.start,
+                  alignment: bar
+                      ? Alignment.center
+                      : AlignmentDirectional.centerStart,
                   style:
                       (bar
                               ? theme.textTheme.labelMedium

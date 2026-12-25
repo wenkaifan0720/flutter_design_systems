@@ -215,7 +215,25 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               CyberdeckDestination(
                 icon: Icon(_places[p.index]),
-                label: Text(w.place(p)),
+                // In capitals as the look sets a plain text's, and all five
+                // names of one size: in a bar or a rail the longest decides.
+                label: StintFit(
+                  names: [for (final p in Place.values) w.place(p)],
+                  letters:
+                      MediaQuery.sizeOf(ctx).width <
+                          CyberdeckMetrics.desktopWidth
+                      ? 6
+                      : 12,
+                  child: StintTitle(
+                    CyberdeckTheme.of(ctx).textTheme.lettering.capitals
+                        ? upperCaseFor(
+                            w.place(p),
+                            Localizations.maybeLocaleOf(ctx),
+                          )
+                        : w.place(p),
+                  ),
+                ),
+                semanticLabel: w.place(p),
               ),
           ],
           selectedIndex: c.place.index,
@@ -236,10 +254,14 @@ class _WorkspaceState extends State<_Workspace> {
                       onPressed: addTime,
                     ),
                   )
-                : CyberdeckButton.primary(
-                    icon: const Icon(LucideIcons.plus),
-                    onPressed: addTime,
-                    child: Text(w.addEntry),
+                : StintFit(
+                    names: [w.addEntry],
+                    letters: 10,
+                    child: CyberdeckButton.primary(
+                      icon: const Icon(LucideIcons.plus),
+                      onPressed: addTime,
+                      child: Text(w.addEntry),
+                    ),
                   ),
           ),
           // The side column's foot: the account.

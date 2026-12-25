@@ -70,4 +70,36 @@ void main() {
     expect(of('first').left, 410);
     expect(of('second').left, 0);
   });
+
+  testWidgets('A name longer than its part has room for grows less', (
+    tester,
+  ) async {
+    Future<double> scaleOf(double scale, List<String> names) async {
+      late double seen;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: StintFit(
+            names: names,
+            letters: 10,
+            child: Builder(
+              builder: (context) {
+                seen = MediaQuery.textScalerOf(context).scale(1);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      return seen;
+    }
+
+    // Ten letters, or five Chinese characters, have room for any size.
+    expect(await scaleOf(2, ['Add entry', '添加记录项']), 2);
+    // A longer one stops where it is as wide as ten letters at twice theirs.
+    expect(await scaleOf(2, ['Add entry', 'Añadir registro']), 20 / 15);
+    expect(await scaleOf(1, ['Añadir registro']), 1);
+    // However long, it never sets smaller than the look's own size.
+    expect(await scaleOf(1, ['Añadir un registro de tiempo']), 1);
+  });
 }

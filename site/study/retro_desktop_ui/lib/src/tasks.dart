@@ -126,8 +126,7 @@ extension _TaskDesk on _WorkspaceState {
               ),
               LayoutBuilder(
                 builder: (ctx, b) {
-                  final filterName =
-                      '${w.filters} (${w.number(c.filters.count)})';
+                  final filterName = w.filtersKey(c.filters.count);
                   final names = c.selecting
                       ? [w.stopSelecting, w.selectAll]
                       : [filterName, w.select];

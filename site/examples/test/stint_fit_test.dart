@@ -115,10 +115,10 @@ void main() {
         for (final size in [phone, desktop]) {
           // Readings English shows at this width show in every language.
           final shownIn = <Place, bool>{};
-          // The test runner has no Japanese face, and no Arabic one where a
+          // The test runner has no Chinese face, and no Arabic one where a
           // look brings none (the web fetches Noto): those widths are a
-          // stand-in's, so the browser walk checks Arabic and Japanese.
-          for (final language in const [StintLanguage.en, StintLanguage.de]) {
+          // stand-in's, so the browser walk checks Arabic and Chinese.
+          for (final language in const [StintLanguage.en, StintLanguage.es]) {
             final w = StintWords(language);
             for (final place in [Place.today, Place.tasks, Place.time]) {
               final where =
@@ -171,15 +171,16 @@ void main() {
         expect(problems, isEmpty);
       });
 
-      // German's place for the timesheet, 'Zeiterfassung' (or 'Stunden' in a
-      // slot too narrow for it), is as whole as its neighbours: whole at 1x,
-      // and at 1.5x and 2x wherever the navigation keeps its labels whole.
-      testWidgets('the Time place whole in German at 1x, 1.5x and 2x', (
+      // Spanish's longest place, 'Proyectos', is as whole as its neighbours:
+      // whole at 1x, and at 1.5x and 2x wherever the navigation keeps its
+      // labels whole. Not Liquid Glass's: its places are in the platform's
+      // face, which the test runner lacks; the stand-in's is wider.
+      testWidgets('the places whole in Spanish at 1x, 1.5x and 2x', (
         tester,
       ) async {
         final problems = <String>[];
-        const w = StintWords(StintLanguage.de);
-        final names = {w.time, w.timeShort};
+        const w = StintWords(StintLanguage.es);
+        final names = {w.place(Place.projects)};
         for (final size in [phone, desktop]) {
           for (final scale in [1.0, 1.5, 2.0]) {
             for (final place in [Place.today, Place.time]) {
@@ -188,7 +189,7 @@ void main() {
                 look,
                 StintLaunch(
                   place: place,
-                  language: StintLanguage.de,
+                  language: StintLanguage.es,
                   scale: scale,
                 ),
                 size,
@@ -197,8 +198,8 @@ void main() {
               }
               final texts = visibleParagraphs(tester);
               // Where a neighbour breaks too, the bar is too narrow for any
-              // German word at this scale: the look's to answer.
-              final neighbours = {w.today, w.tasks, w.settings};
+              // Spanish word at this scale: the look's to answer.
+              final neighbours = {w.today, w.tasks, w.time, w.settings};
               final crowded = texts.any(
                 (p) =>
                     neighbours.contains(plain(p).trim()) &&
@@ -228,7 +229,7 @@ void main() {
           }
         }
         expect(problems, isEmpty);
-      });
+      }, skip: look == 'liquid_glass');
 
       testWidgets('Changes saved clear of the phone Save foot', (tester) async {
         const w = StintWords();

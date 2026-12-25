@@ -397,7 +397,11 @@ extension _TimeAndSettings on _WorkspaceState {
             value: p.weekTarget / 60,
             min: 5,
             max: 60,
-            majorEvery: 5,
+            // In larger text every other number, so that none meets the
+            // next.
+            majorEvery: MediaQuery.textScalerOf(context).scale(1) > 1.15
+                ? 10
+                : 5,
             format: (hours, _) => w.duration((hours * 60).round()),
             semanticLabel: w.weekTarget,
             onChanged: (hours) =>

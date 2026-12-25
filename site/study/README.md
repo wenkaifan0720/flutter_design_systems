@@ -8,7 +8,7 @@ Each directory is a member of the site's Flutter workspace. Run `flutter pub get
 
 ## Checks
 
-Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses. CI runs it whenever `site/` changes.
+Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, including the shared Today check and the shared check of the parts an edition uses, and opens every page of every edition in English, Spanish and Arabic to see that no line ends inside a word. CI runs it whenever `site/` changes.
 
 ## Click-through check
 
@@ -47,13 +47,13 @@ Future<Widget> openStudy(String look, StintLaunch launch) async {
 }
 ```
 
-For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The standalone app accepts URLs such as `/?page=detail&theme=night&lang=ja&scale=2` and `/#/tasks?state=error`. To share one set of preferences between several apps, or to change them while an app runs, give each launch `launch.sharing(settings)`: the app reads and writes that `StintSettings` and leaves it to its owner to dispose.
+For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The standalone app accepts URLs such as `/?page=detail&theme=night&lang=zh&scale=2` and `/#/tasks?state=error`. To share one set of preferences between several apps, or to change them while an app runs, give each launch `launch.sharing(settings)`: the app reads and writes that `StintSettings` and leaves it to its owner to dispose.
 
 | Parameter | Values |
 | --- | --- |
 | `page` | `today`, `tasks`, `detail`, `comments`, `projects`, `project`, `team`, `time`, `report`, `settings`. `project` opens the field guide's page. Material and Cupertino have no report and open `time`. |
 | `brightness` or `theme` | `system`, `day`, `night` |
-| `lang` | `en`, `ar`, `ja`, `de` |
+| `lang` | `en`, `ar`, `zh`, `es`. Any other opens English. |
 | `dir` | `rtl` opens Arabic, kept for older links |
 | `scale` | 1 to 2, or omit to follow the platform |
 | `density` | `standard`, `compact` |

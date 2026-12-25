@@ -42,7 +42,10 @@ extension _TimeAndSettings on _WorkspaceState {
                     spacing: SketchSpacing.huge,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 280, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 400 : 280,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[
@@ -144,7 +147,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final gauge = SketchGauge(
       value: hours,
       max: full,
-      label: w.weekTotal,
+      // Its ring has no room for a long name.
+      label: w.weekTotalShort,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 160 * scale.clamp(1, 1.6),

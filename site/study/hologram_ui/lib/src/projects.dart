@@ -67,12 +67,16 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The place's two views, under its bar.
-  Widget get _projectTabs => HologramTabs(
-    key: projectTabs,
-    semanticLabel: w.projects,
-    selectedIndex: c.projectView.index,
-    onChanged: (i) => c.showProjects(ProjectView.values[i]),
-    tabs: [Text(w.projects), Text(w.team)],
+  Widget get _projectTabs => StintFit(
+    names: [w.projects, w.team],
+    letters: 7,
+    child: HologramTabs(
+      key: projectTabs,
+      semanticLabel: w.projects,
+      selectedIndex: c.projectView.index,
+      onChanged: (i) => c.showProjects(ProjectView.values[i]),
+      tabs: [Text(w.projects), Text(w.team)],
+    ),
   );
 
   HologramAppBar get _projectsBar =>
@@ -110,7 +114,10 @@ extension _Projects on _WorkspaceState {
                         children: [
                           for (final plan in c.projectsFor(client.id))
                             HologramListRow(
-                              title: Text(c.projectName(plan.project)),
+                              title: Text(
+                                c.projectName(plan.project),
+                                maxLines: 2,
+                              ),
                               subtitle: Text(
                                 w.metaLine([
                                   w.stageName(plan.stage),
@@ -120,7 +127,11 @@ extension _Projects on _WorkspaceState {
                                   ),
                                 ]),
                               ),
-                              trailing: _people(plan, size: 28, most: 3),
+                              // In large text the row is its words'; the project's page
+                              // shows its people.
+                              trailing: largeText(context)
+                                  ? null
+                                  : _people(plan, size: 28, most: 3),
                               onTap: () => c.openProject(plan.project),
                             ),
                         ],
@@ -292,12 +303,23 @@ extension _Projects on _WorkspaceState {
                       _people(plan),
                     ],
                   ),
-                  HologramStepProgress(
-                    steps: [
-                      for (final stage in ProjectStage.values)
-                        w.stageName(stage),
+                  StintSteps(
+                    names: [
+                      for (final s in ProjectStage.values) w.stageName(s),
                     ],
-                    currentStep: plan.stage.index,
+                    current: plan.stage.index,
+                    heard: w.stageOf(plan.stage),
+                    styleOf: (step) => type.caption.copyWith(
+                      color: step == plan.stage.index
+                          ? colors.ink
+                          : step < plan.stage.index
+                          ? colors.inkMuted
+                          : colors.inkFaint,
+                    ),
+                    builder: (names) => HologramStepProgress(
+                      steps: names,
+                      currentStep: plan.stage.index,
+                    ),
                   ),
                   if (next != null)
                     Align(

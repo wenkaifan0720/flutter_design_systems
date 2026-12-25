@@ -137,19 +137,19 @@ void main() {
   test('sizes and times read in each language', () {
     const en = StintWords(),
         ar = StintWords(StintLanguage.ar),
-        ja = StintWords(StintLanguage.ja),
-        de = StintWords(StintLanguage.de);
+        zh = StintWords(StintLanguage.zh),
+        es = StintWords(StintLanguage.es);
     expect(en.fileSize(884736), '864 KB');
     expect(en.fileSize(2516582), '2.4 MB');
     expect(en.fileSize(2 * 1024 * 1024), '2 MB');
     expect(en.fileSize(12 * 1024 * 1024 + 300000), '12 MB');
     expect(en.fileSize(200), '1 KB');
-    expect(de.fileSize(2516582), '2,4 MB');
+    expect(es.fileSize(2516582), '2,4 MB');
     expect(ar.fileSize(2516582), '٢٫٤ ميغابايت');
     final yesterday = atMinute(addDays(studyToday, -1), 17 * 60 + 32);
     // A no-break space keeps the time on its day's line.
-    expect(en.stamp(yesterday, studyMorning), 'Yesterday,\u00a017:32');
-    expect(ja.stamp(yesterday, studyMorning), '昨日\u00a017:32');
+    expect(en.stamp(yesterday, studyMorning), 'Yesterday, 17:32');
+    expect(zh.stamp(yesterday, studyMorning), '昨天 17:32');
     expect(en.uploading(0.4), 'Uploading, 40%');
   });
 }

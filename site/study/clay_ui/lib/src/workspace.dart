@@ -230,7 +230,17 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               ClayDestination(
                 icon: Icon(_places[p.index]),
-                label: Text(w.place(p)),
+                // On a phone, beside the coral ball, 'Proyectos' outgrows its
+                // place and the dock sets it smaller: all five stand smaller
+                // then, close to one size.
+                label: Text(
+                  w.place(p),
+                  style:
+                      w.language == StintLanguage.es &&
+                          width < ClayMetrics.railBreakpoint
+                      ? const TextStyle(fontSize: 10)
+                      : null,
+                ),
               ),
           ],
           selectedIndex: c.place.index,
@@ -243,7 +253,7 @@ class _WorkspaceState extends State<_Workspace> {
               ? LayoutBuilder(
                   builder: (ctx, box) {
                     // The key's words keep to one line: where the plus and
-                    // the words together outgrow the side bar (German), the
+                    // the words together outgrow the side bar (Spanish), the
                     // words stand alone.
                     final theme = ClayTheme.of(ctx);
                     final room =

@@ -390,12 +390,19 @@ class _WorkspaceState extends State<_Workspace> {
                       child: glyph,
                     ),
                     if (d.mode == RawNavigationMode.bar)
-                      ExpressiveText(
-                        item.label,
-                        role: ExpressiveTextRole.label,
-                        emphasized: selected,
-                        color: ink,
-                        textAlign: TextAlign.center,
+                      // On one line at any text size, as StintTitle sets a
+                      // name, and clear of the names beside it.
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: ExpressiveText(
+                            item.label,
+                            role: ExpressiveTextRole.label,
+                            emphasized: selected,
+                            color: ink,
+                          ),
+                        ),
                       ),
                   ],
                 ),

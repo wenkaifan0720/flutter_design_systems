@@ -133,7 +133,8 @@ extension _TimeConsole on _WorkspaceState {
     final gauge = StudioGauge(
       value: hours,
       max: full,
-      label: w.weekTotal,
+      // Its ring has no room for a long name.
+      label: w.weekTotalShort,
       valueFormat: w.hoursFormat,
       semanticValue: w.ofTarget(total, target),
       size: 160 * scale.clamp(1, 1.6),
@@ -598,7 +599,7 @@ class _DailyMeters extends StatelessWidget {
                 each(
                   (i) => Text(
                     short
-                        ? words.weekdayShort(days[i]).substring(0, 1)
+                        ? words.weekdayNarrow(days[i])
                         : words.weekdayShort(days[i]),
                     style: label,
                     textAlign: TextAlign.center,

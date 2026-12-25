@@ -132,10 +132,7 @@ extension _TaskDesk on _WorkspaceState {
                   anchor: wide && !c.selecting ? filtersPopover : null,
                   actions: [
                     if (!c.selecting)
-                      (
-                        label: '${w.filters} (${w.number(c.filters.count)})',
-                        act: filters,
-                      ),
+                      (label: w.filtersKey(c.filters.count), act: filters),
                     (
                       label: c.selecting ? w.stopSelecting : w.select,
                       act: () => c.toggleSelection(),

@@ -217,9 +217,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      // A phone's bar is too narrow for German's 'Zeiterfassung' and
-      // 'Einstellungen', and Arabic's 'الإعدادات': there they are 'Stunden'
-      // and 'Optionen', and 'الضبط'.
+      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
+      // 'الضبط'.
       final bar =
           HologramScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
@@ -246,8 +245,6 @@ class _WorkspaceState extends State<_Workspace> {
               HologramDestination(
                 icon: Icon(_places[p.index]),
                 label: switch (p) {
-                  Place.projects when bar => w.projectsShort,
-                  Place.time when bar => w.timeShort,
                   Place.settings when bar => w.settingsShort,
                   _ => w.place(p),
                 },

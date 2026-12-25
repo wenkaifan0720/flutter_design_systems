@@ -136,7 +136,7 @@ extension _ConsoleTime on _ConsoleState {
     final max = mins.fold(60, (a, b) => a > b ? a : b);
     // The figures' column is as wide as the widest figure's line, measured:
     // on the web a figure's intrinsic width runs short where its line takes
-    // a fallback face (Japanese), and its end stood past the pane's rule.
+    // a fallback face (Chinese), and its end stood past the pane's rule.
     final figures =
         grid.cellWidth +
         mins.fold(
@@ -212,6 +212,13 @@ extension _ConsoleTime on _ConsoleState {
   Widget configuration() {
     final p = c.settings;
     final grid = context.termGrid;
+    // The names' column: twelve cells, or the longest name ('Tamaño de texto').
+    final labels = [
+      w.appearance,
+      w.textSize,
+      w.languageLabel,
+      w.density,
+    ].fold(12, (cols, name) => math.max(cols, name.length));
     // On the start line beside the side bar, as Today's, Tasks' and Time's
     // headings stand (centred, it floated with its title mid-page).
     return Align(
@@ -232,7 +239,7 @@ extension _ConsoleTime on _ConsoleState {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       TermSelect.inline(
-                        labelCols: 12,
+                        labelCols: labels,
                         labelText: w.appearance,
                         value: p.appearance,
                         items: [
@@ -245,7 +252,7 @@ extension _ConsoleTime on _ConsoleState {
                         onChanged: (v) => p.update(() => p.appearance = v),
                       ),
                       TermSelect<double>.inline(
-                        labelCols: 12,
+                        labelCols: labels,
                         labelText: w.textSize,
                         value: p.scale ?? 0,
                         items: [
@@ -262,7 +269,7 @@ extension _ConsoleTime on _ConsoleState {
                             p.update(() => p.scale = v == 0 ? null : v),
                       ),
                       TermSelect<StintLanguage>.inline(
-                        labelCols: 12,
+                        labelCols: labels,
                         labelText: w.languageLabel,
                         value: p.language,
                         items: [
@@ -272,7 +279,7 @@ extension _ConsoleTime on _ConsoleState {
                         onChanged: (v) => p.update(() => p.language = v),
                       ),
                       TermSelect<bool>.inline(
-                        labelCols: 12,
+                        labelCols: labels,
                         labelText: w.density,
                         value: p.compact,
                         items: [

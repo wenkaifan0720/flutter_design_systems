@@ -333,12 +333,28 @@ extension _Projects on _WorkspaceState {
                               _people(plan),
                             ],
                           ),
-                          PolariscopeStepProgress(
-                            steps: [
-                              for (final stage in ProjectStage.values)
-                                w.stageName(stage),
+                          StintSteps(
+                            names: [
+                              for (final s in ProjectStage.values)
+                                w.stageName(s),
                             ],
                             current: plan.stage.index,
+                            heard: w.stageOf(plan.stage),
+                            inset: 4,
+                            styleOf: (step) => type.small.copyWith(
+                              color: step <= plan.stage.index
+                                  ? colors.ink
+                                  : colors.inkSoft,
+                              fontVariations: [
+                                FontVariation.weight(
+                                  step == plan.stage.index ? 620 : 500,
+                                ),
+                              ],
+                            ),
+                            builder: (names) => PolariscopeStepProgress(
+                              steps: names,
+                              current: plan.stage.index,
+                            ),
                           ),
                           if (next != null)
                             Align(

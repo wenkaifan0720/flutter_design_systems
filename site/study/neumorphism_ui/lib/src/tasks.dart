@@ -466,7 +466,7 @@ extension _TaskDesk on _WorkspaceState {
       icon: Icon(LucideIcons.listFilter),
       onPressed: onPressed,
       wide: wide,
-      child: Text('${w.filters} (${w.number(c.filters.count)})'),
+      child: Text(w.filtersKey(c.filters.count)),
     );
     if (!popover) return key(filters);
     return NeumorphicPopover(

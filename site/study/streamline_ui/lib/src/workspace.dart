@@ -302,9 +302,8 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
-      // A phone's bar is too narrow for German's 'Zeiterfassung' and
-      // 'Einstellungen', and Arabic's 'الإعدادات', at any size: there they
-      // are 'Stunden' and 'Optionen', and 'الضبط'.
+      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
+      // 'الضبط'.
       final bar =
           StreamlineScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
@@ -331,7 +330,6 @@ class _WorkspaceState extends State<_Workspace> {
               StreamlineDestination(
                 icon: StreamlineIcon(_places[p.index]),
                 label: switch (p) {
-                  Place.time when bar => w.timeShort,
                   Place.settings when bar => w.settingsShort,
                   _ => w.place(p),
                 },
@@ -519,3 +517,9 @@ class _ProjectCap extends StatelessWidget {
     );
   }
 }
+
+/// [tabs] with their names whole: the look's tabs share the bar in equal
+/// parts and cut a name too long for its own, so past a point large text
+/// grows them no further ('COMENTARIOS' and its count on a phone).
+Widget _wholeTabs(StreamlineTabBar tabs) =>
+    MediaQuery.withClampedTextScaling(maxScaleFactor: 1.2, child: tabs);

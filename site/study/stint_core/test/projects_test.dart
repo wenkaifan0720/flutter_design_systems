@@ -117,12 +117,12 @@ void main() {
       'Enter whole hours, from 1 to 9,999.',
     );
     expect(
-      const StintWords(StintLanguage.de).budgetError,
-      'Gib ganze Stunden ein, von 1 bis 9.999.',
+      const StintWords(StintLanguage.es).budgetError,
+      'Escribe horas enteras, de 1 a 9999.',
     );
     expect(
-      const StintWords(StintLanguage.ja).budgetError,
-      '時間は1〜9,999の整数で入力してください。',
+      const StintWords(StintLanguage.zh).budgetError,
+      '请输入 1 到 9,999 之间的整数。',
     );
     expect(
       const StintWords(StintLanguage.ar).budgetError,
@@ -160,16 +160,16 @@ void main() {
   });
 
   test('the Projects words read in each language', () {
-    const ar = StintWords(StintLanguage.ar), ja = StintWords(StintLanguage.ja);
+    const ar = StintWords(StintLanguage.ar), zh = StintWords(StintLanguage.zh);
     expect(ar.usedOfBudget(118 * 60, 160 * 60), '١١٨\u00a0س من ١٦٠\u00a0س');
-    expect(ja.moveTo(ProjectStage.review), '「レビュー」に進める');
+    expect(zh.moveTo(ProjectStage.review), '进入“审核”阶段');
     expect(
       const StintWords().moveTo(ProjectStage.delivered),
       'Mark as delivered',
     );
     expect(
-      const StintWords(StintLanguage.de).place(Place.projects),
-      'Projekte',
+      const StintWords(StintLanguage.es).place(Place.projects),
+      'Proyectos',
     );
   });
 }

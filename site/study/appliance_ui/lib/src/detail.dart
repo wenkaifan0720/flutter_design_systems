@@ -258,26 +258,30 @@ class _EditorState extends State<_TaskEditor> {
                   if (!draft.isNew)
                     // The count of what is unread lights in its window beside
                     // Comments.
-                    ApplianceTabBar(
-                      value: c.taskView,
-                      expand: true,
-                      onChanged: c.showTask,
-                      tabs: [
-                        ApplianceSegment(
-                          value: TaskView.details,
-                          label: Text(w.details),
-                        ),
-                        ApplianceSegment(
-                          value: TaskView.comments,
-                          label: Text(w.comments),
-                          badge: unread == 0
-                              ? null
-                              : ApplianceBadge(Text(w.number(unread))),
-                          semanticLabel: unread == 0
-                              ? null
-                              : '${w.comments}${w.unreadSuffix(unread)}',
-                        ),
-                      ],
+                    StintFit(
+                      names: [w.details, w.comments],
+                      letters: 8,
+                      child: ApplianceTabBar(
+                        value: c.taskView,
+                        expand: true,
+                        onChanged: c.showTask,
+                        tabs: [
+                          ApplianceSegment(
+                            value: TaskView.details,
+                            label: Text(w.details),
+                          ),
+                          ApplianceSegment(
+                            value: TaskView.comments,
+                            label: Text(w.comments),
+                            badge: unread == 0
+                                ? null
+                                : ApplianceBadge(Text(w.number(unread))),
+                            semanticLabel: unread == 0
+                                ? null
+                                : '${w.comments}${w.unreadSuffix(unread)}',
+                          ),
+                        ],
+                      ),
                     ),
                   if (commenting) ...[
                     _comments(),

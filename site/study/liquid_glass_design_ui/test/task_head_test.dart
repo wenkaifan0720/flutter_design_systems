@@ -63,7 +63,7 @@ void main() {
 
   for (final width in const [640.0, 780.0, 1100.0, 1440.0]) {
     testWidgets("a task's views stand in the middle of the bar, ${width.round()} wide", (tester) async {
-      for (final language in const [StintLanguage.en, StintLanguage.de, StintLanguage.ar]) {
+      for (final language in const [StintLanguage.en, StintLanguage.es, StintLanguage.ar]) {
         for (final page in const ['detail', 'comments']) {
           final where = '$page in ${language.name} at $width';
           final w = await open(tester, 'page=$page', width, language: language);
@@ -102,7 +102,7 @@ void main() {
 
   testWidgets('after a save the bar says so before the check, and the views stay in the middle', (tester) async {
     for (final width in const [640.0, 1440.0]) {
-      for (final language in const [StintLanguage.en, StintLanguage.de, StintLanguage.ar]) {
+      for (final language in const [StintLanguage.en, StintLanguage.es, StintLanguage.ar]) {
         final where = '${language.name} at $width';
         final w = await open(tester, 'page=detail', width, language: language);
         await tester.enterText(find.byType(EditableText).first, 'Proof the studio map again');
@@ -125,7 +125,7 @@ void main() {
 
   testWidgets('where large words leave the views no room in the bar they go under the title, as on a phone', (tester) async {
     // (The test's font is wider than Roboto, which leaves them room at any size of text.)
-    for (final (query, width, language) in const [('page=comments&scale=2', 600.0, StintLanguage.de), ('page=detail', 402.0, StintLanguage.en), ('page=comments', 440.0, StintLanguage.en)]) {
+    for (final (query, width, language) in const [('page=comments&scale=2', 600.0, StintLanguage.es), ('page=detail', 402.0, StintLanguage.en), ('page=comments', 440.0, StintLanguage.en)]) {
       final where = '$query at $width';
       final w = await open(tester, query, width, language: language);
       expect(views, findsOneWidget, reason: where);

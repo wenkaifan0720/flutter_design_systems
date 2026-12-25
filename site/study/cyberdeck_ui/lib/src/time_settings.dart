@@ -38,7 +38,10 @@ extension _TimeAndSettings on _WorkspaceState {
                     spacing: CyberdeckSpacing.extraLarge,
                     children: [
                       Expanded(child: tabs),
-                      SizedBox(width: 280, child: _weekSwitcher()),
+                      SizedBox(
+                        width: largeText(context) ? 340 : 280,
+                        child: _weekSwitcher(),
+                      ),
                     ],
                   )
                 else ...[
@@ -137,13 +140,17 @@ extension _TimeAndSettings on _WorkspaceState {
     final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
     final (:hours, scale: full) = c.weekProgress;
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    final gauge = CyberdeckGauge(
-      value: hours,
-      max: full,
-      label: w.weekTotal,
-      valueFormat: w.hoursFormat,
-      semanticValue: w.ofTarget(total, target),
-      size: 160 * scale.clamp(1, 1.6),
+    // The gauge grows to 1.6 times its size at most, its words no further.
+    final gauge = MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.6,
+      child: CyberdeckGauge(
+        value: hours,
+        max: full,
+        label: w.weekTotal,
+        valueFormat: w.hoursFormat,
+        semanticValue: w.ofTarget(total, target),
+        size: 160 * scale.clamp(1, 1.6),
+      ),
     );
     final goal = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

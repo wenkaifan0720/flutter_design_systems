@@ -451,23 +451,25 @@ class _EditorState extends State<_Editor> {
                           const SizedBox(height: 8),
                         ],
                         if (!d.isNew)
-                          StreamlineTabBar(
-                            semanticLabel: w.taskDetail,
-                            tabs: [
-                              StreamlineTab(label: w.details),
-                              StreamlineTab(
-                                label: w.comments,
-                                badge: switch (c.unread(t.id)) {
-                                  0 => null,
-                                  final n => StreamlineBadge(
-                                    label: w.number(n),
-                                    semanticLabel: w.unreadCount(n),
-                                  ),
-                                },
-                              ),
-                            ],
-                            selectedIndex: c.taskView.index,
-                            onChanged: (i) => c.showTask(TaskView.values[i]),
+                          _wholeTabs(
+                            StreamlineTabBar(
+                              semanticLabel: w.taskDetail,
+                              tabs: [
+                                StreamlineTab(label: w.details),
+                                StreamlineTab(
+                                  label: w.comments,
+                                  badge: switch (c.unread(t.id)) {
+                                    0 => null,
+                                    final n => StreamlineBadge(
+                                      label: w.number(n),
+                                      semanticLabel: w.unreadCount(n),
+                                    ),
+                                  },
+                                ),
+                              ],
+                              selectedIndex: c.taskView.index,
+                              onChanged: (i) => c.showTask(TaskView.values[i]),
+                            ),
                           ),
                         const SizedBox(height: 12),
                         if (commenting)

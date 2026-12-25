@@ -239,31 +239,14 @@ class _WorkspaceState extends State<_Workspace> {
           // from any place. Over the rail a square key, in the side column a
           // key with words.
           action: addKey,
-          // The column's key keeps its words whole: where they, the plus (18,
-          // and 8 to the words) and the key's ends (18 each) overrun the
-          // column, the words stand alone, and where even they overrun, the
-          // rail's square key stands in.
-          wideAction: LayoutBuilder(
-            builder: (context, box) {
-              final words = textWidth(
-                context,
-                w.addEntry,
-                SketchTheme.of(context).textTheme.label,
-              );
-              if (words + 36 > box.maxWidth) {
-                return Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: addKey,
-                );
-              }
-              return SketchButton.primary(
-                icon: words + 18 + 8 + 36 <= box.maxWidth
-                    ? const Icon(LucideIcons.plus)
-                    : null,
-                onPressed: addTime,
-                child: Text(w.addEntry),
-              );
-            },
+          wideAction: StintFit(
+            names: [w.addEntry],
+            letters: 10,
+            child: SketchButton.primary(
+              icon: const Icon(LucideIcons.plus),
+              onPressed: addTime,
+              child: Text(w.addEntry),
+            ),
           ),
           // The side column's foot: the account.
           sideFooter: _AccountKey(

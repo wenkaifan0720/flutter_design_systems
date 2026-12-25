@@ -243,8 +243,7 @@ extension _TaskPages on _WorkspaceState {
   /// on Apply.
   Widget filtersRow(bool wide) {
     Widget row(VoidCallback openFilters) => _Actions([
-      if (!c.selecting)
-        ('${w.filters} (${w.number(c.filters.count)})', openFilters),
+      if (!c.selecting) (w.filtersKey(c.filters.count), openFilters),
       (c.selecting ? w.stopSelecting : w.select, () => c.toggleSelection()),
       if (c.selecting) (w.selectAll, c.selectResults),
     ]);

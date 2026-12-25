@@ -442,7 +442,15 @@ extension _Today on _WorkspaceState {
                     for (final r in readouts) Row(children: [r]),
                   ],
                 )
-              : Row(spacing: 12, children: readouts),
+              // Hours that take a second line (in Chinese) grow their well;
+              // the other stands as tall.
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: readouts,
+                  ),
+                ),
         ),
         NeumorphicGrow(
           child: _DayColumns(

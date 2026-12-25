@@ -33,7 +33,9 @@ class StintSideAvatar extends StatelessWidget {
         alignment: AlignmentDirectional.centerStart,
         maxWidth: double.infinity,
         fit: OverflowBoxFit.deferToChild,
-        child: child,
+        // At its own size in larger text too: grown with the words it would
+        // stand under them.
+        child: MediaQuery.withNoTextScaling(child: child),
       ),
     ),
   );

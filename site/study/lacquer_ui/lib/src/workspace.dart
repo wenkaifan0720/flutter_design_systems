@@ -180,10 +180,31 @@ class _WorkspaceState extends State<_Workspace> {
     ),
   };
 
+  /// The words of a phone's bar in large text: at the largest size that keeps
+  /// the longest place whole in its fifth, one size for all five.
+  TextStyle? _barWords(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    if (width >= 600) return null;
+    const size = 11.5;
+    final style = LacquerTheme.of(context).textTheme.body.copyWith(
+      fontSize: size,
+      fontWeight: FontWeight.w500,
+      letterSpacing: 0.3,
+    );
+    final longest = Place.values
+        .map((p) => textWidth(context, w.place(p), style))
+        .reduce(math.max);
+    final room = width / Place.values.length - 9;
+    return longest <= room
+        ? null
+        : TextStyle(fontSize: size * room / longest, letterSpacing: 0);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
+      final places = _barWords(ctx);
       if (!c.signedIn) {
         return LacquerScreen(
           body: LacquerStatusView(
@@ -220,7 +241,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               LacquerDestination(
                 icon: Icon(_places[p.index]),
-                label: Text(w.place(p)),
+                label: Text(w.place(p), style: places),
               ),
           ],
           selectedIndex: c.place.index,

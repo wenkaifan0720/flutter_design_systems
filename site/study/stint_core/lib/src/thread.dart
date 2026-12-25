@@ -146,7 +146,7 @@ class _CommentFieldState extends State<CommentField> {
     final enter =
         event.logicalKey == LogicalKeyboardKey.enter ||
         event.logicalKey == LogicalKeyboardKey.numpadEnter;
-    // Enter also ends a word being composed, as Japanese is typed: that one
+    // Enter also ends a word being composed, as Chinese is typed: that one
     // stays with the input method.
     if (!enter ||
         event is KeyUpEvent ||

@@ -305,12 +305,14 @@ extension _TimesAndPreferences on _BookState {
 }
 
 /// [range] with a break only between its two dates, or before the month they
-/// share ("16–22 Nov").
+/// share ("16–22 Nov"). A Chinese date is whole as it is.
 String _unbrokenDates(String range) => range.contains(' – ')
     ? range
           .split(' – ')
           .map((date) => date.replaceAll(' ', '\u00a0'))
           .join(' – ')
+    : range.contains('日')
+    ? range
     : range.replaceFirst('–', '\u2060–\u2060');
 
 class _EntryForm extends StatefulWidget {

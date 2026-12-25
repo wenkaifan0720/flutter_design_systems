@@ -1195,7 +1195,7 @@ extension _MacPages on _Desk {
             ),
           ),
         ),
-        // So wide at most that a Japanese name leaves it room.
+        // So wide at most that a long name leaves it room.
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 196), child: _projectViews()),
       ],
     ),
@@ -1861,7 +1861,12 @@ extension _MacPages on _Desk {
                             title: w.text(e.note),
                             beside: c.projectName(e.project),
                             trailing: Text(w.duration(e.end - e.start), softWrap: false, style: _Mac.body.copyWith(color: soft)),
-                            trailingWide: 60,
+                            // "2 h 15 min" and "2 小时 15 分钟" are wider than "2h 15m".
+                            trailingWide: switch (w.language) {
+                              StintLanguage.zh => 92,
+                              StintLanguage.es => 74,
+                              _ => 60,
+                            },
                           ),
                     ],
                   ),

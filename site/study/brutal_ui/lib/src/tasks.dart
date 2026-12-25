@@ -445,9 +445,7 @@ extension _Tasks on _StudioState {
     final f = c.filters;
     Widget key(VoidCallback onPressed) => BrutalButton(
       onPressed: onPressed,
-      child: Text(
-        f.count == 0 ? w.filters : '${w.filters} (${w.number(f.count)})',
-      ),
+      child: Text(f.count == 0 ? w.filters : w.filtersKey(f.count)),
     );
     if (!wide) return key(filters);
     return BrutalPopover(

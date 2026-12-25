@@ -22,8 +22,16 @@ class _WeekSummary extends StatelessWidget {
       final hours = words.duration(minutes);
       final compact = room < 380;
       final stack = room < 230;
-      // Side by side in a narrow column, a tile's label takes the whole line.
-      final icons = stack || room >= 340;
+      // Side by side in a narrow column, or where its words need it (Spanish),
+      // a tile's label takes the whole line.
+      final label = context.minimalTheme.label;
+      final beside = (box.maxWidth - 8) / 2 - 48;
+      final icons =
+          stack ||
+          room >= 340 &&
+              [words.openTasks, words.hoursThisWeek].every(
+                (s) => textWidth(context, s.toUpperCase(), label) <= beside,
+              );
       final tiles = [
         MinimalStat(
           key: const ValueKey('today-stat-tasks'),

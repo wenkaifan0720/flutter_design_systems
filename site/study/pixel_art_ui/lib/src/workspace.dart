@@ -295,9 +295,7 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
-      // A phone's bar is too narrow for German's 'Zeiterfassung' and
-      // 'Einstellungen', and Arabic's 'الإعدادات', at any size: there they
-      // are 'Stunden' and 'Optionen', and 'الضبط'.
+      // A phone's bar is too narrow for Arabic's names with their article.
       final bar =
           PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
@@ -323,11 +321,7 @@ class _WorkspaceState extends State<_Workspace> {
             for (final p in Place.values)
               PixelDestination(
                 icon: PixelIcon(_places[p.index]),
-                label: switch (p) {
-                  Place.time when bar => w.timeShort,
-                  Place.settings when bar => w.settingsShort,
-                  _ => w.place(p),
-                },
+                label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
           selectedIndex: c.place.index,

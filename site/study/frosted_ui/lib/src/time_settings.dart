@@ -220,7 +220,7 @@ extension _Timesheet on _WorkspaceState {
                                   ),
                                   Text(
                                     short
-                                        ? w.weekdayShort(day).substring(0, 1)
+                                        ? w.weekdayNarrow(day)
                                         : w.weekdayShort(day),
                                     style: glass.textTheme.labelMedium,
                                     textAlign: TextAlign.center,
