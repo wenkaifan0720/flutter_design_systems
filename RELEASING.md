@@ -31,7 +31,9 @@ Packages are tested on their least Flutter version and on the latest stable.
    stage (`tool/stage.sh`): the archive pub would upload, which must resolve from pub.dev on its own, its example
    beside it, and analyze clean.
 3. Merge it once CI passes. CI runs again on the push to `main`.
-4. Once that run passes, the maintainer runs `tool/release.sh` on that commit. It releases every package whose
+4. On the latest stable Flutter, [pana](https://pub.dev/packages/pana), the tool behind pub.dev's points, gives every
+   package that goes out its full points: `pana --exit-code-threshold 0 <dir>/<package>` on its stage.
+5. Once the run on `main` passes, the maintainer runs `tool/release.sh` on that commit. It releases every package whose
    version pub.dev does not have yet: ui_core first, then ui_core_test, then the rest. For each it checks the version
    and CHANGELOG, waits until pub.dev serves what the package needs from the same run, stages it, publishes the stage
    and tags the commit `<package>-v<version>` (`ui_core-v3.1.0`). `tool/release.sh <package>...` releases only

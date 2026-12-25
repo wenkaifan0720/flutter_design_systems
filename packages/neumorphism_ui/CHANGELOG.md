@@ -1,3 +1,7 @@
+## 5.5.2
+
+- The API reference on pub.dev is whole again. It broke off in 5.5.0 and 5.5.1, and most classes had no page.
+
 ## 5.5.1
 
 ### Fixed

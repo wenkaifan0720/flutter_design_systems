@@ -732,7 +732,7 @@ class _LineProgressPainter extends CustomPainter {
 /// NeumorphicSkeleton.lines(3)
 /// ```
 class NeumorphicSkeleton extends StatelessWidget {
-  /// Creates a [NeumorphicSkeleton.lines].
+  /// Creates the shape of [lines] lines of text.
   const NeumorphicSkeleton.lines(
     this.lines, {
     super.key,
@@ -742,7 +742,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(lines > 0);
 
-  /// Creates a [NeumorphicSkeleton.box].
+  /// Creates the shape of a picture, [aspect] times as wide as it is high.
   const NeumorphicSkeleton.box({
     super.key,
     this.style,
@@ -752,7 +752,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(aspect != null && aspect > 0);
 
-  /// Creates a [NeumorphicSkeleton.row].
+  /// Creates the shape of a list row: a picture and two lines of text beside it.
   const NeumorphicSkeleton.row({super.key, this.style, this.semanticLabel})
     : lines = 2,
       aspect = null,

@@ -917,7 +917,7 @@ class NeumorphicMenuItem<T> {
     this.danger = false,
   }) : divider = false;
 
-  /// Creates a [NeumorphicMenuItem.divider].
+  /// Creates a divider between two choices.
   const NeumorphicMenuItem.divider()
     : value = null,
       label = null,
