@@ -412,7 +412,8 @@ class SketchListTile extends StatelessWidget {
   /// reader reaches it apart from the row, and its press runs it, not the row.
   final Widget? trailing;
 
-  /// Words at its end, before the chevron ("Daily").
+  /// Words at its end, before the chevron ("Daily"), or under the title where
+  /// they leave it no room for its longest word.
   final String? value;
 
   /// Below this many dp per unit of text scale, [value] stands under the
@@ -517,45 +518,49 @@ class SketchListTile extends StatelessWidget {
                       const SizedBox(width: SketchSpacing.medium + 2),
                     ],
                     Expanded(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: _underLast(
-                          shown: states.contains(WidgetState.focused),
-                          seed: sketchSeed(titleText),
-                          [
-                            DefaultTextStyle(
-                              style: theme.textTheme.body
-                                  .merge(layered.textStyle)
-                                  .copyWith(color: words),
-                              child: title,
-                            ),
-                            if (subtitle != null)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.bodySmall.copyWith(
-                                    color: off ? c.disabledText : null,
+                      child: RawBesideOrUnder(
+                        spacing: SketchSpacing.medium,
+                        // Clear of the focus zigzag under the words above it.
+                        underSpacing: 6,
+                        end: value == null || valueUnder
+                            ? null
+                            : Text(value!, style: theme.textTheme.bodySmall),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: _underLast(
+                            shown: states.contains(WidgetState.focused),
+                            seed: sketchSeed(titleText),
+                            [
+                              DefaultTextStyle(
+                                style: theme.textTheme.body
+                                    .merge(layered.textStyle)
+                                    .copyWith(color: words),
+                                child: title,
+                              ),
+                              if (subtitle != null)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.bodySmall.copyWith(
+                                      color: off ? c.disabledText : null,
+                                    ),
+                                    child: subtitle!,
                                   ),
-                                  child: subtitle!,
                                 ),
-                              ),
-                            if (value != null && valueUnder)
-                              Padding(
-                                padding: const EdgeInsets.only(top: 2),
-                                child: Text(
-                                  value!,
-                                  style: theme.textTheme.bodySmall,
+                              if (value != null && valueUnder)
+                                Padding(
+                                  padding: const EdgeInsets.only(top: 2),
+                                  child: Text(
+                                    value!,
+                                    style: theme.textTheme.bodySmall,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                    if (value != null && !valueUnder) ...[
-                      const SizedBox(width: SketchSpacing.medium),
-                      Text(value!, style: theme.textTheme.bodySmall),
-                    ],
                     if (trailing != null) ...[
                       const SizedBox(width: SketchSpacing.medium),
                       trailing!,

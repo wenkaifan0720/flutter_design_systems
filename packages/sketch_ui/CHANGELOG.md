@@ -3,6 +3,9 @@
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.
   On a phone on its side it showed a week or two, and the rest of the month was out of reach. It opens with the chosen
   day's week in view, or today's.
+- `SketchListTile.value` stands under the title, whole, where it leaves the title no room for its longest word: a long
+  e-mail address on a phone. The title broke inside its word, and the value ran off the row. A row with room for both
+  looks as it did. Asks for ui_core ^3.12.0.
 
 ## 5.3.1
 
