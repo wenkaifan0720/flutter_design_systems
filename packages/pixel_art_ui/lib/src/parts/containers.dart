@@ -196,7 +196,8 @@ class PixelListTile extends StatelessWidget {
   /// A glyph, an avatar or a control at the start.
   final Widget? leading;
 
-  /// A glyph, words or a control at the end.
+  /// A glyph, words or a control at the end, or under the title where it
+  /// leaves the title no room for its longest word.
   /// On a row that presses, a control there keeps a node of its own: a screen
   /// reader reaches it apart from the row, and its press runs it, not the row.
   final Widget? trailing;
@@ -286,37 +287,41 @@ class PixelListTile extends StatelessWidget {
             children: [
               if (lead != null) ...[lead, const PixelGapX(4)],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    pixelLabel(
-                      title,
-                      style: theme.textTheme.body,
-                      color: ink,
-                      maxLines: 2,
-                    ),
-                    if (subtitle case final words?)
+                child: RawBesideOrUnder(
+                  spacing: 3 * u,
+                  underSpacing: u,
+                  end: end == null
+                      ? null
+                      : DefaultTextStyle.merge(
+                          style: theme.textTheme.caption.copyWith(color: sub),
+                          // A flat key at rest on the chosen fill takes its
+                          // words' ink: in the key's own it vanished on the
+                          // fill.
+                          child: selected && !disabled
+                              ? PixelOnFill(ink: fill.onFace, child: end)
+                              : end,
+                        ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
                       pixelLabel(
-                        words,
-                        style: theme.textTheme.caption,
-                        color: sub,
-                        maxLines: 3,
+                        title,
+                        style: theme.textTheme.body,
+                        color: ink,
+                        maxLines: 2,
                       ),
-                  ],
+                      if (subtitle case final words?)
+                        pixelLabel(
+                          words,
+                          style: theme.textTheme.caption,
+                          color: sub,
+                          maxLines: 3,
+                        ),
+                    ],
+                  ),
                 ),
               ),
-              if (end != null) ...[
-                const PixelGapX(3),
-                DefaultTextStyle.merge(
-                  style: theme.textTheme.caption.copyWith(color: sub),
-                  // A flat key at rest on the chosen fill takes its words'
-                  // ink: in the key's own it vanished on the fill.
-                  child: selected && !disabled
-                      ? PixelOnFill(ink: fill.onFace, child: end)
-                      : end,
-                ),
-              ],
             ],
           ),
         ),
