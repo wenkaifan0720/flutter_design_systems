@@ -689,7 +689,7 @@ final class Fluent2ThemeData with Diagnosticable {
   /// ([colors], [sharedColors], the 16-shade [brandVariants] and the page's
   /// [background]) are required; the rest default to Fluent's own for
   /// [brightness]: the acrylic, the neutral and brand elevations (from the
-  /// colours' shadow text colours), the web flavour, Selawik, Fluent's corners and
+  /// colours' shadow text colours), the web flavour, Fluent2 Text, Fluent's corners and
   /// empty component themes. Every value is drawn as given.
   /// [Fluent2ThemeData.lapis] and [Fluent2ThemeData.from] build one for you.
   ///
@@ -874,7 +874,7 @@ final class Fluent2ThemeData with Diagnosticable {
   /// How compact the controls stand; [Fluent2Density.standard] unless set.
   final Fluent2Density density;
 
-  /// The typeface and size scale of the type ramp; Selawik at Fluent's sizes
+  /// The typeface and size scale of the type ramp; Fluent2 Text at Fluent's sizes
   /// unless set.
   final Fluent2Typeface typeface;
 
@@ -1444,11 +1444,11 @@ final class Fluent2ThemeData with Diagnosticable {
   static RawShapeScheme _shapeSchemeOf(Fluent2Flavor flavor) =>
       flavor == Fluent2Flavor.windows ? windowsShapeScheme : defaultShapeScheme;
 
-  /// The bundled surface: Selawik, the open stand-in for Fluent's system surface
+  /// The bundled surface: Fluent2 Text, the open stand-in for Fluent's system surface
   /// (metric compatible), in its regular, semibold and bold files.
   static const String face = fluent2FontPackage == null
-      ? 'Selawik'
-      : 'packages/$fluent2FontPackage/Selawik';
+      ? 'Fluent2 Text'
+      : 'packages/$fluent2FontPackage/Fluent2 Text';
 
   /// A Fluent type style in the bundled typeface: [size] on a [line] px line at
   /// [weight], in [color], set with even leading so a line centres in its
@@ -2178,7 +2178,7 @@ extension Fluent2TextStyle on TextStyle {
   /// The stronger cut (Fluent's bold, 700).
   TextStyle get stronger => copyWith(fontWeight: FontWeight.w700);
 
-  /// Figures of one width (Selawik's digits are already tabular; the
+  /// Figures of one width (Fluent2 Text's digits are already tabular; the
   /// feature is set so a fallback surface lines up too).
   TextStyle get tabular =>
       copyWith(fontFeatures: const [FontFeature.tabularFigures()]);

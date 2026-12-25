@@ -209,7 +209,7 @@ _Place _measure(WidgetTester tester, String words, {bool capitals = false}) {
   var middle = line.center.dy;
   if (capitals) {
     // The capitals as drawn (the view's ratio is 1): the line's baseline
-    // on a whole pixel, the capitals Selawik's 1434/2048 of the size. The
+    // on a whole pixel, the capitals Fluent2 Text's 1434/2048 of the size. The
     // line is the words' own box (a paragraph, or the editable's line) where
     // it is painted, RawCapCenter's move included.
     RenderBox? words;

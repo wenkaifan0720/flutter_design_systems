@@ -1,7 +1,7 @@
 name: fluent2_design_ui
 description: >-
   Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, by day and night, on acrylic with Fluent icons.
-version: 5.3.2
+version: 5.4.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/fluent2/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui
@@ -45,13 +45,13 @@ dev_dependencies:
 
 flutter:
   fonts:
-    - family: Selawik
+    - family: Fluent2 Text
       fonts:
-        - asset: assets/fonts/Selawik-Regular.ttf
+        - asset: assets/fonts/Fluent2Text-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Selawik-Semibold.ttf
+        - asset: assets/fonts/Fluent2Text-Semibold.ttf
           weight: 600
-        - asset: assets/fonts/Selawik-Bold.ttf
+        - asset: assets/fonts/Fluent2Text-Bold.ttf
           weight: 700
     - family: Fluent2Icons
       fonts:

@@ -1,5 +1,5 @@
 /// Where Fluent 2's typefaces come from. An app built from this source bundles
-/// Selawik and the icon typefaces itself; the `fluent2_design_ui` package bundles them in the package, and its
+/// Fluent2 Text and the icon typefaces itself; the `fluent2_design_ui` package bundles them in the package, and its
 /// build sets [fluent2FontPackage] to its own name, which is the one line in
 /// which the package differs from this source.
 library;
@@ -12,12 +12,12 @@ import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? fluent2FontPackage = 'fluent2_design_ui';
 
-/// [family] under the name Flutter registers it by: `Selawik` when the app
-/// bundles it, `packages/fluent2_design_ui/Selawik` from the package. A test that
+/// [family] under the name Flutter registers it by: `Fluent2 Text` when the app
+/// bundles it, `packages/fluent2_design_ui/Fluent2 Text` from the package. A test that
 /// loads the typefaces itself loads them under this name.
 ///
 /// ```dart
-/// final loader = FontLoader(fluent2FontFamily('Selawik'))..addFont(bytes);
+/// final loader = FontLoader(fluent2FontFamily('Fluent2 Text'))..addFont(bytes);
 /// await loader.load();
 /// ```
 String fluent2FontFamily(String family) => fluent2FontPackage == null
@@ -27,7 +27,11 @@ String fluent2FontFamily(String family) => fluent2FontPackage == null
 /// The typefaces Fluent 2 bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
-  'Selawik': ['Selawik-Regular', 'Selawik-Semibold', 'Selawik-Bold'],
+  'Fluent2 Text': [
+    'Fluent2Text-Regular',
+    'Fluent2Text-Semibold',
+    'Fluent2Text-Bold',
+  ],
   'Fluent2Icons': ['Fluent2Icons-Regular'],
   'Fluent2IconsFilled': ['Fluent2Icons-Filled'],
 };

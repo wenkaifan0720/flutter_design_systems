@@ -1,7 +1,11 @@
-Selawik 1.01 (github.com/microsoft/Selawik, release 1.01), bundled unmodified as
-assets/fonts/Selawik-Regular.ttf (selawk.ttf), Selawik-Semibold.ttf (selawksb.ttf) and
-Selawik-Bold.ttf (selawkb.ttf). Licensed under the SIL Open Font License 1.1 with the
-Reserved Font Name Selawik; the font files are not modified.
+Fluent2 Text, a modified version of Selawik 1.01 (github.com/microsoft/Selawik, release
+1.01), bundled as assets/fonts/Fluent2Text-Regular.ttf (from selawk.ttf),
+Fluent2Text-Semibold.ttf (selawksb.ttf) and Fluent2Text-Bold.ttf (selawkb.ttf). Licensed
+under the SIL Open Font License 1.1, as Selawik is, with the Reserved Font Name Selawik,
+which the modified files do not use. What was changed: the bounding boxes of the ellipsis
+and of the low double quote, which were narrower than their outlines, so that all but one
+dot and one mark were cut away; the font's names and version; and the digital signature,
+made for the old files, is left out. Every outline and advance is Selawik's.
 
 Copyright 2015, Microsoft Corporation (www.microsoft.com), with Reserved Font Name Selawik.  All Rights Reserved.  Selawik is a trademark of Microsoft Corporation in the United States and/or other countries.
 

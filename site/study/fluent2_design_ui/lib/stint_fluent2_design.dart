@@ -25,7 +25,7 @@ Future<Widget> openStintFluent2Design(StintLaunch launch) async {
   return StintFluent2Design(launch: launch);
 }
 
-/// Selawik covers the Latin script. Load the Arabic face for both the
+/// Fluent2 Text covers the Latin script. Load the Arabic face for both the
 /// standalone study and the documentation site's embed.
 Future<void> loadStintFluent2Fonts() async {
   const face = 'assets/fonts/NotoSansArabic-Regular.ttf';

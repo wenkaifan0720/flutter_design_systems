@@ -207,9 +207,9 @@ void main() {
           package == null ? family : 'packages/$package/$family';
       final own = theme.copyWith(typeface: const _Slanted()).body1;
       expect(own.fontStyle, FontStyle.italic);
-      expect(own.fontFamily, whole('Selawik'));
+      expect(own.fontFamily, whole('Fluent2 Text'));
       expect(own.fontFamilyFallback, [whole('Own'), ...fallback]);
-      expect(theme.body1.fontFamily, whole('Selawik'));
+      expect(theme.body1.fontFamily, whole('Fluent2 Text'));
       expect(theme.body1.fontSize, Fluent2ThemeData.lapis().body1.fontSize);
       expect(theme.body1.height, Fluent2ThemeData.lapis().body1.height);
       expect(theme.body1.letterSpacing, 0);

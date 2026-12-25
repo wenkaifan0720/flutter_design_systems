@@ -1,6 +1,6 @@
 /// Foundations: the six palettes, the theme's roles (ui_core's, as views of Fluent's
 /// aliases, and Fluent's own neutral layers, strokes and inks), the brand
-/// ramp, the tones, the materials' grounds, the type ramp in Selawik, the
+/// ramp, the tones, the materials' grounds, the type ramp in Fluent2 Text, the
 /// radii, the spacing, the elevations, a few of Fluent UI System Icons and
 /// the chrome's metrics. Everything below reads `context.fluent2Theme`, so
 /// the page restyles with the preset and the appearance.

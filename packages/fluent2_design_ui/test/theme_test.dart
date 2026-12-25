@@ -65,7 +65,7 @@ void main() {
     }
   });
 
-  test('the type ramp is Fluent\'s, in Selawik', () {
+  test('the type ramp is Fluent\'s, in Fluent2 Text', () {
     final t = themes.first;
     expect(t.body1.fontFamily, Fluent2ThemeData.face);
     expect(t.body1.fontSize, 14);

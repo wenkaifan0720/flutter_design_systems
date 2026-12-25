@@ -36,7 +36,7 @@ final touchFloorGuideline = MinimumTapTargetGuideline(
   link: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum',
 );
 
-/// Selawik, the bundled face drawn to Segoe UI's measures, under the desktop
+/// Fluent2 Text, the bundled face drawn to Segoe UI's measures, under the desktop
 /// flavour's Segoe UI Variable families, which a test can't load: the
 /// options and presets sheets draw that flavour in its stand-in.
 Future<void> loadDesktopStandInFonts() async {
@@ -50,7 +50,7 @@ Future<void> loadDesktopStandInFonts() async {
       loader.addFont(
         Future.value(
           ByteData.sublistView(
-            File('assets/fonts/Selawik-$weight.ttf').readAsBytesSync(),
+            File('assets/fonts/Fluent2Text-$weight.ttf').readAsBytesSync(),
           ),
         ),
       );
@@ -59,7 +59,7 @@ Future<void> loadDesktopStandInFonts() async {
   }
 }
 
-/// Loads the faces the pubspec bundles (Selawik and the two glyph sets) and every family in the FontManifest, so
+/// Loads the faces the pubspec bundles (Fluent2 Text and the two glyph sets) and every family in the FontManifest, so
 /// words are measured and inked as they would be on a device.
 Future<void> loadFluent2TestFonts() async {
   final faces = <String, List<String>>{};

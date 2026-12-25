@@ -85,7 +85,7 @@ class Fluent2TypeRamp with Diagnosticable {
     );
   }
 
-  /// Fluent's own ramp, in Selawik.
+  /// Fluent's own ramp, in Fluent2 Text.
   static final Fluent2TypeRamp standard = Fluent2TypeRamp.from(
     Fluent2Typeface.look,
   );

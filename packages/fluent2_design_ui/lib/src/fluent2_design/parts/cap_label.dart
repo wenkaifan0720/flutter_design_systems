@@ -4,7 +4,7 @@ library;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Selawik's cap height over its em, the same in every weight: 1434 of its
+/// Fluent2 Text's cap height over its em, the same in every weight: 1434 of its
 /// 2048 units (its OS/2 `sCapHeight` and head `unitsPerEm`).
 const double fluent2CapHeight = 1434 / 2048;
 

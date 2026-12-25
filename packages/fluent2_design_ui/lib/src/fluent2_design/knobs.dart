@@ -155,10 +155,10 @@ class Fluent2Density with Diagnosticable {
 
 /// The typeface the type ramp is set in: [family] from [package] (the package
 /// that bundles it, null for the app's own fonts), at Fluent's sizes. Fluent
-/// sets everything in one surface; the default is the bundled Selawik, the open
-/// stand-in for Fluent's system surface. An app's own surface (a brand's, or one
-/// for a script Selawik lacks) works when it declares it in its pubspec and
-/// loads it before the first frame.
+/// sets everything in one surface; the default is the bundled Fluent2 Text, the
+/// open stand-in for Fluent's system surface (Selawik, with its … mended). An
+/// app's own surface (a brand's, or one for a script Fluent2 Text lacks) works
+/// when it declares it in its pubspec and loads it before the first frame.
 ///
 /// ```dart
 /// final theme = Fluent2ThemeData.lapis().copyWith(
@@ -169,20 +169,20 @@ class Fluent2Density with Diagnosticable {
 class Fluent2Typeface with Diagnosticable {
   /// Fluent 2's surface unless named.
   const Fluent2Typeface({
-    this.family = 'Selawik',
+    this.family = 'Fluent2 Text',
     this.package = fluent2FontPackage,
   });
 
   /// The app's own surface, from its own assets: no package.
   const Fluent2Typeface.app({required this.family}) : package = null;
 
-  /// Fluent 2's: Selawik at Fluent's sizes.
+  /// Fluent 2's: Fluent2 Text at Fluent's sizes.
   static const Fluent2Typeface look = Fluent2Typeface();
 
   /// Windows 11's: Segoe UI Variable, the system's typeface, named and not
   /// bundled, in the optical size Windows sets each step in (typography.md:
   /// Small at 12 and under, Text to 18, Display from 20), falling back on
-  /// Segoe UI (before Windows 11) and then on the bundled Selawik where
+  /// Segoe UI (before Windows 11) and then on the bundled Fluent2 Text where
   /// neither is installed. The [Fluent2Flavor.windows] default.
   static const Fluent2Typeface windows = _Fluent2WindowsTypeface();
 
@@ -239,9 +239,9 @@ final class _Fluent2WindowsTypeface extends Fluent2Typeface {
   const _Fluent2WindowsTypeface()
     : super(family: 'Segoe UI Variable Text', package: null);
 
-  static const String _selawik = fluent2FontPackage == null
-      ? 'Selawik'
-      : 'packages/$fluent2FontPackage/Selawik';
+  static const String _bundled = fluent2FontPackage == null
+      ? 'Fluent2 Text'
+      : 'packages/$fluent2FontPackage/Fluent2 Text';
 
   @override
   TextStyle style(double size, double line, int weight, Color? color) =>
@@ -251,7 +251,7 @@ final class _Fluent2WindowsTypeface extends Fluent2Typeface {
             : size < 20
             ? 'Segoe UI Variable Text'
             : 'Segoe UI Variable Display',
-        fontFamilyFallback: const ['Segoe UI Variable', 'Segoe UI', _selawik],
+        fontFamilyFallback: const ['Segoe UI Variable', 'Segoe UI', _bundled],
         fontSize: size,
         height: line / size,
         fontWeight: FontWeight(weight),

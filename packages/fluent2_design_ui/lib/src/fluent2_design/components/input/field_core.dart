@@ -559,7 +559,7 @@ class Fluent2FieldEditor extends StatelessWidget {
 /// fields render) first rounds the surface's ascent and its descent each to a whole
 /// pixel and then minimums the leaded ascent (`SimpleFontData::PlatformInit`,
 /// `FontHeight::AddLeading`), where Flutter keeps the fractions. Read off
-/// the surface itself: Selawik's ascent and descent are 2027 and 431 of 2048,
+/// the surface itself: Fluent2 Text's ascent and descent are 2027 and 431 of 2048,
 /// so caption1 (12 on 16) stands 12.68 down its line box in Flutter and 12
 /// in Blink, body1 (14 on 20) 15.46 and 15, body2 (16 on 22) 17.23 and 17,
 /// subtitle1 (20 on 28) 21.79 and 22. Zero for a style with no line height

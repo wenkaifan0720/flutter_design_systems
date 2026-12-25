@@ -753,7 +753,7 @@ extension _Today on _WorkspaceState {
   }
 }
 
-// Keep Selawik for its own glyphs and use Stint's bundled Arabic face for
+// Keep Fluent2 Text for its own glyphs and use Stint's bundled Arabic face for
 // section titles and rows on platforms without a system Arabic fallback.
 class _SectionTypeface extends Fluent2Typeface {
   const _SectionTypeface() : super.app(family: Fluent2ThemeData.face);

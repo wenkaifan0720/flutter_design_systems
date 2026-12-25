@@ -257,7 +257,7 @@ void main() {
   test('Fluent2Typeface sets the ramp in its face', () {
     const look = Fluent2Typeface.look;
     final style = look.style(14, 20, 600, const Color(0xFF242424));
-    expect(style.fontFamily, contains('Selawik'));
+    expect(style.fontFamily, contains('Fluent2 Text'));
     expect(style.fontSize, 14);
     expect(style.height, 20 / 14);
     expect(style.fontWeight!.value, 600);

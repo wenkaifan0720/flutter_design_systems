@@ -120,7 +120,7 @@ Every value Fluent 2 draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.10.1 and
 lucide_icons_flutter.
 
 ## Licence and notices
@@ -151,6 +151,6 @@ Its Windows flavour is drawn from WinUI's theme resources under the MIT License:
 > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-It bundles Selawik under the SIL Open Font License 1.1 and a subset of Fluent UI System Icons under the MIT License.
+It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License 1.1 and a subset of Fluent UI System Icons under the MIT License.
 The full texts are in `LICENSE` and `THIRD_PARTY_NOTICES/`. Fluent and the names of Microsoft products are trademarks of
 Microsoft Corporation; this package uses the name only to say which design system it implements.

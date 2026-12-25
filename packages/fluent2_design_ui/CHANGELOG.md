@@ -1,3 +1,18 @@
+## 5.4.0
+
+### Changed
+
+- The bundled typeface is Fluent2 Text, and the family's name with it: Selawik 1.01 with its "…" and "„" mended. An app
+  that names the family itself writes `'Fluent2 Text'` for `'Selawik'`: in `Fluent2Typeface(family: 'Selawik')`, in
+  `fluent2FontFamily('Selawik')`, and `packages/fluent2_design_ui/Fluent2 Text` in a `TextStyle.fontFamily`. An app that
+  takes the typeface from the theme or `Fluent2ThemeData.face` changes nothing. The licence is the same, SIL Open Font
+  License 1.1.
+
+### Fixed
+
+- Text cut short ends in three dots. The font file gave its "…" the width of one dot, and the other two were cut away; a
+  low double quote („) lost one of its two marks the same way. Every letter's shape and width is as it was.
+
 ## 5.3.2
 
 - `Fluent2FloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.

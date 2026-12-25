@@ -1,6 +1,6 @@
 // fluent2LoadFonts() loads every face Fluent 2's parts draw with: each
 // family a glyph or a style names in the library, the icon faces with
-// Selawik. A face it skipped would draw its glyphs as empty boxes in the
+// Fluent2 Text. A face it skipped would draw its glyphs as empty boxes in the
 // web's first frames.
 import 'dart:convert';
 import 'dart:io';
