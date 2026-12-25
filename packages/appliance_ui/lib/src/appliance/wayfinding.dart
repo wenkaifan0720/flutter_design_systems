@@ -1158,10 +1158,10 @@ Future<void> showApplianceCommandPalette({
   required List<RawCommand> commands,
   String? hint,
 }) {
-  final c = ApplianceTheme.of(context).colors;
+  final theme = ApplianceTheme.of(context);
   return showRawCommandPalette(
     context: context,
-    barrierColor: c.scrim,
+    barrierColor: theme.colors.scrim,
     palette: (run) => RawCommandPalette(
       commands: commands,
       onSelected: run,
@@ -1204,20 +1204,24 @@ Future<void> showApplianceCommandPalette({
         ],
       ),
     ),
-    surfaceBuilder: (context, palette) => ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 560),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: ApplianceSpacing.regular,
-        ),
-        child: ApplianceSurface(
-          decoration: ApplianceSurfaceDecoration.plate(
-            ApplianceTheme.of(context).colors,
-            radius: ApplianceTheme.of(context).radiusPanel,
+    // The theme round the button that opens it, as the look's dialogs take.
+    surfaceBuilder: (context, palette) => ApplianceTheme(
+      data: theme,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: ApplianceSpacing.regular,
           ),
-          child: Padding(
-            padding: const EdgeInsets.all(ApplianceSpacing.medium),
-            child: palette,
+          child: ApplianceSurface(
+            decoration: ApplianceSurfaceDecoration.plate(
+              theme.colors,
+              radius: theme.radiusPanel,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(ApplianceSpacing.medium),
+              child: palette,
+            ),
           ),
         ),
       ),
