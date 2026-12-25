@@ -1,3 +1,10 @@
+## 5.2.6
+
+- The date, date range and time dialogs show everything on phones narrower than 384: the seven days share the width, and
+  the hour, the minute and the dial give way to AM and PM. They scrolled sideways: at 375 wide the Saturdays were out of
+  view, at 360 part of the Fridays and of AM and PM too. A picker in a box that narrow does the same.
+- The date range dialog's title stands as far under the dialog's edge as the date dialog's. It almost touched the edge.
+
 ## 5.2.5
 
 - `ExpressiveScaffold` keeps its body as its `footer`, `bottomNav` or `floating` button comes or goes. The page was

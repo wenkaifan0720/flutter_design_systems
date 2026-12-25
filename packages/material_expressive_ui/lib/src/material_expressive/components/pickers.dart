@@ -812,8 +812,7 @@ class _DateEntryContainer extends StatelessWidget {
         color: colors.container,
         child: _PickerViewport(
           naturalWidth: ExpressiveDatePickerModalTokens.containerWidth,
-          minimumWidth:
-              ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek,
+          minimumWidth: _calendarMinimumWidth,
           naturalHeight: ExpressiveDatePickerModalTokens.containerHeight,
           child: Semantics(
             container: true,
@@ -1688,7 +1687,7 @@ class _RangeInfo {
   int get hashCode => Object.hash(start, end, firstIsStart, lastIsEnd);
 }
 
-/// `drawRangeBackground`, line for line.
+/// `drawRangeBackground`, its cells as wide as [_dayCellWidth] has them.
 class _RangePainter extends CustomPainter {
   _RangePainter(this.info, this.color, this.textDirection);
 
@@ -1701,17 +1700,15 @@ class _RangePainter extends CustomPainter {
     const week = DateTime.daysPerWeek;
     const cell = ExpressiveDatePickerBehavior.cellSize;
     const layer = ExpressiveDatePickerModalTokens.dateStateLayerHeight;
-    const halfCell = cell / 2;
     const pad = (cell - layer) / 2;
-    final space = (size.width - week * cell) / week;
-    final halfSpace = space / 2;
+    final column = size.width / week;
+    final reach = _dayCellWidth(column);
     final (x1, y1) = info.start;
     final (x2, y2) = info.end;
     var startX =
-        x1 * (cell + space) + (info.firstIsStart ? halfCell : 0) + halfSpace;
+        x1 * column + (info.firstIsStart ? column : column - reach) / 2;
     final startY = y1 * cell + pad;
-    var endX =
-        x2 * (cell + space) + (info.lastIsEnd ? halfCell : cell) + halfSpace;
+    var endX = x2 * column + (info.lastIsEnd ? column : column + reach) / 2;
     final endY = y2 * cell + pad;
     final rtl = textDirection == TextDirection.rtl;
     if (rtl) {
@@ -1745,6 +1742,16 @@ class _RangePainter extends CustomPainter {
       old.info != info ||
       old.color != color ||
       old.textDirection != textDirection;
+}
+
+/// The width a day's cell takes in a [column]: 48dp, overhanging a column a
+/// little narrower (Compose's overlap). On a narrow phone a 48dp target would
+/// reach over the next day's 40dp circle and take its taps: each day keeps to
+/// its column there, as Material's day picker lays a week out.
+double _dayCellWidth(double column) {
+  const cell = ExpressiveDatePickerBehavior.cellSize;
+  const clear = (cell + ExpressiveDatePickerModalTokens.dateContainerWidth) / 2;
+  return column < clear ? column : cell;
 }
 
 /// `Month`: six rows of seven cells, each a seventh of the width (48dp and
@@ -1783,7 +1790,7 @@ class _Month extends StatelessWidget {
     final info = range && start != null && end != null
         ? _RangeInfo.of(month, start, end, firstDayOfWeek)
         : null;
-    Widget cell(int index) {
+    Widget cell(int index, double width) {
       if (index < lead || index >= lead + days) {
         return const SizedBox.shrink();
       }
@@ -1797,6 +1804,7 @@ class _Month extends StatelessWidget {
           !date.isBefore(start) &&
           !date.isAfter(end);
       return _Day(
+        cellWidth: width,
         date: date,
         selected: isStart || isEnd,
         animate: isStart,
@@ -1813,12 +1821,11 @@ class _Month extends StatelessWidget {
 
     final grid = LayoutBuilder(
       builder: (context, box) {
-        // Where seven do not fit, the outer days stand flush with the
-        // month's edges, so the pager's clip leaves their whole target.
-        final narrow =
-            box.maxWidth <
-            ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek;
-        AlignmentGeometry align(int d) => !narrow
+        final column = box.maxWidth / DateTime.daysPerWeek;
+        final cellWidth = _dayCellWidth(column);
+        // Where days overhang their columns, the outer ones stand flush with
+        // the month's edges, so the pager's clip leaves their whole target.
+        AlignmentGeometry align(int d) => cellWidth <= column
             ? Alignment.center
             : d == 0
             ? AlignmentDirectional.centerStart
@@ -1838,15 +1845,18 @@ class _Month extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: <Widget>[
-                    // A day keeps its 48dp cell where seven do not fit
+                    // A day keeps its 48dp cell where seven all but fit
                     // (Compose's overlap): it overhangs its seventh.
                     for (var d = 0; d < DateTime.daysPerWeek; d++)
                       Expanded(
                         child: Center(
                           child: OverflowBox(
-                            maxWidth: ExpressiveDatePickerBehavior.cellSize,
+                            maxWidth: cellWidth,
                             alignment: align(d),
-                            child: cell(week * DateTime.daysPerWeek + d),
+                            child: cell(
+                              week * DateTime.daysPerWeek + d,
+                              cellWidth,
+                            ),
                           ),
                         ),
                       ),
@@ -1873,6 +1883,7 @@ class _Month extends StatelessWidget {
 /// outline for today, its number in the day's colour.
 class _Day extends StatelessWidget {
   const _Day({
+    required this.cellWidth,
     required this.date,
     required this.selected,
     required this.animate,
@@ -1886,6 +1897,8 @@ class _Day extends StatelessWidget {
     required this.colors,
   });
 
+  /// The width the day's cell gives it: 48dp, or its column on a narrow phone.
+  final double cellWidth;
   final DateTime date;
   final bool selected;
   final bool animate;
@@ -1943,9 +1956,12 @@ class _Day extends StatelessWidget {
               .resolve(Directionality.of(context));
           final custom = inset.horizontal > 0 || inset.vertical > 0;
           return SizedBox.square(
-            dimension: custom
-                ? ExpressiveDatePickerBehavior.cellSize
-                : ExpressiveDatePickerModalTokens.dateContainerWidth,
+            dimension: math.min(
+              cellWidth,
+              custom
+                  ? ExpressiveDatePickerBehavior.cellSize
+                  : ExpressiveDatePickerModalTokens.dateContainerWidth,
+            ),
             child: ExpressiveStyledContent(
               textStyle: style,
               child: ExcludeSemantics(
@@ -3442,7 +3458,15 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
             // clips it); the range picker's own list scrolls already.
             Flexible(
               child: child is ExpressiveDateRangePicker
-                  ? child
+                  // The range picker's title has no room over it: Compose
+                  // stands the row with Save and close there. In a dialog it
+                  // takes the date picker's, clear of the rounded corner.
+                  ? Padding(
+                      padding: const EdgeInsets.only(
+                        top: ExpressiveDatePickerBehavior.titlePaddingTop,
+                      ),
+                      child: child,
+                    )
                   : SingleChildScrollView(child: child),
             ),
             Align(
@@ -3482,14 +3506,11 @@ class ExpressiveDatePickerDialog extends StatelessWidget {
   }
 }
 
-// Where the dialog holds seven whole days, the picker fills it, as Compose's
-// does: its header's divider runs from edge to edge. Narrower than the week,
-// the calendar pans, and a 16 margin round the picker keeps the header inside
-// the corners.
+// Where the dialog holds the week, the picker fills it, as Compose's does: its
+// header's divider runs from edge to edge. Narrower than that the calendar
+// pans, and a 16 margin round the picker keeps the header inside the corners.
 double _dateDialogMargin(double width) =>
-    width < ExpressiveDatePickerBehavior.cellSize * DateTime.daysPerWeek
-    ? ExpressiveSpacing.s16
-    : 0;
+    width < _calendarMinimumWidth ? ExpressiveSpacing.s16 : 0;
 
 /// Raises an [ExpressiveDatePicker] in an [ExpressiveDatePickerDialog] and
 /// resolves to the day confirmed with OK, or null when cancelled. The
@@ -3944,6 +3965,20 @@ class ExpressiveTimePicker extends StatelessWidget {
 
         Widget laid(bool horizontal) => _PickerViewport(
           naturalWidth: widthOf(horizontal),
+          minimumWidth: horizontal
+              ? null
+              : _timeMinimumWidth(
+                  _timeDisplayWidth(
+                    vibrant: vibrant,
+                    horizontal: false,
+                    is24Hour: controller.is24Hour,
+                  ),
+                  field: _timeSelectorWidth(
+                    vibrant: vibrant,
+                    horizontal: false,
+                    is24Hour: controller.is24Hour,
+                  ),
+                ),
           naturalHeight: heightOf(horizontal),
           child: Semantics(
             explicitChildNodes: true,
@@ -3979,7 +4014,9 @@ class ExpressiveTimePicker extends StatelessWidget {
                             : ExpressiveTimePickerBehavior
                                   .clockDisplayBottomMargin,
                       ),
-                      dial,
+                      // Narrower than the dial, a surface shows it whole and
+                      // smaller.
+                      FittedBox(fit: BoxFit.scaleDown, child: dial),
                       if (!vibrant)
                         const SizedBox(
                           height: ExpressiveTimePickerBehavior
@@ -4060,13 +4097,11 @@ class _ClockDisplay extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
     final vibrant = colors.vibrant;
-    final fieldWidth = vibrant
-        ? (!horizontal && controller.is24Hour
-              ? ExpressiveTimePickerBehavior.vibrantFieldWidthPortrait
-              : ExpressiveTimePickerBehavior.vibrantFieldWidth)
-        // Compose's ClockDisplay reads `TimeSelectorContainerWidth` for every
-        // non-vibrant layout; only the vibrant width widens in portrait 24h.
-        : ExpressiveTimePickerTokens.timeSelectorContainerWidth;
+    final fieldWidth = _timeSelectorWidth(
+      vibrant: vibrant,
+      horizontal: horizontal,
+      is24Hour: controller.is24Hour,
+    );
     final fieldHeight = vibrant
         ? ExpressiveTimePickerBehavior.vibrantFieldHeight
         : ExpressiveTimePickerTokens.timeSelectorContainerHeight;
@@ -4078,14 +4113,16 @@ class _ClockDisplay extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
-          _TimeSelector(
-            value: controller.hourForDisplay,
-            selection: ExpressiveTimeSelection.hour,
-            controller: controller,
-            colors: colors,
-            width: fieldWidth,
-            height: fieldHeight,
-            style: style,
+          Flexible(
+            child: _TimeSelector(
+              value: controller.hourForDisplay,
+              selection: ExpressiveTimeSelection.hour,
+              controller: controller,
+              colors: colors,
+              width: fieldWidth,
+              height: fieldHeight,
+              style: style,
+            ),
           ),
           _Separator(
             width: vibrant
@@ -4097,14 +4134,16 @@ class _ClockDisplay extends StatelessWidget {
             ),
             color: colors.separator,
           ),
-          _TimeSelector(
-            value: controller.minute,
-            selection: ExpressiveTimeSelection.minute,
-            controller: controller,
-            colors: colors,
-            width: fieldWidth,
-            height: fieldHeight,
-            style: style,
+          Flexible(
+            child: _TimeSelector(
+              value: controller.minute,
+              selection: ExpressiveTimeSelection.minute,
+              controller: controller,
+              colors: colors,
+              width: fieldWidth,
+              height: fieldHeight,
+              style: style,
+            ),
           ),
         ],
       ),
@@ -4141,7 +4180,7 @@ class _ClockDisplay extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
-        numbers,
+        Flexible(child: numbers),
         Padding(
           padding: EdgeInsetsDirectional.only(
             start: vibrant
@@ -5118,12 +5157,19 @@ class ExpressiveTimeInput extends StatelessWidget {
         final fieldHeight = vibrant
             ? ExpressiveTimePickerBehavior.vibrantFieldHeight
             : ExpressiveTimeInputTokens.timeFieldContainerHeight;
+        final naturalWidth = _timeInputWidth(
+          vibrant: vibrant,
+          is24Hour: controller.is24Hour,
+        );
         return _PickerViewport(
           naturalHeight:
               fieldHeight + (vibrant ? 0 : _timeSupportingHeight(context)),
-          naturalWidth: _timeInputWidth(
-            vibrant: vibrant,
-            is24Hour: controller.is24Hour,
+          naturalWidth: naturalWidth,
+          minimumWidth: _timeMinimumWidth(
+            naturalWidth,
+            field: vibrant
+                ? ExpressiveTimePickerBehavior.vibrantFieldWidth
+                : ExpressiveTimeInputTokens.timeFieldContainerWidth,
           ),
           child: Semantics(
             explicitChildNodes: true,
@@ -5131,38 +5177,45 @@ class ExpressiveTimeInput extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: <Widget>[
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: <Widget>[
-                      _TimeField(
-                        controller: controller,
-                        selection: ExpressiveTimeSelection.hour,
-                        colors: colors,
-                        style: style,
-                      ),
-                      _Separator(
-                        width: vibrant
-                            ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
-                            : ExpressiveTimePickerBehavior.separatorWidth,
-                        // DisplaySeparator reads LocalTextStyle: the field's
-                        // style, 72dp tall unless vibrant.
-                        height: vibrant
-                            ? fieldHeight
-                            : ExpressiveTimeInputTokens
-                                  .periodSelectorContainerHeight,
-                        style: style,
-                        color: colors.separator,
-                      ),
-                      _TimeField(
-                        controller: controller,
-                        selection: ExpressiveTimeSelection.minute,
-                        colors: colors,
-                        style: style,
-                      ),
-                    ],
+                Flexible(
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Flexible(
+                          child: _TimeField(
+                            controller: controller,
+                            selection: ExpressiveTimeSelection.hour,
+                            colors: colors,
+                            style: style,
+                          ),
+                        ),
+                        _Separator(
+                          width: vibrant
+                              ? ExpressiveTimePickerBehavior
+                                    .vibrantSeparatorWidth
+                              : ExpressiveTimePickerBehavior.separatorWidth,
+                          // DisplaySeparator reads LocalTextStyle: the field's
+                          // style, 72dp tall unless vibrant.
+                          height: vibrant
+                              ? fieldHeight
+                              : ExpressiveTimeInputTokens
+                                    .periodSelectorContainerHeight,
+                          style: style,
+                          color: colors.separator,
+                        ),
+                        Flexible(
+                          child: _TimeField(
+                            controller: controller,
+                            selection: ExpressiveTimeSelection.minute,
+                            colors: colors,
+                            style: style,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 if (!controller.is24Hour)
@@ -6088,64 +6141,79 @@ class ExpressiveTimeScroll extends StatelessWidget {
         // 12-hour: index 0 is 1 o'clock, 11 is 12.
         final hourIndex = c.is24Hour ? c.hour : c.hourForDisplay - 1;
         const height = ExpressiveTimePickerBehavior.vibrantFieldHeight;
+        final naturalWidth =
+            ExpressiveTimePickerBehavior.scrollFieldWidth * 2 +
+            ExpressiveTimePickerBehavior.vibrantSeparatorWidth +
+            (c.is24Hour
+                ? 0
+                : ExpressiveTimePickerBehavior.vibrantPeriodTogglePadding +
+                      ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth);
         return _PickerViewport(
           naturalHeight: height,
-          naturalWidth:
-              ExpressiveTimePickerBehavior.scrollFieldWidth * 2 +
-              ExpressiveTimePickerBehavior.vibrantSeparatorWidth +
-              (c.is24Hour
-                  ? 0
-                  : ExpressiveTimePickerBehavior.vibrantPeriodTogglePadding +
-                        ExpressiveTimePickerBehavior.vibrantPeriodToggleWidth),
+          naturalWidth: naturalWidth,
+          minimumWidth: _timeMinimumWidth(
+            naturalWidth,
+            field: ExpressiveTimePickerBehavior.scrollFieldWidth,
+          ),
           child: Semantics(
             explicitChildNodes: true,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: <Widget>[
-                      ExpressiveScrollField(
-                        itemCount: hourCount,
-                        value: hourIndex,
-                        width: ExpressiveTimePickerBehavior.scrollFieldWidth,
-                        height: height,
-                        label: ExpressiveLocalizations.of(context).selectHour,
-                        itemLabel: (i) =>
-                            _timeDigits(context, c.is24Hour ? i : i + 1),
-                        spokenItem: (i) => _spokenNumber(
-                          ExpressiveTimeSelection.hour,
-                          strings: ExpressiveLocalizations.of(context),
-                          is24Hour: c.is24Hour,
-                          number: c.is24Hour ? i : i + 1,
+                Flexible(
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: <Widget>[
+                        Flexible(
+                          child: ExpressiveScrollField(
+                            itemCount: hourCount,
+                            value: hourIndex,
+                            width:
+                                ExpressiveTimePickerBehavior.scrollFieldWidth,
+                            height: height,
+                            label: ExpressiveLocalizations.of(context)
+                                .selectHour,
+                            itemLabel: (i) =>
+                                _timeDigits(context, c.is24Hour ? i : i + 1),
+                            spokenItem: (i) => _spokenNumber(
+                              ExpressiveTimeSelection.hour,
+                              strings: ExpressiveLocalizations.of(context),
+                              is24Hour: c.is24Hour,
+                              number: c.is24Hour ? i : i + 1,
+                            ),
+                            onChanged: (i) =>
+                                c.setDisplayHour(c.is24Hour ? i : i + 1),
+                          ),
                         ),
-                        onChanged: (i) =>
-                            c.setDisplayHour(c.is24Hour ? i : i + 1),
-                      ),
-                      _Separator(
-                        width:
-                            ExpressiveTimePickerBehavior.vibrantSeparatorWidth,
-                        height: height,
-                        style: t.type.displayLarge,
-                        color: colors.separator,
-                      ),
-                      ExpressiveScrollField(
-                        itemCount: Duration.minutesPerHour,
-                        value: c.minute,
-                        width: ExpressiveTimePickerBehavior.scrollFieldWidth,
-                        height: height,
-                        label: ExpressiveLocalizations.of(context).selectMinute,
-                        spokenItem: (i) => _spokenNumber(
-                          ExpressiveTimeSelection.minute,
-                          strings: ExpressiveLocalizations.of(context),
-                          is24Hour: c.is24Hour,
-                          number: i,
+                        _Separator(
+                          width: ExpressiveTimePickerBehavior
+                              .vibrantSeparatorWidth,
+                          height: height,
+                          style: t.type.displayLarge,
+                          color: colors.separator,
                         ),
-                        onChanged: (i) => c.minute = i,
-                      ),
-                    ],
+                        Flexible(
+                          child: ExpressiveScrollField(
+                            itemCount: Duration.minutesPerHour,
+                            value: c.minute,
+                            width:
+                                ExpressiveTimePickerBehavior.scrollFieldWidth,
+                            height: height,
+                            label: ExpressiveLocalizations.of(context)
+                                .selectMinute,
+                            spokenItem: (i) => _spokenNumber(
+                              ExpressiveTimeSelection.minute,
+                              strings: ExpressiveLocalizations.of(context),
+                              is24Hour: c.is24Hour,
+                              number: i,
+                            ),
+                            onChanged: (i) => c.minute = i,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 if (!c.is24Hour)
@@ -6313,7 +6381,8 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
 /// container, the [title] above it (not on the vibrant dialog), and the
 /// action row under it — the [modeToggle] at its start, then [dismiss] and
 /// [confirm] at its end, 8dp apart. The dialog is as wide as its content
-/// plus 24dp either side (12dp, vibrant).
+/// plus 24dp either side (12dp, vibrant), less on a narrow phone, where the
+/// hour, the minute and the dial then share the width with AM and PM.
 class ExpressiveTimePickerDialog extends StatelessWidget {
   /// A time picker dialog around [child] with [confirm] and an optional [dismiss] action.
   const ExpressiveTimePickerDialog({
@@ -6361,14 +6430,34 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
         style,
       ),
     ),
-    child: Builder(builder: _buildDialog),
+    child: LayoutBuilder(builder: _buildDialog),
   );
 
-  Widget _buildDialog(BuildContext context) {
+  Widget _buildDialog(BuildContext context, BoxConstraints constraints) {
     final t = context.expressiveTheme;
     final pad = vibrant
         ? ExpressiveTimePickerDialogBehavior.vibrantPadding
         : ExpressiveTimePickerDialogBehavior.contentPadding;
+    // On a narrow phone the sides give way, down to 16, before the picker's
+    // fields and dial do.
+    final is24Hour = switch (child) {
+      ExpressiveTimePicker(:final controller) ||
+      ExpressiveTimeInput(:final controller) ||
+      ExpressiveTimeScroll(:final controller) => controller.is24Hour,
+      _ => false,
+    };
+    final natural = math.max(
+      ExpressiveTimePickerTokens.clockDialContainerSize,
+      _timeDisplayWidth(
+        vibrant: vibrant,
+        horizontal: false,
+        is24Hour: is24Hour,
+      ),
+    );
+    final side = math.min(
+      pad,
+      math.max(ExpressiveSpacing.s16, (constraints.maxWidth - natural) / 2),
+    );
     return IntrinsicWidth(
       child: ExpressiveSurface(
         style: style,
@@ -6380,7 +6469,7 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
         contentColor: t.colors.onSurface,
         tonalElevation: ExpressiveTimePickerTokens.containerElevation,
         child: Padding(
-          padding: EdgeInsets.all(pad),
+          padding: EdgeInsets.symmetric(horizontal: side, vertical: pad),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -6643,6 +6732,11 @@ Clip _pickerPlateClip(
     ? Clip.antiAlias
     : Clip.none;
 
+// The narrowest a calendar gets before it pans: a dialog's width in a 280dp
+// window, the narrowest phone screen. Its seven days share what width there is.
+const double _calendarMinimumWidth =
+    280 - 2 * ExpressiveAlertDialogBehavior.padding;
+
 // Calendar and clock layouts have a known minimum width. They pan inside a
 // narrow surface instead of overlapping their actions or clipping their labels.
 class _PickerViewport extends StatelessWidget {
@@ -6654,8 +6748,9 @@ class _PickerViewport extends StatelessWidget {
   });
   final double naturalWidth;
   final double naturalHeight;
-  // A calendar can give up its outer margin before it needs to pan. In
-  // particular, the native 358dp gallery plate must not become a 360dp canvas.
+  // A calendar's days and a clock's fields give way before the picker needs to
+  // pan. In particular, the native 358dp gallery plate must not become a 360dp
+  // canvas.
   final double? minimumWidth;
   final Widget child;
   @override
@@ -6930,16 +7025,34 @@ class _TimePlate extends StatelessWidget {
   }
 }
 
+double _timeSelectorWidth({
+  required bool vibrant,
+  required bool horizontal,
+  required bool is24Hour,
+}) => vibrant
+    ? (!horizontal && is24Hour
+          ? ExpressiveTimePickerBehavior.vibrantFieldWidthPortrait
+          : ExpressiveTimePickerBehavior.vibrantFieldWidth)
+    // Compose's ClockDisplay reads `TimeSelectorContainerWidth` for every
+    // non-vibrant layout; only the vibrant width widens in portrait 24h.
+    : ExpressiveTimePickerTokens.timeSelectorContainerWidth;
+
+// The hour and minute, [field] wide each in a picker [width] wide, give way on
+// a narrow surface together, down to a touch target each: AM and PM stay in
+// view beside them.
+double _timeMinimumWidth(double width, {required double field}) =>
+    width - 2 * (field - ExpressiveTimePickerBehavior.numberTarget);
+
 double _timeDisplayWidth({
   required bool vibrant,
   required bool horizontal,
   required bool is24Hour,
 }) {
-  final field = vibrant
-      ? (!horizontal && is24Hour
-            ? ExpressiveTimePickerBehavior.vibrantFieldWidthPortrait
-            : ExpressiveTimePickerBehavior.vibrantFieldWidth)
-      : ExpressiveTimePickerTokens.timeSelectorContainerWidth;
+  final field = _timeSelectorWidth(
+    vibrant: vibrant,
+    horizontal: horizontal,
+    is24Hour: is24Hour,
+  );
   return field * 2 +
       (vibrant
           ? ExpressiveTimePickerBehavior.vibrantSeparatorWidth
