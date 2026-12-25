@@ -341,20 +341,19 @@ extension _Today on _WorkspaceState {
         identifier: 'stint-elapsed',
         label: w.elapsedLabel(value),
         excludeSemantics: true,
-        child: Directionality(
+        child: PixelText(
+          value,
+          key: const ValueKey('today-timer-digits'),
+          // The digits in their order, at the line's start in Arabic too.
           textDirection: TextDirection.ltr,
-          child: PixelText(
-            value,
-            key: const ValueKey('today-timer-digits'),
-            fit: true,
-            maxLines: 1,
-            style: type.display.copyWith(
-              color: !active
-                  ? colors.textMuted
-                  : colors.isDark
-                  ? colors.fill.face
-                  : colors.text,
-            ),
+          fit: true,
+          maxLines: 1,
+          style: type.display.copyWith(
+            color: !active
+                ? colors.textMuted
+                : colors.isDark
+                ? colors.fill.face
+                : colors.text,
           ),
         ),
       );

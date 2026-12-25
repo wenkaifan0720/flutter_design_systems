@@ -149,6 +149,41 @@ void main() {
     }
   });
 
+  testWidgets("the timer's digits stand at the line's start in Arabic too", (
+    tester,
+  ) async {
+    await tester.runAsync(pixelLoadFonts);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 1400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final language in [StintLanguage.en, StintLanguage.ar]) {
+      await tester.pumpWidget(
+        StintPixelArt(
+          key: UniqueKey(),
+          launch: StintLaunch(language: language),
+          repository: StintRepository(clock: () => studyMorning),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final well = tester.getRect(
+        find.byKey(const ValueKey('today-timer-well')),
+      );
+      final digits = tester.getRect(
+        find.descendant(
+          of: find.byKey(const ValueKey('today-timer-digits')),
+          matching: find.byType(RichText),
+        ),
+      );
+      final left = digits.left - well.left, right = well.right - digits.right;
+      expect(
+        language == StintLanguage.ar ? right : left,
+        lessThan(24),
+        reason: language.name,
+      );
+    }
+  });
+
   testWidgets('paired plan and team windows line up after Arabic text wraps', (
     tester,
   ) async {

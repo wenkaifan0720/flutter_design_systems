@@ -771,7 +771,7 @@ extension _TodayService on _ServiceState {
               Text(
                 peak == 0
                     ? w.noEntries
-                    : '${w.logged}\u00a0·\u00a0${w.duration(0)}\u2060–\u2060${w.duration(peak)}',
+                    : '${w.logged}${w.dotInLine}${w.duration(0)}\u2060–\u2060${w.duration(peak)}',
                 style: text.bodySmall.copyWith(color: t.textSecondary),
               ),
               if (area.hasBoundedHeight)

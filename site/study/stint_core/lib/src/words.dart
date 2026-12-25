@@ -196,6 +196,9 @@ class StintWords {
   /// stands there instead.
   String get dot => arabic ? '\u060c ' : ' · ';
 
+  /// [dot] where the line must not break beside it.
+  String get dotInLine => dot.replaceAll(' ', '\u00a0');
+
   // A day with nothing due says so, not "0 of 0 done".
   String progress(int done, int all) => all == 0
       ? _w(

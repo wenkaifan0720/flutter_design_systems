@@ -757,7 +757,7 @@ extension _Today on _StudioState {
               Text(
                 peak == 0
                     ? w.noEntries
-                    : '${w.logged.toUpperCase()}\u00a0·\u00a0${w.duration(0)}\u2060–\u2060${w.duration(peak)}',
+                    : '${w.logged.toUpperCase()}${w.dotInLine}${w.duration(0)}\u2060–\u2060${w.duration(peak)}',
                 style: type.caption,
               ),
               if (area.hasBoundedHeight)
