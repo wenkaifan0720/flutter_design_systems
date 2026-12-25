@@ -140,6 +140,8 @@ class _RoomsPageState extends State<RoomsPage> {
 
 - The body scrolls by itself: put no `ListView`, `SingleChildScrollView` or `Expanded` round it. For a list of
   hundreds of rows set `scroll: false` on `FrostedScaffold` and give it a `ListView.builder`.
+- Because the body scrolls, its height has no end: a `Row` in it keeps `crossAxisAlignment: CrossAxisAlignment.start`.
+  `CrossAxisAlignment.stretch` on a `Row`, or an `IntrinsicHeight` round one, leaves the whole page blank.
 - A page with something to finish (a form, a checkout) has its main act in the `footer:` of `FrostedScaffold`, in a
   `FrostedButtonRow`. A page to look through (a list, figures) has it in the `actions:` of `FrostedAppBar`, as a
   `FrostedIconButton` or a small `FrostedButton`: a footer as wide as a desktop with one button in it is wrong. There is
@@ -186,7 +188,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | Shares of a whole, up to 6 | `FrostedPieChart` | `FrostedPieChart` with more: use `FrostedBarChart` |
 | A trend inside a row or a tile | `FrostedSparkline` | `FrostedLineChart` |
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
-| A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; its `label:` says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
+| A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with one or two short words as its `value:` (On, English); a name, an address, a number or an e-mail is its `subtitle:` | long words in `value:`: it never wraps, and runs off a phone with large text |
 | Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
@@ -227,10 +229,10 @@ Each rule has a way to check it.
    `FrostedScaffold` and the panes bring their own margins.
    *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 9. **The window's width, used.** From 1024 panes stand in two or three columns and fill the window; groups of settings do
-   too. A page that is one form or one list keeps `maxWidth: 760` on `FrostedScaffold`. `FrostedStat` tiles in one row
-   all have the same parts (each a `change:`, or none; each a `history:`, or none), so they are equally high.
-   *Check at 1440: no field is wider than 760, no page of several panes is one narrow column beside an empty half, and
-   panes in one row of figures end on one line.*
+   too, and a list with a total and filters has those in one column and its rows in the other. Only a page that is one
+   form, or one list and nothing else, keeps `maxWidth: 760` on `FrostedScaffold`. `FrostedStat` tiles in one row all
+   have the same parts (each a `change:`, or none; each a `history:`, or none): that alone makes them equally high.
+   *Check at 1440: no field is wider than 760, and no page of several panes is one narrow column beside an empty half.*
 
 ## Never
 
