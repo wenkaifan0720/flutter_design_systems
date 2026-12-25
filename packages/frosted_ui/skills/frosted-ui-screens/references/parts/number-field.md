@@ -1,6 +1,14 @@
 # Number field: `FrostedNumberField`
 
-A number field lets someone adjust a quantity in predictable steps. Set a meaningful lower bound, such as one copy of a document.
+A number field takes a number, typed or changed in steps.
+
+**Use it** for a quantity, such as the number of copies.
+
+**Use instead:**
+
+- [`FrostedSlider`](slider.md) when a rough value will do.
+- [`FrostedRulerPicker`](ruler-picker.md) for a value people look for on a scale, such as a weight.
+- [`FrostedTextField`](text-field.md) for digits that are not an amount, such as a phone number.
 
 ## How it is made
 

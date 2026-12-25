@@ -1,6 +1,14 @@
 # Bottom navigation bar: `FrostedNavigationBar`
 
-A bottom navigation bar keeps the main destinations of an app within reach. Keep their labels and positions stable as people move between screens.
+A bottom navigation bar keeps the main places of an app within reach of the thumb.
+
+**Use it** on a phone, for three to five places.
+
+**Use instead:**
+
+- [`FrostedNavigationRail`](navigation-rail.md) on a wider window.
+- [`FrostedNavigationDrawer`](navigation-drawer.md) for more places than fit.
+- [`FrostedTabBar`](tabs.md) for the sections of one page.
 
 ## How it is made
 

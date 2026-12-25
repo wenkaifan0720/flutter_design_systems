@@ -1,6 +1,13 @@
 # Checkbox: `FrostedCheckbox`
 
-A checkbox records an independent yes-or-no choice. A short action label makes it clear what checking the box will include.
+A checkbox answers one question with yes or no.
+
+**Use it** in a form, for a choice that counts once the form is sent, such as asking for a receipt.
+
+**Use instead:**
+
+- [`FrostedSwitch`](switch.md) for a setting that changes at once.
+- [`FrostedCheckboxGroup`](checkbox-group.md) for several choices under one question.
 
 ## How it is made
 

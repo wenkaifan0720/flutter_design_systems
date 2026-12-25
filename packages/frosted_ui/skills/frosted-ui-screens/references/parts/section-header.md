@@ -1,6 +1,14 @@
 # Section header: `FrostedSectionHeader`
 
-A section header names the group that follows it. Put it immediately before the rows it describes so a reader can tell where a new group begins.
+A section header names the part of the page below it.
+
+**Use it** where a page has several parts, such as the days of an agenda.
+
+**Use instead:**
+
+- [`FrostedListSection`](grouped-list.md) for a name that comes with its rows.
+- [`FrostedAppBar`](app-bar.md) for the title of the whole page.
+- [`FrostedDivider`](divider.md) for a break that needs no name.
 
 ## How it is made
 

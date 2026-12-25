@@ -1,6 +1,12 @@
 # Link: `FrostedLink`
 
-Use a link when its words name a place the reader can visit. A specific destination makes sense even when read out of the surrounding paragraph.
+A link is text that takes people somewhere else.
+
+**Use it** for a page, a file or a place, named in the words of the link.
+
+**Use instead:**
+
+- [`FrostedButton`](button.md) for something that happens on this screen.
 
 ## How it is made
 

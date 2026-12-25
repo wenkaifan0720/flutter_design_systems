@@ -1,6 +1,13 @@
 # Toolbar: `FrostedButtonGroup`
 
-A toolbar groups the commands that act on one thing, such as an editor's formatting, into a single strip that takes one Tab stop. Use it for a set of related, frequently used commands; use a menu bar for an application's full command set.
+A toolbar gathers the tools that work on one thing in a single strip.
+
+**Use it** for commands people need again and again, such as formatting a note.
+
+**Use instead:**
+
+- [`FrostedMenuBar`](menu-bar.md) for all the commands of a desktop app.
+- [`FrostedAppBar`](app-bar.md) for the title and the actions of a page.
 
 ## How it is made
 

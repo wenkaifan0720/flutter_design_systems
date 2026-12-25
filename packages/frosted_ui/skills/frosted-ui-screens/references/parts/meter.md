@@ -1,6 +1,13 @@
 # Meter: `FrostedMeter`
 
-A meter compares a current amount with a known limit. It can stay at the same value until the thing being measured changes.
+A meter shows how much of a limited amount is in use.
+
+**Use it** for storage, seats or another amount with a limit.
+
+**Use instead:**
+
+- [`FrostedLinearProgressIndicator`](linear-progress.md) for a task that comes to an end.
+- [`FrostedGauge`](gauge.md) for one reading shown large.
 
 ## How it is made
 

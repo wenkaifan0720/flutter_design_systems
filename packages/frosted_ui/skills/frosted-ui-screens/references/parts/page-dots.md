@@ -1,6 +1,13 @@
 # Page indicator dots: `FrostedPageDots`
 
-Page dots show a position within a short, fixed sequence. A nearby page name helps distinguish the destinations represented by the marks.
+Page dots show how many pages a short series has, and which is in view.
+
+**Use them** below a few pages people swipe through.
+
+**Use instead:**
+
+- [`FrostedPagination`](pagination.md) for a long list.
+- [`FrostedStepProgress`](step-progress.md) for steps that have names.
 
 ## How it is made
 

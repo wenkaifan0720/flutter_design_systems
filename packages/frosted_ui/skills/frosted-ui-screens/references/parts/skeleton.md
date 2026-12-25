@@ -1,6 +1,14 @@
 # Skeleton: `FrostedSkeleton`
 
-A skeleton reserves space for content that is still loading. Match the placeholder to what will appear there and give the wait a visible name.
+A skeleton shows the shape of content that is still loading.
+
+**Use it** for a page or a list that takes longer than a moment.
+
+**Use instead:**
+
+- [`FrostedCircularProgressIndicator`](circular-progress.md) for a task people started.
+- [`FrostedEmptyState`](empty-state.md) when there is nothing to load yet.
+- [`FrostedStatusView`](status-view.md) when loading failed.
 
 ## How it is made
 

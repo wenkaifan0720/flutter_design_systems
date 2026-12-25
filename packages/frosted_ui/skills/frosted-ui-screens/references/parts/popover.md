@@ -1,6 +1,14 @@
 # Popover: `FrostedPopover`
 
-A popover attaches a short explanation or a small control to the object it describes. Keep the anchor visible so readers can recover their place.
+A popover is a small panel beside the thing that opened it.
+
+**Use it** for a short note, or one or two controls, about that thing.
+
+**Use instead:**
+
+- [`FrostedTooltip`](tooltip.md) for a hint that shows while pointing at a control.
+- [`FrostedMenu`](menu.md) for a list of commands.
+- [`FrostedDialog`](dialog.md) when the app needs an answer before anything else.
 
 ## How it is made
 

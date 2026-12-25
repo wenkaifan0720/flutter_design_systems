@@ -1,6 +1,14 @@
 # Grouped list: `FrostedListSection`
 
-A grouped list puts related rows under one subject. Use it when the rows make more sense together than they would as separate cards.
+A grouped list puts rows that belong together under one name.
+
+**Use it** for settings and other short lists.
+
+**Use instead:**
+
+- [`FrostedListTile`](list-row.md) for one long list without groups.
+- [`FrostedCard`](card.md) for content that isn’t a list.
+- [`FrostedSectionHeader`](section-header.md) for a name above anything else.
 
 ## How it is made
 

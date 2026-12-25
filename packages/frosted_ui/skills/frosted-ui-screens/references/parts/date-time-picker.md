@@ -1,6 +1,13 @@
 # Date-time picker: `FrostedDateTimePicker`
 
-A date-time picker sets a day and a time together as one value, such as when a meeting starts. Type into the field, or open the calendar to pick a day and a time on one surface and confirm them once. Use a date picker or a time picker when only one of the two matters.
+A date-time picker takes a day and a time as one answer.
+
+**Use it** for one moment, such as the start of a call.
+
+**Use instead:**
+
+- [`FrostedDatePicker`](date-picker.md) when the time doesn’t matter.
+- [`FrostedTimePicker`](time-picker.md) for a time that is the same every day.
 
 ## How it is made
 

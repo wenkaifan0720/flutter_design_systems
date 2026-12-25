@@ -1,6 +1,14 @@
 # Segmented control: `FrostedSegmentedButton`
 
-A segmented control offers a small set of mutually exclusive values. Keep the options short enough to compare at a glance.
+A segmented control is a row of short options, one of which is always on.
+
+**Use it** for two to five options that take effect at once, such as day, week or month.
+
+**Use instead:**
+
+- [`FrostedTabBar`](tabs.md) for sections with content of their own.
+- [`FrostedRadioGroup`](radio-group.md) for an answer in a form.
+- [`FrostedToggleGroup`](toggle-group.md) for options that can be on together.
 
 ## How it is made
 

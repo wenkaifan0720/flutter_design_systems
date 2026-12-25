@@ -1,6 +1,13 @@
 # Status view: `FrostedStatusView`
 
-A status view explains what happened to a whole region of a page. When the reader can recover, put an action beside the explanation.
+A status view says what happened to a part of the page and what people can do about it.
+
+**Use it** in place of content that could not be shown, with a way to try again.
+
+**Use instead:**
+
+- [`FrostedEmptyState`](empty-state.md) for a list with nothing in it yet.
+- [`FrostedBanner`](banner.md) when the rest can still be used.
 
 ## How it is made
 

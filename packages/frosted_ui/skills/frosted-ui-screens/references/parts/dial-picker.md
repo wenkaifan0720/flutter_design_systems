@@ -1,6 +1,14 @@
 # Dial picker: `FrostedDialPicker`
 
-A dial picker sets a number by turning a knob round an arc, as on a thermostat or an amplifier. Use it where a dial is the familiar control for the value; use a slider when space is narrow and wide.
+A dial picker sets a number by turning a knob, as on a thermostat.
+
+**Use it** where people know the value from a real dial, such as the temperature of a room.
+
+**Use instead:**
+
+- [`FrostedSlider`](slider.md) where a flat, wide control fits better.
+- [`FrostedNumberField`](number-field.md) for a number people know and type.
+- [`FrostedGauge`](gauge.md) for a reading people can’t change.
 
 ## How it is made
 

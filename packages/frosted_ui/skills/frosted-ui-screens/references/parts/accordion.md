@@ -1,6 +1,13 @@
 # Accordion: `FrostedAccordion`
 
-An accordion stacks related disclosures under one set of headings, so readers can scan the questions and open only the answer they need. Use it for peer sections of equal weight, such as questions and answers or settings groups; use a single disclosure for one optional detail.
+An accordion is a stack of headings that each open their own text.
+
+**Use it** for questions and answers, or groups of settings.
+
+**Use instead:**
+
+- [`FrostedDisclosure`](disclosure.md) for a single detail.
+- [`FrostedTabBar`](tabs.md) for sections people switch between.
 
 ## How it is made
 

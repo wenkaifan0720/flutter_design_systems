@@ -1,6 +1,14 @@
 # Circular progress: `FrostedCircularProgressIndicator`
 
-A circular indicator fits a wait in a small space. Use an indeterminate spinner when a task is running and its completion time is unknown.
+Circular progress shows in a small space that a task is running.
+
+**Use it** for a wait of unknown length, beside the thing that is busy.
+
+**Use instead:**
+
+- [`FrostedLinearProgressIndicator`](linear-progress.md) when it is known how much is left.
+- [`FrostedSkeleton`](skeleton.md) for a whole part of the page that is loading.
+- [`FrostedGauge`](gauge.md) for a reading that isn’t a task.
 
 ## How it is made
 

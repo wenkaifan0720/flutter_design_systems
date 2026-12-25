@@ -1,6 +1,13 @@
 # Password field: `FrostedPasswordField`
 
-Use a password field when the reader needs to enter a secret and briefly check their typing. The reveal action lets them make that choice.
+A password field hides what is typed into it, and shows it when asked.
+
+**Use it** for a password or another secret people keep.
+
+**Use instead:**
+
+- [`FrostedInputOtp`](one-time-code.md) for a code that is used once.
+- [`FrostedTextField`](text-field.md) for anything that need not be hidden.
 
 ## How it is made
 

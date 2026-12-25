@@ -1,6 +1,13 @@
 # Area chart: `FrostedAreaChart`
 
-An area chart shows the size of a quantity across an interval. A running total makes the filled area straightforward to interpret.
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [`FrostedLineChart`](line-chart.md) for a value that rises and falls.
+- [`FrostedBarChart`](bar-chart.md) for separate amounts.
 
 ## How it is made
 

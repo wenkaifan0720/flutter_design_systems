@@ -1,6 +1,13 @@
 # Chat bubble: `FrostedMessageBubble`
 
-A chat bubble holds one message in a conversation, on the side of the person who sent it. Messages in a run from one sender sit close together, and the last of a run shows its time and, for your own messages, whether it was delivered or read.
+A chat bubble holds one message of a conversation, on the side of the person who sent it.
+
+**Use it** for messages people write to each other.
+
+**Use instead:**
+
+- [`FrostedListTile`](list-row.md) for a list of conversations.
+- [`FrostedTimeline`](timeline.md) for events that are not messages.
 
 ## How it is made
 

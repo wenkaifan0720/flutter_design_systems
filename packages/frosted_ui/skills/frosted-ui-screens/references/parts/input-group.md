@@ -1,6 +1,13 @@
 # Input group: `FrostedInputGroup`
 
-Use an input group for an editable value with a fixed unit or other context beside it. Include the unit in the field name so people can enter the right value by ear.
+An input group is a field with something fixed beside the answer, such as a unit.
+
+**Use it** when every answer has the same unit, sign or ending, such as a weight in grams.
+
+**Use instead:**
+
+- [`FrostedTextField`](text-field.md) for an answer with nothing fixed beside it.
+- [`FrostedNumberField`](number-field.md) for an amount people step up and down.
 
 ## How it is made
 

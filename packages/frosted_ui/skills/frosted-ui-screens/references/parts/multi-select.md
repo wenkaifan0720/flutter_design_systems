@@ -1,6 +1,14 @@
 # Multi-select: `FrostedMultiSelect`
 
-A multi-select keeps several answers in a single field. Use it for a growing list of labels when people need to see and remove the choices they have made.
+A multi-select is a field that holds several answers from a list.
+
+**Use it** for labels, people or other items from a list too long to show.
+
+**Use instead:**
+
+- [`FrostedCheckboxGroup`](checkbox-group.md) for a few answers that can all be in view.
+- [`FrostedSelect`](select.md) for one answer.
+- [`FrostedChip`](chips.md) for a few filters above a list.
 
 ## How it is made
 

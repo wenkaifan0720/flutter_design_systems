@@ -1,6 +1,13 @@
 # Breadcrumbs: `FrostedBreadcrumb`
 
-Breadcrumbs show where a page sits within a hierarchy. Each ancestor leads back to a broader view and the last crumb names the current location.
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [`FrostedTreeView`](tree-view.md) to show the other folders too.
+- [`FrostedStepProgress`](step-progress.md) for the steps of a task.
 
 ## How it is made
 

@@ -1,6 +1,14 @@
 # Dialog: `FrostedDialog`
 
-A dialog brings a short message or decision in front of the current screen. Use one when the reader needs to respond before continuing. Keep routine status updates inline.
+A dialog puts one message or decision in front of the screen, which waits until it is closed.
+
+**Use it** when the app needs an answer before anything else, such as before deleting a file.
+
+**Use instead:**
+
+- [`FrostedPopover`](popover.md) for a note about one thing on the screen.
+- [`FrostedBottomSheet`](bottom-sheet.md) for a short task or a few details, above all on a phone.
+- [`showFrostedSnackBar`](toast.md) to say that something is done.
 
 ## How it is made
 

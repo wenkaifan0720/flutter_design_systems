@@ -1,6 +1,14 @@
 # Chips: `FrostedChip`
 
-A filter chip lets a reader apply or remove one condition without leaving the list. Its short label names the condition.
+Chips are small labels that each turn a filter on or off.
+
+**Use them** above a list, for a few filters people switch often.
+
+**Use instead:**
+
+- [`FrostedTag`](tag.md) for a label that only informs.
+- [`FrostedSegmentedButton`](segmented-control.md) when exactly one is always on.
+- [`FrostedMultiSelect`](multi-select.md) for labels chosen from a long list.
 
 ## How it is made
 

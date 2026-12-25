@@ -1,6 +1,13 @@
 # Data table: `FrostedDataTable`
 
-Use a data table when readers need to work with the records they are comparing. Sorting a numeric column should order its values by size.
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [`FrostedTable`](table.md) for figures people only read.
+- [`FrostedListTile`](list-row.md) for items people open one by one.
 
 ## How it is made
 

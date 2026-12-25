@@ -1,6 +1,13 @@
 # Rating: `FrostedRating`
 
-A rating records a judgment on a small, ordered scale. Name the thing being rated and show how many marks are available.
+A rating gives a mark on a short scale, such as one to five stars.
+
+**Use it** for what people think of something, such as a guide or a stay.
+
+**Use instead:**
+
+- [`FrostedRadioGroup`](radio-group.md) for answers that have names.
+- [`FrostedSlider`](slider.md) for a value anywhere between two ends.
 
 ## How it is made
 

@@ -1,6 +1,14 @@
 # Navigation drawer: `FrostedNavigationDrawer`
 
-A navigation drawer or sidebar gives destinations room for a full label. A persistent sidebar is useful when a wide layout has space beside the current page.
+A navigation drawer lists the places of an app at the side, with room for full names.
+
+**Use it** for many places, or places in groups.
+
+**Use instead:**
+
+- [`FrostedNavigationRail`](navigation-rail.md) for a few places with short names.
+- [`FrostedNavigationBar`](navigation-bar.md) on a phone, for three to five places.
+- [`FrostedTreeView`](tree-view.md) for folders within folders.
 
 ## How it is made
 

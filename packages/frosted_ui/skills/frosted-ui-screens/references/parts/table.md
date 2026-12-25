@@ -1,6 +1,14 @@
 # Table: `FrostedTable`
 
-Use a table to compare the same facts across several items. Short column labels help readers move between a value and the item it belongs to.
+A table sets the same facts of several items side by side.
+
+**Use it** for comparing a few items, such as the prices of three plans.
+
+**Use instead:**
+
+- [`FrostedDataTable`](data-table.md) for rows people sort.
+- [`FrostedDescriptionList`](description-list.md) for the facts of one item.
+- [`FrostedListTile`](list-row.md) for items with one or two facts.
 
 ## How it is made
 

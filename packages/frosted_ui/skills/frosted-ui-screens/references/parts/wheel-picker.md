@@ -1,6 +1,14 @@
 # Wheel picker: `FrostedWheelPicker`
 
-A wheel or stepped dial makes an ordered set of values easy to browse one at a time. It works best when nearby choices have a natural sequence.
+A wheel picker turns through a list of values, one step at a time.
+
+**Use it** for a short list with an order people know, such as the days of the week.
+
+**Use instead:**
+
+- [`FrostedSelect`](select.md) for a list without such an order.
+- [`FrostedRulerPicker`](ruler-picker.md) for a number in a long range.
+- [`FrostedTimePicker`](time-picker.md) for a time of day.
 
 ## How it is made
 

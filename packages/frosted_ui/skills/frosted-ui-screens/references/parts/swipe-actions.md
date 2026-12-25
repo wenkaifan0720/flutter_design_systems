@@ -1,6 +1,13 @@
 # Swipe actions: `FrostedSwipeActions`
 
-Swipe actions keep a contextual command beside the row it affects. Give the command a short verb and make its result easy to undo.
+Swipe actions are commands that appear when a row is pulled aside.
+
+**Use them** on a phone, for one or two quick commands, such as archiving a message.
+
+**Use instead:**
+
+- [`FrostedActionSheet`](action-sheet.md) for more commands, or longer names.
+- [`FrostedMenu`](menu.md) for commands behind a button people can see.
 
 ## How it is made
 

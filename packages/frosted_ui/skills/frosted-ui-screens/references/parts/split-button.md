@@ -1,6 +1,13 @@
 # Split button: `FrostedSplitButton`
 
-A split button keeps a frequent action one press away and puts related alternatives in a menu. Name the first part so people know what will happen before opening the menu.
+A split button joins an action with a menu of its variants.
+
+**Use it** when most people want one variant, such as Save, and a few want another, such as Save a copy.
+
+**Use instead:**
+
+- [`FrostedButton`](button.md) for an action without variants.
+- [`FrostedMenu`](menu.md) when no variant is wanted more than the others.
 
 ## How it is made
 

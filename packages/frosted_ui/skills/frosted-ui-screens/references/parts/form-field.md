@@ -1,6 +1,13 @@
 # Form field: `FrostedTextField`
 
-A form field puts a label, instructions and validation beside one input. Keep the instructions close enough to read while correcting an entry.
+A form field puts a label, a hint and an error message around one input.
+
+**Use it** around each input in a form.
+
+**Use instead:**
+
+- [`FrostedCheckboxGroup`](checkbox-group.md) for several boxes under one question.
+- [`FrostedTooltip`](tooltip.md) for a hint about a button.
 
 ## How it is made
 

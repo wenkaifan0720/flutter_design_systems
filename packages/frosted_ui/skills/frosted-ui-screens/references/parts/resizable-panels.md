@@ -1,6 +1,13 @@
 # Resizable panels: `FrostedResizable`
 
-A split view lets a reader trade space between two related panes. Keep a useful minimum width for each pane when the divider moves.
+Resizable panels are two panes with an edge between them that people can move.
+
+**Use them** on a wide window, for two views used together, such as a list and a message.
+
+**Use instead:**
+
+- [`FrostedSheet.showSide`](side-sheet.md) for details that come and go.
+- [`FrostedTabBar`](tabs.md) for one view at a time.
 
 ## How it is made
 

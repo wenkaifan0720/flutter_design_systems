@@ -1,6 +1,14 @@
 # Tag: `FrostedTag`
 
-A tag puts a short category or status next to an item. Give the status a word readers can understand even if they cannot distinguish its colour.
+A tag is a word or two that says what state or kind an item is.
+
+**Use it** beside an item, for a state such as Draft or Paid.
+
+**Use instead:**
+
+- [`FrostedBadge`](badge.md) for a number.
+- [`FrostedChip`](chips.md) for a filter people press.
+- [`FrostedBanner`](banner.md) for a state of the whole page.
 
 ## How it is made
 

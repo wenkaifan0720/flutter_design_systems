@@ -1,6 +1,14 @@
 # Description list: `FrostedDescriptionList`
 
-A description list pairs each label with a value for one record. Use it when readers need to look up individual facts about the same thing.
+A description list sets labels and their values in pairs.
+
+**Use it** for the facts of one thing, such as a booking.
+
+**Use instead:**
+
+- [`FrostedTable`](table.md) for the facts of several things.
+- [`FrostedTextField`](form-field.md) for values people can change.
+- [`FrostedStat`](stat-tile.md) for the one figure that matters most.
 
 ## How it is made
 

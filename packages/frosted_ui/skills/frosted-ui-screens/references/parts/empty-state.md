@@ -1,6 +1,13 @@
 # Empty state: `FrostedEmptyState`
 
-An empty state explains what belongs in a collection before its first item appears. When there is a natural first step, put that action beside the explanation.
+An empty state says what belongs in a place that has nothing in it yet.
+
+**Use it** for a list before its first item, with a way to add one.
+
+**Use instead:**
+
+- [`FrostedStatusView`](status-view.md) when something went wrong.
+- [`FrostedSkeleton`](skeleton.md) while the content is loading.
 
 ## How it is made
 

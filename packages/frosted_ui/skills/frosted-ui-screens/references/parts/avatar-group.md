@@ -1,6 +1,13 @@
 # Avatar group: `FrostedAvatarGroup`
 
-An avatar group shows who is involved when space is limited. Keep the full membership available when the group can show only a few faces.
+An avatar group shows several people in little room.
+
+**Use it** for the people in a project or a call.
+
+**Use instead:**
+
+- [`FrostedAvatar`](avatar.md) for one person.
+- [`FrostedListTile`](list-row.md) when people need the names.
 
 ## How it is made
 

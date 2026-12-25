@@ -1,6 +1,14 @@
 # Slider: `FrostedSlider`
 
-A slider changes one value along a bounded track. Use it for adjustments people can judge as they move, such as sound level.
+A slider sets a value by moving a handle along a track.
+
+**Use it** for a value people judge by its effect, such as sound or brightness.
+
+**Use instead:**
+
+- [`FrostedNumberField`](number-field.md) for an exact number.
+- [`FrostedRangeSlider`](range-slider.md) for a lowest and a highest value.
+- [`FrostedDialPicker`](dial-picker.md) for a value people know from a knob, such as the temperature of a room.
 
 ## How it is made
 

@@ -1,6 +1,13 @@
 # Scatter chart: `FrostedScatter`
 
-A scatter chart plots each item by two values, one across and one up, so a relation between them shows as the shape of the cloud. Use it to compare two measures over many items; use a line chart when the values follow one another in time.
+A scatter chart sets each item at the place of its two values, one across and one up.
+
+**Use it** to see over many items whether two values go together, such as age and weight.
+
+**Use instead:**
+
+- [`FrostedLineChart`](line-chart.md) for one value over time.
+- [`FrostedBarChart`](bar-chart.md) for one value of each item.
 
 ## How it is made
 

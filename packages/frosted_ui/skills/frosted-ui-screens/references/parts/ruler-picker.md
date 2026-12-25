@@ -1,6 +1,13 @@
 # Ruler picker: `FrostedRulerPicker`
 
-A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a value in a long range where steps matter, such as a weight or a length; use a slider for a short range, and a number field to type an exact value.
+A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
+
+**Use it** for a long range with small steps, such as a weight or a length.
+
+**Use instead:**
+
+- [`FrostedSlider`](slider.md) for a short range, or a rough value.
+- [`FrostedNumberField`](number-field.md) for a number people know and type.
 
 ## How it is made
 

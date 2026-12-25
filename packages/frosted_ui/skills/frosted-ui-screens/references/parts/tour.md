@@ -1,6 +1,13 @@
 # Tour: `FrostedTour`
 
-A tour walks a person through a screen one step at a time, spotlighting each part with a card that explains it. Use it to introduce a new screen or feature once; keep it short, and let people skip it.
+A tour leads people through a screen, one part at a time.
+
+**Use it** once, to introduce a new screen or feature.
+
+**Use instead:**
+
+- [`FrostedTooltip`](tooltip.md) for a hint that is always there.
+- [`FrostedPopover`](popover.md) for a note about one thing.
 
 ## How it is made
 

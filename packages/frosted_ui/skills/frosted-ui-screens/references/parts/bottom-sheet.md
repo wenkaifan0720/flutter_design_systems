@@ -1,6 +1,14 @@
 # Bottom sheet: `FrostedBottomSheet`
 
-A bottom sheet gives a short task or a few details their own surface while keeping the current page in place.
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [`FrostedSheet.showSide`](side-sheet.md) for details beside the page on a wide window.
+- [`FrostedActionSheet`](action-sheet.md) for a few commands on one item.
+- [`FrostedDialog`](dialog.md) for a question that has to be answered.
 
 ## How it is made
 

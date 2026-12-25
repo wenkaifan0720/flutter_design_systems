@@ -1,6 +1,13 @@
 # Tooltip: `FrostedTooltip`
 
-A tooltip gives a short hint about a control. Keep the action itself clearly named so the hint can add detail without carrying the instruction on its own.
+A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
+
+**Use it** for the name of an icon button, or a hint people can do without.
+
+**Use instead:**
+
+- [`FrostedPopover`](popover.md) for a note that has to be read, or that holds a control.
+- [`FrostedTextField`](form-field.md) for help with filling in a field.
 
 ## How it is made
 

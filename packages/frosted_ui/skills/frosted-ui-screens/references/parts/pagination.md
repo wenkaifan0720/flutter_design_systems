@@ -1,6 +1,13 @@
 # Pagination: `FrostedPagination`
 
-Pagination gives a long set of results stable page boundaries. Keep the chosen page visible while its results change.
+Pagination divides a long list into numbered pages.
+
+**Use it** for results people go through in order, or come back to.
+
+**Use instead:**
+
+- [`FrostedPageDots`](page-dots.md) for a few pages people swipe through.
+- [`FrostedScrollArea`](scroll-area.md) for a list that scrolls in its own part of the page.
 
 ## How it is made
 

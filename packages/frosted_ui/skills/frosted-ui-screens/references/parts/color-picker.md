@@ -1,6 +1,12 @@
 # Color picker: `FrostedColorPicker`
 
-A colour picker combines related controls for choosing a colour. Show its numeric value so readers can identify or reproduce the chosen shade.
+A colour picker takes a colour and shows its hex code.
+
+**Use it** for a colour people mix or match themselves, such as the colour of a label.
+
+**Use instead:**
+
+- [`FrostedRadioGroup`](radio-group.md) for a few set colours.
 
 ## How it is made
 

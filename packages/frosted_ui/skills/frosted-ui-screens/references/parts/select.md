@@ -1,6 +1,14 @@
 # Select: `FrostedSelect`
 
-Use a select for one answer from a fixed list. Name the field for the decision and each option for the value that will be kept.
+A select holds one answer from a fixed list that opens when it is pressed.
+
+**Use it** for more answers than there is room to show, such as paper sizes.
+
+**Use instead:**
+
+- [`FrostedRadioGroup`](radio-group.md) for a few answers that can all be in view.
+- [`FrostedCombobox`](combobox.md) for a list long enough to search.
+- [`FrostedMultiSelect`](multi-select.md) for several answers.
 
 ## How it is made
 

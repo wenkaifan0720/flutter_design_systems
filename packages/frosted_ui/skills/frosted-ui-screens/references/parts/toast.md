@@ -1,6 +1,13 @@
 # Toast or snackbar: `showFrostedSnackBar`
 
-A toast confirms a completed action without interrupting the next one. Put information the reader will need later on the page as well.
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [`FrostedBanner`](banner.md) for a message that stays.
+- [`FrostedDialog`](dialog.md) for a question that has to be answered.
 
 ## How it is made
 

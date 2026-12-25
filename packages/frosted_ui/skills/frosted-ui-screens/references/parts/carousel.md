@@ -1,6 +1,14 @@
 # Carousel: `FrostedCarouselView`
 
-Use a carousel when the reader can inspect a short sequence one item at a time. Keep the order stable and let the reader choose when to move.
+A carousel shows a short series of items that people move through sideways.
+
+**Use it** for a few things worth a look each, such as the rooms of a house.
+
+**Use instead:**
+
+- [`FrostedTabBar`](tabs.md) for sections people go to by name.
+- [`FrostedScrollArea`](scroll-area.md) for a long list.
+- [`FrostedPageDots`](page-dots.md) for the marks alone.
 
 ## How it is made
 

@@ -1,6 +1,14 @@
 # Bar chart: `FrostedBarChart`
 
-A bar chart compares separate amounts against the same baseline. Give each bar a category readers can identify without colour.
+A bar chart compares amounts by the length of their bars.
+
+**Use it** for a few separate amounts, such as the orders of each month.
+
+**Use instead:**
+
+- [`FrostedLineChart`](line-chart.md) for many values over time.
+- [`FrostedPieChart`](pie-chart.md) for the parts of a whole.
+- [`FrostedHeatmap`](heatmap.md) for amounts in rows and columns.
 
 ## How it is made
 

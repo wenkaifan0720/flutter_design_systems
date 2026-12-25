@@ -1,6 +1,14 @@
 # Stat tile: `FrostedStat`
 
-A stat tile states one figure with its name, and often its change against an earlier period. Use a row of them to give the headline numbers of a page at a glance; use a chart when the shape of the data over time matters more than its latest value.
+A stat tile shows one figure with its name, and often its change.
+
+**Use it** for the few figures people open a page for.
+
+**Use instead:**
+
+- [`FrostedLineChart`](line-chart.md) for how a figure came about.
+- [`FrostedDescriptionList`](description-list.md) for many facts of one thing.
+- [`FrostedBadge`](badge.md) for a small number beside a name.
 
 ## How it is made
 

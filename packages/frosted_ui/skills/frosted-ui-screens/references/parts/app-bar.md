@@ -1,6 +1,14 @@
 # App bar: `FrostedAppBar`
 
-An app bar identifies the current screen and keeps its most relevant actions close. Save belongs here when it applies to the whole note.
+An app bar names the current page and holds its main actions.
+
+**Use it** at the top of a page, for its title and one or two actions, such as Save.
+
+**Use instead:**
+
+- [`FrostedButtonGroup`](toolbar.md) for the tools that work on the content.
+- [`FrostedMenuBar`](menu-bar.md) for all the commands of a desktop app.
+- [`FrostedSectionHeader`](section-header.md) for the name of one part of a page.
 
 ## How it is made
 

@@ -1,6 +1,14 @@
 # Navigation rail: `FrostedNavigationRail`
 
-A navigation rail keeps a short list of destinations along the leading edge of a view, leaving room for the current page.
+A navigation rail keeps the main places of an app in a narrow column at the side.
+
+**Use it** on a wide window, for three to seven places with short names.
+
+**Use instead:**
+
+- [`FrostedNavigationBar`](navigation-bar.md) on a phone.
+- [`FrostedNavigationDrawer`](navigation-drawer.md) for more places, or longer names.
+- [`FrostedAppShell`](app-shell.md) to change between them as the window changes.
 
 ## How it is made
 

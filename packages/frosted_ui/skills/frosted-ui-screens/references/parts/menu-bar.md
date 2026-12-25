@@ -1,6 +1,14 @@
 # Menu bar: `FrostedMenuBar`
 
-A menu bar groups commands by purpose on a desktop screen. Give each menu a short name and each command a verb.
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [`FrostedMenu`](menu.md) for the commands of one thing.
+- [`FrostedButtonGroup`](toolbar.md) for the few tools people need all the time.
+- [`FrostedCommand`](command-palette.md) for finding a command by its name.
 
 ## How it is made
 

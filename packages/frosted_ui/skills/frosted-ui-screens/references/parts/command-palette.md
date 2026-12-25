@@ -1,6 +1,13 @@
 # Command palette: `FrostedCommand`
 
-A command palette makes actions searchable by name. It helps people reach commands without remembering which menu contains them.
+A command palette finds a command by its name and runs it.
+
+**Use it** for people who use an app every day and keep their hands on the keyboard.
+
+**Use instead:**
+
+- [`FrostedMenuBar`](menu-bar.md) for showing which commands there are.
+- [`FrostedSearchField`](search-field.md) for finding an item in a list.
 
 ## How it is made
 

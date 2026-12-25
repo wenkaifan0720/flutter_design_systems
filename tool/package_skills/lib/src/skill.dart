@@ -34,8 +34,15 @@ class DocsPart {
   /// The documentation's words for the parameters it shows.
   late final Map<String, String> notes;
 
-  /// What the part is for.
+  /// What the part is.
   late final String lead;
+
+  /// What it is for: "**Use it** for a reading people check at a glance".
+  late final String use;
+
+  /// The components that do better in some cases, by folder name, and when:
+  /// "for a small bar in a row".
+  late final List<(String slug, String why)> instead;
 
   /// The examples: their heading, their text and their code.
   late final List<(String heading, String text, String code)> examples;
@@ -70,7 +77,29 @@ class DocsPart {
     final content = File(p.join(_folder.path, 'content.md'))
         .readAsStringSync()
         .replaceFirst(RegExp(r'^# .*\n'), '');
-    lead = content.split(RegExp('^## ', multiLine: true)).first.trim();
+    final head = content.split(RegExp('^## ', multiLine: true)).first;
+    final parted = RegExp(
+      r'^(.+?)\n\n(\*\*Use (?:it|them)\*\* .+?)'
+      r'(?:\n\n\*\*Use instead:\*\*\n\n(.+))?$',
+      dotAll: true,
+    ).firstMatch(head.trim());
+    if (parted == null) {
+      throw StateError(
+        '$slug/content.md does not say what the part is, then "**Use it**" '
+        'and, if anything, "**Use instead:**"',
+      );
+    }
+    lead = parted[1]!;
+    use = parted[2]!;
+    instead = [
+      for (final line in (parted[3] ?? '').split('\n'))
+        if (line.isNotEmpty)
+          switch (RegExp(r'^- \[.+\]\(\.\./([a-z0-9-]+)/\) (.+)$')
+              .firstMatch(line)) {
+            final match? => (match[1]!, match[2]!),
+            null => throw StateError('$slug/content.md: no link in "$line"'),
+          },
+    ];
     final texts = split(content, '## ');
     examples = [
       if (widget != null)
@@ -125,6 +154,14 @@ Future<Map<String, String>> buildSkill(
     page.app,
   };
 
+  final widgets = {for (final part in parts) part.slug: part.widget};
+  // A part this look lacks is no advice, nor is the same class again.
+  String instead(DocsPart part) => [
+    for (final (slug, why) in part.instead)
+      if (widgets[slug] case final widget? when widget != part.widget)
+        '- [`$widget`]($slug.md) $why',
+  ].join('\n');
+
   String pieces(Iterable<String> names, String own, {String code = ''}) {
     final related = library.related(
       names,
@@ -151,8 +188,11 @@ Future<Map<String, String>> buildSkill(
     final widget = part.widget;
     if (widget == null) continue;
     final code = part.examples.map((e) => e.$3).join('\n');
+    final others = instead(part);
     files['references/parts/${part.slug}.md'] = _tidy(
       '# ${part.title}: `$widget`\n\n${part.lead}\n\n'
+      '${part.use}\n\n'
+      '${others.isEmpty ? '' : '**Use instead:**\n\n$others\n\n'}'
       '## How it is made\n\n'
       '${library.describe(widget, notes: part.notes)}\n\n'
       '${pieces([widget], part.slug, code: code)}'
@@ -281,15 +321,15 @@ String _index(
       open = part.group;
       out.writeln('\n## $open\n');
     }
-    final first = RegExp(
-      r'^.*?[.!?](?=\s|$)',
-      dotAll: true,
-    ).firstMatch(part.lead)?[0]?.replaceAll('\n', ' ');
+    final about = '${part.lead} ${part.use.replaceAll('**', '')}'.replaceAll(
+      '\n',
+      ' ',
+    );
     out.writeln(
       part.widget == null
           ? '- No ${part.title.toLowerCase()}: ${part.gap}'
           : '- [${part.title}](parts/${part.slug}.md), `${part.widget}`: '
-                '${first ?? part.lead}${_takes(library, part.widget!)}',
+                '$about${_takes(library, part.widget!)}',
     );
   }
   if (page.lists.isNotEmpty) {

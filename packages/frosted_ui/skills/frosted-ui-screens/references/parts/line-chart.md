@@ -1,6 +1,14 @@
 # Line chart: `FrostedLineChart`
 
-A line chart joins measurements in order so changes in direction are easy to see. Keep the intervals consistent and name the units.
+A line chart shows how a value rises and falls over time.
+
+**Use it** for many values in order, such as a balance each day.
+
+**Use instead:**
+
+- [`FrostedBarChart`](bar-chart.md) for a few separate amounts.
+- [`FrostedAreaChart`](area-chart.md) for an amount that adds up.
+- [`FrostedSparkline`](sparkline.md) for the direction alone, beside a figure.
 
 ## How it is made
 

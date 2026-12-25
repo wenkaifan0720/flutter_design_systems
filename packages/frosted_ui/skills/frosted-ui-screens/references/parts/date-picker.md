@@ -1,6 +1,14 @@
 # Date picker: `FrostedDatePicker`
 
-Use a date picker when someone needs to choose a single day. A date a person already knows can also be entered in separate day, month and year fields.
+A date picker takes one day, chosen from a calendar or typed.
+
+**Use it** for a due date, a birthday or another single day.
+
+**Use instead:**
+
+- [`FrostedDateRangePicker`](date-range-picker.md) for a first and a last day.
+- [`FrostedDateTimePicker`](date-time-picker.md) for a day and a time together.
+- [`FrostedCalendar`](calendar.md) for a month that stays in view.
 
 ## How it is made
 

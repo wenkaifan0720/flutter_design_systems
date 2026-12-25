@@ -1,6 +1,13 @@
 # Timeline: `FrostedTimeline`
 
-A timeline puts events in time order. Write down what happened and when, so the sequence makes sense without the connecting line.
+A timeline lists events in the order they happened.
+
+**Use it** for what happened and when, such as the journey of a parcel.
+
+**Use instead:**
+
+- [`FrostedStepProgress`](step-progress.md) for the steps of a task still to be done.
+- [`FrostedLineChart`](line-chart.md) for a value that changes over time.
 
 ## How it is made
 

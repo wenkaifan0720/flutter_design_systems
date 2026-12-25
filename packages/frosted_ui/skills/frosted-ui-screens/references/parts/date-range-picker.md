@@ -1,6 +1,13 @@
 # Date range picker: `FrostedDateRangePicker`
 
-A date range picker takes two related dates, such as arrival and departure. Showing the interval helps the reader check which days are included.
+A date range picker takes a first and a last day.
+
+**Use it** for a stay, a holiday or any other days in a row.
+
+**Use instead:**
+
+- [`FrostedDatePicker`](date-picker.md) for a single day.
+- [`FrostedRangeSlider`](range-slider.md) for a lowest and a highest number.
 
 ## How it is made
 

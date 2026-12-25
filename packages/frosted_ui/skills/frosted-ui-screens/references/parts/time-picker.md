@@ -1,6 +1,13 @@
 # Time picker: `FrostedTimePicker`
 
-A time picker sets the hour and minute of a recurring event. A date is unnecessary when the reminder repeats every day.
+A time picker takes a time of day.
+
+**Use it** for a time without a date, such as a daily reminder.
+
+**Use instead:**
+
+- [`FrostedDateTimePicker`](date-time-picker.md) for a time on a certain day.
+- [`FrostedNumberField`](number-field.md) for a length of time, such as 45 minutes.
 
 ## How it is made
 

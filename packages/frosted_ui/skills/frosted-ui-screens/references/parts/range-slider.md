@@ -1,6 +1,13 @@
 # Range slider: `FrostedRangeSlider`
 
-A range slider sets a lower and upper bound together. It suits a filter where the distance between the two limits matters.
+A range slider sets a lowest and a highest value on one track.
+
+**Use it** for a filter with two ends, such as a price range.
+
+**Use instead:**
+
+- [`FrostedSlider`](slider.md) for a single value.
+- [`FrostedDateRangePicker`](date-range-picker.md) for a first and a last day.
 
 ## How it is made
 

@@ -1,6 +1,13 @@
 # Icon button: `FrostedIconButton`
 
-An icon button puts a familiar action in a toolbar or beside an item. Choose a symbol people recognise and give it a name that describes the action.
+An icon button is a button with a symbol in place of words.
+
+**Use it** for a familiar action in a bar or beside an item, such as search, close or delete.
+
+**Use instead:**
+
+- [`FrostedButton`](button.md) when the symbol alone could be misread.
+- [`FrostedButtonGroup`](toolbar.md) for a whole set of tools.
 
 ## How it is made
 

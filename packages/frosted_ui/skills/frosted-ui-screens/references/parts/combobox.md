@@ -1,6 +1,14 @@
 # Combobox: `FrostedCombobox`
 
-Use a combobox to choose a known item from a list that is easier to search than to scan. Keep the text being edited distinct from the choice that has been accepted.
+A combobox is a field that suggests matching items from a list as people type.
+
+**Use it** for one answer from a long list, such as a city.
+
+**Use instead:**
+
+- [`FrostedSelect`](select.md) for a list short enough to look through.
+- [`FrostedMultiSelect`](multi-select.md) for several answers.
+- [`FrostedSearchField`](search-field.md) for narrowing a list on the page.
 
 ## How it is made
 

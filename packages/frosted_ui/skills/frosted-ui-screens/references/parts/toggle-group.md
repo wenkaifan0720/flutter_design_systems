@@ -1,6 +1,14 @@
 # Toggle group: `FrostedToggleGroup`
 
-Use a toggle group for a small set of choices whose state stays visible. A layout switch is a good fit because both alternatives can stay in view.
+A toggle group is a row of buttons that stay pressed to show what is on.
+
+**Use it** for a few options of a view, one or several of them on.
+
+**Use instead:**
+
+- [`FrostedSegmentedButton`](segmented-control.md) when exactly one is always on.
+- [`FrostedButtonGroup`](button-group.md) for actions, which don’t stay on.
+- [`FrostedCheckboxGroup`](checkbox-group.md) for an answer in a form.
 
 ## How it is made
 

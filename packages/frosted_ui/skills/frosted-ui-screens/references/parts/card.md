@@ -1,6 +1,14 @@
 # Card: `FrostedCard`
 
-A card keeps a small piece of content and its actions together. Give the group a subject that still makes sense when the card stands on its own.
+A card holds one subject and its actions, apart from the rest of the page.
+
+**Use it** for a subject that makes sense by itself, such as a note.
+
+**Use instead:**
+
+- [`FrostedListTile`](list-row.md) for many items of the same kind.
+- [`FrostedListSection`](grouped-list.md) for settings and other rows that belong together.
+- [`FrostedStat`](stat-tile.md) for a single figure.
 
 ## How it is made
 

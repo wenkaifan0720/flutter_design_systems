@@ -1,6 +1,14 @@
 # Side sheet: `FrostedSheet.showSide`
 
-A side sheet keeps details about the current item beside the page. Give the panel a heading so it is clear which item the details describe.
+A side sheet opens at the side of the window and keeps the page in place beside it.
+
+**Use it** on a wide window, for the details of an item or a short form.
+
+**Use instead:**
+
+- [`FrostedBottomSheet`](bottom-sheet.md) on a phone.
+- [`FrostedResizable`](resizable-panels.md) for two views that are always open.
+- [`FrostedDialog`](dialog.md) for a question that has to be answered.
 
 ## How it is made
 

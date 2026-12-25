@@ -1,6 +1,14 @@
 # Action sheet: `FrostedActionSheet`
 
-An action sheet gathers a few operations on one item. Include a way to dismiss it without making a choice.
+An action sheet lists a few commands for one item, with a way to cancel.
+
+**Use it** on a phone, for two to five commands.
+
+**Use instead:**
+
+- [`FrostedMenu`](menu.md) on a desktop.
+- [`FrostedBottomSheet`](bottom-sheet.md) for details or a short task.
+- [`FrostedDialog`](dialog.md) for a question that has to be answered.
 
 ## How it is made
 

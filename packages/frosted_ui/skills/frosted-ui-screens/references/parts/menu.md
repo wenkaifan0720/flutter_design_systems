@@ -1,6 +1,14 @@
 # Menu: `FrostedMenu`
 
-A menu keeps related commands together until they are needed. Group options under a trigger whose name tells readers what they can change.
+A menu is a list of commands or choices that opens from a button.
+
+**Use it** when there are more commands than the screen has room for.
+
+**Use instead:**
+
+- [`FrostedSelect`](select.md) for an answer in a form.
+- [`FrostedActionSheet`](action-sheet.md) for the commands on one item on a phone.
+- [`FrostedPopover`](popover.md) for a note or a control of another kind.
 
 ## How it is made
 

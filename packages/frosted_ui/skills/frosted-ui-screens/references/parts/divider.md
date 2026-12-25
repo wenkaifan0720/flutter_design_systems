@@ -1,6 +1,13 @@
 # Divider: `FrostedDivider`
 
-A divider marks a boundary inside a short run of content. Keep the text on both sides meaningful even when the rule is invisible.
+A divider is a line between two parts of a page.
+
+**Use it** where space alone doesn’t keep them apart.
+
+**Use instead:**
+
+- [`FrostedSectionHeader`](section-header.md) for a break that needs a name.
+- [`FrostedCard`](card.md) for a part that stands by itself.
 
 ## How it is made
 

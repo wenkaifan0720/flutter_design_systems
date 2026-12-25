@@ -1,6 +1,14 @@
 # Button: `FrostedButton`
 
-A button runs an action on the current screen. Give it a verb that tells the reader what will happen. Use a link to take someone to another destination.
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [`FrostedLink`](link.md) to take people to another page.
+- [`FrostedIconButton`](icon-button.md) where there is no room for words and everyone knows the symbol.
+- [`FrostedSplitButton`](split-button.md) for an action that comes in a few variants.
 
 ## How it is made
 

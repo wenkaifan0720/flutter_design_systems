@@ -1,6 +1,14 @@
 # Linear progress: `FrostedLinearProgressIndicator`
 
-A linear progress indicator shows how far a task has advanced. Use a determinate value when you know how much work is left.
+Linear progress shows how far a task has come, as a bar that fills.
+
+**Use it** when it is known how much is left, such as four files to upload.
+
+**Use instead:**
+
+- [`FrostedCircularProgressIndicator`](circular-progress.md) for a wait of unknown length.
+- [`FrostedStepProgress`](step-progress.md) for steps people take themselves.
+- [`FrostedMeter`](meter.md) for an amount that isn’t a task.
 
 ## How it is made
 

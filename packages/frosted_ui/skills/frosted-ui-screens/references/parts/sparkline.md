@@ -1,6 +1,13 @@
 # Sparkline: `FrostedSparkline`
 
-A sparkline gives a compact impression of change beside a value or a heading. Use a larger chart when readers need axes or exact comparisons.
+A sparkline is a small line without axes that shows where a value is heading.
+
+**Use it** beside a figure or a name.
+
+**Use instead:**
+
+- [`FrostedLineChart`](line-chart.md) when people need to read the values.
+- [`FrostedStat`](stat-tile.md) for the figure itself.
 
 ## How it is made
 

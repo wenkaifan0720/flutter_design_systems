@@ -1,6 +1,13 @@
 # Button group: `FrostedButtonGroup`
 
-Group a few commands that operate on the same thing. A toolbar suits repeated actions such as changing the zoom of a document.
+A button group joins a few buttons that act on the same thing.
+
+**Use it** for two to four actions that belong together, such as zooming in and out.
+
+**Use instead:**
+
+- [`FrostedToggleGroup`](toggle-group.md) for options that stay on.
+- [`FrostedSplitButton`](split-button.md) for one main action and its variants.
 
 ## How it is made
 

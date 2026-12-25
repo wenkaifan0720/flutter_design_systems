@@ -1,6 +1,13 @@
 # Media with fallback: `FrostedMedia`
 
-A media frame reserves space for a picture while it is unavailable. Give the image a meaningful description and choose a shape that suits the content.
+Media with fallback keeps the place of a picture, and fills it when the picture is missing.
+
+**Use it** for covers and photos that may load late or not at all.
+
+**Use instead:**
+
+- [`FrostedAvatar`](avatar.md) for a person.
+- [`FrostedSkeleton`](skeleton.md) for a whole part of the page that is still loading.
 
 ## How it is made
 

@@ -1,6 +1,14 @@
 # List row: `FrostedListTile`
 
-Use a list row for one item in a collection. A short title identifies the item and a second line can carry its status.
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [`FrostedCard`](card.md) for an item with more content and actions of its own.
+- [`FrostedListSection`](grouped-list.md) for rows that belong under one name.
+- [`FrostedTable`](table.md) for comparing several facts of each item.
 
 ## How it is made
 

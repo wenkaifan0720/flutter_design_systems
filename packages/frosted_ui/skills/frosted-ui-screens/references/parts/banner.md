@@ -1,6 +1,14 @@
 # Banner: `FrostedBanner`
 
-A banner keeps a message in the page while it still matters. Use one when a condition affects the reader’s next action, such as editing a draft offline.
+A banner is a message in the page that stays while it matters.
+
+**Use it** for something that changes what people do next, such as being offline.
+
+**Use instead:**
+
+- [`showFrostedSnackBar`](toast.md) to say that something is done.
+- [`FrostedStatusView`](status-view.md) for a part of the page that could not be shown.
+- [`FrostedTag`](tag.md) for the state of one item.
 
 ## How it is made
 
