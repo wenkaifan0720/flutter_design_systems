@@ -1,5 +1,33 @@
 part of '../stint_minimal.dart';
 
+/// Durations on one line of Geist Mono. The face draws every space as wide as
+/// a digit, and Minimal narrows only the one a line may break at; so that one
+/// stands between a number and its unit, and the wide one after the unit.
+extension _MonoDurations on StintWords {
+  static const _wide = '\u{a0}';
+
+  String monoDuration(int minutes) {
+    final text = duration(minutes);
+    if (!text.contains(_wide)) return text;
+    return text.replaceAllMapped(
+      RegExp('[ $_wide]'),
+      (space) => space[0] == ' ' ? _wide : ' ',
+    );
+  }
+
+  /// [durationParts] with the wide space after a unit. The one before it is
+  /// already the smaller, in the unit's own size.
+  List<RawStatValuePart> monoDurationParts(int minutes) => [
+    for (final part in durationParts(minutes))
+      language == StintLanguage.en
+          ? part
+          : RawStatValuePart(
+              part.text.replaceAll(' ', _wide),
+              isUnit: part.isUnit,
+            ),
+  ];
+}
+
 class _WeekSummary extends StatelessWidget {
   const _WeekSummary({
     super.key,
@@ -19,7 +47,7 @@ class _WeekSummary extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, box) {
       final room = box.maxWidth / MediaQuery.textScalerOf(context).scale(1);
-      final hours = words.duration(minutes);
+      final hours = words.monoDuration(minutes);
       final compact = room < 380;
       final stack = room < 230;
       // Side by side in a narrow column, or where its words need it (Spanish),
@@ -144,8 +172,8 @@ class _WeekPlot extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(words.duration(top), style: style, softWrap: false),
-                  Text(words.duration(0), style: style, softWrap: false),
+                  Text(words.monoDuration(top), style: style, softWrap: false),
+                  Text(words.monoDuration(0), style: style, softWrap: false),
                 ],
               ),
             ),

@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -1246,10 +1246,13 @@ class _Field extends StatelessWidget {
 /// Tiles side by side, as wide as each other and as high as the tallest, as a row of iOS's tiles is. (IntrinsicHeight can't measure a
 /// tile whose chart lays itself out by its room.)
 class _Even extends MultiChildRenderObjectWidget {
-  const _Even({required super.children});
+  const _Even({this.wholeWords = false, required super.children});
+
+  /// Whether they go one under another where a word would be broken side by side. Not for a tile with a chart, as above.
+  final bool wholeWords;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderEven(Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderEven(Directionality.of(context), wholeWords);
 
   @override
   void updateRenderObject(BuildContext context, _RenderEven renderObject) => renderObject.way = Directionality.of(context);
@@ -1258,7 +1261,8 @@ class _Even extends MultiChildRenderObjectWidget {
 class _EvenData extends ContainerBoxParentData<RenderBox> {}
 
 class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _EvenData>, RenderBoxContainerDefaultsMixin<RenderBox, _EvenData> {
-  _RenderEven(this._way);
+  _RenderEven(this._way, this._wholeWords);
+  final bool _wholeWords;
 
   static const _gap = 12.0;
 
@@ -1277,6 +1281,9 @@ class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _
   @override
   void performLayout() {
     final width = constraints.maxWidth, each = math.max(0.0, (width - _gap * (childCount - 1)) / childCount);
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (_wholeWords && child.getMinIntrinsicWidth(double.infinity) > each) return _stack(width);
+    }
     var high = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       child.layout(BoxConstraints.tightFor(width: each), parentUsesSize: true);
@@ -1289,6 +1296,17 @@ class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _
       x += each + _gap;
     }
     size = constraints.constrain(Size(width, high));
+  }
+
+  // One under another, each as high as it is.
+  void _stack(double width) {
+    var y = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+      (child.parentData! as _EvenData).offset = Offset(0, y);
+      y += child.size.height + _gap;
+    }
+    size = constraints.constrain(Size(width, math.max(0, y - _gap)));
   }
 
   @override

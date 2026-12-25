@@ -392,7 +392,9 @@ class RenderStintPair extends RenderBox
       maxLines: 1,
     )..layout();
     try {
-      return painter.width > width + 0.5;
+      // A label the least bit wider than its room is cut; a thousandth is only
+      // the sums' own rounding.
+      return painter.width > width + .001;
     } finally {
       painter.dispose();
     }

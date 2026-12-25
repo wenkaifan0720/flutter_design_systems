@@ -441,7 +441,7 @@ void main() {
   ) async {
     window(t, 1440);
     await show(t, const StintLaunch(place: Place.tasks));
-    expect(text('Workshop series · Nov 20'), findsOneWidget);
+    expect(text('Workshop series · Nov\u00a020'), findsOneWidget);
   });
 
   testWidgets("a teammate's card names them once, in its title", (

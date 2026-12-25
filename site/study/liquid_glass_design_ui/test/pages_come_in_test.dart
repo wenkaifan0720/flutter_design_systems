@@ -51,7 +51,7 @@ void main() {
       // Words only that page has, at both its sides where it has two.
       List<String> own(Place place) => switch (place) {
         Place.today => ['Good morning, Maya', 'Running timer'],
-        Place.tasks => desktop ? ['Due date', 'Assignee'] : ['Field guide · Nov 20'],
+        Place.tasks => desktop ? ['Due date', 'Assignee'] : ['Field guide · Nov\u00a020'],
         Place.projects => ['Trail signs', if (columns) 'Choose a project'],
         Place.time => ['Time entries'],
         Place.settings => ['Work week', 'Theme'],

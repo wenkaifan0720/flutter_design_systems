@@ -11,7 +11,7 @@ void main() {
   // What only that page shows, high enough on it to be seen at once; Tasks has columns on a desktop and rows of two lines elsewhere.
   String own(Place place, {required bool desktop}) => switch (place) {
     Place.today => 'Running timer',
-    Place.tasks => desktop ? 'Due date' : 'Field guide · Nov 20',
+    Place.tasks => desktop ? 'Due date' : 'Field guide · Nov\u00a020',
     Place.projects => 'Trail signs',
     Place.time => 'Time entries',
     Place.settings => 'Work week',

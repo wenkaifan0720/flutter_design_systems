@@ -109,12 +109,7 @@ void main() {
           '${words.shortDate(start)} – ${words.shortDate(addDays(start, 6))}',
         );
         final date = tester.getRect(range(week));
-        expect(
-          find.text(
-            '${words.number(16)}–${words.number(22)} ${words.monthNames[10]}',
-          ),
-          findsOneWidget,
-        );
+        expect(find.text(words.weekRange(week, compact: true)), findsOneWidget);
         final rangeText = tester.widget<Text>(
           find.descendant(of: range(week), matching: find.byType(Text)).first,
         );

@@ -166,6 +166,50 @@ void main() {
     },
   );
 
+  testWidgets('a unit stands nearer its own number than the next one', (
+    tester,
+  ) async {
+    await tester.runAsync(minimalLoadFonts);
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 2400);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final hours = RegExp(r'\d+([ \u{a0}])h([ \u{a0}])\d+', unicode: true);
+    for (final place in [Place.today, Place.time]) {
+      await tester.pumpWidget(
+        StintMinimal(
+          key: UniqueKey(),
+          launch: StintLaunch(place: place, language: StintLanguage.es),
+          repository: StintRepository(clock: () => studyMorning),
+        ),
+      );
+      await tester.pumpAndSettle();
+      // Geist Sans draws both spaces alike, Geist Mono does not.
+      var nearer = 0;
+      for (final paragraph in tester.renderObjectList<RenderParagraph>(
+        find.byType(RichText),
+      )) {
+        final text = paragraph.text.toPlainText();
+        final match = hours.firstMatch(text);
+        if (match == null) continue;
+        double space(int at) {
+          final box = paragraph
+              .getBoxesForSelection(
+                TextSelection(baseOffset: at, extentOffset: at + 1),
+              )
+              .single;
+          return box.right - box.left;
+        }
+
+        final unit = text.indexOf('h', match.start);
+        final before = space(unit - 1), after = space(unit + 1);
+        expect(before, lessThanOrEqualTo(after), reason: text);
+        if (before < after - 1) nearer++;
+      }
+      expect(nearer, isPositive, reason: place.name);
+    }
+  });
+
   testWidgets(
     'Today changes from one column to two at tablet width in either direction',
     (tester) async {

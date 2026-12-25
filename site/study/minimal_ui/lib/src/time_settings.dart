@@ -216,7 +216,7 @@ extension _TimeAndPreferences on _WorkspaceState {
                             subtitle: Text(
                               '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
                             ),
-                            meta: Text(w.duration(e.end - e.start)),
+                            meta: Text(w.monoDuration(e.end - e.start)),
                           ),
                       ],
                     ),

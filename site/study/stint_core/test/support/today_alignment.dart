@@ -309,8 +309,13 @@ void checkTodayAlignment({
         final total = await painted(
           find.descendant(
             of: find.byKey(const ValueKey('today-stat-hours')),
-            matching: find.text(
-              words.duration(fixture.totalMinutes(mondayOf(studyToday))),
+            // A look may set the wider of its spaces after the unit.
+            matching: find.textContaining(
+              RegExp(
+                words
+                    .duration(fixture.totalMinutes(mondayOf(studyToday)))
+                    .replaceAll(RegExp('[ \u{a0}]', unicode: true), r'\s'),
+              ),
             ),
           ),
         );

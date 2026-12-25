@@ -18,17 +18,41 @@ void main() {
     () {
       const en = StintWords(), ar = StintWords(StintLanguage.ar);
       final november = DateTime(2026, 11, 16), newYear = DateTime(2026, 12, 28);
-      expect(en.weekRange(november), 'Nov 16 – Nov 22');
-      expect(en.weekRange(november, compact: true), '16–22 Nov');
-      expect(ar.weekRange(november, compact: true), '١٦–٢٢ نوفمبر');
+      expect(en.weekRange(november), 'Nov\u00a016 – Nov\u00a022');
+      expect(en.weekRange(november, compact: true), '16–22\u00a0Nov');
+      expect(ar.weekRange(november, compact: true), '١٦–٢٢\u00a0نوفمبر');
       expect(
         en.weekRange(DateTime(2026, 11, 30), compact: true),
-        'Nov 30 – Dec 6',
+        'Nov\u00a030 – Dec\u00a06',
       );
-      expect(en.weekRange(newYear, compact: true), 'Dec 28 – Jan 3');
-      expect(ar.weekRange(newYear, compact: true), '٢٨ ديسمبر – ٣ يناير');
+      expect(en.weekRange(newYear, compact: true), 'Dec\u00a028 – Jan\u00a03');
+      expect(
+        ar.weekRange(newYear, compact: true),
+        '٢٨\u00a0ديسمبر – ٣\u00a0يناير',
+      );
     },
   );
+  test('a day and its month hold together in every language', () {
+    final day = DateTime(2026, 11, 20);
+    for (final language in StintLanguage.values) {
+      final w = StintWords(language), short = w.shortDate(day);
+      expect(short, isNot(contains(' ')), reason: language.name);
+      for (final longer in [
+        w.dueDate(day),
+        w.dayHeading(day),
+        w.weekRange(addDays(day, -6)),
+        w.dateRange(day, day),
+        w.commentDay(day, DateTime(2027)),
+      ]) {
+        expect(longer, contains(short), reason: language.name);
+      }
+      expect(
+        w.weekRange(DateTime(2026, 11, 16), compact: true),
+        isNot(contains(' ')),
+        reason: language.name,
+      );
+    }
+  });
   test('a fresh studio has the same forty planned tasks, sixty done before them, related team, projects and two weeks of entries', () async {
     await c.refresh();
     expect(team.length, 5);
@@ -194,7 +218,7 @@ void main() {
     expect(model.settings.appearance, Appearance.night);
     expect(model.words.duration(90), '١\u00a0س ٣٠\u00a0د');
     expect(model.words.clock(545), '٠٩:٠٥');
-    expect(model.words.shortDate(studyToday), '٢٠ نوفمبر');
+    expect(model.words.shortDate(studyToday), '٢٠\u00a0نوفمبر');
     model.signIn(false);
     expect(model.signedIn, isFalse);
     model.signIn(true);
@@ -402,7 +426,7 @@ void main() {
       const w = StintWords();
       expect(w.commentDay(thread.first.comment.at, studyMorning), 'Yesterday');
       expect(w.commentDay(posted.at, studyMorning), 'Today');
-      expect(w.commentDay(DateTime(2026, 11, 9), studyMorning), 'Nov 9');
+      expect(w.commentDay(DateTime(2026, 11, 9), studyMorning), 'Nov\u00a09');
     },
   );
 

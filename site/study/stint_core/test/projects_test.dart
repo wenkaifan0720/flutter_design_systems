@@ -107,7 +107,7 @@ void main() {
     expect(c.planOf('guide').start, DateTime(2026, 9, 14));
     expect(
       c.words.dateRange(c.planOf('guide').start, c.planOf('guide').end),
-      'Sep 14, 2026\u2009–\u2009Jan 8, 2027',
+      'Sep\u00a014, 2026\u2009–\u2009Jan\u00a08, 2027',
     );
   });
 

@@ -359,19 +359,21 @@ class _MacRow extends StatelessWidget {
   }
 }
 
-/// The days so far as a line.
+/// The days so far as a line, 26 high across the middle, [from] a figure's end to the far edge; none where that leaves it no room.
 class _MacSpark extends CustomPainter {
-  const _MacSpark(this.values, this.color, this.rtl);
+  const _MacSpark(this.values, this.color, this.rtl, this.from);
   final List<double> values;
   final Color color;
   final bool rtl;
+  final double from;
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.length < 2 || size.width < 36) return;
+    final wide = size.width - from, top = (size.height - 26) / 2 + 1;
+    if (values.length < 2 || wide < 36) return;
     final most = values.reduce(math.max), least = values.reduce(math.min), span = math.max(most - least, .01);
     final path = Path();
     for (final (i, v) in values.indexed) {
-      final x = size.width * i / (values.length - 1), y = 1 + (size.height - 2) * (1 - (v - least) / span);
+      final x = from + wide * i / (values.length - 1), y = top + 24 * (1 - (v - least) / span);
       i == 0 ? path.moveTo(rtl ? size.width - x : x, y) : path.lineTo(rtl ? size.width - x : x, y);
     }
     canvas.drawPath(
@@ -386,7 +388,7 @@ class _MacSpark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MacSpark old) => old.color != color || old.rtl != rtl || !identical(old.values, values);
+  bool shouldRepaint(_MacSpark old) => old.color != color || old.rtl != rtl || old.from != from || !listEquals(old.values, values);
 }
 
 extension _MacPages on _Desk {
@@ -615,13 +617,26 @@ extension _MacPages on _Desk {
     );
   }
 
+  // How wide [words] are on one line.
+  double _macWide(Text words) {
+    final painter = TextPainter(
+      text: TextSpan(text: words.data, style: DefaultTextStyle.of(context).style.merge(words.style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final wide = painter.width;
+    painter.dispose();
+    return wide;
+  }
+
   Widget _macWeek() {
     final soft = _Mac.second.at(context), week = mondayOf(studyToday), daily = c.dailyMinutes(week);
-    Widget tile(String label, String value, String? spoken, VoidCallback onTap, [Widget? line]) {
+    Widget tile(String label, String value, String? spoken, VoidCallback onTap, [List<double> line = const []]) {
       final figure = Text(
         value,
         style: _Mac.figure.copyWith(fontSize: 22, height: 26 / 22, fontWeight: FontWeight.w600),
       );
+      final wide = _macWide(figure).ceilToDouble();
       return Semantics(
         button: true,
         label: spoken == null ? null : '$label, $value, $spoken',
@@ -637,11 +652,13 @@ extension _MacPages on _Desk {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(label, style: _Mac.small.copyWith(color: soft)),
-                Row(
-                  spacing: 12,
-                  children: [
-                    if (largeText(context)) Flexible(child: figure) else ...[figure, Expanded(child: SizedBox(height: 26, child: line))],
-                  ],
+                // The figure asks for its whole width, and the days as a line take what it leaves.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: wide),
+                  child: CustomPaint(
+                    painter: line.isEmpty || largeText(context) ? null : _MacSpark(line, _Ink.accent(context), Directionality.of(context) == TextDirection.rtl, wide + 12),
+                    child: figure,
+                  ),
                 ),
               ],
             ),
@@ -651,17 +668,10 @@ extension _MacPages on _Desk {
     }
 
     return _Even(
+      wholeWords: true,
       children: [
         tile(w.openTasks, w.number(c.openTasks.length), null, () => go(Place.tasks)),
-        tile(
-          w.hoursThisWeek,
-          w.duration(c.totalMinutes(week)),
-          c.hoursSpoken,
-          () => go(Place.time),
-          CustomPaint(
-            painter: _MacSpark([for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60], _Ink.accent(context), Directionality.of(context) == TextDirection.rtl),
-          ),
-        ),
+        tile(w.hoursThisWeek, w.duration(c.totalMinutes(week)), c.hoursSpoken, () => go(Place.time), [for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60]),
       ],
     );
   }

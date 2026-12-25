@@ -37,15 +37,15 @@ extension _Report on _WorkspaceState {
       MinimalStat(
         label: w.weekTotal,
         value: w.duration(total),
-        valueParts: w.durationParts(total),
-        delta: change == 0 ? null : w.duration(change.abs()),
+        valueParts: w.monoDurationParts(total),
+        delta: change == 0 ? null : w.monoDuration(change.abs()),
         deltaUp: change > 0,
         detail: change == 0 ? null : w.weekBefore,
       ),
       MinimalStat(
         label: w.averageDay,
         value: w.duration(average),
-        valueParts: w.durationParts(average),
+        valueParts: w.monoDurationParts(average),
         detail: w.overDays(days),
       ),
     ];
@@ -97,8 +97,10 @@ extension _Report on _WorkspaceState {
               semanticLabel: w.estimateAndActual,
               height: height,
               series: c.estimateSeries,
-              formatX: (minutes) => w.duration(minutes.round()),
-              valueFormat: w.minutesFormat,
+              formatX: (minutes) => w.monoDuration(minutes.round()),
+              valueFormat: RawChartValueFormat.custom(
+                (minutes, _, _) => w.monoDuration(minutes.round()),
+              ),
               semanticSummary: c.estimateSpoken,
               emptyLabel: w.noMeasuredTasks,
             ),

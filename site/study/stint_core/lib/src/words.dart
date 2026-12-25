@@ -870,10 +870,10 @@ class StintWords {
 
   String shortDate(DateTime day) {
     final month = monthNames[day.month - 1];
+    // The date's parts hold together: a line never breaks inside it.
     return switch (language) {
-      StintLanguage.en => '$month ${day.day}',
-      StintLanguage.ar => '${number(day.day)} $month',
-      // The date's parts hold together: a line never breaks inside it.
+      StintLanguage.en => '$month\u00a0${day.day}',
+      StintLanguage.ar => '${number(day.day)}\u00a0$month',
       StintLanguage.zh => '${day.month}\u2060月\u2060${day.day}\u2060日',
       StintLanguage.es => '${day.day}\u00a0$month',
     };
@@ -895,7 +895,7 @@ class StintWords {
     if (compact && start.month == end.month) {
       return switch (language) {
         StintLanguage.zh => '${shortDate(start)}–${end.day}\u2060日',
-        _ => '${number(start.day)}–${number(end.day)} $month',
+        _ => '${number(start.day)}–${number(end.day)}\u00a0$month',
       };
     }
     return language == StintLanguage.zh
