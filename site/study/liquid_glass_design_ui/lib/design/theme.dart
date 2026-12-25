@@ -7,14 +7,13 @@ import 'palettes.dart' as colors;
 /// The palettes the site and Stint offer, blue first.
 final sitePalettes = <RawNamedPalette>[for (final accent in colors.liquidGlassPalettes) accent.named];
 
-/// The glass styles the site offers: Apple's glass, then the package's three.
-const siteStyles = <String, String>{'default': 'Default', 'ice': 'Ice', 'soap': 'Soap bubble', 'crystal': 'Crystal'};
+/// The glass styles the site offers: Apple's glass, then the package's two.
+const siteStyles = <String, String>{'default': 'Default', 'ice': 'Ice', 'soap': 'Soap bubble'};
 
 /// The glass style [style] names among [siteStyles]; Apple's for any other.
 GlassStyle siteGlassStyle(String? style) => switch (style) {
   'ice' => GlassStyle.ice,
   'soap' => GlassStyle.soapBubble,
-  'crystal' => GlassStyle.crystal,
   _ => GlassStyle.standard,
 };
 

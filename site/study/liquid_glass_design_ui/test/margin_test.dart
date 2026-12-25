@@ -46,6 +46,8 @@ void main() {
           final left = [for (var i = 0; i < titles.evaluate().length; i++) tester.getRect(titles.at(i)).left].reduce((a, b) => a < b ? a : b);
           expect(left, closeTo(margin, .5), reason: 'title of $page');
         }
+        // Its cards look alike: none of them has a shadow, as a list's has none.
+        expect(tester.widgetList<GlassCard>(find.byType(GlassCard)).where((card) => card.shadow), isEmpty, reason: 'cards on $page');
         // What fills the page's width: the cards of its lists, the tiles and the search field.
         for (final (what, part) in [
           ('card', find.descendant(of: find.byType(GlassListSection), matching: find.byType(Column))),

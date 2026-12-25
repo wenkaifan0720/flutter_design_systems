@@ -258,7 +258,7 @@ void main() {
       matching: find.byType(GlassButtonGroup),
     );
     // Filters and More on one capsule (the test's wide font leaves an iPad's room for them here, with the sidebar hidden).
-    await open(tester, 'page=tasks&status=all', const Size(1160, 1180));
+    await open(tester, 'page=tasks&status=all', const Size(1040, 1180));
     await tester.tap(said(w.hideSidebar));
     await tester.pumpAndSettle();
     // Filters' label carries its count.
@@ -271,7 +271,7 @@ void main() {
     expect(key.value, isEmpty);
     // More alone, Filters in its menu with the count under it: every task instead of the open ones is one filter.
     await tester.pumpWidget(const SizedBox());
-    await open(tester, 'page=tasks&status=all', const Size(1000, 1180));
+    await open(tester, 'page=tasks&status=all', const Size(860, 1180));
     expect(tester.widget<GlassButtonGroup>(group()).items.length, 1);
     await tester.tap(said(w.more));
     await tester.pumpAndSettle();
@@ -279,7 +279,7 @@ void main() {
     expect(find.text(w.filtersOn(1)), findsOneWidget);
     // With the open tasks, which the page opens with, nothing is on, and nothing is said.
     await tester.pumpWidget(const SizedBox());
-    await open(tester, 'page=tasks', const Size(1000, 1180));
+    await open(tester, 'page=tasks', const Size(860, 1180));
     await tester.tap(said(w.more));
     await tester.pumpAndSettle();
     expect(find.text(w.filters), findsOneWidget);

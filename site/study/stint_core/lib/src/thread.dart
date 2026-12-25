@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawChatRunPosition;
@@ -111,10 +112,18 @@ class _TaskThreadState extends State<TaskThread> {
 /// A comment being written: [builder] lays out the look's own field and its
 /// Send key, whose callback is null while there is nothing to send. Enter
 /// sends and Shift+Enter starts a line; what was sent leaves the field, which
-/// keeps the focus.
+/// keeps the focus. The Return of a phone's keyboard on the screen starts a
+/// line.
 class CommentField extends StatefulWidget {
-  const CommentField({super.key, required this.onSend, required this.builder});
+  const CommentField({
+    super.key,
+    this.controller,
+    required this.onSend,
+    required this.builder,
+  });
 
+  /// The words, where they outlive the field; it keeps its own when null.
+  final TextEditingController? controller;
   final ValueChanged<String> onSend;
   final Widget Function(
     BuildContext context,
@@ -128,11 +137,13 @@ class CommentField extends StatefulWidget {
 }
 
 class _CommentFieldState extends State<CommentField> {
-  final _text = TextEditingController();
+  TextEditingController? _own;
+  TextEditingController get _text =>
+      widget.controller ?? (_own ??= TextEditingController());
 
   @override
   void dispose() {
-    _text.dispose();
+    _own?.dispose();
     super.dispose();
   }
 
@@ -142,6 +153,12 @@ class _CommentFieldState extends State<CommentField> {
     widget.onSend(comment);
   }
 
+  // A browser on a phone tells of the Return on its screen as of a key's.
+  static bool get _onScreen =>
+      kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+
   KeyEventResult _onKey(FocusNode _, KeyEvent event) {
     final enter =
         event.logicalKey == LogicalKeyboardKey.enter ||
@@ -150,6 +167,7 @@ class _CommentFieldState extends State<CommentField> {
     // stays with the input method.
     if (!enter ||
         event is KeyUpEvent ||
+        _onScreen ||
         HardwareKeyboard.instance.isShiftPressed ||
         _text.value.composing.isValid) {
       return KeyEventResult.ignored;

@@ -260,7 +260,7 @@ String liquidGlassSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
   final named = palette != 'preset' && palette != first;
   final glass = switch (style) {
-    'ice' || 'crystal' => style,
+    'ice' => style,
     'soap' => 'soapBubble',
     _ => null,
   };

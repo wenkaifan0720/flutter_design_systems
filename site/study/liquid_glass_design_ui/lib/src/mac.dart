@@ -10,6 +10,17 @@ bool _mac(BuildContext context) => switch (defaultTargetPlatform) {
   TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => false,
 };
 
+/// A value and its stepper as a Mac lays out a date field and its arrows: the value first, the arrows 4 after it, and in one place
+/// whatever the value, as the value has the room of the widest of [values].
+Widget _macStepped(String value, Iterable<String> values, Widget stepper) => Row(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 4,
+  children: [
+    IndexedStack(alignment: AlignmentDirectional.centerStart, children: [Text(value), for (final v in values) Text(v)]),
+    stepper,
+  ],
+);
+
 abstract final class _Mac {
   // Title 3 emphasised (the page's name in the bar), Title 2, Headline, Body, Subheadline, Large Title.
   static const name = TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w600);
@@ -890,8 +901,9 @@ extension _MacPages on _Desk {
     },
     content: (context) => ListenableBuilder(
       listenable: c,
+      // Wide enough for Sort by and its longest name beside each other in every language.
       builder: (context, _) => SizedBox(
-        width: MediaQuery.textScalerOf(context).scale(260),
+        width: MediaQuery.textScalerOf(context).scale(272),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height - 90),
           child: _macFilterForm(context),
@@ -950,9 +962,22 @@ extension _MacPages on _Desk {
             ),
             const SizedBox(height: 10),
             Row(
+              spacing: 12,
               children: [
-                Expanded(child: Text(w.sort)),
-                GlassMenuPicker<TaskSort>(value: f.sort, options: TaskSort.values, labelOf: w.sortName, semanticLabel: w.sort, onChanged: (v) => c.filter((f) => f.sort = v)),
+                Text(w.sort),
+                // As wide as its longest name, or as the room beside the word.
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GlassMenuPicker<TaskSort>(
+                      value: f.sort,
+                      options: TaskSort.values,
+                      labelOf: w.sortName,
+                      semanticLabel: w.sort,
+                      onChanged: (v) => c.filter((f) => f.sort = v),
+                    ),
+                  ),
+                ),
               ],
             ),
             group(w.project, [for (final p in projects) check(w.text(p.name), f.projects.contains(p.id), () => f.projects = flip(f.projects, p.id))]),
@@ -1525,6 +1550,7 @@ extension _MacPages on _Desk {
                   key: taskViews,
                   value: c.taskView,
                   onChanged: c.showTask,
+                  tabs: true,
                   children: {TaskView.details: Text(w.details), TaskView.comments: _macCommentsTab(c.thread(d.task.id).length, c.unread(d.task.id))},
                 ),
           trailing: [
@@ -1613,7 +1639,6 @@ extension _MacPages on _Desk {
               onChanged: (v) => d.edit(t.copyWith(project: v)),
             ),
             error: errors['project'],
-            bare: true,
           ),
           set(
             w.assignee,
@@ -1625,7 +1650,6 @@ extension _MacPages on _Desk {
               onChanged: (v) => d.edit(t.copyWith(assignee: v)),
             ),
             error: errors['assignee'],
-            bare: true,
           ),
           set(
             w.due,
@@ -1634,21 +1658,18 @@ extension _MacPages on _Desk {
           ),
           set(
             w.estimate,
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                GlassStepper(
-                  value: t.estimate.toDouble(),
-                  min: 15,
-                  max: 480,
-                  step: 15,
-                  semanticLabel: w.estimate,
-                  semanticFormatterCallback: (v) => w.duration(v.round()),
-                  onChanged: (v) => d.edit(t.copyWith(estimate: v.round())),
-                ),
-                Text(w.duration(t.estimate)),
-              ],
+            _macStepped(
+              w.duration(t.estimate),
+              [for (var m = 15; m <= 480; m += 15) w.duration(m)],
+              GlassStepper(
+                value: t.estimate.toDouble(),
+                min: 15,
+                max: 480,
+                step: 15,
+                semanticLabel: w.estimate,
+                semanticFormatterCallback: (v) => w.duration(v.round()),
+                onChanged: (v) => d.edit(t.copyWith(estimate: v.round())),
+              ),
             ),
             error: errors['estimate'],
           ),
@@ -1788,7 +1809,7 @@ extension _MacPages on _Desk {
       title: w.place(Place.time),
       subtitle: w.weekRange(c.week),
       trailing: [
-        GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
+        GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
         GlassButtonGroup(
           items: [
             GlassBarItem(icon: const Icon(CupertinoIcons.left_chevron), semanticLabel: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
@@ -2046,19 +2067,17 @@ extension _MacPages on _Desk {
             children: [
               set(
                 w.weekTarget,
-                Row(
-                  spacing: 10,
-                  children: [
-                    GlassStepper(
-                      value: s.weekTarget / 60,
-                      min: 5,
-                      max: 60,
-                      semanticLabel: w.weekTarget,
-                      semanticFormatterCallback: (hours) => w.duration((hours * 60).round()),
-                      onChanged: (hours) => s.update(() => s.weekTarget = (hours * 60).round()),
-                    ),
-                    Text(w.duration(s.weekTarget)),
-                  ],
+                _macStepped(
+                  w.duration(s.weekTarget),
+                  [for (var hours = 5; hours <= 60; hours++) w.duration(hours * 60)],
+                  GlassStepper(
+                    value: s.weekTarget / 60,
+                    min: 5,
+                    max: 60,
+                    semanticLabel: w.weekTarget,
+                    semanticFormatterCallback: (hours) => w.duration((hours * 60).round()),
+                    onChanged: (hours) => s.update(() => s.weekTarget = (hours * 60).round()),
+                  ),
                 ),
               ),
             ],

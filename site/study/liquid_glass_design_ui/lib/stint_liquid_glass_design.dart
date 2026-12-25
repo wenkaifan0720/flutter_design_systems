@@ -140,11 +140,12 @@ class _AppState extends State<StintLiquidGlassDesign> {
                 ),
                 child: _Sizes(
                   child: ListenableBuilder(
-                    listenable: glassStyle,
+                    listenable: Listenable.merge([glassStyle, glassAmount]),
                     builder: (context, _) => GlassHost(
                       brightness: asked,
                       accent: siteAccent(s.accent),
                       style: glassStyles[glassStyle.value],
+                      tintAmount: glassAmount.value,
                       color: (_mac(context) ? _Mac.ground : _Ink.ground).of(dark),
                       textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                       child: StintTapTargets(settings: s, child: child!),
@@ -169,13 +170,19 @@ class _Sizes extends StatelessWidget {
   Widget build(BuildContext context) => _mac(context) ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child);
 }
 
-/// The glass styles by name: Apple's glass, then the package's three.
+/// The glass styles by name, from the loosest to the most rigid.
 const glassStyles = {
+  'Soap bubble': GlassStyle.soapBubble,
   'Default': GlassStyle.standard,
   'Ice': GlassStyle.ice,
-  'Soap bubble': GlassStyle.soapBubble,
-  'Crystal': GlassStyle.crystal,
 };
+
+/// How tinted all glass is, from -1 to 1 as [GlassHost.tintAmount]: the link's `amount`, Apple's Tint Amount slider in per cent (50 its
+/// default), else 0.
+final glassAmount = ValueNotifier<double>(switch (double.tryParse(Uri.base.queryParameters['amount'] ?? '')) {
+  final percent? => percent.clamp(0, 100) / 50 - 1,
+  null => 0,
+});
 
 /// The style in force: the link's `glass` (`?glass=soap`, say: a name of [glassStyles] or the start of one), else the site's preset, else
 /// Default.
@@ -216,7 +223,6 @@ extension _GlassStyleWords on StintWords {
   String glassStyleName(String name) => switch (name) {
     'Ice' => _say('Ice', 'جليد', '冰', 'Hielo'),
     'Soap bubble' => _say('Soap bubble', 'فقاعة صابون', '肥皂泡', 'Burbuja'),
-    'Crystal' => _say('Crystal', 'كريستال', '水晶', 'Cristal'),
     _ => _say('Default', 'افتراضي', '默认', 'Estándar'),
   };
 }
@@ -347,8 +353,8 @@ class _Desk extends State<_Workspace> {
   // A sheet of choices, and the last one shown, which stays in the sheet as it goes.
   _Choice? choice, shownChoice;
 
-  // What Maya is writing on a task, and the words of the open task's fields.
-  final comment = TextEditingController();
+  // What Maya is writing on each task, and the words of the open task's fields.
+  final comments = <String, TextEditingController>{};
   final fields = <String, TextEditingController>{};
 
   /// A timesheet day's fold, so a day the controller opens (the day of an entry just added) unfolds where it stands.
@@ -432,8 +438,7 @@ class _Desk extends State<_Workspace> {
     searchFocus.dispose();
     taskRow.dispose();
     _keys.dispose();
-    comment.dispose();
-    for (final f in fields.values) {
+    for (final f in [...comments.values, ...fields.values]) {
       f.dispose();
     }
     entry?.dispose();
@@ -1304,17 +1309,21 @@ class _Card extends StatelessWidget {
   );
 }
 
-/// A section's heading over its card, as a list's: grey words at the card's inset.
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-  final String text;
+/// The room between a card that isn't a list's and the section after it. A list's section has it under itself.
+const _cardRoom = SizedBox(height: 17.5);
+
+/// A chart or another thing that isn't rows, on a list's card under a list's heading.
+class _Section extends StatelessWidget {
+  const _Section({required this.header, required this.child});
+  final String header;
+  final Widget child;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: _sides(context) + const EdgeInsets.fromLTRB(16, 0, 16, 7),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: TextStyle(fontSize: 13, color: _Ink.secondary.at(context))),
-    ),
+  Widget build(BuildContext context) => GlassListSection(
+    header: Text(header),
+    children: [
+      // Its sides are a row's, so that what it holds starts where its heading does.
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16), child: child),
+    ],
   );
 }
 

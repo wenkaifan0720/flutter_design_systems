@@ -85,7 +85,7 @@ void main() {
         reason: '${size.width}',
       );
       expect(
-        tester.getRect(find.descendant(of: foot, matching: find.byType(GlassMenu))).right,
+        tester.getRect(find.descendant(of: foot, matching: find.byWidgetPredicate((e) => e is GlassMenu && e.items.isNotEmpty))).right,
         inInclusiveRange(list.right - 40, list.right),
         reason: '${size.width}',
       );

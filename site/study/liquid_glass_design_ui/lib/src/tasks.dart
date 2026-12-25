@@ -156,7 +156,7 @@ extension _Tasks on _Desk {
     // Its name says how many are on, as Filters' row in More does; the badge's own count is left out of what is heard, so it isn't heard twice.
     final filters = GlassBarItem(
       icon: ExcludeSemantics(
-        child: GlassBadge(count: on, place: GlassBadgePlace.icon, child: const Icon(CupertinoIcons.line_horizontal_3_decrease)),
+        child: GlassBadge(count: on, child: const Icon(CupertinoIcons.line_horizontal_3_decrease)),
       ),
       semanticLabel: on == 0 ? w.filters : '${w.filters}, ${w.filtersOn(on)}',
       onPressed: wide ? () => redraw(() => filtersShown = true) : openFilters,

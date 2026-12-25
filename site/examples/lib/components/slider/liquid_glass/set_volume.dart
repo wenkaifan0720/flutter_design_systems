@@ -21,6 +21,13 @@ class _SetVolumeState extends State<SetVolume> {
           value: volume,
           max: 100,
           step: 5,
+          ticks: const [
+            GlassSliderTick(0),
+            GlassSliderTick(25),
+            GlassSliderTick(50),
+            GlassSliderTick(75),
+            GlassSliderTick(100),
+          ],
           semanticLabel: 'Volume',
           onChanged: (next) => setState(() => volume = next),
         ),

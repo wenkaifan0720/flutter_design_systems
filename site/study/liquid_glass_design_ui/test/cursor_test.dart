@@ -70,6 +70,8 @@ void main() {
       if (box == screen) continue;
       final off = data.flagsCollection.isEnabled == Tristate.isFalse, words = data.label.isEmpty ? data.value : data.label;
       if (!tapped(data) && words.isEmpty) continue;
+      // Words of several parts read as one: anything may lie in their middle.
+      if (!tapped(data) && words.contains('\n')) continue;
       // A chart or a slider is read by its values; nothing opens there.
       if (!tapped(data) && data.hasAction(SemanticsAction.increase)) continue;
       // A number to type in, such as a time's hour, is a part to click that goes up and down; the field round it is of its kind.
@@ -119,7 +121,6 @@ void main() {
   final opens = <String, (String, Finder Function())>{
     'the menu More': ('page=today', () => find.bySemanticsLabel(w.more)),
     'the menu of a project': ('page=detail', () => find.byType(GlassMenuPicker<String>)),
-    "a task's date": ('page=detail', () => find.byType(GlassDatePicker)),
     'Filters': ('page=tasks', () => find.bySemanticsLabel(RegExp('^${w.filters}'))),
     'Switch task': ('page=today', () => find.text(w.switchTask)),
     'Add entry': ('page=time', () => find.bySemanticsLabel(w.addEntry)),

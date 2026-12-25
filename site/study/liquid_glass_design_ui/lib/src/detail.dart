@@ -16,6 +16,7 @@ extension _Detail on _Desk {
                 key: taskViews,
                 value: c.taskView,
                 onChanged: c.showTask,
+                tabs: true,
                 children: {TaskView.details: Text(w.details), TaskView.comments: _commentsTab(count, c.unread(d.task.id))},
               );
         // On a wide window the views stand in the middle of the bar in the title's place, as Calendar's do on an iPad, as long as they fit
@@ -32,7 +33,7 @@ extension _Detail on _Desk {
         return page(
           scroll: detailScroll,
           title: d.isNew ? w.newTask : w.taskDetail,
-          middle: inBar ? SizedBox(height: GlassBarPlace.top.height, child: measured) : null,
+          middle: inBar ? measured : null,
           large: false,
           foot: false,
           subtitle: inBar ? null : said,
@@ -451,31 +452,23 @@ extension _Detail on _Desk {
   }
 
   /// Where a comment is written, the key that sends it at its end.
-  Widget _commentField(Task task) => ListenableBuilder(
-    listenable: comment,
-    builder: (context, _) {
-      final mac = _mac(context), empty = comment.text.trim().isEmpty, scaler = MediaQuery.textScalerOf(context);
-      void send() {
-        if (empty) return;
-        final text = comment.text;
-        comment.clear();
-        c.comment(task.id, text);
-      }
-
+  Widget _commentField(Task task) => CommentField(
+    controller: comments.putIfAbsent(task.id, TextEditingController.new),
+    onSend: (text) => c.comment(task.id, text),
+    builder: (context, text, send) {
+      final mac = _mac(context), scaler = MediaQuery.textScalerOf(context);
       return Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         spacing: 8,
         children: [
           Expanded(
             child: GlassTextField(
-              controller: comment,
+              controller: text,
               hintText: w.writeComment,
               semanticLabel: w.writeComment,
               fieldStyle: mac ? GlassTextFieldStyle.glass : GlassTextFieldStyle.filled,
               minLines: 1,
               maxLines: 5,
-              textInputAction: TextInputAction.send,
-              onSubmitted: (_) => send(),
             ),
           ),
           // As high as the field with one line, so that the key's middle stays on the field's last line: 13.8 above and below lines
@@ -486,9 +479,9 @@ extension _Detail on _Desk {
               widthFactor: 1,
               child: GlassButton.round(
                 diameter: mac ? 28 : 36,
-                tint: empty ? null : _Ink.accent(context),
+                tint: send == null ? null : _Ink.accent(context),
                 semanticLabel: w.send,
-                onPressed: empty ? null : send,
+                onPressed: send,
                 icon: Icon(CupertinoIcons.arrow_up, size: mac ? 15 : 20),
               ),
             ),

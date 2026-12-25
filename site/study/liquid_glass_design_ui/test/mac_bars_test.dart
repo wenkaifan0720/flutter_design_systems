@@ -73,8 +73,8 @@ void main() {
         }
         for (var i = 1; i < all.length; i++) {
           final gap = all[i].left - all[i - 1].right;
-          // Beside each other, or at different ends of the bar.
-          expect(gap == 8 || gap >= 20, isTrue, reason: '$gap between ${all[i - 1]} and ${all[i]}');
+          // Beside each other, or a title 12 from the keys at the start, or at different ends of the bar.
+          expect(gap == 8 || gap >= 12, isTrue, reason: '$gap between ${all[i - 1]} and ${all[i]}');
         }
         // The first and the last of what stands in the bar are at the content's edges.
         final words = tester.getRect(find.descendant(of: bar, matching: find.byWidgetPredicate((e) => e is Text && e.style?.fontSize == 15)).first);

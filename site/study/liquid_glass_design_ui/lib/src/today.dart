@@ -31,12 +31,9 @@ extension _Today on _Desk {
             KeyedSubtree(key: tourTargets[0], child: _timer()),
             const SizedBox(height: 12),
             KeyedSubtree(key: tourTargets[2], child: _week()),
-            const SizedBox(height: 30),
+            _cardRoom,
             KeyedSubtree(key: tourTargets[1], child: _plan()),
-            const SizedBox(height: 30),
             ..._agenda(),
-            const SizedBox(height: 30),
-            _Heading(w.recentActivity),
             _feed(),
           ],
         ),
@@ -204,7 +201,7 @@ extension _Today on _Desk {
   Widget _week() {
     final week = mondayOf(studyToday);
     final daily = c.dailyMinutes(week);
-    final open = GlassStat(key: const ValueKey('today-stat-tasks'), label: w.openTasks, value: w.number(c.openTasks.length), onPressed: () => go(Place.tasks));
+    final open = GlassStat(key: const ValueKey('today-stat-tasks'), label: w.openTasks, value: w.number(c.openTasks.length), shadow: false, onPressed: () => go(Place.tasks));
     final hours = GlassStat(
       key: const ValueKey('today-stat-hours'),
       label: w.hoursThisWeek,
@@ -212,6 +209,7 @@ extension _Today on _Desk {
       // The days so far: the week's line stops at today rather than falling to the days still to come.
       history: [for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60],
       historySummary: c.hoursSpoken,
+      shadow: false,
       onPressed: () => go(Place.time),
     );
     return Padding(
@@ -300,7 +298,6 @@ extension _Today on _Desk {
             ),
         ],
       ),
-      const SizedBox(height: 30),
       GlassListSection(
         header: Text(w.laterThisWeek),
         children: [
@@ -315,7 +312,6 @@ extension _Today on _Desk {
             ),
         ],
       ),
-      const SizedBox(height: 30),
       GlassListSection(
         header: Text(w.teamActivity),
         children: [
@@ -341,20 +337,22 @@ extension _Today on _Desk {
     initialData: c.repository.now(),
     builder: (context, snapshot) {
       final events = c.data.activity.reversed.toList();
-      if (events.isEmpty) return _Card(child: Text(w.noActivity));
-      return _Card(
-        child: GlassTimeline(
-          index: events.length - 1,
-          entries: [
-            for (final event in events)
-              GlassTimelineEntry(
-                title: Text(w.eventAction(event, c.personName(event.person))),
-                subtitle: Text(w.text(event.subject)),
-                time: Text(w.timeAgo(event.at, snapshot.data!).replaceAll(' ', '\u{a0}')),
-                onTap: _opens(_named(event.subject)),
+      return _Section(
+        header: w.recentActivity,
+        child: events.isEmpty
+            ? Text(w.noActivity)
+            : GlassTimeline(
+                index: events.length - 1,
+                entries: [
+                  for (final event in events)
+                    GlassTimelineEntry(
+                      title: Text(w.eventAction(event, c.personName(event.person))),
+                      subtitle: Text(w.text(event.subject)),
+                      time: Text(w.timeAgo(event.at, snapshot.data!).replaceAll(' ', '\u{a0}')),
+                      onTap: _opens(_named(event.subject)),
+                    ),
+                ],
               ),
-          ],
-        ),
       );
     },
   );

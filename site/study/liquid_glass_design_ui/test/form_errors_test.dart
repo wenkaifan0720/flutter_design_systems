@@ -111,7 +111,8 @@ void main() {
         await tester.pumpAndSettle();
         final due = tester.getRect(find.byWidgetPredicate((widget) => widget is GlassDatePicker && widget.semanticLabel == w.due));
         expect(startOf(tester.getRect(find.text(w.dateError))), moreOrLessEquals(startOf(due)), reason: at);
-        expect(startOf(tester.getRect(find.text(w.estimateError))), moreOrLessEquals(startOf(tester.getRect(find.byType(GlassStepper)))), reason: at);
+        // On a desktop the estimate's value stands before its stepper, and what is wrong under the value.
+        expect(startOf(tester.getRect(find.text(w.estimateError))), moreOrLessEquals(startOf(tester.getRect(find.ancestor(of: find.byType(GlassStepper), matching: find.byType(Row)).first))), reason: at);
       }, variant: mac);
     }
   }

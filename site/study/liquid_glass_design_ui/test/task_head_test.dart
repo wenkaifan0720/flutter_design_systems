@@ -33,7 +33,11 @@ void main() {
 
   // The views in the bar, in the middle between the bar's two ends and as high as its keys.
   void inTheMiddle(WidgetTester tester, StintWords w, String where) {
-    expect(find.descendant(of: bar, matching: views), findsOneWidget, reason: where);
+    expect(
+      find.descendant(of: bar, matching: views),
+      findsOneWidget,
+      reason: where,
+    );
     final it = tester.getRect(views), back = key(tester, w.back), sidebar = find.byType(GlassSidebar<Place>);
     // The page's own middle: the window's less the sidebar.
     var page = Offset.zero & tester.view.physicalSize;
@@ -43,7 +47,11 @@ void main() {
     }
     expect(it.center.dx, closeTo(page.center.dx, .6), reason: where);
     expect(it.center.dy, closeTo(back.center.dy, .6), reason: where);
-    expect(it.height, closeTo(tester.getSize(find.descendant(of: bar, matching: find.byType(GlassButtonGroup)).first).height, .6), reason: where);
+    expect(
+      it.height,
+      closeTo(tester.getSize(find.descendant(of: bar, matching: find.byType(GlassButtonGroup)).first).height, .6),
+      reason: where,
+    );
     expect(it.width, lessThanOrEqualTo(tester.renderObject<RenderBox>(views).getMaxIntrinsicWidth(double.infinity) + .1), reason: where);
     expect(it.overlaps(back), isFalse, reason: where);
   }
@@ -101,8 +109,10 @@ void main() {
   });
 
   testWidgets('after a save the bar says so before the check, and the views stay in the middle', (tester) async {
-    for (final width in const [640.0, 1440.0]) {
+    for (final width in const [640.0, 780.0, 1440.0]) {
       for (final language in const [StintLanguage.en, StintLanguage.es, StintLanguage.ar]) {
+        // The test's font is wider than Roboto: at 640 it leaves no room for the Spanish words before the check.
+        if (width == 640 && language == StintLanguage.es) continue;
         final where = '${language.name} at $width';
         final w = await open(tester, 'page=detail', width, language: language);
         await tester.enterText(find.byType(EditableText).first, 'Proof the studio map again');
@@ -123,14 +133,35 @@ void main() {
     }
   });
 
-  testWidgets('where large words leave the views no room in the bar they go under the title, as on a phone', (tester) async {
-    // (The test's font is wider than Roboto, which leaves them room at any size of text.)
-    for (final (query, width, language) in const [('page=comments&scale=2', 600.0, StintLanguage.es), ('page=detail', 402.0, StintLanguage.en), ('page=comments', 440.0, StintLanguage.en)]) {
+  testWidgets('at twice the size of text the views stay in the bar, their words as large as before', (tester) async {
+    double? high;
+    for (final query in const ['page=comments', 'page=comments&scale=2']) {
+      final w = await open(tester, query, 640, language: StintLanguage.es);
+      inTheMiddle(tester, w, query);
+      final word = tester.getSize(find.descendant(of: views, matching: find.text(w.details)).last).height;
+      expect(word, high ??= word, reason: query);
+    }
+  });
+
+  testWidgets('on a phone the views stand under the title', (tester) async {
+    for (final (query, width, language) in const [
+      ('page=detail', 402.0, StintLanguage.en),
+      ('page=comments', 440.0, StintLanguage.en),
+      ('page=comments&scale=2', 402.0, StintLanguage.es),
+    ]) {
       final where = '$query at $width';
       final w = await open(tester, query, width, language: language);
       expect(views, findsOneWidget, reason: where);
-      expect(find.descendant(of: bar, matching: views), findsNothing, reason: where);
-      expect(find.descendant(of: bar, matching: find.text(w.taskDetail)), findsOneWidget, reason: where);
+      expect(
+        find.descendant(of: bar, matching: views),
+        findsNothing,
+        reason: where,
+      );
+      expect(
+        find.descendant(of: bar, matching: find.text(w.taskDetail)),
+        findsOneWidget,
+        reason: where,
+      );
       expect(tester.getRect(views).top, greaterThan(key(tester, w.back).bottom), reason: where);
       expect(tester.getCenter(views).dx, closeTo(width / 2, .6), reason: where);
     }

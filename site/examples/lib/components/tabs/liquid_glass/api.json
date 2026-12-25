@@ -5,6 +5,7 @@
     "value": "The chosen one, a key of `children`.",
     "onChanged": "Called when a finger, a key or a screen reader chooses another one.",
     "children": "What there is to choose from, in this order, and how it looks: a word or a small icon.",
-    "semanticLabel": "What a screen reader calls it."
+    "semanticLabel": "What a screen reader calls it.",
+    "tabs": "Whether it changes what the page shows, rather than set a value: a screen reader then hears tabs."
   }
 }

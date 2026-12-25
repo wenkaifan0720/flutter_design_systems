@@ -7,11 +7,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 // Stint presents as an iPad wherever it runs, never as a Mac: a mouse resting on a tab, a segment, a bar button, a sidebar row or a menu row
 // draws a frame identical to the one at rest, at once and after a while. Only a press shows.
 void main() {
   final w = StintWords(StintLanguage.en);
+
+  // In the face the app draws in: the test's own is so wide that an iPad's tabs would come in pages.
+  setUpAll(
+    () => rawLoadFonts({
+      'Roboto': [
+        for (final face in const ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Roboto-$face.ttf',
+      ],
+    }),
+  );
 
   Future<void> open(WidgetTester tester, String query, Size size) async {
     tester.view.devicePixelRatio = 1;

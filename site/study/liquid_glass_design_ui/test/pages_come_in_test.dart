@@ -4,10 +4,20 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
+import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 // How one page comes in after another: they fade, all of a page as one, each where it stands.
 void main() {
   final w = StintWords(StintLanguage.en);
+
+  // In the face the app draws in: the test's own is so wide that an iPad's tabs would come in pages.
+  setUpAll(
+    () => rawLoadFonts({
+      'Roboto': [
+        for (final face in const ['Regular', 'Medium', 'SemiBold', 'Bold']) 'assets/fonts/Roboto-$face.ttf',
+      ],
+    }),
+  );
 
   Future<void> open(WidgetTester tester, Size size, [String query = '']) async {
     tester.view.devicePixelRatio = 1;
@@ -80,11 +90,12 @@ void main() {
       Finder row(String name) => find.descendant(of: find.byType(GlassSplitPage), matching: find.text(name)).last;
       await tester.tap(row('Workshop series'));
       await tester.pumpAndSettle();
-      final before = tester.getRect(row('Trail signs'));
+      // Chosen, its name is heavier, and so a little wider.
+      final before = tester.getTopLeft(row('Trail signs'));
       await tester.tap(row('Trail signs'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 96));
-      expect(tester.getRect(row('Trail signs')), before);
+      expect(tester.getTopLeft(row('Trail signs')), before);
       // Both are there, each with a budget of its own to type in.
       final fields = tester.widgetList<GlassTextField>(find.byType(GlassTextField)).toList();
       expect([for (final field in fields) field.controller!.text], ['120', '60']);

@@ -105,7 +105,7 @@ extension _Projects on _Desk {
   }
 
   Widget _projectViews() =>
-      GlassSegmentedControl<ProjectView>(value: c.projectView, onChanged: c.showProjects, children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)});
+      GlassSegmentedControl<ProjectView>(value: c.projectView, onChanged: c.showProjects, tabs: true, children: {ProjectView.projects: Text(w.projects), ProjectView.team: Text(w.team)});
 
   /// Projects in columns ([projectColumns]): the list, and beside it the open project, or a word to choose one.
   Widget projectBesideList() {
@@ -276,11 +276,10 @@ extension _Projects on _Desk {
           _datesRow(id, plan),
         ],
       ),
-      _Heading(w.hoursToDate),
-      _Card(
+      _Section(
+        header: w.hoursToDate,
         child: SizedBox(height: 200, child: LayoutBuilder(builder: (context, box) => _hoursChart(id, box.maxWidth))),
       ),
-      const SizedBox(height: 30),
       // The people on it together, its lead named; a tap shows the team's work, task and week.
       GlassListSection(
         header: Text(w.team),

@@ -20,6 +20,7 @@ class _DraftSectionsState extends State<DraftSections> {
       children: [
         GlassSegmentedControl<int>(
           semanticLabel: 'Draft sections',
+          tabs: true,
           value: selected,
           onChanged: (index) => setState(() => selected = index),
           children: const {0: Text('Overview'), 1: Text('Activity')},
