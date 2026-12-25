@@ -147,54 +147,58 @@ class CyberdeckDateTimePicker extends StatelessWidget {
           onChanged?.call(when);
         },
         onCancel: info.close,
-        builder: (context, picker) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The month bare on the panel: the panel is its frame.
-            CyberdeckCalendar(
-              controller: picker.calendar,
-              firstDate: firstDate,
-              lastDate: lastDate,
-              style: const RawStyle(
-                backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
-                side: WidgetStatePropertyAll(BorderSide.none),
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+        // The panel scrolls where neither side of the field holds it whole.
+        builder: (context, picker) => SingleChildScrollView(
+          primary: false,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // The month bare on the panel: the panel is its frame.
+              CyberdeckCalendar(
+                controller: picker.calendar,
+                firstDate: firstDate,
+                lastDate: lastDate,
+                style: const RawStyle(
+                  backgroundColor: WidgetStatePropertyAll(Color(0x00000000)),
+                  side: WidgetStatePropertyAll(BorderSide.none),
+                  padding: WidgetStatePropertyAll(EdgeInsets.zero),
+                ),
               ),
-            ),
-            const SizedBox(height: CyberdeckSpacing.regular),
-            // The time in a well of its own; Enter commits.
-            ExcludeSemantics(
-              child: CyberdeckFieldLabel(Text(words.timePickerInputHelpText)),
-            ),
-            RawTimeField(
-              value: picker.time,
-              onChanged: picker.onTimeChanged,
-              onEditingComplete: picker.commit,
-              alwaysUse24HourFormat: alwaysUse24HourFormat,
-              semanticLabel: words.timePickerInputHelpText,
-              frameBuilder: (context, states, parts) =>
-                  _well(context, states, parts, wrong: false),
-              literalBuilder: _literal,
-              segmentBuilder: _segment,
-            ),
-            const SizedBox(height: CyberdeckSpacing.regular),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: CyberdeckSpacing.small,
-              runSpacing: CyberdeckSpacing.small,
-              children: [
-                CyberdeckButton(
-                  onPressed: picker.cancel,
-                  child: Text(words.cancelButtonLabel),
-                ),
-                CyberdeckButton.primary(
-                  onPressed: picker.commit,
-                  child: Text(words.okButtonLabel),
-                ),
-              ],
-            ),
-          ],
+              const SizedBox(height: CyberdeckSpacing.regular),
+              // The time in a well of its own; Enter commits.
+              ExcludeSemantics(
+                child: CyberdeckFieldLabel(Text(words.timePickerInputHelpText)),
+              ),
+              RawTimeField(
+                value: picker.time,
+                onChanged: picker.onTimeChanged,
+                onEditingComplete: picker.commit,
+                alwaysUse24HourFormat: alwaysUse24HourFormat,
+                semanticLabel: words.timePickerInputHelpText,
+                frameBuilder: (context, states, parts) =>
+                    _well(context, states, parts, wrong: false),
+                literalBuilder: _literal,
+                segmentBuilder: _segment,
+              ),
+              const SizedBox(height: CyberdeckSpacing.regular),
+              Wrap(
+                alignment: WrapAlignment.end,
+                spacing: CyberdeckSpacing.small,
+                runSpacing: CyberdeckSpacing.small,
+                children: [
+                  CyberdeckButton(
+                    onPressed: picker.cancel,
+                    child: Text(words.cancelButtonLabel),
+                  ),
+                  CyberdeckButton.primary(
+                    onPressed: picker.commit,
+                    child: Text(words.okButtonLabel),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
