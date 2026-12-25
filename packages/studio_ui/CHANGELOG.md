@@ -1,3 +1,8 @@
+## 5.3.3
+
+- `showStudioCommandPalette` opens in the theme round the button that opens it. It took the app's, so a page or a part
+  under a `StudioTheme` of its own opened a palette in another one.
+
 ## 5.3.2
 
 - A page scrolls more smoothly in a web build without WebAssembly, and takes far less graphics memory. The shade inside

@@ -614,19 +614,23 @@ Future<void> showStudioCommandPalette(
   String? hint,
   StudioStyle? style,
 }) {
-  final scrim = StudioTheme.of(context).colors.scrim;
+  final theme = StudioTheme.of(context);
   return showRawCommandPalette(
     context: context,
-    barrierColor: scrim,
+    barrierColor: theme.colors.scrim,
     palette: (run) => StudioCommandPalette(
       commands: commands,
       hint: hint,
       autofocus: true,
       style: style,
     )._body(run),
-    surfaceBuilder: (context, palette) => Padding(
-      padding: const EdgeInsets.all(StudioSpacing.regular),
-      child: _panel(context, style, palette),
+    // The theme round the button that opens it, as the look's dialogs take.
+    surfaceBuilder: (context, palette) => StudioTheme(
+      data: theme,
+      child: Padding(
+        padding: const EdgeInsets.all(StudioSpacing.regular),
+        child: Builder(builder: (context) => _panel(context, style, palette)),
+      ),
     ),
   ).then((_) {});
 }
