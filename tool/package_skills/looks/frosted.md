@@ -156,6 +156,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
 | A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with one or two short words as its `value:` (On, English); a name, an address, a number or an e-mail is its `subtitle:` | long words in `value:`: it never wraps, and runs off a phone with large text |
+| The figures of a page | a row of `FrostedStat` above the chart: up to four beside each other from 1024, two on a phone | figures in a column beside a chart, or one under the other over a whole window |
 | Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |

@@ -11,7 +11,7 @@ All in [page.md](parts/page.md).
 - `FrostedPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`.
 - `FrostedButtonRow`: Two or three buttons in a page's footer. Needs `children`. Takes `columns`.
 - `FrostedActionBar`: A footer with a sum or a summary beside the one act (a checkout). Needs `label`, `onPressed`. Takes `summary`, `detail`, `busy`, `floating`.
-- `FrostedWordmark`: The app's name at the head of the sidebar. Needs `name`. Takes `form`, `glyph`, `logo`.
+- `FrostedWordmark`: The app's name at the head of the sidebar. First `name`, without its name. Takes `form`, `glyph`, `logo`.
 
 ## Rows and forms
 
@@ -26,7 +26,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 - `FrostedDateField`: A day in a form, chosen from a calendar. Needs `value`, `onChanged`. Takes `labelText`, `label`, `firstDate`, `lastDate`, `hintText`, `hint`, `helperText`, `helper` and 2 more.
 - `FrostedDateRangeField`: A first and a last day in a form. Needs `value`, `onChanged`, `firstDate`, `lastDate`. Takes `labelText`, `label`, `currentDate`, `hintText`, `hint`, `helperText`, `helper`, `errorText` and 1 more.
 - `FrostedAmountField`: Money typed into a form. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `onEditingComplete`, `controller`, `inputFormatters` and 9 more.
-- `FrostedFieldPair`: Two short fields on one line. Needs `first`, `second`.
+- `FrostedFieldPair`: Two short fields on one line. First `first`, `second`, without their names.
 - `FrostedFilterChipGroup`: One filter out of a row of chips over a list. Needs `options`, `value`, `onChanged`.
 - `FrostedChoices`: One of a few short options as chips in a form. Needs `options`. Takes `value`, `onChanged`.
 - `FrostedIconPicker`: One icon out of a grid. Needs `icons`, `value`, `onChanged`. Takes `label`, `labelled`.
@@ -38,14 +38,14 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 All in [marks-and-figures.md](parts/marks-and-figures.md).
 
-- `FrostedCardHeader`: A pane's title, with a note or a small control at its end. Needs `title`. Takes `trailing`.
-- `FrostedMonogram`: A name's initials on a tinted square, before a row. Needs `name`. Takes `hue`, `size`, `label`.
-- `FrostedIconMark`: An icon on a tinted square, before a row. Needs `icon`. Takes `hue`, `size`, `quiet`, `label`.
-- `FrostedHueDot`: A dot in a category's colour. Needs `color`.
-- `FrostedAmount`: Money in a row or a column, green with a plus when it comes in. Needs `amount`. Takes `signed`, `size`, `cents`, `color`, `textAlign`.
-- `FrostedMoney`: The one large sum of a page; leave FrostedSpacing.s8 between it and a line under it. Needs `amount`. Takes `flow`, `size`, `sign`, `cents`, `fit`, `color`, `unsigned`, `tabular`.
+- `FrostedCardHeader`: A pane's title, with a note or a small control at its end. First `title`, without its name. Takes `trailing`.
+- `FrostedMonogram`: A name's initials on a tinted square, before a row. First `name`, without its name. Takes `hue`, `size`, `label`.
+- `FrostedIconMark`: An icon on a tinted square, before a row. First `icon`, without its name. Takes `hue`, `size`, `quiet`, `label`.
+- `FrostedHueDot`: A dot in a category's colour. First `color`, without its name.
+- `FrostedAmount`: Money in a row or a column, green with a plus when it comes in. First `amount`, without its name. Takes `signed`, `size`, `cents`, `color`, `textAlign`.
+- `FrostedMoney`: The one large sum of a page; leave FrostedSpacing.s8 between it and a line under it. First `amount`, without its name. Takes `flow`, `size`, `sign`, `cents`, `fit`, `color`, `unsigned`, `tabular`.
 - `FrostedStats`: Two or three small figures together in a pane, each a FrostedFigure. Needs `children`. Takes `variant`.
-- `FrostedPercent`: A percentage as a figure. Needs `percent`. Takes `size`, `color`.
+- `FrostedPercent`: A percentage as a figure. First `percent`, without its name. Takes `size`, `color`.
 - `FrostedTrack`: One bar cut into parts of a whole. Needs `bands`. Takes `size`, `pace`, `paceLabel`, `scaleStart`, `scaleEnd`, `scaleGap`, `label`.
 
 ## Over the page
@@ -54,19 +54,19 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 - `FrostedSheet`: A sheet for a short form or a choice; it gives back what was chosen. Needs `title`, `children`. Takes `foot`, `edge`, `onClose`.
 - `FrostedContextMenu`: Commands on a right click or a long press. Needs `items`, `child`.
-- `FrostedNudge`: One line of advice inside a pane, with a small button. Needs `text`. Takes `icon`, `ok`, `action`.
+- `FrostedNudge`: One line of advice inside a pane, with a small button. First `text`, without its name. Takes `icon`, `ok`, `action`.
 
 ## Actions
 
 - [Button](parts/button.md), `FrostedButton`: A button runs an action on the current screen. Needs `child`, `onPressed`. Takes `icon`, `expand`, `size`.
-- [Icon button](parts/icon-button.md), `FrostedIconButton`: An icon button puts a familiar action in a toolbar or beside an item. Needs `icon`. Takes `onPressed`, `selected`, `size`, `badge`.
+- [Icon button](parts/icon-button.md), `FrostedIconButton`: An icon button puts a familiar action in a toolbar or beside an item. First `icon`, without its name. Takes `onPressed`, `selected`, `size`, `badge`.
 - No floating action button: Frosted's one act stands in the navigation bar's middle (FrostedNavAction) or at the page's foot, never floating over the content.
 - [Button group](parts/button-group.md), `FrostedButtonGroup`: Group a few commands that operate on the same thing. Needs `items`.
 - [Toolbar](parts/toolbar.md), `FrostedButtonGroup`: A toolbar groups the commands that act on one thing, such as an editor's formatting, into a single strip that takes one Tab stop. Needs `items`.
 - [Toggle group](parts/toggle-group.md), `FrostedToggleGroup`: Use a toggle group for a small set of choices whose state stays visible. Needs `segments`, `selected`, `onSelectionChanged`. Takes `multiSelectionEnabled`, `emptySelectionAllowed`.
 - [Split button](parts/split-button.md), `FrostedSplitButton`: A split button keeps a frequent action one press away and puts related alternatives in a menu. Needs `label`, `onPressed`, `actions`. Takes `menuLabel`, `glass`.
-- [Link](parts/link.md), `FrostedLink`: Use a link when its words name a place the reader can visit. Needs `text`, `link`, `onPressed`. Takes `linkKey`, `textAlign`.
-- [Keyboard key](parts/keyboard-key.md), `FrostedKbd`: A keyboard key label shows which key runs a command. Needs `label`. Takes `semanticsLabel`.
+- [Link](parts/link.md), `FrostedLink`: Use a link when its words name a place the reader can visit. First `text`, without its name. Needs `link`, `onPressed`. Takes `linkKey`, `textAlign`.
+- [Keyboard key](parts/keyboard-key.md), `FrostedKbd`: A keyboard key label shows which key runs a command. First `label`, without its name. Takes `semanticsLabel`.
 
 ## Inputs
 
@@ -87,7 +87,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Slider](parts/slider.md), `FrostedSlider`: A slider changes one value along a bounded track. Needs `value`, `onChanged`. Takes `min`, `max`, `divisions`, `semanticFormatterCallback`, `onChangeStart`, `onChangeEnd`, `mouseCursor`.
 - [Range slider](parts/range-slider.md), `FrostedRangeSlider`: A range slider sets a lower and upper bound together. Needs `values`, `onChanged`. Takes `min`, `max`, `divisions`, `minGap`, `semanticFormatterCallback`, `onChangeStart`, `onChangeEnd`, `startLabel` and 1 more.
 - [Segmented control](parts/segmented-control.md), `FrostedSegmentedButton`: A segmented control offers a small set of mutually exclusive values. Needs `segments`, `value`, `onChanged`, `label`. Takes `fill`, `labelled`.
-- [Chips](parts/chips.md), `FrostedChip`: A filter chip lets a reader apply or remove one condition without leaving the list. Needs `label`. Takes `onPressed`, `selected`, `onDeleted`, `deleteLabel`, `icon`, `isEnabled`.
+- [Chips](parts/chips.md), `FrostedChip`: A filter chip lets a reader apply or remove one condition without leaving the list. First `label`, without its name. Takes `onPressed`, `selected`, `onDeleted`, `deleteLabel`, `icon`, `isEnabled`.
 - [Rating](parts/rating.md), `FrostedRating`: A rating records a judgment on a small, ordered scale. Needs `value`. Takes `onChanged`, `max`, `allowHalf`, `size`.
 - [File upload](parts/file-upload.md), `FrostedFileUpload`: A file input lets someone select a document from their device. Takes `labelText`, `label`, `onPressed`, `files`, `onRemoved`, `hintText`, `hint`, `dragging` and 3 more.
 - [Date picker](parts/date-picker.md), `FrostedDatePicker`: Use a date picker when someone needs to choose a single day. Takes `value`, `onChanged`, `firstDate`, `lastDate`, `currentDate`, `onDisplayedMonthChanged`, `errorText`.
@@ -121,7 +121,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Card](parts/card.md), `FrostedCard`: A card keeps a small piece of content and its actions together. Needs `child`. Takes `padding`, `onPressed`.
 - [List row](parts/list-row.md), `FrostedListTile`: Use a list row for one item in a collection. Needs `title`. Takes `leading`, `meta`, `trailing`, `mid`, `action`, `onPressed`, `opensInPlace`, `enabled` and 2 more.
 - [Grouped list](parts/grouped-list.md), `FrostedListSection`: A grouped list puts related rows under one subject. Needs `rows`. Takes `title`, `aside`, `trailing`, `tile`, `timeline`, `hairlines`, `label`.
-- [Section header](parts/section-header.md), `FrostedSectionHeader`: A section header names the group that follows it. Needs `title`. Takes `aside`, `trailing`.
+- [Section header](parts/section-header.md), `FrostedSectionHeader`: A section header names the group that follows it. First `title`, without its name. Takes `aside`, `trailing`.
 - [Disclosure](parts/disclosure.md), `FrostedDisclosure`: A disclosure lets readers open a short detail where they need it. Needs `title`, `child`. Takes `meta`, `leading`, `initiallyExpanded`, `expanded`, `onExpansionChanged`, `value`, `headingLevel`.
 - [Accordion](parts/accordion.md), `FrostedAccordion`: An accordion stacks related disclosures under one set of headings, so readers can scan the questions and open only the answer they need. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`.
 - [Table](parts/table.md), `FrostedTable`: Use a table to compare the same facts across several items. Needs `columns`, `rows`. Takes `minColumnWidth`, `semanticsLabel`.
@@ -136,10 +136,10 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Tree view](parts/tree-view.md), `FrostedTreeView`: A tree lets readers explore a hierarchy without leaving the current view. Needs `controller`, `labelOf`. Takes `leadingOf`, `onActivate`.
 - [Timeline](parts/timeline.md), `FrostedTimeline`: A timeline puts events in time order. Needs `entries`.
 - [Chat bubble](parts/chat-bubble.md), `FrostedMessageBubble`: A chat bubble holds one message in a conversation, on the side of the person who sent it. Needs `side`, `text`. Takes `child`, `position`, `sender`, `time`, `status`, `onRetry`.
-- [Avatar](parts/avatar.md), `FrostedAvatar`: An avatar identifies a person in a small space. Needs `initials`. Takes `image`, `size`, `name`, `onPressed`, `selected`, `dimmed`.
-- [Avatar group](parts/avatar-group.md), `FrostedAvatarGroup`: An avatar group shows who is involved when space is limited. Needs `names`. Takes `size`, `max`, `total`.
-- [Count badge](parts/badge.md), `FrostedBadge`: A count badge adds a short quantity to a named item. Needs `count`. Takes `child`, `label`, `max`, `isLabelVisible`.
-- [Tag](parts/tag.md), `FrostedTag`: A tag puts a short category or status next to an item. Needs `label`. Takes `icon`, `tone`, `variant`, `figure`, `lead`.
+- [Avatar](parts/avatar.md), `FrostedAvatar`: An avatar identifies a person in a small space. First `initials`, without its name. Takes `image`, `size`, `name`, `onPressed`, `selected`, `dimmed`.
+- [Avatar group](parts/avatar-group.md), `FrostedAvatarGroup`: An avatar group shows who is involved when space is limited. First `names`, without its name. Takes `size`, `max`, `total`.
+- [Count badge](parts/badge.md), `FrostedBadge`: A count badge adds a short quantity to a named item. First `count`, without its name. Takes `child`, `label`, `max`, `isLabelVisible`.
+- [Tag](parts/tag.md), `FrostedTag`: A tag puts a short category or status next to an item. First `label`, without its name. Takes `icon`, `tone`, `variant`, `figure`, `lead`.
 - [Media with fallback](parts/media.md), `FrostedMedia`: A media frame reserves space for a picture while it is unavailable. Takes `image`, `seed`, `aspect`, `radius`, `fit`, `label`, `child`.
 - [Empty state](parts/empty-state.md), `FrostedEmptyState`: An empty state explains what belongs in a collection before its first item appears. Needs `title`. Takes `body`, `actionLabel`, `actionIcon`, `onAction`, `actionKey`.
 - [Description list](parts/description-list.md), `FrostedDescriptionList`: A description list pairs each label with a value for one record. Needs `children`. Takes `grid`.
@@ -148,14 +148,14 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 - [Dialog](parts/dialog.md), `FrostedDialog`: A dialog brings a short message or decision in front of the current screen. Needs `title`. Takes `message`, `content`, `actions`, `confirmLabel`, `cancelLabel`, `onConfirm`, `onCancel`, `isDestructiveAction`.
 - [Bottom sheet](parts/bottom-sheet.md), `FrostedBottomSheet`: A bottom sheet gives a short task or a few details their own surface while keeping the current page in place. Needs `child`. Takes `title`, `actions`, `onClose`.
-- [Side sheet](parts/side-sheet.md), `FrostedSheet.showSide`: A side sheet keeps details about the current item beside the page. Needs `context`, `title`, `builder`. Takes `foot`, `edge`, `width`.
+- [Side sheet](parts/side-sheet.md), `FrostedSheet.showSide`: A side sheet keeps details about the current item beside the page. First `context`, without its name. Needs `title`, `builder`. Takes `foot`, `edge`, `width`.
 - [Action sheet](parts/action-sheet.md), `FrostedActionSheet`: An action sheet gathers a few operations on one item. Needs `actions`. Takes `title`, `message`, `cancelLabel`.
 - [Popover](parts/popover.md), `FrostedPopover`: A popover attaches a short explanation or a small control to the object it describes. Needs `builder`, `content`. Takes `child`, `width`, `placement`, `controller`, `onOpenChanged`.
 - [Hover card](parts/hover-card.md), `FrostedHoverCard`: A hover card offers a quick look at a linked item. Needs `child`, `content`. Takes `width`, `placement`.
 - [Tooltip](parts/tooltip.md), `FrostedTooltip`: A tooltip gives a short hint about a control. Needs `message`, `child`. Takes `waitDuration`, `showDuration`.
 - [Tour](parts/tour.md), `FrostedTour`: A tour walks a person through a screen one step at a time, spotlighting each part with a card that explains it. Needs `steps`, `step`, `onStepChanged`, `child`. Takes `onFinish`, `onSkip`.
 - [Menu](parts/menu.md), `FrostedMenu`: A menu keeps related commands together until they are needed. Needs `items`, `onSelected`. Takes `title`, `width`.
-- [Toast or snackbar](parts/toast.md), `showFrostedSnackBar`: A toast confirms a completed action without interrupting the next one. Needs `context`, `message`. Takes `title`, `tone`, `icon`, `actionLabel`, `onAction`.
+- [Toast or snackbar](parts/toast.md), `showFrostedSnackBar`: A toast confirms a completed action without interrupting the next one. First `context`, `message`, without their names. Takes `title`, `tone`, `icon`, `actionLabel`, `onAction`.
 - [Banner](parts/banner.md), `FrostedBanner`: A banner keeps a message in the page while it still matters. Needs `icon`, `title`, `body`. Takes `padding`.
 
 ## Feedback
@@ -164,7 +164,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Circular progress](parts/circular-progress.md), `FrostedCircularProgressIndicator`: A circular indicator fits a wait in a small space. Takes `value`, `label`, `valueLabel`, `size`, `strokeWidth`.
 - [Skeleton](parts/skeleton.md), `FrostedSkeleton`: A skeleton reserves space for content that is still loading. Takes `width`, `height`, `shape`.
 - [Status view](parts/status-view.md), `FrostedStatusView`: A status view explains what happened to a whole region of a page. Takes `message`.
-- [Meter](parts/meter.md), `FrostedMeter`: A meter compares a current amount with a known limit. Needs `fraction`, `hue`. Takes `over`, `size`, `label`.
+- [Meter](parts/meter.md), `FrostedMeter`: A meter compares a current amount with a known limit. First `fraction`, without its name. Needs `hue`. Takes `over`, `size`, `label`.
 
 ## Charts
 
@@ -175,7 +175,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Pie or donut chart](parts/pie-chart.md), `FrostedPieChart`: A pie or donut chart shows how a small number of categories divide a whole. Needs `label`, `slices`. Takes `center`, `donut`, `size`, `showLegend`, `showTableToggle`, `labelHeader`.
 - [Heatmap](parts/heatmap.md), `FrostedHeatmap`: A heatmap lays values out on a grid of rows and columns, each cell's colour standing for its value. Needs `values`, `rowLabels`, `columnLabels`. Takes `min`, `max`, `valueFormat`, `semanticSummary`, `showLegend`, `onActiveCellChanged`, `interaction`, `onShowTable`.
 - [Gauge](parts/gauge.md), `FrostedGauge`: A gauge shows one reading on a dial between a minimum and a maximum, often with zones that say when the reading is fine, high or too high. Needs `value`. Takes `min`, `max`, `low`, `high`, `optimum`, `label`, `valueFormat`, `semanticValue` and 1 more.
-- [Sparkline](parts/sparkline.md), `FrostedSparkline`: A sparkline gives a compact impression of change beside a value or a heading. Needs `values`, `label`. Takes `color`, `area`, `height`, `width`, `format`.
+- [Sparkline](parts/sparkline.md), `FrostedSparkline`: A sparkline gives a compact impression of change beside a value or a heading. First `values`, without its name. Needs `label`. Takes `color`, `area`, `height`, `width`, `format`.
 - [Stat tile](parts/stat-tile.md), `FrostedStat`: A stat tile states one figure with its name, and often its change against an earlier period. Needs `label`, `value`. Takes `valueParts`, `change`, `trend`, `increaseIsPositive`, `comparison`, `history`, `historySummary`, `footnote` and 2 more.
 
 ## The theme

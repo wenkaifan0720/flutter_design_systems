@@ -304,12 +304,14 @@ String _index(
 
 /// What [name] needs and takes, by name, in a few words.
 String _takes(PackageLibrary library, String name) {
-  final (needs, takes) = library.parameters(name);
+  final (first, needs, takes) = library.parameters(name);
   String list(Iterable<String> names) => names.map((n) => '`$n`').join(', ');
   // The rest stands in the part's own file.
   const most = 8;
   final more = takes.length - most;
   return [
+    if (first.isNotEmpty)
+      ' First ${list(first)}, without ${first.length > 1 ? 'their names' : 'its name'}.',
     if (needs.isNotEmpty) ' Needs ${list(needs)}.',
     if (takes.isNotEmpty)
       ' Takes ${list(takes.take(most))}${more > 0 ? ' and $more more' : ''}.',

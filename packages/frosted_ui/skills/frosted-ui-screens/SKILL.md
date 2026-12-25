@@ -17,7 +17,7 @@ everything is quiet: one dark button carries the page, colour stays in small mar
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
    parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too.
+   part you add later too: the list alone does not say how a part is written.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -190,6 +190,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | A page of settings | `FrostedSettingsGroup` for each subject, with `FrostedSwitchRow` and `FrostedValueRow` in it | `FrostedSwitch` set beside a text by hand |
 | A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with one or two short words as its `value:` (On, English); a name, an address, a number or an e-mail is its `subtitle:` | long words in `value:`: it never wraps, and runs off a phone with large text |
+| The figures of a page | a row of `FrostedStat` above the chart: up to four beside each other from 1024, two on a phone | figures in a column beside a chart, or one under the other over a whole window |
 | Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |

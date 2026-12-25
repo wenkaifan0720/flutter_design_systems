@@ -61,8 +61,11 @@ class PackageLibrary {
     ].any((maker) => maker.formalParameters.any((q) => q.name == parameter));
   }
 
-  /// What [name] takes: the parameters it needs, and the others.
-  (List<String> needs, List<String> takes) parameters(String name) {
+  /// What [name] takes: the arguments written without a name, the named ones it
+  /// needs, and the others.
+  (List<String> first, List<String> needs, List<String> takes) parameters(
+    String name,
+  ) {
     final [type, ...rest] = name.split('.');
     final element = this[type];
     final maker = switch (element) {
@@ -77,7 +80,7 @@ class PackageLibrary {
                 .firstOrNull,
       _ => null,
     };
-    if (maker == null) return (const [], const []);
+    if (maker == null) return (const [], const [], const []);
     const everywhere = {'focusNode', 'autofocus', 'semanticLabel'};
     final all = [
       for (final q in _shown(maker))
@@ -86,11 +89,15 @@ class PackageLibrary {
     return (
       [
         for (final q in all)
-          if (q.isRequired) q.name!,
+          if (q.isPositional) q.name!,
       ],
       [
         for (final q in all)
-          if (!q.isRequired) q.name!,
+          if (q.isNamed && q.isRequired) q.name!,
+      ],
+      [
+        for (final q in all)
+          if (q.isNamed && !q.isRequired) q.name!,
       ],
     );
   }

@@ -16,7 +16,7 @@ metadata:
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
    parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too.
+   part you add later too: the list alone does not say how a part is written.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
