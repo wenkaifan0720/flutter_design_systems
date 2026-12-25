@@ -481,7 +481,9 @@ class LedgerStatementTotal extends StatelessWidget {
 /// width; the [end] keeps its own, and the [start] gives way first. Where
 /// the start cannot keep its longest word, or (at the reader's larger text)
 /// cannot stand whole, the line turns over: the start on a line of its own,
-/// the leader under it running to the end, so neither is cut. A
+/// the leader under it running to the end, so neither is cut; an end that
+/// leaves the leader less than a quarter of that line starts where the start
+/// does, without one. A
 /// setting's line stands its leader 6 clear and lets it shrink to 8
 /// ([inset], [minLength]). [centred] stands the parts and the leader
 /// centred on the line instead (a goal's line: align-items
@@ -662,6 +664,7 @@ typedef _Plan = ({
   double startTop,
   double endWidth,
   double endTop,
+  bool endAtStart,
   double leaderTop,
   double leaderLeft,
   double leader,
@@ -790,6 +793,7 @@ class _RenderLeaderLine extends RenderBox
           startTop: baseline - startBase,
           endWidth: end.width,
           endTop: baseline - endBase,
+          endAtStart: false,
           leaderTop: baseline - _height,
           leaderLeft: (ltr ? start.width : end.width) + _inset,
           leader: math.max(
@@ -824,7 +828,10 @@ class _RenderLeaderLine extends RenderBox
       final size = constraints.constrain(
         Size(maxWidth, (start.height + second + below).roundToDouble()),
       );
-      final leader = math.max(0.0, maxWidth - end.width - _inset);
+      final room = math.max(0.0, maxWidth - end.width - _inset);
+      // A stub of a leader leads nowhere: an end that all but fills the line
+      // starts where the start does, without one.
+      final leader = room < math.max(_min, maxWidth / 4) ? 0.0 : room;
       return (
         size: size,
         baseline: startBase,
@@ -832,9 +839,10 @@ class _RenderLeaderLine extends RenderBox
         startTop: 0,
         endWidth: end.width,
         endTop: start.height + second - endBase,
+        endAtStart: leader == 0,
         leaderTop: start.height + second - _height,
         leaderLeft: ltr ? 0 : end.width + _inset,
-        leader: leader < _min ? 0 : leader,
+        leader: leader,
       );
     }
     final startIn = BoxConstraints(
@@ -861,6 +869,7 @@ class _RenderLeaderLine extends RenderBox
         startTop: startTop,
         endWidth: end.width,
         endTop: (size.height - end.height) / 2,
+        endAtStart: false,
         leaderTop: (size.height - _height) / 2,
         leaderLeft: (ltr ? start.width : end.width) + _inset,
         leader: math.max(
@@ -883,6 +892,7 @@ class _RenderLeaderLine extends RenderBox
       startTop: baseline - startBase,
       endWidth: end.width,
       endTop: baseline - endBase,
+      endAtStart: false,
       leaderTop: baseline - _height,
       leaderLeft: (ltr ? start.width : end.width) + _inset,
       leader: math.max(0.0, size.width - start.width - end.width - 2 * _inset),
@@ -927,7 +937,7 @@ class _RenderLeaderLine extends RenderBox
       plan.startTop,
     );
     (_end.parentData! as BoxParentData).offset = Offset(
-      ltr ? size.width - plan.endWidth : 0,
+      ltr == plan.endAtStart ? 0 : size.width - plan.endWidth,
       plan.endTop,
     );
   }

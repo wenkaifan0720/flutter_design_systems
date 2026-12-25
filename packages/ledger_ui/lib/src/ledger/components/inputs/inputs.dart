@@ -896,7 +896,8 @@ class LedgerSettingRow extends StatelessWidget {
   /// The setting's name.
   final Widget title;
 
-  /// What the setting is set to, at the leader's end.
+  /// What the setting is set to, at the leader's end, or under the title
+  /// where it has no room beside it.
   final Widget? value;
 
   /// A line under the title.
@@ -964,27 +965,11 @@ class LedgerSettingRow extends StatelessWidget {
     // A name longer than its room wraps (at a large text size, it turns
     // over its leader first), never cut.
     final name = ledgerText(title, style: so.textStyleIn(t.rowTitle, ink));
-    final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
+    // A value with no room beside its name (an email) stands under it, and
+    // one wider than the whole line wraps there, never cut or set smaller.
     final Widget? shown = switch (value) {
       null => null,
-      // At a large text size a value wider than the whole line (an email)
-      // is set smaller on its line rather than cut.
-      final v when larger => FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: AlignmentDirectional.centerEnd,
-        child: ledgerText(
-          v,
-          maxLines: 1,
-          softWrap: false,
-          style: so.textStyleIn(t.rowTitle, ink),
-        ),
-      ),
-      final v => ledgerText(
-        v,
-        maxLines: 1,
-        softWrap: false,
-        style: so.textStyleIn(t.rowTitle, ink),
-      ),
+      final v => ledgerText(v, style: so.textStyleIn(t.rowTitle, ink)),
     };
     final line = Container(
       constraints: so.sized(const BoxConstraints()),

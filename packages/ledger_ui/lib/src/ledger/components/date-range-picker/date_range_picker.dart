@@ -246,11 +246,13 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
                   child: Semantics(
                     header: true,
                     liveRegion: true,
-                    child: Text(
-                      header.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.barTitle.colored(t.textPrimary),
+                    child: RawWholeLetters(
+                      child: Text(
+                        header.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.barTitle.colored(t.textPrimary),
+                      ),
                     ),
                   ),
                 ),

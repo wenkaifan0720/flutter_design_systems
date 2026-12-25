@@ -4,6 +4,11 @@
 
 - `LedgerCommandPalette.show` opens in the theme round the button that opens it. It took the app's, so a page or a part
   under a `LedgerTheme` of its own opened a palette in another one.
+- `LedgerSettingRow`: a value too long for a line keeps the text size, wrapping under the title, and starts where the
+  title starts. It was shrunk to fit the line, so at 200% text it stayed as small as at 100%. A value with room at the
+  leader's end looks as it did.
+- A label that ends in an ellipsis keeps the feet of its letters: in buttons, tab bars, menus, search and the date range
+  picker's month. Its line cut them off. Labels that fit look as they did. Asks for ui_core ^3.12.0.
 
 ## 5.4.1
 

@@ -560,11 +560,13 @@ class _Tab extends StatelessWidget {
               horizontal: MediaQuery.textScalerOf(context).scale(_nameGap) / 2,
             ),
             child: _NameLines.of(context) > 1
-                ? Text(
-                    label,
-                    maxLines: _NameLines.of(context),
-                    textAlign: TextAlign.center,
-                    style: so.textStyleIn(t.tab, s.foregroundColor),
+                ? RawWholeLetters(
+                    child: Text(
+                      label,
+                      maxLines: _NameLines.of(context),
+                      textAlign: TextAlign.center,
+                      style: so.textStyleIn(t.tab, s.foregroundColor),
+                    ),
                   )
                 : FittedBox(
                     fit: BoxFit.scaleDown,
