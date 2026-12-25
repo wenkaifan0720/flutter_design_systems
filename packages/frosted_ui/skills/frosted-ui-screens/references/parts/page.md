@@ -51,7 +51,7 @@ Every page: its bar, its scrolling body, its footer with the main act.
 - `bool scroll = true`: Wrap the page in a scroll view.
 - `EdgeInsetsGeometry? padding`: Override the page's space round its content (scroll mode only).
 - `bool lights = true`: Whether the theme's backdrop (`FrostedThemeData.backdrop`) stands still behind the page for its glass to show; false leaves the plain background.
-- `double? maxWidth`: The widest the page's column grows, its padding included, on its start edge: the bar, the body and the footer hold to it, the rest of a wide window left to the backdrop.
+- `double? maxWidth`: The widest the page's column grows, its padding included: the bar, the body and the footer hold to it, the rest of a wide window left to the backdrop.
 
 ## `FrostedPageRoute`
 

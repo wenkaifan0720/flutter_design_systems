@@ -39,9 +39,10 @@ import 'top_bar.dart';
 /// 20 under its last tile; at desktop width the gutter is 32 with 40 under
 /// the last tile, and the page stands right of the sidebar while its light
 /// runs on under the sidebar's glass. [maxWidth] holds the column to a
-/// measure on its start edge: the bar's title and actions, the body and the
-/// footer's acts all keep to it, so an act never stands a window's width
-/// from what it acts on.
+/// measure: the bar's title and actions, the body and the footer's acts all
+/// keep to it, so an act never stands a window's width from what it acts on.
+/// The column stands in the middle of the window, or, beside a sidebar, next to
+/// it, so that titles keep their place from page to page.
 ///
 /// Bottom contract. The body keeps clear of what stands over the bottom
 /// edge: the safe-area inset, or a tab bar laid over a root page.
@@ -99,10 +100,11 @@ class FrostedScaffold extends StatefulWidget {
   /// background.
   final bool lights;
 
-  /// The widest the page's column grows, its padding included, on its start
-  /// edge: the bar, the body and the footer hold to it, the rest of a wide
-  /// window left to the backdrop. Null spans the page's box (a form reads
-  /// well at 720).
+  /// The widest the page's column grows, its padding included: the bar, the
+  /// body and the footer hold to it, the rest of a wide window left to the
+  /// backdrop. It stands in the middle of the page's box, or next to
+  /// [FrostedAppShell]'s sidebar where there is one. Null spans the page's box
+  /// (a form reads well at 720).
   final double? maxWidth;
 
   /// The band the [footer] stands in, round its content.
@@ -181,25 +183,30 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
 
   Widget _buildPart(BuildContext context) {
     final measure = widget.maxWidth;
-    if (measure == null) return _page(context, 0);
-    // What a wide box leaves past the measure stands at the column's end.
+    if (measure == null) return _page(context, EdgeInsetsDirectional.zero);
     final side = FrostedSideInset.of(context);
+    final sidebar = side > 0 || FrostedShellFoot.sidebarBeside(context);
     return LayoutBuilder(
-      builder: (context, box) => _page(
-        context,
-        box.maxWidth.isFinite
+      builder: (context, box) {
+        final past = box.maxWidth.isFinite
             ? math.max(0.0, box.maxWidth - side - measure)
-            : 0.0,
-      ),
+            : 0.0;
+        // Beside the sidebar all of it stands at the column's end; without one
+        // half on either side, in whole pixels.
+        final start = sidebar ? 0.0 : (past / 2).floorToDouble();
+        return _page(
+          context,
+          EdgeInsetsDirectional.only(start: start, end: past - start),
+        );
+      },
     );
   }
 
-  /// The page, [past] left empty at its column's end.
-  Widget _page(BuildContext context, double past) {
+  /// The page, [past] left empty on either side of its column.
+  Widget _page(BuildContext context, EdgeInsetsDirectional past) {
     final t = context.frostedTheme;
     final mq = MediaQuery.of(context);
     final register = RawRoutePresentation.of(context);
-    final measured = EdgeInsetsDirectional.only(end: past);
     final bar = _resolveBar(context);
     if (register == RawRoutePresentation.sheet &&
         FrostedSheetShell.around(context)) {
@@ -270,7 +277,9 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
 
     // The sidebar stands at the reading start: the left, right to left the
     // right.
-    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final outside = past
+        .add(EdgeInsetsDirectional.only(start: side))
+        .resolve(Directionality.of(context));
     Widget page(Widget content) => Padding(
       padding: EdgeInsetsDirectional.only(start: side),
       child: content,
@@ -289,7 +298,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
               padding: EdgeInsets.only(
                 left: room.left,
                 right: room.right,
-              ).add(measured),
+              ).add(past),
               child: bar!,
             ),
           ),
@@ -323,7 +332,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                               top: room.top + barRoom + (pinned ? barGap : 0),
                               bottom: room.bottom + reserve,
                             )
-                            .add(measured),
+                            .add(past),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [...head, widget.body],
@@ -349,7 +358,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
                     top: barRoom + room.top + (pinned ? barGap : 0),
                     left: room.left,
                     right: room.right,
-                  ).add(measured),
+                  ).add(past),
                   child: MediaQuery(
                     data: mq.copyWith(
                       padding: mq.padding.copyWith(top: 0, bottom: reserve),
@@ -383,10 +392,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
           child: FrostedFootGlass(
             padding: FrostedScaffold.footerInsets.copyWith(
               left:
-                  (rtl ? past : side) +
+                  outside.left +
                   (wide ? room.left : FrostedScaffold.footerInsets.left),
               right:
-                  (rtl ? side : past) +
+                  outside.right +
                   (wide ? room.right : FrostedScaffold.footerInsets.right),
               bottom: math.max(FrostedScaffold.footerInsets.bottom, safe),
             ),
@@ -410,10 +419,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
           child: Padding(
             padding: EdgeInsets.only(
               left:
-                  (rtl ? past : side) +
+                  outside.left +
                   (wide ? room.left : FrostedChromeMetrics.tabBarSide),
               right:
-                  (rtl ? side : past) +
+                  outside.right +
                   (wide ? room.right : FrostedChromeMetrics.tabBarSide),
               bottom: slabFoot,
             ),

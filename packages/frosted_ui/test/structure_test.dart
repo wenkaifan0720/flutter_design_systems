@@ -427,6 +427,8 @@ void main() {
         await _pump(
           t,
           FrostedDescriptionList(children: _facts(onTap: () => opened++)),
+          // Every fact on one line, in the test font's wide letters too.
+          size: const Size(600, 844),
         );
         expect(
           find.byWidgetPredicate(
@@ -445,7 +447,7 @@ void main() {
           _node(t, find.byType(FrostedKeyValue).first),
           isSemantics(isLink: false),
         );
-        expect(t.getTopRight(find.text('Oct 1, 2027')).dx, closeTo(370, 1));
+        expect(t.getTopRight(find.text('Oct 1, 2027')).dx, closeTo(580, 1));
         expect(find.byIcon(FrostedGlyphs.forward), findsNWidgets(2));
         // a.kv-r: the chevron is the line's own part, 12 after the value.
         expect(

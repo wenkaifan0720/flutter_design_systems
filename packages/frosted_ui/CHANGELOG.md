@@ -1,5 +1,17 @@
 ## 5.6.0
 
+### Added
+
+- A skill for coding agents, `frosted-ui-screens`: which part to use for what, their names and parameters, what makes a
+  screen Frosted, and a checklist. `dart run skills@ get --skill frosted-ui-screens` puts it in your app.
+
+### Changed
+
+- `FrostedScaffold.maxWidth`: on a page with no sidebar beside it, the column of the bar, the body and the footer stands
+  in the middle of the window. It stood at its start, the rest of a wide window empty. Next to `FrostedAppShell`'s
+  sidebar it stays where it was.
+- `FrostedKeyValue.valueWidget`: one that fills the width it is given takes the whole line, under the label.
+
 ### Fixed
 
 - The date, date range, date and time and time dialogs can be used on a phone on its side: the title, the month and the
@@ -12,6 +24,13 @@
 - `FrostedThemeData.opaqueMaterials` reaches every part. The rail, tables, tabs, toggle groups, a split button, toolbars,
   the wheel pickers' band, page numbers, the menu bar and keyboard keys let the page through and now stand on the solid
   colour too. The same colour is used when the platform asks for high contrast, so their words read there as well.
+- A label that ends in an ellipsis keeps the feet of its letters: in buttons, chips, tab bars, rails, menus, trees,
+  tables and names. Its line cut them off. Labels that fit look as they did.
+- `FrostedSearchField`: words longer than the field keep the feet of their letters. Its line, and so its cursor, is as
+  tall as every other field's, 19 instead of 16; the words stand where they stood.
+- `FrostedValueRow`, `FrostedFormRow` and `FrostedKeyValue`: a value with no room beside its title stands under it,
+  whole, on as many lines as it needs. A long e-mail address on a phone, or a shorter value at a large text size, ran off
+  the row, broke the title into single letters or was cut short. Rows whose value has room look as they did.
 
 ## 5.5.2
 

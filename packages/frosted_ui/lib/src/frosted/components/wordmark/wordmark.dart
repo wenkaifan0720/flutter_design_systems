@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, RawWholeLetters;
 
 import '../../glyphs.dart';
 
@@ -108,20 +108,24 @@ class FrostedWordmark extends StatelessWidget {
           else
             FrostedMark(glyph: glyph),
           Flexible(
-            child: Text(
-              word,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: t.textTheme.wordmark,
+            child: RawWholeLetters(
+              child: Text(
+                word,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: t.textTheme.wordmark,
+              ),
             ),
           ),
         ],
       ),
-      FrostedWordmarkForm.type => Text(
-        word,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: t.textTheme.wordmark,
+      FrostedWordmarkForm.type => RawWholeLetters(
+        child: Text(
+          word,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: t.textTheme.wordmark,
+        ),
       ),
       FrostedWordmarkForm.badge => FrostedGlass(
         material: FrostedMaterial.paint,
@@ -133,11 +137,13 @@ class FrostedWordmark extends StatelessWidget {
           horizontal: FrostedSpacing.s14,
           vertical: FrostedSpacing.s6,
         ),
-        child: Text(
-          word,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: t.textTheme.wordmark.at(20).c(t.colorScheme.onButton),
+        child: RawWholeLetters(
+          child: Text(
+            word,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: t.textTheme.wordmark.at(20).c(t.colorScheme.onButton),
+          ),
         ),
       ),
     };

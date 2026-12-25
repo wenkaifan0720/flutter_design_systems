@@ -1,8 +1,5 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../glyphs.dart';
@@ -66,18 +63,21 @@ class _Ruled extends InheritedWidget {
 // ---------------------------------------------------------------------------
 
 /// A settings row's layout: the title over its line taking the
-/// width, then what the row ends in, 12 apart, at least 52 tall with 8
-/// above and below.
+/// width, then its [value] and what the row ends in, 12 apart, at least 52
+/// tall with 8 above and below. A value too wide to stand beside the title
+/// stands under the words, on as many lines as it needs.
 class _SetRow extends StatelessWidget {
   const _SetRow({
     required this.title,
     required this.end,
     this.sub,
+    this.value,
     this.excludeWords = false,
   });
 
   final Widget title;
   final Widget? sub;
+  final Widget? value;
   final List<Widget> end;
 
   /// Whether the text stays out of the semantics tree: a switch row reads
@@ -128,7 +128,12 @@ class _SetRow extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(
                   vertical: FrostedChromeMetrics.settingInset,
                 ),
-                child: excludeWords ? ExcludeSemantics(child: words) : words,
+                child: RawBesideOrUnder(
+                  spacing: FrostedChromeMetrics.settingGap,
+                  underSpacing: FrostedChromeMetrics.settingLineGap,
+                  end: _rowValue(context, value),
+                  child: excludeWords ? ExcludeSemantics(child: words) : words,
+                ),
               ),
             ),
             // Its controls' faces keep to the row's end keyline, their
@@ -144,6 +149,18 @@ class _SetRow extends StatelessWidget {
     );
   }
 }
+
+/// A settings or form row's value in its type: on one line beside the words,
+/// on as many as it needs under them ([RawBesideOrUnder]).
+// .set-v { font: 400 14px/1.3 var(--font-t); color: var(--ink-2) }
+Widget? _rowValue(BuildContext context, Widget? value) => value == null
+    ? null
+    : frostedText(
+        context,
+        value,
+        context.frostedTheme.textTheme.bodyMedium.line(18.2),
+        cap: true,
+      );
 
 /// A setting beside its switch: the title in the body over a quiet 12 line, the
 /// [FrostedSwitch] at the end; the whole row is the switch's label and flips
@@ -269,7 +286,9 @@ class FrostedSwitchRow extends StatelessWidget {
 
 /// A setting that opens a page: the
 /// title in the body over a quiet 12 line, its current [value] in the secondary
-/// text colour at the end (Monthly spending limit, $2,000) before a 16 chevron. A null
+/// text colour at the end (Monthly spending limit, $2,000) before a 16 chevron. A
+/// value too wide to stand beside the title (an e-mail address on a phone, large
+/// text) stands under it, whole. A null
 /// [onPressed] leaves it inert; [enabled] false dims the whole row to the
 /// disabled share, a limit the frozen card cannot change. Stands in a
 /// [FrostedSettingsGroup]. A screen reader hears a link named [title] with
@@ -298,7 +317,8 @@ class FrostedValueRow extends StatelessWidget {
   /// The quiet line under the title.
   final Widget? subtitle;
 
-  /// The setting's current value, at the end.
+  /// The setting's current value: at the end, or under the title where it
+  /// has no room beside it.
   final Widget? value;
 
   /// What a press does; null leaves it still.
@@ -332,23 +352,8 @@ class FrostedValueRow extends StatelessWidget {
     Widget row = _SetRow(
       title: title,
       sub: subtitle,
-      end: [
-        // .set-v { font: 400 14px/1.3 var(--font-t); color: var(--ink-2);
-        //   white-space: nowrap }: the value keeps its own width and the
-        //   words (.set-m { flex: 1 }) take the rest, so a title wraps only
-        //   when the value leaves it no room.
-        if (value case final value?)
-          frostedText(
-            context,
-            value,
-            t.textTheme.bodyMedium.line(18.2),
-            maxLines: 1,
-            textAlign: TextAlign.end,
-            softWrap: false,
-            cap: true,
-          ),
-        const _Chevron(),
-      ],
+      value: value,
+      end: const [_Chevron()],
     );
     row = FrostedDim(off: !enabled, child: row);
     return FrostedPressable(
@@ -502,7 +507,8 @@ class FrostedFormRow extends StatelessWidget {
   /// A glyph before the label, from the Lucide set.
   final Widget? leading;
 
-  /// The setting's current value, at the end.
+  /// The setting's current value: at the end, or under the label where it
+  /// has no room beside it.
   final Widget? value;
 
   /// A control at the end (a [FrostedSwitch]).
@@ -546,6 +552,15 @@ class FrostedFormRow extends StatelessWidget {
           frostedText(context, detail, t.textTheme.bodySmall.line(15.6)),
       ],
     );
+    // The control stands beside the words, or under them where large text
+    // leaves it no room beside their longest word.
+    final body = RawBesideOrUnder(
+      spacing: FrostedChromeMetrics.formRowGap,
+      underSpacing: FrostedChromeMetrics.formRowUnder,
+      endMayFill: true,
+      end: trailing,
+      child: words,
+    );
     final row = ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: frostedRowHeight(context, FrostedChromeMetrics.formRow),
@@ -565,29 +580,13 @@ class FrostedFormRow extends StatelessWidget {
                   size: FrostedMarkSize.small,
                 ),
               Expanded(
-                child: trailing == null
-                    ? words
-                    // The control stands beside the words, or under them
-                    // where large text leaves it no room beside their
-                    // longest word.
-                    : _BesideOrUnder(
-                        gap: FrostedChromeMetrics.formRowGap,
-                        under: FrostedChromeMetrics.formRowUnder,
-                        children: [words, trailing!],
-                      ),
-              ),
-              // The value keeps its own width (nowrap); the words take the
-              // rest.
-              if (value case final value?)
-                frostedText(
-                  context,
-                  value,
-                  t.textTheme.bodyMedium.line(18.2),
-                  maxLines: 1,
-                  textAlign: TextAlign.end,
-                  softWrap: false,
-                  cap: true,
+                child: RawBesideOrUnder(
+                  spacing: FrostedChromeMetrics.formRowGap,
+                  underSpacing: FrostedChromeMetrics.settingLineGap,
+                  end: _rowValue(context, value),
+                  child: body,
                 ),
+              ),
               if (onPressed != null && trailing == null) const _Chevron(),
             ],
           ),
@@ -787,173 +786,4 @@ class _Chevron extends StatelessWidget {
       ),
     );
   }
-}
-
-/// A row's words and its control: the control at the end beside the text,
-/// both on the row's middle, while the text keeps space for their longest
-/// word beside it; else the control under the text at the start, [under]
-/// below them (a segmented strip at 200% text). Right to left, mirrored.
-class _BesideOrUnder extends MultiChildRenderObjectWidget {
-  const _BesideOrUnder({
-    required this.gap,
-    required this.under,
-    required super.children,
-  });
-
-  final double gap;
-  final double under;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderBesideOrUnder(gap, under, Directionality.of(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderBesideOrUnder renderObject,
-  ) => renderObject
-    ..gap = gap
-    ..under = under
-    ..direction = Directionality.of(context);
-}
-
-class _BesideOrUnderData extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderBesideOrUnder extends RenderBox
-    with
-        ContainerRenderObjectMixin<RenderBox, _BesideOrUnderData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _BesideOrUnderData> {
-  _RenderBesideOrUnder(this._gap, this._under, this._direction);
-
-  double _gap;
-  set gap(double value) {
-    if (value == _gap) return;
-    _gap = value;
-    markNeedsLayout();
-  }
-
-  double _under;
-  set under(double value) {
-    if (value == _under) return;
-    _under = value;
-    markNeedsLayout();
-  }
-
-  TextDirection _direction;
-  set direction(TextDirection value) {
-    if (value == _direction) return;
-    _direction = value;
-    markNeedsLayout();
-  }
-
-  // A layout's rounding: a control that fits by a hair still fits.
-  static const double _slack = .01;
-
-  RenderBox get _words => firstChild!;
-  RenderBox get _end => lastChild!;
-
-  @override
-  void setupParentData(RenderBox child) {
-    if (child.parentData is! _BesideOrUnderData) {
-      child.parentData = _BesideOrUnderData();
-    }
-  }
-
-  // Whether a control [end] wide stands beside the words in [width].
-  bool _beside(double width, double end) =>
-      !width.isFinite ||
-      end + _gap + _words.getMinIntrinsicWidth(double.infinity) <=
-          width + _slack;
-
-  ({Size size, Offset words, Offset end}) _arrange(
-    BoxConstraints constraints,
-    Size Function(RenderBox child, BoxConstraints constraints) lay,
-  ) {
-    final width = constraints.maxWidth;
-    final end = lay(_end, BoxConstraints(maxWidth: width));
-    final rtl = _direction == TextDirection.rtl;
-    if (_beside(width, end.width)) {
-      final room = width.isFinite
-          ? math.max(0.0, width - end.width - _gap)
-          : double.infinity;
-      final words = lay(_words, BoxConstraints(maxWidth: room));
-      final w = width.isFinite ? width : words.width + _gap + end.width;
-      final h = math.max(words.height, end.height);
-      final size = constraints.constrain(Size(w, h));
-      return (
-        size: size,
-        words: Offset(
-          rtl ? size.width - words.width : 0,
-          (size.height - words.height) / 2,
-        ),
-        end: Offset(
-          rtl ? 0 : size.width - end.width,
-          (size.height - end.height) / 2,
-        ),
-      );
-    }
-    final words = lay(_words, BoxConstraints(maxWidth: width));
-    final size = constraints.constrain(
-      Size(width, words.height + _under + end.height),
-    );
-    return (
-      size: size,
-      words: Offset(rtl ? size.width - words.width : 0, 0),
-      end: Offset(rtl ? size.width - end.width : 0, words.height + _under),
-    );
-  }
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) =>
-      _arrange(constraints, (child, c) => child.getDryLayout(c)).size;
-
-  @override
-  void performLayout() {
-    final laid = _arrange(constraints, (child, c) {
-      child.layout(c, parentUsesSize: true);
-      return child.size;
-    });
-    size = laid.size;
-    (_words.parentData! as _BesideOrUnderData).offset = laid.words;
-    (_end.parentData! as _BesideOrUnderData).offset = laid.end;
-  }
-
-  @override
-  double computeMinIntrinsicWidth(double height) => math.max(
-    _words.getMinIntrinsicWidth(double.infinity),
-    _end.getMinIntrinsicWidth(double.infinity),
-  );
-
-  @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _words.getMaxIntrinsicWidth(double.infinity) +
-      _gap +
-      _end.getMaxIntrinsicWidth(double.infinity);
-
-  double _height(double width, double Function(RenderBox, double) of) {
-    final end = _end.getMaxIntrinsicWidth(double.infinity);
-    if (_beside(width, end)) {
-      final room = width.isFinite
-          ? math.max(0.0, width - end - _gap)
-          : double.infinity;
-      return math.max(of(_words, room), of(_end, end));
-    }
-    return of(_words, width) + _under + of(_end, width);
-  }
-
-  @override
-  double computeMinIntrinsicHeight(double width) =>
-      _height(width, (child, w) => child.getMinIntrinsicHeight(w));
-
-  @override
-  double computeMaxIntrinsicHeight(double width) =>
-      _height(width, (child, w) => child.getMaxIntrinsicHeight(w));
-
-  @override
-  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
-      defaultHitTestChildren(result, position: position);
-
-  @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
 }

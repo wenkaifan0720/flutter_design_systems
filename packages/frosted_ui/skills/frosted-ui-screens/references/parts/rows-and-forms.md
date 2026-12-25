@@ -25,14 +25,14 @@ A setting with its switch; the whole row turns it.
 
 ## `FrostedValueRow`
 
-A setting that opens a page or a sheet; one or two short words in value, anything longer in subtitle.
+A setting that opens a page or a sheet; its answer in value, what the setting does in subtitle.
 
 `FrostedValueRow(…)`
 
 - `required Widget title`: The row's words.
 - `required VoidCallback? onPressed`: What a press does; null leaves it still.
 - `Widget? subtitle`: The quiet line under the title.
-- `Widget? value`: The setting's current value, at the end.
+- `Widget? value`: The setting's current value: at the end, or under the title where it has no room beside it.
 - `bool enabled = true`: Whether the row takes taps; false dims it to .45.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

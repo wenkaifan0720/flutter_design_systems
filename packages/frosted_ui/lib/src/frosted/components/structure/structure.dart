@@ -9,6 +9,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1428,7 +1429,8 @@ class FrostedMonthDivider extends StatelessWidget {
 /// start, its [value] (or a [valueWidget], an amount or a hue dot with its
 /// name) at the end with a [subtitle] under it, an [trailing] (a small act) after,
 /// and a chevron when the fact [onPressed] opens something, the whole row then
-/// one link.
+/// one link. A value too wide to stand beside the label (an e-mail address on a
+/// phone, large text) stands under it, whole.
 ///
 /// ```dart
 /// FrostedKeyValue(label: Text('Held in'), value: Text('Savings ·· 9015'), onPressed: openSavings)
@@ -1451,10 +1453,13 @@ class FrostedKeyValue extends StatelessWidget {
   /// What the fact is.
   final Widget label;
 
-  /// The fact itself.
+  /// The fact itself: at the end, or under the label where it has no room
+  /// beside it.
   final Widget? value;
 
-  /// Draws the value in place of [value]'s words.
+  /// Draws the value in place of [value]'s words: at the end, or under the
+  /// label where it has no room beside it. One that fills the width it is given
+  /// takes the whole line, under the label.
   final Widget? valueWidget;
 
   /// A quiet line under the value.
@@ -1549,33 +1554,16 @@ class _KeyValueLine extends StatelessWidget {
     // .kv--grid .kv-v { text-align: left; white-space: normal }
     final value =
         valueWidget ??
-        frostedText(
-          context,
-          row.value!,
-          t.textTheme.titleMedium.line(20.8),
-          maxLines: grid ? null : 1,
-          overflow: grid ? null : TextOverflow.ellipsis,
-          textAlign: grid ? TextAlign.start : TextAlign.end,
-        );
-    // .kv-v--2 { flex-direction: column; gap: 2px } .kv-sub { font: 400
-    // 12px/1.3; color: var(--ink-3) }
-    final parts = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: grid
-          ? CrossAxisAlignment.start
-          : CrossAxisAlignment.end,
-      spacing: FrostedChromeMetrics.keyValueLineGap,
-      children: [
-        value,
-        if (sub != null)
-          frostedText(
+        frostedText(context, row.value!, t.textTheme.titleMedium.line(20.8));
+    // .kv-sub { font: 400 12px/1.3; color: var(--ink-3) }
+    Widget? note(TextAlign align) => sub == null
+        ? null
+        : frostedText(
             context,
             sub,
             t.textTheme.bodySmall.c(t.colorScheme.textTertiary).line(15.6),
-            textAlign: grid ? TextAlign.start : TextAlign.end,
-          ),
-      ],
-    );
+            textAlign: align,
+          );
     final chevron = FrostedGlyph(
       RawGlyph.chevronEnd,
       size: FrostedChromeMetrics.keyValueGlyph,
@@ -1602,7 +1590,14 @@ class _KeyValueLine extends StatelessWidget {
                 Row(
                   spacing: FrostedChromeMetrics.keyValuePartsGap,
                   children: [
-                    Flexible(child: parts),
+                    Flexible(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: FrostedChromeMetrics.keyValueLineGap,
+                        children: [value, ?note(TextAlign.start)],
+                      ),
+                    ),
                     ?end,
                   ],
                 ),
@@ -1623,6 +1618,11 @@ class _KeyValueLine extends StatelessWidget {
       // .kv-v { flex: 1; justify-content: flex-end; gap: 8px } .kv-r + .kv-r
       // { border-top: 1px solid var(--line) }: border-box, so the hairline
       // lies inside the 52 and a ruled line stands as tall as the first.
+      final label = frostedText(
+        context,
+        row.label,
+        t.textTheme.bodyMedium.line(18.2),
+      );
       body = ConstrainedBox(
         constraints: const BoxConstraints(
           minHeight: FrostedChromeMetrics.keyValue,
@@ -1639,17 +1639,28 @@ class _KeyValueLine extends StatelessWidget {
           child: Row(
             spacing: FrostedChromeMetrics.keyValueGap,
             children: [
-              frostedText(
-                context,
-                row.label,
-                t.textTheme.bodyMedium.line(18.2),
-              ),
               Expanded(
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
                   spacing: FrostedChromeMetrics.keyValuePartsGap,
                   children: [
-                    Flexible(child: parts),
+                    Expanded(
+                      child: RawBesideOrUnder(
+                        spacing: FrostedChromeMetrics.keyValueGap,
+                        underSpacing: FrostedChromeMetrics.keyValueGridLineGap,
+                        endMayFill: valueWidget != null,
+                        end: valueWidget == null
+                            ? _ValueOverNote(
+                                children: [value, ?note(TextAlign.start)],
+                              )
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                spacing: FrostedChromeMetrics.keyValueLineGap,
+                                children: [value, ?note(TextAlign.end)],
+                              ),
+                        child: label,
+                      ),
+                    ),
                     ?end,
                   ],
                 ),
@@ -1673,6 +1684,50 @@ class _KeyValueLine extends StatelessWidget {
               child: body,
             ),
     );
+  }
+}
+
+/// A fact's value over its note, as the end of a [RawBesideOrUnder]: beside the
+/// label, where it is measured with no limit to its width, both lines end at
+/// the row's end; under the label they start where it does.
+class _ValueOverNote extends Column {
+  const _ValueOverNote({required super.children})
+    : super(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: FrostedChromeMetrics.keyValueLineGap,
+      );
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderValueOverNote(
+    direction: direction,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+    textDirection: getEffectiveTextDirection(context),
+    spacing: spacing,
+  );
+}
+
+class _RenderValueOverNote extends RenderFlex {
+  _RenderValueOverNote({
+    super.direction,
+    super.mainAxisSize,
+    super.crossAxisAlignment,
+    super.textDirection,
+    super.spacing,
+  });
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    if (constraints.hasBoundedWidth) return;
+    for (final line in getChildrenAsList()) {
+      final at = line.parentData! as FlexParentData;
+      at.offset = Offset(
+        textDirection == TextDirection.rtl ? 0 : size.width - line.size.width,
+        at.offset.dy,
+      );
+    }
   }
 }
 

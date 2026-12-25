@@ -1,16 +1,43 @@
-// A page held to a measure (FrostedScaffold.maxWidth): on a desktop the
-// bar's title and actions, the body and the footer's acts keep to one
-// column on the start edge, in either direction; without one the page
-// spans its box.
+// A page held to a measure (FrostedScaffold.maxWidth): the bar's title and
+// actions, the body and the footer's acts keep to one column, in the middle of
+// a window of its own and next to an app shell's sidebar, in either direction;
+// without a measure the page spans its box.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:frosted_ui/frosted_parts.dart' show FrostedFootSlab;
 import 'package:frosted_ui/frosted_ui.dart';
+
+FrostedScaffold _page(double? maxWidth) => FrostedScaffold(
+  maxWidth: maxWidth,
+  topBar: FrostedAppBar(
+    title: const Text('New book'),
+    actions: [
+      FrostedIconButton(
+        const Icon(FrostedGlyphs.more),
+        semanticLabel: 'More',
+        onPressed: () {},
+      ),
+    ],
+  ),
+  body: const FrostedTextField(labelText: 'Title'),
+  // The acts at the footer's end, as a desktop form sets them.
+  footer: Row(
+    mainAxisAlignment: MainAxisAlignment.end,
+    spacing: 12,
+    children: [
+      FrostedButton.glass(onPressed: () {}, child: const Text('Cancel')),
+      FrostedButton(onPressed: () {}, child: const Text('Save')),
+    ],
+  ),
+);
 
 Future<void> _pump(
   WidgetTester t, {
   double? maxWidth,
+  double width = 1440,
+  bool shell = false,
   TextDirection direction = TextDirection.ltr,
 }) async {
-  t.view.physicalSize = const Size(1440, 900);
+  t.view.physicalSize = Size(width, 900);
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
   await t.pumpWidget(
@@ -18,32 +45,18 @@ Future<void> _pump(
       debugShowCheckedModeBanner: false,
       home: Directionality(
         textDirection: direction,
-        child: FrostedScaffold(
-          maxWidth: maxWidth,
-          topBar: FrostedAppBar(
-            title: const Text('New book'),
-            actions: [
-              FrostedIconButton(
-                const Icon(FrostedGlyphs.more),
-                semanticLabel: 'More',
-                onPressed: () {},
-              ),
-            ],
-          ),
-          body: const FrostedTextField(labelText: 'Title'),
-          // The acts at the footer's end, as a desktop form sets them.
-          footer: Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 12,
-            children: [
-              FrostedButton.glass(
-                onPressed: () {},
-                child: const Text('Cancel'),
-              ),
-              FrostedButton(onPressed: () {}, child: const Text('Save')),
-            ],
-          ),
-        ),
+        child: shell
+            ? FrostedAppShell(
+                destinations: const [
+                  FrostedNavItem(Icon(FrostedGlyphs.house), Text('Books')),
+                  FrostedNavItem(Icon(FrostedGlyphs.add), Text('Add')),
+                ],
+                branches: [
+                  (context) => _page(maxWidth),
+                  (context) => _page(maxWidth),
+                ],
+              )
+            : _page(maxWidth),
       ),
     ),
   );
@@ -52,44 +65,94 @@ Future<void> _pump(
 }
 
 void main() {
+  // The desktop's gutter, inside the measure on either side.
+  const gutter = 32.0;
+  const measure = 720.0;
+
   for (final direction in TextDirection.values) {
-    testWidgets(
-      'the bar, the body and the footer keep to the measure (${direction.name})',
-      (t) async {
-        await _pump(t, maxWidth: 720, direction: direction);
-        final ltr = direction == TextDirection.ltr;
+    final ltr = direction == TextDirection.ltr;
+    // How far [box] stands from the window's start and from its end.
+    (double, double) roomRound(WidgetTester t, Rect box) {
+      final width = t.view.physicalSize.width;
+      return ltr
+          ? (box.left, width - box.right)
+          : (width - box.right, box.left);
+    }
+
+    void expectOneColumn(WidgetTester t) {
+      final field = t.getRect(find.byType(FrostedTextField));
+      final title = t.getRect(find.text('New book'));
+      final more = t.getRect(find.byType(FrostedIconButton));
+      final slab = t.getRect(find.byType(FrostedFootSlab));
+      final save = t.getRect(find.widgetWithText(FrostedButton, 'Save'));
+      expect(field.width, measure - gutter * 2);
+      expect(slab.left, field.left);
+      expect(slab.right, field.right);
+      const inset = FrostedChromeMetrics.footSlabInset;
+      if (ltr) {
+        expect(title.left, moreOrLessEquals(field.left, epsilon: 1));
+        expect(more.right, moreOrLessEquals(field.right, epsilon: 1));
+        expect(save.right, moreOrLessEquals(field.right - inset, epsilon: 1));
+      } else {
+        expect(title.right, moreOrLessEquals(field.right, epsilon: 1));
+        expect(more.left, moreOrLessEquals(field.left, epsilon: 1));
+        expect(save.left, moreOrLessEquals(field.left + inset, epsilon: 1));
+      }
+    }
+
+    testWidgets('a page alone stands in the middle, its bar, body and footer '
+        'one column (${direction.name})', (t) async {
+      for (final width in [1440.0, 2200.0]) {
+        await _pump(t, maxWidth: measure, width: width, direction: direction);
+        expectOneColumn(t);
         final field = t.getRect(find.byType(FrostedTextField));
-        final title = t.getRect(find.text('New book'));
-        final more = t.getRect(find.byType(FrostedIconButton));
-        final save = t.getRect(find.widgetWithText(FrostedButton, 'Save'));
-        // The column: from the start edge, 720 wide with its padding.
-        if (ltr) {
-          expect(field.right, lessThanOrEqualTo(720));
-          expect(title.left, moreOrLessEquals(field.left, epsilon: 1));
-          expect(more.right, lessThanOrEqualTo(field.right + .5));
-          // The footer's slab spans the column; its acts stand its inset in.
-          expect(
-            save.right,
-            moreOrLessEquals(
-              field.right - FrostedChromeMetrics.footSlabInset,
-              epsilon: 1,
-            ),
-          );
-        } else {
-          expect(field.left, greaterThanOrEqualTo(1440 - 720));
-          expect(title.right, moreOrLessEquals(field.right, epsilon: 1));
-          expect(more.left, greaterThanOrEqualTo(field.left - .5));
-          expect(
-            save.left,
-            moreOrLessEquals(
-              field.left + FrostedChromeMetrics.footSlabInset,
-              epsilon: 1,
-            ),
-          );
-        }
-      },
-    );
+        final (start, end) = roomRound(t, field);
+        expect(start, (width - measure) / 2 + gutter);
+        expect(end, start);
+      }
+      // An odd pixel goes to the end: the column stands on whole ones.
+      await _pump(t, maxWidth: measure, width: 1441, direction: direction);
+      final (start, end) = roomRound(
+        t,
+        t.getRect(find.byType(FrostedTextField)),
+      );
+      expect((start, end), (392, 393));
+    });
+
+    testWidgets('beside the sidebar it stands next to it (${direction.name})', (
+      t,
+    ) async {
+      double? place;
+      for (final width in [1440.0, 2200.0]) {
+        await _pump(
+          t,
+          maxWidth: measure,
+          width: width,
+          shell: true,
+          direction: direction,
+        );
+        expectOneColumn(t);
+        final (start, _) = roomRound(
+          t,
+          t.getRect(find.byType(FrostedTextField)),
+        );
+        // In a window of any width, where a page with no measure starts.
+        expect(start, place ??= start);
+        await _pump(t, width: width, shell: true, direction: direction);
+        expect(
+          roomRound(t, t.getRect(find.byType(FrostedTextField))).$1,
+          place,
+        );
+      }
+    });
   }
+
+  testWidgets('on a phone the measure changes nothing', (t) async {
+    await _pump(t, width: 402);
+    final field = t.getRect(find.byType(FrostedTextField));
+    await _pump(t, maxWidth: measure, width: 402);
+    expect(t.getRect(find.byType(FrostedTextField)), field);
+  });
 
   testWidgets('without a measure the page spans its box', (t) async {
     await _pump(t);

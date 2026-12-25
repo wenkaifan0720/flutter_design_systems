@@ -14,8 +14,8 @@ A description list pairs each label with a value for one record. Use it when rea
 `FrostedKeyValue(…)`
 
 - `required Widget label`: What the fact is.
-- `Widget? value`: The fact itself.
-- `Widget? valueWidget`: Draws the value in place of `value`'s words.
+- `Widget? value`: The fact itself: at the end, or under the label where it has no room beside it.
+- `Widget? valueWidget`: Draws the value in place of `value`'s words: at the end, or under the label where it has no room beside it.
 - `Widget? subtitle`: A quiet line under the value.
 - `VoidCallback? onPressed`: What a press does; null leaves the fact still.
 - `Widget? trailing`: What stands after the value.

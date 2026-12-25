@@ -1,7 +1,8 @@
 # The packages' agent skills
 
 Each design system carries a skill for coding agents in `packages/<package>/skills/<package>-screens/` (its name in small
-letters and hyphens, as the format asks). An app gets it with `dart run skills@ get`, in the version it has installed.
+letters and hyphens, as the format asks). An app gets it with `dart run skills@ get --skill frosted-ui-screens`, in the
+version it has installed.
 
 A skill has two sources:
 

@@ -346,14 +346,16 @@ Widget _wheels(
               padding ?? const EdgeInsets.symmetric(horizontal: _wheelInset),
           child: FrostedDim(
             off: !row.enabled && live,
-            child: Text(
-              row.label,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.ellipsis,
-              style: row.selected
-                  ? style.semibold.c(t.colorScheme.textPrimary)
-                  : style.c(page.colorScheme.textSecondary),
+            child: RawWholeLetters(
+              child: Text(
+                row.label,
+                maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.ellipsis,
+                style: row.selected
+                    ? style.semibold.c(t.colorScheme.textPrimary)
+                    : style.c(page.colorScheme.textSecondary),
+              ),
             ),
           ),
         ),

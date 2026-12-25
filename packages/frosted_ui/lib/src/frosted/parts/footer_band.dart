@@ -81,8 +81,9 @@ class FrostedFootGlass extends StatelessWidget {
   }
 }
 
-/// Marks the app shell's places, so a page's footer knows a tab bar stands
-/// under it. Plumbing of the components; pages never place one.
+/// Marks the app shell's places, so a page knows whether a tab bar stands under
+/// it or a sidebar beside it. Plumbing of the components; pages never place
+/// one.
 class FrostedShellFoot extends InheritedWidget {
   /// Creates a [FrostedShellFoot].
   const FrostedShellFoot({
@@ -104,6 +105,12 @@ class FrostedShellFoot extends InheritedWidget {
         !FrostedBreakpoints.isWide(context) &&
         (root || !shell.hideBarOnPush);
   }
+
+  /// Whether the shell's sidebar stands beside the page at [context]: at
+  /// desktop width, on every page of a place.
+  static bool sidebarBeside(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FrostedShellFoot>() != null &&
+      FrostedBreakpoints.isWide(context);
 
   @override
   bool updateShouldNotify(FrostedShellFoot oldWidget) =>

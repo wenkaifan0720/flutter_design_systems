@@ -29,7 +29,7 @@ Widget frostedCapCentred(Text label) =>
 /// not darken stems.
 Widget frostedCapCentredSnapped(Text label) => RawCapCenter(
   capHeightFactor: frostedSansCap,
-  child: FrostedPixelSnap(child: label),
+  child: FrostedPixelSnap(child: RawWholeLetters(child: label)),
 );
 
 /// [field], a one-line field with no decoration of its own, its typed

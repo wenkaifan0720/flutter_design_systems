@@ -23,6 +23,10 @@ reference](https://pub.dev/documentation/frosted_ui/latest/)
 flutter pub add frosted_ui
 ```
 
+The package carries a skill that tells a coding agent which part to use and what makes a screen Frosted:
+`dart run skills@ get --skill frosted-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
+`--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## A first app
 
 ```dart
@@ -135,7 +139,7 @@ FrostedOnGlass(
   with a `selectedIcon` for the chosen one) in a floating glass tab bar at a phone's foot and in a sidebar from 1024
   wide.
 - **Pages and rows.** A `FrostedScaffold` is a top bar, a body and a `footer` for the page's buttons; `maxWidth` holds
-  all three to one column.
+  all three to one column, in the middle of the window or next to the shell's sidebar.
 - **Forms.** `FrostedTextFormField` is a Flutter `FormField`: in a `Form`, `validate()` shows its error under it, and
   `save()` and `reset()` reach it.
 - **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens Frosted's calendar.
@@ -157,7 +161,7 @@ FrostedOnGlass(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

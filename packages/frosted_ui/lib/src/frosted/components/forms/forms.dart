@@ -39,9 +39,11 @@ const int _stepperFigureChars = 3;
 // well's placeholder share of the ink (no FrostedThemeData role names it).
 const double _amountPlaceholderOpacity = 0.22;
 
-// metric: `.search { font: 400 16px/1 var(--font-t) }`, the search pill's
-// line (FrostedChromeMetrics names the pill's height, inset and glyph).
-const double _searchLine = 16;
+// metric: `.search { font: 400 16px var(--font-t) }`, the search pill's
+// line, as high as every other field's: words longer than the pill keep the
+// feet of their letters (FrostedChromeMetrics names the pill's height, inset
+// and glyph).
+const double _searchLine = 19.2;
 
 // metric: `.search--on { background: rgba(255,255,255,.9) }`, the search
 // pill's face once it holds a query, as a share of the plane.

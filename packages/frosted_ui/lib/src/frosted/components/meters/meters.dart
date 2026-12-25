@@ -1110,11 +1110,13 @@ class FrostedLegendEntry extends StatelessWidget {
         children: [
           FrostedSwatch(hue, part: part),
           Expanded(
-            child: Text(
-              name,
-              style: words,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: RawWholeLetters(
+              child: Text(
+                name,
+                style: words,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
           if (share != null)
@@ -1158,11 +1160,13 @@ class FrostedLegendEntry extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: FrostedChromeMetrics.legendLineGap,
               children: [
-                Text(
-                  name,
-                  style: nameStyle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                RawWholeLetters(
+                  child: Text(
+                    name,
+                    style: nameStyle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
                 if (amount != null)
                   FrostedAmount(

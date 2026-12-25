@@ -517,13 +517,17 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                   const SizedBox(width: FrostedSpacing.s6),
                 ],
                 Expanded(
-                  child: Text(
-                    labelOf(item.row.node),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: item.selected
-                        ? t.textTheme.link.semibold.c(t.colorScheme.textPrimary)
-                        : t.textTheme.link.c(t.colorScheme.textPrimary),
+                  child: RawWholeLetters(
+                    child: Text(
+                      labelOf(item.row.node),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: item.selected
+                          ? t.textTheme.link.semibold.c(
+                              t.colorScheme.textPrimary,
+                            )
+                          : t.textTheme.link.c(t.colorScheme.textPrimary),
+                    ),
                   ),
                 ),
               ],

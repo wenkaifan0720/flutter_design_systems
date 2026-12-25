@@ -1,5 +1,5 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show upperCaseFor;
+import 'package:ui_core/ui_core.dart' show RawWholeLetters, upperCaseFor;
 
 import '../theme.dart';
 import 'cap.dart';
@@ -102,7 +102,11 @@ Widget _set(
             textHeightBehavior: words.textHeightBehavior,
             selectionColor: words.selectionColor,
           );
-    if (!cap) return text;
+    // A label that may be cut keeps the feet of its letters: most of them are
+    // set on lines lower than DM Sans' own.
+    if (!cap) {
+      return text.maxLines == null ? text : RawWholeLetters(child: text);
+    }
     return snapped ? frostedCapCentredSnapped(text) : frostedCapCentred(text);
   }
   return DefaultTextStyle(

@@ -19,7 +19,7 @@ All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 - `FrostedSettingsGroup`: Settings of one subject in a pane, a line between each two. Needs `children`. Takes `title`.
 - `FrostedSwitchRow`: A setting with its switch; the whole row turns it. Needs `label`, `value`, `onChanged`. Takes `note`, `readOnly`.
-- `FrostedValueRow`: A setting that opens a page or a sheet; one or two short words in value, anything longer in subtitle. Needs `title`, `onPressed`. Takes `subtitle`, `value`, `enabled`.
+- `FrostedValueRow`: A setting that opens a page or a sheet; its answer in value, what the setting does in subtitle. Needs `title`, `onPressed`. Takes `subtitle`, `value`, `enabled`.
 - `FrostedCheckRow`: A checkbox with its words as one row. Needs `label`, `value`. Takes `note`, `onChanged`, `enabled`, `tristate`.
 - `FrostedFormSection`: The fields of a form in a pane, evenly spaced; bare on a sheet. Needs `children`. Takes `title`, `bare`.
 - `FrostedTextFormField`: A text field that is checked in Flutter's Form. Takes `labelText`, `label`, `controller`, `initialValue`, `hintText`, `hint`, `helperText`, `helper` and 19 more.
