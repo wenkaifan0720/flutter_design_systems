@@ -137,20 +137,22 @@ class LacquerAppBar extends StatelessWidget {
                       ),
                       child: Semantics(
                         header: true,
-                        child: lacquerText(
-                          title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style:
-                              (wide
-                                      ? theme.textTheme.display
-                                      : theme.textTheme.display.copyWith(
-                                          fontSize: 27,
-                                        ))
-                                  .copyWith(
-                                    color: layered.foregroundColor ?? c.text,
-                                  )
-                                  .merge(layered.textStyle),
+                        child: RawWholeLetters(
+                          child: lacquerText(
+                            title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style:
+                                (wide
+                                        ? theme.textTheme.display
+                                        : theme.textTheme.display.copyWith(
+                                            fontSize: 27,
+                                          ))
+                                    .copyWith(
+                                      color: layered.foregroundColor ?? c.text,
+                                    )
+                                    .merge(layered.textStyle),
+                          ),
                         ),
                       ),
                     ),

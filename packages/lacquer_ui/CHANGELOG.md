@@ -1,3 +1,8 @@
+## 5.5.2
+
+- `LacquerAppBar`: a title too long for its two lines keeps the feet of its letters. Its line cut them off. Asks for
+  ui_core ^3.12.0.
+
 ## 5.5.1
 
 - `LacquerAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next
