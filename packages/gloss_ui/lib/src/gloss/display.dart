@@ -657,27 +657,29 @@ class GlossTable extends StatelessWidget {
             padding: const EdgeInsets.symmetric(
               horizontal: GlossSpacing.medium,
             ),
-            child: glossContent(
-              text,
-              textAlign: col.numeric ? TextAlign.end : TextAlign.start,
-              maxLines: head ? 1 : 2,
-              overflow: TextOverflow.ellipsis,
-              style: head
-                  ? glossLetterpress(
-                      theme.textTheme.caption.copyWith(
-                        color: c.textSecondary,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      c,
-                    )
-                  : theme.textTheme.body
-                        .copyWith(
-                          color: c.text,
-                          fontFeatures: col.numeric
-                              ? const [FontFeature.tabularFigures()]
-                              : null,
-                        )
-                        .merge(layered.textStyle),
+            child: RawWholeLetters(
+              child: glossContent(
+                text,
+                textAlign: col.numeric ? TextAlign.end : TextAlign.start,
+                maxLines: head ? 1 : 2,
+                overflow: TextOverflow.ellipsis,
+                style: head
+                    ? glossLetterpress(
+                        theme.textTheme.caption.copyWith(
+                          color: c.textSecondary,
+                          fontWeight: FontWeight.w600,
+                        ),
+                        c,
+                      )
+                    : theme.textTheme.body
+                          .copyWith(
+                            color: c.text,
+                            fontFeatures: col.numeric
+                                ? const [FontFeature.tabularFigures()]
+                                : null,
+                          )
+                          .merge(layered.textStyle),
+              ),
             ),
           ),
         );

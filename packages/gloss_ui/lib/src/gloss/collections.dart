@@ -187,16 +187,18 @@ class GlossDataTable<R> extends StatelessWidget {
                     : MainAxisAlignment.start,
                 children: [
                   Flexible(
-                    child: Text(
-                      column.label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: glossLetterpress(
-                        t.caption.copyWith(
-                          color: sort == null ? c.textSecondary : c.text,
-                          fontWeight: FontWeight.w600,
+                    child: RawWholeLetters(
+                      child: Text(
+                        column.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: glossLetterpress(
+                          t.caption.copyWith(
+                            color: sort == null ? c.textSecondary : c.text,
+                            fontWeight: FontWeight.w600,
+                          ),
+                          c,
                         ),
-                        c,
                       ),
                     ),
                   ),

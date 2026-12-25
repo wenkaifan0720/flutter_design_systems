@@ -685,14 +685,16 @@ class _StepBead extends StatelessWidget {
           ),
           if (showLabel) ...[
             const SizedBox(height: GlossSpacing.tight + 2),
-            Text(
-              label,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.caption.copyWith(
-                color: here ? c.text : c.textSecondary,
-                fontWeight: here ? FontWeight.w600 : null,
+            RawWholeLetters(
+              child: Text(
+                label,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.caption.copyWith(
+                  color: here ? c.text : c.textSecondary,
+                  fontWeight: here ? FontWeight.w600 : null,
+                ),
               ),
             ),
           ],

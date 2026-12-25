@@ -1,3 +1,8 @@
+## 5.3.3
+
+- A label that ends in an ellipsis keeps the feet of its letters: in buttons, menus, tables and steps. Its line cut them
+  off. Labels that fit look as they did. Asks for ui_core ^3.12.0.
+
 ## 5.3.2
 
 - A page scrolls more smoothly in a web build without WebAssembly, and takes far less graphics memory. The shade inside
