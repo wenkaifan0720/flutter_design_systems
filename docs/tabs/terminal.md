@@ -1,0 +1,65 @@
+# Tabs in Terminal
+
+Tabs switch between the sections of one page.
+
+**Use them** for sections people look at one at a time, each with content of its own.
+
+**Use instead:**
+
+- [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/terminal.md) for another view of the same content.
+- [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/terminal.md) for the main places of an app.
+- [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/terminal.md) for sections people read one below the other.
+
+Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`. Setup, styles and palettes: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md).
+
+## Switch sections
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+class DraftSections extends StatefulWidget {
+  const DraftSections({super.key});
+  @override
+  State<DraftSections> createState() => _DraftSectionsState();
+}
+
+class _DraftSectionsState extends State<DraftSections> {
+  int selected = 0;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      TermTabBar(
+        tabs: const [Text('Overview'), Text('Activity')],
+        selectedIndex: selected,
+        onTap: (index) => setState(() => selected = index),
+      ),
+      const SizedBox(height: 16),
+      Text(selected == 0 ? 'Private draft' : 'Created today'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const TermApp(
+    home: Center(child: DraftSections()),
+  ),
+);
+```
+
+## Parameters
+
+- `tabs`: Section names in reading order.
+- `selectedIndex`: Index of the visible section.
+- `onTap`: Receives the chosen index.
+- `showNumbers`: Shows the tab numbers on the character grid.
+- `style`: Overrides the selected fill and tab colour.
+
+API: [TermTabBar](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermTabBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab reaches the bar. In looks that use `RawTabBar`, one tab stop serves the bar and the horizontal arrows move selection in reading order.
+- **Screen readers.** Each tab exposes its label and selected state. Read past the bar to reach the current section’s content.
+- **Direction and type.** RTL reverses the horizontal direction. Labels inherit the text scale, so both directions can be tried with larger type.

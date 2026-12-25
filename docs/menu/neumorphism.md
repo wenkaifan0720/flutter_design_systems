@@ -1,0 +1,77 @@
+# Menu in Neumorphism
+
+A menu is a list of commands or choices that opens from a button.
+
+**Use it** when there are more commands than the screen has room for.
+
+**Use instead:**
+
+- [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/neumorphism.md) for an answer in a form.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/neumorphism.md) for the commands on one item on a phone.
+- [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/neumorphism.md) for a note or a control of another kind.
+
+Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).
+
+## Choose a sort order
+
+```dart
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+class SortFiles extends StatefulWidget {
+  const SortFiles({super.key});
+  @override
+  State<SortFiles> createState() => _SortFilesState();
+}
+
+class _SortFilesState extends State<SortFiles> {
+  String order = 'Name';
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Builder(
+        builder: (anchor) => NeumorphicButton(
+          child: Text('Sort files'),
+          onPressed: () async {
+            final box = anchor.findRenderObject()! as RenderBox;
+            final sort = await showNeumorphicMenu<String>(
+              anchor,
+              anchor: box.localToGlobal(Offset.zero) & box.size,
+              label: 'Sort files',
+              items: const [
+                NeumorphicMenuItem('Name', label: Text('Name')),
+                NeumorphicMenuItem('Date', label: Text('Date')),
+              ],
+            );
+            if (mounted && sort != null) setState(() => order = sort);
+          },
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text('Sort order: $order'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const NeumorphicApp(
+    home: Center(child: SortFiles()),
+  ),
+);
+```
+
+## Parameters
+
+- `anchor`: Global bounds of the button that opened the menu.
+- `items`: Typed commands with visible names.
+- `label`: Accessible name for the menu.
+- `width`: Requested width of the menu.
+
+API: [showNeumorphicMenu](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/showNeumorphicMenu.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Open the menu with Enter. Use the arrow keys or Tab to reach a choice and activate it. Try Escape to dismiss without choosing.
+- **Screen readers.** Read the two named options, then read the new sort order beneath the trigger.
+- **Direction and type.** Menu labels use the surrounding direction and text size. On a narrow screen check the placement relative to the trigger.

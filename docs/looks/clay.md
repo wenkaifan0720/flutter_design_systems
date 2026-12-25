@@ -1,0 +1,102 @@
+# Clay
+
+Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
+
+Distinctive: for apps that want to stand out.
+
+- Package: [`clay_ui`](https://pub.dev/packages/clay_ui)
+- Source: [packages/clay_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/clay_ui)
+- A whole app in it, a team planner: [site/study/clay_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/clay_ui)
+
+## Add the package
+
+```sh
+flutter pub add clay_ui
+```
+
+## First app
+
+```dart
+import 'package:clay_ui/clay_ui.dart';
+
+void main() => runApp(
+  const ClayApp(
+    home: ClayScreen(
+      topBar: ClayTopBar(
+        title: Text('Books'),
+      ),
+      body: ClayGroup(
+        children: [
+          ClayListTile(
+            title: Text('Stoner'),
+          ),
+        ],
+      ),
+    ),
+  ),
+);
+```
+
+## Style presets
+
+Default, Matte stone, Puffy toy, Studio lavender, Glossy candy, Paper cut. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart).
+
+Matte stone, as an example:
+
+```dart
+import 'package:clay_ui/clay_ui.dart';
+
+import 'presets/clay_presets.dart'
+    as preset;
+
+ClayThemeData themeFor(
+  Brightness brightness,
+) => preset.stoneStyle(
+  preset.stoneColors(brightness),
+);
+
+void main() => runApp(
+  ClayApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Palettes
+
+Clay, Mint, Sky, Butter, Peach, Lavender. Clay is Clay’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/palettes.dart), to copy into the app.
+
+Mint, as an example:
+
+```dart
+import 'package:clay_ui/clay_ui.dart';
+
+import 'palettes.dart' as palettes;
+
+ClayThemeData themeFor(
+  Brightness brightness,
+) => palettes.mint.theme(brightness);
+
+void main() => runApp(
+  ClayApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Components
+
+The text of each, with its code in Clay, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/clay.md`. In place of `<component>` stands one of: `button`, `icon-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `link`, `keyboard-key`, `text-field`, `text-area`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `menu-bar`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`.
+
+## More in Clay
+
+- [ClaySurface](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySurface-class.html)
+- [ClayWell](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWell-class.html)

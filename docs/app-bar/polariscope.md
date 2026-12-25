@@ -1,0 +1,69 @@
+# App bar in Polariscope
+
+An app bar names the current page and holds its main actions.
+
+**Use it** at the top of a page, for its title and one or two actions, such as Save.
+
+**Use instead:**
+
+- [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/polariscope.md) for the tools that work on the content.
+- [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/polariscope.md) for all the commands of a desktop app.
+- [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/polariscope.md) for the name of one part of a page.
+
+Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`. Setup, styles and palettes: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md).
+
+## Save a note from the app bar
+
+```dart
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+class SaveNote extends StatefulWidget {
+  const SaveNote({super.key});
+  @override
+  State<SaveNote> createState() => _SaveNoteState();
+}
+
+class _SaveNoteState extends State<SaveNote> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      PolariscopeAppBar(
+        title: const Text('Notes'),
+        actions: [
+          PolariscopeButton(
+            small: true,
+            onPressed: () => setState(() => saved = true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text(saved ? 'Saved' : 'Unsaved'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const PolariscopeApp(
+    home: Center(child: SaveNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: The page's name.
+- `leading`: A key before the title; null shows Back when the route can pop.
+- `actions`: Keys at the end of the bar.
+- `automaticallyImplyLeading`: Whether a Back key shows when the route can pop.
+
+API: [PolariscopeAppBar](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/PolariscopeAppBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Save and activate it. Read the result below the bar.
+- **Screen readers.** Inspect the bar’s title and the name of its action, then move past the bar to the saved state.
+- **Direction and type.** Change direction to see which edge holds Save. At phone width and 200% text, inspect the space shared by the title and action.

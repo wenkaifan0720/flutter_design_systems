@@ -1,0 +1,87 @@
+# Date range picker in Material (Flutter)
+
+A date range picker takes a first and a last day.
+
+**Use it** for a stay, a holiday or any other days in a row.
+
+**Use instead:**
+
+- [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/material.md) for a single day.
+- [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/material.md) for a lowest and a highest number.
+
+Package: [`material_ui`](https://pub.dev/packages/material_ui), added with `flutter pub add material_ui`. Setup, styles and palettes: [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material.md).
+
+## Book a date range
+
+```dart
+import 'package:material_ui/material_ui.dart';
+
+class BookDates extends StatefulWidget {
+  const BookDates({super.key});
+  @override
+  State<BookDates> createState() => _BookDatesState();
+}
+
+class _BookDatesState extends State<BookDates> {
+  DateTimeRange? stay;
+
+  Future<void> pick() async {
+    final next = await showDateRangePicker(
+      context: context,
+      initialDateRange: stay,
+      firstDate: DateTime(2026, 11),
+      lastDate: DateTime(2026, 12, 31),
+      currentDate: DateTime(2026, 11, 12),
+      helpText: 'Stay',
+    );
+    if (next != null && mounted) setState(() => stay = next);
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      OutlinedButton.icon(
+        onPressed: pick,
+        icon: const Icon(Icons.date_range_outlined),
+        label: const Text('Choose dates'),
+      ),
+      const SizedBox(height: 12),
+      Builder(
+        builder: (context) {
+          final range = stay;
+          if (range == null) return const Text('Choose an arrival date');
+          final dates = MaterialLocalizations.of(context);
+          return Text(
+            'Stay: ${dates.formatCompactDate(range.start)} – ${dates.formatCompactDate(range.end)}',
+          );
+        },
+      ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const MaterialApp(
+    home: Scaffold(body: Center(child: BookDates())),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: Where the picker opens.
+- `initialDateRange`: The range chosen when the picker opens.
+- `firstDate`: The earliest date that can be chosen.
+- `lastDate`: The latest date that can be chosen.
+- `currentDate`: The day marked as today.
+- `initialEntryMode`: Opens on the calendar or on typed dates.
+- `helpText`: The picker's heading.
+
+API: [showDateRangePicker](https://pub.dev/documentation/material_ui/latest/material_ui/showDateRangePicker.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the calendar or its opener. Use the day controls to choose both endpoints, confirming the choice when the look offers a confirmation action.
+- **Screen readers.** Inspect the day labels and the selected range. The booking summary prints both ends once the selection is complete.
+- **Direction and type.** Try the month controls in RTL. At phone width and larger text, scroll within the example to reach the whole grid.

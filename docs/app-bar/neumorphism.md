@@ -1,0 +1,66 @@
+# App bar in Neumorphism
+
+An app bar names the current page and holds its main actions.
+
+**Use it** at the top of a page, for its title and one or two actions, such as Save.
+
+**Use instead:**
+
+- [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/neumorphism.md) for the tools that work on the content.
+- [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/neumorphism.md) for all the commands of a desktop app.
+- [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/neumorphism.md) for the name of one part of a page.
+
+Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).
+
+## Save a note from the app bar
+
+```dart
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+class SaveNote extends StatefulWidget {
+  const SaveNote({super.key});
+  @override
+  State<SaveNote> createState() => _SaveNoteState();
+}
+
+class _SaveNoteState extends State<SaveNote> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      NeumorphicAppBar(
+        title: Text('Notes'),
+        actions: [
+          NeumorphicButton(
+            child: Text('Save'),
+            onPressed: () => setState(() => saved = true),
+          ),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Text(saved ? 'Saved' : 'Unsaved'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const NeumorphicApp(
+    home: Center(child: SaveNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Identifies the current screen.
+- `actions`: Widgets at the action end of the bar.
+
+API: [NeumorphicAppBar](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicAppBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Save and activate it. Read the result below the bar.
+- **Screen readers.** Inspect the bar’s title and the name of its action, then move past the bar to the saved state.
+- **Direction and type.** Change direction to see which edge holds Save. At phone width and 200% text, inspect the space shared by the title and action.

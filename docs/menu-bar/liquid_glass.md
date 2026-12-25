@@ -1,0 +1,77 @@
+# Menu bar in Liquid Glass
+
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/liquid_glass.md) for the commands of one thing.
+- [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/liquid_glass.md) for the few tools people need all the time.
+- [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/liquid_glass.md) for finding a command by its name.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Run an editing command
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  // On macOS the menus go to the system's own bar at the top of the screen; elsewhere a bar of titles is drawn over the page.
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 200,
+    child: GlassMenuBar(
+      menus: [
+        GlassMenuItem.submenu(
+          label: 'Edit',
+          items: [
+            GlassMenuItem(
+              label: 'Mark reviewed',
+              onSelected: () => setState(() => reviewed = true),
+            ),
+            GlassMenuItem(
+              label: 'Clear review',
+              onSelected: () => setState(() => reviewed = false),
+            ),
+          ],
+        ),
+      ],
+      child: Center(child: Text(reviewed ? 'Reviewed' : 'Draft')),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: EditNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `menus`: The menus, each a `GlassMenuItem.submenu`: its label is the title on the bar, its entries the rows.
+- `child`: What the bar stands over: the app's page.
+- `appName`: The name on macOS's app menu, which macOS shows as the app's own name; null: none given.
+- `semanticLabel`: What a screen reader calls the bar drawn in the window; null: the platform's word for a menu bar.
+- `GlassMenuItem`: A row, a divider or a submenu of a menu.
+
+API: [GlassMenuBar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenuBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Edit and open its menu. Move to a command, press Enter to run it or Escape to dismiss the menu.
+- **Screen readers.** Read the menu name, then the commands available while it is open. The note’s status records the result.
+- **Direction and type.** In RTL, inspect where the menu opens relative to Edit. Try both commands with larger text at a phone’s width.

@@ -1,0 +1,56 @@
+# Tooltip
+
+A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
+
+**Use it** for the name of an icon button, or a hint people can do without.
+
+**Use instead:**
+
+- [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover.md) for a note that has to be read, or that holds a control.
+- [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field.md) for help with filling in a field.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/cupertino.md).
+
+## Explain a bookmark
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class BookmarkHint extends StatefulWidget {
+  const BookmarkHint({super.key});
+  @override
+  State<BookmarkHint> createState() => _BookmarkHintState();
+}
+
+class _BookmarkHintState extends State<BookmarkHint> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => ApplianceTooltip(
+    message: saved ? 'Remove from Saved files' : 'Keep in Saved files',
+    child: ApplianceButton(
+      child: Text(saved ? 'Remove bookmark' : 'Bookmark'),
+      onPressed: () => setState(() => saved = !saved),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: BookmarkHint()),
+  ),
+);
+```
+
+## Parameters
+
+- `message`: Hint for the button in its current state.
+- `child`: The control that owns the hint.
+
+API: [ApplianceTooltip](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTooltip-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the button to try its focus hint. Enter or Space toggles the bookmark.
+- **Screen readers.** The button has a visible action name. Read its hint and the changed name after activation.
+- **Direction and type.** The hint follows its anchor. Compare the available space around the button in RTL and at 200% text.

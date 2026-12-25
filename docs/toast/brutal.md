@@ -1,0 +1,63 @@
+# Toast or snackbar in Brutal
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/brutal.md) for a message that stays.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md) for a question that has to be answered.
+
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+
+## Confirm a save
+
+```dart
+import 'package:brutal_ui/brutal_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+
+  @override
+  Widget build(BuildContext context) => BrutalToaster(
+    child: Center(
+      child: Builder(
+        builder: (context) => BrutalButton(
+          child: Text('Save draft'),
+          onPressed: () =>
+              showBrutalToast(context, 'Revision ${++revision} saved'),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const BrutalApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);
+```
+
+## Parameters
+
+- `message`: The confirmation shown after a save.
+- `actionLabel`: Text for an optional action.
+- `onAction`: Handles that action.
+- `duration`: How long a confirmation remains visible.
+- `title`: Optional heading for the notice.
+
+API: [showBrutalToast](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/showBrutalToast.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
+- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
+- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.

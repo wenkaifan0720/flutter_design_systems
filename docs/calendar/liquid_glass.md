@@ -1,0 +1,77 @@
+# Inline calendar in Liquid Glass
+
+An inline calendar keeps a month on the page, where people choose a day.
+
+**Use it** when people look at the days again and again, such as beside a schedule.
+
+**Use instead:**
+
+- [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/liquid_glass.md) for a date in a form.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Choose a day on the calendar
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class PickDay extends StatefulWidget {
+  const PickDay({super.key});
+
+  @override
+  State<PickDay> createState() => _PickDayState();
+}
+
+class _PickDayState extends State<PickDay> {
+  var day = DateTime(2026, 11, 12);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassCalendar(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            value: day,
+            onChanged: (next) => setState(() => day = next),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'Selected: ${RawWidgetsLocalizations.of(context).formatMediumDate(day)}',
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: PickDay()),
+  ),
+);
+```
+
+## Parameters
+
+- `value`: The chosen day.
+- `onChanged`: Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
+- `firstDate`: The earliest day it offers.
+- `lastDate`: The latest day it offers.
+- `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `selectable`: Which days can be chosen, beside the bounds; null for all.
+- `showTime`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.
+- `use24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
+
+API: [GlassCalendar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Use the month controls to browse and focus a date to select it. Try the arrow keys in the day grid.
+- **Screen readers.** Inspect the month heading and day names, then read the selected date under the grid.
+- **Direction and type.** Compare the two reading directions at phone width. In larger type the month grid can be scrolled into view.

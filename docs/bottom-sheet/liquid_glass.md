@@ -1,0 +1,85 @@
+# Bottom sheet in Liquid Glass
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/liquid_glass.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/liquid_glass.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/liquid_glass.md) for a question that has to be answered.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Read a delivery note
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ReadDeliveryNote extends StatefulWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  State<ReadDeliveryNote> createState() => _ReadDeliveryNoteState();
+}
+
+class _ReadDeliveryNoteState extends State<ReadDeliveryNote> {
+  bool open = false;
+
+  @override
+  Widget build(BuildContext context) => GlassSheet(
+    open: open,
+    onOpenChanged: (next) => setState(() => open = next),
+    semanticLabel: 'Delivery note',
+    content: (context) => const Padding(
+      padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [
+          Text(
+            'Delivery note',
+            style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          Text('Leave the parcel at the side door.'),
+        ],
+      ),
+    ),
+    child: Center(
+      child: GlassButton(
+        onPressed: () => setState(() => open = true),
+        child: const Text('Delivery note'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `open`: Whether it is there.
+- `onOpenChanged`: Asks to close it, after a tap beside it, when a finger has pulled it away, after Escape or the system's back.
+- `content`: What lies on it.
+- `child`: What is there before.
+- `heights`: The heights it can rest at, each a share of the room there is, from 0 to 1; it opens at the lowest.
+- `grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
+- `grouped`: Whether what lies on it is an inset grouped list, `GlassListSection`s as a SwiftUI Form's: at the full height of the room, where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
+- `card`: The room it has in the middle of a screen that is wider.
+- `semanticLabel`: What a screen reader calls it.
+
+API: [GlassSheet](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSheet-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

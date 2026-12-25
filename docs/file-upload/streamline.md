@@ -1,0 +1,73 @@
+# File upload in Streamline
+
+A file upload takes a file from someone’s device.
+
+**Use it** for a document or a picture that goes with a form.
+
+Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`. Setup, styles and palettes: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md).
+
+## Attach a file
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+import 'package:web/web.dart' as web;
+
+class AttachFile extends StatefulWidget {
+  const AttachFile({super.key});
+
+  @override
+  State<AttachFile> createState() => _AttachFileState();
+}
+
+class _AttachFileState extends State<AttachFile> {
+  web.File? attachment;
+
+  void chooseFile() {
+    final input = web.HTMLInputElement()..type = 'file';
+    input.onChange.first.then((_) {
+      final file = input.files?.item(0);
+      if (mounted && file != null) setState(() => attachment = file);
+    });
+    input.click();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: StreamlineFileUpload(
+        label: 'Attachment',
+        buttonLabel: 'Choose file',
+        onPressed: chooseFile,
+        files: [if (attachment case final file?) file.name],
+        onRemoved: (_) => setState(() => attachment = null),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const StreamlineApp(
+    home: Center(child: AttachFile()),
+  ),
+);
+```
+
+## Parameters
+
+- `onPressed`: Opens the picker; null disables the box.
+- `buttonLabel`: The key's words.
+- `files`: The files' names.
+- `onRemoved`: Called with the index of a file to take away; null shows no keys.
+- `label`: The words over it.
+- `message`: What it takes ('PDF or PNG, up to 10 MB').
+- `helperText`: Help under it.
+- `errorText`: An error under it.
+
+API: [StreamlineFileUpload](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineFileUpload-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the choose action and activate it. The system file chooser handles keyboard navigation until you pick a file or cancel.
+- **Screen readers.** Read the attachment label before opening the chooser, then locate the selected file name in the example.
+- **Direction and type.** Try a long file name at phone width and 200% text. Its letters keep their own order when the surrounding layout switches to RTL.

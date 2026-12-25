@@ -1,0 +1,70 @@
+# Wheel picker in Studio
+
+A wheel picker turns through a list of values, one step at a time.
+
+**Use it** for a short list with an order people know, such as the days of the week.
+
+**Use instead:**
+
+- [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/studio.md) for a list without such an order.
+- [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/studio.md) for a number in a long range.
+- [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/studio.md) for a time of day.
+
+Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`. Setup, styles and palettes: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md).
+
+## Choose a day with a wheel
+
+```dart
+import 'package:studio_ui/studio_ui.dart';
+
+class ChooseDay extends StatefulWidget {
+  const ChooseDay({super.key});
+  @override
+  State<ChooseDay> createState() => _ChooseDayState();
+}
+
+class _ChooseDayState extends State<ChooseDay> {
+  int day = 12;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          StudioWheelPicker<int>(
+            semanticLabel: 'Day in November',
+            items: const [10, 11, 12, 13, 14],
+            value: day,
+            onChanged: (next) => setState(() => day = next),
+            labelOf: (day) => '$day',
+          ),
+          const SizedBox(height: 12),
+          Text('November $day'),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const StudioApp(
+    home: Center(child: ChooseDay()),
+  ),
+);
+```
+
+## Parameters
+
+- `items`: Days available in order.
+- `value`: Currently selected day.
+- `onChanged`: Receives the day at the selected stop.
+
+API: [StudioWheelPicker](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioWheelPicker-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Focus the wheel or dial and use the arrows to move between adjacent values.
+- **Screen readers.** Inspect the control’s day label and value. The text beneath it gives the selected day.
+- **Direction and type.** In RTL the labels follow reading direction. Compare the current item with its neighbours at the larger text size.

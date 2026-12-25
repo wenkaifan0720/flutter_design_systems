@@ -1,0 +1,98 @@
+# Data table in Terminal
+
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/terminal.md) for figures people only read.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/terminal.md) for items people open one by one.
+
+Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`. Setup, styles and palettes: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md).
+
+## Sort the stock list
+
+TermPagination counts pages from one. This example converts its page number to the table controller’s zero-based index.
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class SortStock extends StatefulWidget {
+  const SortStock({super.key});
+  @override
+  State<SortStock> createState() => _SortStockState();
+}
+
+class _SortStockState extends State<SortStock> {
+  final stock = RawDataTableController<(String, int)>(
+    rows: const [('Ink', 12), ('Paper', 4), ('Pens', 8)],
+    rowKey: (item) => item.$1,
+    pageSize: 2,
+    columns: [
+      RawDataColumn(id: 'item', label: 'Item', sortKey: (item) => item.$1),
+      RawDataColumn(
+        id: 'units',
+        label: 'Units',
+        numeric: true,
+        sortKey: (item) => item.$2,
+      ),
+    ],
+  );
+  @override
+  void dispose() {
+    stock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TermDataTable<(String, int)>(
+            controller: stock,
+            widths: const {'item': 9, 'units': 6},
+            cellBuilder: (context, item, column) =>
+                Text(column.id == 'item' ? item.$1 : '${item.$2}'),
+          ),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: stock,
+            builder: (context, _) => TermPagination(
+              page: stock.page + 1,
+              pageCount: stock.pageCount,
+              onChanged: (page) => stock.goToPage(page - 1),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const TermApp(
+    home: Center(child: SortStock()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: Holds the records, columns, sort order, selection and current page.
+- `cellBuilder`: Builds a cell from its row and column.
+- `widths`: Sets each column’s width in terminal cells, keyed by column ID.
+- `selectable`: Allows readers to select rows.
+- `onActivate`: Runs when the reader opens a row or node.
+
+API: [TermDataTable](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDataTable-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
+- **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
+- **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.

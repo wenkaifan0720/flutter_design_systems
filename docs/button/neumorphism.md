@@ -1,0 +1,69 @@
+# Button in Neumorphism
+
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [Link](https://wenkaifan0720.github.io/flutter_design_systems/docs/link/neumorphism.md) to take people to another page.
+- [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/neumorphism.md) where there is no room for words and everyone knows the symbol.
+- [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/neumorphism.md) for an action that comes in a few variants.
+
+Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).
+
+## Save a draft
+
+```dart
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+class SaveDraft extends StatefulWidget {
+  const SaveDraft({super.key});
+  @override
+  State<SaveDraft> createState() => _SaveDraftState();
+}
+
+class _SaveDraftState extends State<SaveDraft> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      NeumorphicButton.filled(
+        onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
+      ),
+      NeumorphicButton(
+        onPressed: saved ? () => setState(() => saved = false) : null,
+        child: Text('Reset'),
+      ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const NeumorphicApp(
+    home: Center(child: SaveDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `child`: The widget shown on the control.
+- `onPressed`: Runs the action. Pass null to disable it.
+- `size`: Selects the size of the raised button.
+- `wide`: Lets the key take the available width.
+- `leading`: Places a widget before the label.
+- `busy`: Shows the activity state.
+
+API: [NeumorphicButton](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicButton-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab moves focus to an enabled button. Enter or Space activates it. A disabled action leaves the focus order.
+- **Screen readers.** The button exposes its label, role and enabled state. The visible label changes when the draft is saved.
+- **Direction and type.** The actions follow reading order in RTL. At larger text sizes they can wrap onto separate lines.

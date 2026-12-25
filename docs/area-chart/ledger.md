@@ -1,0 +1,90 @@
+# Area chart in Ledger
+
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/ledger.md) for a value that rises and falls.
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/ledger.md) for separate amounts.
+
+Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
+
+## Track cumulative spending
+
+Read the chart summary for the cumulative daily amounts.
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class TrackSpending extends StatefulWidget {
+  const TrackSpending({super.key});
+  @override
+  State<TrackSpending> createState() => _TrackSpendingState();
+}
+
+class _TrackSpendingState extends State<TrackSpending> {
+  bool alternate = false;
+
+  String get period => alternate ? 'February' : 'January';
+
+  List<double> get totals =>
+      alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · cumulative spending'),
+          const SizedBox(height: 12),
+          LedgerCumulativeChart(
+            cumulative: totals,
+            budget: 120,
+            budgetLabel: Text('Budget 120'),
+            days: alternate ? 28 : 31,
+            high: 150,
+            grid: const [LedgerGridLine(60, '60'), LedgerGridLine(120, '120')],
+            month: DateTime(2025, alternate ? 2 : 1),
+            semanticLabel:
+                '$period cumulative spending: ${totals.map((v) => v.round()).join(', ')}',
+          ),
+          const SizedBox(height: 12),
+          LedgerButton(
+            Text(alternate ? 'Show January' : 'Show February'),
+            onPressed: () => setState(() => alternate = !alternate),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: TrackSpending()),
+  ),
+);
+```
+
+## Parameters
+
+- `cumulative`: Running total for each recorded day.
+- `budget`: Limit shown by the budget rule.
+- `days`: Number of days available in the month.
+- `high`: Upper bound of the plot.
+- `grid`: Values and labels for the ruler.
+- `semanticLabel`: Spoken summary of the totals.
+- `height`: Sets the plot height.
+
+API: [LedgerCumulativeChart](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerCumulativeChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.

@@ -1,0 +1,94 @@
+# Text field in Sketch
+
+A text field takes an answer of a few words on one line.
+
+**Use it** for a name, a title or another short answer in people’s own words.
+
+**Use instead:**
+
+- [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/sketch.md) for an answer of several lines.
+- [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/sketch.md) when the possible answers are known.
+- [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/sketch.md) for finding something in a list.
+
+Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
+
+## Name a draft
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+class NameDraft extends StatefulWidget {
+  const NameDraft({super.key});
+
+  @override
+  State<NameDraft> createState() => _NameDraftState();
+}
+
+class _NameDraftState extends State<NameDraft> {
+  String title = '';
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        SketchTextField(
+          labelText: 'Draft title',
+          onChanged: (value) => setState(() => title = value.trim()),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          title.isEmpty ? 'Untitled' : title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const SketchApp(
+    home: Center(child: NameDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: Controls the text; the field keeps its own when null.
+- `focusNode`: The field's focus node.
+- `labelText`: The label above the field.
+- `hintText`: The hint shown while the field is empty.
+- `helperText`: Help under the field.
+- `errorText`: What is wrong, under the field.
+- `semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
+- `leading`: An icon at the field's start (a search field's).
+- `trailing`: An icon or a short word at the field's end.
+- `onChanged`: Called when the text changes.
+- `onSubmitted`: Called when the reader submits.
+- `validator`: Checks the text in a `RawForm`; the error it returns shows under the field.
+- `onSaved`: Called with the text when the form saves.
+- `autovalidateMode`: When the `validator` runs by itself.
+- `keyboardType`: The keyboard to show.
+- `textInputAction`: The keyboard's action key.
+- `textCapitalization`: How the keyboard capitalises.
+- `obscureText`: Whether the text is hidden (a password).
+- `autofillHints`: What autofill may offer.
+- `inputFormatters`: Rules for what may be entered.
+- `enabled`: Whether the field is on.
+- `readOnly`: Whether the text can be selected but not changed.
+- `autofocus`: Whether the field takes focus when it first appears.
+- `maxLines`: The most lines the field grows to; null for no limit.
+- `minLines`: The fewest lines it shows.
+- `style`: Overrides, over `SketchThemeData.textFieldStyle`: `RawStyle.backgroundColor` the background inside, `RawStyle.sideColor` the line, `RawStyle.foregroundColor` the text, `RawStyle.textStyle` their style, `RawStyle.minimumSize` its height, `RawStyle.corners` each corner's step (one per corner).
+
+API: [SketchTextField](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTextField-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
+- **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
+- **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.

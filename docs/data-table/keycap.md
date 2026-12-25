@@ -1,0 +1,94 @@
+# Data table in Keycap
+
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/keycap.md) for figures people only read.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/keycap.md) for items people open one by one.
+
+Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`. Setup, styles and palettes: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md).
+
+## Sort the stock list
+
+```dart
+import 'package:keycap_ui/keycap_ui.dart';
+
+class SortStock extends StatefulWidget {
+  const SortStock({super.key});
+  @override
+  State<SortStock> createState() => _SortStockState();
+}
+
+class _SortStockState extends State<SortStock> {
+  final stock = RawDataTableController<(String, int)>(
+    rows: const [('Ink', 12), ('Paper', 4), ('Pens', 8)],
+    rowKey: (item) => item.$1,
+    pageSize: 2,
+    columns: [
+      RawDataColumn(id: 'item', label: 'Item', sortKey: (item) => item.$1),
+      RawDataColumn(
+        id: 'units',
+        label: 'Units',
+        numeric: true,
+        sortKey: (item) => item.$2,
+      ),
+    ],
+  );
+  @override
+  void dispose() {
+    stock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          KeycapDataTable<(String, int)>(
+            controller: stock,
+            cellText: (item, column) =>
+                column.id == 'item' ? item.$1 : '${item.$2}',
+          ),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: stock,
+            builder: (context, _) => KeycapPagination(
+              page: stock.page + 1,
+              pageCount: stock.pageCount,
+              onPageChanged: (page) => stock.goToPage(page - 1),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const KeycapApp(
+    home: Center(child: SortStock()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: The columns, rows, sort and selection.
+- `selectable`: Whether rows can be chosen.
+- `onActivate`: Opens a row.
+- `style`: Overrides, over KeycapThemeData.tableStyle.
+- `cellText`: A cell's text.
+
+API: [KeycapDataTable](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDataTable-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
+- **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
+- **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.

@@ -38,6 +38,7 @@ function choose(chip, remember) {
   lookPage.href = 'looks/' + look + '/';
   lookPage.textContent = name + ' components';
   copy.textContent = 'Copy';
+  showText(look);
   for (const setup of setups) setup.hidden = setup.dataset.setup !== look;
   note.hidden = setups.some(setup => setup.dataset.setup === look);
   if (remember) setLook(look, {}, false);

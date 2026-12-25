@@ -1,0 +1,55 @@
+# Bottom sheet in Sketch
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/sketch.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/sketch.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/sketch.md) for a question that has to be answered.
+
+Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
+
+## Read a delivery note
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => SketchButton(
+    onPressed: () => showSketchBottomSheet<void>(
+      context: context,
+      title: Text('Delivery note'),
+      builder: (_) => const Text('Leave the parcel at the side door.'),
+    ),
+    child: const Text('Delivery note'),
+  );
+}
+
+void main() => runApp(
+  const SketchApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: The context the sheet opens over.
+- `builder`: Builds the content inside the sheet.
+- `title`: Heading at the top of the panel.
+- `footer`: Keys along the sheet’s foot, the main one last.
+- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+
+API: [showSketchBottomSheet](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/showSketchBottomSheet.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

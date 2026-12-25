@@ -1,0 +1,76 @@
+# Status view
+
+A status view says what happened to a part of the page and what people can do about it.
+
+**Use it** in place of content that could not be shown, with a way to try again.
+
+**Use instead:**
+
+- [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state.md) for a list with nothing in it yet.
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner.md) when the rest can still be used.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/cupertino.md).
+
+## Retry a file list
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class RetryFileList extends StatefulWidget {
+  const RetryFileList({super.key});
+  @override
+  State<RetryFileList> createState() => _RetryFileListState();
+}
+
+class _RetryFileListState extends State<RetryFileList> {
+  bool failed = true;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 380),
+    child: failed
+        ? ApplianceStatusView(
+            status: ApplianceStatus.error,
+            title: Text('Files unavailable'),
+            message: Text('The connection was interrupted.'),
+            actions: [
+              ApplianceButton(
+                child: Text('Retry'),
+                onPressed: () => setState(() => failed = false),
+              ),
+            ],
+          )
+        : Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Planning notes'),
+              const SizedBox(height: 12),
+              ApplianceButton(
+                child: Text('Reset example'),
+                onPressed: () => setState(() => failed = true),
+              ),
+            ],
+          ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: RetryFileList()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Heading that describes the failure.
+- `status`: Chooses the error presentation.
+- `actions`: Controls offered below the explanation.
+
+API: [ApplianceStatusView](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStatusView-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the retry action and activate it. The recovered list includes a reset action.
+- **Screen readers.** Read the failure heading, the reason and the retry action in order. After retrying, read the item that replaced them.
+- **Direction and type.** The message follows reading direction and can occupy more lines at larger text sizes.

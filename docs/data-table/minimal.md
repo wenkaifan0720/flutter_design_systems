@@ -1,0 +1,68 @@
+# Data table in Minimal
+
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/minimal.md) for figures people only read.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/minimal.md) for items people open one by one.
+
+Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`. Setup, styles and palettes: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md).
+
+## Sort the stock list
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+class SortStock extends StatelessWidget {
+  const SortStock({super.key});
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: MinimalDataTable<(String, int)>(
+        rows: const [('Ink', 12), ('Paper', 4), ('Pens', 8)],
+        rowKey: (item) => item.$1,
+        pageSize: 2,
+        columns: [
+          MinimalDataColumn('Item', value: (item) => item.$1, sortable: true),
+          MinimalDataColumn(
+            'Units',
+            value: (item) => '${item.$2}',
+            sortKey: (item) => item.$2,
+            numeric: true,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const MinimalApp(
+    home: Center(child: SortStock()),
+  ),
+);
+```
+
+## Parameters
+
+- `rows`: Every row, unsorted.
+- `columns`: The columns, in order.
+- `rowKey`: Tells rows apart when rows is replaced (the row itself unstated).
+- `pageSize`: Limits the number of rows on each page.
+- `query`: Supplies the text used to filter rows.
+- `filter`: Decides whether a row matches the current query.
+- `selectable`: Whether rows can be selected.
+- `onSelectionChanged`: Called with the selected rows as the selection changes.
+- `onRowActivated`: A row's Enter, or its press when the table does not select.
+
+API: [MinimalDataTable](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDataTable-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
+- **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
+- **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.

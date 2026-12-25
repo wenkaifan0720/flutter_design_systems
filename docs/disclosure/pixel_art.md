@@ -1,0 +1,55 @@
+# Disclosure in Pixel
+
+A disclosure hides a detail under a line that opens it.
+
+**Use it** for something only some people need, such as pickup instructions.
+
+**Use instead:**
+
+- [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/pixel_art.md) for several of them in a row.
+- [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/pixel_art.md) for a note that leaves the page as it is.
+
+Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`. Setup, styles and palettes: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md).
+
+## Read pickup instructions
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class ReadPickup extends StatelessWidget {
+  const ReadPickup({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: const SingleChildScrollView(
+      child: PixelDisclosure(
+        title: Text('Pickup instructions'),
+        child: Text('Collect your parcel at the front desk.'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const PixelApp(
+    home: Center(child: ReadPickup()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Its title.
+- `child`: What unrolls under it.
+- `leading`: A glyph before the title.
+- `trailing`: A value or a key at the end of its row.
+- `onExpansionChanged`: Called with its new state.
+
+API: [PixelDisclosure](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDisclosure-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Pickup instructions and activate it again to collapse it.
+- **Screen readers.** Read the trigger, then move forward with it open to reach the instructions. Compare the expanded and collapsed states.
+- **Direction and type.** The instructions use the same direction and text scale as their trigger. Try the phone width with larger type.

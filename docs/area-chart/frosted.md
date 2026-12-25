@@ -1,0 +1,79 @@
+# Area chart in Frosted
+
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/frosted.md) for a value that rises and falls.
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/frosted.md) for separate amounts.
+
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+
+## Track cumulative spending
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+class TrackSpending extends StatefulWidget {
+  const TrackSpending({super.key});
+  @override
+  State<TrackSpending> createState() => _TrackSpendingState();
+}
+
+class _TrackSpendingState extends State<TrackSpending> {
+  bool alternate = false;
+
+  String get period => alternate ? 'February' : 'January';
+
+  List<double> get totals =>
+      alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · cumulative spending'),
+          const SizedBox(height: 12),
+          FrostedAreaChart(
+            labels: const ['1', '2', '3', '4'],
+            series: [FrostedChartSeries('Spent', totals)],
+            label: '$period cumulative spending',
+          ),
+          const SizedBox(height: 12),
+          FrostedButton(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const FrostedApp(
+    home: Center(child: TrackSpending()),
+  ),
+);
+```
+
+## Parameters
+
+- `labels`: A label for each position along the horizontal axis.
+- `series`: The series name and ordered measurements.
+- `label`: Names the chart and period.
+- `height`: Sets the plot height.
+- `format`: Formats numeric readings.
+
+API: [FrostedAreaChart](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedAreaChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.

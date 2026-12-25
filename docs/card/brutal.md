@@ -1,0 +1,75 @@
+# Card in Brutal
+
+A card holds one subject and its actions, apart from the rest of the page.
+
+**Use it** for a subject that makes sense by itself, such as a note.
+
+**Use instead:**
+
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for many items of the same kind.
+- [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/brutal.md) for settings and other rows that belong together.
+- [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/brutal.md) for a single figure.
+
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+
+## Pin a note
+
+```dart
+import 'package:brutal_ui/brutal_ui.dart';
+
+class PinNote extends StatefulWidget {
+  const PinNote({super.key});
+  @override
+  State<PinNote> createState() => _PinNoteState();
+}
+
+class _PinNoteState extends State<PinNote> {
+  bool pinned = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: BrutalBlock(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Route note'),
+            const SizedBox(height: 12),
+            const Text('Meet at the west entrance.'),
+            const SizedBox(height: 12),
+            BrutalButton(
+              child: Text(pinned ? 'Unpin' : 'Pin'),
+              onPressed: () => setState(() => pinned = !pinned),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const BrutalApp(
+    home: Center(child: PinNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `child`: What it holds.
+- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
+- `lead`: Whether it is the screen's lead block, raised on the hard shadow.
+- `color`: Overrides the component’s colour.
+- `padding`: Sets the space between the frame and its content.
+- `semanticLabel`: What a screen reader calls it when it is a button.
+- `style`: Its style, over BrutalThemeData.blockStyle.
+
+API: [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the action inside the card and activate it with Enter or Space.
+- **Screen readers.** Read the note, then the action. After pinning, its name changes to Unpin.
+- **Direction and type.** The note and its action stay together when the leading edge changes in RTL. Try a narrow page at 200% text to see the note wrap.

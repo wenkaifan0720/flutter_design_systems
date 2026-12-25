@@ -1,0 +1,83 @@
+# Data table in Retro Desktop
+
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/retro_desktop.md) for figures people only read.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/retro_desktop.md) for items people open one by one.
+
+Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`. Setup, styles and palettes: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md).
+
+## Sort the stock list
+
+```dart
+import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+
+class SortStock extends StatefulWidget {
+  const SortStock({super.key});
+  @override
+  State<SortStock> createState() => _SortStockState();
+}
+
+class _SortStockState extends State<SortStock> {
+  final stock = RawDataTableController<(String, int)>(
+    rows: const [('Ink', 12), ('Paper', 4), ('Pens', 8)],
+    pageSize: 2,
+    rowKey: (item) => item.$1,
+    columns: [
+      RawDataColumn(id: 'item', label: 'Item', sortKey: (item) => item.$1),
+      RawDataColumn(
+        id: 'units',
+        label: 'Units',
+        numeric: true,
+        sortKey: (item) => item.$2,
+      ),
+    ],
+  );
+  @override
+  void dispose() {
+    stock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: RetroDesktopSurface(
+      child: SingleChildScrollView(
+        child: RetroDesktopDataTable<(String, int)>(
+          controller: stock,
+          cellText: (item, column) =>
+              column.id == 'item' ? item.$1 : '${item.$2}',
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const RetroDesktopApp(
+    home: Center(child: SortStock()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: Holds the rows, columns, sorting, selection and current page.
+- `cellText`: A cell's text.
+- `selectable`: Whether rows can be chosen with boxes.
+- `onActivate`: Called when a row is opened (Enter, or a double press).
+- `selectAllLabel`: The boxes' names for a screen reader.
+- `selectLabel`: Names an individual row’s selection control.
+
+API: [RetroDesktopDataTable](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDataTable-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
+- **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
+- **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.

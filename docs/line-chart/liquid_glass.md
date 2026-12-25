@@ -1,0 +1,91 @@
+# Line chart in Liquid Glass
+
+A line chart shows how a value rises and falls over time.
+
+**Use it** for many values in order, such as a balance each day.
+
+**Use instead:**
+
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/liquid_glass.md) for a few separate amounts.
+- [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/liquid_glass.md) for an amount that adds up.
+- [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/liquid_glass.md) for the direction alone, beside a figure.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Compare daily balances
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class CompareBalances extends StatefulWidget {
+  const CompareBalances({super.key});
+
+  @override
+  State<CompareBalances> createState() => _CompareBalancesState();
+}
+
+class _CompareBalancesState extends State<CompareBalances> {
+  bool alternate = false;
+
+  String get period => alternate ? 'February' : 'January';
+
+  List<double?> get balances =>
+      alternate ? const [86, 92, 98, 112] : const [90, 100, 94, 106];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · daily balance'),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 160,
+            child: GlassLineChart(
+              includesZero: false,
+              categories: const ['1', '2', '3', '4'],
+              series: [GlassChartSeries(label: 'Balance', values: balances)],
+              semanticLabel: '$period daily balance',
+            ),
+          ),
+          const SizedBox(height: 12),
+          GlassButton(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: CompareBalances()),
+  ),
+);
+```
+
+## Parameters
+
+- `series`: The values.
+- `categories`: The categories along x, one value each; null: the series' x, numbers.
+- `semanticLabel`: What the chart shows ("Sales by month"), said first by a screen reader.
+- `includesZero`: Whether the value axis reaches 0.
+- `showSymbols`: Whether each value is marked, each series with its own symbol.
+- `showArea`: Whether the area under the line is filled, as AreaMark fills it.
+- `valueFormat`: How the values are written; null: the reader's numbers.
+- `formatX`: How x's numbers are written; null: the reader's numbers, or the categories.
+- `onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
+- `calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
+
+API: [GlassLineChart](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassLineChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.

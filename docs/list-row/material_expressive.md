@@ -1,0 +1,71 @@
+# List row in Material Expressive
+
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/material_expressive.md) for an item with more content and actions of its own.
+- [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/material_expressive.md) for rows that belong under one name.
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/material_expressive.md) for comparing several facts of each item.
+
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+
+## Read a message
+
+```dart
+import 'package:material_expressive_ui/material_expressive_ui.dart';
+
+class ReadMessage extends StatefulWidget {
+  const ReadMessage({super.key});
+  @override
+  State<ReadMessage> createState() => _ReadMessageState();
+}
+
+class _ReadMessageState extends State<ReadMessage> {
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: ExpressiveListTile(
+      title: Text('Route change'),
+      subtitle: Text(read ? 'Read' : 'Unread'),
+      onTap: () => setState(() => read = !read),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ExpressiveApp(
+    home: Center(child: ReadMessage()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Supplies the main title.
+- `style`: Stateful visual overrides before the list-tile theme.
+- `overline`: A line above the headline.
+- `subtitle`: Adds a second line below the title.
+- `leading`: Places a widget before the main label.
+- `trailing`: Places a widget at the trailing edge.
+- `onTap`: Runs when the reader activates the component. Leave it unset for a read-only item.
+- `onLongPress`: What a long press does.
+- `enabled`: Controls whether the row accepts input.
+- `dragged`: Applies the visual treatment for a dragged item.
+- `expanded`: Reports the current expanded state.
+- `semanticLabel`: What a screen reader says, over the content's own text.
+- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `autofocus`: Whether to take focus when first built.
+- `selected`: Whether the item is selected (checked, for a toggleable one).
+- `onChanged`: Receives the updated value.
+
+API: [ExpressiveListTile](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveListTile-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the row and activate it. The entire row handles the action.
+- **Screen readers.** Read the message title and its current status before and after activation.
+- **Direction and type.** The title and status share a leading edge. Compare their positions in LTR and RTL at larger type.

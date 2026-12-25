@@ -1,0 +1,71 @@
+# Slider in Fluent 2
+
+A slider sets a value by moving a handle along a track.
+
+**Use it** for a value people judge by its effect, such as sound or brightness.
+
+**Use instead:**
+
+- [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/fluent2.md) for an exact number.
+- [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/fluent2.md) for a lowest and a highest value.
+- [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/fluent2.md) for a value people know from a knob, such as the temperature of a room.
+
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+
+## Set the volume
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+class SetVolume extends StatefulWidget {
+  const SetVolume({super.key});
+  @override
+  State<SetVolume> createState() => _SetVolumeState();
+}
+
+class _SetVolumeState extends State<SetVolume> {
+  double volume = 40;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Fluent2Slider(
+          value: volume,
+          max: 100,
+          step: 5,
+          semanticLabel: 'Volume',
+          onChanged: (next) => setState(() => volume = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Volume ${volume.round()}%'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const Fluent2App(
+    home: Center(child: SetVolume()),
+  ),
+);
+```
+
+## Parameters
+
+- `value`: Current volume on the track.
+- `max`: Highest volume the thumb can reach.
+- `step`: Distance between adjacent values.
+- `semanticLabel`: Names the volume control.
+- `valueLabel`: The spoken value; null says the number.
+- `onChanged`: Receives the new volume.
+
+API: [Fluent2Slider](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Slider-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Focus the slider and use the arrows to adjust the volume. Try the same keys again in RTL.
+- **Screen readers.** Read the control’s volume label and value, then the percentage printed beside the example.
+- **Direction and type.** At 200% the number grows with the text. Switch direction to see where the low end of the track sits.

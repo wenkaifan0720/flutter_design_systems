@@ -1,0 +1,66 @@
+# File upload
+
+A file upload takes a file from someone’s device.
+
+**Use it** for a document or a picture that goes with a form.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cupertino.md).
+
+## Attach a file
+
+```dart
+import 'package:web/web.dart' as web;
+import 'package:appliance_ui/appliance_ui.dart';
+
+class AttachFile extends StatefulWidget {
+  const AttachFile({super.key});
+  @override
+  State<AttachFile> createState() => _AttachFileState();
+}
+
+class _AttachFileState extends State<AttachFile> {
+  web.File? attachment;
+  void chooseFile() {
+    final input = web.HTMLInputElement()..type = 'file';
+    input.onChange.first.then((_) {
+      final file = input.files?.item(0);
+      if (mounted && file != null) setState(() => attachment = file);
+    });
+    input.click();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 400),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          ApplianceDropZone(label: Text('Attachment'), onPressed: chooseFile),
+          const SizedBox(height: 12),
+          Text(attachment?.name ?? 'No file selected'),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: AttachFile()),
+  ),
+);
+```
+
+## Parameters
+
+- `label`: Identifies the attachment field.
+- `onPressed`: Opens the browser’s file chooser.
+
+API: [ApplianceDropZone](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDropZone-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the choose action and activate it. The system file chooser handles keyboard navigation until you pick a file or cancel.
+- **Screen readers.** Read the attachment label before opening the chooser, then locate the selected file name in the example.
+- **Direction and type.** Try a long file name at phone width and 200% text. Its letters keep their own order when the surrounding layout switches to RTL.

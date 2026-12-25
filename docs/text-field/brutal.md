@@ -1,0 +1,70 @@
+# Text field in Brutal
+
+A text field takes an answer of a few words on one line.
+
+**Use it** for a name, a title or another short answer in people’s own words.
+
+**Use instead:**
+
+- [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/brutal.md) for an answer of several lines.
+- [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/brutal.md) when the possible answers are known.
+- [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/brutal.md) for finding something in a list.
+
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+
+## Name a draft
+
+```dart
+import 'package:brutal_ui/brutal_ui.dart';
+
+class NameDraft extends StatefulWidget {
+  const NameDraft({super.key});
+
+  @override
+  State<NameDraft> createState() => _NameDraftState();
+}
+
+class _NameDraftState extends State<NameDraft> {
+  String title = '';
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        BrutalTextField(
+          labelText: 'Draft title',
+          onChanged: (value) => setState(() => title = value.trim()),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          title.isEmpty ? 'Untitled' : title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const BrutalApp(
+    home: Center(child: NameDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `labelText`: Visible name of the editable field.
+- `onChanged`: Updates the draft heading after each edit.
+
+API: [BrutalTextField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalTextField-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
+- **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
+- **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.

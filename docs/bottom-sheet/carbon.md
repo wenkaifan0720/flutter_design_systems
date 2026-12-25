@@ -1,0 +1,56 @@
+# Bottom sheet in Carbon
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/carbon.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/carbon.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/carbon.md) for a question that has to be answered.
+
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+
+## Read a delivery note
+
+```dart
+import 'package:carbon_ui/carbon_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => CarbonButton(
+    onPressed: () => showCarbonBottomSheet<void>(
+      context: context,
+      title: Text('Delivery note'),
+      builder: (_) => const Text('Leave the parcel at the side door.'),
+    ),
+    child: const Text('Delivery note'),
+  );
+}
+
+void main() => runApp(
+  const CarbonApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: The context the sheet opens over.
+- `builder`: Builds the content inside the sheet.
+- `title`: Heading at the top of the sheet.
+- `footer`: Keys along the sheet’s foot, the main one last.
+- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+- `dialogOnDesk`: Whether it shows as Carbon’s dialog from 1024 px wide (`carbonDeskWidth`); false keeps it a sheet there too.
+
+API: [showCarbonBottomSheet](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/showCarbonBottomSheet.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

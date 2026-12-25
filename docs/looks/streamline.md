@@ -1,0 +1,103 @@
+# Streamline
+
+Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, by day and by a Space-age night.
+
+Themed: for apps with a creative or fun theme.
+
+- Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui)
+- Source: [packages/streamline_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/streamline_ui)
+- A whole app in it, a team planner: [site/study/streamline_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/streamline_ui)
+
+## Add the package
+
+```sh
+flutter pub add streamline_ui
+```
+
+## First app
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+void main() => runApp(
+  StreamlineApp(
+    title: 'Hello',
+    theme: StreamlineThemeData.day(),
+    darkTheme: StreamlineThemeData.night(),
+    home: Builder(
+      builder: (context) => Center(
+        child: StreamlineButton.primary(
+          onPressed: () =>
+              showStreamlineToast(
+                context,
+                const Text('Saved'),
+              ),
+          child: const Text('Save'),
+        ),
+      ),
+    ),
+  ),
+);
+```
+
+## Style presets
+
+Default, Vivid, Quiet, Plain. Default is the package’s own.
+
+Vivid, as an example:
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+StreamlineThemeData themeFor(
+  Brightness brightness,
+) => brightness == Brightness.dark
+    ? StreamlineThemeData.night(
+        effects: StreamlineEffects.vivid,
+      )
+    : StreamlineThemeData.day(
+        effects: StreamlineEffects.vivid,
+      );
+
+void main() => runApp(
+  StreamlineApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Palettes
+
+Streamline, Pullman, Diner, Bakelite, Coral, Zephyr. Streamline is Streamline’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/code/palettes.dart), to copy into the app.
+
+Pullman, as an example:
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+import 'palettes.dart' as palettes;
+
+StreamlineThemeData themeFor(
+  Brightness brightness,
+) => palettes.streamlinePalettes
+    .firstWhere((p) => p.id == 'pullman')
+    .theme(brightness);
+
+void main() => runApp(
+  StreamlineApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Components
+
+The text of each, with its code in Streamline, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/streamline.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `link`, `keyboard-key`, `text-field`, `text-area`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `menu-bar`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`.

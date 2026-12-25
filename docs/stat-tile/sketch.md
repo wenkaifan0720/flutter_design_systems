@@ -1,0 +1,88 @@
+# Stat tile in Sketch
+
+A stat tile shows one figure with its name, and often its change.
+
+**Use it** for the few figures people open a page for.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/sketch.md) for how a figure came about.
+- [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/sketch.md) for many facts of one thing.
+- [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/sketch.md) for a small number beside a name.
+
+Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
+
+## Read the week's figures
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+// Three tiles on one baseline: a row lines the figures up even where a name
+// wraps.
+class ReadWeeklyFigures extends StatelessWidget {
+  const ReadWeeklyFigures({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 640),
+    child: const Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      spacing: 16,
+      children: [
+        Expanded(
+          child: SketchStat(
+            label: Text('Revenue'),
+            value: Text(r'$12,400'),
+            change: '12%',
+            trend: RawStatTrend.up,
+            note: Text('vs last month'),
+          ),
+        ),
+        Expanded(
+          child: SketchStat(
+            label: Text('Refunds'),
+            value: Text(r'$310'),
+            change: '25%',
+            trend: RawStatTrend.down,
+            increaseIsPositive: false,
+            note: Text('vs last month'),
+          ),
+        ),
+        Expanded(
+          child: SketchStat(
+            label: Text('Focus time'),
+            value: Text('15h 45m'),
+            note: Text('this week'),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const SketchApp(
+    home: Center(child: ReadWeeklyFigures()),
+  ),
+);
+```
+
+## Parameters
+
+- `label`: What the figure is, as a widget.
+- `value`: The figure, as a widget.
+- `change`: How much it moved, without a sign ("12%").
+- `trend`: Which way it moved: RawStatTrend.up, down or flat.
+- `increaseIsPositive`: Whether a rise is good; false where lower is better (refunds, errors).
+- `note`: What it is measured against ("vs last month").
+- `footnote`: A line under it ("Updated 5 min ago").
+- `history`: Earlier values, drawn as a sparkline and heard as historySummary.
+
+API: [SketchStat](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchStat-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** A tile is a readout and takes no focus; a tile that opens a detail is a button.
+- **Screen readers.** Each tile is one sentence: its name, then its figure, its change in words and the period it compares with, such as "Revenue, $12,400, up 12%, vs last month". The change never relies on colour alone: it has a sign or an arrow, and words.
+- **Direction and type.** In right-to-left text the tiles run from the right; the arrows still point up and down. At 200% text names and comparisons wrap, and a figure shrinks to fit rather than clip.

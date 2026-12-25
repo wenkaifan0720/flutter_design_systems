@@ -1,0 +1,74 @@
+# Flutter Design Systems
+
+Twenty-five design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
+
+All looks and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
+
+## 1. Pick a look
+
+### General
+
+For apps that follow an established design language.
+
+- [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md), package `carbon_ui`: An independent Flutter implementation of IBM's Carbon Design System: Carbon's four themes, layers, IBM Plex type, icons, sizes, focus and components.
+- [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md), package `civic_ui`: A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
+- [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md), package `fluent2_design_ui`: Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, by day and night, on acrylic with Fluent icons.
+- [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md), package `frosted_ui`: Frosted glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, by day and by night.
+- [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md), package `liquid_glass_design_ui`: A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or endorsed by Apple.
+- [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md), package `material_expressive_ui`: Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
+- [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md), package `minimal_ui`: A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, by day and by night, in its own palette or yours.
+
+### Distinctive
+
+For apps that want to stand out.
+
+- [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package `appliance_ui`: Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+- [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md), package `brutal_ui`: A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+- [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md), package `clay_ui`: Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
+- [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md), package `gloss_ui`: Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
+- [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md), package `lacquer_ui`: Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, by day and by night.
+- [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md), package `ledger_ui`: A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, by day and by lamplight.
+- [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md), package `neumorphism_ui`: Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+
+### Themed
+
+For apps with a creative or fun theme.
+
+- [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md), package `comic_ui`: A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
+- [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md), package `cyberdeck_ui`: Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, night first, in its palette or yours.
+- [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md), package `hologram_ui`: Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, by night or by day.
+- [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md), package `keycap_ui`: Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+- [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md), package `pixel_art_ui`: Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
+- [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md), package `polariscope_ui`: Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, by night on a dark field, by day on a light one.
+- [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md), package `retro_desktop_ui`: Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, by day and night, in your colours.
+- [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md), package `sketch_ui`: Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
+- [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md), package `streamline_ui`: Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, by day and by a Space-age night.
+- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md), package `studio_ui`: Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
+- [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md), package `terminal_ui`: Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
+
+## 2. Add its package
+
+```sh
+flutter pub add sketch_ui
+```
+
+## 3. Build with its widgets
+
+A first app in [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md):
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+void main() => runApp(
+  const SketchApp(
+    home: SketchScreen(
+      topBar: SketchAppBar(
+        title: Text('Books'),
+      ),
+      body: SketchListTile(
+        title: Text('Stoner'),
+      ),
+    ),
+  ),
+);
+```

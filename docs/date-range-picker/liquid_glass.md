@@ -1,0 +1,83 @@
+# Date range picker in Liquid Glass
+
+A date range picker takes a first and a last day.
+
+**Use it** for a stay, a holiday or any other days in a row.
+
+**Use instead:**
+
+- [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/liquid_glass.md) for a single day.
+- [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/liquid_glass.md) for a lowest and a highest number.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Book a date range
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class BookDates extends StatefulWidget {
+  const BookDates({super.key});
+
+  @override
+  State<BookDates> createState() => _BookDatesState();
+}
+
+class _BookDatesState extends State<BookDates> {
+  RawDateRange? stay;
+
+  String bookingSummary(BuildContext context) {
+    final start = stay?.start;
+    final end = stay?.end;
+    if (start == null) return 'Choose an arrival date';
+    final dates = RawWidgetsLocalizations.of(context);
+    if (end == null) return 'Arrival: ${dates.formatMediumDate(start)}';
+    return 'Stay: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassCalendar.range(
+            firstDate: DateTime(2026, 11),
+            lastDate: DateTime(2026, 12, 31),
+            currentDate: DateTime(2026, 11, 12),
+            range: stay,
+            onRangeChanged: (next) => setState(() => stay = next),
+          ),
+          const SizedBox(height: 12),
+          Text(bookingSummary(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: BookDates()),
+  ),
+);
+```
+
+## Parameters
+
+- `range`: The chosen stretch of days (`GlassCalendar.range`).
+- `onRangeChanged`: Called with the stretch a tap or a key made (`GlassCalendar.range`): a first day alone, then the whole; null: it can't be used.
+- `firstDate`: The earliest day it offers.
+- `lastDate`: The latest day it offers.
+- `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
+- `selectable`: Which days can be chosen, beside the bounds; null for all.
+
+API: [GlassCalendar.range](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar/GlassCalendar.range.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the calendar or its opener. Use the day controls to choose both endpoints, confirming the choice when the look offers a confirmation action.
+- **Screen readers.** Inspect the day labels and the selected range. The booking summary prints both ends once the selection is complete.
+- **Direction and type.** Try the month controls in RTL. At phone width and larger text, scroll within the example to reach the whole grid.

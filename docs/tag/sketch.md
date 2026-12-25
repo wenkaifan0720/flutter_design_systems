@@ -1,0 +1,68 @@
+# Tag in Sketch
+
+A tag is a word or two that says what state or kind an item is.
+
+**Use it** beside an item, for a state such as Draft or Paid.
+
+**Use instead:**
+
+- [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/sketch.md) for a number.
+- [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/sketch.md) for a filter people press.
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/sketch.md) for a state of the whole page.
+
+Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
+
+## Label a draft
+
+```dart
+import 'package:sketch_ui/sketch_ui.dart';
+
+class LabelDraft extends StatefulWidget {
+  const LabelDraft({super.key});
+  @override
+  State<LabelDraft> createState() => _LabelDraftState();
+}
+
+class _LabelDraftState extends State<LabelDraft> {
+  bool published = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SketchTag(
+          label: Text(published ? 'Published' : 'Draft'),
+          tone: published ? SketchTone.success : SketchTone.neutral,
+        ),
+        const SizedBox(height: 12),
+        SketchButton(
+          onPressed: () => setState(() => published = !published),
+          child: Text(published ? 'Return to draft' : 'Publish'),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const SketchApp(
+    home: Center(child: LabelDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `label`: Its text.
+- `tone`: What it says about its thing.
+- `style`: Overrides, over `SketchThemeData.tagStyle`: `RawStyle.backgroundColor`, `RawStyle.sideColor`, `RawStyle.foregroundColor`.
+
+API: [SketchTag](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchTag-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Publish or Return to draft. The status tag itself is a label.
+- **Screen readers.** Read Draft or Published before and after using the action. Both states have distinct words.
+- **Direction and type.** The tag follows the surrounding reading direction. Try the longer Published label at the larger text size.

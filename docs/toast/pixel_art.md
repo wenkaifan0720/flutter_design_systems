@@ -1,0 +1,65 @@
+# Toast or snackbar in Pixel
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/pixel_art.md) for a message that stays.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/pixel_art.md) for a question that has to be answered.
+
+Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`. Setup, styles and palettes: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md).
+
+## Confirm a save
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+
+  @override
+  Widget build(BuildContext context) => PixelToaster(
+    child: Center(
+      child: Builder(
+        builder: (context) => PixelButton(
+          onPressed: () =>
+              showPixelToast(context, Text('Revision ${++revision} saved')),
+          child: const Text('Save draft'),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const PixelApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: A context under a `PixelToaster` (`PixelApp` puts one over the app).
+- `message`: What the toast says: usually a `Text`.
+- `title`: A heading over the message.
+- `actionLabel`: The words on the toast's one key.
+- `onAction`: Called when that key is pressed.
+- `duration`: How long it shows: 4 s, or 10 s with a key.
+- `persist`: Whether it stays until it is closed.
+
+API: [showPixelToast](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/showPixelToast.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
+- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
+- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.

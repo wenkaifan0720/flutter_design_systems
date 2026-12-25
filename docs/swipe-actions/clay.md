@@ -1,0 +1,74 @@
+# Swipe actions in Clay
+
+Swipe actions are commands that appear when a row is pulled aside.
+
+**Use them** on a phone, for one or two quick commands, such as archiving a message.
+
+**Use instead:**
+
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/clay.md) for more commands, or longer names.
+- [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/clay.md) for commands behind a button people can see.
+
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+
+## Archive a note
+
+```dart
+import 'package:clay_ui/clay_ui.dart';
+
+class ArchiveNote extends StatefulWidget {
+  const ArchiveNote({super.key});
+  @override
+  State<ArchiveNote> createState() => _ArchiveNoteState();
+}
+
+class _ArchiveNoteState extends State<ArchiveNote> {
+  bool archived = false;
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: archived
+        ? ClayButton(
+            child: Text('Restore note'),
+            onPressed: () => setState(() {
+              archived = false;
+              read = false;
+            }),
+          )
+        : ClaySwipeRow(
+            endActions: [
+              ClaySwipeAction(
+                label: Text('Archive'),
+                onPressed: () => setState(() => archived = true),
+              ),
+            ],
+            child: ClayListTile(
+              title: Text('Route note'),
+              subtitle: Text(read ? 'Read' : 'Unread'),
+              onTap: () => setState(() => read = !read),
+            ),
+          ),
+  );
+}
+
+void main() => runApp(
+  const ClayApp(
+    home: Center(child: ArchiveNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `child`: The row.
+- `startActions`: The actions a swipe toward the end shows.
+- `endActions`: The actions a swipe toward the start shows.
+
+API: [ClaySwipeRow](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySwipeRow-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material Expressive places an Archive note button after the row.
+- **Screen readers.** Inspect the named actions on the row. Archiving replaces it with a restore button, which also identifies the result.
+- **Direction and type.** Swipe toward the left in LTR and the right in RTL. Compare the revealed action at normal and large text sizes.

@@ -1,0 +1,93 @@
+# Area chart in Streamline
+
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/streamline.md) for a value that rises and falls.
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/streamline.md) for separate amounts.
+
+Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`. Setup, styles and palettes: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md).
+
+## Track cumulative spending
+
+A needle stands at the picked value, as on the line chart, and the markers it crosses light up. The arrow keys move it.
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+class TrackSpending extends StatefulWidget {
+  const TrackSpending({super.key});
+  @override
+  State<TrackSpending> createState() => _TrackSpendingState();
+}
+
+class _TrackSpendingState extends State<TrackSpending> {
+  bool alternate = false;
+  String get period => alternate ? 'February' : 'January';
+  List<double> get totals =>
+      alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · cumulative spending'),
+          const SizedBox(height: 8),
+          StreamlineAreaChart(
+            height: 180,
+            categories: const ['1', '2', '3', '4'],
+            series: [
+              StreamlineChartSeries(
+                label: 'Spent',
+                points: [
+                  for (final (i, y) in totals.indexed)
+                    StreamlineChartPoint(i.toDouble(), y),
+                ],
+              ),
+            ],
+            semanticLabel: '$period cumulative spending',
+          ),
+          const SizedBox(height: 12),
+          StreamlineButton(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const StreamlineApp(
+    home: Center(child: TrackSpending()),
+  ),
+);
+```
+
+## Parameters
+
+- `series`: The series.
+- `semanticLabel`: What a screen reader calls the chart.
+- `xAxis`: What the x values are.
+- `categories`: Names for whole x values (days, months).
+- `formatX`: Writes an x value.
+- `formatY`: Writes a y value.
+- `height`: The card's height.
+- `semanticSummary`: A sentence on what the data shows, for a screen reader; one from the data when null.
+- `onActivePointChanged`: Called with the picked point, or null.
+- `emptyLabel`: The words on an empty card; the reader's words for "No results" when null.
+
+API: [StreamlineAreaChart](https://pub.dev/documentation/streamline_ui/latest/streamline_ui/StreamlineAreaChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.

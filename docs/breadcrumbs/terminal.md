@@ -1,0 +1,75 @@
+# Breadcrumbs in Terminal
+
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/terminal.md) to show the other folders too.
+- [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/terminal.md) for the steps of a task.
+
+Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`. Setup, styles and palettes: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md).
+
+## Go up to a parent folder
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+class VisitParent extends StatefulWidget {
+  const VisitParent({super.key});
+  @override
+  State<VisitParent> createState() => _VisitParentState();
+}
+
+class _VisitParentState extends State<VisitParent> {
+  bool inDrafts = true;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TermBreadcrumb(
+          crumbs: [
+            (
+              label: 'Files',
+              onPressed: inDrafts
+                  ? () => setState(() => inDrafts = false)
+                  : null,
+            ),
+            if (inDrafts) (label: 'Drafts', onPressed: null),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (inDrafts)
+          const Text('Drafts folder')
+        else
+          TermButton(
+            label: Text('Open Drafts'),
+            onPressed: () => setState(() => inDrafts = true),
+          ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const TermApp(
+    home: Center(child: VisitParent()),
+  ),
+);
+```
+
+## Parameters
+
+- `crumbs`: Each path segment has a label and an optional ancestor action.
+
+API: [TermBreadcrumb](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermBreadcrumb-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to an ancestor and activate it. Once at Files, use Open Drafts to return.
+- **Screen readers.** Read the path in order, then inspect which crumbs are links and which identify the current location.
+- **Direction and type.** Compare the order and separators in RTL. At 200% text, try both the full trail and its shorter parent view.

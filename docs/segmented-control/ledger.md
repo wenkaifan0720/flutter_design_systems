@@ -1,0 +1,67 @@
+# Segmented control in Ledger
+
+A segmented control is a row of short options, one of which is always on.
+
+**Use it** for two to five options that take effect at once, such as day, week or month.
+
+**Use instead:**
+
+- [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/ledger.md) for sections with content of their own.
+- [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/ledger.md) for an answer in a form.
+- [Toggle group](https://wenkaifan0720.github.io/flutter_design_systems/docs/toggle-group/ledger.md) for options that can be on together.
+
+Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
+
+## Choose a reporting period
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class ChoosePeriod extends StatefulWidget {
+  const ChoosePeriod({super.key});
+  @override
+  State<ChoosePeriod> createState() => _ChoosePeriodState();
+}
+
+class _ChoosePeriodState extends State<ChoosePeriod> {
+  String period = 'Week';
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LedgerSegmentedControl<String>(
+          options: const ['Week', 'Month'],
+          value: period,
+          onChanged: (next) => setState(() => period = next),
+        ),
+        const SizedBox(height: 12),
+        Text('Report period: $period'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: ChoosePeriod()),
+  ),
+);
+```
+
+## Parameters
+
+- `options`: Available reporting periods in reading order.
+- `value`: Period currently selected.
+- `onChanged`: Receives the chosen period.
+
+API: [LedgerSegmentedControl](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSegmentedControl-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the options, then follow their focus indicator to change the period. Some looks move between segments with the arrows.
+- **Screen readers.** Read the segment names and inspect which option is selected. The example also prints the chosen period.
+- **Direction and type.** In RTL the options follow reading order. Try the phone width with larger text to inspect both labels.

@@ -1,0 +1,70 @@
+# Text field
+
+A text field takes an answer of a few words on one line.
+
+**Use it** for a name, a title or another short answer in people’s own words.
+
+**Use instead:**
+
+- [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area.md) for an answer of several lines.
+- [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select.md) when the possible answers are known.
+- [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field.md) for finding something in a list.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cupertino.md).
+
+## Name a draft
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class NameDraft extends StatefulWidget {
+  const NameDraft({super.key});
+
+  @override
+  State<NameDraft> createState() => _NameDraftState();
+}
+
+class _NameDraftState extends State<NameDraft> {
+  String title = '';
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ApplianceTextField(
+          labelText: 'Draft title',
+          onChanged: (value) => setState(() => title = value.trim()),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          title.isEmpty ? 'Untitled' : title,
+          maxLines: 3,
+          overflow: TextOverflow.ellipsis,
+          textAlign: TextAlign.center,
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: NameDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `labelText`: Visible name of the editable field.
+- `onChanged`: Updates the draft heading after each edit.
+
+API: [ApplianceTextField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTextField-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
+- **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
+- **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.

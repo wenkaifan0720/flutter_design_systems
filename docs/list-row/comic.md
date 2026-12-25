@@ -1,0 +1,72 @@
+# List row in Comic
+
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/comic.md) for an item with more content and actions of its own.
+- [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/comic.md) for rows that belong under one name.
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/comic.md) for comparing several facts of each item.
+
+Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`. Setup, styles and palettes: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md).
+
+## Read a message
+
+Comic uses the row’s title as its default accessible name. The example supplies label so a screen reader also gets the updated read status.
+
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class ReadMessage extends StatefulWidget {
+  const ReadMessage({super.key});
+  @override
+  State<ReadMessage> createState() => _ReadMessageState();
+}
+
+class _ReadMessageState extends State<ReadMessage> {
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: ComicListTile(
+      title: Text('Route change'),
+      semanticLabel: read ? 'Route change, read' : 'Route change, unread',
+      subtitle: Text(read ? 'Read' : 'Unread'),
+      onTap: () => setState(() => read = !read),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ComicApp(
+    home: Center(child: ReadMessage()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: The primary heading.
+- `note`: Adds a short secondary note.
+- `leading`: Places a widget before the main label.
+- `trailing`: A figure or a ComicTag beside the title, or below when it needs more room.
+- `action`: Places a secondary action beside the row’s contents.
+- `onTap`: The whole row opens something.
+- `isFirst`: Applies the treatment for the first row in a group.
+- `semanticLabel`: Overrides the spoken row name.
+- `isDestructiveAction`: Selection and destructive emphasis.
+- `enabled`: Controls whether the row accepts input.
+- `focusNode`: Supplies a focus node owned and disposed by the caller.
+- `autofocus`: Requests focus when the control first appears.
+- `selected`: Marks the row as selected.
+- `subtitle`: Adds a second line below the title.
+
+API: [ComicListTile](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicListTile-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the row and activate it. The entire row handles the action.
+- **Screen readers.** Read the message title and its current status before and after activation.
+- **Direction and type.** The title and status share a leading edge. Compare their positions in LTR and RTL at larger type.

@@ -1,0 +1,106 @@
+# Ledger
+
+A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, by day and by lamplight.
+
+Distinctive: for apps that want to stand out.
+
+- Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui)
+- Source: [packages/ledger_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ledger_ui)
+- A whole app in it, a team planner: [site/study/ledger_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/ledger_ui)
+
+## Add the package
+
+```sh
+flutter pub add ledger_ui
+```
+
+## First app
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: LedgerScreen(
+      topBar: LedgerTopBar(
+        title: Text('Books'),
+      ),
+      body: LedgerRows(
+        children: [
+          LedgerRow(title: Text('Stoner')),
+        ],
+      ),
+    ),
+  ),
+);
+```
+
+## Style presets
+
+Default, Accountant's ledger, Till roll, Banknote, Plain finance. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/ledger_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/code/presets/ledger_presets.dart).
+
+Accountant's ledger, as an example:
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+import 'presets/ledger_presets.dart'
+    as preset;
+
+LedgerThemeData themeFor(
+  Brightness brightness,
+) => preset.accountantStyle(
+  preset.accountantColors(brightness),
+);
+
+void main() => runApp(
+  LedgerApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    currency: 'USD',
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Palettes
+
+Quire, Terracotta, Indigo, Verdigris, Carbon, Prussian. Quire is Ledger’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/code/palettes.dart), to copy into the app.
+
+Terracotta, as an example:
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+import 'palettes.dart' as palettes;
+
+LedgerThemeData themeFor(
+  Brightness brightness,
+) => palettes.ledgerPaletteTheme(
+  'terracotta',
+  brightness,
+);
+
+void main() => runApp(
+  LedgerApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    currency: 'USD',
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Components
+
+The text of each, with its code in Ledger, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/ledger.md`. In place of `<component>` stands one of: `button`, `icon-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `link`, `keyboard-key`, `text-field`, `text-area`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `carousel`, `reorderable-list`, `swipe-actions`, `pull-to-refresh`, `timeline`, `chat-bubble`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `tooltip`, `tour`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`.
+
+## More in Ledger
+
+- [LedgerSeal](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSeal-class.html)
+- [LedgerMonthRule](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthRule-class.html)

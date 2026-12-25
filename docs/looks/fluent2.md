@@ -1,0 +1,98 @@
+# Fluent 2
+
+Fluent 2 widgets and themes for Flutter: forms, navigation, data grids and charts in Fluent's colours or your brand's, by day and night, on acrylic with Fluent icons.
+
+General: for apps that follow an established design language.
+
+- Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui)
+- Source: [packages/fluent2_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui)
+- A whole app in it, a team planner: [site/study/fluent2_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/fluent2_design_ui)
+
+## Add the package
+
+```sh
+flutter pub add fluent2_design_ui
+```
+
+## First app
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+void main() => runApp(
+  const Fluent2App(
+    home: Fluent2Scaffold(
+      topBar: Fluent2AppBar(
+        title: Text('Books'),
+      ),
+      body: Fluent2ListItem(
+        title: Text('Middlemarch'),
+      ),
+    ),
+  ),
+);
+```
+
+## Style presets
+
+Default, Desktop, Brand portal, Data desk, Editorial, Square. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart).
+
+Desktop, as an example:
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'presets/fluent2_presets.dart'
+    as preset;
+
+Fluent2ThemeData themeFor(
+  Brightness brightness,
+) => preset.desktopTheme(brightness);
+
+void main() => runApp(
+  Fluent2App(
+    light: themeFor(Brightness.light),
+    dark: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Palettes
+
+Lapis, Iris, Juniper, Pumpkin, Berry, Flint. Lapis is Fluent 2’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/palettes.dart), to copy into the app.
+
+Iris, as an example:
+
+```dart
+import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+
+import 'palettes.dart' as palettes;
+
+Fluent2ThemeData themeFor(
+  Brightness brightness,
+) => palettes.fluent2Palettes
+    .firstWhere((p) => p.id == 'iris')
+    .theme(brightness);
+
+void main() => runApp(
+  Fluent2App(
+    light: themeFor(Brightness.light),
+    dark: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Components
+
+The text of each, with its code in Fluent 2, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/fluent2.md`. In place of `<component>` stands one of: `button`, `icon-button`, `floating-action-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `link`, `keyboard-key`, `text-field`, `text-area`, `search-field`, `password-field`, `input-group`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `wheel-picker`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `carousel`, `reorderable-list`, `swipe-actions`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `pie-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`.
+
+## More in Fluent 2
+
+- [Fluent2Plate](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Plate-class.html)
+- [Fluent2WinSurface](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_parts/Fluent2WinSurface-class.html)

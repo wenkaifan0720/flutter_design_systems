@@ -1,0 +1,81 @@
+# Range slider in Liquid Glass
+
+A range slider sets a lowest and a highest value on one track.
+
+**Use it** for a filter with two ends, such as a price range.
+
+**Use instead:**
+
+- [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/liquid_glass.md) for a single value.
+- [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker/liquid_glass.md) for a first and a last day.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Choose a price range
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ChoosePriceRange extends StatefulWidget {
+  const ChoosePriceRange({super.key});
+
+  @override
+  State<ChoosePriceRange> createState() => _ChoosePriceRangeState();
+}
+
+class _ChoosePriceRangeState extends State<ChoosePriceRange> {
+  var prices = const RawRangeValues(20, 60);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassRangeSlider(
+          values: prices,
+          max: 100,
+          step: 5,
+          minGap: 5,
+          startLabel: 'Minimum price',
+          endLabel: 'Maximum price',
+          semanticFormatterCallback: (price) => '\$${price.round()}',
+          onChanged: (next) => setState(() => prices = next),
+        ),
+        const SizedBox(height: 12),
+        Text('From \$${prices.start.round()} to \$${prices.end.round()}'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ChoosePriceRange()),
+  ),
+);
+```
+
+## Parameters
+
+- `values`: Where the two knobs are, from `min` to `max`.
+- `onChanged`: Called while a knob is pulled, and once more with where it will rest; also for keys and screen readers.
+- `onChangeEnd`: Called with the values when a knob is touched, and when it is let go.
+- `min`: The values at the two ends.
+- `max`: The values at the two ends.
+- `minGap`: How close the two values may come.
+- `step`: How far the values a knob can rest on are apart; anywhere when null.
+- `ticks`: Marks under the line, as a slider's.
+- `startLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
+- `endLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
+- `semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
+- `spanLabel`: Words above the span while a knob is pulled, such as "3 nights"; none when null.
+
+API: [GlassRangeSlider](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRangeSlider-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the two ends and use the arrows to adjust the focused value.
+- **Screen readers.** Inspect each adjustable end separately. The price summary gives both values together.
+- **Direction and type.** Switch direction to compare the two ends of the track. Try larger text while the bounds are close together.

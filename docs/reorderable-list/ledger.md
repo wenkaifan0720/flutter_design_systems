@@ -1,0 +1,75 @@
+# Reorderable list in Ledger
+
+A reorderable list lets people put its rows in their own order.
+
+**Use it** when the order is theirs to choose, such as the stops of a trip.
+
+**Use instead:**
+
+- [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/ledger.md) for rows sorted by a value.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/ledger.md) for rows in a fixed order.
+
+Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
+
+## Order the stops
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class OrderStops extends StatefulWidget {
+  const OrderStops({super.key});
+  @override
+  State<OrderStops> createState() => _OrderStopsState();
+}
+
+class _OrderStopsState extends State<OrderStops> {
+  final stops = ['Park', 'Market', 'Pier'];
+  void move(int from, int to) {
+    setState(() {
+      final stop = stops.removeAt(from);
+      stops.insert(to, stop);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SizedBox(
+      height: 200,
+      child: LedgerReorderableList<String>(
+        items: stops,
+        labelOf: (stop) => stop,
+        onReorder: move,
+        itemBuilder: (context, stop) => LedgerRow(
+          title: Text(stop),
+          subtitle: Text('Make first'),
+          onTap: () => move(stops.indexOf(stop), 0),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: OrderStops()),
+  ),
+);
+```
+
+## Parameters
+
+- `items`: The items, in order.
+- `onReorder`: Moves the item at from to to (both counted before the move).
+- `labelOf`: What a screen reader calls an item.
+- `itemBuilder`: A line's content, beside its grip.
+- `keyOf`: Returns a stable identity for each item as its position changes.
+
+API: [LedgerReorderableList](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerReorderableList-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to a stop and activate Make first to move it to the start. Where the look handles Alt with Up or Down, those keys move the focused stop one position. The look’s note gives any other controls.
+- **Screen readers.** Read the order of the stops after moving one. Check the move actions the look exposes on each item.
+- **Direction and type.** The route still runs from top to bottom in RTL. Larger type should leave room for each stop and its handle.

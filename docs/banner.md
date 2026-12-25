@@ -1,0 +1,71 @@
+# Banner
+
+A banner is a message in the page that stays while it matters.
+
+**Use it** for something that changes what people do next, such as being offline.
+
+**Use instead:**
+
+- [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast.md) to say that something is done.
+- [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view.md) for a part of the page that could not be shown.
+- [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag.md) for the state of one item.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/cupertino.md).
+
+## Show a connection change
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class ShowConnectionStatus extends StatefulWidget {
+  const ShowConnectionStatus({super.key});
+  @override
+  State<ShowConnectionStatus> createState() => _ShowConnectionStatusState();
+}
+
+class _ShowConnectionStatusState extends State<ShowConnectionStatus> {
+  bool offline = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (offline) ...[
+          const ApplianceBanner(
+            title: Text('Sync paused'),
+            message: Text('Edits will sync when you reconnect.'),
+          ),
+          const SizedBox(height: 12),
+        ],
+        ApplianceButton(
+          child: Text(offline ? 'Reconnect' : 'Go offline'),
+          onPressed: () => setState(() => offline = !offline),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: ShowConnectionStatus()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Heading that names the condition.
+- `message`: Explanation of what the connection change means.
+- `tone`: Chooses the notice’s visual emphasis.
+- `onClose`: Handles the notice’s close action.
+
+API: [ApplianceBanner](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceBanner-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Go offline and activate it. The same control lets you reconnect when the banner is visible.
+- **Screen readers.** Read the banner heading and the explanation together. The button’s name changes with the connection state.
+- **Direction and type.** The heading and explanation follow reading direction. At larger type the message can occupy several lines.

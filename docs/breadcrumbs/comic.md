@@ -1,0 +1,71 @@
+# Breadcrumbs in Comic
+
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/comic.md) to show the other folders too.
+- [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/comic.md) for the steps of a task.
+
+Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`. Setup, styles and palettes: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md).
+
+## Go up to a parent folder
+
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class VisitParent extends StatefulWidget {
+  const VisitParent({super.key});
+  @override
+  State<VisitParent> createState() => _VisitParentState();
+}
+
+class _VisitParentState extends State<VisitParent> {
+  bool inDrafts = true;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ComicBreadcrumb([
+          ComicCrumb(
+            'Files',
+            onPressed: inDrafts ? () => setState(() => inDrafts = false) : null,
+          ),
+          if (inDrafts) const ComicCrumb('Drafts'),
+        ]),
+        const SizedBox(height: 12),
+        if (inDrafts)
+          const Text('Drafts folder')
+        else
+          ComicButton(
+            child: Text('Open Drafts'),
+            onPressed: () => setState(() => inDrafts = true),
+          ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const ComicApp(
+    home: Center(child: VisitParent()),
+  ),
+);
+```
+
+## Parameters
+
+- `items`: Path from the outermost folder to the current location.
+
+API: [ComicBreadcrumb](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicBreadcrumb-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to an ancestor and activate it. Once at Files, use Open Drafts to return.
+- **Screen readers.** Read the path in order, then inspect which crumbs are links and which identify the current location.
+- **Direction and type.** Compare the order and separators in RTL. At 200% text, try both the full trail and its shorter parent view.

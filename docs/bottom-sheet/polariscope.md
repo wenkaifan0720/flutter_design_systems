@@ -1,0 +1,59 @@
+# Bottom sheet in Polariscope
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/polariscope.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/polariscope.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/polariscope.md) for a question that has to be answered.
+
+Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`. Setup, styles and palettes: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md).
+
+## Read a delivery note
+
+The plate slides up and runs past the screen's bottom edge; drag the grip, press Escape or the close key to put it away.
+
+```dart
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => PolariscopeButton(
+    onPressed: () => showPolariscopeBottomSheet<void>(
+      context: context,
+      title: const Text('Delivery note'),
+      builder: (_) => const Text('Leave the parcel at the side door.'),
+    ),
+    child: const Text('Delivery note'),
+  );
+}
+
+void main() => runApp(
+  const PolariscopeApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: A context under the app's navigator.
+- `builder`: Builds the sheet's content.
+- `title`: The sheet's heading, with a close key beside it.
+- `footer`: Keys at the foot of the sheet.
+- `snapSizes`: Heights the sheet rests at, as fractions of the screen.
+- `barrierDismissible`: Whether a tap outside closes it.
+- `maxWidth`: The widest the sheet grows on a large screen.
+
+API: [showPolariscopeBottomSheet](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/showPolariscopeBottomSheet.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

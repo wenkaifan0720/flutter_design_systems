@@ -134,6 +134,7 @@ async function renderLook(id) {
     resize.observe(viewport);
   }
   document.querySelector('#look-details').href = page.root + 'looks/' + id + '/';
+  showText(id);
   renderSettings();
 }
 

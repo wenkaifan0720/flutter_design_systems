@@ -1,0 +1,92 @@
+# Line chart in Ledger
+
+A line chart shows how a value rises and falls over time.
+
+**Use it** for many values in order, such as a balance each day.
+
+**Use instead:**
+
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/ledger.md) for a few separate amounts.
+- [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/ledger.md) for an amount that adds up.
+- [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/ledger.md) for the direction alone, beside a figure.
+
+Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
+
+## Compare daily balances
+
+Read the chart summary for the daily balances.
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class CompareBalances extends StatefulWidget {
+  const CompareBalances({super.key});
+  @override
+  State<CompareBalances> createState() => _CompareBalancesState();
+}
+
+class _CompareBalancesState extends State<CompareBalances> {
+  bool alternate = false;
+
+  String get period => alternate ? 'February' : 'January';
+
+  List<double> get balances =>
+      alternate ? const [86, 92, 98, 112] : const [90, 100, 94, 106];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · daily balance'),
+          const SizedBox(height: 12),
+          LedgerMonthLine(
+            values: balances,
+            start: balances.first,
+            days: alternate ? 28 : 31,
+            low: 80,
+            high: 120,
+            grid: const [LedgerGridLine(90, '90'), LedgerGridLine(110, '110')],
+            month: DateTime(2025, alternate ? 2 : 1),
+            semanticLabel:
+                '$period daily balance: ${balances.map((v) => v.round()).join(', ')}',
+          ),
+          const SizedBox(height: 12),
+          LedgerButton(
+            Text(alternate ? 'Show January' : 'Show February'),
+            onPressed: () => setState(() => alternate = !alternate),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: CompareBalances()),
+  ),
+);
+```
+
+## Parameters
+
+- `values`: Closing balance on each recorded day.
+- `start`: Opening balance on day zero.
+- `days`: Number of days in the month.
+- `low`: Lower bound of the vertical scale.
+- `high`: Upper bound of the vertical scale.
+- `grid`: Values and labels for the horizontal rules.
+- `semanticLabel`: Spoken summary of the series.
+- `height`: Sets the plot height.
+
+API: [LedgerMonthLine](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthLine-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.

@@ -1,0 +1,66 @@
+# Toast or snackbar in Polariscope
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/polariscope.md) for a message that stays.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/polariscope.md) for a question that has to be answered.
+
+Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`. Setup, styles and palettes: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md).
+
+## Confirm a save
+
+```dart
+import 'package:polariscope_ui/polariscope_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+  @override
+  Widget build(BuildContext context) => PolariscopeToaster(
+    child: Center(
+      child: Builder(
+        builder: (context) => PolariscopeButton(
+          onPressed: () => showPolariscopeToast(
+            context,
+            Text('Revision ${++revision} saved'),
+          ),
+          child: const Text('Save draft'),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const PolariscopeApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: A context under a `PolariscopeToaster` (`PolariscopeApp` puts one over the app).
+- `message`: What the toast says: usually a `Text`.
+- `title`: A heading over the message.
+- `actionLabel`: The words on the toast's one key.
+- `onAction`: Called when that key is pressed.
+- `duration`: How long it shows.
+- `persist`: Whether it stays until it is closed.
+
+API: [showPolariscopeToast](https://pub.dev/documentation/polariscope_ui/latest/polariscope_ui/showPolariscopeToast.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
+- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
+- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.

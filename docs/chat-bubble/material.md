@@ -1,0 +1,22 @@
+# Chat bubble in Material (Flutter)
+
+A chat bubble holds one message of a conversation, on the side of the person who sent it.
+
+**Use it** for messages people write to each other.
+
+**Use instead:**
+
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material.md) for a list of conversations.
+- [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/material.md) for events that are not messages.
+
+Package: [`material_ui`](https://pub.dev/packages/material_ui), added with `flutter pub add material_ui`. Setup, styles and palettes: [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material.md).
+
+## Read a conversation
+
+Material has no chat bubble.
+
+## Shared behaviour
+
+- **Keyboard and focus.** Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.
+- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action.
+- **Direction and type.** In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.

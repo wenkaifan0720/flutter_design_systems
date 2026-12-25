@@ -1,0 +1,96 @@
+# Terminal
+
+Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
+
+Themed: for apps with a creative or fun theme.
+
+- Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui)
+- Source: [packages/terminal_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui)
+- A whole app in it, a team planner: [site/study/terminal_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/terminal_ui)
+
+## Add the package
+
+```sh
+flutter pub add terminal_ui
+```
+
+## First app
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+void main() => runApp(
+  const TermApp(
+    home: TermScreen(
+      title: Text('books'),
+      body: TermListTile(
+        title: Text('stoner'),
+      ),
+    ),
+  ),
+);
+```
+
+## Style presets
+
+Default, Soft shell, Mainframe, Operator, BBS, Modern TUI. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/soft_shell.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/soft_shell.dart), [`presets/mainframe.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/mainframe.dart), [`presets/operator.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/operator.dart), [`presets/bbs.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/bbs.dart), [`presets/modern_tui.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/modern_tui.dart).
+
+Soft shell, as an example:
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+import 'presets/soft_shell.dart' as preset;
+
+TermThemeData themeFor(
+  Brightness brightness,
+) => preset.softShell.theme(brightness);
+
+void main() => runApp(
+  TermApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Palettes
+
+standard, harbor, dusk, mono, phosphor, amber. standard is Terminal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/palettes.dart), to copy into the app.
+
+harbor, as an example:
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+
+import 'palettes.dart' as palettes;
+
+TermThemeData themeFor(
+  Brightness brightness,
+) => palettes.termPaletteTheme(
+  palettes.harbor,
+  brightness,
+);
+
+void main() => runApp(
+  TermApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+## Components
+
+The text of each, with its code in Terminal, is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/terminal.md`. In place of `<component>` stands one of: `button`, `icon-button`, `button-group`, `toolbar`, `toggle-group`, `split-button`, `link`, `keyboard-key`, `text-field`, `text-area`, `search-field`, `password-field`, `input-group`, `one-time-code`, `number-field`, `select`, `combobox`, `multi-select`, `checkbox`, `checkbox-group`, `radio-group`, `switch`, `slider`, `range-slider`, `segmented-control`, `chips`, `rating`, `file-upload`, `date-picker`, `date-range-picker`, `time-picker`, `date-time-picker`, `calendar`, `ruler-picker`, `dial-picker`, `color-picker`, `form-field`, `app-bar`, `navigation-bar`, `navigation-rail`, `navigation-drawer`, `tabs`, `breadcrumbs`, `pagination`, `step-progress`, `page-dots`, `menu-bar`, `command-palette`, `app-shell`, `card`, `list-row`, `grouped-list`, `section-header`, `disclosure`, `accordion`, `table`, `data-table`, `divider`, `scroll-area`, `resizable-panels`, `reorderable-list`, `pull-to-refresh`, `tree-view`, `timeline`, `chat-bubble`, `avatar`, `avatar-group`, `badge`, `tag`, `media`, `empty-state`, `description-list`, `dialog`, `bottom-sheet`, `side-sheet`, `action-sheet`, `popover`, `hover-card`, `tooltip`, `tour`, `menu`, `toast`, `banner`, `linear-progress`, `circular-progress`, `skeleton`, `status-view`, `meter`, `line-chart`, `bar-chart`, `area-chart`, `scatter-chart`, `heatmap`, `gauge`, `sparkline`, `stat-tile`.
+
+## More in Terminal
+
+- [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html)
+- [TermFramePainter](https://pub.dev/documentation/terminal_ui/latest/terminal_parts/TermFramePainter-class.html)

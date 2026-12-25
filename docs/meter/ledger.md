@@ -1,0 +1,74 @@
+# Meter in Ledger
+
+A meter shows how much of a limited amount is in use.
+
+**Use it** for storage, seats or another amount with a limit.
+
+**Use instead:**
+
+- [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/ledger.md) for a task that comes to an end.
+- [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/ledger.md) for one reading shown large.
+
+Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
+
+## Check room capacity
+
+```dart
+import 'package:ledger_ui/ledger_ui.dart';
+
+class CheckCapacity extends StatefulWidget {
+  const CheckCapacity({super.key});
+  @override
+  State<CheckCapacity> createState() => _CheckCapacityState();
+}
+
+class _CheckCapacityState extends State<CheckCapacity> {
+  int people = 2;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 320),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LedgerGauge(
+          ratio: people / 8,
+          semanticLabel: 'Room capacity',
+          startLabel: Text('0'),
+          endLabel: Text('8'),
+        ),
+        const SizedBox(height: 12),
+        Text('Using $people of 8 places'),
+        const SizedBox(height: 12),
+        LedgerButton(
+          Text(people == 8 ? 'Reset room' : 'Add two people'),
+          onPressed: () =>
+              setState(() => people = people == 8 ? 2 : people + 2),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const LedgerApp(
+    currency: 'USD',
+    home: Center(child: CheckCapacity()),
+  ),
+);
+```
+
+## Parameters
+
+- `ratio`: Occupied places as a fraction of capacity.
+- `startLabel`: Text at the empty end of the gauge.
+- `endLabel`: Text at the full end.
+- `semanticLabel`: Names the reading.
+
+API: [LedgerGauge](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerGauge-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Add two people. Activate it to change the measured amount. The meter itself is a readout.
+- **Screen readers.** Read the count after each change. The separate text gives the units and the capacity alongside the look’s own meter semantics.
+- **Direction and type.** Try the compact readout with the page set to RTL and larger type.

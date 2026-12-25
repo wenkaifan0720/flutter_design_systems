@@ -1,0 +1,66 @@
+# Card in Civic
+
+A card holds one subject and its actions, apart from the rest of the page.
+
+**Use it** for a subject that makes sense by itself, such as a note.
+
+**Use instead:**
+
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/civic.md) for many items of the same kind.
+- [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/civic.md) for settings and other rows that belong together.
+- [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/civic.md) for a single figure.
+
+Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`. Setup, styles and palettes: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md).
+
+## Pin a note
+
+```dart
+import 'package:civic_ui/civic_ui.dart';
+
+class PinNote extends StatefulWidget {
+  const PinNote({super.key});
+  @override
+  State<PinNote> createState() => _PinNoteState();
+}
+
+class _PinNoteState extends State<PinNote> {
+  bool pinned = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: CivicSummaryCard(
+        title: Text('Route note'),
+        actions: [
+          CivicButton(
+            onPressed: () => setState(() => pinned = !pinned),
+            child: Text(pinned ? 'Unpin' : 'Pin'),
+          ),
+        ],
+        child: const Text('Meet at the west entrance.'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const CivicApp(
+    home: Center(child: PinNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: The title.
+- `child`: Supplies the content inside the component.
+- `actions`: Links at the title's end.
+- `style`: Overrides for this card's look.
+
+API: [CivicSummaryCard](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicSummaryCard-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the action inside the card and activate it with Enter or Space.
+- **Screen readers.** Read the note, then the action. After pinning, its name changes to Unpin.
+- **Direction and type.** The note and its action stay together when the leading edge changes in RTL. Try a narrow page at 200% text to see the note wrap.

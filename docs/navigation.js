@@ -20,7 +20,7 @@ function withReaderMode(url) {
 function carryReaderMode(link) {
   if (!link.getAttribute('href') || link.getAttribute('href').startsWith('#')) return;
   const target = new URL(link.href);
-  if (target.origin !== location.origin || !target.pathname.startsWith(siteRoot.pathname)) return;
+  if (target.origin !== location.origin || !target.pathname.startsWith(siteRoot.pathname) || target.pathname.endsWith('.md')) return;
   const next = withReaderMode(target).href;
   if (link.href !== next) link.href = next;
 }
@@ -96,6 +96,41 @@ else if (page.page === 'home') {
   const id = selectedLook([...document.querySelectorAll('[data-look-id]')].map(a => a.dataset.lookId), null);
   if (id) setLook(id, {}, false);
 }
+
+// Copy page: the page as text, for a note or a coding agent. The link beside it leads to that text, and a page whose look
+// can be chosen keeps it on the chosen look's (showText).
+const copyPage = document.querySelector('.copy-page');
+const textLink = document.querySelector('#page-text');
+function showText(look) {
+  textLink.href = page.root + (page.page === 'home' ? 'index' : page.page) + '/' + look + '.md';
+}
+let copied;
+copyPage?.addEventListener('click', async () => {
+  const text = fetch(textLink.href).then(response => {
+    if (!response.ok) throw new Error(String(response.status));
+    return response.text();
+  });
+  try {
+    // Safari lets a page write only as it is pressed, so the clipboard gets the text as a promise.
+    if (window.ClipboardItem) {
+      const plain = text.then(words => new Blob([words], {type: 'text/plain'}));
+      await navigator.clipboard.write([new ClipboardItem({'text/plain': plain})]);
+    } else {
+      await navigator.clipboard.writeText(await text);
+    }
+  } catch {
+    location.assign(textLink.href);
+    return;
+  }
+  const status = document.querySelector('.page-text [role="status"]');
+  copyPage.classList.add('copied');
+  status.textContent = 'Copied';
+  clearTimeout(copied);
+  copied = setTimeout(() => {
+    copyPage.classList.remove('copied');
+    status.textContent = '';
+  }, 2000);
+});
 
 // The directory stands beside the page where there is room, and opens over it from the header's Menu button in a narrow
 // window. The page behind it is inert until it closes. Stint has it in a phone's width only.

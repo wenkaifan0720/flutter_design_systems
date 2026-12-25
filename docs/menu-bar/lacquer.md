@@ -1,0 +1,77 @@
+# Menu bar in Lacquer
+
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/lacquer.md) for the commands of one thing.
+- [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/lacquer.md) for the few tools people need all the time.
+- [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/lacquer.md) for finding a command by its name.
+
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+
+## Run an editing command
+
+```dart
+import 'package:lacquer_ui/lacquer_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LacquerMenuBar(
+          menus: [
+            LacquerMenuBarMenu(
+              label: Text('Edit'),
+              items: [
+                LacquerMenuItem(
+                  label: Text('Mark reviewed'),
+                  onPressed: () => setState(() => reviewed = true),
+                ),
+                LacquerMenuItem(
+                  label: Text('Clear review'),
+                  onPressed: () => setState(() => reviewed = false),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(reviewed ? 'Reviewed' : 'Draft'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const LacquerApp(
+    home: Center(child: EditNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `menus`: The menus, in order.
+- `semanticLabel`: What a screen reader calls the bar.
+
+API: [LacquerMenuBar](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMenuBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Edit and open its menu. Move to a command, press Enter to run it or Escape to dismiss the menu.
+- **Screen readers.** Read the menu name, then the commands available while it is open. The note’s status records the result.
+- **Direction and type.** In RTL, inspect where the menu opens relative to Edit. Try both commands with larger text at a phone’s width.

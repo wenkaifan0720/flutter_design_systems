@@ -1,0 +1,83 @@
+# Pull to refresh
+
+Pull to refresh loads a list again when people pull it down from the top.
+
+**Use it** on a phone, for a list that changes while people are away.
+
+**Use instead:**
+
+- [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button.md) on a desktop, where nobody pulls a page.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/minimal.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/neumorphism.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/cupertino.md).
+
+## Update the board
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class UpdateBoard extends StatefulWidget {
+  const UpdateBoard({super.key});
+  @override
+  State<UpdateBoard> createState() => _UpdateBoardState();
+}
+
+class _UpdateBoardState extends State<UpdateBoard> {
+  int issue = 1;
+  bool loading = false;
+  Future<void> refresh() async {
+    if (loading) return;
+    setState(() => loading = true);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted) return;
+    setState(() {
+      issue++;
+      loading = false;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: 90,
+          child: ApplianceRefresh(
+            onRefresh: refresh,
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [ApplianceListTile(title: Text('Issue $issue'))],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        ApplianceButton(
+          onPressed: loading ? null : refresh,
+          child: Text(loading ? 'Updating' : 'Refresh'),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: UpdateBoard()),
+  ),
+);
+```
+
+## Parameters
+
+- `onRefresh`: Returns a future that completes when the list has finished updating.
+- `child`: The scroll view.
+
+API: [ApplianceRefresh](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceRefresh-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Refresh and activate it to request the same update as a pull. The button is unavailable while that update runs.
+- **Screen readers.** Look for the refresh action on the list. After either trigger, read the new issue number in the first row.
+- **Direction and type.** Try the gesture in RTL. It still starts at the top, and the issue label uses the selected text size.

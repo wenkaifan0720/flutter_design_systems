@@ -1,0 +1,73 @@
+# Button in Hologram
+
+A button runs an action on the current screen.
+
+**Use it** for what people do here, named with a verb, such as Save a draft.
+
+**Use instead:**
+
+- [Link](https://wenkaifan0720.github.io/flutter_design_systems/docs/link/hologram.md) to take people to another page.
+- [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/hologram.md) where there is no room for words and everyone knows the symbol.
+- [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/hologram.md) for an action that comes in a few variants.
+
+Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`. Setup, styles and palettes: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md).
+
+## Save a draft
+
+`HologramButton.primary` is the dense projection for a screen's main action; `HologramButton.text` is words of light with no plane.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+class SaveDraft extends StatefulWidget {
+  const SaveDraft({super.key});
+
+  @override
+  State<SaveDraft> createState() => _SaveDraftState();
+}
+
+class _SaveDraftState extends State<SaveDraft> {
+  bool saved = false;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 12,
+    runSpacing: 12,
+    children: [
+      HologramButton.primary(
+        onPressed: saved ? null : () => setState(() => saved = true),
+        child: Text(saved ? 'Draft saved' : 'Save draft'),
+      ),
+      HologramButton(
+        onPressed: saved ? () => setState(() => saved = false) : null,
+        child: const Text('Reset'),
+      ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const HologramApp(
+    home: Center(child: SaveDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `onPressed`: Called on a tap or Enter; null turns the button off.
+- `child`: The words: usually a `Text`.
+- `icon`: A glyph before the words.
+- `isDestructiveAction`: Whether the action destroys something: the danger light.
+- `onLongPress`: Called on a long press.
+- `semanticLabel`: What a screen reader says in place of the words.
+- `style`: Overrides, over `HologramThemeData.buttonStyle`.
+
+API: [HologramButton](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramButton-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab moves focus to an enabled button. Enter or Space activates it. A disabled action leaves the focus order.
+- **Screen readers.** The button exposes its label, role and enabled state. The visible label changes when the draft is saved.
+- **Direction and type.** The actions follow reading order in RTL. At larger text sizes they can wrap onto separate lines.

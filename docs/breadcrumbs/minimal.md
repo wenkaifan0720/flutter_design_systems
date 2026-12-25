@@ -1,0 +1,75 @@
+# Breadcrumbs in Minimal
+
+Breadcrumbs show where a page lies and lead back to the levels above it.
+
+**Use them** for a page several levels deep, such as a folder within folders.
+
+**Use instead:**
+
+- [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/minimal.md) to show the other folders too.
+- [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/minimal.md) for the steps of a task.
+
+Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`. Setup, styles and palettes: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md).
+
+## Go up to a parent folder
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+class VisitParent extends StatefulWidget {
+  const VisitParent({super.key});
+  @override
+  State<VisitParent> createState() => _VisitParentState();
+}
+
+class _VisitParentState extends State<VisitParent> {
+  bool inDrafts = true;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        MinimalBreadcrumb(
+          crumbs: [
+            MinimalBreadcrumbItem(
+              'Files',
+              onPressed: inDrafts
+                  ? () => setState(() => inDrafts = false)
+                  : null,
+            ),
+            if (inDrafts) const MinimalBreadcrumbItem('Drafts'),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (inDrafts)
+          const Text('Drafts folder')
+        else
+          MinimalButton(
+            child: Text('Open Drafts'),
+            onPressed: () => setState(() => inDrafts = true),
+          ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const MinimalApp(
+    home: Center(child: VisitParent()),
+  ),
+);
+```
+
+## Parameters
+
+- `crumbs`: Path from the outermost folder to the current location.
+
+API: [MinimalBreadcrumb](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalBreadcrumb-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to an ancestor and activate it. Once at Files, use Open Drafts to return.
+- **Screen readers.** Read the path in order, then inspect which crumbs are links and which identify the current location.
+- **Direction and type.** Compare the order and separators in RTL. At 200% text, try both the full trail and its shorter parent view.

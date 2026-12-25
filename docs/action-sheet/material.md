@@ -1,0 +1,23 @@
+# Action sheet in Material (Flutter)
+
+An action sheet lists a few commands for one item, with a way to cancel.
+
+**Use it** on a phone, for two to five commands.
+
+**Use instead:**
+
+- [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/material.md) on a desktop.
+- [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material.md) for details or a short task.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material.md) for a question that has to be answered.
+
+Package: [`material_ui`](https://pub.dev/packages/material_ui), added with `flutter pub add material_ui`. Setup, styles and palettes: [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material.md).
+
+## Choose a file action
+
+Material has no action sheet.
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the opener and press Enter. Move through the choices with Tab and activate one, or dismiss the sheet with Escape.
+- **Screen readers.** The file actions have visible names. After the sheet closes, read the current pin state below the opener.
+- **Direction and type.** Labels follow the page direction and text scale. Check both actions and Cancel at the narrow width.

@@ -1,0 +1,100 @@
+# Chat bubble in Liquid Glass
+
+A chat bubble holds one message of a conversation, on the side of the person who sent it.
+
+**Use it** for messages people write to each other.
+
+**Use instead:**
+
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/liquid_glass.md) for a list of conversations.
+- [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/liquid_glass.md) for events that are not messages.
+
+Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui), added with `flutter pub add liquid_glass_design_ui`. Setup, styles and palettes: [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md).
+
+## Read a conversation
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ReadConversation extends StatefulWidget {
+  const ReadConversation({super.key});
+
+  @override
+  State<ReadConversation> createState() => _ReadConversationState();
+}
+
+class _ReadConversationState extends State<ReadConversation> {
+  // Whether the message that was not sent went on a second try.
+  var sent = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        GlassChatBubble(
+          side: RawChatSide.incoming,
+          text: 'Are we still on for tonight?',
+          position: RawChatRunPosition.first,
+          sender: 'Ana',
+          time: DateTime(2026, 11, 12, 18, 1),
+        ),
+        GlassChatBubble(
+          side: RawChatSide.incoming,
+          text: 'I booked the table for six.',
+          position: RawChatRunPosition.last,
+          sender: 'Ana',
+          time: DateTime(2026, 11, 12, 18, 2),
+        ),
+        const SizedBox(height: 8),
+        GlassChatBubble(
+          side: RawChatSide.outgoing,
+          text: 'Yes, see you at six',
+          position: RawChatRunPosition.first,
+          time: DateTime(2026, 11, 12, 18, 4),
+          status: RawChatStatus.read,
+        ),
+        GlassChatBubble(
+          side: RawChatSide.outgoing,
+          text: "I'll bring the tickets",
+          position: RawChatRunPosition.last,
+          time: DateTime(2026, 11, 12, 18, 5),
+          status: sent ? RawChatStatus.sent : RawChatStatus.failed,
+          onRetry: () => setState(() => sent = true),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ReadConversation()),
+  ),
+);
+```
+
+## Parameters
+
+- `side`: Who sent it: someone else, or the app's user.
+- `text`: Its words, shown in 15 points unless there is a `child`, and what a screen reader says of it.
+- `child`: What the bubble holds instead of `text`, such as a photograph's description with a picture.
+- `position`: Where it sits in a run of one sender's messages.
+- `sender`: Who sent a message that came in, for a screen reader.
+- `time`: When it was sent, for a screen reader.
+- `status`: What became of a message I sent; shown under the last of a run.
+- `onRetry`: Sends a message that failed again, from the red mark beside it.
+- `onPressed`: Called after a tap, Enter or Space.
+- `menu`: What can be done with it, in a `GlassContextMenu`.
+
+API: [GlassChatBubble](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassChatBubble-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.
+- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action.
+- **Direction and type.** In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.

@@ -1,0 +1,53 @@
+# Bottom sheet in Appliance
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/appliance.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/appliance.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/appliance.md) for a question that has to be answered.
+
+Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. Setup, styles and palettes: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md).
+
+## Read a delivery note
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => ApplianceButton(
+    child: Text('Delivery note'),
+    onPressed: () => showApplianceBottomSheet<void>(
+      context: context,
+      title: Text('Delivery note'),
+      builder: (_) => const Text('Leave the parcel at the side door.'),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Heading at the top of the panel.
+- `builder`: Builds the content inside the sheet.
+- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+
+API: [showApplianceBottomSheet](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/showApplianceBottomSheet.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

@@ -1,0 +1,90 @@
+# Area chart in Civic
+
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/civic.md) for a value that rises and falls.
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/civic.md) for separate amounts.
+
+Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`. Setup, styles and palettes: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md).
+
+## Track cumulative spending
+
+Tab reaches the chart; the arrow keys step from point to point, and each is read with its day and value. The table under it gives every value.
+
+```dart
+import 'package:civic_ui/civic_ui.dart';
+
+class TrackSpending extends StatefulWidget {
+  const TrackSpending({super.key});
+  @override
+  State<TrackSpending> createState() => _TrackSpendingState();
+}
+
+class _TrackSpendingState extends State<TrackSpending> {
+  bool alternate = false;
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 16,
+        children: [
+          CivicSegmentedControl<bool>(
+            labelText: 'Show',
+            segments: const [
+              CivicSegment(value: false, label: 'January'),
+              CivicSegment(value: true, label: 'February'),
+            ],
+            value: alternate,
+            onChanged: (next) => setState(() => alternate = next),
+          ),
+          CivicAreaChart(
+            height: 180,
+            title: Text(
+              'Spending so far, ${alternate ? 'February' : 'January'}',
+            ),
+            labelHeader: 'Day',
+            labels: const ['Day 1', 'Day 2', 'Day 3', 'Day 4'],
+            series: [
+              CivicChartSeries(
+                'Total',
+                alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80],
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const CivicApp(
+    home: Center(child: TrackSpending()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Names the chart, as its heading and its table’s caption.
+- `labels`: The point names along the foot, in order.
+- `series`: Each line’s name and its values; a null value is a gap.
+- `summary`: What the chart shows, as text, above it.
+- `labelHeader`: Names the table’s first column.
+- `missingLabel`: Says a missing value in the table and the card.
+
+API: [CivicAreaChart](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicAreaChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.
