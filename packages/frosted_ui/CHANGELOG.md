@@ -1,3 +1,14 @@
+## 5.6.0
+
+### Fixed
+
+- The date, date range, date and time and time dialogs can be used on a phone on its side: the title, the month and the
+  buttons stand at the start, the days or the wheels beside them. The later weeks, Cancel and OK were out of view with
+  nothing to scroll, so no date could be chosen in a window under 500 tall and no time in one of 360. A window both
+  narrow and short scrolls the days between the title and the buttons.
+- Turning the phone keeps the month shown.
+- The date and time dialog stands over the on-screen keyboard. It covered the time being typed.
+
 ## 5.5.2
 
 ### Fixed

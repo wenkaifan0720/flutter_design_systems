@@ -11,7 +11,7 @@ export 'frosted/components/app.dart';
 export 'frosted/components/app_shell/app_shell.dart';
 export 'frosted/components/avatar/avatar.dart';
 export 'frosted/components/button/button.dart';
-export 'frosted/components/calendar/calendar.dart';
+export 'frosted/components/calendar/calendar.dart' hide frostedRangeHeight;
 export 'frosted/components/card/card.dart';
 export 'frosted/components/charts/plots.dart';
 export 'frosted/components/chat/chat.dart';
@@ -49,7 +49,7 @@ export 'frosted/components/pressable/pressable.dart'
     show FrostedFocusRing, FrostedPressRole, FrostedPressable;
 export 'frosted/components/progress/progress.dart';
 export 'frosted/components/rail/rail.dart';
-export 'frosted/components/raise/raise.dart';
+export 'frosted/components/raise/raise.dart' hide frostedRaiseCard;
 export 'frosted/components/routes.dart';
 export 'frosted/components/ruler/ruler_picker.dart';
 export 'frosted/components/screen.dart';

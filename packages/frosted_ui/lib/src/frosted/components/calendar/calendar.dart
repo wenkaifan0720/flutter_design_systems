@@ -11,6 +11,7 @@ import '../../parts/dim.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/ink_on.dart';
+import '../../parts/picker_sides.dart';
 import '../../parts/shared_words.dart';
 import '../../parts/today_ring.dart';
 import '../../theme.dart';
@@ -313,6 +314,26 @@ class _FrostedDateRangePickerState extends State<FrostedDateRangePicker> {
 bool _same(DateTime a, DateTime? b) =>
     b != null && a.year == b.year && a.month == b.month && a.day == b.day;
 
+// The weekdays' row, and a week's: the touch target (the floor, 40), never
+// under the source's 44 (its visual row).
+const double _weekdayRow = 28;
+double _weekRow(BuildContext context) =>
+    math.max(44.0, FrostedBreakpoints.hitTargetOf(context));
+
+// The header, as tall as the arrows' targets, and the 8 it keeps under the
+// arrows' faces.
+({double row, double gap}) _headRow(BuildContext context) {
+  final row = math.max(36.0, FrostedBreakpoints.hitTargetOf(context));
+  return (row: row, gap: math.max(0, FrostedSpacing.s8 - (row - 36) / 2));
+}
+
+/// The height of a [FrostedDateRangePicker] of one month: its head, and the
+/// weekdays over six weeks. Plumbing of the pickers.
+({double head, double body}) frostedRangeHeight(BuildContext context) {
+  final (:row, :gap) = _headRow(context);
+  return (head: row + gap, body: _weekdayRow + 6 * _weekRow(context));
+}
+
 /// The months a calendar shows, painted: the head with its steps, the
 /// weekdays, the day cells for their states.
 class _FrostedMonths extends StatelessWidget {
@@ -337,11 +358,15 @@ class _FrostedMonths extends StatelessWidget {
     // (FrostedPageForeground); the chosen day's word is the button's own.
     final t = FrostedTheme.pageOf(context);
     const cell = 38.0;
-    // A day's row and its least width are the touch target (the floor, 40),
-    // never under the source's 44 (its visual row): where seven
-    // do not fit, a day overhangs its seventh, centred.
+    // A day's least width is the touch target: where seven do not fit, a day
+    // overhangs its seventh, centred.
     final target = FrostedBreakpoints.hitTargetOf(context);
-    final row = math.max(44.0, target);
+    // In a card laid sideways six weeks share its height, down to the touch
+    // target.
+    final sides = FrostedPickerSides.maybeOf(context);
+    final tall = _weekRow(context);
+    final row =
+        sides?.weekIn(context, weekdays: _weekdayRow, most: tall) ?? tall;
     // An arrow's 36 face stands in its touch target on the header's end,
     // the target growing inward.
     Widget step(
@@ -368,9 +393,43 @@ class _FrostedMonths extends StatelessWidget {
         ),
       ),
     );
-    // The header stands as tall as the arrows' targets; the 8 under the
-    // arrows' faces keeps.
-    final head = math.max(36.0, target);
+    final (row: head, gap: headGap) = _headRow(context);
+    // Months side by side carry one arrow each, on the outer side: the side
+    // with none keeps an arrow's room empty, so each title stands over its
+    // own grid's centre.
+    Widget header(String label, VoidCallback? previous, VoidCallback? next) =>
+        SizedBox(
+          height: head,
+          child: Row(
+            children: [
+              if (previous != null || months == 1)
+                step(
+                  RawGlyph.chevronStart,
+                  RawWidgetsLocalizations.of(context).previousMonthTooltip,
+                  previous,
+                  AlignmentDirectional.centerStart,
+                )
+              else
+                SizedBox(width: head),
+              Expanded(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
+                ),
+              ),
+              if (next != null || months == 1)
+                step(
+                  RawGlyph.chevronEnd,
+                  RawWidgetsLocalizations.of(context).nextMonthTooltip,
+                  next,
+                  AlignmentDirectional.centerEnd,
+                )
+              else
+                SizedBox(width: head),
+            ],
+          ),
+        );
     // A month stands at most 400 wide, at the start of a wider field: on a
     // desktop column its days keep together rather than spread 100 apart.
     const monthMax = 400.0;
@@ -391,48 +450,14 @@ class _FrostedMonths extends StatelessWidget {
         spacing: FrostedSpacing.s24,
         children: [for (final g in grids) Expanded(child: g)],
       ),
-      headerBuilder: (context, header) => Padding(
-        padding: EdgeInsets.only(
-          bottom: math.max(0.0, FrostedSpacing.s8 - (head - 36) / 2),
-        ),
-        child: SizedBox(
-          height: head,
-          // Months side by side carry one arrow each, on the outer side: the
-          // side with none keeps an arrow's room empty, so each title stands
-          // over its own grid's centre.
-          child: Row(
-            children: [
-              if (header.previous != null || months == 1)
-                step(
-                  RawGlyph.chevronStart,
-                  RawWidgetsLocalizations.of(context).previousMonthTooltip,
-                  header.previous,
-                  AlignmentDirectional.centerStart,
-                )
-              else
-                SizedBox(width: head),
-              Expanded(
-                child: Text(
-                  header.label,
-                  textAlign: TextAlign.center,
-                  style: t.textTheme.labelLarge.c(t.colorScheme.textPrimary),
-                ),
-              ),
-              if (header.next != null || months == 1)
-                step(
-                  RawGlyph.chevronEnd,
-                  RawWidgetsLocalizations.of(context).nextMonthTooltip,
-                  header.next,
-                  AlignmentDirectional.centerEnd,
-                )
-              else
-                SizedBox(width: head),
-            ],
-          ),
-        ),
-      ),
+      headerBuilder: (context, shown) => sides != null
+          ? const SizedBox.shrink()
+          : Padding(
+              padding: EdgeInsets.only(bottom: headGap),
+              child: header(shown.label, shown.previous, shown.next),
+            ),
       weekdayBuilder: (context, weekday, label) => SizedBox(
-        height: 28,
+        height: _weekdayRow,
         child: Center(child: Text(label, style: t.textTheme.labelMedium)),
       ),
       dayBuilder: (context, day, states) {
@@ -574,6 +599,25 @@ class _FrostedMonths extends StatelessWidget {
         );
       },
     );
+    if (sides != null) {
+      return sides.lay(
+        context,
+        head: ListenableBuilder(
+          listenable: controller,
+          builder: (context, _) => Semantics(
+            header: true,
+            liveRegion: true,
+            child: header(
+              FrostedSharedLocalizations.of(context)
+                  .monthYear(controller.month),
+              controller.canGoBack ? () => controller.turn(-1) : null,
+              controller.canGoForward() ? () => controller.turn(1) : null,
+            ),
+          ),
+        ),
+        days: calendar,
+      );
+    }
     return Align(
       alignment: AlignmentDirectional.centerStart,
       heightFactor: 1,

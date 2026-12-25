@@ -36,6 +36,19 @@ Future<T?> showFrostedDialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
   bool barrierDismissible = true,
+}) => frostedRaiseCard(
+  context,
+  builder: builder,
+  barrierDismissible: barrierDismissible,
+);
+
+/// [showFrostedDialog] with [margin] for the room round the card (24 at every
+/// side), asked where the window is known. Plumbing of the pickers.
+Future<T?> frostedRaiseCard<T>(
+  BuildContext context, {
+  required WidgetBuilder builder,
+  bool barrierDismissible = true,
+  EdgeInsets Function(BuildContext context)? margin,
 }) {
   final t = context.frostedTheme;
   final navigator = FrostedHost.navigatorOf(context);
@@ -51,9 +64,13 @@ Future<T?> showFrostedDialog<T>(
           presentation: RawRoutePresentation.sheet,
           child: SafeArea(
             child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
-                child: Builder(builder: builder),
+              child: Builder(
+                builder: (context) => Padding(
+                  padding:
+                      margin?.call(context) ??
+                      const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
+                  child: Builder(builder: builder),
+                ),
               ),
             ),
           ),

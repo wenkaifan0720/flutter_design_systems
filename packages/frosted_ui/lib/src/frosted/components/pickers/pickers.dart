@@ -12,6 +12,7 @@ import '../../glyphs.dart';
 import '../../localizations.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
+import '../../parts/picker_sides.dart';
 import '../../parts/panel.dart' show frostedRingFor;
 import '../../parts/styled.dart';
 import '../../parts/today_ring.dart';
@@ -21,7 +22,8 @@ import '../../parts/measure.dart';
 import '../../parts/field_words.dart';
 import '../../parts/well.dart';
 import '../button/button.dart';
-import '../calendar/calendar.dart' show FrostedDateRangePicker;
+import '../calendar/calendar.dart'
+    show FrostedDateRangePicker, frostedRangeHeight;
 import '../forms/forms.dart';
 import '../pressable/pressable.dart';
 import '../raise/raise.dart';
@@ -428,7 +430,11 @@ class FrostedTimePicker extends StatelessWidget {
   Widget build(BuildContext context) => frostedErrorField(
     errorText: errorText,
     enabled: onChanged != null,
-    builder: (context, _) => _picker(context),
+    builder: (context, _) {
+      final picker = _picker(context);
+      return FrostedPickerSides.maybeOf(context)?.lay(context, days: picker) ??
+          picker;
+    },
   );
 
   Widget _picker(BuildContext context) {
@@ -675,9 +681,11 @@ Future<FrostedTime?> showFrostedTimePicker(
   chosen = chosen.copyWith(
     minute: chosen.minute - chosen.minute % minuteInterval,
   );
-  return showFrostedDialog<FrostedTime>(
+  return _raisePicker<FrostedTime>(
     context,
+    height: _wheelsHeight,
     builder: (dialogContext) => _PickerCard(
+      height: _wheelsHeight,
       title: title ?? FrostedSharedLocalizations.of(dialogContext).selectTime,
       onDone: () => Navigator.of(dialogContext).pop(chosen),
       child: StatefulBuilder(
@@ -822,6 +830,41 @@ class FrostedDatePicker extends StatefulWidget {
     FrostedSpacing.s4 - (row - FrostedChromeMetrics.pickerDayRow),
   );
   return (row: row, gap: gap);
+}
+
+// A line of [style] at the reader's text size.
+double _lineOf(BuildContext context, TextStyle style) =>
+    MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+    (style.height ?? 1.25);
+
+// The weekdays over a month's days, and the gap under them.
+double _weekdaysHeight(BuildContext context) =>
+    _lineOf(context, context.frostedTheme.textTheme.labelMedium) +
+    FrostedSpacing.s4;
+
+// A date picker's height: its head, and the weekdays over six weeks.
+({double head, double body}) _monthHeight(BuildContext context) {
+  final (:row, :gap) = _dayRows(context);
+  return (
+    head:
+        math.max(36.0, FrostedBreakpoints.hitTargetOf(context)) +
+        3 * FrostedSpacing.s4,
+    body: _weekdaysHeight(context) + 6 * (row + gap) - gap,
+  );
+}
+
+// A date picker's height with a time under it.
+({double head, double body}) _dateTimeHeight(BuildContext context) {
+  final (:head, :body) = _monthHeight(context);
+  return (
+    head:
+        head +
+        FrostedSpacing.s16 +
+        _lineOf(context, context.frostedTheme.textTheme.labelSmall.line(15.6)) +
+        FrostedChromeMetrics.fieldLabelGap +
+        frostedFieldHeight(context),
+    body: body,
+  );
 }
 
 // The weeks [month] spans, its first day in the column of its weekday
@@ -1083,8 +1126,20 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       );
     }
 
-    final (:row, gap: rowGap) = _dayRows(context);
-    final hug = _HugWeeks.of(context);
+    var (:row, gap: rowGap) = _dayRows(context);
+    // In a card laid sideways six rows share its height, down to the touch
+    // target.
+    final sides = FrostedPickerSides.maybeOf(context);
+    if (sides != null) {
+      final week = sides.weekIn(
+        context,
+        weekdays: _weekdaysHeight(context),
+        most: row + rowGap,
+      );
+      row = math.min(row, week);
+      rowGap = week - row;
+    }
+    final hug = sides == null && _HugWeeks.of(context);
     final rows = <Widget>[];
     for (var start = 1 - lead; start <= days; start += 7) {
       rows.add(
@@ -1118,6 +1173,18 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
         curve: motion.curve,
         alignment: Alignment.topCenter,
         child: weeks,
+      );
+    }
+
+    if (sides != null) {
+      return sides.lay(
+        context,
+        head: head,
+        days: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FrostedSpacing.s4,
+          children: [weekdays, weeks],
+        ),
       );
     }
 
@@ -1172,8 +1239,9 @@ Future<DateTime?> showFrostedDatePicker(
     first,
     last,
   );
-  return showFrostedDialog<DateTime>(
+  return _raisePicker<DateTime>(
     context,
+    height: _monthHeight,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) {
         // The card hugs the weeks of the month it shows and stands at the
@@ -1185,28 +1253,24 @@ Future<DateTime?> showFrostedDatePicker(
           shown,
           RawWidgetsLocalizations.of(context).firstDayOfWeek,
         );
-        final motion = FrostedMotion.of(context);
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: (6 - weeks) * (row + gap)),
-          duration: motion.base,
-          curve: motion.curve,
-          child: _HugWeeks(
-            child: _PickerCard(
-              month: true,
-              title:
-                  title ??
-                  FrostedSharedLocalizations.of(dialogContext).selectDate,
-              onDone: chosen == null
-                  ? null
-                  : () => Navigator.of(dialogContext).pop(chosen),
-              child: FrostedDatePicker(
-                value: chosen,
-                firstDate: first,
-                lastDate: last,
-                currentDate: currentDate,
-                onChanged: (d) => setState(() => chosen = d),
-                onDisplayedMonthChanged: (m) => setState(() => shown = m),
-              ),
+        return _HugWeeks(
+          child: _PickerCard(
+            month: true,
+            height: _monthHeight,
+            spare: (6 - weeks) * (row + gap),
+            title:
+                title ??
+                FrostedSharedLocalizations.of(dialogContext).selectDate,
+            onDone: chosen == null
+                ? null
+                : () => Navigator.of(dialogContext).pop(chosen),
+            child: FrostedDatePicker(
+              value: chosen,
+              firstDate: first,
+              lastDate: last,
+              currentDate: currentDate,
+              onChanged: (d) => setState(() => chosen = d),
+              onDisplayedMonthChanged: (m) => setState(() => shown = m),
             ),
           ),
         );
@@ -1229,11 +1293,13 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   String? title,
 }) {
   var chosen = value;
-  return showFrostedDialog<RawDateRange>(
+  return _raisePicker<RawDateRange>(
     context,
+    height: frostedRangeHeight,
     builder: (dialogContext) => StatefulBuilder(
       builder: (context, setState) => _PickerCard(
         month: true,
+        height: frostedRangeHeight,
         title:
             title ??
             RawWidgetsLocalizations.of(dialogContext).dateRangePickerHelpText,
@@ -1254,21 +1320,67 @@ Future<RawDateRange?> frostedShowDateRangeCard(
   );
 }
 
+/// Raises a picker's card as [showFrostedDialog] raises a dialog. Where the
+/// window is too short for a card with a picker [height] tall, the room over
+/// and under it gives way from 24 to 16.
+Future<T?> _raisePicker<T>(
+  BuildContext context, {
+  required _PickerHeight height,
+  required WidgetBuilder builder,
+}) => frostedRaiseCard<T>(
+  context,
+  builder: builder,
+  margin: (context) {
+    const edge = FrostedChromeMetrics.dialogEdge;
+    final window = MediaQuery.of(context);
+    // The card stands over the keyboard a time is typed on.
+    final keyboard = window.viewInsets.bottom;
+    final room =
+        window.size.height - window.padding.vertical - keyboard - 2 * edge;
+    final over = room < _PickerCard.uprightHeight(context, height)
+        ? FrostedSpacing.s16
+        : edge;
+    return EdgeInsets.fromLTRB(edge, over, edge, over + keyboard);
+  },
+);
+
+/// How tall a picker stands: its head (none for the wheels) and what the head
+/// stands over, its days or its wheels.
+typedef _PickerHeight = ({double head, double body}) Function(BuildContext);
+
+({double head, double body}) _wheelsHeight(BuildContext context) =>
+    (head: 0, body: _wheelRow * _wheelRows);
+
 /// The card a picker is raised in: the dialog's surface, 360 at most, the
 /// [title] over the picker (none when null, the card then named a dialog),
 /// Cancel and OK at its foot, on the dialog's own inset and acts so a picker
-/// reads as one family with a confirm.
-class _PickerCard extends StatelessWidget {
+/// reads as one family with a confirm. In a window too short for that (a
+/// phone on its side) the title, the picker's head and the acts stand at the
+/// start and the days beside them ([FrostedPickerSides]); where it is too
+/// narrow as well, the picker scrolls between the title and the acts.
+class _PickerCard extends StatefulWidget {
   const _PickerCard({
     required this.title,
     required this.onDone,
+    required this.height,
     required this.child,
+    this.below,
+    this.spare = 0,
     this.month = false,
   });
 
   final String? title;
   final VoidCallback? onDone;
+
+  /// [child]'s height upright, with [below]'s in its head.
+  final _PickerHeight height;
   final Widget child;
+
+  /// What stands under [child], such as a time.
+  final Widget? below;
+
+  /// The room kept under the card for the weeks the month shown lacks.
+  final double spare;
 
   /// Whether [child] is a month of days, whose seven columns keep the touch
   /// target before the card keeps the dialog's inset.
@@ -1277,80 +1389,193 @@ class _PickerCard extends StatelessWidget {
   /// The card's widest.
   static const double _widest = 360;
 
+  /// The start's width beside the days: its widest and its least.
+  static const double _start = 240, _startLeast = 160;
+
+  /// The height of an upright card round a picker [height] tall.
+  static double uprightHeight(BuildContext context, _PickerHeight height) {
+    final (:head, :body) = height(context);
+    return 2 * FrostedChromeMetrics.dialogEdge +
+        _lineOf(context, context.frostedTheme.textTheme.titleLarge) +
+        head +
+        body +
+        FrostedChromeMetrics.buttonHeight +
+        2 * FrostedSpacing.s16;
+  }
+
+  @override
+  State<_PickerCard> createState() => _PickerCardState();
+}
+
+class _PickerCardState extends State<_PickerCard> {
+  // The picker keeps its month and its keys as the phone is turned.
+  final GlobalKey _child = GlobalKey(), _below = GlobalKey();
+
+  double _keyboard = 0;
+
+  // As the keyboard rises, the figure it types scrolls into sight.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboard > _keyboard) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final typed = FocusManager.instance.primaryFocus?.context;
+        if (!mounted || typed == null || !typed.mounted) return;
+        if (typed.findAncestorStateOfType<_PickerCardState>() != this) return;
+        typed.findRenderObject()?.showOnScreen();
+      });
+    }
+    _keyboard = keyboard;
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final target = FrostedBreakpoints.hitTargetOf(context);
-    return Semantics(
-      scopesRoute: true,
-      namesRoute: true,
-      explicitChildNodes: true,
-      label: title ?? RawWidgetsLocalizations.of(context).dialogLabel,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: _widest),
-        child: LayoutBuilder(
-          builder: (context, box) {
-            // The dialog's inset (24). A month's seven columns keep the
-            // touch target first (the floor, 40): in a narrow card the inset
-            // gives way, to 16 at the least.
-            final width = math.min(box.maxWidth, _widest);
-            final inset = month
-                ? ((width - 2 * FrostedChromeMetrics.outline - 7 * target) / 2)
-                      .clamp(
-                        FrostedSpacing.s16,
-                        FrostedChromeMetrics.dialogEdge,
+    final motion = FrostedMotion.of(context);
+    const edge = FrostedChromeMetrics.dialogEdge;
+    const rim = 2 * FrostedChromeMetrics.outline;
+    const widest = _PickerCard._widest;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final tall =
+            box.maxHeight >= _PickerCard.uprightHeight(context, widget.height);
+        final daysLeast = widget.month ? 7 * target : widest / 2;
+        final sideways =
+            !tall &&
+            box.maxWidth >=
+                2 * FrostedSpacing.s16 +
+                    rim +
+                    _PickerCard._startLeast +
+                    FrostedPickerSides.gap +
+                    daysLeast;
+        // The dialog's inset (24). A month's seven columns keep the touch
+        // target first (the floor, 40): in a narrow card the inset gives way,
+        // to 16 at the least. So does a sideways card's, for its weeks.
+        final width = math.min(box.maxWidth, widest);
+        final inset = switch (widget.month) {
+          _ when sideways => FrostedSpacing.s16,
+          true =>
+            ((width - rim - 7 * target) / 2)
+                .clamp(FrostedSpacing.s16, edge)
+                .toDouble(),
+          false => edge,
+        };
+        final daysWidth = math.min(
+          widest - 2 * edge,
+          box.maxWidth -
+              2 * inset -
+              rim -
+              FrostedPickerSides.gap -
+              _PickerCard._startLeast,
+        );
+        return AnimatedPadding(
+          padding: EdgeInsets.only(bottom: tall ? widget.spare : 0),
+          duration: motion.base,
+          curve: motion.curve,
+          child: Semantics(
+            scopesRoute: true,
+            namesRoute: true,
+            explicitChildNodes: true,
+            label:
+                widget.title ?? RawWidgetsLocalizations.of(context).dialogLabel,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: sideways
+                    ? 2 * inset +
+                          rim +
+                          _PickerCard._start +
+                          FrostedPickerSides.gap +
+                          daysWidth
+                    : widest,
+              ),
+              child: _face(
+                t,
+                inset,
+                sideways
+                    ? FrostedPickerSides(
+                        room: math.min(
+                          box.maxHeight - 2 * inset - rim,
+                          widget.height(context).body,
+                        ),
+                        daysWidth: daysWidth,
+                        title: _title(t),
+                        below: _keyed(_below, widget.below),
+                        acts: _acts(context),
+                        child: _keyed(_child, widget.child)!,
                       )
-                      .toDouble()
-                : FrostedChromeMetrics.dialogEdge;
-            return _face(context, t, inset);
-          },
-        ),
-      ),
+                    : _upright(context, t),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 
-  Widget _face(BuildContext context, FrostedThemeData t, double inset) =>
-      FrostedGlass(
-        material: FrostedMaterial.slab,
-        radius: BorderRadius.circular(
-          t.corner(RawCorner.extraLarge, FrostedChromeMetrics.sheetWideRadius),
+  static Widget? _keyed(GlobalKey key, Widget? child) =>
+      child == null ? null : KeyedSubtree(key: key, child: child);
+
+  Widget? _title(FrostedThemeData t) => switch (widget.title) {
+    null => null,
+    final title => Semantics(
+      header: true,
+      child: Text(title, style: t.textTheme.titleLarge),
+    ),
+  };
+
+  // The dialog's acts, at its gap.
+  Widget _acts(BuildContext context) => FrostedActBar([
+    FrostedButton.glass(
+      onPressed: () => Navigator.of(context).pop(),
+      child: Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
+    ),
+    FrostedButton(
+      onPressed: widget.onDone,
+      child: Text(RawWidgetsLocalizations.of(context).okButtonLabel),
+    ),
+  ]);
+
+  Widget _upright(BuildContext context, FrostedThemeData t) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: FrostedSpacing.s16,
+    children: [
+      ?_title(t),
+      Flexible(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FrostedSpacing.s16,
+            children: [
+              _keyed(_child, widget.child)!,
+              ?_keyed(_below, widget.below),
+            ],
+          ),
         ),
-        // The dialog's rim: the lit hairline by day, lit from above by
-        // night (law 2).
-        edge: frostedLitEdge(t, t.glass.sheetEdge),
-        ring: frostedSlabRing(t),
-        litFromAbove: t.isDark,
-        sheen: t.glass.rim,
-        shadows: t.shadows.dialog,
-        clipChild: true,
-        padding: EdgeInsets.all(inset),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: FrostedSpacing.s16,
-          children: [
-            if (title case final title?)
-              Semantics(
-                header: true,
-                child: Text(title, style: t.textTheme.titleLarge),
-              ),
-            child,
-            // The dialog's acts, at its gap.
-            FrostedActBar([
-              FrostedButton.glass(
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(
-                  RawWidgetsLocalizations.of(context).cancelButtonLabel,
-                ),
-              ),
-              FrostedButton(
-                onPressed: onDone,
-                child: Text(RawWidgetsLocalizations.of(context).okButtonLabel),
-              ),
-            ]),
-          ],
-        ),
-      );
+      ),
+      _acts(context),
+    ],
+  );
+
+  Widget _face(FrostedThemeData t, double inset, Widget child) => FrostedGlass(
+    material: FrostedMaterial.slab,
+    radius: BorderRadius.circular(
+      t.corner(RawCorner.extraLarge, FrostedChromeMetrics.sheetWideRadius),
+    ),
+    // The dialog's rim: the lit hairline by day, lit from above by
+    // night (law 2).
+    edge: frostedLitEdge(t, t.glass.sheetEdge),
+    ring: frostedSlabRing(t),
+    litFromAbove: t.isDark,
+    sheen: t.glass.rim,
+    shadows: t.shadows.dialog,
+    clipChild: true,
+    padding: EdgeInsets.all(inset),
+    child: child,
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -1462,8 +1687,9 @@ class FrostedDateTimePicker extends StatelessWidget {
       t,
     );
     Future<void> open(BuildContext context) async {
-      final picked = await showFrostedDialog<DateTime>(
+      final picked = await _raisePicker<DateTime>(
         context,
+        height: _dateTimeHeight,
         builder: (dialogContext) => _DateTimeCard(
           title: fw.labelPlainText ?? words.datePickerHelpText,
           value: value,
@@ -1606,7 +1832,6 @@ class _DateTimeCardState extends State<_DateTimeCard> {
     final words = RawWidgetsLocalizations.of(context);
     final (:row, :gap) = _dayRows(context);
     final weeks = _weeksIn(_shown, words.firstDayOfWeek);
-    final motion = FrostedMotion.of(context);
     final layers = FrostedStyleLayers(
       null,
       context.frostedTheme.components.textField,
@@ -1621,55 +1846,45 @@ class _DateTimeCardState extends State<_DateTimeCard> {
       currentDate: widget.currentDate,
       onCommit: (when) => Navigator.of(context).pop(when),
       onCancel: () => Navigator.of(context).pop(),
-      builder: (context, picker) => AnimatedPadding(
-        padding: EdgeInsets.only(bottom: (6 - weeks) * (row + gap)),
-        duration: motion.base,
-        curve: motion.curve,
-        child: _HugWeeks(
-          child: _PickerCard(
-            month: true,
-            title: widget.title,
-            onDone: picker.commit,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: FrostedSpacing.s16,
-              children: [
-                FrostedDatePicker(
-                  value: picker.calendar.selectedDate,
-                  firstDate: widget.firstDate,
-                  lastDate: widget.lastDate,
-                  currentDate: widget.currentDate,
-                  onChanged: picker.calendar.select,
-                  onDisplayedMonthChanged: (m) => setState(() => _shown = m),
+      builder: (context, picker) => _HugWeeks(
+        child: _PickerCard(
+          month: true,
+          height: _dateTimeHeight,
+          spare: (6 - weeks) * (row + gap),
+          title: widget.title,
+          onDone: picker.commit,
+          below: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: FrostedChromeMetrics.fieldLabelGap,
+            children: [
+              // The glass says its name; the drawn label is silent.
+              FrostedFieldLabel(Text(words.timePickerInputHelpText)),
+              RawTimeField(
+                value: picker.time,
+                onChanged: picker.onTimeChanged,
+                onEditingComplete: picker.commit,
+                alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
+                semanticLabel: words.timePickerInputHelpText,
+                frameBuilder: (context, states, parts) => _dateTimeGlass(
+                  context,
+                  states,
+                  parts,
+                  layers: layers,
+                  error: false,
                 ),
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: FrostedChromeMetrics.fieldLabelGap,
-                  children: [
-                    // The glass says its name; the drawn label is silent.
-                    FrostedFieldLabel(Text(words.timePickerInputHelpText)),
-                    RawTimeField(
-                      value: picker.time,
-                      onChanged: picker.onTimeChanged,
-                      onEditingComplete: picker.commit,
-                      alwaysUse24HourFormat: widget.alwaysUse24HourFormat,
-                      semanticLabel: words.timePickerInputHelpText,
-                      frameBuilder: (context, states, parts) => _dateTimeGlass(
-                        context,
-                        states,
-                        parts,
-                        layers: layers,
-                        error: false,
-                      ),
-                      literalBuilder: _dateTimeLiteral,
-                      segmentBuilder: _dateTimeSegment,
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                literalBuilder: _dateTimeLiteral,
+                segmentBuilder: _dateTimeSegment,
+              ),
+            ],
+          ),
+          child: FrostedDatePicker(
+            value: picker.calendar.selectedDate,
+            firstDate: widget.firstDate,
+            lastDate: widget.lastDate,
+            currentDate: widget.currentDate,
+            onChanged: picker.calendar.select,
+            onDisplayedMonthChanged: (m) => setState(() => _shown = m),
           ),
         ),
       ),
