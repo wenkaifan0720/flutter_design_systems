@@ -286,7 +286,7 @@ jobs:
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
-    # site examples' Stint tests (site/tool/stint_gate.sh). It runs on the released packages, as the site is deployed,
+    # site examples' tests (site/tool/stint_gate.sh). It runs on the released packages, as the site is deployed,
     # so it runs with the previews: when site/ or this workflow changes, by hand, and weekly, which also catches a
     # release that breaks an edition. Its parts run side by side; a share's last number is how many shares there are.
     name: Stint, ${{ matrix.name }}
@@ -298,7 +298,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {name: its code and its words in every look, part: examples}
+          - {name: "its code, words and keyboard in every look (1/2)", part: "examples:1/2"}
+          - {name: "its words and keyboard in every look (2/2)", part: "examples:2/2"}
           - {name: every look but Liquid Glass (1/2), part: "editions:1/2"}
           - {name: every look but Liquid Glass (2/2), part: "editions:2/2"}
           - {name: Liquid Glass (1/3), part: "liquid_glass:1/3"}

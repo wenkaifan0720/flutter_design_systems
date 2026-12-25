@@ -5,9 +5,9 @@
 #   bash site/tool/stint_gate.sh edition_dir ...     the analysis and these editions' suites
 #   bash site/tool/stint_gate.sh --part PART         one part of everything, as CI runs them side by side
 #
-# The parts: examples (the analysis and the site examples' tests), liquid_glass:I/N (the I-th of N shares of Liquid
-# Glass's tests, which take as long as all the others' together) and editions:I/N (the I-th of N shares of the other
-# suites). All shares of all parts together are everything.
+# The parts: examples:I/N (the I-th of N shares of the site examples' tests; the first has the analysis too),
+# liquid_glass:I/N (the same of Liquid Glass's tests, which take as long as all the others' together) and editions:I/N
+# (of the other suites). All shares of all parts together are everything.
 #
 # The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
 # writes them, so the checks run on a fresh checkout too.
@@ -15,8 +15,9 @@
 # 2. Every Stint test suite: stint_core and each edition, which runs the shared Today check in English and Arabic,
 #    then every edition's places in Chinese and Spanish at phone and desktop width, and every edition in each
 #    accent the Stint page offers, by day and night, and every edition's words whole at large text and at each line's
-#    end, notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar and
-#    nothing running off at the sizes the docs page gives Stint (site/examples/test).
+#    end, notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar,
+#    nothing running off at the sizes the docs page gives Stint, and the keyboard: Tab's way through the panes and
+#    back, the shortcuts and what is heard (all of site/examples/test).
 # Then build the site and run site/tool/stint_click_test.mjs (see site/study/README.md).
 set -euo pipefail
 
@@ -26,20 +27,25 @@ cd "$site"
 analysis=true
 examples=true
 share=()
+examples_share=()
 editions=(stint_core)
 for dir in study/*_ui; do editions+=("$(basename "$dir")"); done
 if [[ "${1:-}" == --part ]]; then
   part=${2:-}
-  if [[ ! "$part" =~ ^(examples|(liquid_glass|editions):([1-9])/([1-9]))$ ]] ||
-    [[ "${BASH_REMATCH[3]:-1}" -gt "${BASH_REMATCH[4]:-1}" ]]; then
-    echo "No part '$part': examples, liquid_glass:I/N or editions:I/N" >&2
+  if [[ ! "$part" =~ ^(examples|liquid_glass|editions):([1-9])/([1-9])$ ]] ||
+    [[ "${BASH_REMATCH[2]}" -gt "${BASH_REMATCH[3]}" ]]; then
+    echo "No part '$part': examples:I/N, liquid_glass:I/N or editions:I/N" >&2
     exit 2
   fi
-  index=$((${BASH_REMATCH[3]:-1} - 1))
-  total=${BASH_REMATCH[4]:-1}
+  index=$((BASH_REMATCH[2] - 1))
+  total=${BASH_REMATCH[3]}
   all=("${editions[@]}")
   editions=()
   case "$part" in
+    examples:*)
+      examples_share=(--total-shards "$total" --shard-index "$index")
+      ((index == 0)) || analysis=false
+      ;;
     liquid_glass:*)
       editions=(liquid_glass_design_ui)
       share=(--total-shards "$total" --shard-index "$index")
@@ -53,7 +59,7 @@ if [[ "${1:-}" == --part ]]; then
       done
       ;;
   esac
-  [[ "$part" == examples ]] || { analysis=false; examples=false; }
+  [[ "$part" == examples:* ]] || { analysis=false; examples=false; }
 elif [[ $# -gt 0 ]]; then
   editions=("$@")
   examples=false
@@ -79,8 +85,8 @@ for edition in ${editions[@]+"${editions[@]}"}; do
   if ! (cd "study/$edition" && flutter test --no-pub ${share[@]+"${share[@]}"}); then failed+=("$edition"); fi
 done
 if $examples; then
-  echo '== Tests: every edition in Chinese and Spanish, in every accent, its words whole, its notices placed, its tabs kept, its foot clear and every page in the docs frame'
-  if ! (cd examples && flutter test --no-pub test/stint_languages_test.dart test/stint_accent_test.dart test/stint_fit_test.dart test/stint_whole_words_test.dart test/stint_tabs_keep_state_test.dart test/stint_page_foot_test.dart test/stint_frame_test.dart); then failed+=(languages/accents/fit/words/tabs/foot/frame); fi
+  echo '== Tests: the site examples, every edition in every language and accent, its words, its panes and its keyboard'
+  if ! (cd examples && flutter test --no-pub ${examples_share[@]+"${examples_share[@]}"}); then failed+=(examples); fi
 fi
 if [[ ${#failed[@]} -gt 0 ]]; then
   echo "Failed suites: ${failed[*]}"
