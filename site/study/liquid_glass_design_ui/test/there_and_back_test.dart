@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart' show GlassSidebar, GlassTabBar;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
@@ -97,7 +98,7 @@ void main() {
   }
 
   for (final save in [true, false]) {
-    testWidgets('a task opened from Today goes back to its row in Tasks, also after the question about what was changed: ${save ? 'saved' : 'discarded'}', (t) async {
+    testWidgets('a task opened from Today goes back to its row in Today, also after the question about what was changed: ${save ? 'saved' : 'discarded'}', (t) async {
       await open(t, 'page=today', const Size(1440, 1300));
       await press(t, LogicalKeyboardKey.shiftLeft);
       const title = 'Hang the courtyard signs';
@@ -122,12 +123,44 @@ void main() {
       await press(t, LogicalKeyboardKey.enter);
       expect(back(), findsNothing);
       expect(ring()!.height, lessThan(60));
-      expect(ring()!.contains(t.getCenter(row(save ? 'Hang the signs' : title))), isTrue);
+      // Its row in Today's plan, the first that names it.
+      expect(ring()!.contains(t.getCenter(find.text(save ? 'Hang the signs' : title).hitTestable().first)), isTrue);
 
       // What was discarded is gone from the field too.
       await press(t, LogicalKeyboardKey.enter);
       expect(t.widget<EditableText>(find.byType(EditableText).first).controller.text, save ? 'Hang the signs' : title);
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
+  // The place chosen in the sidebar or the tabs.
+  Place? chosen(WidgetTester t) {
+    final side = find.byType(GlassSidebar<Place>);
+    if (side.evaluate().isNotEmpty) return t.widget<GlassSidebar<Place>>(side.first).value;
+    return Place.values[t.widget<GlassTabBar>(find.byType(GlassTabBar).first).index];
+  }
+
+  final inGuide = w.text(seedTasks().firstWhere((task) => task.project == 'guide' && !task.done).title);
+  for (final (name, query, (platform, size), title, place) in [
+    ('Today on a desktop', 'page=today', (TargetPlatform.macOS, const Size(1440, 1300)), 'Hang the courtyard signs', Place.today),
+    ('Today on a phone', 'page=today', (TargetPlatform.iOS, const Size(402, 874)), 'Hang the courtyard signs', Place.today),
+    ("a project's page on a desktop", 'page=project', (TargetPlatform.macOS, const Size(1440, 1300)), inGuide, Place.projects),
+  ]) {
+    testWidgets('a task opened from $name goes back there, its place chosen all the while', (t) async {
+      await open(t, query, size);
+      final kind = platform == TargetPlatform.macOS ? PointerDeviceKind.mouse : PointerDeviceKind.touch;
+      await t.ensureVisible(find.text(title).first);
+      await t.pumpAndSettle();
+      final was = t.getRect(row(title));
+      await t.tap(row(title), kind: kind);
+      await t.pumpAndSettle();
+      expect(back(), findsOneWidget);
+      if (platform == TargetPlatform.macOS) expect(chosen(t), place);
+      await t.tap(back(), kind: kind);
+      await t.pumpAndSettle();
+      expect(back(), findsNothing);
+      expect(chosen(t), place);
+      expect(t.getRect(row(title)), rectMoreOrLessEquals(was, epsilon: .5));
+    }, variant: TargetPlatformVariant.only(platform));
   }
 
   testWidgets('a new task that was discarded leaves no words for the next', (t) async {

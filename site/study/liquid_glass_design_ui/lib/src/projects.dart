@@ -28,41 +28,28 @@ extension _Projects on _Desk {
     return Builder(
       builder: (context) {
         final mac = _mac(context), columns = projectColumns(context), media = MediaQuery.of(context), rtl = Directionality.of(context) == TextDirection.rtl;
-        return FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: FocusTraversalOrder(
-                  order: const NumericFocusOrder(1),
-                  child: FocusTraversalGroup(
-                    child: _fade(c.projectView, switch (c.projectView) {
-                      ProjectView.team => mac ? macTeam() : _team(),
-                      ProjectView.projects => columns ? projectBesideList() : projectList(),
-                    }),
-                  ),
-                ),
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: _fade(c.projectView, switch (c.projectView) {
+                ProjectView.team => mac ? macTeam() : _team(),
+                ProjectView.projects => columns ? projectBesideList() : projectList(),
+              }),
+            ),
+            // As wide as the list where that stands beside a page.
+            PositionedDirectional(
+              start: 0,
+              end: columns ? null : 0,
+              width: columns ? _edgeOf(context) + _listWide : null,
+              top: 0,
+              bottom: 0,
+              child: MediaQuery(
+                data: !columns ? media : media.copyWith(padding: rtl ? media.padding.copyWith(left: 0) : media.padding.copyWith(right: 0)),
+                // Built once the view under it is laid out, which starts scrolled as the one before it was.
+                child: LayoutBuilder(builder: (context, _) => mac ? macProjectsBar(_edgeOf(context)) : _projectsBar(column: columns)),
               ),
-              // As wide as the list where that stands beside a page.
-              PositionedDirectional(
-                start: 0,
-                end: columns ? null : 0,
-                width: columns ? _edgeOf(context) + _listWide : null,
-                top: 0,
-                bottom: 0,
-                child: FocusTraversalOrder(
-                  order: const NumericFocusOrder(0),
-                  child: FocusTraversalGroup(
-                    child: MediaQuery(
-                      data: !columns ? media : media.copyWith(padding: rtl ? media.padding.copyWith(left: 0) : media.padding.copyWith(right: 0)),
-                      // Built once the view under it is laid out, which starts scrolled as the one before it was.
-                      child: LayoutBuilder(builder: (context, _) => mac ? macProjectsBar(_edgeOf(context)) : _projectsBar(column: columns)),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         );
       },
     );
@@ -278,7 +265,7 @@ extension _Projects on _Desk {
       ),
       _Section(
         header: w.hoursToDate,
-        child: SizedBox(height: 200, child: LayoutBuilder(builder: (context, box) => _hoursChart(id, box.maxWidth))),
+        child: SizedBox(height: _chartHigh(context, 200), child: LayoutBuilder(builder: (context, box) => _hoursChart(id, box.maxWidth))),
       ),
       // The people on it together, its lead named; a tap shows the team's work, task and week.
       GlassListSection(
@@ -308,8 +295,8 @@ extension _Projects on _Desk {
       GlassAvatar(key: ValueKey('person-$person'), size: size, initials: c.personName(person).split(' ').map((s) => s.characters.first).join());
 
   /// The hours to date week by week, on the budget's band. Each week is named under the plot where every name fits its share of the
-  /// width; where they don't, as on a phone, x runs in days from the first week and is named only on the chart's own ticks, so no name is
-  /// cut short.
+  /// width; where they don't, as on a phone, x runs in days from the first week and is named only on the chart's own ticks. Large text
+  /// cuts those names short of the next one, as Apple's charts do.
   Widget _hoursChart(String id, double width) {
     final plan = c.planOf(id), used = c.minutesOn(id), chart = c.chartOf(id), weeks = chart.labels.length;
     // The axis's words: 11 points beside a body of 17, and about three quarters of the body as the text grows past it.

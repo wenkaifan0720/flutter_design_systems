@@ -31,7 +31,7 @@ void main() {
 
   Rect key(WidgetTester tester, String label) => tester.getRect(find.descendant(of: bar, matching: find.bySemanticsLabel(label)).first);
 
-  // The views in the bar, in the middle between the bar's two ends and as high as its keys.
+  // The views in the bar, in the middle between the bar's two ends, 48 high round the line of its keys of 44, as on an iPad.
   void inTheMiddle(WidgetTester tester, StintWords w, String where) {
     expect(
       find.descendant(of: bar, matching: views),
@@ -47,11 +47,8 @@ void main() {
     }
     expect(it.center.dx, closeTo(page.center.dx, .6), reason: where);
     expect(it.center.dy, closeTo(back.center.dy, .6), reason: where);
-    expect(
-      it.height,
-      closeTo(tester.getSize(find.descendant(of: bar, matching: find.byType(GlassButtonGroup)).first).height, .6),
-      reason: where,
-    );
+    expect(tester.getSize(find.descendant(of: bar, matching: find.byType(GlassButtonGroup)).first).height, 44, reason: where);
+    expect(it.height, 48, reason: where);
     expect(it.width, lessThanOrEqualTo(tester.renderObject<RenderBox>(views).getMaxIntrinsicWidth(double.infinity) + .1), reason: where);
     expect(it.overlaps(back), isFalse, reason: where);
   }

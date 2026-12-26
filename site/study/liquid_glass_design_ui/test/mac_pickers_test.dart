@@ -22,7 +22,7 @@ void main() {
         final w = StintWords(language);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);
-        for (final (page, count) in const [('settings', 4), ('detail', 2), ('tasks', 1)]) {
+        for (final (page, count) in const [('settings', 5), ('detail', 2), ('tasks', 1)]) {
           for (final size in const [Size(1440, 1200), Size(1024, 1200)]) {
             tester.view.physicalSize = size;
             final launch = StintLaunch.fromUri(Uri.parse('https://stint.example/?page=$page&lang=${language.name}&scale=$scale'));

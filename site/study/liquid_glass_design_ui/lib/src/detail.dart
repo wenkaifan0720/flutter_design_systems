@@ -599,8 +599,9 @@ class _ViewerState extends State<_Viewer> {
                       curve: Curves.easeOutCubic,
                       padding: wide && !bare
                           ? EdgeInsets.only(
-                              top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height + 8,
-                              bottom: GlassBarPlace.bottom.height + math.max(MediaQuery.paddingOf(context).bottom - 6, 12) + 8,
+                              // The bars are 44 high, a Mac's glass of 36 in their middle, and lie on the safe area's edges or 10 from the window's.
+                              top: math.max(GlassNavigationBar.topOf(context), 10) + 44 + 8,
+                              bottom: 44 + math.max(MediaQuery.paddingOf(context).bottom, 10) + 8,
                             )
                           : EdgeInsets.zero,
                       child: RawCarousel(

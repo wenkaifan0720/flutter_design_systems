@@ -130,6 +130,9 @@ void main() {
       // The magnifier as large as an iPad's: 21 points at the usual size, 26 from xxLarge.
       final glyph = find.descendant(of: said(w.commands), matching: find.byType(CustomPaint)).last;
       expect(tester.getSize(glyph).height, closeTo(ink, .01), reason: '$scale');
+      // And the question mark: 20.5 points high at the usual size, 25 from xxLarge.
+      final asks = find.descendant(of: said(w.takeTour), matching: find.byType(CustomPaint)).last;
+      expect(tester.getSize(asks).height, closeTo(20.5 * ink / 21, .1), reason: '$scale');
     }
   });
 

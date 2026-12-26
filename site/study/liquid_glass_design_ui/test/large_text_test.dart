@@ -42,5 +42,23 @@ void main() {
     final usual = mark();
     await open(tester, 'tasks');
     expect(mark(), closeTo(2 * usual, .5));
+    // And stays on its line.
+    final sign = tester.getRect(find.byIcon(CupertinoIcons.exclamationmark).first);
+    final name = tester.getRect(
+      find.descendant(
+        of: find.ancestor(of: find.byIcon(CupertinoIcons.exclamationmark).first, matching: find.byType(Row)).first,
+        matching: find.byType(Text),
+      ),
+    );
+    expect(sign.center.dy, inInclusiveRange(name.top, name.bottom));
+    expect(sign.left, greaterThan(name.right));
+  });
+
+  testWidgets("a chart is higher by what the words round it grow", (tester) async {
+    double high() => tester.getSize(find.byType(GlassBarChart).first).height;
+    await open(tester, 'time', text: 1);
+    final usual = high();
+    await open(tester, 'time');
+    expect(high() - usual, 60);
   });
 }

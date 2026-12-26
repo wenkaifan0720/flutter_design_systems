@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_liquid_glass_design/stint_liquid_glass_design.dart';
-import 'package:ui_core/ui_core.dart' show rawLoadFonts;
+import 'package:ui_core/ui_core.dart' show RawCarousel, rawLoadFonts;
 
 // From 600 to 1,024 points the tabs along the top hold every place, so there is no sidebar, nor a button for one; what the sidebar's More
 // has is on the pages. In the face the app draws in: the test's own is so wide that the tabs would go to the foot.
@@ -98,4 +98,23 @@ void main() {
     expect(find.byType(GlassSidebar<Place>), findsNothing);
     expect(tester.widget<GlassTabBar>(find.byType(GlassTabBar)).index, Place.time.index);
   }, variant: platforms);
+
+  testWidgets('a picture in the viewer is 8 clear of the glass of both bars, with safe areas or none', (tester) async {
+    for (final (head, foot) in const [(0.0, 0.0), (24.0, 20.0)]) {
+      const size = Size(1194, 834);
+      await open(tester, 'page=detail', size);
+      tester.view.padding = tester.view.viewPadding = FakeViewPadding(top: head, bottom: foot);
+      await tester.pumpAndSettle();
+      final name = find.text(w.text(seedAttachments()[2].name));
+      await tester.ensureVisible(name);
+      await tester.pumpAndSettle();
+      await tester.tap(name);
+      await tester.pumpAndSettle();
+      final keys = tester.getRect(find.descendant(of: find.byType(GlassToolbar), matching: find.byType(GlassButtonGroup)).first);
+      expect((keys.height, keys.bottom), (44, size.height - (foot > 0 ? foot : 10)));
+      final close = tester.getRect(find.ancestor(of: said(w.close), matching: find.byType(GlassButtonGroup)));
+      final picture = tester.getRect(find.byType(RawCarousel));
+      expect((picture.top, picture.bottom), (close.bottom + 8, keys.top - 8), reason: 'with $head over it and $foot under it');
+    }
+  }, variant: const TargetPlatformVariant({TargetPlatform.iOS}));
 }

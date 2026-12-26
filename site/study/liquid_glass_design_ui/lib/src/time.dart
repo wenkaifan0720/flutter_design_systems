@@ -90,7 +90,13 @@ extension _Time on _Desk {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            GlassGauge(value: progress.hours, max: progress.scale, label: Text(w.weekTarget), valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center), semanticLabel: w.weekTarget),
+            GlassGauge(
+              value: progress.hours,
+              max: progress.scale,
+              label: Text(w.weekTarget),
+              valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center),
+              semanticLabel: w.weekTarget,
+            ),
             // Centred, as the gauge's name and value are (SwiftUI's Gauge in a Form).
             Text(
               w.toTarget(total, s.weekTarget),
@@ -103,7 +109,7 @@ extension _Time on _Desk {
       const SizedBox(height: 12),
       _Card(
         child: SizedBox(
-          height: 180,
+          height: _chartHigh(context, 180),
           child: GlassBarChart(
             semanticLabel: w.hoursWorked,
             categories: _weekNames(week),
@@ -191,7 +197,7 @@ extension _Time on _Desk {
                 children: [
                   Text(c.estimateSpoken, style: const TextStyle(fontWeight: FontWeight.w600)),
                   SizedBox(
-                    height: 220,
+                    height: _chartHigh(context, 220),
                     child: GlassScatterChart(
                       semanticLabel: w.estimateAndActualHelp,
                       series: [

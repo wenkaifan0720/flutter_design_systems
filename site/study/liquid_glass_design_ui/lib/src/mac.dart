@@ -115,11 +115,13 @@ class _MacCard extends StatelessWidget {
       if (header case final header?)
         Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(_Mac.inset, 0, _Mac.inset, 8),
-          child: Row(
+          // The note at the end of the heading's line, or under it where they don't both fit on one.
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 12,
             children: [
-              Expanded(
-                child: Semantics(header: true, child: Text(header, style: _Mac.headline)),
-              ),
+              Semantics(header: true, child: Text(header, style: _Mac.headline)),
               if (note case final note?) Text(note, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
             ],
           ),
@@ -345,8 +347,8 @@ class _MacRow extends StatelessWidget {
                 width: MediaQuery.textScalerOf(context).scale(trailingWide),
                 child: Align(alignment: AlignmentDirectional.centerEnd, child: trailing),
               ),
-            ] else
-              ?trailing,
+            ] else if (trailing case final trailing?)
+              Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: trailing),
           ],
         ),
       ),
@@ -422,22 +424,20 @@ extension _MacPages on _Desk {
           final (start, end) = bar ? (side, side) : (_Mac.gap, 2 * over + _Mac.gap);
           final showSide = bar && sidebarKey(context) && !projectColumns(context);
           final corner = showSide && over >= 60;
-          return _BarThenPage(
+          return Stack(
             children: [
               Positioned.fill(
-                child: _BarThenPage.page(
-                  Padding(
-                    padding: EdgeInsets.only(left: safe.left, right: safe.right),
-                    child: DefaultTextStyle.merge(
-                      style: _Mac.body,
-                      child: fills != null
-                          ? fills(side)
-                          : SingleChildScrollView(
-                              controller: scroll,
-                              padding: EdgeInsetsDirectional.fromSTEB(start, 72, end, 28),
-                              child: body!(room - 2 * side, box.maxHeight - 100),
-                            ),
-                    ),
+                child: Padding(
+                  padding: EdgeInsets.only(left: safe.left, right: safe.right),
+                  child: DefaultTextStyle.merge(
+                    style: _Mac.body,
+                    child: fills != null
+                        ? fills(side)
+                        : SingleChildScrollView(
+                            controller: scroll,
+                            padding: EdgeInsetsDirectional.fromSTEB(start, 72, end, 28),
+                            child: body!(room - 2 * side, box.maxHeight - 100),
+                          ),
                   ),
                 ),
               ),
@@ -446,36 +446,34 @@ extension _MacPages on _Desk {
                   top: 0,
                   left: 0,
                   right: 0,
-                  child: _BarThenPage.bar(
-                    MediaQuery(
-                      data: media.copyWith(
-                        padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
-                      ),
-                      child: GlassNavigationBar(
-                        controller: scroll,
-                        title: middle == null ? null : Semantics(label: title, child: middle),
-                        leading: [
-                          if (showSide && !corner) sidebarButton(),
-                          ...leading,
-                          Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // With something in the middle that says the title, it is heard there.
-                              ExcludeSemantics(
-                                excluding: middle != null,
-                                child: Semantics(header: true, child: Text(title, style: _Mac.name)),
-                              ),
-                              if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
-                            ],
-                          ),
-                        ],
-                        trailing: trailing,
-                      ),
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      padding: safe.copyWith(left: safe.left + side - 10, right: safe.right + side - 10),
+                    ),
+                    child: GlassNavigationBar(
+                      controller: scroll,
+                      title: middle == null ? null : Semantics(label: title, child: middle),
+                      leading: [
+                        if (showSide && !corner) sidebarButton(),
+                        ...leading,
+                        Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // With something in the middle that says the title, it is heard there.
+                            ExcludeSemantics(
+                              excluding: middle != null,
+                              child: Semantics(header: true, child: Text(title, style: _Mac.name)),
+                            ),
+                            if (subtitle != null) Text(subtitle, style: _Mac.small.copyWith(color: _Mac.second.at(context))),
+                          ],
+                        ),
+                      ],
+                      trailing: trailing,
                     ),
                   ),
                 ),
-              if (corner) PositionedDirectional(top: safe.top + 14, start: 10, child: _BarThenPage.bar(sidebarButton())),
+              if (corner) PositionedDirectional(top: safe.top + 14, start: 10, child: sidebarButton()),
               // The closed hand wherever the pointer goes while it holds a row.
               Positioned.fill(
                 child: ValueListenableBuilder(
@@ -580,9 +578,11 @@ extension _MacPages on _Desk {
                   if (running) Text('${c.projectName(task.project)}${w.dot}${w.since(timer.start)}', style: _Mac.small.copyWith(color: soft)),
                 ],
               ),
-              Row(
-                mainAxisSize: MainAxisSize.min,
+              // The keys go under the time where large text leaves no room beside it.
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: 8,
+                runSpacing: 8,
                 children: [
                   Padding(
                     padding: const EdgeInsetsDirectional.only(end: 8),
@@ -596,12 +596,14 @@ extension _MacPages on _Desk {
                       );
                     }),
                   ),
-                  if (running) GlassButton(tint: _Ink.red.at(context), icon: const Icon(CupertinoIcons.stop_fill), onPressed: c.stopTimer, child: Text(w.stopTimer)),
-                  GlassButton(
-                    tint: running ? null : _Ink.accent(context),
-                    icon: running ? null : const Icon(CupertinoIcons.play_fill),
-                    onPressed: pick,
-                    child: Text(running ? w.switchTask : w.startTimer),
+                  if (running) mainKey(GlassButton(tint: _Ink.red.at(context), icon: const Icon(CupertinoIcons.stop_fill), onPressed: c.stopTimer, child: Text(w.stopTimer))),
+                  mainKey(
+                    GlassButton(
+                      tint: running ? null : _Ink.accent(context),
+                      icon: running ? null : const Icon(CupertinoIcons.play_fill),
+                      onPressed: pick,
+                      child: Text(running ? w.switchTask : w.startTimer),
+                    ),
                   ),
                 ],
               ),
@@ -720,44 +722,47 @@ extension _MacPages on _Desk {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (i > 0) const _MacLine(start: 27),
-              _MacRow(
-                leading: _macCheck(task),
-                title: w.text(task.title),
-                beside: c.projectName(task.project),
-                muted: task.done,
-                onTap: () => open(task),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  spacing: 2,
-                  children: [
-                    if (c.data.timer?.taskId == task.id)
-                      Icon(CupertinoIcons.stopwatch_fill, size: 14, applyTextScaling: true, color: _Ink.orange.at(context), semanticLabel: w.runningTimer),
-                    ReorderableDragStartListener(
-                      index: i,
-                      // A press on the handle alone is not one on the row.
-                      child: GestureDetector(
-                        excludeFromSemantics: true,
-                        onTap: () {},
-                        child: Listener(
-                          onPointerDown: (_) => _macHeld.value = true,
-                          onPointerUp: (_) => _macHeld.value = false,
-                          onPointerCancel: (_) => _macHeld.value = false,
-                          child: MouseRegion(
-                            cursor: SystemMouseCursors.grab,
-                            child: SizedBox(
-                              width: 22,
-                              height: 22,
-                              child: Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: Icon(CupertinoIcons.line_horizontal_3, size: 14, applyTextScaling: true, color: soft),
+              if (i > 0) _MacLine(start: 27 * _markGrown),
+              _led(
+                task.id,
+                _MacRow(
+                  leading: _macCheck(task),
+                  title: w.text(task.title),
+                  beside: c.projectName(task.project),
+                  muted: task.done,
+                  onTap: () => open(task),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    spacing: 2,
+                    children: [
+                      if (c.data.timer?.taskId == task.id)
+                        Icon(CupertinoIcons.stopwatch_fill, size: 14, applyTextScaling: true, color: _Ink.orange.at(context), semanticLabel: w.runningTimer),
+                      ReorderableDragStartListener(
+                        index: i,
+                        // A press on the handle alone is not one on the row.
+                        child: GestureDetector(
+                          excludeFromSemantics: true,
+                          onTap: () {},
+                          child: Listener(
+                            onPointerDown: (_) => _macHeld.value = true,
+                            onPointerUp: (_) => _macHeld.value = false,
+                            onPointerCancel: (_) => _macHeld.value = false,
+                            child: MouseRegion(
+                              cursor: SystemMouseCursors.grab,
+                              child: SizedBox(
+                                width: 22,
+                                height: 22,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerEnd,
+                                  child: Icon(CupertinoIcons.line_horizontal_3, size: 14, applyTextScaling: true, color: soft),
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
@@ -767,19 +772,28 @@ extension _MacPages on _Desk {
     );
   }
 
-  /// A task's check, 17 across.
-  Widget _macCheck(Task task) => SizedBox(
-    width: 17,
-    height: 22,
-    child: OverflowBox(
-      maxWidth: double.infinity,
-      maxHeight: double.infinity,
-      child: GlassCheckCircle(
-        value: task.done,
-        style: GlassCheckCircleStyle.completion,
-        semanticLabel: w.text(task.title),
-        onChanged: (done) => c.changeTasks([task.id], done: done),
-      ),
+  /// How much larger a round mark is than at the usual size of text: it grows with the text, up to half as large again.
+  double get _markGrown => (MediaQuery.textScalerOf(context).scale(13) / 13).clamp(1.0, 1.5);
+
+  /// A round mark at the start of a row, 17 across, and the room between it and the row's words, which grows with it.
+  Widget _macMark(Widget circle) => SizedBox(
+    // Without the 10 that a row leaves after what leads it.
+    width: 27 * _markGrown - 10,
+    height: 22 * _markGrown,
+    // The circle keeps 4 round it for the keyboard's ring; they lie outside the column, so the circle starts where the row does.
+    child: Transform.translate(
+      offset: Offset(Directionality.of(context) == TextDirection.rtl ? 4 : -4, 0),
+      child: OverflowBox(alignment: AlignmentDirectional.centerStart, maxWidth: double.infinity, maxHeight: double.infinity, child: circle),
+    ),
+  );
+
+  /// A task's check.
+  Widget _macCheck(Task task) => _macMark(
+    GlassCheckCircle(
+      value: task.done,
+      style: GlassCheckCircleStyle.completion,
+      semanticLabel: w.text(task.title),
+      onChanged: (done) => c.changeTasks([task.id], done: done),
     ),
   );
 
@@ -806,7 +820,7 @@ extension _MacPages on _Desk {
     children: [
       if (c.laterThisWeek.isEmpty) _MacRow(title: w.allClear),
       for (final task in c.laterThisWeek)
-        _MacRow(leading: _macWhen(w.weekday(task.due), 82), title: w.text(task.title), beside: c.projectName(task.project), onTap: () => open(task)),
+        _led(task.id, _MacRow(leading: _macWhen(w.weekday(task.due), 82), title: w.text(task.title), beside: c.projectName(task.project), onTap: () => open(task))),
     ],
   );
 
@@ -820,7 +834,7 @@ extension _MacPages on _Desk {
       header: w.nextWeek,
       children: [
         for (final task in tasks.take(rows))
-          _MacRow(leading: _macWhen(w.weekday(task.due), 82), title: w.text(task.title), beside: c.projectName(task.project), onTap: () => open(task)),
+          _led(task.id, _MacRow(leading: _macWhen(w.weekday(task.due), 82), title: w.text(task.title), beside: c.projectName(task.project), onTap: () => open(task))),
       ],
     );
   }
@@ -853,8 +867,10 @@ extension _MacPages on _Desk {
           _MacRow(
             title: w.eventAction(event, c.personName(event.person)),
             under: w.text(event.subject),
+            // Large words need the row's whole width: when it was goes after what it was about.
+            beside: largeText(context) ? w.timeAgo(event.at, now.data!) : null,
             onTap: _opens(_named(event.subject)),
-            trailing: Text(w.timeAgo(event.at, now.data!), style: _Mac.small.copyWith(color: _Mac.second.at(context))),
+            trailing: largeText(context) ? null : Text(w.timeAgo(event.at, now.data!), style: _Mac.small.copyWith(color: _Mac.second.at(context))),
           ),
       ],
     ),
@@ -1034,7 +1050,7 @@ extension _MacPages on _Desk {
         child: Row(
           children: [
             SizedBox(
-              width: 27,
+              width: 27 * _markGrown,
               child: Align(alignment: AlignmentDirectional.centerStart, child: lead),
             ),
             for (final id in columns)
@@ -1159,15 +1175,7 @@ extension _MacPages on _Desk {
   );
 
   Widget _macPick(bool picked, VoidCallback toggle) => ExcludeSemantics(
-    child: SizedBox(
-      width: 17,
-      height: 22,
-      child: OverflowBox(
-        maxWidth: double.infinity,
-        maxHeight: double.infinity,
-        child: GlassCheckCircle(value: picked, onChanged: (_) => toggle()),
-      ),
-    ),
+    child: _macMark(GlassCheckCircle(value: picked, onChanged: (_) => toggle())),
   );
 
   /// The list beside a project: clients that fold, their projects under them.
@@ -1338,10 +1346,14 @@ extension _MacPages on _Desk {
           final hours = _MacCard(
             header: w.hoursToDate,
             padding: const EdgeInsets.fromLTRB(12, 14, 10, 8),
-            child: SizedBox(height: 220, child: LayoutBuilder(builder: (context, box) => _hoursChart(id, box.maxWidth))),
+            child: SizedBox(
+              height: _chartHigh(context, 220),
+              child: LayoutBuilder(builder: (context, box) => _hoursChart(id, box.maxWidth)),
+            ),
           );
           final wide = [stage, hours, _macProjectTasks(id)], side = [_macBudget(id, plan), _macPeople(plan)];
-          return width >= 640
+          // Larger words need as much more room to stand in two columns.
+          return width >= MediaQuery.textScalerOf(context).scale(640)
               ? _macColumns([(9, wide), (5, side)])
               : _macColumns([
                   (1, [stage, ...side, hours, _macProjectTasks(id)]),
@@ -1363,16 +1375,23 @@ extension _MacPages on _Desk {
         constraints: const BoxConstraints(minHeight: _Mac.row),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _Mac.inset, vertical: 4),
-          child: Row(
-            children: [
-              SizedBox(
-                width: wide,
-                child: Text(name, style: _Mac.body.copyWith(color: _Mac.second.at(context))),
-              ),
-              Expanded(
-                child: Align(alignment: AlignmentDirectional.centerStart, child: value),
-              ),
-            ],
+          child: Align(
+            heightFactor: 1,
+            child: Row(
+              // Typed words stand on the name's line; a control's middle is the name's.
+              crossAxisAlignment: bare ? CrossAxisAlignment.baseline : CrossAxisAlignment.center,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                SizedBox(
+                  width: wide,
+                  // A field's line height: a line's foot is drawn on a whole point of its box, so in boxes of two heights the two words part.
+                  child: Text(name, style: bare ? _Mac.body.copyWith(height: 1.2) : _Mac.body),
+                ),
+                Expanded(
+                  child: Align(alignment: AlignmentDirectional.centerStart, child: value),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -1857,7 +1876,7 @@ extension _MacPages on _Desk {
           note: w.duration(total),
           padding: const EdgeInsets.fromLTRB(12, 14, 10, 8),
           child: SizedBox(
-            height: 170,
+            height: _chartHigh(context, 170),
             child: GlassBarChart(
               semanticLabel: w.hoursWorked,
               categories: [for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i))],
@@ -1992,7 +2011,7 @@ extension _MacPages on _Desk {
                   children: [
                     Text(c.estimateSpoken),
                     SizedBox(
-                      height: 220,
+                      height: _chartHigh(context, 220),
                       child: GlassScatterChart(
                         semanticLabel: w.estimateAndActualHelp,
                         series: [
@@ -2047,6 +2066,19 @@ extension _MacPages on _Desk {
                     labelOf: w.glassStyleName,
                     label: w.glass,
                     onChanged: (v) => glassStyle.value = v,
+                  ),
+                ),
+              ),
+              set(
+                w.glassParts,
+                ListenableBuilder(
+                  listenable: glassParts,
+                  builder: (context, _) => _macPicker<GlassParts>(
+                    value: glassParts.value,
+                    options: GlassParts.values,
+                    labelOf: w.glassPartsName,
+                    label: w.glassParts,
+                    onChanged: (v) => glassParts.value = v,
                   ),
                 ),
               ),

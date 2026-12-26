@@ -91,22 +91,22 @@ extension _Today on _Desk {
     final large = largeText(context), wide = _tabsFor(context) != _Tabs.bar;
     // On a wide window at the large control size, as the iPad's (50 high).
     final size = wide ? GlassButtonSize.large : GlassButtonSize.medium;
-    final stop = GlassButton(
+    final stop = mainKey(GlassButton(
       key: const ValueKey('today-action-first'),
       size: size,
       tint: _Ink.red.at(context),
       icon: const Icon(CupertinoIcons.stop_fill),
       onPressed: c.stopTimer,
       child: Text(w.stopTimer),
-    );
-    final change = GlassButton(
+    ));
+    final change = mainKey(GlassButton(
       key: const ValueKey('today-action-last'),
       size: size,
       tint: running ? null : _Ink.accent(context),
       icon: running ? null : const Icon(CupertinoIcons.play_fill),
       onPressed: pick,
       child: Text(running ? w.switchTask : w.startTimer),
-    );
+    ));
     // On a wide window the keys hug their words at the card's leading inset, 12 apart (Stop 116 wide, Switch task 127.5).
     final keys = wide
         ? Wrap(spacing: 12, runSpacing: 10, children: [if (running) stop, change])
@@ -240,36 +240,39 @@ extension _Today on _Desk {
       labelOf: (task) => w.text(task.title),
       grabberLabel: w.dragToMove,
       onReorder: c.movePlan,
-      itemBuilder: (context, task, grabber) => GlassListRow(
-        key: ValueKey('plan-${task.id}'),
-        leading: KeyedSubtree(
-          key: ValueKey('today-plan-lead-${task.id}'),
-          child: GlassCheckCircle(
-            value: task.done,
-            style: GlassCheckCircleStyle.completion,
-            semanticLabel: w.text(task.title),
-            onChanged: (done) => c.changeTasks([task.id], done: done),
+      itemBuilder: (context, task, grabber) => _led(
+        task.id,
+        GlassListRow(
+          key: ValueKey('plan-${task.id}'),
+          leading: KeyedSubtree(
+            key: ValueKey('today-plan-lead-${task.id}'),
+            child: GlassCheckCircle(
+              value: task.done,
+              style: GlassCheckCircleStyle.completion,
+              semanticLabel: w.text(task.title),
+              onChanged: (done) => c.changeTasks([task.id], done: done),
+            ),
           ),
-        ),
-        title: Text(w.text(task.title), style: task.done ? TextStyle(color: muted) : null),
-        subtitle: Text(c.projectName(task.project)),
-        onTap: _opens(task),
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 4,
-          children: [
-            if (c.data.timer?.taskId == task.id)
-              Icon(
-                CupertinoIcons.stopwatch_fill,
-                key: const ValueKey('today-plan-running'),
-                size: 18,
-                applyTextScaling: true,
-                color: _Ink.orange.at(context),
-                semanticLabel: w.runningTimer,
-              ),
-            // A touch on the grabber alone is not one on the row.
-            GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
-          ],
+          title: Text(w.text(task.title), style: task.done ? TextStyle(color: muted) : null),
+          subtitle: Text(c.projectName(task.project)),
+          onTap: _opens(task),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 4,
+            children: [
+              if (c.data.timer?.taskId == task.id)
+                Icon(
+                  CupertinoIcons.stopwatch_fill,
+                  key: const ValueKey('today-plan-running'),
+                  size: 18,
+                  applyTextScaling: true,
+                  color: _Ink.orange.at(context),
+                  semanticLabel: w.runningTimer,
+                ),
+              // A touch on the grabber alone is not one on the row.
+              GestureDetector(excludeFromSemantics: true, onTap: () {}, child: grabber),
+            ],
+          ),
         ),
       ),
     );
@@ -303,12 +306,15 @@ extension _Today on _Desk {
         children: [
           if (later.isEmpty) GlassListRow(title: Text(w.allClear)),
           for (final task in later)
-            GlassListRow(
-              leading: Icon(CupertinoIcons.calendar, key: ValueKey('today-later-lead-${task.id}'), color: muted),
-              title: Text(w.text(task.title)),
-              subtitle: Text('${w.weekday(task.due)}${w.dot}${c.projectName(task.project)}'),
-              accessory: GlassRowAccessory.chevron,
-              onTap: () => open(task),
+            _led(
+              task.id,
+              GlassListRow(
+                leading: Icon(CupertinoIcons.calendar, key: ValueKey('today-later-lead-${task.id}'), color: muted),
+                title: Text(w.text(task.title)),
+                subtitle: Text('${w.weekday(task.due)}${w.dot}${c.projectName(task.project)}'),
+                accessory: GlassRowAccessory.chevron,
+                onTap: () => open(task),
+              ),
             ),
         ],
       ),

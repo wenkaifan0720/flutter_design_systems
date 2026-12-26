@@ -140,8 +140,11 @@ class _AppState extends State<StintLiquidGlassDesign> {
                 ),
                 child: _Sizes(
                   child: ListenableBuilder(
-                    listenable: Listenable.merge([glassStyle, glassAmount]),
-                    builder: (context, _) => GlassHost(
+                    listenable: Listenable.merge([glassStyle, glassAmount, glassParts]),
+                    // Off glass everywhere but on the main keys, which have settings of their own (see mainKey).
+                    builder: (context, _) => GlassSettings(
+                      glass: glassParts.value != GlassParts.main,
+                      child: GlassHost(
                       brightness: asked,
                       accent: siteAccent(s.accent),
                       style: glassStyles[glassStyle.value],
@@ -149,6 +152,7 @@ class _AppState extends State<StintLiquidGlassDesign> {
                       color: (_mac(context) ? _Mac.ground : _Ink.ground).of(dark),
                       textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                       child: StintTapTargets(settings: s, child: child!),
+                      ),
                     ),
                   ),
                 ),
@@ -184,6 +188,27 @@ final glassAmount = ValueNotifier<double>(switch (double.tryParse(Uri.base.query
   null => 0,
 });
 
+/// Which parts are glass, to try one part's own settings: all, only the main keys (Start, Switch and Stop on Today), or all but the
+/// tabs, which are as glass is with Reduce Transparency then. The link's `parts` (`?parts=main`, `?parts=tabs`), else all.
+enum GlassParts { all, main, tabs }
+
+/// The parts in force, as [GlassParts] says.
+final glassParts = ValueNotifier(switch (Uri.base.queryParameters['parts']) {
+  'main' => GlassParts.main,
+  'tabs' => GlassParts.tabs,
+  _ => GlassParts.all,
+});
+
+/// [key], one of the main keys: glass also where nothing else is ([GlassParts.main]).
+Widget mainKey(Widget key) => GlassSettings(glass: true, child: key);
+
+/// [tabs], the tab bar, its strip or the sidebar of tabs: not glass where [GlassParts.tabs] is in force.
+Widget tabsGlass(Widget tabs) => ValueListenableBuilder(
+  valueListenable: glassParts,
+  builder: (context, parts, child) => GlassSettings(glass: parts == GlassParts.tabs ? false : null, child: child!),
+  child: tabs,
+);
+
 /// The style in force: the link's `glass` (`?glass=soap`, say: a name of [glassStyles] or the start of one), else the site's preset, else
 /// Default.
 final glassStyle = ValueNotifier(_styleNamed(Uri.base.queryParameters['glass']) ?? 'Default');
@@ -218,6 +243,16 @@ extension _GlassStyleWords on StintWords {
 
   /// The setting's name.
   String get glass => _say('Glass', 'الزجاج', '玻璃', 'Vidrio');
+
+  /// The setting of [GlassParts].
+  String get glassParts => _say('Glass on', 'الزجاج في', '玻璃用于', 'Vidrio en');
+
+  /// One of [GlassParts] by its name.
+  String glassPartsName(GlassParts parts) => switch (parts) {
+    GlassParts.all => _say('Everything', 'كل شيء', '全部', 'Todo'),
+    GlassParts.main => _say('Main buttons only', 'الأزرار الرئيسية فقط', '仅主要按钮', 'Solo los botones principales'),
+    GlassParts.tabs => _say('All but the tabs', 'كل شيء عدا علامات التبويب', '除标签栏外全部', 'Todo menos las pestañas'),
+  };
 
   /// A style of [glassStyles] by its name there.
   String glassStyleName(String name) => switch (name) {
@@ -288,7 +323,7 @@ class _Desk extends State<_Workspace> {
       p: switch (p) {
         Place.tasks => _ScrollFrom(() => listStart),
         Place.projects => _ScrollFrom(() => math.max(listStart, _scrolledOf(teamScroll))),
-        _ => ScrollController(),
+        _ => _ScrollFrom(() => listStart),
       },
   };
 
@@ -369,7 +404,7 @@ class _Desk extends State<_Workspace> {
   // The projects under their clients, which open and which chosen; each client's fold in the outline; the page beside them while none is open.
   late final projectTree = ProjectTree(c, RawTreeController<String>.new);
   final clientFolds = <String, ExpansibleController>{};
-  final projectScroll = ScrollController();
+  late final projectScroll = _ScrollFrom(() => listStart);
 
   // The calendar of the open project's dates, and the stretch picked on it.
   bool datesOpen = false;
@@ -483,15 +518,21 @@ class _Desk extends State<_Workspace> {
   }
 
   Future<void> open(Task t) async {
-    if (c.draft?.task.id != t.id && await mayLeave() && mounted) _goIn(Place.tasks, () => c.openTask(t));
+    if (c.draft?.task.id != t.id && await mayLeave() && mounted) _goIn(() => c.openTask(t));
   }
 
+  // Back to where the task was opened from: Today, a project's page, Tasks.
   Future<void> back() async {
     final id = c.draft?.task.id;
-    if (await mayLeave() && mounted) _comeBack(id, () => c.openTask(null));
+    if (!await mayLeave() || !mounted) return;
+    _comeBack(id, () {
+      if (_from == Place.tasks) return c.openTask(null);
+      c.navigate(_from);
+      if (_fromProject case final project?) c.openProject(project);
+    });
   }
 
-  void openProject(String id) => _goIn(Place.projects, () => c.openProject(id));
+  void openProject(String id) => _goIn(() => c.openProject(id));
   void closeProject() => _comeBack(c.openedProject, () => c.openProject(null));
 
   // What a row opens stands in the place of its list. The list comes back where it was, and one who goes in or comes back by keyboard goes on by
@@ -500,11 +541,29 @@ class _Desk extends State<_Workspace> {
   double _listWas = 0, listStart = 0;
   Object? _leads;
 
+  // Where the task open now was opened from, which its Back goes back to: a place, and the project whose page it was on.
+  Place _from = Place.tasks;
+  String? _fromProject;
+
+  /// The place chosen in the tabs or the sidebar: where an open task was opened from, its page standing in for that place's.
+  Place get shownPlace => c.place == Place.tasks && c.draft != null ? _from : c.place;
+
+  // The scroll of the page that shows.
+  ScrollController get _shownScroll => switch (c.place) {
+    Place.projects => c.openedProject != null ? projectScroll : projectsScroll,
+    final p => scrolls[p]!,
+  };
+
   // Whether the last input was a key: what a part that always has the keyboard would show.
   final _keys = RawFocusShown((_) {})..onFocusChange(true);
 
-  void _goIn(Place list, VoidCallback change) {
-    _listWas = c.place == list && c.draft == null ? _scrolledOf(scrolls[list]!) : 0;
+  void _goIn(VoidCallback change) {
+    // From a page rather than from another task: what Back comes back to, where it was.
+    if (c.draft == null) {
+      _from = c.place;
+      _fromProject = c.place == Place.projects ? c.openedProject : null;
+      _listWas = _scrolledOf(_shownScroll);
+    }
     _turnTo(_backKey, 0, change);
     _freshFields();
   }
@@ -562,7 +621,7 @@ class _Desk extends State<_Workspace> {
   }
 
   Future<void> newTask() async {
-    if (await mayLeave() && mounted) _goIn(Place.tasks, c.newTask);
+    if (await mayLeave() && mounted) _goIn(c.newTask);
   }
 
   /// The tour, over Today, from any place.
@@ -778,24 +837,22 @@ class _Desk extends State<_Workspace> {
   }) {
     final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
     final over = math.max(0.0, (wide - _widest) / 2);
-    return _BarThenPage(
+    return Stack(
       children: [
         Positioned.fill(
           // What scrolls here runs under the bars; its indicator keeps to the room between the shut bar and the tab bar, as iOS's does.
-          child: _BarThenPage.page(
-            Padding(
-              padding: beside,
-              child: MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  padding: safe.copyWith(
-                    top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
-                    bottom: foot ? _footRoom(context) : safe.bottom,
-                    left: safe.left - beside.left,
-                    right: safe.right - beside.right,
-                  ),
+          child: Padding(
+            padding: beside,
+            child: MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                padding: safe.copyWith(
+                  top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
+                  bottom: foot ? _footRoom(context) : safe.bottom,
+                  left: safe.left - beside.left,
+                  right: safe.right - beside.right,
                 ),
-                child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
               ),
+              child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
             ),
           ),
         ),
@@ -804,24 +861,22 @@ class _Desk extends State<_Workspace> {
             top: 0,
             left: 0,
             right: 0,
-            child: _BarThenPage.bar(
-              _PageWide(
-                // Under the tabs along the top the page goes with no title in the bar's middle.
-                child: GlassNavigationBar(
-                  title: middle != null
-                      ? Semantics(label: title, child: middle)
-                      : title.isEmpty
-                      ? null
-                      : _title(title, column: column),
-                  subtitle: subtitle,
-                  large: large,
-                  smallTitle: column || !stripShows(context),
-                  controller: scroll,
-                  leading: leading,
-                  trailing: tabs == _Tabs.bar || column
-                      ? trailing
-                      : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
-                ),
+            child: _PageWide(
+              // Under the tabs along the top the page goes with no title in the bar's middle.
+              child: GlassNavigationBar(
+                title: middle != null
+                    ? Semantics(label: title, child: middle)
+                    : title.isEmpty
+                    ? null
+                    : _title(title, column: column),
+                subtitle: subtitle,
+                large: large,
+                smallTitle: column || !stripShows(context),
+                controller: scroll,
+                leading: leading,
+                trailing: tabs == _Tabs.bar || column
+                    ? trailing
+                    : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
               ),
             ),
           ),
@@ -857,13 +912,13 @@ class _Desk extends State<_Workspace> {
     items: [GlassBarItem(label: Text(label), onPressed: onPressed)],
   );
 
-  Widget tabBar() => GlassTabBar(
+  Widget tabBar() => tabsGlass(GlassTabBar(
     semanticLabel: w.workspace,
-    index: c.place.index,
+    index: shownPlace.index,
     onChanged: (i) => go(Place.values[i]),
     // Projects by its short name, which fits the bar's slot in every language.
     tabs: [for (final p in Place.values) GlassTab(label: w.place(p), icon: Icon(_barIcons[p.index]))],
-  );
+  ));
 
   /// Whether Show Sidebar is a key of its own at the start of a page's bar: where the sidebar is hidden and a pushed page has hidden the
   /// tabs along the top, whose first key it is. On a desktop the split view has it, in one place.
@@ -879,20 +934,20 @@ class _Desk extends State<_Workspace> {
   /// A wide window's tabs as names along the top, Show Sidebar first where the window has room for the sidebar beside the page.
   Widget tabStrip() => _Measured(
     onSize: (size) => _measured(strip: size.width),
-    child: GlassTabBar.strip(
+    child: tabsGlass(GlassTabBar.strip(
       semanticLabel: w.workspace,
-      index: c.place.index,
+      index: shownPlace.index,
       onChanged: (i) => go(Place.values[i]),
       onShowSidebar: _tabsFor(context) == _Tabs.sidebar ? showSidebar : null,
       showSidebarLabel: w.showSidebar,
       tabs: [for (final p in Place.values) GlassTab(label: w.place(p))],
-    ),
+    )),
   );
 
   /// A wide window's tabs as a sidebar, More in its head before Hide Sidebar.
-  Widget sidebar() => GlassSidebar<Place>.tabs(
+  Widget sidebar() => tabsGlass(GlassSidebar<Place>.tabs(
     semanticLabel: w.workspace,
-    value: c.place,
+    value: shownPlace,
     onChanged: (p) => go(p),
     buttons: [GlassMenu(semanticLabel: w.more, items: moreItems(), child: const Icon(CupertinoIcons.ellipsis))],
     sections: [
@@ -900,7 +955,7 @@ class _Desk extends State<_Workspace> {
         items: [for (final p in Place.values) GlassSidebarItem(value: p, icon: Icon(_placeIcons[p.index]), label: Text(w.place(p)))],
       ),
     ],
-  );
+  ));
 
   /// Brings one page in after another, whatever is on them fading as one; [key] tells them apart.
   Widget _fade(Object? key, Widget page) => AnimatedSwitcher(
@@ -927,15 +982,17 @@ class _Desk extends State<_Workspace> {
       final tabs = _tabsFor(context), strip = stripShows(context) && !_tabsWait;
       final foot = pushed ? null : (selecting ? (_mac(context) ? null : selectBar()) : (tabs == _Tabs.bar ? tabBar() : null));
       final safe = MediaQuery.paddingOf(context);
-      Widget screen = _BarThenPage(
+      Widget screen = Stack(
         children: [
-          Positioned.fill(child: _BarThenPage.page(_fade((c.place, pushed), body))),
+          Positioned.fill(
+            child: StintPane.body(policy: GlassTraversalPolicy(), child: _fade((c.place, pushed), body)),
+          ),
           if (foot != null)
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
-              child: _BarThenPage.foot(selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot)),
+              child: selecting ? _PageWide(child: foot) : Padding(padding: EdgeInsets.fromLTRB(21, 0, 21, _footGap(safe)), child: foot),
             ),
           // In the bar's row of buttons, in its middle (44 high, 10 from the top).
           // Where Tasks' keys leave too little room in the middle, at the bar's start (a window under about 800 points).
@@ -944,17 +1001,15 @@ class _Desk extends State<_Workspace> {
               top: GlassNavigationBar.topOf(context) + 10,
               left: 0,
               right: 0,
-              child: _BarThenPage.bar(
-                stripLeads(context)
-                    ? Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Padding(
-                          padding: EdgeInsetsDirectional.only(start: 10 + (Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left)),
-                          child: tabStrip(),
-                        ),
-                      )
-                    : Center(child: tabStrip()),
-              ),
+              child: stripLeads(context)
+                  ? Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Padding(
+                        padding: EdgeInsetsDirectional.only(start: 10 + (Directionality.of(context) == TextDirection.rtl ? safe.right : safe.left)),
+                        child: tabStrip(),
+                      ),
+                    )
+                  : Center(child: tabStrip()),
             ),
         ],
       );
@@ -1044,26 +1099,6 @@ double _footGap(EdgeInsets safe) => safe.bottom > 0 ? math.max(safe.bottom - 6, 
 /// The room the tab bar takes at the foot of a page.
 double _footRoom(BuildContext context) => _footGap(MediaQuery.paddingOf(context)) + 62;
 
-/// A page and the bars over it, which Tab walks one after the other: the bar at the top, the page, what is at the foot. The page scrolls under
-/// its bars, and in one reading order what has gone under one would come between its keys.
-class _BarThenPage extends StatelessWidget {
-  const _BarThenPage({required this.children});
-  final List<Widget> children;
-
-  static Widget bar(Widget child) => FocusTraversalOrder(order: const NumericFocusOrder(0), child: child);
-  static Widget page(Widget child) => FocusTraversalOrder(
-    order: const NumericFocusOrder(1),
-    child: StintPane.body(child: child),
-  );
-  static Widget foot(Widget child) => FocusTraversalOrder(order: const NumericFocusOrder(2), child: child);
-
-  @override
-  Widget build(BuildContext context) => FocusTraversalGroup(
-    policy: OrderedTraversalPolicy(),
-    child: Stack(children: children),
-  );
-}
-
 /// A page's bar, which keeps to the page's width in a window wider than that: a title stands over the first card, the keys at the page's ends.
 class _PageWide extends StatelessWidget {
   const _PageWide({required this.child});
@@ -1108,6 +1143,13 @@ class _LedState extends State<_Led> {
   void initState() {
     super.initState();
     if (widget.asked) WidgetsBinding.instance.addPostFrameCallback((_) => _take());
+  }
+
+  // A page that stayed built while a task was open over it, as Today does: asked again as Back comes to it.
+  @override
+  void didUpdateWidget(_Led old) {
+    super.didUpdateWidget(old);
+    if (widget.asked && !old.asked) WidgetsBinding.instance.addPostFrameCallback((_) => _take());
   }
 
   void _take() {
@@ -1371,6 +1413,9 @@ class _Section extends StatelessWidget {
   );
 }
 
+/// How high a chart is that is [high] with words at their usual size: the words round its plot take 60 of it and grow, the plot stays.
+double _chartHigh(BuildContext context, double high) => high - 60 + MediaQuery.textScalerOf(context).scale(60);
+
 /// Tells its child's size after each layout that changes it.
 class _Measured extends SingleChildRenderObjectWidget {
   const _Measured({required this.onSize, required super.child});
@@ -1403,6 +1448,9 @@ class _RenderMeasured extends RenderProxyBox {
   }
 }
 
+/// How large a bar draws an icon, which the two signs below fit: in a menu's row they shrink with its icons.
+const _barIcon = 26.0;
+
 /// The magnifier of a Search key in a wide window's bar, drawn as an iPad's (21, 23.5 and 26 points at Large, xLarge and
 /// xxLarge): a ring as wide as the text is high, 17 points at the usual size, with a stroke of an eighth of that, and its handle out to the
 /// lower corner. The key hugs it, 40 wide at the usual size and 46 at xxLarge.
@@ -1411,12 +1459,12 @@ class _SearchGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = IconTheme.of(context), size = theme.size ?? 24;
-    final scale = theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) / size : 1.0, text = 17 * scale * size / 24;
+    final theme = IconTheme.of(context), size = theme.size ?? _barIcon;
+    final scale = theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) / size : 1.0, text = 17 * scale * size / _barIcon;
     final ink = text * 21 / 17;
-    // The key 40 wide at the usual size and under, 43.5 at xLarge and 46 at xxLarge, with 8 on each side of this.
+    // The key 40 wide at the usual size and under, 43.5 at xLarge and 46 at xxLarge, with 7 on each side of this.
     return SizedBox(
-      width: math.max(size, ink + 3 + (text - 17).clamp(0.0, 1.0)),
+      width: math.max(size, ink + 5 + (text - 17).clamp(0.0, 1.0)),
       height: ink,
       child: CustomPaint(painter: _Magnifier(theme.color ?? const Color(0xFF000000), text)),
     );
@@ -1461,10 +1509,10 @@ class _HelpGlyph extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = IconTheme.of(context), size = theme.size ?? 24;
-    final scale = (theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) : size) / 24;
+    final theme = IconTheme.of(context), size = theme.size ?? _barIcon;
+    final scale = (theme.applyTextScaling ?? false ? MediaQuery.textScalerOf(context).scale(size) : size) / _barIcon;
     return SizedBox(
-      width: size * 5 / 6,
+      width: size * 20 / _barIcon,
       height: 20.5 * scale,
       child: CustomPaint(painter: _Question(theme.color ?? const Color(0xFF000000), scale)),
     );

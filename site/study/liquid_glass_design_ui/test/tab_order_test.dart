@@ -22,7 +22,7 @@ void main() {
     ('an iPad on its side', TargetPlatform.iOS, Size(1024, 768)),
     ('a low window on a desktop', TargetPlatform.macOS, Size(1100, 640)),
   ]) {
-    for (final (place, task) in const [(Place.today, false), (Place.tasks, true), (Place.time, false)]) {
+    for (final (place, task) in const [(Place.today, false), (Place.tasks, true), (Place.time, false), (Place.projects, false)]) {
       testWidgets('on $name, ${task ? 'a task' : place.name}: Shift+Tab walks back what Tab walked', (tester) async {
         tester.view.devicePixelRatio = 1;
         tester.view.physicalSize = size;

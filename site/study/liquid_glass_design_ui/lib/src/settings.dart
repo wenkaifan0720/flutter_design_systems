@@ -38,6 +38,19 @@ extension _Settings on _Desk {
                 ),
               ),
               row(
+                w.glassParts,
+                ListenableBuilder(
+                  listenable: glassParts,
+                  builder: (context, _) => GlassMenuPicker<GlassParts>(
+                    value: glassParts.value,
+                    options: GlassParts.values,
+                    labelOf: w.glassPartsName,
+                    semanticLabel: w.glassParts,
+                    onChanged: (v) => glassParts.value = v,
+                  ),
+                ),
+              ),
+              row(
                 w.textSize,
                 GlassMenuPicker<double>(
                   value: s.scale ?? 1,

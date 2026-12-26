@@ -74,19 +74,25 @@ enum StintPaneKind {
 /// left they follow the mirrored layout.
 class StintPane extends StatelessWidget {
   /// The page under the app's bars and beside its sidebar.
-  const StintPane.body({super.key, required this.child})
+  const StintPane.body({super.key, this.policy, required this.child})
     : kind = StintPaneKind.body;
 
   /// A list beside its detail.
   const StintPane.list({super.key, required this.child})
-    : kind = StintPaneKind.list;
+    : kind = StintPaneKind.list,
+      policy = null;
 
   /// The open item beside its list.
   const StintPane.detail({super.key, required this.child})
-    : kind = StintPaneKind.detail;
+    : kind = StintPaneKind.detail,
+      policy = null;
 
   /// Which pane it is.
   final StintPaneKind kind;
+
+  /// The look's own order inside it, where its package has one;
+  /// [StintPaneTraversalPolicy] when null.
+  final FocusTraversalPolicy? policy;
 
   /// What the pane holds.
   final Widget child;
@@ -96,8 +102,10 @@ class StintPane extends StatelessWidget {
       context.findAncestorWidgetOfExactType<StintPane>()?.kind;
 
   @override
-  Widget build(BuildContext context) =>
-      FocusTraversalGroup(policy: StintPaneTraversalPolicy(), child: child);
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: policy ?? StintPaneTraversalPolicy(),
+    child: child,
+  );
 }
 
 /// A pane's reading order, with each scroll view in it walked whole and

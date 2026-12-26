@@ -270,9 +270,13 @@ extension _Tasks on _Desk {
 
   Widget _taskRow(Task t) {
     final muted = _Ink.secondary.at(context);
-    final title = w.text(t.title), picked = c.selected.contains(t.id);
+    final title = w.text(t.title), picked = c.selected.contains(t.id), large = largeText(context);
     // The project and the day it is due, on one line, as the Cupertino edition's rows.
     final detail = '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}';
+    final name = Text(title, style: t.done ? TextStyle(color: muted) : null);
+    final urgent = t.priority == Priority.high
+        ? Icon(CupertinoIcons.exclamationmark, size: 18, applyTextScaling: true, color: _Ink.orange.at(context), semanticLabel: w.priorityName(t.priority))
+        : null;
     final row = GlassListRow(
       key: ValueKey('task-${t.id}'),
       leading: c.selecting
@@ -286,11 +290,18 @@ extension _Tasks on _Desk {
               semanticLabel: w.done,
               onChanged: (done) => c.changeTasks([t.id], done: done),
             ),
-      title: Text(title, style: t.done ? TextStyle(color: muted) : null),
+      // Large text puts what a row says at its end on a line of its own: a sign alone stays with the name.
+      title: large && urgent != null
+          ? Row(
+              spacing: 6,
+              children: [
+                Flexible(child: name),
+                urgent,
+              ],
+            )
+          : name,
       subtitle: Text(detail),
-      additionalInfo: t.priority == Priority.high
-          ? Icon(CupertinoIcons.exclamationmark, size: 18, applyTextScaling: true, color: _Ink.orange.at(context), semanticLabel: w.priorityName(t.priority))
-          : null,
+      additionalInfo: large ? null : urgent,
       accessory: c.selecting ? GlassRowAccessory.none : GlassRowAccessory.chevron,
       onTap: c.selecting ? () => c.toggleSelection(t.id) : () => open(t),
     );
