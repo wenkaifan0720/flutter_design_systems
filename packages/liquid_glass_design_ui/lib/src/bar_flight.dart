@@ -1110,10 +1110,10 @@ class _Title {
   void go({required bool shown}) =>
       there.go(shown ? 1 : 0, shown ? _comes : _goes, 0);
 
-  // Under a finger the next one starts to show once the page is .157 smaller, and is half there at .3.
+  // Under a finger the one that goes is gone once the page is a quarter smaller, and the next one starts to show when two thirds of it are.
   bool lean(double smaller, {required bool comes}) {
-    final next = (3.5 * (smaller - .157)).clamp(0.0, 1.0),
-        x = comes ? next : 1 - next;
+    final gone = 4.1 * smaller,
+        x = (comes ? gone - 2 / 3 : 1 - gone).clamp(0.0, 1.0);
     if (x == there.x) return false;
     there.put(x);
     return true;
@@ -1619,10 +1619,17 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
               left: title.at.dx,
               top: title.at.dy,
               child: IgnorePointer(
+                // Its colour, as a new opacity alone wouldn't paint it again.
                 child: RawImage(
                   image: title.image,
                   scale: title.dpr,
-                  opacity: AlwaysStoppedAnimation(title.there.x.clamp(0, 1)),
+                  color: Color.fromRGBO(
+                    255,
+                    255,
+                    255,
+                    title.there.x.clamp(0, 1),
+                  ),
+                  colorBlendMode: BlendMode.modulate,
                 ),
               ),
             ),

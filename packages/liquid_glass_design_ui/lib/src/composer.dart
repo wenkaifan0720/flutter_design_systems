@@ -122,6 +122,10 @@ class GlassComposer extends StatefulWidget {
   }
 }
 
+/// Whether a browser shows the composer. The library exports it not.
+@visibleForTesting
+var composerInBrowser = kIsWeb;
+
 class _GlassComposerState extends State<GlassComposer> {
   TextEditingController? _own;
   TextEditingController get _words =>
@@ -197,7 +201,7 @@ class _GlassComposerState extends State<GlassComposer> {
   }
 
   // Return on a hardware keyboard sends; with Shift or Option it is a new line, as in Messages, and while an input method is still
-  // composing it is the input method's.
+  // composing it is the input method's. A browser on a phone tells of the Return on its screen as of a key's: there it stays a new line.
   KeyEventResult _key(FocusNode node, KeyEvent event) {
     if (event is KeyUpEvent ||
         (event.logicalKey != LogicalKeyboardKey.enter &&
@@ -205,7 +209,10 @@ class _GlassComposerState extends State<GlassComposer> {
       return KeyEventResult.ignored;
     }
     final keys = HardwareKeyboard.instance;
-    if (keys.isShiftPressed ||
+    if (composerInBrowser &&
+            (defaultTargetPlatform == TargetPlatform.iOS ||
+                defaultTargetPlatform == TargetPlatform.android) ||
+        keys.isShiftPressed ||
         keys.isAltPressed ||
         keys.isControlPressed ||
         keys.isMetaPressed ||

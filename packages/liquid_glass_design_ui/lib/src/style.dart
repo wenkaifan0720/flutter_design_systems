@@ -1,6 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/widgets.dart';
+
+import 'glass.dart' show Glass, GlassScope;
+import 'group.dart' show GlassGroup;
 
 /// How glass moves under a finger: how quickly what moves on it settles, how far it swings past its place, how far glass stretches and
 /// clings to glass near it, and how much it grows.
@@ -258,20 +262,108 @@ class GlassStyle {
   int get hashCode => Object.hash(optics, feel);
 }
 
-/// Hands [style] to the glass in [child].
-class GlassStyleScope extends InheritedWidget {
-  /// Creates a scope.
-  const GlassStyleScope({super.key, required this.style, required super.child});
+/// Settings for the glass in [child]: how it looks and moves ([style]), how tinted it is ([tintAmount]), and whether it is glass at all
+/// ([glass]). Each one that is null is as around it.
+///
+/// It starts no page, so it can go round one button, a bar or a whole screen: the glass in it still sees all of the page around it. Where
+/// one is inside another, the inner one goes first for what it sets. In a [GlassGroup] glass flows together only with glass of the same
+/// settings, as clear glass stands apart from regular glass; the glass of one union ([Glass.union]) takes the first one's, as it takes its
+/// shape and tint.
+///
+/// What somebody has set in their system goes first: with Reduce Transparency glass is as Apple draws it then, whatever is set here; with
+/// Increase Contrast it has more contrast; with Reduce Motion it moves as little as all glass does.
+///
+/// ```dart
+/// GlassSettings(
+///   glass: false,
+///   child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs),
+/// )
+/// ```
+class GlassSettings extends StatelessWidget {
+  /// Creates the settings for [child].
+  const GlassSettings({
+    super.key,
+    this.style,
+    this.tintAmount,
+    this.glass,
+    required this.child,
+  }) : assert(tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)),
+       _pageAmount = false;
 
-  /// The style of the glass inside.
-  final GlassStyle style;
+  /// Those a [GlassScope] hands to the glass on its page: [style], and, where [pageAmount], that the glass takes its tint amount from that
+  /// page, as the scope gives it one.
+  @internal
+  const GlassSettings.page({
+    super.key,
+    this.style,
+    required bool pageAmount,
+    required this.child,
+  }) : tintAmount = null,
+       glass = null,
+       _pageAmount = pageAmount;
+
+  /// How the glass in it looks and moves.
+  ///
+  /// Glass in another style than the rest of its page takes no picture of the page of its own: all glass on a page shares the same, and
+  /// it is larger where a style frosts more.
+  final GlassStyle? style;
+
+  /// How tinted the glass in it is, from -1 to 1, as [GlassScope.tintAmount] has it.
+  final double? tintAmount;
+
+  /// Whether the parts in it are glass. When false every part has the colours of glass with Reduce Transparency, opaque: nothing of the
+  /// page shows through it, it takes no picture of the page and costs less to draw, and its chosen place and its press are as on glass.
+  /// A button in a bar or in a sidebar's head, a menu's too, has no background, as Apple's `hidesSharedBackground` leaves it; one in a
+  /// colour of its own keeps that, flat and as deep as its sign needs to be read on it. A sidebar keeps a grey of its own beside the page.
+  /// Apple's nearest for glass of an app's own is `Glass.identity`, which draws nothing.
+  final bool? glass;
+
+  /// Where the glass is.
+  final Widget child;
+
+  final bool _pageAmount;
 
   @override
-  bool updateShouldNotify(GlassStyleScope oldWidget) =>
-      style != oldWidget.style;
+  Widget build(BuildContext context) {
+    final around = context.dependOnInheritedWidgetOfExactType<_Settings>();
+    return _Settings(
+      style: style ?? around?.style,
+      amount: _pageAmount ? null : tintAmount ?? around?.amount,
+      glass: glass ?? around?.glass ?? true,
+      child: child,
+    );
+  }
 }
 
-/// The style of the glass at [context]: its page's, or [GlassStyle.standard].
+class _Settings extends InheritedWidget {
+  const _Settings({
+    required this.style,
+    required this.amount,
+    required this.glass,
+    required super.child,
+  });
+
+  final GlassStyle? style;
+
+  // Set by a GlassSettings nearer than the page's own amount; null where the glass takes its page's.
+  final double? amount;
+
+  final bool glass;
+
+  @override
+  bool updateShouldNotify(_Settings old) =>
+      old.style != style || old.amount != amount || old.glass != glass;
+}
+
+/// The style of the glass at [context]: as its [GlassSettings] or its page has it, or [GlassStyle.standard].
 GlassStyle pageStyle(BuildContext context) =>
-    context.dependOnInheritedWidgetOfExactType<GlassStyleScope>()?.style ??
+    context.dependOnInheritedWidgetOfExactType<_Settings>()?.style ??
     GlassStyle.standard;
+
+/// How tinted the glass at [context] is where a [GlassSettings] nearer than its page says so; null where it is as the page has it.
+double? settingsAmount(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_Settings>()?.amount;
+
+/// Whether the parts at [context] are glass ([GlassSettings.glass]).
+bool isGlass(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_Settings>()?.glass ?? true;

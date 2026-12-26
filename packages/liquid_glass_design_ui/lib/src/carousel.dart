@@ -15,12 +15,6 @@ import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 // The other pages' dots: the words' colour at 25 %, 40 % with more contrast.
 const _dots = Tones(
   Color(0x40000000),
@@ -146,7 +140,7 @@ class _GlassCarouselState extends State<GlassCarousel> {
     return TonesChange(
       brightness: w.brightness,
       builder: (context, dark, strong) {
-        final ink = _ink.at(dark, strong);
+        final ink = pageInk(context).at(dark, strong);
         final slides = LayoutBuilder(
           builder: (context, room) {
             final width = room.maxWidth.isFinite

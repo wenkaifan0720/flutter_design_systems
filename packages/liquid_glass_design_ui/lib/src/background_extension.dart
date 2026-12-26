@@ -333,6 +333,7 @@ class _CopyLayer extends PaneLayer implements SeesUnfaded {
           part: _onPage(_read.inflate(1 + sigma / 3), page),
           sigma: sigma,
           within: within,
+          mirrored: false,
         ),
     ];
   }

@@ -441,12 +441,15 @@ void main() {
               for (final (i, name) in names.indexed) {
                 expect(points[i], isNotEmpty, reason: name);
                 for (var k = 0; k < 3; k++) {
+                  final line =
+                      tinted[i][k] + (grey[i][k] - tinted[i][k]) * share;
                   expect(
                     now[i][k],
-                    closeTo(
-                      tinted[i][k] + (grey[i][k] - tinted[i][k]) * share,
-                      // The blue of a dye is more than a screen has, and leaves that first.
-                      10,
+                    // The blue of a dye is more than a screen has, and leaves that first. By night the glass's light comes to it.
+                    inInclusiveRange(
+                      line - 10,
+                      line +
+                          (k == 2 && brightness == Brightness.dark ? 20 : 10),
                     ),
                     reason:
                         '$name $when, ${(share * 100).round()} % grey, ${'red green blue'.split(' ')[k]}',

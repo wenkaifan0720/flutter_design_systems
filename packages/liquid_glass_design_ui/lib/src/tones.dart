@@ -7,7 +7,9 @@ import 'package:ui_core/ui_core.dart' show RawPalette;
 import 'change.dart';
 import 'fonts.dart';
 import 'laws.dart';
+import 'on_glass.dart';
 import 'run.dart';
+import 'sizes.dart';
 import 'tone.dart' show GlassWords;
 
 /// The system's blue, which marks what is chosen or on.
@@ -33,6 +35,49 @@ class Tones {
     strong,
   )!;
 }
+
+/// Black in light mode, white in dark mode: the ink of words and signs on glass.
+const fullInk = Tones(
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+
+/// The ink of a Mac's words off glass: macOS's label, which is 85 % of black or white; all of it with more contrast.
+const macInk = Tones(
+  Color(0xD8000000),
+  Color(0xD8FFFFFF),
+  Color(0xFF000000),
+  Color(0xFFFFFFFF),
+);
+
+/// The ink of words and signs on a page, a card and a control at [context]: [macInk] with a Mac's sizes ([GlassSizes]), else [fullInk], which
+/// a column of glass has at any size.
+Tones pageInk(BuildContext context) =>
+    GlassSizes.isDesktopOf(context) && !OnGlass.of(context) ? macInk : fullInk;
+
+/// [ink] as words that take it from the page have it on glass: [macInk] turns into [fullInk], and any other colour, an app's own, stays.
+Color? inkOnGlass(Color? ink) =>
+    ink == macInk.light || ink == macInk.dark ? ink!.withValues(alpha: 1) : ink;
+
+/// The trough of a Mac's segments on a page, and the hairlines between two that aren't chosen, which stay [macLineEdge] from its upper and
+/// lower edge.
+const macTrough = Tones(
+      Color(0x12000000),
+      Color(0x12FFFFFF),
+      Color(0x1C000000),
+      Color(0x1CFFFFFF),
+    ),
+    macLine = Tones(
+      Color(0x3B000000),
+      Color(0x41FFFFFF),
+      Color(0x66000000),
+      Color(0x70FFFFFF),
+    );
+
+/// See [macLine].
+const macLineEdge = 5.0;
 
 /// An app's accent, as each of Apple's system colours is one: a colour in light mode and one in dark mode, each with its own for people who ask for
 /// more contrast. [GlassApp], [GlassHost] and [GlassScope] take one, and the parts given no colour of their own wear it: words in the accent,

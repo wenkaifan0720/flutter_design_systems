@@ -33,14 +33,6 @@ const _second = Tones(
   Color(0xB3EBEBF5),
 );
 
-// A callout's value: black or white.
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
-
 // The rule through a picked value: grey at 30 % in light and dark (221 on white, 43 on black); the callout above it on grey at 12 % (241).
 const _rule = Tones(
   Color(0x4D8E8E93),
@@ -975,7 +967,7 @@ class GlassChartCallout extends StatelessWidget {
                   fontSize: large,
                   height: largeLine / large,
                   fontWeight: FontWeight.w700,
-                  color: _ink.at(dark, strong),
+                  color: pageInk(context).at(dark, strong),
                 ),
               ),
             ],
@@ -1815,11 +1807,12 @@ void _text(
   double? maxWidth,
   bool rtl = false,
 }) {
-  TextPainter lay(String s) => TextPainter(
-    text: TextSpan(text: s, style: style),
-    textDirection: TextDirection.ltr,
-    maxLines: 1,
-  )..layout();
+  TextPainter lay(String s, [TextDirection way = TextDirection.ltr]) =>
+      TextPainter(
+        text: TextSpan(text: s, style: style),
+        textDirection: way,
+        maxLines: 1,
+      )..layout();
   void paint(TextPainter p, double left) => p
     ..paint(
       canvas,
@@ -1835,7 +1828,11 @@ void _text(
   }
   final letters = words.characters.toList();
   for (var k = letters.length - 1; k >= 0; k--) {
-    final cut = lay('${letters.take(k).join().trimRight()}…');
+    // The "…" ends the words where the page reads to.
+    final cut = lay(
+      '${letters.take(k).join().trimRight()}…',
+      rtl ? TextDirection.rtl : TextDirection.ltr,
+    );
     if (cut.width <= maxWidth) {
       painter.dispose();
       return paint(cut, x - align * cut.width);
@@ -1931,22 +1928,24 @@ class _GridPainter extends CustomPainter {
         );
       }
     } else {
-      // Numbers: a line at each tick, its label just past it.
+      // Numbers: a line at each tick, its label just past it. As Apple's, a label that would reach the next line, or the plot's end, is cut
+      // short of it; the plot's far end has a line alone, as its label would start past it (no 200 at 140 to 200).
       final end = rtl ? plot.left : plot.right;
-      for (final t in xTicks) {
+      for (final (i, t) in xTicks.indexed) {
         _dashes(canvas, t.position, plot.top, strip, grid);
-        // Apple's leaves out the label of the plot's far end, which would start past it (no 200 at 140 to 200). Here one that would only end
-        // past it goes too.
-        if (2 + _textWidth(t.label, words) <= (t.position - end).abs() + .5) {
-          _text(
-            canvas,
-            t.label,
-            words,
-            t.position + (rtl ? -2 : 2),
-            base,
-            align: rtl ? 1 : 0,
-          );
-        }
+        final next = i + 1 < xTicks.length ? xTicks[i + 1].position : end;
+        final room = (next - t.position).abs() - 4;
+        if (room < _textWidth('…', words)) continue;
+        _text(
+          canvas,
+          t.label,
+          words,
+          t.position + (rtl ? -2 : 2),
+          base,
+          align: rtl ? 1 : 0,
+          maxWidth: room,
+          rtl: rtl,
+        );
       }
       _dashes(canvas, plot.left, plot.top, strip, grid);
       _dashes(canvas, plot.right, plot.top, strip, grid);
@@ -2355,7 +2354,7 @@ _Look _lookFor(
   return _Look(
     grid: _grid.at(dark, strong),
     label: _second.at(dark, strong),
-    ink: _ink.at(dark, strong),
+    ink: pageInk(context).at(dark, strong),
     rule: _rule.at(dark, strong),
     fill: _calloutFill.at(dark, strong),
     hole: _hole.at(dark, strong),

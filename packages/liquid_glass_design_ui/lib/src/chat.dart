@@ -16,17 +16,12 @@ import 'float.dart';
 import 'glass.dart';
 import 'hover.dart';
 import 'menu_item.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -309,7 +304,9 @@ class _BubbleState extends State<_Bubble>
         final fill = mine
             ? pageAccent(context).underWhite.at(dark, strong)
             : _theirs.at(dark, strong);
-        final words = mine ? const Color(0xFFFFFFFF) : _ink.at(dark, strong);
+        final words = mine
+            ? const Color(0xFFFFFFFF)
+            : pageInk(context).at(dark, strong);
         return Eased(
           to: _states.contains(WidgetState.pressed) ? 1 : 0,
           seconds: calm ? 0 : .1,
@@ -360,6 +357,7 @@ class _BubbleState extends State<_Bubble>
   Widget build(BuildContext context) {
     if (!widget.answers) return _face(context);
     return RawButton(
+      reach: rowReach,
       // The message is one sentence to a screen reader; the bubble adds no node of its own.
       role: RawButtonRole.none,
       excludeSemantics: true,

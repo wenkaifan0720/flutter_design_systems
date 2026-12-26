@@ -260,11 +260,18 @@ void main() {
           await t.pumpAndSettle();
           // Every frame of the way: it is drawn in its place, or where something comes out of it, or that has taken its place.
           Future<void> watch(String way, int frames) async {
-            final all = [await see(t, Duration.zero)];
+            // Only the frames before it sets off and after it is back are read from the screen; the others are shown and not drawn.
+            bool read(int i) => way == 'out' ? i <= 5 : i >= 49;
+            final all = <int, Seen>{0: await see(t, Duration.zero)};
             var empty = source(t).lent;
             set(() => open = way == 'out');
             for (var i = 1; i <= frames; i++) {
-              all.add(await see(t, const Duration(milliseconds: 8)));
+              const frame = Duration(milliseconds: 8);
+              if (read(i)) {
+                all[i] = await see(t, frame);
+              } else {
+                await pass(t, frame);
+              }
               final carried =
                   find.byType(HeldBy).evaluate().isNotEmpty ||
                   words.evaluate().isNotEmpty;
@@ -281,7 +288,7 @@ void main() {
             for (var i = 1; i < frames; i++) {
               if (way == 'out' ? i > 4 : i < 50) continue;
               expect(
-                all[i].flash(all[i - 1], all[i + 1]),
+                all[i]!.flash(all[i - 1]!, all[i + 1]!),
                 0,
                 reason: '$way, points that flash in frame $i',
               );

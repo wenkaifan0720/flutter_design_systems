@@ -217,6 +217,69 @@ void main() {
     },
   );
 
+  // Apple's on an iPhone, over two plain colours: how far one reaches into the other, 66 and 36 points over the bar's foot.
+  testWidgets('a soft edge shows a little of all that lies around, too', (
+    t,
+  ) async {
+    const black = Color(0xFF000000),
+        white = Color(0xFFFFFFFF),
+        red = Color(0xFFFF383C);
+    Future<Seen> steps(Color first, double wide, Color second, double dark) =>
+        edgeOver(
+          t,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: wide,
+                child: ColoredBox(color: first),
+              ),
+              Expanded(child: ColoredBox(color: second)),
+            ],
+          ),
+          dark: dark,
+          style: GlassScrollEdgeStyle.soft,
+          height: 101 + GlassScrollEdge.beyond,
+        );
+    final day = await steps(black, 195, white, 0);
+    for (final (x, upper, lower) in const [
+      (155.0, 131, 111),
+      (165.0, 136, 116),
+      (225.0, 243, 242),
+      (235.0, 247, 247),
+    ]) {
+      expect(day.at(Offset(x, 35)), closeTo(upper, 3), reason: 'day, $x');
+      expect(day.at(Offset(x, 65)), closeTo(lower, 3), reason: 'day, $x');
+    }
+    final night = await steps(black, 195, white, 1);
+    for (final (x, upper, lower) in const [
+      (165.0, 7, 7),
+      (225.0, 98, 121),
+      (235.0, 102, 125),
+    ]) {
+      expect(night.at(Offset(x, 35)), closeTo(upper, 4), reason: 'night, $x');
+      expect(night.at(Offset(x, 65)), closeTo(lower, 4), reason: 'night, $x');
+    }
+    // At the screen's side it sees the page once more, the other way round: white so near to it counts twice.
+    final side = await steps(white, 17.5, red, 0);
+    for (final (x, upper, lower) in const [
+      (4.0, 220, 220),
+      (30.0, 166, 150),
+      (60.0, 155, 139),
+    ]) {
+      expect(
+        side.colour(Offset(x, 35))[1],
+        closeTo(upper, 5),
+        reason: 'side, $x',
+      );
+      expect(
+        side.colour(Offset(x, 65))[1],
+        closeTo(lower, 5),
+        reason: 'side, $x',
+      );
+    }
+  });
+
   // Apple's: 122 under a safe area of 68 on an iPhone, 86 under 32 on an iPad, where the buttons are at 32 to 76.
   for (final (name, size, top, foot) in const [
     ('an iPhone', Size(420, 912), 68.0, 122.0),

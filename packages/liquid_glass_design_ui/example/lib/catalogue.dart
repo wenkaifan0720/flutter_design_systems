@@ -569,66 +569,59 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
         autofocus: true,
         skipTraversal: true,
         includeSemantics: false,
-        // Tab takes what is given an order first: the bar, wherever the page has scrolled under it.
-        child: FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
-          child: Stack(
-            children: [
-              Positioned.fill(
-                child: ColoredBox(
-                  color: look.page,
-                  child: LayoutBuilder(
-                    builder: (context, box) {
-                      final width = math.min(box.maxWidth, 1240.0),
-                          side = (box.maxWidth - width) / 2 + 16;
-                      final columns = ((width - 32) / 380).floor().clamp(1, 3);
-                      return ListView(
-                        controller: _scroll,
-                        // Every group is laid out, so that the index reaches it.
-                        scrollCacheExtent: const ScrollCacheExtent.pixels(1e6),
-                        padding: EdgeInsets.fromLTRB(
-                          side,
-                          inset.top + 128,
-                          side,
-                          inset.bottom + 96,
+        child: Stack(
+          children: [
+            Positioned.fill(
+              child: ColoredBox(
+                color: look.page,
+                child: LayoutBuilder(
+                  builder: (context, box) {
+                    final width = math.min(box.maxWidth, 1240.0),
+                        side = (box.maxWidth - width) / 2 + 16;
+                    final columns = ((width - 32) / 380).floor().clamp(1, 3);
+                    return ListView(
+                      controller: _scroll,
+                      // Every group is laid out, so that the index reaches it.
+                      scrollCacheExtent: const ScrollCacheExtent.pixels(1e6),
+                      padding: EdgeInsets.fromLTRB(
+                        side,
+                        inset.top + 128,
+                        side,
+                        inset.bottom + 96,
+                      ),
+                      children: [
+                        Text(
+                          'Every part of the look, live. The switches change the whole page; the round button in the bar has them too.${look.rtl ? '\u200E' : ''}',
+                          style: TextStyle(color: look.second),
                         ),
-                        children: [
-                          Text(
-                            'Every part of the look, live. The switches change the whole page; the round button in the bar has them too.${look.rtl ? '\u200E' : ''}',
-                            style: TextStyle(color: look.second),
-                          ),
-                          const SizedBox(height: 18),
-                          _switches(look),
-                          const SizedBox(height: 22),
-                          _index(look),
-                          for (final group in _Group.values) ...[
-                            _heading(look, group),
-                            ..._rows(look, group, columns),
-                          ],
+                        const SizedBox(height: 18),
+                        _switches(look),
+                        const SizedBox(height: 22),
+                        _index(look),
+                        for (final group in _Group.values) ...[
+                          _heading(look, group),
+                          ..._rows(look, group, columns),
                         ],
-                      );
-                    },
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ),
+            // On a wide screen the bar keeps to the column the parts are in.
+            if (look.bar)
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1240),
+                    child: _bar(look),
                   ),
                 ),
               ),
-              // On a wide screen the bar keeps to the column the parts are in.
-              if (look.bar)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1240),
-                      child: FocusTraversalOrder(
-                        order: const NumericFocusOrder(0),
-                        child: FocusTraversalGroup(child: _bar(look)),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+          ],
         ),
       ),
     );

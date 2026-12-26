@@ -20,9 +20,7 @@ SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 --------------------------------------------------------------------------------
 
-The example app carries work of others, under their own terms:
+The example app carries work of others; their licences are in example/assets:
 
-- IBM Plex Sans (example/assets/IBMPlexSans-400.ttf, IBMPlexSans-500.ttf and IBMPlexSans-600.ttf), by IBM, under the SIL Open Font
-  License 1.1, whose full text is in example/assets/IBMPlexSans-OFL-1.1.txt.
-- Three photographs in the public domain or under CC0 (example/assets/meadow.jpg, cliffs.jpg and night.jpg), credited in
-  example/assets/CREDITS.md.
+- IBMPlexSans-OFL-1.1.txt
+- CREDITS.md

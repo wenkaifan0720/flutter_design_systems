@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show internal;
+import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart' show KeyDownEvent, LogicalKeyboardKey;
@@ -28,6 +28,7 @@ import 'sizes.dart';
 import 'source.dart';
 import 'stays_under.dart';
 import 'tone.dart' show GlassWords;
+import 'traversal.dart';
 import 'unfold.dart';
 
 /// How far a popover is there. `doc/provenance.md` says where the numbers come from.
@@ -551,6 +552,7 @@ class _GlassPopoverState extends State<GlassPopover>
                             at: info.anchorRect.shift(-_inset),
                             margin: EdgeInsets.all(widget.margin),
                             place: widget.place,
+                            typing: MediaQuery.viewInsetsOf(context).bottom > 0,
                             child: GlassPanel(
                               thin: 1,
                               child: Glass(
@@ -593,9 +595,19 @@ class _GlassPopoverState extends State<GlassPopover>
                 // A list that runs past its foot ends in its round corners, as on Apple's.
                 ClipPath(
                   clipper: ShapeClip(shape),
-                  child: ShapeHolder(
-                    shape: shape,
-                    child: Builder(builder: widget.content),
+                  // Taller than the room there is (a phone on its side, its keyboard up), it scrolls: the field typed in stays in view.
+                  child: _Room(
+                    child: SingleChildScrollView(
+                      primary: false,
+                      child: _Held(
+                        child: ShapeHolder(
+                          shape: shape,
+                          child: PageOrder(
+                            child: Builder(builder: widget.content),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -692,6 +704,7 @@ class PopoverPlace extends SingleChildRenderObjectWidget {
     required this.margin,
     this.place,
     this.under = false,
+    this.typing = false,
     super.child,
   });
 
@@ -713,13 +726,17 @@ class PopoverPlace extends SingleChildRenderObjectWidget {
   /// Whether it tries under what it points at before over it, as a tip does on iPhone; over it first otherwise.
   final bool under;
 
+  /// Whether a keyboard is up: with too little room above and under what it points at, it stands beside it, as tall as the room, where
+  /// that fits across. Without one only where what it holds would run off.
+  final bool typing;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderPlace(motion, tail, at, margin, place, under);
+      _RenderPlace(motion, tail, at, margin, place, under, typing);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderPlace).update(at, margin, place, under);
+      (renderObject as _RenderPlace).update(at, margin, place, under, typing);
 }
 
 class _RenderPlace extends RenderShiftedBox {
@@ -730,6 +747,7 @@ class _RenderPlace extends RenderShiftedBox {
     this._margin,
     this._place,
     this._under,
+    this._typing,
   ) : super(null);
 
   final PopoverMotion _motion;
@@ -738,21 +756,31 @@ class _RenderPlace extends RenderShiftedBox {
   EdgeInsets _margin;
   GlassPopoverPlace? _place;
   bool _under;
+  bool _typing;
   Offset _tip = Offset.zero;
+
+  // What the glass holds, where it scrolls.
+  _RenderRoom? _room;
 
   void update(
     Rect at,
     EdgeInsets margin,
     GlassPopoverPlace? place,
     bool under,
+    bool typing,
   ) {
-    if (at == _at && margin == _margin && place == _place && under == _under) {
+    if (at == _at &&
+        margin == _margin &&
+        place == _place &&
+        under == _under &&
+        typing == _typing) {
       return;
     }
     _at = at;
     _margin = margin;
     _place = place;
     _under = under;
+    _typing = typing;
     markNeedsLayout();
   }
 
@@ -824,9 +852,24 @@ class _RenderPlace extends RenderShiftedBox {
           BoxConstraints(maxWidth: room.width, maxHeight: most),
           parentUsesSize: true,
         );
-        s = child.size;
+        // Beside it instead, as tall as the room, where that fits across and a keyboard is up, or what it holds would run off there: a
+        // phone on its side with its keyboard up has little room above and under what the glass points at, and much beside it. Without a
+        // keyboard a list that scrolls by itself stays.
+        final after = room.right - _at.right - out,
+            before = _at.left - out - room.left;
+        var runsOff = false;
+        invokeLayoutCallback<BoxConstraints>(
+          (_) => runsOff = _room?.runsOff ?? false,
+        );
+        if ((_typing || runsOff) && s.width <= math.max(after, before)) {
+          child.layout(BoxConstraints.loose(room.size), parentUsesSize: true);
+          s = child.size;
+          pick = places()[s.width <= after ? 2 : 3];
+        } else {
+          s = child.size;
+        }
       }
-      pick = places()[below != _under ? 1 : 0];
+      pick ??= places()[below != _under ? 1 : 0];
     }
     final (side, wanted) = pick;
     final at = Offset(
@@ -899,6 +942,161 @@ class _RenderPlace extends RenderShiftedBox {
     _fade.layer = null;
     _scaled.layer = null;
     super.dispose();
+  }
+}
+
+// The height there is for what a popover holds, handed past the scroll view round it to the [_Held] in it.
+class _Room extends SingleChildRenderObjectWidget {
+  const _Room({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderRoom();
+}
+
+class _RenderRoom extends RenderProxyBox {
+  double _height = double.infinity;
+  _RenderHeld? _held;
+  _RenderPlace? _place;
+
+  // Whether what it holds is taller than it, and scrolls.
+  bool get runsOff {
+    final held = _held;
+    return hasSize &&
+        held != null &&
+        held.hasSize &&
+        held.size.height > size.height + precisionErrorTolerance;
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var up = parent;
+    while (up != null && up is! _RenderPlace) {
+      up = up.parent;
+    }
+    _place = up as _RenderPlace?;
+    _place?._room = this;
+  }
+
+  @override
+  void detach() {
+    if (_place?._room == this) _place!._room = null;
+    _place = null;
+    super.detach();
+  }
+
+  @override
+  void performLayout() {
+    final height = constraints.maxHeight;
+    if (height != _height) {
+      _height = height;
+      // Laid out again, though the scroll view gives it the same constraints.
+      if (_held case final held?) {
+        invokeLayoutCallback<BoxConstraints>((_) => held.markNeedsLayout());
+      }
+    }
+    super.performLayout();
+  }
+}
+
+// What a popover holds, in a scroll view: as high as the room there is, as without one, so that a list fills it and scrolls by itself and
+// one that shrinks builds only the rows that show. Where a column, a wrap or words in it would run off that height, it is as much taller,
+// and scrolls in the glass.
+class _Held extends SingleChildRenderObjectWidget {
+  const _Held({super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderHeld();
+}
+
+class _RenderHeld extends RenderProxyBox {
+  _RenderRoom? _room;
+
+  double get _most => _room?._height ?? double.infinity;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    var up = parent;
+    while (up != null && up is! _RenderRoom) {
+      up = up.parent;
+    }
+    _room = up as _RenderRoom?;
+    _room?._held = this;
+  }
+
+  @override
+  void detach() {
+    if (_room?._held == this) _room!._held = null;
+    _room = null;
+    super.detach();
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      child?.getDryLayout(
+        constraints.copyWith(
+          maxHeight: math.max(
+            constraints.minHeight,
+            math.min(constraints.maxHeight, _most),
+          ),
+        ),
+      ) ??
+      constraints.smallest;
+
+  @override
+  void performLayout() {
+    final child = this.child;
+    if (child == null || _most.isInfinite) return super.performLayout();
+    var height = _most;
+    // Once more, as much taller as it ran off; more only where a column stands in another that ran off too.
+    for (var i = 0; i < 4; i++) {
+      child.layout(
+        constraints.copyWith(
+          maxHeight: math.max(
+            constraints.minHeight,
+            math.min(constraints.maxHeight, height),
+          ),
+        ),
+        parentUsesSize: true,
+      );
+      // The sizes further in may be read in a layout callback only.
+      var missing = 0.0;
+      invokeLayoutCallback<BoxConstraints>((_) => missing = _missing(child));
+      if (missing <= precisionErrorTolerance) break;
+      height += missing;
+    }
+    size = constraints.constrain(child.size);
+  }
+
+  // How much taller the columns, the wraps and the words in [box] are than they were let be. What a scroll view holds is its own affair, and
+  // a box laid out later in the frame has no size yet.
+  static double _missing(RenderObject box) {
+    if (box is RenderAbstractViewport) return 0;
+    if (box is RenderBox && !box.hasSize) return 0;
+    if (box is RenderParagraph) {
+      final given = box.constraints, height = box.size.height;
+      if (height < given.maxHeight || box.childCount > 0) return 0;
+      return box
+              .getDryLayout(given.copyWith(maxHeight: double.infinity))
+              .height -
+          height;
+    }
+    final lays =
+        box is RenderFlex && box.direction == Axis.vertical ||
+        box is RenderWrap && box.direction == Axis.horizontal;
+    var most = 0.0, first = 0.0;
+    var last = lays ? (box as RenderBox).size.height : 0.0;
+    box.visitChildren((child) {
+      most = math.max(most, _missing(child));
+      if (!lays || child is! RenderBox || !child.hasSize) return;
+      final at = (child.parentData! as BoxParentData).offset.dy;
+      first = math.min(first, at);
+      last = math.max(last, at + child.size.height);
+    });
+    return lays
+        ? math.max(most, last - first - (box as RenderBox).size.height)
+        : most;
   }
 }
 

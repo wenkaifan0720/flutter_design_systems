@@ -620,11 +620,12 @@ class PageLayer extends ContainerLayer {
     if (on == null) return looks;
     final blur = on.blurAt(pane.box(this), this);
     return [
-      for (final (:part, :sigma, :within) in looks)
+      for (final (:part, :sigma, :within, :mirrored) in looks)
         (
           part: part,
           sigma: math.sqrt(sigma * sigma + blur * blur),
           within: within,
+          mirrored: mirrored,
         ),
     ];
   }

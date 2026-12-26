@@ -262,4 +262,26 @@ void main() {
       await t.pumpAndSettle();
     },
   );
+
+  testWidgets('a part with settings of its own', (t) async {
+    var tab = 0;
+    void choose(int index) => tab = index;
+    const tabs = [
+      GlassTab(label: 'Today', icon: icon),
+      GlassTab(label: 'Tasks', icon: icon),
+    ];
+    await show(
+      t,
+      Align(
+        alignment: Alignment.bottomCenter,
+        child: GlassSettings(
+          glass: false,
+          child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs),
+        ),
+      ),
+    );
+    await t.tap(find.text('Tasks').first);
+    await t.pumpAndSettle();
+    expect(tab, 1);
+  });
 }

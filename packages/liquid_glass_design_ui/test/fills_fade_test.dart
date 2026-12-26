@@ -103,7 +103,7 @@ void main() {
               child: page(true, part, brightness),
             ),
           );
-          final still = (await film(t, 30)).last;
+          final still = await seeLast(t, 30);
           final whole = t.getRect(find.byType(type).first),
               filled = find.descendant(
                 of: find.byType(type).first,
@@ -122,7 +122,7 @@ void main() {
             child: page(on, part, brightness),
           );
           await t.pumpWidget(at(false));
-          final bare = (await film(t, 30)).last;
+          final bare = await seeLast(t, 30);
           await t.pumpWidget(at(true));
           final coming = await film(t, 60);
           await t.pumpWidget(at(false));

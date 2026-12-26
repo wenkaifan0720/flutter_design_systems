@@ -143,7 +143,7 @@ void main() {
         const GlassBarSpacer(),
         GlassButtonGroup(items: [item('Move'), item('Reply')]),
         const GlassBarSpacer(),
-        const GlassBarStatus(child: Text('Updated just now')),
+        const GlassBarStatus(child: Text('Updated now')),
       ],
     ),
   );
@@ -219,7 +219,7 @@ void main() {
       final trash = glassOf(t, 'Trash'),
           status = t.getRect(
             find.ancestor(
-              of: find.text('Updated just now'),
+              of: find.text('Updated now'),
               matching: find.byType(Glass),
             ),
           );

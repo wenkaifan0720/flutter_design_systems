@@ -175,8 +175,8 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // The blur that leaves what is under it all but flat.
   static const _flat = 10.0;
 
-  // The blur that takes what scrolls under the band as a whole, for the veil's colour.
-  static const _wide = 48.0;
+  // The blur that takes what scrolls under the band as a whole: for a hard edge's veil, and under a soft one's near blur.
+  static const _wide = 48.0, _softWide = 31.0;
 
   // It is blurred more above the last 31 points: the middle of the ease, 23 points under the safe area.
   static const _foot = 31.0;
@@ -202,9 +202,16 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
           : ui.lerpDouble(.69, .72, _look.dark)!) *
       _look.shown;
 
+  // How much of the page a soft edge shows as a whole where its veil is full. It thins out as the veil does.
+  double get _melt => ui.lerpDouble(.62, .49, _look.dark)! * _look.shown;
+
+  // Glass on a soft edge sees as much of that as there is behind the buttons, 32 points over the bar's foot.
   @override
-  (double, double) get whole =>
-      (_wide, _flatly || _soft ? 0 : .2 * _cover / (1 - .8 * _cover));
+  (double, double) get whole => _flatly
+      ? (_wide, 0)
+      : _soft
+      ? (_softWide, .77 * _melt)
+      : (_wide, .2 * _cover / (1 - .8 * _cover));
 
   Rect? get _upper => _flatly || _footAt - _rect.top <= _foot
       ? null
@@ -256,8 +263,13 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     (34.0, 0.0),
   ];
 
-  // The soft veil of [color] down the band, as a gradient's colours and stops.
-  (List<Color>, List<double>) _thinning(Color color) {
+  // Past the foot a soft edge's blurs give way to the page itself, from this many points over it on.
+  static const _over = 8.0;
+
+  // What the soft veil's share at each point down the band makes of [color], as a gradient's colours and stops.
+  (List<Color>, List<double>) _thinning(
+    Color Function(double share, double d) color,
+  ) {
     final h = _rect.height, top = _rect.top - _footAt;
     final colors = <Color>[], stops = <double>[];
     for (final (i, (d, share)) in _thin.indexed) {
@@ -267,10 +279,10 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         final first = d0 == d
             ? share
             : ui.lerpDouble(s0, share, (top - d0) / (d - d0))!;
-        colors.add(color.withValues(alpha: _cover * first));
+        colors.add(color(first, top));
         stops.add(0);
       }
-      colors.add(color.withValues(alpha: _cover * share));
+      colors.add(color(share, d));
       stops.add(((d - top) / h).clamp(0.0, 1.0));
     }
     return (colors, stops);
@@ -298,7 +310,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
 
   @override
   Rect sight(PageLayer page) =>
-      _around(_rect, 3 * (whole.$2 > 0 ? _wide : _high), page);
+      _around(_rect, 3 * (whole.$2 > 0 ? whole.$1 : _high), page);
 
   @override
   Rect focus(PageLayer page) => _around(_rect, 3 * _high, page);
@@ -309,12 +321,16 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // A point more on each side, and as much as one of its pixels: between two of them it is drawn right up to the edge.
   @override
   List<PageLook> looks(PageLayer page, Rect area) {
-    PageLook look(Rect r, double sigma) =>
-        (part: _around(r, 1 + sigma / 3, page), sigma: sigma, within: null);
+    PageLook look(Rect r, double sigma, {bool mirrored = false}) => (
+      part: _around(r, 1 + sigma / 3, page),
+      sigma: sigma,
+      within: null,
+      mirrored: mirrored,
+    );
     return [
       look(_rect, _low),
       if (_upper case final upper?) look(upper, _high),
-      if (whole.$2 > 0) look(_rect, _wide),
+      if (whole.$2 > 0) look(_rect, whole.$1, mirrored: true),
     ];
   }
 
@@ -349,7 +365,9 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         const [0, .6, 1],
       );
     } else if (_soft) {
-      final (colors, stops) = _thinning(color);
+      final (colors, stops) = _thinning(
+        (share, _) => color.withValues(alpha: _cover * share),
+      );
       paint.shader = ui.Gradient.linear(
         to.topCenter,
         to.bottomCenter,
@@ -413,21 +431,50 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         shot.look(1).draw(c, paint());
         c.restore();
       }
-      if (whole.$2 > 0) {
-        shot
-            .look(upper == null ? 1 : 2)
-            .draw(c, paint()..color = Color.fromRGBO(0, 0, 0, whole.$2));
+      final wide = whole.$2 > 0 ? shot.look(upper == null ? 1 : 2) : null;
+      if (wide != null && !_soft) {
+        wide.draw(c, paint()..color = Color.fromRGBO(0, 0, 0, whole.$2));
       }
       c.restore();
       if (_soft) {
-        // Past the foot the blur gives way to the page itself, as the veil thins out.
+        if (wide != null) {
+          // The near blur is as thin as the wide one under it is strong.
+          const room = GlassScrollEdge.beyond + _over;
+          final (colors, stops) = _thinning(
+            (share, d) => Color.fromRGBO(
+              0,
+              0,
+              0,
+              1 -
+                  _melt *
+                      share /
+                      ((GlassScrollEdge.beyond - d) / room).clamp(.1, 1.0),
+            ),
+          );
+          c
+            ..drawRect(
+              _rect,
+              Paint()
+                ..blendMode = BlendMode.dstIn
+                ..shader = ui.Gradient.linear(
+                  _rect.topCenter,
+                  _rect.bottomCenter,
+                  colors,
+                  stops,
+                ),
+            )
+            ..save()
+            ..transform(back.storage);
+          wide.draw(c, paint()..blendMode = BlendMode.dstOver);
+          c.restore();
+        }
         c
           ..drawRect(
             _rect,
             Paint()
               ..blendMode = BlendMode.dstIn
               ..shader = ui.Gradient.linear(
-                Offset(0, _footAt - 8),
+                Offset(0, _footAt - _over),
                 Offset(0, _rect.bottom),
                 const [Color(0xFF000000), Color(0x00000000)],
               ),

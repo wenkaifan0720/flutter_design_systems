@@ -12,18 +12,11 @@ import 'endless.dart';
 import 'faint.dart';
 import 'glass.dart';
 import 'hover.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
-
-// Words on the page: black or white.
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 
 // Apple's secondary words: #3C3C43 and, in the dark, #EBEBF5 at 60 %; 80 % and 70 % with more contrast ('Loading' and '60 %': 133, 141,
 // 96 and 164 on the page).
@@ -195,7 +188,7 @@ class _GlassProgressBarState extends State<GlassProgressBar>
             if (widget.label case final label?) ...[
               _onLine(
                 scaler.scale(sizes.body),
-                _words(label, sizes.body, _ink.at(dark, strong)),
+                _words(label, sizes.body, pageInk(context).at(dark, strong)),
                 AlignmentDirectional.centerStart,
               ),
               const SizedBox(height: 2.6),
@@ -612,7 +605,8 @@ class _GlassGaugeState extends State<GlassGauge>
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = _ink.at(dark, strong), thick = 16 + .8 * (text - 17);
+        final ink = pageInk(context).at(dark, strong),
+            thick = 16 + .8 * (text - 17);
         Widget words(Widget child, AlignmentGeometry align) =>
             _onLine(text, _words(child, sizes.body, ink), align);
         final body = switch (widget.style) {
@@ -1276,7 +1270,7 @@ class _GlassMeterState extends State<GlassMeter>
                             fontSize: sizes.words,
                             height: 1.3,
                             fontWeight: FontWeight.w600,
-                            color: _ink.at(dark, strong),
+                            color: pageInk(context).at(dark, strong),
                           ),
                           child: label,
                         ),
@@ -1495,7 +1489,7 @@ class _GlassStepProgressState extends State<GlassStepProgress>
       child: TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) {
-          final ink = _ink.at(dark, strong),
+          final ink = pageInk(context).at(dark, strong),
               second = _second.at(dark, strong),
               track = _thin.at(dark, strong);
           final accent = controlTone(context, dark, strong),
@@ -1701,6 +1695,7 @@ class _StepState extends State<_Step> with TickerProviderStateMixin, Hovers {
             .positionLabel(w.index + 1, w.count);
     if (w.onPressed case final pressed?) {
       return RawButton(
+        reach: rowReach,
         onPressed: () => pressed(w.index),
         onStatesChanged: _changed,
         semanticLabel: w.name,

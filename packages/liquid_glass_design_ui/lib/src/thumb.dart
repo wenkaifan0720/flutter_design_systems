@@ -16,6 +16,7 @@ import 'hover.dart';
 import 'laws.dart' show GlassKind;
 import 'lens.dart';
 import 'on_glass.dart';
+import 'press_reach.dart';
 import 'pull.dart';
 import 'ring.dart';
 import 'run.dart';
@@ -841,6 +842,7 @@ class _GlassSwitchState extends State<GlassSwitch>
         ? _macOff
         : _off;
     return RawButton(
+      reach: ownReach,
       role: RawButtonRole.toggleSwitch,
       checked: widget.value,
       onPressed: change == null ? null : () => change(!widget.value),

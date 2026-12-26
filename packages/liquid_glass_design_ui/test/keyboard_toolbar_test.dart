@@ -195,6 +195,23 @@ void main() {
     expect(bold.center.dy, moreOrLessEquals(156, epsilon: .05));
   });
 
+  // iPadOS 27.2 on an iPad Pro 11-inch: glass 826 to 870 on a keyboard up from 870, 20 from both sides.
+  testWidgets('on an iPad 44 high, 20 from the sides', (t) async {
+    await show(
+      t,
+      size: const Size(834, 1210),
+      padding: const FakeViewPadding(top: 32, bottom: 20),
+      keyboard: 340,
+    );
+    first.requestFocus();
+    await t.pumpAndSettle();
+    final groups = find.byType(GlassButtonGroup);
+    final left = t.getRect(groups.first), right = t.getRect(groups.last);
+    expect((left.left, left.top, left.bottom), (20, 826, 870));
+    expect((right.right, right.top, right.bottom), (814, 826, 870));
+    expect(told.bottom, 340 + 44);
+  });
+
   testWidgets('larger text leaves its buttons as they are, as Apple\'s', (
     t,
   ) async {

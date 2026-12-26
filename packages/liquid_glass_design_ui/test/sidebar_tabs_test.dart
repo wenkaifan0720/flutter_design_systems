@@ -569,7 +569,7 @@ void main() {
     );
 
     testWidgets(
-      'the keyboard on the keys of the head or in the menu leaves the chosen place as it was, and comes back to More; on the place it takes the sidebar',
+      'the keyboard on the keys of the head or in the menu leaves the chosen place grey, and comes back to More; on the place it takes the sidebar',
       (t) async {
         final semantics = t.ensureSemantics();
         final picked = <String>[];
@@ -606,19 +606,26 @@ void main() {
         expect(picked, ['New Task']);
         await key(LogicalKeyboardKey.tab);
         expect(accent('Today'), isFalse);
-        // On the chosen place the sidebar is in use, and back on More, its menu open and shut, it stays so.
+        // On the chosen place it is in the accent, the one sign that it has the keyboard; back on Hide Sidebar and on More, its menu open and
+        // shut, it is grey again, and forwards it takes the accent anew.
         await key(LogicalKeyboardKey.tab);
         expect(focused(), 'Today');
         expect(accent('Today'), isTrue);
         await key(LogicalKeyboardKey.tab, shift: true);
+        expect(accent('Today'), isFalse);
         await key(LogicalKeyboardKey.tab, shift: true);
+        expect(accent('Today'), isFalse);
         await key(LogicalKeyboardKey.enter);
         expect(find.text('New Task'), findsOneWidget);
-        expect(accent('Today'), isTrue);
+        expect(accent('Today'), isFalse);
         await key(LogicalKeyboardKey.escape);
         expect(find.text('New Task'), findsNothing);
-        expect(accent('Today'), isTrue);
+        expect(accent('Today'), isFalse);
         expect(onMore(), isTrue);
+        await key(LogicalKeyboardKey.tab);
+        await key(LogicalKeyboardKey.tab);
+        expect(focused(), 'Today');
+        expect(accent('Today'), isTrue);
         semantics.dispose();
       },
     );

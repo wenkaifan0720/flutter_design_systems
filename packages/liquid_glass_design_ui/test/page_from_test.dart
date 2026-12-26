@@ -500,28 +500,57 @@ void main() {
     expect(flight.titles, isEmpty);
   });
 
-  testWidgets('under a finger to the side the next title shows by its way', (
-    t,
-  ) async {
-    screen(t);
-    await opened(t, app(by: _Asks.card));
-    final flight = BarFlight.of(nav.currentState!),
-        finger = await t.startGesture(const Offset(100, 500));
-    for (final (x, there) in [(90.0, 0.0), (194.0, .5)]) {
-      final by = x == 90 ? 9.0 : 10.4;
-      for (var i = 0; i < 10; i++) {
-        await finger.moveBy(Offset(by, 0));
-        await t.pump(frame);
+  // Apple's: how much of the title that goes and of the next one is there, by how much smaller a finger has made the page. The two cross where
+  // little is left of either, and the back button stays.
+  for (final (name, from, way) in [
+    ('down', const Offset(200, 300), const Offset(0, 1)),
+    ('to the side', const Offset(100, 500), const Offset(1, 0)),
+  ]) {
+    testWidgets('pulled $name the title goes first and the next one after', (
+      t,
+    ) async {
+      screen(t);
+      await opened(t, app(by: _Asks.card));
+      final flight = BarFlight.of(nav.currentState!),
+          whole = box(t).width,
+          words = t.getRect(find.text('Harbour')),
+          finger = await t.startGesture(from);
+      for (final (smaller, goes, comes) in [
+        (.056, .773, .0),
+        (.133, .466, .0),
+        (.177, .278, .059),
+        (.198, .179, .149),
+        (.239, .035, .303),
+        (.366, .0, .858),
+      ]) {
+        for (var i = 0; i < 300; i++) {
+          if (1 - box(t).width / whole >= smaller) break;
+          await finger.moveBy(way * 2);
+          await t.pump(frame);
+        }
+        expect(flight.titles, hasLength(2));
+        final [first, last] = flight.titles;
+        expect(first.there, closeTo(goes, .03), reason: '$smaller');
+        expect(last.there, closeTo(comes, .03), reason: '$smaller');
+        for (final (:id, :at, :there) in flight.signs) {
+          expect(there, 1, reason: '$id $at');
+        }
+        // As it is painted: black on what is seen beside it.
+        final seen = await see(t),
+            ink = seen.at(words.centerLeft + const Offset(4, 0)),
+            beside = seen.at(words.centerLeft - const Offset(12, 0));
+        expect(
+          1 - ink / beside,
+          closeTo(flight.titles.first.there, .06),
+          reason: '$smaller, painted',
+        );
       }
-      expect(flight.titles, hasLength(2));
-      expect(flight.titles.last.there, closeTo(there, .06), reason: '$x');
-      expect(flight.titles.first.there, closeTo(1 - there, .06));
-    }
-    await finger.up();
-    await t.pumpAndSettle();
-    expect(page, findsNothing);
-    expect(flight.titles, isEmpty);
-  });
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(page, findsNothing);
+      expect(flight.titles, isEmpty);
+    });
+  }
 
   // How far a slow finger goes: from there on Apple's closes.
   for (final (name, from, by, goes) in [

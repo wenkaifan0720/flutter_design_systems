@@ -9,12 +9,6 @@ import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -60,7 +54,8 @@ class GlassKeyCap extends StatelessWidget {
         seconds: Moves.of(context) == Moves.none ? 0 : .08,
         curve: Curves.easeOut,
         builder: (context, down, child) {
-          final ink = _ink.at(dark, strong), sign = _second.at(dark, strong);
+          final ink = pageInk(context).at(dark, strong),
+              sign = _second.at(dark, strong);
           return Transform.translate(
             offset: Offset(0, down),
             child: CustomPaint(

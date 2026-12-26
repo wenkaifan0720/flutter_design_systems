@@ -1,3 +1,94 @@
+## 0.4.0
+
+It needs ui_core 3.13.
+
+### One part's own glass
+
+- **`GlassSettings` gives one part, a bar or a screen settings of its own: a style, a tint amount, or no glass at all** (`glass: false`).
+  Each that it leaves null is as around it, and an inner one goes first. It starts no page, so the glass in it still sees all of the page,
+  and a `GlassScope` hands its style and its tint amount to its page through it.
+- Off glass, a part has the colours of glass with Reduce Transparency, opaque, with its chosen place and its press. It takes no picture of
+  the page, so it costs less: a tab bar off glass takes none a frame, where one of glass takes three. A button in a bar or a sidebar's
+  head, a menu's too, has no background, as Apple's `hidesSharedBackground` leaves it; one in a colour of its own keeps that, flat, as
+  deep as its sign needs. A sidebar keeps a grey of its own beside the page.
+- Glass in another style than the rest of its page takes no picture of its own: all glass on a page shares the same three, and they are
+  larger where a style frosts more.
+- In a `GlassGroup` glass of other settings stands apart, as clear glass does beside regular glass; the glass of a union takes the first
+  one's settings. Changed while the page stands, the glass fades from the old look into the new one.
+
+### Bars
+
+- **A `GlassToggleGroup` in a bar lies on the bar's glass, as Apple's toggles do.** Each that is on has a disc of the accent of its own; it was a
+  trough on the glass, with places of one width. Those the bar has no room for go into its menu, marked where they are on. It keeps the
+  trough where it has a `trackColor`.
+- **A `GlassBarItem` that is `selected` lies on a disc inside its glass** on an iPhone and an iPad, also where it is alone. In the dark its
+  sign is dark there, on a lighter accent, as Apple's icons are. On a Mac it is in the accent itself, and comes and goes at once.
+- Held down, a button that is on keeps its sign and lets the glass through its disc. Under a mouse on a Mac one of a group that is on, and a
+  toggle, has a darker disc in light mode and a lighter one in dark mode, as Apple's.
+- The glass shines through that disc: over a grey page it is a little darker than the accent in light mode, and lighter in dark mode,
+  as Apple's.
+- **On an iPad a `GlassToolbar` is as Apple's there:** its glass 44 points high, 10 from the sides and on the safe area's edge; it was 48, 28
+  and 6 into the safe area, as on a phone. Buttons, words, menus and the search in it are as large as in the bar at the top. A
+  `GlassKeyboardToolbar` is 44 high there too, 20 from the sides.
+- **A finger finds all 48 points of a `GlassSegmentedControl` in a bar.** Where the buttons beside it are 44 high, as at the top of an iPhone and in
+  both bars of an iPad, a tap on its upper or lower 2 points did nothing.
+- What is higher than a `GlassToolbar`'s glass reaches over and under its line, and the buttons beside it keep their place; it pushed them up.
+- On a Mac a `GlassBarStatus` is as high as the keys beside it.
+- Words that share a `GlassButtonGroup`'s glass on an iPhone or iPad stand as close to its ends and to each other as icons do, as Apple's: 8
+  points beside them and 9 along the bottom of an iPhone, for 12.5 and 11.5. A word alone on its glass keeps those.
+- A `GlassBarStatus` between a `GlassToolbar`'s only two spacers stands in the middle of the bar, whatever is at its ends.
+- **Icons in a bar are as large as Apple's on an iPhone and an iPad,** 26 points for 24. The buttons are where they were.
+- A button whose words have no room in a `GlassToolbar` goes into ··· whole. The last one stayed, its words cut; now ··· stands alone where no
+  button fits.
+- In a full `GlassToolbar` a `GlassBarSpacer` leaves its neighbours as far apart as two groups without one, 12 points; the menu of what doesn't
+  fit could touch the next button.
+- A bar's soft edge also shows a little of what lies around it, as on iOS.
+
+### Controls
+
+- **A press slides off a button as on iOS.** A finger keeps a button pressed until it is 70 points past the button's edge, and the button
+  acts where the finger lifts nearer than that. Slid further, nothing happens; back within, it is pressed again. Rows, an alert's answers
+  and other parts that lie side by side with their kind are let go at their own edge, so that a press slid on to the next one chooses
+  neither. A mouse or a trackpad lets go as it leaves the part, on an iPad as on a Mac. A list that scrolls, a sheet that is pulled and a
+  menu that opens under the finger still take it as before.
+- In a browser on a phone the Return of the keyboard on the screen begins a new line in a `GlassComposer`, as in an app. It sent the message.
+- **A `GlassToggleGroup` on a page with a Mac's sizes is a Mac's control:** neighbours that are on lie on one shape up to the trough's edge, with
+  a line between them, and hairlines stand between those that are off. Each place is as wide as its own words, which are of one weight, and what
+  is turned on is there at once. Held, a place is darker in light mode and lighter in dark mode, and its words stay; they
+  went grey.
+- A `GlassSegmentedControl` on a page with a Mac's sizes has 14 points beside its widest words, as SwiftUI's; it had 15.
+
+### Navigation
+
+- On a desktop Tab comes to `GlassSplitView`'s Hide Sidebar first, where it stands. It came last, after the page.
+- A sidebar's chosen place is grey again once Shift+Tab goes on from it to a button of the sidebar's head or to Hide Sidebar. It stayed in the
+  accent, as if it had the keyboard still.
+- A sidebar's chosen place no longer turns to the accent when a menu or popover that a touch or a click opened shuts and gives the keyboard
+  back to the sidebar, as it did on an iPad. Only the keys, or a press in the sidebar, bring it there.
+- While you hold a page that came out of a card, the bar's title goes over into the one beneath by how small the page is. It used to stay as
+  strong as it was.
+- **Tab goes through the bar, the page from top to bottom, and then what is at its foot,** and Shift+Tab the same way back, also once the page
+  has scrolled under its bars, right to left, and in a sheet or a popover with a bar over its list. It went by where things lay on the screen,
+  so what had gone under a bar came between the bar's buttons. `GlassHost` and `GlassApp` do it for every page, and an app writes nothing
+  for it. A `FocusTraversalGroup` of an app's own round a page with its bars takes a `GlassTraversalPolicy`.
+
+### Popovers
+
+- **A `GlassPopover` taller than the room there is scrolls inside its glass,** as on a phone on its side with its keyboard up: the field
+  typed in stays in view, and what is under it is a scroll away. It ran off its foot, out of reach. A list in it fills the room and
+  scrolls by itself, as it did. With the keyboard up and little room over and under what it points at, it stands beside it where there
+  is more; without one only where what it holds would run off. Where it has room it is as it was, to the pixel.
+- **`showGlassCommandPalette` keeps its field and at least one whole command over the keyboard.** Where there is no room for them under the
+  bar's row, it rises over the row, then comes closer to the keyboard. At 800 × 360 with the keyboard up no command showed.
+
+### Words
+
+- **With a Mac's sizes the words of a page, its cards, lists, tables, forms and controls are 85 % of black or white,** as macOS draws them; they
+  were black or white. On glass, on a bar's buttons, in a sidebar and an alert they stay so, and everywhere with more contrast. An iPhone's
+  and an iPad's are as they were.
+- A label under a chart's number axis that would reach the next line, or the plot's end, is cut short of it with "…", as Apple's. Large text
+  wrote each over the next, and the last one was left out.
+
 ## 0.3.0
 
 Bars do what iOS 26's do: their buttons fold into a menu, a tab bar gets small as its page scrolls, a search opens over the keyboard, and the

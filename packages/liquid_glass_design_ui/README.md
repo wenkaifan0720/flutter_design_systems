@@ -138,6 +138,9 @@ The [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/look
 works with the keyboard and screen readers, right to left and at large text sizes, and speaks the app's language. On a phone and a tablet
 a part answers a finger; on a desktop it takes a Mac's sizes and menus.
 
+Tab goes through the bar, then the page from top to bottom, then what is at its foot, also where the page has scrolled under its bars. That needs
+no code; only a `FocusTraversalGroup` of your own round a whole page takes a `GlassTraversalPolicy`.
+
 Give a `GlassSegmentedControl` that changes what the page shows, such as its sections, `tabs: true`, so that a screen reader hears tabs.
 
 ## On a desktop
@@ -225,8 +228,8 @@ A chosen row, a slider's line, the chosen tab and the keyboard's ring wear the a
 GlassApp(accent: GlassAccent.from(const Color(0xFF6155F5)), home: const Home())
 ```
 
-Words in the accent lie on the page, and white words lie on it, so choose a colour that holds 3:1 against white and, in dark
-mode, against black. A `GlassAccent` can also take four tones: for light and for dark mode, each with one for Increase Contrast.
+Words in the accent lie on the page, and white words lie on it, so choose a colour that stands out against white and, in
+dark mode, against black. A `GlassAccent` can also take four tones: for light and for dark mode, each with one for Increase Contrast.
 
 `tint` dyes one part, for the one thing that matters most on a screen. The words on a tinted button are white on every colour, as Apple's are.
 On yellow, mint and cyan white is hard to read, so give them a dark `color`:
@@ -240,15 +243,15 @@ GlassButton(
 )
 ```
 
-With Increase Contrast a tint gets deeper until its words read at 4.5:1.
+With Increase Contrast a tint gets deeper, so that its words are easier to read.
 
 ## A style for the glass
 
 A style sets how all the glass of an app looks and moves. `GlassStyle.standard`, the default, is Apple's glass; two are this package's
 own:
 
-- `ice`: milky and matt, in an even tone of its own, light by day and grey by night, so that nothing behind it keeps an edge; its rim is a
-  soft glow. Hard, it keeps its place and size under a finger and answers with light.
+- `ice`: milky and matt, in an even tone of its own, light in light mode and grey in dark mode, so that nothing behind it keeps an edge;
+  its rim is a soft glow. Hard, it keeps its place and size under a finger and answers with light.
 - `soapBubble`: thin and clear, hardly bending the page, and calm under its words. While it is pressed a thin film's colours show along its
   rim. Light, it swings a breath past its place, once.
 
@@ -266,7 +269,7 @@ const lens = GlassStyle(
 );
 ```
 
-Words on a style's glass read at 4.5:1 or better. With Reduce Transparency or Increase Contrast glass is drawn as Apple draws it for those
+Words stay easy to read on every style's glass. With Reduce Transparency or Increase Contrast glass is drawn as Apple draws it for those
 settings, and with Reduce Motion every style moves as Apple's does. The
 [docs site](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/#styles) shows them side by side, light and dark.
 
@@ -284,12 +287,26 @@ No platform tells an app where its user has set Apple's slider, so an app that w
 draws only the glass again, so a slider can be bound to it. With Reduce Transparency the amount changes nothing, and with Increase Contrast
 only the frost follows it, as on Apple's.
 
+## One part's own glass
+
+`GlassSettings` sets the style, the tint amount, or no glass at all, for whatever it goes round: one button, a bar, a screen. Each that it
+leaves null is as around it, and an inner one goes first. It starts no page, so the glass in it still sees all of the page.
+
+```dart
+GlassSettings(glass: false, child: GlassTabBar(index: tab, onChanged: choose, tabs: tabs))
+```
+
+Off glass, a part has the colours of glass with Reduce Transparency, opaque, with its chosen place and its press. A button in a bar or in
+a sidebar's head has no background, as Apple's `hidesSharedBackground` leaves it, and one in a colour of its own keeps that, flat. Such a
+part takes no picture of the page, so it costs less to draw than glass. In a `GlassGroup` glass of other settings stands apart, and the
+glass of a union takes the first one's settings. The system's settings go first.
+
 ## Settings
 
 The glass follows the system's Reduce Transparency, Increase Contrast and Reduce Motion. `GlassScope.reduceTransparencyOf` and
 `GlassScope.highContrastOf` tell an app's own colours on glass what the glass does: clear glass turns dark with either of them, and
 the default colour of text and icons on it turns white, so words an app gives a colour of their own should turn light then. In dark mode,
-words on glass over a light page fall to about 2:1, on Apple's glass as on this one, so keep dark content under glass in dark mode. On iOS and
+words on glass over a light page are hard to read, on Apple's glass as on this one, so keep dark content under glass in dark mode. On iOS and
 macOS the transparency setting is read again when the app comes back to the front. Android has no such setting, and Flutter passes high
 contrast on only on iOS.
 

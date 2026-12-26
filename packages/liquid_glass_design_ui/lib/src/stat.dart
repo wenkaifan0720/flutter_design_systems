@@ -9,12 +9,6 @@ import 'glass.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -166,7 +160,7 @@ class GlassStat extends StatelessWidget {
               fontSize: desk ? 26 : 34,
               fontWeight: FontWeight.w600,
               height: 1.15,
-              color: _ink.at(dark, strong),
+              color: pageInk(context).at(dark, strong),
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),

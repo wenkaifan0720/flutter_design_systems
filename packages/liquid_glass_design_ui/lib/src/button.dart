@@ -4,7 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'bar.dart' show glassBarText, inGlassBar;
+import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
+import 'style.dart' show isGlass;
 import 'change.dart';
 import 'concentric.dart';
 import 'glass.dart';
@@ -268,8 +269,10 @@ class _GlassButtonState extends State<GlassButton>
         dark =
             (button.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    // Clear glass is dark for everyone who asks for less transparency or more contrast.
-    final contrast = GlassScope.highContrastOf(context),
+    // Off glass (GlassSettings.glass) a colour of its own is flat, as deep as its words need to be read on it. Clear glass is dark for everyone
+    // who asks for less transparency or more contrast.
+    final glassy = isGlass(context),
+        contrast = GlassScope.highContrastOf(context),
         shade =
             button.kind == GlassKind.clear &&
             (contrast || GlassScope.reduceTransparencyOf(context));
@@ -301,6 +304,53 @@ class _GlassButtonState extends State<GlassButton>
         (white ? const Color(0xFFFFFFFF) : const Color(0xFF000000)).withValues(
           alpha: off ? faint : 1,
         );
+    final face = PointerShade(
+      over: hover,
+      path: (size) => shape.path(Offset.zero & size),
+      color: shadeOver(
+        dark || shade ? 1 : 0,
+        dyed: tint != null,
+        bar: inGlassBar(context),
+      ),
+      child: Ring(
+        shown: states.contains(WidgetState.focused),
+        shape: shape,
+        child: TweenAnimationBuilder(
+          tween: ColorTween(end: ink),
+          duration: Moves.of(context) == Moves.none
+              ? Duration.zero
+              : const Duration(milliseconds: 1000 * GlassChange.duration ~/ 1),
+          builder: (context, ink, child) => DefaultTextStyle.merge(
+            style: TextStyle(
+              fontSize: size.text,
+              // A Mac's words of 13 stand on a line of 16, whatever the font: its buttons are 24, 28 and 36 high.
+              height: GlassSizes.isDesktopOf(context) ? 16 / 13 : null,
+              fontWeight: FontWeight.w400,
+              decoration: TextDecoration.none,
+              color: ink,
+            ),
+            textAlign: TextAlign.center,
+            child: IconTheme.merge(
+              data: IconThemeData(
+                size: across == null ? size.text * 1.25 : across / 2,
+                color: ink,
+                applyTextScaling: true,
+              ),
+              child: child!,
+            ),
+          ),
+          child: _content(context, size, across),
+        ),
+      ),
+    );
+    // Off glass in a bar it has no background, as Apple's hidesSharedBackground leaves a bar's button, and is fainter while held; one in a
+    // colour of its own keeps that, flat.
+    if (tint == null && bareInBar(context)) {
+      return Opacity(
+        opacity: states.contains(WidgetState.pressed) ? .3 : 1,
+        child: face,
+      );
+    }
     return Glass(
       kind: button.kind,
       shape: shape,
@@ -309,58 +359,18 @@ class _GlassButtonState extends State<GlassButton>
           ? null
           : off
           ? _faded(tint, dark: dark, darker: darker)
-          : contrast
+          : contrast || !glassy
           ? strongTint(tint, ink)
           : tint,
       fade: tint == null || off
           ? null
-          : controlFade(context, tint, contrast ? ink : null),
+          : controlFade(context, tint, contrast || !glassy ? ink : null),
       touch: off ? null : const GlassTouch(),
       shown: button.shown,
       from: button.from,
       union: button.union,
       name: button.key,
-      child: PointerShade(
-        over: hover,
-        path: (size) => shape.path(Offset.zero & size),
-        color: shadeOver(
-          dark || shade ? 1 : 0,
-          dyed: tint != null,
-          bar: inGlassBar(context),
-        ),
-        child: Ring(
-          shown: states.contains(WidgetState.focused),
-          shape: shape,
-          child: TweenAnimationBuilder(
-            tween: ColorTween(end: ink),
-            duration: Moves.of(context) == Moves.none
-                ? Duration.zero
-                : const Duration(
-                    milliseconds: 1000 * GlassChange.duration ~/ 1,
-                  ),
-            builder: (context, ink, child) => DefaultTextStyle.merge(
-              style: TextStyle(
-                fontSize: size.text,
-                // A Mac's words of 13 stand on a line of 16, whatever the font: its buttons are 24, 28 and 36 high.
-                height: GlassSizes.isDesktopOf(context) ? 16 / 13 : null,
-                fontWeight: FontWeight.w400,
-                decoration: TextDecoration.none,
-                color: ink,
-              ),
-              textAlign: TextAlign.center,
-              child: IconTheme.merge(
-                data: IconThemeData(
-                  size: across == null ? size.text * 1.25 : across / 2,
-                  color: ink,
-                  applyTextScaling: true,
-                ),
-                child: child!,
-              ),
-            ),
-            child: _content(context, size, across),
-          ),
-        ),
-      ),
+      child: face,
     );
   }
 

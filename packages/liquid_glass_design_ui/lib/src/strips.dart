@@ -6,8 +6,13 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'programs.dart';
 
 /// A look at the page: [part] of it, in device pixels, blurred by [sigma] points, or as it is where that is 0. Where [within] is given, nothing
-/// outside that is seen in it: its edge is carried on.
-typedef PageLook = ({ui.Rect part, double sigma, ui.Rect? within});
+/// outside that is seen in it: its edge is carried on. One that is [mirrored] sees the page once more beyond its sides, the other way round.
+typedef PageLook = ({
+  ui.Rect part,
+  double sigma,
+  ui.Rect? within,
+  bool mirrored,
+});
 
 /// Where a part of the page lies in a picture that holds others too.
 class Spot {
@@ -117,8 +122,8 @@ class Held {
   }
 }
 
-// A strip so many times smaller, of which nothing but a part is seen where that is given.
-typedef _Mean = (Spot, int, ui.Rect?);
+// A strip so many times smaller, of which nothing but a part is seen where that is given, and whether it is mirrored beyond its sides.
+typedef _Mean = (Spot, int, ui.Rect?, bool);
 
 /// Strips of the page beside each other in one picture, as the glass of one frame sees them, and the same smaller for its wide blurs.
 class Strips extends Held {
@@ -187,8 +192,9 @@ class Strips extends Held {
     }
     _mean([
       for (final (look, strip, over) in looks) ...[
-        (look.sigma, strip, look.within),
-        if (over?.whole case (final sigma, final strip)) (sigma, strip, null),
+        (look.sigma, strip, look.within, look.mirrored),
+        if (over?.whole case (final sigma, final strip))
+          (sigma, strip, null, true),
       ],
     ]);
     final tones = [
@@ -212,10 +218,27 @@ class Strips extends Held {
     final blurred = _drawn(w, h, (c) {
       for (final (i, (look, strip, over)) in looks.indexed) {
         inPlace(c, i, (to) {
-          shaders.add(_blur(c, to, look.sigma, strip, within: look.within));
+          shaders.add(
+            _blur(
+              c,
+              to,
+              look.sigma,
+              strip,
+              within: look.within,
+              mirrored: look.mirrored,
+            ),
+          );
           over?.draw(c, to, (sigma, strip, alpha) {
             shaders.add(
-              _blur(c, to, sigma, strip, alpha: alpha, by: places[i].$3),
+              _blur(
+                c,
+                to,
+                sigma,
+                strip,
+                mirrored: true,
+                alpha: alpha,
+                by: places[i].$3,
+              ),
             );
           });
           if (tones[i] == null) over?.veil(c, to);
@@ -248,12 +271,13 @@ class Strips extends Held {
     double sigma,
     Spot strip, {
     ui.Rect? within,
+    bool mirrored = false,
     double alpha = 1,
     double? by,
   }) {
     blurs++;
     final pixels = sigma * _dpr / strip.by;
-    final (from, fewer) = _source(pixels, strip, within);
+    final (from, fewer) = _source(pixels, strip, within, mirrored);
     final own = pixels / fewer,
         shown = (by ?? _pixel(pixels) * strip.by) / strip.by / fewer;
     // Some of it is done by the smaller strip, and where the result is read between its own pixels.
@@ -273,38 +297,48 @@ class Strips extends Held {
   }
 
   // What a blur of [sigma] pixels of [strip] is made of, the smallest there is that will do, and how many times smaller that is.
-  (Spot, int) _source(double sigma, Spot strip, ui.Rect? within) {
+  (Spot, int) _source(
+    double sigma,
+    Spot strip,
+    ui.Rect? within,
+    bool mirrored,
+  ) {
     for (var by = _fewer(sigma); by > 1; by -= 2) {
-      if (_means[(strip, by, within)] case final mean?) return (mean, by);
+      if (_means[(strip, by, within, mirrored)] case final mean?) {
+        return (mean, by);
+      }
     }
     return (strip, 1);
   }
 
   // Makes the smaller strips that blurs of these take. Two rows of pixels around each carry its edge on: the first still has some of the strip
-  // in it.
-  void _mean(List<(double, Spot, ui.Rect?)> blurs) {
+  // in it. Around a mirrored one there are as many as the blur reaches.
+  void _mean(List<(double, Spot, ui.Rect?, bool)> blurs) {
     final made = <_Mean, (ui.Rect, ui.Rect)>{},
         rows = Rows(math.max(256, _strips.first.image.width / 4));
     // From the narrowest on: what is made for one does for the next as well, unless that is much wider.
-    for (final (points, strip, within)
+    for (final (points, strip, within, mirrored)
         in blurs..sort((a, b) => a.$1.compareTo(b.$1))) {
       final sigma = points * _dpr / strip.by, by = _fewer(sigma);
       var there = by;
       while (there > 1 &&
-          !_means.containsKey((strip, there, within)) &&
-          !made.containsKey((strip, there, within))) {
+          !_means.containsKey((strip, there, within, mirrored)) &&
+          !made.containsKey((strip, there, within, mirrored))) {
         there -= 2;
       }
       if (there == by || there > 1 && sigma / there <= _shared) continue;
       final all = by * strip.by,
-          part = (within?.intersect(strip.part) ?? strip.part).inflate(2 * all),
+          around = mirrored ? math.max(2, (3 * sigma / by).ceil()) : 2,
+          part = (within?.intersect(strip.part) ?? strip.part).inflate(
+            around * all,
+          ),
           at = rows.add(part.size / all);
-      made[(strip, by, within)] = (at, part.topLeft & at.size * all);
+      made[(strip, by, within, mirrored)] = (at, part.topLeft & at.size * all);
     }
     if (made.isEmpty) return;
     final (w, h) = rows.size;
     final image = _drawn(w, h, (c) {
-      for (final MapEntry(key: (strip, by, within), value: (at, part))
+      for (final MapEntry(key: (strip, by, within, mirrored), value: (at, part))
           in made.entries) {
         final all = by * strip.by;
         c
@@ -312,9 +346,39 @@ class Strips extends Held {
           ..translate(at.left, at.top)
           ..scale(1 / all)
           ..translate(-part.left, -part.top);
-        _shaders.add(
-          _read(c, part, strip, strip.map(within), many: by, fall: -1 / by),
+        void read(ui.Rect to) => _shaders.add(
+          _read(c, to, strip, strip.map(within), many: by, fall: -1 / by),
         );
+        read(part);
+        if (mirrored) {
+          final seen = within?.intersect(strip.part) ?? strip.part,
+                  // Whole pixels only: the one that the right side lies in stays as it is.
+                  right =
+                  part.left +
+                  ((seen.right - part.left) / all - 1e-6).ceil() * all;
+          for (final (side, from, to) in [
+            (seen.left, part.left, seen.left),
+            (seen.right, right, part.left + at.width * all),
+          ]) {
+            c
+              ..save()
+              ..clipRect(
+                ui.Rect.fromLTRB(from, part.top, to, part.bottom),
+                doAntiAlias: false,
+              )
+              ..translate(2 * side, 0)
+              ..scale(-1, 1);
+            read(
+              ui.Rect.fromLTRB(
+                2 * side - to,
+                part.top,
+                2 * side - from,
+                part.bottom,
+              ),
+            );
+            c.restore();
+          }
+        }
         c.restore();
       }
     });

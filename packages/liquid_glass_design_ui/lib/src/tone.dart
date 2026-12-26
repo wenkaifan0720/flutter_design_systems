@@ -97,7 +97,7 @@ class SoftGlassTextTone extends StatelessWidget {
     final words = GlassWords.of(context);
     return TonesChange(
       brightness: words?.brightness,
-      builder: (context, dark, strong) => _Toned(
+      builder: (context, dark, strong) => Toned(
         on: words != null,
         child: DefaultTextStyle.merge(
           style: glassTextStyle(
@@ -107,6 +107,7 @@ class SoftGlassTextTone extends StatelessWidget {
             opacity: opacity,
             blur: blur,
             onGlass: words != null,
+            ink: words == null ? pageInk(context) : fullInk,
           ),
           child: child,
         ),
@@ -161,15 +162,9 @@ const _third = Tones(
   Color(0xB33C3C43),
   Color(0x8CEBEBF5),
 );
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 
 /// The style of words in [tone] between light (0) and dark (1) and plain and more contrast (0 to 1), [opacity] of the way there. On glass
-/// they can be blurred by [blur] points.
+/// they can be blurred by [blur] points. Primary words are in the [ink].
 ///
 /// On glass a step is drawn as a difference from what lies under the words where it darkens and added to it where it lightens, so that in
 /// between the two it goes through no step at all, as a cross-fade of the two does. Words drawn on their own layer above the glass (under an
@@ -181,6 +176,7 @@ TextStyle glassTextStyle(
   double opacity = 1,
   double blur = 0,
   bool onGlass = true,
+  Tones ink = fullInk,
 }) {
   final steps = switch (tone) {
     GlassTextTone.primary => null,
@@ -189,7 +185,7 @@ TextStyle glassTextStyle(
   };
   if (steps == null || !onGlass) {
     final color = switch (tone) {
-      GlassTextTone.primary => _ink,
+      GlassTextTone.primary => ink,
       GlassTextTone.secondary => _second,
       GlassTextTone.tertiary => _third,
     }.at(dark, strong);
@@ -322,7 +318,7 @@ class ColourOnGlass extends StatelessWidget {
         // The glass over a white page by day, and a black one by night.
         final page = lerp(254 / 255, 32 / 255, dark),
             plain = _withShade(c, level * alpha + page * (1 - alpha));
-        return _Toned(
+        return Toned(
           on: true,
           child: _Hue(
             plain: plain.withValues(alpha: opacity),
@@ -455,9 +451,13 @@ class _HueLayer extends ContainerLayer {
 }
 
 /// Tells the glass that toned words lie on it, so that where it fades its words apart from itself it keeps them on it.
-class _Toned extends SingleChildRenderObjectWidget {
-  const _Toned({required this.on, super.child});
+/// Keeps [child] on the glass itself where the glass fades what lies on it apart from itself, as toned words and what lies on a
+/// [GlassStepFill]; see [GlassToned]. Not exported.
+class Toned extends SingleChildRenderObjectWidget {
+  /// Keeps [child] on the glass when [on].
+  const Toned({super.key, required this.on, super.child});
 
+  /// Whether it is kept there.
   final bool on;
 
   @override

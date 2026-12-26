@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPressReachScope;
 
 import 'change.dart';
 import 'concentric.dart';
@@ -17,6 +18,7 @@ import 'motion.dart';
 import 'needs.dart';
 import 'page.dart';
 import 'presence.dart';
+import 'press_reach.dart';
 import 'programs.dart';
 import 'run.dart';
 import 'sizes.dart' show GlassSizes;
@@ -98,19 +100,21 @@ class GlassScope extends StatelessWidget {
   final Widget? child;
 
   @override
-  Widget build(BuildContext context) => NeedsScope(
-    dense: reduceTransparency,
-    child: _Accent(
-      accent:
-          accent ??
-          context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent,
-      child: Fonts(
-        child: style == null
-            ? _Page(amount: tintAmount, child: child)
-            : GlassStyleScope(
-                style: style!,
-                child: _Page(amount: tintAmount, child: child),
-              ),
+  Widget build(BuildContext context) => RawPressReachScope(
+    reach: buttonReach,
+    child: NeedsScope(
+      dense: reduceTransparency,
+      child: _Accent(
+        accent:
+            accent ??
+            context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent,
+        child: Fonts(
+          child: GlassSettings.page(
+            style: style,
+            pageAmount: tintAmount != null,
+            child: _Page(amount: tintAmount, child: child),
+          ),
+        ),
       ),
     ),
   );
@@ -627,13 +631,7 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
       null => null,
       final child => GlassMotionScope(
         motion: _motion,
-        child: widget.kind == GlassKind.clear
-            ? _clear(look, child)
-            : GlassWords(
-                brightness: look.dark ? Brightness.dark : Brightness.light,
-                panel: look.thin > 0,
-                child: child,
-              ),
+        child: _words(look, child),
       ),
     };
     return placedGlass(
@@ -667,18 +665,29 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
         : held,
   );
 
-  // Clear glass turns dark for people who ask for less transparency or more contrast, and words and icons without a colour of their own
-  // turn white with it.
-  Widget _clear(GlassLook look, Widget child) {
-    final turned =
-        (look.dense || look.contrast) && !look.dark && (look.tint?.a ?? 0) == 0;
-    final ink = turned ? const Color(0xFFFFFFFF) : null;
+  // Words and icons without a colour of their own are in full ink on glass, also where a Mac's page has them softer. Clear glass turns dark
+  // for people who ask for less transparency or more contrast, and they turn white with it.
+  Widget _words(GlassLook look, Widget child) {
+    final clear = widget.kind == GlassKind.clear,
+        turned =
+            clear &&
+            (look.dense || look.contrast) &&
+            !look.dark &&
+            (look.tint?.a ?? 0) == 0;
+    const white = Color(0xFFFFFFFF);
     return GlassWords(
       brightness: look.dark || turned ? Brightness.dark : Brightness.light,
+      panel: !clear && look.thin > 0,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: ink),
+        style: TextStyle(
+          color: turned
+              ? white
+              : inkOnGlass(DefaultTextStyle.of(context).style.color),
+        ),
         child: IconTheme.merge(
-          data: IconThemeData(color: ink),
+          data: IconThemeData(
+            color: turned ? white : inkOnGlass(IconTheme.of(context).color),
+          ),
           child: child,
         ),
       ),
@@ -1284,6 +1293,8 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
             before == null && _drop == null && identical(pose, GlassPose.rest),
       ),
       thin: look.thin,
+      glass: look.glass,
+      amount: look.amount,
       thickest: _drop?.thick,
     );
     layer

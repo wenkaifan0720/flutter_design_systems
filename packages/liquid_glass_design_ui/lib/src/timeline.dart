@@ -3,17 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawButton;
 
 import 'glass.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -153,7 +148,7 @@ class _GlassTimelineState extends State<GlassTimeline>
     return TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = _ink.at(dark, strong),
+        final ink = pageInk(context).at(dark, strong),
             second = _second.at(dark, strong),
             line = _line.at(dark, strong),
             accent = accentTone(context, dark, strong);
@@ -286,6 +281,7 @@ class _Moment extends StatelessWidget {
             ),
           )
         : RawButton(
+            reach: rowReach,
             onPressed: onTap,
             selected: now,
             semanticSelected: now ? true : null,

@@ -716,4 +716,46 @@ void main() {
     );
     handle.dispose();
   });
+
+  testWidgets(
+    'a spacer in a toolbar leaves its neighbours as far apart as two pieces of glass are',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      size(tester, const Size(402, 874));
+      Future<List<Rect>> glass(List<Widget> children) async {
+        await tester.pumpWidget(
+          phone(
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: GlassToolbar(children: children),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final groups = find.byType(GlassButtonGroup);
+        return [tester.getRect(groups.first), tester.getRect(groups.last)];
+      }
+
+      const spacer = GlassBarSpacer();
+      Widget group(int count, {bool words = false}) => GlassButtonGroup(
+        items: items(_eight.take(count).toList(), words: words),
+      );
+      // The first has more buttons than fit: its ··· ends 12 before the next, which ends at the bar's side.
+      var [first, last] = await glass([group(8), spacer, group(2)]);
+      expect(
+        tester.getRect(find.bySemanticsLabel('More')).right + 5,
+        first.right,
+      );
+      expect(last.left - first.right, greaterThanOrEqualTo(12));
+      expect(last.right, 374);
+      [first, last] = await glass([group(8), spacer, group(2), spacer]);
+      expect(last.left - first.right, greaterThanOrEqualTo(12));
+      expect(last.right, lessThanOrEqualTo(374));
+      // With room to spare the spacers share all of it.
+      [first, last] = await glass([group(1), spacer, group(1), spacer]);
+      expect(first, const Rect.fromLTWH(28, 798, 48, 48));
+      expect(last.left - first.right, (346 - 96) / 2);
+      handle.dispose();
+    },
+  );
 }

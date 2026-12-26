@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -211,6 +212,55 @@ void main() {
       expect(t.getRect(toggle()), open);
     },
   );
+
+  for (final way in TextDirection.values) {
+    testWidgets(
+      'Tab comes to Hide Sidebar first, as it stands, then to the head and the chosen place, in the accent only there: ${way.name}',
+      (t) async {
+        await desk(t, way: way);
+        final stops = {
+          'Hide Sidebar': toggle(),
+          'More': find.bySemanticsLabel('More'),
+          'Today': find.text('Today'),
+        };
+        bool accent() => find
+            .ancestor(
+              of: find.text('Today'),
+              matching: find.byType(BackdropFilter),
+            )
+            .evaluate()
+            .isNotEmpty;
+        Future<(String?, bool)> step({bool back = false}) async {
+          if (back) await t.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+          await t.sendKeyEvent(LogicalKeyboardKey.tab);
+          if (back) await t.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+          await t.pumpAndSettle();
+          final at = FocusManager.instance.primaryFocus!.rect;
+          return (
+            stops.entries
+                .where((e) => at.contains(t.getCenter(e.value)))
+                .firstOrNull
+                ?.key,
+            accent(),
+          );
+        }
+
+        expect(await step(), ('Hide Sidebar', false));
+        final hide = FocusManager.instance.primaryFocus!;
+        expect(await step(), ('More', false));
+        expect(await step(), ('Today', true));
+        expect(await step(back: true), ('More', false));
+        expect(await step(back: true), ('Hide Sidebar', false));
+        // Straight from the place to Hide Sidebar, too.
+        expect(await step(), ('More', false));
+        expect(await step(), ('Today', true));
+        hide.requestFocus();
+        await t.pumpAndSettle();
+        expect(accent(), isFalse);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  }
 
   testWidgets(
     'a press on its way turns it round from where it is, the rest in .25 s, without a jump',

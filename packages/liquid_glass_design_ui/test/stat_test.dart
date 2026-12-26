@@ -1,12 +1,16 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawStat;
 
+import 'roboto.dart';
 import 'scene.dart';
 
 void main() {
   SceneBinding.instance;
+  setUpAll(loadRoboto);
   const page = Color(0xFFF2F2F7);
   Widget steps({
     RawStatTrend trend = RawStatTrend.up,
@@ -134,6 +138,76 @@ void main() {
       final card = t.getRect(find.byType(GlassStat));
       expect(card.right - t.getRect(find.text('Steps today')).right, 18);
       expect(t.getRect(find.byType(GlassSparkline)).left - card.left, 18);
+    },
+  );
+
+  testWidgets(
+    'a figure too long for a narrow card is drawn smaller, never past the card\'s sides',
+    (t) async {
+      await ready(t);
+      for (final (label, value, rtl) in const [
+        ('This week', '115 h 45 min', false),
+        ('Esta semana', '115 h 45 min', false),
+        ('本周', '115 小时 45 分钟', false),
+        ('هذا الأسبوع', '١١٥ س ٤٥ د', true),
+      ]) {
+        for (final (desktop, inset) in [(true, 12.0), (false, 18.0)]) {
+          for (final text in [1.0, 2.0]) {
+            Future<(Rect, Rect, double)> at(double width) async {
+              final stat = GlassStat(label: label, value: value);
+              await t.pumpWidget(
+                stage(
+                  DefaultTextStyle.merge(
+                    style: const TextStyle(fontFamily: roboto),
+                    child: SizedBox(
+                      width: width,
+                      child: desktop
+                          ? GlassSizes.desktop(child: stat)
+                          : GlassSizes.touch(child: stat),
+                    ),
+                  ),
+                  color: page,
+                  text: text,
+                  way: rtl ? TextDirection.rtl : TextDirection.ltr,
+                ),
+              );
+              expect(t.takeException(), isNull);
+              final figure = find.text(value);
+              return (
+                t.getRect(find.byType(GlassStat)),
+                t.getRect(figure),
+                t.getSize(figure).width,
+              );
+            }
+
+            final why = '$value, desktop $desktop, words at $text';
+            final (wide, whole, own) = await at(430);
+            expect(whole.width, closeTo(own, .01), reason: why);
+            expect(wide.width, 430);
+            final (card, figure, _) = await at(130);
+            expect(
+              figure.left,
+              greaterThanOrEqualTo(card.left + inset - .01),
+              reason: why,
+            );
+            expect(
+              figure.right,
+              lessThanOrEqualTo(card.right - inset + .01),
+              reason: why,
+            );
+            expect(
+              rtl ? card.right - figure.right : figure.left - card.left,
+              closeTo(inset, .01),
+              reason: why,
+            );
+            expect(
+              figure.width,
+              closeTo(math.min(own, 130 - 2 * inset), .01),
+              reason: why,
+            );
+          }
+        }
+      }
     },
   );
 

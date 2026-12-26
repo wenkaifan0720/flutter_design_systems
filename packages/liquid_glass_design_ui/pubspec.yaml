@@ -2,7 +2,7 @@ name: liquid_glass_design_ui
 description: >-
   A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or
   endorsed by Apple.
-version: 0.3.0
+version: 0.4.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/liquid_glass/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/liquid_glass_design_ui
@@ -32,7 +32,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.11.0
+  ui_core: ^3.13.0
 
 dev_dependencies:
   # The hosts an app may build on, in hosts_test.dart.

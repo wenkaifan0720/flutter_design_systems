@@ -12,7 +12,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTapRegion,
         RawPopoverTrigger;
 
-import 'bar.dart' show glassScreenText;
+import 'bar.dart' show bareInBar, glassScreenText;
 import 'change.dart' show GlassPanel;
 import 'check_mark.dart';
 import 'desk_menu.dart';
@@ -326,7 +326,8 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
       openShape: GlassShape.rounded(wide ? 28 : 34),
       semanticLabel: widget.semanticLabel,
       button: widget.button,
-      bare: !widget.glass,
+      // Off glass in a bar it has no background, as a bar's buttons there.
+      bare: !widget.glass || widget.button && bareInBar(context),
       framed: widget.framed,
       below: widget.below,
       side: _side,

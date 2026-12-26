@@ -12,13 +12,6 @@ import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
-
 /// A rating of plain stars, with no glass: those chosen are filled in the accent, the rest are an outline in ink, and [labels] can name the value
 /// under them. A finger on a star makes it a little larger, and that is all; with a Mac's sizes ([GlassSizes]) nothing but the value changes.
 ///
@@ -110,7 +103,7 @@ class GlassRating extends StatelessWidget {
       builder: (context, down) => TonesChange(
         brightness: brightness,
         builder: (context, dark, strong) {
-          final ink = _ink.at(dark, strong),
+          final ink = pageInk(context).at(dark, strong),
               chosen = color ?? GlassScope.accentOf(context),
               line = ink.withValues(alpha: lerpDouble(.42, .7, strong));
           // The ring follows the stars' states, which the stars are told as they are built, just before they are laid out.

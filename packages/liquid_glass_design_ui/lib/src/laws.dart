@@ -4,7 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart' show internal;
 
 import 'motion.dart';
-import 'style.dart' show GlassOptics;
+import 'style.dart' show GlassOptics, GlassSettings;
 
 /// How much of the page a glass lets through.
 enum GlassKind {
@@ -88,6 +88,8 @@ class GlassLaws {
     this.white = false,
     this.thin = 0,
     this.light = 1,
+    this.glass = true,
+    this.amount,
     double? thickest,
     double? thinnest,
   }) {
@@ -188,7 +190,24 @@ class GlassLaws {
     white,
     thin,
     light,
+    glass,
+    amount,
   ];
+
+  /// Whether glass of [other]'s laws can flow into it: of the same settings ([GlassSettings]). The rest, as its kind and its tint, the two
+  /// glasses may differ in.
+  bool joins(GlassLaws other) =>
+      glass == other.glass &&
+      dense == other.dense &&
+      optics == other.optics &&
+      amount == other.amount;
+
+  /// Whether it is drawn as glass. When not, it is a plain fill of the colours of [dense] glass, which sees nothing of the page
+  /// ([GlassSettings.glass]).
+  final bool glass;
+
+  /// How tinted it is, from -1 to 1, where a [GlassSettings] says so; null where it is as its page has it.
+  final double? amount;
 
   /// The glass's size.
   final ui.Size size;
@@ -775,6 +794,14 @@ class GlassLaws {
     (_, false) => const ui.Color(0xE6FFFFFF),
     (_, true) => const ui.Color(0xE61E1E1E),
   };
+
+  /// The fill of a part off glass ([glass] false): [plain] made opaque, so that nothing of the page shows through it, and a [column]'s the grey
+  /// its glass takes over a white page by day and over one of 30 by night (228 and 38), so that it still stands apart from the page. A
+  /// sidebar lays its cool tint over it as over its glass: 228, 233, 237 and 39, 43, 47, as on glass over Stint's page. Ours: Apple's
+  /// sidebar has no such face.
+  ui.Color get opaque => column
+      ? (dark ? const ui.Color(0xFF262626) : const ui.Color(0xFFE4E4E4))
+      : plain.withValues(alpha: 1);
 
   /// How far outside regular glass its rim light comes from; its colour is the page's there, blurred by [aroundBlur].
   double get out => kind == GlassKind.clear || dense || contrast

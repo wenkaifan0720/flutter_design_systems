@@ -8,6 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 // ignore: implementation_imports
+import 'package:liquid_glass_design_ui/src/hover.dart' show presentsAsDesktop;
+// ignore: implementation_imports
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensMotion, LensPane;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
@@ -129,7 +131,7 @@ void main() {
     await mouse.addPointer(location: Offset.zero);
     await mouse.moveTo(at);
     for (var i = 0; i < 20; i++) {
-      await see(t);
+      await pass(t);
     }
     return mouse;
   }
@@ -319,7 +321,7 @@ void main() {
         await mouse.down(at);
         final rises = <double>[];
         for (var i = 0; i < 20; i++) {
-          await see(t);
+          await pass(t);
           rises.add(motion(t).rise);
         }
         expect(chosen, isEmpty, reason: 'nothing is chosen until the release');
@@ -355,7 +357,7 @@ void main() {
         await g.down(at);
         final rises = <double>[];
         for (var i = 0; i < 20; i++) {
-          await see(t);
+          await pass(t);
           rises.add(motion(t).rise);
         }
         expect(
@@ -381,7 +383,7 @@ void main() {
             g = await t.createGesture(kind: kind);
         await g.down(at);
         for (var i = 0; i < 30; i++) {
-          await see(t);
+          await pass(t);
           expect(motion(t).rise, 0, reason: 'frame $i held: no lens');
           expect(
             middle(t),
@@ -393,7 +395,7 @@ void main() {
         await g.up();
         final rises = <double>[];
         for (var i = 0; i < 40; i++) {
-          await see(t);
+          await pass(t);
           rises.add(motion(t).rise);
         }
         expect(chosen, [2]);
@@ -418,7 +420,7 @@ void main() {
         final seen = <double>[];
         for (var i = 1; i <= 12; i++) {
           await g.moveTo(Offset.lerp(day, month, i / 12)!);
-          await see(t);
+          await pass(t);
           seen.add(middle(t));
         }
         expect(
@@ -472,7 +474,7 @@ void main() {
             }
             final rises = <double>[], middles = <double>[];
             for (var i = 0; i < 40; i++) {
-              await see(t);
+              await pass(t);
               rises.add(motion(t).rise);
               middles.add(motion(t).middle);
             }
@@ -543,11 +545,10 @@ void main() {
 
   // A pointer that rests on any place, the chosen one too, draws a frame identical to rest; so does one left where it clicked, against the
   // same place chosen with no pointer there. On a phone's bar, a strip with Show Sidebar and one without, and a segmented control, on regular
-  // and clear glass.
+  // and clear glass. Linux goes by the same code as Windows in all of it, as the test after these holds.
   for (final platform in [
     TargetPlatform.macOS,
     TargetPlatform.windows,
-    TargetPlatform.linux,
     TargetPlatform.iOS,
   ]) {
     for (final dark in [false, true]) {
@@ -638,7 +639,7 @@ void main() {
               await mouse.moveTo(spot);
               for (final wait in [1, 20]) {
                 for (var n = 0; n < wait; n++) {
-                  await see(t);
+                  await pass(t);
                 }
                 expect(
                   (await see(t)).changed(rests[0], by: 0),
@@ -650,7 +651,7 @@ void main() {
             for (var i = names.length - 1; i >= 0; i--) {
               await mouse.moveTo(spots[i]);
               await mouse.down(spots[i]);
-              await see(t);
+              await pass(t);
               await mouse.up();
               await t.pumpAndSettle();
               expect(
@@ -665,4 +666,22 @@ void main() {
       );
     }
   }
+
+  testWidgets('Linux presents as a desktop, as Windows does', (t) async {
+    for (final platform in [TargetPlatform.linux, TargetPlatform.windows]) {
+      late bool desktop;
+      await t.pumpWidget(
+        RawPlatformScope(
+          platform: platform,
+          child: Builder(
+            builder: (context) {
+              desktop = presentsAsDesktop(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      expect(desktop, isTrue, reason: platform.name);
+    }
+  });
 }

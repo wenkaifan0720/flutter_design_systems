@@ -131,6 +131,24 @@ Future<List<Seen>> film(WidgetTester t, int count) async => [
   for (var i = 0; i < count; i++) await see(t),
 ];
 
+/// Shows the next frame, [wait] later, as [see] does, and draws nothing of it. Drawing a frame takes most of a test's time: a frame that
+/// nobody looks at goes by this way.
+Future<void> pass(
+  WidgetTester t, [
+  Duration wait = const Duration(microseconds: 16667),
+]) async {
+  t.binding.scheduleFrame();
+  await t.pump(wait);
+}
+
+/// Shows [count] frames and reads only the last from the screen.
+Future<Seen> seeLast(WidgetTester t, int count) async {
+  for (var i = 1; i < count; i++) {
+    await pass(t);
+  }
+  return see(t);
+}
+
 /// Fails if anything in [film] is there for a single frame, or any side of what looks other than on [page] goes further than [jump] and comes back.
 void expectSteady(
   List<Seen> film,

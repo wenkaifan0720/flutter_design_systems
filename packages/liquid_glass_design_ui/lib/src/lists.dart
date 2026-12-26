@@ -20,6 +20,7 @@ import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, columnIdle, columnRule;
 import 'on_glass.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'row_exit.dart';
 import 'run.dart';
@@ -69,13 +70,6 @@ const _deskRow = Tones(
   Color(0x0EFFFFFF),
   Color(0x14000000),
   Color(0x24FFFFFF),
-);
-
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
 );
 
 // Values, headers and footers: the secondary label.
@@ -891,7 +885,7 @@ class _Header extends StatelessWidget {
           style: desk
               ? words.copyWith(
                   fontWeight: FontWeight.w700,
-                  color: _ink.at(dark, strong),
+                  color: pageInk(context).at(dark, strong),
                 )
               : words
                     .copyWith(fontWeight: FontWeight.w600)
@@ -2353,6 +2347,7 @@ class _GlassListRowState extends State<GlassListRow>
             ),
           )
         : RawButton(
+            reach: rowReach,
             onPressed: tap,
             selected: selected,
             semanticSelected: selected,
@@ -2611,7 +2606,7 @@ class _Row extends StatelessWidget {
                 ? accentRow(context, dark, strong)
                 // On a card as grey as a row held down.
                 : (place.onCard ? _held : columnIdle).at(dark, strong);
-        final ink = onLit ?? _ink.at(dark, strong);
+        final ink = onLit ?? pageInk(context).at(dark, strong);
         final words = switch (role) {
           _ when lit => ink,
           GlassRowRole.plain => ink,
@@ -3215,6 +3210,7 @@ class GlassDisclosure extends StatelessWidget {
         enabled: enabled,
         motion: const RawMotion.spring(dampingRatio: 1, stiffness: _stiffness),
         headerBuilder: (context, details) => RawButton(
+          reach: rowReach,
           onPressed: details.toggle,
           builder: (context, states, _) {
             final open = details.isExpanded || details.animation.value > 0;
@@ -3322,14 +3318,8 @@ const _titleOff = Tones(
 );
 const _white = Color(0xFFFFFFFF), _whiteHalf = Color(0x80FFFFFF);
 
-// A Mac's table: its titles' ink, the grey of a title held down, the chevron of the sorted one, and how far the chosen row's fill is from
+// A Mac's table: the grey of a title held down, the chevron of the sorted one, and how far the chosen row's fill is from
 // the table's sides.
-const _deskTitle = Tones(
-  Color(0xD9000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _deskHeld = Tones(
   Color(0x0C000000),
   Color(0x16FFFFFF),
@@ -3539,7 +3529,7 @@ class GlassTable extends StatelessWidget {
                               color: !enabled
                                   ? _titleOff.at(dark, strong)
                                   : desk
-                                  ? _deskTitle.at(dark, strong)
+                                  ? macInk.at(dark, strong)
                                   : tint,
                               dark: dark,
                               strong: strong,
@@ -3726,6 +3716,7 @@ class _TableTitleState extends State<_TableTitle>
     final Widget cell = sort == null || !widget.enabled
         ? (desk ? _desk(pressed: false) : _touch())
         : RawButton(
+            reach: rowReach,
             onPressed: () =>
                 sort(widget.index, !widget.sorted || !widget.ascending),
             onStatesChanged: _changed,
@@ -3896,7 +3887,8 @@ class _TableRowState extends State<_TableRow> {
             : desk
             ? _deskSide
             : inset;
-    final ink = _ink.at(w.dark, w.strong), half = _half.at(w.dark, w.strong);
+    final ink = pageInk(context).at(w.dark, w.strong),
+        half = _half.at(w.dark, w.strong);
     final style = _lines(sizes.body, s, desk: desk);
     Widget cell(int i, Widget child) => DefaultTextStyle.merge(
       // On the capsule the other columns are white at half, as Apple's; with more contrast all white, to hold 4.5:1.
@@ -3998,6 +3990,7 @@ class _TableRowState extends State<_TableRow> {
       );
     }
     final button = RawButton(
+      reach: rowReach,
       onPressed: () => tap(!chosen),
       selected: chosen,
       semanticSelected: chosen,
@@ -4587,7 +4580,7 @@ class GlassEmptyState extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: (desk ? macWords : _lines(title, size)).copyWith(
                     fontWeight: FontWeight.w700,
-                    color: _ink.at(dark, strong),
+                    color: pageInk(context).at(dark, strong),
                   ),
                   child: _PushOut(this.title),
                 ),

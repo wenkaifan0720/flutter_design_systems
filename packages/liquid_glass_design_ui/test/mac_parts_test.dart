@@ -13,7 +13,8 @@ import 'scene.dart';
 // A table, a colour well, a row, a path and a rating with a Mac's sizes answer a mouse as a Mac's do.
 void main() {
   SceneBinding.instance;
-  const black = Color(0xFF000000), white = Color(0xFFFFFFFF);
+  // A Mac's ink off glass is 85 % of black.
+  const ink = Color(0xD8000000), white = Color(0xFFFFFFFF);
 
   Widget desk(Widget child, {double width = 600, double? height}) => stage(
     GlassSizes.desktop(
@@ -135,7 +136,7 @@ void main() {
           t.getTopLeft(find.text(title)).dx,
           t.getTopLeft(find.text(cell)).dx,
         );
-        expect(style(t, cell).color, black);
+        expect(style(t, cell).color, ink);
       }
       for (final cell in ['Trail 1', 'Folder 1', 'Dec 1']) {
         expect(style(t, cell).color, white);
@@ -344,9 +345,9 @@ void main() {
     expect(style(t, 'Signs').fontWeight, FontWeight.w400);
     expect(chevrons(), [grey, grey]);
     final g = await press(t, t.getCenter(find.text('Meadow')));
-    expect(style(t, 'Meadow').color, black);
+    expect(style(t, 'Meadow').color, ink);
     expect(style(t, 'Trails').color, grey);
-    expect(chevrons(), [grey, black]);
+    expect(chevrons(), [grey, ink]);
     await t.pump(const Duration(milliseconds: 150));
     await g.up();
     await t.pump();

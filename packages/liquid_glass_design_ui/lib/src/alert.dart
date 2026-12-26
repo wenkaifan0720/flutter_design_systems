@@ -23,6 +23,7 @@ import 'motion.dart';
 import 'nav.dart' show PlainPress, offWordsAt;
 import 'own_keyboard.dart';
 import 'popover.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -191,7 +192,11 @@ class _Answer extends StatelessWidget {
       brightness: null,
       builder: (context, dark, strong) {
         final filled = this.filled && !off,
-            tone = (action.destructive ? _redFill : _ink).at(dark, strong);
+            // On a Mac an answer's words are a push button's, softer than the alert's own.
+            tone = (action.destructive ? _redFill : pageInk(context)).at(
+              dark,
+              strong,
+            );
         final words = filled ? const Color(0xFFFFFFFF) : tone;
         final fill = filled
             ? (action.destructive ? tone : accentTone(context, dark, strong))
@@ -270,6 +275,7 @@ class _DialogButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RawButton(
+    reach: rowReach,
     onPressed: action.onPressed == null ? null : onChosen,
     semanticLabel: action.label,
     excludeSemantics: true,
@@ -629,6 +635,7 @@ class GlassAlert extends StatelessWidget {
             children: [
               for (final a in order)
                 RawButton(
+                  reach: rowReach,
                   onPressed: a.onPressed,
                   semanticLabel: a.label,
                   excludeSemantics: true,

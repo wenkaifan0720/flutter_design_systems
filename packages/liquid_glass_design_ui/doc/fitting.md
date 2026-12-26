@@ -22,6 +22,8 @@ Behaviour comes from ui_core, the look from this package; nothing here copies an
   not the child's own; a part that flies (the menu's button) draws it on the moving copy too. The ring round a part needs 3.5 points beside
   it: a clip that is nearer moves out, and only a part with nothing round it, such as a list's row, draws it inside (`lap`). An app's own
   parts have it as `GlassFocusRing`. `example/test/ring_walk_test.dart` goes through the gallery with Tab and looks at each one.
+- **Tab's way.** `GlassTraversalPolicy` walks a scroll view or a group as a whole, after what lies over its top and before what lies over its
+  foot. `GlassHost` gives it to its pages; what holds a page of its own (a column, a sheet, a popover) puts its content in a `PageOrder`.
 - **Off.** `Faint(off, child)`: the whole part at half its strength, as measured on Apple's.
 - **Room for a finger.** `Reach(child)` gives a low part the touch height of `RawTapTargets`, and a touch above or below it lands at its
   edge.

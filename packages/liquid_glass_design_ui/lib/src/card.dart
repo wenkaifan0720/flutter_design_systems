@@ -19,12 +19,6 @@ const _fill = Tones(
   Color(0xFFFFFFFF),
   Color(0xFF242426),
 );
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 
 /// Content on a plain card: the colour of a list's card, corners of 26 points that ease into its sides, and a soft shadow under it.
 ///
@@ -142,7 +136,7 @@ class _GlassCardState extends State<GlassCard>
       builder: (context, dark, strong) {
         final surface = _Surface(shape, _fill.at(dark, strong), widget.shadow);
         if (!presses) return CustomPaint(painter: surface, child: content);
-        final ink = _ink.at(dark, strong);
+        final ink = pageInk(context).at(dark, strong);
         return Ring(
           shown: _states.contains(WidgetState.focused),
           shape: shape,

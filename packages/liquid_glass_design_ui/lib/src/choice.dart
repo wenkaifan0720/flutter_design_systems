@@ -19,6 +19,7 @@ import 'pull.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'style.dart';
+import 'tones.dart' show macLineEdge;
 
 /// Builds what is on one place of a [GlassChoice]: as it looks there, or as it looks where it is [chosen].
 typedef GlassChoiceBuilder = Widget Function(
@@ -778,8 +779,6 @@ class _Lines extends CustomPainter {
   final LensMotion motion;
   final Color color;
 
-  // How far a line stays from the upper and lower edge.
-  static const _edge = 5.0;
   // Ours: how far from it the lens is when a line is all there again.
   static const _clear = 12.0;
 
@@ -793,7 +792,7 @@ class _Lines extends CustomPainter {
           free = math.max(lens.left - x, x - lens.right);
       if (free < .5) continue;
       canvas.drawRect(
-        Rect.fromLTRB(x - .5, _edge, x + .5, size.height - _edge),
+        Rect.fromLTRB(x - .5, macLineEdge, x + .5, size.height - macLineEdge),
         Paint()
           ..color = color.withValues(
             alpha: color.a * math.min(free / _clear, 1),

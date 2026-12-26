@@ -376,6 +376,86 @@ void main() {
   });
 
   testWidgets(
+    "a label along numbers keeps its place and is cut short of the next one's line",
+    (t) async {
+      await ready(t);
+      // The labels along the foot, solid in the test's font: where each starts and ends.
+      Future<List<(int, int)>> labels(int letters, TextDirection way) async {
+        await t.pumpWidget(_along('H' * letters, way));
+        await t.pumpAndSettle();
+        final seen = await see(t), out = <(int, int)>[];
+        int? from;
+        for (var x = 0; x <= seen.width; x++) {
+          final ink =
+              x < seen.width &&
+              [for (var y = 352; y < 370; y++) seen.at(Offset(x + .5, y + .5))]
+                  .any((c) => c < 170);
+          if (ink) from ??= x;
+          if (!ink && from != null) {
+            // The font's letters can leave a hair between them.
+            if (out.isNotEmpty && from - out.last.$2 < 3) {
+              out.last = (out.last.$1, x);
+            } else {
+              out.add((from, x));
+            }
+            from = null;
+          }
+        }
+        // Right to left the values' 0 stands before them, one letter alone.
+        return out.where((l) => l.$2 - l.$1 > 12).toList();
+      }
+
+      for (final way in TextDirection.values) {
+        final rtl = way == TextDirection.rtl;
+        final whole = await labels(6, way), cut = await labels(12, way);
+        expect(whole, hasLength(greaterThan(2)), reason: '$way');
+        for (final (i, (a, b)) in whole.indexed) {
+          // The last one has less room, up to the plot's end.
+          if (i == (rtl ? 0 : whole.length - 1)) continue;
+          expect(b - a, closeTo(66, 2), reason: '$way, $i of $whole');
+        }
+        expect(cut, hasLength(whole.length), reason: '$way');
+        for (final (i, (a, b)) in cut.indexed) {
+          final (from, to) = whole[i];
+          expect(rtl ? b : a, closeTo(rtl ? to : from, 1), reason: '$way, $i');
+          if (i > 0) {
+            expect(a - cut[i - 1].$2, greaterThanOrEqualTo(4), reason: '$way');
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets("a cut label's dots are where the page reads to", (t) async {
+    await ready(t);
+    for (final way in TextDirection.values) {
+      // The test's font draws a p under the line only, and the dots over it too.
+      await t.pumpWidget(_along('p' * 12, way));
+      await t.pumpAndSettle();
+      final seen = await see(t);
+      bool ink(int x, int from, int to) =>
+          [for (var y = from; y < to; y++) seen.at(Offset(x + .5, y + .5))]
+              .any((c) => c < 170);
+      final low = [
+            for (var x = 0; x < seen.width; x++)
+              if (ink(x, 352, 370)) x,
+          ],
+          high = [
+            for (var x = 0; x < seen.width; x++)
+              if (ink(x, 352, 361)) x,
+          ];
+      expect(high, isNotEmpty, reason: '$way');
+      // The first label from the page's start: its dots are away from there.
+      final rtl = way == TextDirection.rtl;
+      final start = rtl ? low.last : low.first;
+      final dots = rtl
+          ? high.lastWhere((x) => x < start - 12)
+          : high.firstWhere((x) => x > start + 12);
+      expect((dots - start).abs(), inInclusiveRange(66, 132), reason: '$way');
+    }
+  });
+
+  testWidgets(
     "in the dark: the dark system blue, and the values' lines a white at 30 % across the black",
     (t) async {
       await ready(t);
@@ -638,12 +718,12 @@ void main() {
   );
 
   testWidgets(
-    "a number's label under the axis stays within the plot: one that would pass its end is left out",
+    "a number's label under the axis stays within the plot: one that would pass its end is cut short of it",
     (t) async {
       await ready(t);
       for (final way in TextDirection.values) {
-        var shown = 0, out = 0;
-        // Ticks at 0, 1 and 2, the plot's end at 3: from narrow to wide, 2's label passes the end at first and then fits.
+        var whole = 0, cut = 0;
+        // Ticks at 0, 1 and 2, the plot's end at 3: from narrow to wide, 2's label would pass the end at first and then fits.
         for (var width = 200.0; width <= 400; width += 20) {
           Widget chart(String Function(double) name) => stage(
             Align(
@@ -678,13 +758,15 @@ void main() {
 
           final one = await inkOf(1), two = await inkOf(2);
           expect(await inkOf(3), Rect.zero, reason: '3 at $width');
-          expect(one, isNot(Rect.zero), reason: '1 at $width');
-          if (two == Rect.zero) {
-            out++;
-            expect(shown, 0, reason: 'left out at $width, not when narrower');
-            continue;
+          // Six letters of 11 points; cut, the most of them that fit with "…".
+          if (two.width < 60) {
+            cut++;
+            expect(whole, 0, reason: 'cut at $width, not when narrower');
+            expect(two.width, greaterThan(30), reason: '2 at $width');
+          } else {
+            whole++;
           }
-          shown++;
+          expect(one.width, closeTo(two.width, 1), reason: 'at $width');
           // The end is as far past 2's line as 2's is past 1's.
           final step = (two.left - one.left).abs();
           expect(
@@ -693,8 +775,8 @@ void main() {
             reason: '$way at $width: $two passes the end',
           );
         }
-        expect(shown, greaterThan(0));
-        expect(out, greaterThan(0));
+        expect(whole, greaterThan(0));
+        expect(cut, greaterThan(0));
       }
     },
   );
@@ -1671,3 +1753,20 @@ void main() {
     },
   );
 }
+
+/// A chart along numbers whose labels all say [words].
+Widget _along(String words, TextDirection way) => stage(
+  SizedBox(
+    width: 400,
+    height: 260,
+    child: GlassLineChart(
+      semanticLabel: 'Hours',
+      formatX: (x) => words,
+      series: const [
+        GlassChartSeries(label: 'Hours', values: [1, 2, 3], x: [0, 35, 70]),
+      ],
+    ),
+  ),
+  color: _white,
+  way: way,
+);

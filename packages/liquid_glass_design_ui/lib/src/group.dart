@@ -809,6 +809,14 @@ class GlassGroupLayer extends PaneLayer {
                 final reach = math.min(a.reach, b.reach);
                 return reach > 0 && a.gap(b) < _reach(a, b, reaches) * reach;
               }),
+            ) ||
+            // Glass of other settings stands apart (GlassSettings), but for that of one union, which the first one draws.
+            !sets[i].every(
+              (a) => sets[j].every(
+                (b) =>
+                    a.layer.laws.joins(b.layer.laws) ||
+                    a.union != null && a.union == b.union,
+              ),
             )) {
           continue;
         }
@@ -862,6 +870,8 @@ class GlassGroupLayer extends PaneLayer {
       look.dense,
       look.contrast,
       look.optics,
+      look.glass,
+      look.amount,
       thickest,
       thinnest,
       dpr,
@@ -997,6 +1007,8 @@ class GlassGroupLayer extends PaneLayer {
         white: [p, ...p.united].any((q) => of(q.layer).white),
         thin: look.thin,
         light: light,
+        glass: look.glass,
+        amount: look.amount,
       );
       slab.set(laws, p.now, dpr, pose: pose);
       return;
@@ -1028,6 +1040,8 @@ class GlassGroupLayer extends PaneLayer {
       white: pieces.any((p) => [p, ...p.united].any((q) => of(q.layer).white)),
       thin: look.thin,
       light: light,
+      glass: look.glass,
+      amount: look.amount,
     );
     slab.set(
       laws,

@@ -16,12 +16,6 @@ import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -208,7 +202,7 @@ class _GlassFileDropState extends State<GlassFileDrop> {
                                 style: TextStyle(
                                   fontSize: Sizes.of(context).words,
                                   height: 1.3,
-                                  color: _ink.at(dark, strong),
+                                  color: pageInk(context).at(dark, strong),
                                 ),
                                 child: label,
                               ),
@@ -521,7 +515,7 @@ class GlassUploadRow extends StatelessWidget {
                           style: TextStyle(
                             fontSize: sizes.words,
                             height: 1.3,
-                            color: _ink.at(dark, strong),
+                            color: pageInk(context).at(dark, strong),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

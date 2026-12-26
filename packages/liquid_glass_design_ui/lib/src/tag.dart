@@ -15,12 +15,6 @@ import 'run.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 const _second = Tones(
   Color(0x993C3C43),
   Color(0x99EBEBF5),
@@ -136,7 +130,9 @@ class _GlassTagState extends State<GlassTag>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: Color.alphaBlend(
-                  _ink.at(dark, strong).withValues(alpha: .1 * press),
+                  pageInk(context)
+                      .at(dark, strong)
+                      .withValues(alpha: .1 * press),
                   pointed(dark, hover.value),
                 ),
               ),
@@ -196,7 +192,7 @@ class _GlassTagState extends State<GlassTag>
                           style: TextStyle(
                             fontSize: Sizes.of(context).second,
                             height: desk ? 14 / 11 : null,
-                            color: _ink.at(dark, strong),
+                            color: pageInk(context).at(dark, strong),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

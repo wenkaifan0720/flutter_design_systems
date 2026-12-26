@@ -15,6 +15,7 @@ import 'bar.dart'
         GlassNavigationBar,
         GlassToolbar,
         OnSharedGlass,
+        glassToolbarFoot,
         inTopBar,
         sharedSigns;
 import 'bar_flight.dart' show BarEnd, BarPiece, BarSign, BarSignId, BarSlot;
@@ -1688,6 +1689,7 @@ class SearchRow extends StatefulWidget {
     super.key,
     required this.children,
     required this.high,
+    required this.over,
     required this.beside,
     required this.apart,
     this.semanticLabel,
@@ -1698,6 +1700,9 @@ class SearchRow extends StatefulWidget {
 
   /// How high its glass is.
   final double high;
+
+  /// How far a piece may reach over that glass, above it and below.
+  final double over;
 
   /// How far it lies from the sides of the screen.
   final double beside;
@@ -1746,13 +1751,13 @@ class _SearchRowState extends State<SearchRow>
     button: _search._button,
     beside: widget.beside,
     // The room under it is the same with the keyboard over it.
-    foot: switch (math.max(
-      MediaQuery.viewPaddingOf(context).bottom,
-      MediaQuery.paddingOf(context).bottom,
-    )) {
-      > 0 && final bar => math.max(bar - 6, 0),
-      _ => GlassSizes.isDesktopOf(context) ? 14 : 12,
-    },
+    foot: glassToolbarFoot(
+      context,
+      math.max(
+        MediaQuery.viewPaddingOf(context).bottom,
+        MediaQuery.paddingOf(context).bottom,
+      ),
+    ),
     moves: Moves.of(context),
   );
 
@@ -1801,6 +1806,7 @@ class _SearchRowState extends State<SearchRow>
               delegate: _RowLayout(
                 _move,
                 high: high,
+                over: widget.over,
                 apart: widget.apart,
                 sides: MediaQuery.paddingOf(context),
                 rtl: Directionality.of(context) == TextDirection.rtl,
@@ -2436,6 +2442,7 @@ class _RowLayout extends MultiChildLayoutDelegate {
   _RowLayout(
     this.move, {
     required this.high,
+    required this.over,
     required this.apart,
     required this.sides,
     required this.rtl,
@@ -2443,14 +2450,15 @@ class _RowLayout extends MultiChildLayoutDelegate {
   }) : super(relayout: move);
 
   final _Move move;
-  final double high, apart;
+  final double high, over, apart;
   final EdgeInsets sides;
   final bool rtl;
   final List<_Kind> kinds;
 
   @override
-  Size getSize(BoxConstraints constraints) =>
-      constraints.constrain(Size(constraints.maxWidth, high + move.under));
+  Size getSize(BoxConstraints constraints) => constraints.constrain(
+    Size(constraints.maxWidth, over + high + move.under),
+  );
 
   @override
   void performLayout(Size size) {
@@ -2470,7 +2478,7 @@ class _RowLayout extends MultiChildLayoutDelegate {
     final sizes = [
       for (final (i, kind) in kinds.indexed)
         kind == _Kind.piece
-            ? layoutChild(i, BoxConstraints(maxHeight: high))
+            ? layoutChild(i, BoxConstraints(maxHeight: high + 2 * over))
             : Size(kind == _Kind.button ? high : 0, high),
     ];
     var taken = sizes.fold(0.0, (sum, s) => sum + s.width), spaces = 0;

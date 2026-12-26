@@ -20,6 +20,10 @@ typedef GlassLook = ({
   GlassOptics? optics,
   // How thin a layer of its style's material a large pane is, 0 for all other glass (see GlassPanel).
   double thin,
+  // Whether it is glass; when not, a plain fill of the colours of glass with Reduce Transparency (see GlassSettings.glass).
+  bool glass,
+  // How tinted it is where a GlassSettings says so; null where it is as its page has it.
+  double? amount,
 });
 
 /// The look of glass at [context]. It takes the page's [GlassStyle.optics] unless they are Apple's, or it has a [tint] of its own, or Reduce
@@ -37,9 +41,13 @@ GlassLook lookOf(
 ]) {
   final needs = Needs.of(context),
       style = pageStyle(context),
+      glass = isGlass(context);
+  // A part that isn't glass has the colours of glass with Reduce Transparency. Apple's buttons without glass have faces of their own
+  // (.bordered, and .borderedProminent in a colour), which aren't measured yet: until then a button has this one too.
+  final dense = needs.dense || !glass,
       material = style.optics != GlassOptics.standard,
       // Glass with a colour of its own is Apple's glass in that colour: a style leaves it as it is.
-      styled = !material || needs.dense || needs.contrast || tint != null
+      styled = !material || dense || needs.contrast || tint != null
           ? null
           : style.optics,
       thin = material ? panel ?? GlassPanel.of(context) : 0.0,
@@ -49,7 +57,7 @@ GlassLook lookOf(
   return (
     kind: kind,
     dark: dark,
-    dense: needs.dense,
+    dense: dense,
     contrast: needs.contrast,
     tint: tint,
     fade: fade,
@@ -61,6 +69,8 @@ GlassLook lookOf(
         context.dependOnInheritedWidgetOfExactType<ReadGlass>() != null,
     optics: styled,
     thin: thin,
+    glass: glass,
+    amount: settingsAmount(context),
   );
 }
 
@@ -139,6 +149,8 @@ class GlassFromBar extends InheritedWidget {
             ? null
             : barOptics(style.optics),
         thin: 0.0,
+        glass: look.glass,
+        amount: look.amount,
       ),
       share: math.max(from.share, 0),
     );

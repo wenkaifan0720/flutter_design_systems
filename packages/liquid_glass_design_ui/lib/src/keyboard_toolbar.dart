@@ -1,14 +1,16 @@
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-import 'bar.dart' show GlassBarPlace, GlassToolbar, KeyboardRowScope;
+import 'bar.dart'
+    show GlassBarPlace, GlassToolbar, KeyboardRowScope, glassBarHeight;
 import 'keyboard_ride.dart';
 import 'run.dart' show Moves;
 import 'sizes.dart';
 
 /// Buttons over the keyboard while a field in [child] is typed in, as SwiftUI's `ToolbarItemGroup(placement: .keyboard)` and UIKit's
 /// input accessory view: [items] stand in a row of glass 48 points high on the keyboard's top, 16 from the sides, and ride with it, up from
-/// the foot of the screen and down again. On a phone on its side the row is as low as a bar at the top, 44.
+/// the foot of the screen and down again. On a phone on its side the row is as low as a bar at the top, 44, and on an iPad too, there 20 from the
+/// sides.
 ///
 /// [items] are what a [GlassToolbar] takes: [GlassButtonGroup]s, words on glass and [GlassBarSpacer]s. The row is there while a field
 /// inside [child] has the focus, from one field to the next; a field elsewhere has none. With a keyboard of keys attached, where no keyboard
@@ -128,7 +130,7 @@ class _GlassKeyboardToolbarState extends State<GlassKeyboardToolbar>
             low =
             media.size.width > media.size.height &&
             media.size.shortestSide < 600,
-        high = low ? GlassBarPlace.top.height : GlassBarPlace.bottom.height;
+        high = low ? GlassBarPlace.top.height : glassBarHeight(context);
     // It rides on the keyboard while it is there for a field inside, and down with it once the field lets go. A field elsewhere takes the
     // keyboard without it.
     if (_other) {

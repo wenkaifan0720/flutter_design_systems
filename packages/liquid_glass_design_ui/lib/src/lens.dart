@@ -14,7 +14,8 @@ import 'page.dart';
 import 'programs.dart';
 import 'slab.dart';
 import 'strips.dart' show PageLook;
-import 'style.dart' show FeelSprings, GlassFeel, GlassOptics, GlassStyle;
+import 'style.dart'
+    show FeelSprings, GlassFeel, GlassOptics, GlassStyle, isGlass;
 
 /// How a lens bends, splits and shades what it shows near its rim. Lengths in points.
 @immutable
@@ -1123,15 +1124,26 @@ class LensPane extends SingleChildRenderObjectWidget {
   final bool only;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderLens(this);
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderLens(this).._glass = isGlass(context);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderLens).widget = this;
+      (renderObject as _RenderLens)
+        ..widget = this
+        ..glass = isGlass(context);
 }
 
 class _RenderLens extends RenderProxyBox {
   _RenderLens(this._widget);
+
+  // Whether its part is glass (GlassSettings.glass): one that isn't has a flat fill under its words, as before the shaders have come.
+  bool _glass = true;
+  set glass(bool value) {
+    if (value == _glass) return;
+    _glass = value;
+    markNeedsPaint();
+  }
 
   LensPane get widget => _widget;
   LensPane _widget;
@@ -1182,14 +1194,14 @@ class _RenderLens extends RenderProxyBox {
     final motion = _widget.motion;
     if (motion.room == null) return;
     // Words alone show as they are until the shaders are there.
-    if (_widget.only &&
-        (!GlassPrograms.ready || GlassPrograms.of(.lens) == null)) {
+    final shaders = GlassPrograms.ready && _glass;
+    if (_widget.only && (!shaders || GlassPrograms.of(.lens) == null)) {
       _lens.layer = null;
       return super.paint(context, offset);
     }
     motion.pageOf = _widget.keep ? _page : null;
     // A mark that is down is drawn by the glass under it where it can be, and looks so for the frame or two until a lens's shader has come.
-    if (GlassPrograms.ready &&
+    if (shaders &&
         (_widget.fill == null && motion.down ||
             (motion.glass > 0 || _widget.fill == null) &&
                 GlassPrograms.of(.lens) != null)) {
@@ -1230,12 +1242,19 @@ class _RenderLens extends RenderProxyBox {
       Paint()
         ..color =
             _widget.fill ??
-            Color.from(
-              alpha: .14 + .24 * _widget.dark,
-              red: 0,
-              green: 0,
-              blue: 0,
-            ),
+            (_glass
+                ? Color.from(
+                    alpha: .14 + .24 * _widget.dark,
+                    red: 0,
+                    green: 0,
+                    blue: 0,
+                  )
+                // Off glass, the mark of glass with Reduce Transparency (237 by day, black by night).
+                : Color.lerp(
+                    const Color(0xFFEDEDED),
+                    const Color(0xFF000000),
+                    _widget.dark,
+                  )!),
     );
     // The pointer's tint is in the colour of words on the fill: black on a light knob, white on a dark one, whatever the page.
     final tint = _widget.motion.tint,
@@ -1509,8 +1528,8 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
 
   @override
   List<PageLook> looks(PageLayer page, Rect area) => [
-    (part: area, sigma: 0, within: null),
-    if (_softly) (part: area, sigma: _blur, within: null),
+    (part: area, sigma: 0, within: null, mirrored: false),
+    if (_softly) (part: area, sigma: _blur, within: null, mirrored: false),
   ];
 
   @override

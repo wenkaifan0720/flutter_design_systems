@@ -3,7 +3,7 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
-import 'bar.dart' show GlassBarPlace, glassBarText, inGlassBar, inTopBar;
+import 'bar.dart' show barSegmentsHigh, glassBarText, inGlassBar;
 import 'bar_flight.dart';
 import 'change.dart' show lookOf;
 import 'choice.dart';
@@ -129,24 +129,12 @@ class _GlassSegmentedControlState<T extends Object>
     super.dispose();
   }
 
-  // A Mac's on a page: the trough, the chosen one's mark on it, which reaches the trough's edge, and the hairlines between the others.
-  static const _macTrough = Tones(
-    Color(0x12000000),
-    Color(0x12FFFFFF),
-    Color(0x1C000000),
-    Color(0x1CFFFFFF),
-  );
+  // A Mac's on a page: the chosen one's mark on the trough ([macTrough]), whose edge it reaches.
   static const _macFill = Tones(
     Color(0x1F000000),
     Color(0x21FFFFFF),
     Color(0x33000000),
     Color(0x38FFFFFF),
-  );
-  static const _macLine = Tones(
-    Color(0x3B000000),
-    Color(0x41FFFFFF),
-    Color(0x66000000),
-    Color(0x70FFFFFF),
   );
 
   // In a Mac's bar: a wash on the glass, in the dark a lighter one.
@@ -208,15 +196,11 @@ class _GlassSegmentedControlState<T extends Object>
     Widget row = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = Color.lerp(
-              const Color(0xFF000000),
-              const Color(0xFFFFFFFF),
-              dark,
-            ),
+        final ink = (bar ? fullInk : pageInk(context)).at(dark, strong),
             mac = kind == _Look.mac,
             trough =
                 widget.trackColor ??
-                (bar ? null : (mac ? _macTrough : _trough).at(dark, strong));
+                (bar ? null : (mac ? macTrough : _trough).at(dark, strong));
         final choice = DefaultTextStyle.merge(
           style: TextStyle(
             fontSize: kind.words,
@@ -243,7 +227,7 @@ class _GlassSegmentedControlState<T extends Object>
                     _Look.mac => _macFill,
                     _Look.macBar => _macBarFill,
                   }?.at(dark, strong),
-              line: mac ? _macLine.at(dark, strong) : null,
+              line: mac ? macLine.at(dark, strong) : null,
               brightness: widget.brightness,
               semanticLabel: widget.semanticLabel,
               inset: kind.inset,
@@ -301,7 +285,7 @@ class _GlassSegmentedControlState<T extends Object>
           count: values.length,
           beside: 2 * kind.beside,
           height: switch (kind) {
-            _Look.bar => _barHigh,
+            _Look.bar => barSegmentsHigh,
             _Look.macBar => sizes.key,
             _Look.page || _Look.mac => sizes.segments,
           },
@@ -313,28 +297,23 @@ class _GlassSegmentedControlState<T extends Object>
         ),
       ),
     );
-    if (kind != _Look.bar || !inTopBar(context)) return whole;
-    // As high at the top as at the foot, where the buttons are lower: it reaches over their line by as much above as below.
-    return SizedBox(
-      height: GlassBarPlace.top.height,
-      child: OverflowBox(
-        minHeight: _barHigh,
-        maxHeight: _barHigh,
-        fit: OverflowBoxFit.deferToChild,
-        child: whole,
-      ),
+    if (kind != _Look.bar) return whole;
+    // As high in every bar, where the buttons are lower too: it reaches over their line by as much above as below. The bars leave it the
+    // room, so that a finger finds all of it.
+    return OverflowBox(
+      minHeight: barSegmentsHigh,
+      maxHeight: barSegmentsHigh,
+      fit: OverflowBoxFit.deferToChild,
+      child: whole,
     );
   }
 }
-
-// How high it is in a bar on an iPhone and an iPad.
-const _barHigh = 48.0;
 
 // How it is drawn: in a page, on a bar's glass, in a page as a Mac's that sets a value, and on the glass of a Mac's bar.
 enum _Look {
   page(beside: 8, inset: 2, words: 13, chosen: FontWeight.w600),
   bar(beside: 10, inset: 4, words: 15),
-  mac(beside: 15, inset: 0, words: 13, others: FontWeight.w400),
+  mac(beside: 14, inset: 0, words: 13, others: FontWeight.w400),
   macBar(beside: 11.5, inset: 4, words: 13);
 
   const _Look({

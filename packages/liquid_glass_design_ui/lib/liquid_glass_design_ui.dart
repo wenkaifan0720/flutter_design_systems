@@ -192,7 +192,7 @@ export 'src/sheet.dart' show GlassSheet;
 export 'src/sizes.dart' show GlassSizes;
 export 'src/source.dart' show GlassSource;
 export 'src/stat.dart' show GlassStat;
-export 'src/style.dart' show GlassFeel, GlassOptics, GlassStyle;
+export 'src/style.dart' show GlassFeel, GlassOptics, GlassSettings, GlassStyle;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
 export 'src/tab_bar.dart'
@@ -203,6 +203,7 @@ export 'src/toolbar_search.dart' show GlassToolbarSearch;
 export 'src/tour.dart' show GlassTour, GlassTourStep;
 export 'src/toast.dart' show GlassToastAnchor, GlassToaster, GlassToasterState;
 export 'src/tooltip.dart' show GlassTooltip;
+export 'src/traversal.dart' show GlassTraversalPolicy;
 export 'src/tree.dart' show GlassTree;
 export 'src/thumb.dart'
     show GlassRangeSlider, GlassSlider, GlassSliderTick, GlassSwitch;

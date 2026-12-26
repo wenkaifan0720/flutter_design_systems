@@ -1,8 +1,12 @@
+import 'package:flutter/foundation.dart'
+    show debugDefaultTargetPlatformOverride;
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/composer.dart'
+    show composerInBrowser;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 
@@ -365,6 +369,29 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.enter);
       await t.pump();
       expect(sent, hasLength(1));
+    },
+  );
+
+  testWidgets(
+    "in a phone's browser the Return on the screen, which comes as a key's, doesn't send",
+    (t) async {
+      addTearDown(() => composerInBrowser = false);
+      composerInBrowser = true;
+      for (final (platform, sends) in const [
+        (TargetPlatform.iOS, false),
+        (TargetPlatform.android, false),
+        (TargetPlatform.macOS, true),
+      ]) {
+        debugDefaultTargetPlatformOverride = platform;
+        await show(t);
+        await t.tap(words());
+        await t.pump();
+        await t.enterText(words(), 'Leaving now');
+        await t.sendKeyEvent(LogicalKeyboardKey.enter);
+        await t.pump();
+        debugDefaultTargetPlatformOverride = null;
+        expect(sent, sends ? ['Leaving now'] : isEmpty, reason: '$platform');
+      }
     },
   );
 

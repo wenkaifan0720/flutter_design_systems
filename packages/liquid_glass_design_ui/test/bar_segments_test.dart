@@ -57,6 +57,42 @@ void main() {
     return box.centerLeft + Offset(box.width / of * (i + .5), 0);
   }
 
+  // Where the others' glass is lower, it reaches over their line, and a finger finds what is drawn there too.
+  Widget searched(Widget child) => Align(
+    alignment: Alignment.bottomCenter,
+    child: GlassToolbar(
+      children: [child, const GlassBarSpacer(), const GlassToolbarSearch()],
+    ),
+  );
+  for (final (name, bar) in [
+    ('the top', top),
+    ('the end of the top', end),
+    ('the foot', foot),
+    ('the foot beside a search', searched),
+  ]) {
+    for (final (screen, size) in const [
+      ('a phone', Size(402, 874)),
+      ('an iPad', Size(834, 1210)),
+    ]) {
+      testWidgets('at $name of $screen a finger finds all 48 points of it', (
+        t,
+      ) async {
+        await ready(t, size: size);
+        await t.pumpWidget(stage(bar(segments()), size: size));
+        await t.pumpAndSettle();
+        final glass = t.getRect(find.byType(LensPane));
+        expect(glass.height, 48);
+        final high = place(t, 1).dx, low = place(t, 2).dx;
+        await t.tapAt(Offset(high, glass.top + .5));
+        await t.pumpAndSettle();
+        expect(value, 1, reason: 'its upper edge');
+        await t.tapAt(Offset(low, glass.bottom - .5));
+        await t.pumpAndSettle();
+        expect(value, 2, reason: 'its lower edge');
+      });
+    }
+  }
+
   for (final (name, bar) in [
     ('top', top),
     ('end of the top', end),

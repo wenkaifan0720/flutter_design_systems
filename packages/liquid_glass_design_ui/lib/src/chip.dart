@@ -112,7 +112,8 @@ class _GlassChipState extends State<GlassChip>
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
     final tint = widget.tint ?? GlassScope.accentOf(context),
-        ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+        contrast = GlassScope.highContrastOf(context),
+        ink = pageInk(context).at(dark ? 1 : 0, contrast ? 1 : 0),
             // White, or black where a colour that lets light through leaves the glass too light for it.
             onTint =
             widget.color ??
@@ -124,7 +125,6 @@ class _GlassChipState extends State<GlassChip>
                     Brightness.dark
                 ? const Color(0xFFFFFFFF)
                 : const Color(0xFF000000)),
-        contrast = GlassScope.highContrastOf(context),
         calm = Moves.of(context) == Moves.none;
     // On a Mac 24 high, words of 12 (Callout) 10 in: ours.
     final desk = GlassSizes.isDesktopOf(context), side = desk ? 10.0 : 14.0;

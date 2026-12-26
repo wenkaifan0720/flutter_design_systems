@@ -361,6 +361,36 @@ void main() {
     expect(await wide((it) => SizedBox(width: 420, child: it)), 420);
   });
 
+  // As SwiftUI's segmented picker: every place 14 wider on both sides than the widest words (three of 74.5 for a word of 46.5).
+  testWidgets("on a Mac's page every place has room for the widest words", (
+    t,
+  ) async {
+    for (final tabs in [false, true]) {
+      await t.pumpWidget(
+        stage(
+          GlassSizes.desktop(
+            child: one(
+              width: null,
+              tabs: tabs,
+              words: const ['Day', 'Weeks', 'All year'],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final row = t.getRect(find.byType(LensPane));
+      // Letters of 13 by 13 in the test font.
+      if (!tabs) expect(row.size, const Size(3 * (8 * 13 + 28), 28));
+      for (final (i, word) in ['Day', 'Weeks', 'All year'].indexed) {
+        expect(
+          t.getCenter(find.text(word).first).dx,
+          closeTo(row.left + row.width / 3 * (i + .5), .5),
+          reason: '$word, tabs: $tabs',
+        );
+      }
+    }
+  });
+
   testWidgets('disabled, it is seen at half its strength and no key moves it', (
     t,
   ) async {

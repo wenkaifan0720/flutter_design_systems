@@ -72,7 +72,12 @@ void main() {
                 strips = Strips(image, [Spot(image, all, all, 1)], 1),
                 looks = strips.look([
                   (
-                    (part: all, sigma: sigma.toDouble(), within: null),
+                    (
+                      part: all,
+                      sigma: sigma.toDouble(),
+                      within: null,
+                      mirrored: false,
+                    ),
                     Spot(image, all, all, 1),
                     null,
                   ),

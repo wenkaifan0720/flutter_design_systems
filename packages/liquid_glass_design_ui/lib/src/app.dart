@@ -20,7 +20,8 @@ import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
 import 'style.dart' show GlassStyle;
 import 'toast.dart';
-import 'tones.dart' show GlassAccent;
+import 'tones.dart' show GlassAccent, pageInk;
+import 'traversal.dart';
 import 'type.dart';
 
 /// The least a tap or a click on a glass part reaches: 28 by 28 points for a finger, a small [GlassButton]'s height and Apple's least for
@@ -130,7 +131,8 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         dark =
             (asked ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
-    final ink = dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
+    final ink = pageInk(context)
+            .at(dark ? 1 : 0, GlassScope.highContrastOf(context) ? 1 : 0),
         desk = GlassSizes.isDesktopOf(context);
     final ground =
         widget.color ??
@@ -140,7 +142,11 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     // page's, and a browser takes the keys away from the field being typed in when the page's element moves under it.
     Widget child = ScrollConfiguration(
       behavior: const GlassScrollBehavior(),
-      child: Semantics(explicitChildNodes: true, child: widget.child),
+      child: Semantics(
+        explicitChildNodes: true,
+        // Round the navigator, which takes the order for its routes.
+        child: PageOrder(child: widget.child),
+      ),
     );
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.
     if (Overlay.maybeOf(context) != null) child = Overlay.wrap(child: child);

@@ -22,6 +22,7 @@ import 'group.dart';
 import 'hover.dart' show hoverShown;
 import 'laws.dart';
 import 'motion.dart';
+import 'press_reach.dart';
 import 'rows.dart';
 import 'run.dart';
 import 'tone.dart' show ColourOnGlass;
@@ -1397,6 +1398,7 @@ class _Entry extends StatelessWidget {
     final high = MediaQuery.textScalerOf(context).scale(15) * 1.2 + 26,
         shown = onPressed == null ? ink.withValues(alpha: ink.a * .3) : ink;
     return RawButton(
+      reach: ownReach,
       onPressed: onPressed,
       builder: (context, states, child) => CustomPaint(
         painter: _Seam(seam, Directionality.of(context)),
@@ -1482,6 +1484,7 @@ class _Chevron extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context),
         side = scaler.scale(15) * 1.2 + 18;
     return RawButton(
+      reach: ownReach,
       onPressed: onPressed,
       semanticLabel: name,
       builder: (context, states, child) => Center(
@@ -1536,6 +1539,7 @@ class _Cell extends StatelessWidget {
     final shown = onPressed == null ? ink.withValues(alpha: ink.a * .3) : ink,
         scaler = MediaQuery.textScalerOf(context);
     return RawButton(
+      reach: ownReach,
       onPressed: onPressed,
       builder: (context, states, child) => DecoratedBox(
         decoration: ShapeDecoration(

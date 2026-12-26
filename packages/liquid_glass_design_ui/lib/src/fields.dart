@@ -478,7 +478,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
     Widget field = TonesChange(
       brightness: widget.brightness,
       builder: (context, dark, strong) {
-        final ink = Color.lerp(_black, _white, dark)!;
+        final ink = pageInk(context).at(dark, strong);
         return RawTextField(
           controller: _words,
           textDirection: way,
@@ -1994,7 +1994,7 @@ class GlassNumberField extends StatelessWidget {
       builder: (context, dark, strong) => DefaultTextStyle.merge(
         style: TextStyle(
           fontSize: Sizes.of(context).body,
-          color: on ? Color.lerp(_black, _white, dark) : _hint.at(dark, strong),
+          color: (on ? pageInk(context) : _hint).at(dark, strong),
         ),
         child: named == null ? label : ExcludeSemantics(child: label),
       ),
@@ -3872,6 +3872,36 @@ typedef _PaletteSizes = ({
   double lens,
   double round,
 });
+// How high a palette is at least for its field and one whole command, at the words' size: a row is as tall as its line and 6 over and
+// under it, or as its icon's box; the field as its line and 10, or its lens's box; each no lower than its least.
+double _paletteLeast(BuildContext context, {required bool icons}) {
+  final sizes = GlassSizes.isDesktopOf(context)
+      ? _paletteDesktop
+      : MediaQuery.sizeOf(context).shortestSide >= 600
+      ? _paletteWide
+      : _palettePhone;
+  final scaler = MediaQuery.textScalerOf(context),
+      text = DefaultTextStyle.of(context);
+  final line = TextPainter(
+    text: TextSpan(
+      text: ' ',
+      style: text.style.merge(TextStyle(fontSize: sizes.words)),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: scaler,
+    textHeightBehavior: text.textHeightBehavior,
+  )..layout();
+  final tall = line.height, lens = scaler.scale(sizes.box), least = sizes.least;
+  line.dispose();
+  final field = math.max(least + 6, math.max(tall + 20, lens)),
+      row = math.max(least, math.max(tall + 12, icons ? lens : 0.0));
+  return 2 * sizes.inset +
+      field +
+      1 / MediaQuery.devicePixelRatioOf(context) +
+      6 +
+      row;
+}
+
 const _PaletteSizes _palettePhone = (
   words: 17,
   least: 42,
@@ -3996,49 +4026,78 @@ Future<void> showGlassCommandPalette(
       builder: (context, details) {
         close = details.close;
         final safe = MediaQuery.paddingOf(context),
-            wide = MediaQuery.sizeOf(context).shortestSide >= 600;
-        // Under the top bar's row: 44 high on a phone, 64 on a wide screen and 52 with a Mac's sizes, and 12 or 8 under it.
-        final top =
-                safe.top +
-                (GlassSizes.isDesktopOf(context)
+            wide = MediaQuery.sizeOf(context).shortestSide >= 600,
+            under = math.max(
+              MediaQuery.viewInsetsOf(context).bottom,
+              safe.bottom,
+            );
+        // As wide as the navigator's room allows, which may be less than the screen's (a column of a split view).
+        return LayoutBuilder(
+          builder: (context, room) {
+            // Under the top bar's row: 44 high on a phone, 64 on a wide screen and 52 with a Mac's sizes, and 12 or 8 under it; 16 over
+            // the keyboard.
+            var top = GlassSizes.isDesktopOf(context)
                     ? 60.0
                     : wide
                     ? 72.0
-                    : 56.0),
-            foot =
-                math.max(MediaQuery.viewInsetsOf(context).bottom, safe.bottom) +
-                16;
-        return Padding(
-          padding: EdgeInsets.only(top: top, bottom: foot),
-          // As wide as the navigator's room allows, which may be less than the screen's (a column of a split view).
-          child: LayoutBuilder(
-            builder: (context, room) {
-              final width = math.max(
-                0.0,
-                math.min(
-                  room.maxWidth - safe.horizontal - 32,
-                  wide ? 520.0 : 440.0,
-                ),
-              );
-              return Align(
-                alignment: Alignment.topCenter,
-                child: SizedBox(
-                  width: width,
-                  child: _Settles(
-                    animation: details.animation,
-                    width: width,
-                    child: GlassCommandPalette(
-                      commands: offered,
-                      onClose: details.close,
-                      hintText: hintText,
-                      emptyText: emptyText,
-                      brightness: brightness,
+                    : 56.0,
+                foot = 16.0;
+            // Too low for its field and one whole command there (a phone on its side, its keyboard up): it rises over the bar's row to 8
+            // under the top, then comes to 8 over the keyboard, then closer to both.
+            var short =
+                top +
+                foot -
+                (room.maxHeight - safe.top - under) +
+                _paletteLeast(
+                  context,
+                  icons: commands.any((c) => c.icon != null),
+                );
+            if (short > 0) {
+              final rise = math.min(short, math.max(0.0, top - 8));
+              top -= rise;
+              short -= rise;
+              final fall = math.min(short, foot - 8);
+              foot -= fall;
+              short -= fall;
+              final both = math.min(short, 16.0) / 2;
+              top -= both;
+              foot -= both;
+            }
+            return Padding(
+              padding: EdgeInsets.only(
+                top: safe.top + top,
+                bottom: under + foot,
+              ),
+              child: Builder(
+                builder: (context) {
+                  final width = math.max(
+                    0.0,
+                    math.min(
+                      room.maxWidth - safe.horizontal - 32,
+                      wide ? 520.0 : 440.0,
                     ),
-                  ),
-                ),
-              );
-            },
-          ),
+                  );
+                  return Align(
+                    alignment: Alignment.topCenter,
+                    child: SizedBox(
+                      width: width,
+                      child: _Settles(
+                        animation: details.animation,
+                        width: width,
+                        child: GlassCommandPalette(
+                          commands: offered,
+                          onClose: details.close,
+                          hintText: hintText,
+                          emptyText: emptyText,
+                          brightness: brightness,
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            );
+          },
         );
       },
     ),

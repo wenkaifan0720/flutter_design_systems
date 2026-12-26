@@ -39,6 +39,7 @@ import 'sizes.dart';
 import 'source.dart';
 import 'stays_under.dart';
 import 'tone.dart';
+import 'traversal.dart';
 import 'unfold.dart' show UnfoldMotion, UnfoldPool;
 import 'web_focus.dart';
 import 'zoom.dart';
@@ -1511,6 +1512,7 @@ class _GlassSheetState extends State<GlassSheet>
     Widget content, {
     required bool shown,
   }) {
+    content = PageOrder(child: content);
     if (heights == null) return content;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(),
@@ -1519,7 +1521,7 @@ class _GlassSheetState extends State<GlassSheet>
         children: [
           FocusTraversalOrder(
             order: const NumericFocusOrder(0),
-            child: FocusTraversalGroup(child: content),
+            child: content,
           ),
           if (shown)
             Positioned(

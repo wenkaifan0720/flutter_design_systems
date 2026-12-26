@@ -115,6 +115,20 @@ abstract final class WarmUp {
       fill,
     );
 
+    void disc(ui.Canvas c, double wide) => c
+      ..drawRect(_within, fill)
+      ..drawPath(
+        ui.Path()..addRRect(
+          ui.RRect.fromRectAndRadius(
+            ui.Rect.fromLTWH(10, 10, wide, 20),
+            const ui.Radius.circular(10),
+          ),
+        ),
+        ui.Paint()
+          ..color = _half
+          ..blendMode = ui.BlendMode.modulate,
+      );
+
     // What fades is drawn on a layer first, and the layer then laid down with [paint]. Of one thing alone the engine makes no layer.
     void layer(ui.Canvas c, ui.Paint paint) => c
       ..saveLayer(_within, paint)
@@ -559,6 +573,8 @@ abstract final class WarmUp {
         ((c) => shaded(c, .glass), false),
         for (final at in const [0.0, .25])
           ((c) => _lit(c, image, ui.Rect.fromLTWH(at, at, 8, 8)), false),
+        // One that stays on: the disc under its sign or its word, which takes a share of the glass it lies on.
+        for (final wide in const [20.0, 40.0]) ((c) => disc(c, wide), false),
         // A switch on its way between off and on: its track goes from one colour to the other.
         (switching, true),
         // Another page: its icons, panes that flow together, as its buttons do, its edge, and the bars' signs, which change through a blur. More

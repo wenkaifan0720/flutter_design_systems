@@ -51,6 +51,7 @@ import 'float.dart' show GlassContextMenu, MenuChevron;
 import 'glass.dart';
 import 'change.dart' show ColumnGlass, GlassFromBar, GlassPanel;
 import 'dim.dart';
+import 'enter.dart' show hearKeys;
 import 'button.dart' show GlassButton;
 import 'choice.dart' show GlassChoice;
 import 'menu.dart' show GlassMenu;
@@ -67,6 +68,7 @@ import 'sheet.dart';
 import 'sizes.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'traversal.dart';
 import 'type.dart' show inSystemFont;
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
@@ -2807,39 +2809,46 @@ class GlassSidebar<T> extends StatelessWidget {
                                           textDirection: Directionality.of(
                                             context,
                                           ),
-                                          child: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            spacing: key == _tabsKey
-                                                ? _tabsGap
-                                                : 8,
-                                            children: [
-                                              // Each its glass in its place at every size of text, as a bar's buttons are; only its icon grows, no more
-                                              // than a bar's words.
-                                              for (final button in [
-                                                ...buttons,
-                                                if (hide != null)
-                                                  GlassButton.round(
-                                                    diameter: key,
-                                                    brightness: brightness,
-                                                    semanticLabel: hideLabel,
-                                                    onPressed: hide,
-                                                    icon: const _TopBarGlyph(),
-                                                  ),
-                                              ])
-                                                SizedBox.square(
-                                                  dimension: key,
-                                                  child: glassBarText(
-                                                    context,
-                                                    IconTheme.merge(
-                                                      data: IconThemeData(
-                                                        size: desk ? 18 : null,
-                                                        applyTextScaling: true,
+                                          // Off glass they have no background, as a bar's buttons there.
+                                          child: BarButtons(
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              spacing: key == _tabsKey
+                                                  ? _tabsGap
+                                                  : 8,
+                                              children: [
+                                                // Each its glass in its place at every size of text, as a bar's buttons are; only its icon grows, no more
+                                                // than a bar's words.
+                                                for (final button in [
+                                                  ...buttons,
+                                                  if (hide != null)
+                                                    GlassButton.round(
+                                                      diameter: key,
+                                                      brightness: brightness,
+                                                      semanticLabel: hideLabel,
+                                                      onPressed: hide,
+                                                      icon:
+                                                          const _TopBarGlyph(),
+                                                    ),
+                                                ])
+                                                  SizedBox.square(
+                                                    dimension: key,
+                                                    child: glassBarText(
+                                                      context,
+                                                      IconTheme.merge(
+                                                        data: IconThemeData(
+                                                          size: desk
+                                                              ? 18
+                                                              : null,
+                                                          applyTextScaling:
+                                                              true,
+                                                        ),
+                                                        child: button,
                                                       ),
-                                                      child: button,
                                                     ),
                                                   ),
-                                                ),
-                                            ],
+                                              ],
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -3766,8 +3775,8 @@ class _Active extends InheritedWidget {
   bool updateShouldNotify(_Active old) => old.active != active;
 }
 
-// The head of a sidebar. Its keys, and the menus they open, choose no place: the keyboard on them leaves the column in use as it was, as an
-// iPad's sidebar keeps its chosen place grey while the menu of More in its head is open and after it shuts (as Files does).
+// The head of a sidebar. Its keys, and the menus they open, choose no place: the keyboard on them never puts the chosen place in the accent,
+// as an iPad's sidebar keeps it grey while the menu of More in its head is open and after it shuts (as Files does).
 class _SideHead extends StatelessWidget {
   const _SideHead({required this.child});
 
@@ -3785,12 +3794,14 @@ class _OneColumn extends StatelessWidget {
     required this.active,
     required this.claim,
     required this.taps,
+    this.onHead,
     required this.child,
   });
 
   final _Column which;
   final bool active, taps;
   final VoidCallback claim;
+  final VoidCallback? onHead;
   final Widget child;
 
   @override
@@ -3799,19 +3810,27 @@ class _OneColumn extends StatelessWidget {
     child: _Claim(
       taps: taps,
       claim: claim,
+      onHead: onHead,
       child: FocusTraversalOrder(
         order: NumericFocusOrder(which.index.toDouble()),
-        child: FocusTraversalGroup(child: child),
+        child: PageOrder(child: child),
       ),
     ),
   );
 }
 
-// Takes the use for its column when the keyboard's focus comes into it or, with [taps], when a finger taps in it.
+// Takes the use for its column when the keyboard's focus comes into it or, with [taps], when a finger taps in it. On a key of a sidebar's
+// head the keyboard is [onHead] instead.
 class _Claim extends StatefulWidget {
-  const _Claim({required this.claim, required this.taps, required this.child});
+  const _Claim({
+    required this.claim,
+    required this.taps,
+    this.onHead,
+    required this.child,
+  });
 
   final VoidCallback claim;
+  final VoidCallback? onHead;
   final bool taps;
   final Widget child;
 
@@ -3826,53 +3845,72 @@ class _ClaimState extends State<_Claim> {
     canRequestFocus: false,
     skipTraversal: true,
   );
+  final _keys = hearKeys();
+
+  // The presses anywhere, counted, and which of them went down in this column: the window's routes hear a press after the column does.
+  static int _presses = 0, _hearers = 0;
+  int _pressed = -1;
+  static void _counts(PointerEvent event) {
+    if (event is PointerDownEvent) _presses++;
+  }
 
   @override
   void initState() {
     super.initState();
     FocusManager.instance.addListener(_moved);
+    if (_hearers++ == 0) {
+      GestureBinding.instance.pointerRouter.addGlobalRoute(_counts);
+    }
   }
 
   @override
   void dispose() {
     FocusManager.instance.removeListener(_moved);
+    if (--_hearers == 0) {
+      GestureBinding.instance.pointerRouter.removeGlobalRoute(_counts);
+    }
+    _keys.dispose();
     _column.dispose();
     super.dispose();
   }
 
-  // The keyboard coming to the column takes it, wherever in it it goes; on a key of a sidebar's head, or in a menu that opens from one, it
-  // leaves the column in use as it was.
+  // The keyboard coming to the column takes it, wherever in it it goes, after a key or a press in it, but not on a key of a sidebar's head or
+  // in a menu that opens from one. Given back to what had it before after a press elsewhere, as a menu that a click shuts does, it is no key
+  // coming to the column.
   void _moved() {
     final now = FocusManager.instance.primaryFocus;
     if (now == null ||
         !now.ancestors.contains(_column) ||
-        now.context?.findAncestorWidgetOfExactType<_SideHead>() != null) {
+        !_keys.value && _pressed != _presses - 1) {
       return;
     }
-    widget.claim();
+    if (now.context?.findAncestorWidgetOfExactType<_SideHead>() == null) {
+      widget.claim();
+    } else {
+      widget.onHead?.call();
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final focus = Focus(
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (e) {
+      _pressed = _presses;
+      if (widget.taps) _down = e.position;
+    },
+    onPointerUp: (e) {
+      if (_down case final down?
+          when (e.position - down).distance < kTouchSlop) {
+        widget.claim();
+      }
+      _down = null;
+    },
+    onPointerCancel: (_) => _down = null,
+    child: Focus(
       focusNode: _column,
       includeSemantics: false,
       child: widget.child,
-    );
-    if (!widget.taps) return focus;
-    return Listener(
-      onPointerDown: (e) => _down = e.position,
-      onPointerUp: (e) {
-        if (_down case final down?
-            when (e.position - down).distance < kTouchSlop) {
-          widget.claim();
-        }
-        _down = null;
-      },
-      onPointerCancel: (_) => _down = null,
-      child: focus,
-    );
-  }
+    ),
+  );
 }
 
 // The page column's own place for the keyboard. The column is a node of its own to assistive technology, so what the page says (its title,
@@ -4604,6 +4642,12 @@ class _GlassSplitViewState extends State<GlassSplitView>
         : KeyEventResult.ignored;
   }
 
+  // The keyboard has gone from a sidebar's places to a key of its head, or to its toggle: the chosen place is grey, as a Mac's list is once
+  // the keyboard has left it.
+  void _offSide() {
+    if (_chosen == _Column.side) _claimed(_Column.page);
+  }
+
   void _claimed(_Column column) {
     if (_chosen != column) setState(() => _chosen = column);
   }
@@ -4716,6 +4760,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
         if (which == _Column.side && _tapped) return;
         _claimed(which);
       },
+      onHead: tabs || desk ? _offSide : null,
       child: child,
     );
     // Where the split view's own Show Sidebar ends, from the start of the page's column, is known in the frame.
@@ -4927,23 +4972,33 @@ class _GlassSplitViewState extends State<GlassSplitView>
                     left: 0,
                     right: 0,
                     top: 0,
-                    child: SidebarToggle(
-                      open: _slideTo == 1,
-                      onPressed: _slideTo == 1
-                          ? hide
-                          : showOnList ??
-                                showOnPage ??
-                                () => _set(GlassSplitColumns.all),
-                      label: _slideTo == 1
-                          ? widget.hideSidebarLabel ??
-                                BuiltInWords.of(context).hideSidebar
-                          : widget.showSidebarLabel ??
-                                BuiltInWords.of(context).showSidebar,
-                      onEnd: (end) {
-                        if (mounted && end != _toggleEnd) {
-                          setState(() => _toggleEnd = end);
-                        }
-                      },
+                    // It stands first in the window, and so in Tab's way.
+                    child: FocusTraversalOrder(
+                      order: const NumericFocusOrder(-1),
+                      child: Focus(
+                        canRequestFocus: false,
+                        skipTraversal: true,
+                        includeSemantics: false,
+                        onFocusChange: (on) => on ? _offSide() : null,
+                        child: SidebarToggle(
+                          open: _slideTo == 1,
+                          onPressed: _slideTo == 1
+                              ? hide
+                              : showOnList ??
+                                    showOnPage ??
+                                    () => _set(GlassSplitColumns.all),
+                          label: _slideTo == 1
+                              ? widget.hideSidebarLabel ??
+                                    BuiltInWords.of(context).hideSidebar
+                              : widget.showSidebarLabel ??
+                                    BuiltInWords.of(context).showSidebar,
+                          onEnd: (end) {
+                            if (mounted && end != _toggleEnd) {
+                              setState(() => _toggleEnd = end);
+                            }
+                          },
+                        ),
+                      ),
                     ),
                   ),
               ],
@@ -5725,7 +5780,7 @@ class GlassBreadcrumb extends StatelessWidget {
   Widget build(BuildContext context) => TonesChange(
     brightness: brightness,
     builder: (context, dark, strong) {
-      final ink = _sideInk.at(dark, strong),
+      final ink = pageInk(context).at(dark, strong),
           accent = accentTone(context, dark, strong),
           scaler = MediaQuery.textScalerOf(context),
           desk = GlassSizes.isDesktopOf(context),

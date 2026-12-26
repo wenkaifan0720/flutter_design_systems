@@ -41,14 +41,6 @@ const _line = Tones(
   Color(0x8CEBEBF5),
 );
 
-/// A pop-up button's words and chevrons: the label's 85 % in the light and the dark.
-const macInk = Tones(
-  Color(0xD8000000),
-  Color(0xD8FFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
-
 /// A stepper's arrows: 85 % in the light, 90 % in the dark.
 const macArrowInk = Tones(
   Color(0xD8000000),

@@ -98,6 +98,9 @@ class GlassSlab implements Pane {
 
   GlassSlab? get _other => _share < 1 ? _before : null;
 
+  // Not glass, and not on its way from or to glass: a plain fill that sees nothing of the page.
+  bool get _blind => !_laws!.glass && !(_other?._laws!.glass ?? false);
+
   // still.frag, for a single pane without a tail, is the only one that has nothing of what a style adds.
   bool get _plainly =>
       _pieces == null &&
@@ -108,6 +111,7 @@ class GlassSlab implements Pane {
 
   /// Whether it can draw a [mark] now: at rest and undyed, and where its shader doesn't need all its looks at the page for itself.
   bool get takesMark =>
+      _laws!.glass &&
       _plainly &&
       _other == null &&
       _laws!.kind == GlassKind.regular &&
@@ -135,6 +139,7 @@ class GlassSlab implements Pane {
   // A touch asks for nothing: to compile what draws its light would hold up the touch itself. And light that comes up in the middle of it
   // would be seen to.
   GlassProgram? _choose() {
+    if (!_laws!.glass) return null;
     final own = _program,
         lit = _pose.light > 0 || _pose.lift > 0,
         near =
@@ -160,6 +165,15 @@ class GlassSlab implements Pane {
 
   /// Makes the picture from what has been painted so far.
   void prepare(PageRecorder builder) {
+    // A part that isn't glass sees nothing of the page: no picture of it is taken for it.
+    if (_blind) {
+      _picture ??= _plain();
+      if (_other case final other?) {
+        other._picture ??= other._plain();
+        _mixed ??= _mix(other);
+      }
+      return;
+    }
     final to = placed(builder.page);
     if (!_box(
           _laws!.reach(),
@@ -175,7 +189,7 @@ class GlassSlab implements Pane {
     }
     final shot = builder.shot(this),
         use = _choose(),
-        amount = builder.page.amount;
+        amount = _laws!.amount ?? builder.page.amount;
     final (marked, words) =
         mark?.onGlass(builder.page, to) ?? (const <double>[], null);
     if (_picture == null ||
@@ -317,9 +331,15 @@ class GlassSlab implements Pane {
           ..maskFilter = ui.MaskFilter.blur(ui.BlurStyle.normal, blur),
       );
     }
-    c.drawPath(whole, ui.Paint()..color = laws.plain);
-    for (final (path, colour) in dyed) {
-      c.drawPath(path, ui.Paint()..color = colour);
+    c.drawPath(
+      whole,
+      ui.Paint()..color = laws.glass ? laws.plain : laws.opaque,
+    );
+    // Off glass a column's tone is all of its look (see GlassLaws.opaque): its own dye is in it.
+    if (laws.glass || !laws.column) {
+      for (final (path, colour) in dyed) {
+        c.drawPath(path, ui.Paint()..color = colour);
+      }
     }
     c.drawPath(
       whole,
@@ -341,7 +361,9 @@ class GlassSlab implements Pane {
 
   // Strongly frosted glass sees the whole page, small: it can move over a page that stays as it is without a new picture of it.
   @override
-  ui.Rect sight(PageLayer page) => shrink(page) >= 4
+  ui.Rect sight(PageLayer page) => _blind
+      ? ui.Rect.zero
+      : shrink(page) >= 4
       ? ui.Rect.largest
       : _box(
           math.max(_fine, math.max(_laws!.seen, _other?._laws!.seen ?? 0)),
@@ -349,7 +371,9 @@ class GlassSlab implements Pane {
         );
 
   @override
-  ui.Rect focus(PageLayer page) => shrink(page) >= 4
+  ui.Rect focus(PageLayer page) => _blind
+      ? ui.Rect.zero
+      : shrink(page) >= 4
       ? ui.Rect.largest
       : _box(math.max(_fine, _other?._fine ?? 0), placed(page));
 
@@ -404,10 +428,10 @@ class GlassSlab implements Pane {
     }
 
     PageLook look(double margin, double sigma, {ui.Rect? only}) =>
-        (part: within(margin), sigma: sigma, within: only);
+        (part: within(margin), sigma: sigma, within: only, mirrored: false);
     final soft = look(
       _rimmed,
-      laws.softBlurAt(page.amount),
+      laws.softBlurAt(laws.amount ?? page.amount),
       only: sight == null ? null : _box(sight, to).intersect(area),
     );
     return [

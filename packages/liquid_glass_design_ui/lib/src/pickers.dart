@@ -28,6 +28,7 @@ import 'sheet.dart';
 import 'button.dart';
 import 'fields.dart' show GlassTextFieldStyle, deskFieldLine, deskFieldPaper;
 import 'fonts.dart';
+import 'press_reach.dart';
 import 'ring.dart';
 import 'run.dart' show CriticalSpring, Eased, Moves;
 import 'scaled.dart';
@@ -43,13 +44,6 @@ export 'package:ui_core/ui_core.dart' show RawDateRange;
 
 // Apple's date pickers and wheels, as iOS 27 draws SwiftUI's DatePicker (.graphical and .wheel) and Picker (.wheel); every number
 // is measured on Apple's.
-
-const _ink = Tones(
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-  Color(0xFF000000),
-  Color(0xFFFFFFFF),
-);
 
 // The weekdays' heads: the secondary label.
 const _second = Tones(
@@ -614,7 +608,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                       textScaler: TextScaler.noScaling,
                       style: _words(
                         body,
-                        _ink.at(dark, strong),
+                        pageInk(context).at(dark, strong),
                         weight: FontWeight.w600,
                       ),
                     ),
@@ -679,7 +673,7 @@ class _GlassCalendarState extends State<GlassCalendar>
       child: TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) {
-          final ink = (on ? _ink : _off).at(dark, strong),
+          final ink = (on ? pageInk(context) : _off).at(dark, strong),
               tint = on
                   ? controlTone(context, dark, strong, Tinted.words)
                   : _off.at(dark, strong),
@@ -691,7 +685,7 @@ class _GlassCalendarState extends State<GlassCalendar>
           final onGlass =
               pop ||
               GlassWords.of(context) != null && !OnSheet.opaqueOf(context);
-          final paper = _ink.at(1 - dark, strong),
+          final paper = fullInk.at(1 - dark, strong),
               headInk = on ? _second.at(dark, strong) : _off.at(dark, strong);
           Widget arrow(VoidCallback? go, bool back, String label) => RawButton(
             onPressed: on ? go : null,
@@ -1344,7 +1338,7 @@ class _Wheels extends StatelessWidget {
         brightness: brightness,
         builder: (context, dark, strong) {
           final ink = on || !dims
-              ? _ink.at(dark, strong)
+              ? pageInk(context).at(dark, strong)
               : _wheelOff.at(dark, strong);
           final shown = columns(selection);
           final spots = _spots(
@@ -2190,7 +2184,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                   lastDate: widget.lastDate,
                   semanticLabel: widget.semanticLabel,
                   height: height,
-                  style: _words(body, _ink.at(dark, strong)),
+                  style: _words(body, pageInk(context).at(dark, strong)),
                   fill: boxed
                       ? deskFieldPaper(on: on, dark: dark, strong: strong)
                       : on
@@ -2207,7 +2201,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                   use24HourFormat: h24,
                   semanticLabel: widget.semanticLabel,
                   height: height,
-                  style: _words(body, _ink.at(dark, strong)),
+                  style: _words(body, pageInk(context).at(dark, strong)),
                   fill: boxed
                       ? deskFieldPaper(on: on, dark: dark, strong: strong)
                       : on
@@ -2262,7 +2256,7 @@ class _GlassDatePickerState extends State<GlassDatePicker> {
                                           strong,
                                           Tinted.words,
                                         )
-                                      : _ink.at(dark, strong);
+                                      : pageInk(context).at(dark, strong);
                                   return Text(
                                     words[i],
                                     textDirection: _ownWay(words[i]),
@@ -2774,6 +2768,7 @@ class _ColourGridState extends State<_ColourGrid> {
     order: i,
     selected: _chosen(c),
     child: RawButton(
+      reach: ownReach,
       focusNode: _nodes[i],
       onPressed: widget.onChosen == null ? null : () => widget.onChosen!(c),
       onStatesChanged: (states) {
@@ -3337,7 +3332,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
         child: TonesChange(
           brightness: widget.brightness,
           builder: (context, dark, strong) {
-            final ink = _ink.at(dark, strong),
+            final ink = pageInk(context).at(dark, strong),
                 second = _capsInk.at(dark, strong),
                 field = _fieldFill.at(dark, strong);
             Widget caps(String s) => SizedBox(
@@ -4531,7 +4526,7 @@ class _LoupeLayer extends PaneLayer implements Pane {
 
   @override
   List<PageLook> looks(PageLayer page, Rect area) => [
-    (part: area, sigma: 0, within: null),
+    (part: area, sigma: 0, within: null, mirrored: false),
   ];
 
   @override
