@@ -1,3 +1,17 @@
+## 3.13.0
+
+### Added
+
+- `RawPressReach` and `RawPressReachScope`: how far a press may slide off a `RawButton` before it is let go, set by a
+  design system for its tree and by a part on `RawButton.reach`. `RawPressReach.fromDown` counts from where the press
+  came down and does not bring it back, as before: `RawPressReach.fallback`, 18 points, is what a design system that
+  sets none keeps. `RawPressReach.beyondEdge` lets it go past the edge of the box that takes the taps and presses it
+  again when the pointer comes back, a mouse by a figure of its own, as iOS's buttons keep a finger's press to some 70
+  points past their edge and a desktop's controls track the mouse by their bounds. In a scroll view that can take the
+  pointer, and under a pull that takes it (a sheet's), the press is let go where they take it, whatever the reach.
+- `RawToolbarOverflow.squeezesLast`: false lets a control that is too wide for the line even alone fold too, for a
+  design system that offers what has folded outside the line. By default it stays, squeezed into the line, as before.
+
 ## 3.12.0
 
 ### Added

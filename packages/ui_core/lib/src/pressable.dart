@@ -14,7 +14,9 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart'
     show
+        LongPressGestureRecognizer,
         PointerDeviceKind,
+        TapGestureRecognizer,
         computeHitSlop,
         kPressTimeout,
         kPrimaryMouseButton,
@@ -35,6 +37,7 @@ import 'internal/face_scope.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
+import 'press_reach.dart';
 import 'upper_case.dart';
 
 // A design system's own pressable shows its focus as ui_core's parts do.
@@ -193,6 +196,7 @@ class RawButton extends StatefulWidget {
     this.excludeSemantics = false,
     this.mergeSemantics = true,
     this.enableFeedback = true,
+    this.reach,
   }) : assert(
          role == RawButtonRole.button ||
              (button &&
@@ -382,6 +386,15 @@ class RawButton extends StatefulWidget {
   /// Whether a tap plays the platform's tap feedback.
   final bool enableFeedback;
 
+  /// How far a press may slide off it before it is let go, and whether it is
+  /// pressed again when the pointer comes back. Null: the nearest
+  /// [RawPressReachScope]'s, else [RawPressReach.fallback] (let go
+  /// [kTouchSlop] from where it came down, as Flutter's tap is).
+  ///
+  /// In a scroll view that can take the pointer the press is let go where the
+  /// scroll view takes it, whatever the reach.
+  final RawPressReach? reach;
+
   /// The least time [WidgetState.pressed] stays in the states once a press
   /// shows, however quick the tap: long enough for a design system's press
   /// animation to be seen.
@@ -546,6 +559,9 @@ class RawButton extends StatefulWidget {
           ifFalse: 'enableFeedback: false',
           defaultValue: true,
         ),
+      )
+      ..add(
+        DiagnosticsProperty<RawPressReach>('reach', reach, defaultValue: null),
       );
   }
 }
@@ -592,6 +608,22 @@ class RawButtonState extends State<RawButton> {
   bool _heldLongEnough = false;
   // Whether the pointer lifted while the press still had to show.
   bool _lifted = false;
+  // How far a press may slide off before it is let go: RawButton.reach, else
+  // the scope's, as it was last built.
+  RawPressReach _reach = RawPressReach.fallback;
+  // Whether this press is let go past the edge of its box, by _reachBy, and
+  // pressed again when the pointer comes back, rather than at _slop from where
+  // it came down: a reach from the edge, outside a scroll view that can take
+  // the pointer.
+  bool _edge = false;
+  double _reachBy = 0;
+  // The pointer is past the reach: the press is let go until it comes back.
+  bool _out = false;
+  // The tap the recognizer may still send for this pointer is none: the press
+  // was let go (past _slop, or lifted past the reach).
+  bool _lostTap = false;
+  // The long press has won this pointer.
+  bool _longPressed = false;
   // The focus shown as a browser's :focus-visible shows it: not after a
   // pointer's press (a dialog a click opened, its safe action focused),
   // until a key.
@@ -708,7 +740,13 @@ class RawButtonState extends State<RawButton> {
     _pointer = event.pointer;
     _downAt = event.position;
     _lifted = false;
-    if (_scrollMayTake(event.kind)) {
+    _out = false;
+    _lostTap = false;
+    _longPressed = false;
+    final scroll = _scrollMayTake(event.kind);
+    _edge = _reach.fromEdge && !scroll;
+    _reachBy = _reach.distanceFor(event.kind);
+    if (scroll) {
       _slop = computeHitSlop(
         event.kind,
         context
@@ -718,7 +756,7 @@ class RawButtonState extends State<RawButton> {
       );
       _pressDelay = Timer(kPressTimeout, _show);
     } else {
-      _slop = kTouchSlop;
+      _slop = _reach.fromEdge ? kTouchSlop : _reach.distance;
       _show();
     }
   }
@@ -769,13 +807,48 @@ class RawButtonState extends State<RawButton> {
     _set(WidgetState.pressed, true);
   }
 
+  // A button taken out of the tree while it is held still hears the pointer it
+  // was hit by, until that pointer lifts; it no longer answers it.
   void _move(PointerMoveEvent event) {
-    if (event.pointer != _pointer) return;
-    if ((event.position - _downAt!).distance > _slop) _forget();
+    if (!mounted || event.pointer != _pointer) return;
+    if (!_edge) {
+      if ((event.position - _downAt!).distance > _slop) {
+        _lostTap = true;
+        _forget();
+      }
+      return;
+    }
+    // Past the reach the press is let go, and back within it, it is pressed
+    // again, as UIKit's controls are (touchDragExit, touchDragEnter).
+    final out = !_within(event.position);
+    if (out == _out) return;
+    _out = out;
+    if (out) {
+      _hold?.cancel();
+      _hold = null;
+      _set(WidgetState.pressed, false);
+    } else {
+      _show();
+    }
+  }
+
+  // Whether [position] lies within the reach of the box that takes its taps.
+  bool _within(Offset position) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize || !box.attached) return true;
+    return (Offset.zero & box.size)
+        .inflate(_reachBy)
+        .contains(box.globalToLocal(position));
   }
 
   void _up(PointerUpEvent event) {
-    if (event.pointer != _pointer) return;
+    if (!mounted || event.pointer != _pointer) return;
+    // Lifted past the reach, it does nothing.
+    if (_out) {
+      _lostTap = true;
+      _forget();
+      return;
+    }
     _lifted = true;
     // A quick tap in a scroll view lifts before its press showed: show it
     // now, for its least time.
@@ -784,7 +857,7 @@ class RawButtonState extends State<RawButton> {
   }
 
   void _cancel(PointerCancelEvent event) {
-    if (event.pointer == _pointer) _forget();
+    if (mounted && event.pointer == _pointer) _forget();
   }
 
   // Lets the press go, and the pointer.
@@ -796,6 +869,7 @@ class RawButtonState extends State<RawButton> {
     _pointer = null;
     _downAt = null;
     _lifted = false;
+    _out = false;
     if (mounted && _controller.value.contains(WidgetState.pressed)) {
       _controller.update(WidgetState.pressed, false);
     }
@@ -806,6 +880,69 @@ class RawButtonState extends State<RawButton> {
     if (onPressed == null || !_enabled) return;
     if (widget.enableFeedback) Feedback.forTap(context);
     onPressed();
+  }
+
+  // The recognizer's tap under a reach of a design system's: none when the
+  // press was let go.
+  void _tap() {
+    final lost = _lostTap;
+    _lostTap = false;
+    if (!lost) _press();
+  }
+
+  // Something else has taken the pointer from the tap (a sheet's pull, a
+  // drag): the press is let go as it takes it. The tap is turned down too when
+  // the long press wins it; the press stays then, as under Flutter's own tap,
+  // until the pointer lifts.
+  void _lost() {
+    final pointer = _pointer;
+    if (pointer == null || _lifted) return;
+    scheduleMicrotask(() {
+      if (!mounted || _pointer != pointer || _longPressed || _lifted) return;
+      _lostTap = true;
+      _forget();
+    });
+  }
+
+  void _longPress() {
+    _longPressed = true;
+    widget.onLongPress?.call();
+  }
+
+  // The tap and the long press under a reach other than Flutter's: the tap's
+  // slop is the reach's, and none for a reach from the edge, where the press
+  // itself decides.
+  Widget _reaching(
+    RawPressReach reach, {
+    required bool taps,
+    required bool longPresses,
+    required Widget child,
+  }) {
+    final settings = MediaQuery.maybeGestureSettingsOf(context);
+    return RawGestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      gestures: <Type, GestureRecognizerFactory>{
+        if (taps)
+          _ReachTap: GestureRecognizerFactoryWithHandlers<_ReachTap>(
+            () => _ReachTap(debugOwner: this),
+            (r) => r
+              ..slop = reach.fromEdge ? null : reach.distance
+              ..onTap = _tap
+              ..onLost = _lost
+              ..gestureSettings = settings,
+          ),
+        if (longPresses)
+          LongPressGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+                () => LongPressGestureRecognizer(debugOwner: this),
+                (r) => r
+                  ..onLongPress = _longPress
+                  ..gestureSettings = settings,
+              ),
+      },
+      child: child,
+    );
   }
 
   /// A waiting control's press: nothing, until it has somewhere to go.
@@ -843,14 +980,23 @@ class RawButtonState extends State<RawButton> {
         child: widget.mergeSemantics ? FaceScope(child: face) : face,
       );
     }
-    Widget node = GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      excludeFromSemantics: true,
-      // Disabled, it takes no press, as an InkWell with no onTap takes none.
-      onTap: widget.onPressed == null || !enabled ? null : _press,
-      onLongPress: enabled ? widget.onLongPress : null,
-      child: face,
-    );
+    final reach = _reach = widget.reach ?? RawPressReach.of(context);
+    // Disabled, it takes no press, as an InkWell with no onTap takes none.
+    final taps = widget.onPressed != null && enabled;
+    Widget node = reach == RawPressReach.fallback
+        ? GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: taps ? _press : null,
+            onLongPress: enabled ? widget.onLongPress : null,
+            child: face,
+          )
+        : _reaching(
+            reach,
+            taps: taps,
+            longPresses: enabled && widget.onLongPress != null,
+            child: face,
+          );
     // The press from the pointer, beside the recognizers rather than in
     // their arena (as forui's FTappable does), so a tap quicker than
     // kPressTimeout still shows it.
@@ -1066,5 +1212,29 @@ class _RenderFaceSemantics extends RenderSemanticsProxy {
       }
     }
     return result.build();
+  }
+}
+
+// Flutter's tap with a slop that can be none, which tells when something else
+// takes the pointer from it.
+class _ReachTap extends TapGestureRecognizer {
+  _ReachTap({super.debugOwner});
+
+  // How far the pointer may go from where it came down; null: as far as it
+  // likes.
+  double? slop;
+
+  VoidCallback? onLost;
+
+  @override
+  double? get preAcceptSlopTolerance => slop;
+
+  @override
+  double? get postAcceptSlopTolerance => slop;
+
+  @override
+  void rejectGesture(int pointer) {
+    super.rejectGesture(pointer);
+    onLost?.call();
   }
 }

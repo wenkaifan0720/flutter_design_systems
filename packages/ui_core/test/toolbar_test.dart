@@ -827,6 +827,64 @@ void main() {
       expect(tester.getSize(find.byType(RawToolbarOverflow)).width, 252);
     });
 
+    for (final byRank in [true, false]) {
+      for (final column in [false, true]) {
+        testWidgets('a control too wide for the line folds too where asked, '
+            '${byRank ? 'by rank' : 'from the end'}, in a '
+            '${column ? 'column' : 'row'}', (tester) async {
+          final seen = <List<int>>[];
+          Future<Size> line(double room, {required bool squeezesLast}) async {
+            await tester.pumpWidget(
+              harness(
+                Center(
+                  child: ConstrainedBox(
+                    constraints: column
+                        ? BoxConstraints(maxHeight: room)
+                        : BoxConstraints(maxWidth: room),
+                    child: RawToolbarOverflow(
+                      direction: column ? Axis.vertical : Axis.horizontal,
+                      spacing: 4,
+                      priorityOf: byRank ? (i) => i : null,
+                      squeezesLast: squeezesLast,
+                      overflowBuilder: (context, hidden) {
+                        seen.add(hidden);
+                        return const SizedBox.shrink();
+                      },
+                      children: [
+                        for (final long in [60.0, 80.0])
+                          column
+                              ? SizedBox(width: 32, height: long)
+                              : SizedBox(width: long, height: 32),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            return tester.getSize(find.byType(RawToolbarOverflow));
+          }
+
+          Size sized(double along) =>
+              column ? Size(32, along) : Size(along, 32);
+          // The one that stays longest: the 80 by rank, else the 60.
+          final last = byRank ? 80.0 : 60.0, gone = byRank ? 0 : 1;
+          expect(await line(144, squeezesLast: false), sized(144));
+          expect(seen.last, isEmpty);
+          // As long as the line, and not cut.
+          expect(await line(last, squeezesLast: false), sized(last));
+          expect(seen.last, [gone]);
+          // A point less: squeezed as before, or gone too.
+          expect(await line(last - 1, squeezesLast: true), sized(last - 1));
+          expect(seen.last, [gone]);
+          expect(await line(last - 1, squeezesLast: false), Size.zero);
+          expect(seen.last, [0, 1]);
+          expect(await line(144, squeezesLast: false), sized(144));
+          expect(seen.last, isEmpty);
+        });
+      }
+    }
+
     testWidgets('right to left: the overflow control at the left, what '
         'stays in its order from the right', (tester) async {
       await tester.pumpWidget(

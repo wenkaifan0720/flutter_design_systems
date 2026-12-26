@@ -396,6 +396,7 @@ class RawToolbarOverflow extends StatefulWidget {
     this.spacing = 0,
     this.isSeparator,
     this.priorityOf,
+    this.squeezesLast = true,
   }) : assert(spacing >= 0);
 
   /// The controls, in order.
@@ -421,6 +422,12 @@ class RawToolbarOverflow extends StatefulWidget {
   /// Null: the last children fold first.
   final int Function(int index)? priorityOf;
 
+  /// Whether a child too wide for the line even alone stays in it, as wide as
+  /// the line, where the overflow control takes no room there. False: it folds
+  /// like the rest, and the line may stand empty. For an overflow control of no
+  /// size, with what has folded offered outside the line. Defaults to true.
+  final bool squeezesLast;
+
   @override
   State<RawToolbarOverflow> createState() => _RawToolbarOverflowState();
 
@@ -442,6 +449,13 @@ class RawToolbarOverflow extends StatefulWidget {
         ),
       )
       ..add(DoubleProperty('spacing', spacing, defaultValue: 0))
+      ..add(
+        FlagProperty(
+          'squeezesLast',
+          value: squeezesLast,
+          ifFalse: 'folds the last',
+        ),
+      )
       ..add(
         ObjectFlagProperty<bool Function(int index)>.has(
           'isSeparator',
@@ -559,6 +573,7 @@ class _RawToolbarOverflowState extends State<RawToolbarOverflow> {
       ranks: rank == null
           ? null
           : [for (var i = 0; i < n; i++) isSeparator(i) ? 0 : rank(i)],
+      squeezesLast: widget.squeezesLast,
       textDirection: Directionality.of(context),
       onLaidOut: _laidOut,
       children: [
@@ -584,6 +599,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
     required this.spacing,
     required this.separators,
     required this.ranks,
+    required this.squeezesLast,
     required this.textDirection,
     required this.onLaidOut,
     super.key,
@@ -594,6 +610,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
   final double spacing;
   final List<bool> separators;
   final List<int>? ranks;
+  final bool squeezesLast;
   final TextDirection textDirection;
   final ValueChanged<List<bool>> onLaidOut;
 
@@ -603,6 +620,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
     spacing: spacing,
     separators: separators,
     ranks: ranks,
+    squeezesLast: squeezesLast,
     textDirection: textDirection,
     onLaidOut: onLaidOut,
   );
@@ -617,6 +635,7 @@ class _OverflowLine extends MultiChildRenderObjectWidget {
       ..spacing = spacing
       ..separators = separators
       ..ranks = ranks
+      ..squeezesLast = squeezesLast
       ..textDirection = textDirection
       ..onLaidOut = onLaidOut;
   }
@@ -633,6 +652,7 @@ class _RenderOverflowLine extends RenderBox
     required this._spacing,
     required this._separators,
     required this._ranks,
+    required this._squeezesLast,
     required this._textDirection,
     required this.onLaidOut,
   });
@@ -662,6 +682,13 @@ class _RenderOverflowLine extends RenderBox
   set ranks(List<int>? value) {
     if (listEquals(value, _ranks)) return;
     _ranks = value;
+    markNeedsLayout();
+  }
+
+  bool _squeezesLast;
+  set squeezesLast(bool value) {
+    if (value == _squeezesLast) return;
+    _squeezesLast = value;
     markNeedsLayout();
   }
 
@@ -794,7 +821,16 @@ class _RenderOverflowLine extends RenderBox
     final sizes = [for (final child in items) lay(child)];
     final moreSize = lay(more);
     final room = _horizontal ? constraints.maxWidth : constraints.maxHeight;
-    final extents = [for (final s in sizes) _main(s)];
+    // As long as the line, a child may have been squeezed into it: what it
+    // wants to be is longer than the room then.
+    double extent(int i) {
+      final along = _main(sizes[i]);
+      if (_squeezesLast || along < room - precisionErrorTolerance) return along;
+      final across = _horizontal ? loose.maxHeight : loose.maxWidth;
+      return math.max(along, _along(items[i], across));
+    }
+
+    final extents = [for (var i = 0; i < items.length; i++) extent(i)];
     final ranks = _ranks;
     final List<bool> kept;
     final bool folded;
@@ -871,14 +907,16 @@ class _RenderOverflowLine extends RenderBox
   double _intrinsicAlong(double cross, {required bool least}) {
     final children = getChildrenAsList();
     if (children.isEmpty) return 0;
-    double along(RenderBox c) => _horizontal
-        ? c.getMaxIntrinsicWidth(cross)
-        : c.getMaxIntrinsicHeight(cross);
-    if (least) return along(children.last);
+    if (least) return _along(children.last, cross);
     final items = children.sublist(0, children.length - 1);
-    return items.fold(0.0, (sum, c) => sum + along(c)) +
+    return items.fold(0.0, (sum, c) => sum + _along(c, cross)) +
         _spacing * math.max(0, items.length - 1);
   }
+
+  // How long [child] wants to be.
+  double _along(RenderBox child, double across) => _horizontal
+      ? child.getMaxIntrinsicWidth(across)
+      : child.getMaxIntrinsicHeight(across);
 
   double _intrinsicAcross() => getChildrenAsList().fold(
     0.0,

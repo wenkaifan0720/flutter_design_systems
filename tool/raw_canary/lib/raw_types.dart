@@ -249,6 +249,8 @@ const List<Type> rawTypes = [
   RawPopoverSide,
   RawPopoverTapRegion,
   RawPopoverTrigger,
+  RawPressReach,
+  RawPressReachScope,
   RawPressableHeading,
   RawProgress,
   RawProgressBuilder,

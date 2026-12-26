@@ -501,6 +501,17 @@ final Map<String, DocExample> _examples = {
     const app = Text('App');
     return const RawSpacingScope(spacing: RawSpacing(grid: 2), child: app);
   },
+  'RawPressReach': (context) {
+    final app = SizedBox(key: UniqueKey());
+    return RawPressReachScope(
+      reach: const RawPressReach.beyondEdge(70),
+      child: app,
+    );
+  },
+  'RawPressReachScope': (context) => const RawPressReachScope(
+    reach: RawPressReach.beyondEdge(70),
+    child: Text('App'),
+  ),
   'RawTapTargetScope': (context) {
     const app = Text('App');
     return const RawTapTargetScope(targets: RawTapTargets.material, child: app);
