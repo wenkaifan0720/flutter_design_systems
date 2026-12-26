@@ -22,12 +22,12 @@ class KeycapPreset {
   /// What it is, in a line.
   final String description;
 
-  /// Everything but the colours, on the colours given, by day or by night:
+  /// Everything but the colours, on the colours given, in light or dark mode:
   /// the caps' profile, legends, finish, backlight, corners and density.
   final KeycapThemeData Function(KeycapColors colors, Brightness brightness)
   style;
 
-  /// Its own colours by day or by night, its case and its light among them.
+  /// Its own colours in light or dark mode, its case and its light among them.
   final KeycapColors Function(Brightness brightness) palette;
 
   /// The preset whole: its [style] in its [palette].
@@ -57,7 +57,7 @@ const keycapPresets = <KeycapPreset>[
     id: 'arcade',
     name: 'Arcade',
     description:
-        'A gaming board, dark by day and by night: a magenta key and a '
+        'A gaming board, dark in light mode too: a magenta key and a '
         'magenta light through the legends.',
     style: arcadeStyle,
     palette: arcadePalette,
@@ -143,7 +143,7 @@ KeycapColors studioPalette(Brightness brightness) {
 }
 
 /// Arcade: a gaming board. Round-topped caps alike on every side, a gloss,
-/// roomy controls; the light through every legend, and by night in the seam
+/// roomy controls; the light through every legend, and in dark mode in the seam
 /// under every key, the accent key brightest. Big buttons: a 28 checkbox
 /// rounded as an arcade button is, a 28 radio and a 64 by 32 switch.
 KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
@@ -184,7 +184,7 @@ KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
   );
 }
 
-/// Arcade's colours, its identity, dark by day and by night: charcoal caps
+/// Arcade's colours, its identity, dark in light and dark mode: charcoal caps
 /// and black modifiers on a near-black case, a magenta key and a magenta
 /// light.
 KeycapColors arcadePalette(Brightness brightness) =>
@@ -294,8 +294,8 @@ KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
       ),
     );
 
-/// Low profile's laptop: white keys in a silver case by day, a graphite one
-/// by night, a green key and, by night, a white light.
+/// Low profile's laptop: white keys in a silver case in light mode, a graphite
+/// one in dark mode, a green key and, in dark mode, a white light.
 KeycapColors lowProfilePalette(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final colors = KeycapColors.from(

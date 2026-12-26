@@ -1,7 +1,7 @@
-// Terminal's five style presets beside its own: each a style with no colours of its own and its own colours by day
-// and by night (TermPreset). They keep to Terminal's laws: frames drawn in box-drawing cells, the bundled monospace face
-// on the grid, sizes in whole cells and lines, the cursor as the keyboard's focus, no shade under a pane and a 40-point
-// floor for a finger. Copy one into an app, or dress any palette in its style.
+// Terminal's five style presets beside its own: each a style with no colours of its own and its own colours in light
+// and dark mode (TermPreset). They keep to Terminal's laws: frames drawn in box-drawing cells, the bundled monospace
+// face on the grid, sizes in whole cells and lines, the cursor as the keyboard's focus, no shade under a pane and a
+// 40-point floor for a finger. Copy one into an app, or dress any palette in its style.
 import 'package:terminal_ui/terminal_ui.dart';
 
 import 'bbs.dart';

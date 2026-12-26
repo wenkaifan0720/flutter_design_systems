@@ -1,11 +1,11 @@
 // Clay is the package default. The five additional palettes use the public
-// clay_ui theme API and supply colours for day and night.
+// clay_ui theme API and supply colours for light and dark mode.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// A Clay palette for the site picker, with its [named] id, label and swatches for a picker
-/// (a `ClayRadioGroup` with `ClayPaletteSwatch`), and its colours by
-/// [day] and by [night].
+/// (a `ClayRadioGroup` with `ClayPaletteSwatch`), and its colours in
+/// light mode ([day]) and dark mode ([night]).
 class ClayPalette {
   /// The palette [named] on [day]'s and [night]'s colours.
   const ClayPalette(this.named, this.day, this.night);
@@ -13,10 +13,10 @@ class ClayPalette {
   /// Its id, label and swatches (its key, then its ground).
   final RawNamedPalette named;
 
-  /// Its colours by day.
+  /// Its colours in light mode.
   final ClayColors day;
 
-  /// Its colours by night.
+  /// Its colours in dark mode.
   final ClayColors night;
 
   /// The id an app stores.
@@ -54,8 +54,8 @@ const ClayPalette clay = ClayPalette(
   ClayColors.dark(),
 );
 
-/// `mint`: a pale mint clay on a mint-grey ground, a fresh mint key; by night a
-/// deep green-grey ground and the same mint key.
+/// `mint`: a pale mint clay on a mint-grey ground, a fresh mint key; in dark
+/// mode a deep green-grey ground and the same mint key.
 final ClayPalette mint = _palette(
   'mint',
   const ClayColors.light().copyWith(
@@ -96,8 +96,8 @@ final ClayPalette mint = _palette(
   ),
 );
 
-/// `sky`: a pale blue clay on a cool blue-grey ground, a sky-blue key; by night
-/// a deep navy ground and the same blue key.
+/// `sky`: a pale blue clay on a cool blue-grey ground, a sky-blue key; in dark
+/// mode a deep navy ground and the same blue key.
 final ClayPalette sky = _palette(
   'sky',
   const ClayColors.light().copyWith(
@@ -138,8 +138,8 @@ final ClayPalette sky = _palette(
   ),
 );
 
-/// `butter`: a warm cream clay on a butter ground, a butter-yellow key; by night
-/// a warm charcoal ground and the same yellow key.
+/// `butter`: a warm cream clay on a butter ground, a butter-yellow key; in dark
+/// mode a warm charcoal ground and the same yellow key.
 final ClayPalette butter = _palette(
   'butter',
   const ClayColors.light().copyWith(
@@ -180,8 +180,8 @@ final ClayPalette butter = _palette(
   ),
 );
 
-/// `peach`: a soft peach clay on a blush-apricot ground, an apricot key; by
-/// night a warm charcoal ground and the same apricot key.
+/// `peach`: a soft peach clay on a blush-apricot ground, an apricot key; in
+/// dark mode a warm charcoal ground and the same apricot key.
 final ClayPalette peach = _palette(
   'peach',
   const ClayColors.light().copyWith(
@@ -222,8 +222,8 @@ final ClayPalette peach = _palette(
   ),
 );
 
-/// `lavender`: a warm white clay on a pale stone ground, a lavender key; by
-/// night a warm graphite ground and the same lavender key.
+/// `lavender`: a warm white clay on a pale stone ground, a lavender key; in
+/// dark mode a warm graphite ground and the same lavender key.
 final ClayPalette lavender = _palette(
   'lavender',
   const ClayColors.light().copyWith(

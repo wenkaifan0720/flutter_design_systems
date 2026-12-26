@@ -1,14 +1,14 @@
 // Six ways to make Frosted an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style (shapes, glass,
 // light, type, density and motion, with no colours of its own: what colour
-// it needs it takes from the palette under it) and its own palette by day
-// and by night. A site or an app can put any style over any of the look's
+// it needs it takes from the palette under it) and its own palette in light
+// and dark mode. A site or an app can put any style over any of the look's
 // palettes. Copy the one nearest your brand and change what you like; none
 // is part of the package's API.
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A palette: the look's colours by day or by night.
+/// A palette: the look's colours in light or dark mode.
 typedef FrostedPalette = FrostedThemeData Function(Brightness brightness);
 
 /// A style: what a preset changes over a palette's theme.
@@ -37,7 +37,7 @@ class FrostedPreset {
   /// What it changes over a palette's theme.
   final FrostedPresetStyle style;
 
-  /// Its own colours, by day and by night.
+  /// Its own colours, in light and dark mode.
   final FrostedPalette palette;
 
   /// The preset in its own colours.
@@ -166,7 +166,7 @@ RawShapeScheme _corners(
 );
 
 /// [base]'s component themes with the chosen row in the accent's subtle tint,
-/// its words and by day the chosen chip's in the accent's text ink.
+/// its words and in light mode the chosen chip's in the accent's text ink.
 FrostedComponentThemes _chosenTint(FrostedThemeData base) {
   final c = base.colorScheme;
   final chosen = FrostedStyle(
@@ -179,9 +179,9 @@ FrostedComponentThemes _chosenTint(FrostedThemeData base) {
   );
   return base.components.copyWith(
     listTile: chosen,
-    // The chosen chip keeps Frosted's chosen plate (brighter glass): by day
-    // with the accent's words on it, by night with the plate's own light ink,
-    // which reads best on the lit glass.
+    // The chosen chip keeps Frosted's chosen plate (brighter glass): in light
+    // mode with the accent's words on it, in dark mode with the plate's own
+    // light ink, which reads best on the lit glass.
     chip: base.isDark
         ? null
         : FrostedStyle(foregroundColor: chosen.foregroundColor),
@@ -258,7 +258,7 @@ FrostedThemeData studioStyle(FrostedThemeData base) => base.copyWith(
 /// chosen row in the accent's subtle tint, its words in the accent's ink.
 FrostedThemeData wallpaperStyle(FrostedThemeData base) {
   final light = base.lights;
-  // By night the washes glow over the night's ground, so words still read.
+  // In dark mode the washes glow over dark mode's ground, so words still read.
   Color wash(Color c) => base.isDark
       ? Color.alphaBlend(c.withValues(alpha: .3), base.colorScheme.background)
       : c;
@@ -289,7 +289,7 @@ FrostedThemeData wallpaperStyle(FrostedThemeData base) {
   );
 }
 
-/// Porcelain's palette: the cobalt of painted porcelain, lighter by night.
+/// Porcelain's palette: the cobalt of painted porcelain, lighter in dark mode.
 FrostedThemeData porcelainPalette(Brightness brightness) =>
     FrostedThemeData.from(
       accent: brightness == Brightness.dark
@@ -344,7 +344,7 @@ FrostedThemeData thickGlassStyle(FrostedThemeData base) => base.copyWith(
 );
 
 /// Clear: the thinnest glass, no grain, a bright rim, over a smooth sweep of
-/// the palette's washes (by night glowing over the night's ground: no point
+/// the palette's washes (in dark mode glowing over dark mode's ground: no point
 /// of light shows through clear glass under words), small choices (20) and
 /// a slim switch, controls 40 tall with half the lift, the chosen row in the
 /// accent's subtle tint and its words in the accent's ink.

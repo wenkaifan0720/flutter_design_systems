@@ -1,6 +1,6 @@
 # Streamline
 
-Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, by day and by a Space-age night.
+Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, in light mode and a Space-age dark mode.
 
 Themed: for apps with a creative or fun theme.
 
@@ -22,8 +22,8 @@ import 'package:streamline_ui/streamline_ui.dart';
 void main() => runApp(
   StreamlineApp(
     title: 'Hello',
-    theme: StreamlineThemeData.day(),
-    darkTheme: StreamlineThemeData.night(),
+    theme: StreamlineThemeData.light(),
+    darkTheme: StreamlineThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: StreamlineButton.primary(
@@ -42,7 +42,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Vivid, Quiet, Plain. Default is the package’s own.
+Default, Vivid, Quiet, Plain, Brushed. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/streamline_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/code/presets/streamline_presets.dart).
 
 Vivid, as an example:
 
@@ -52,10 +52,10 @@ import 'package:streamline_ui/streamline_ui.dart';
 StreamlineThemeData themeFor(
   Brightness brightness,
 ) => brightness == Brightness.dark
-    ? StreamlineThemeData.night(
+    ? StreamlineThemeData.dark(
         effects: StreamlineEffects.vivid,
       )
-    : StreamlineThemeData.day(
+    : StreamlineThemeData.light(
         effects: StreamlineEffects.vivid,
       );
 

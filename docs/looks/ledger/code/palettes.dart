@@ -1,11 +1,11 @@
 // Quire is the package default. The five additional palettes use the public
-// ledger_ui theme API and supply colours for day and night.
+// ledger_ui theme API and supply colours for light and dark mode.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-// Each palette as an app writes it: its paper, ink and seal by day, and
-// what it takes by lamplight where the derived night isn't the one wanted.
-// By day terracotta, indigo and verdigris write in their seal's hue, as
+// Each palette as an app writes it: its paper, ink and seal in light mode, and
+// what it takes in dark mode where the derived dark isn't the one wanted.
+// In light mode terracotta, indigo and verdigris write in their seal's hue, as
 // prussian does: a dark ink of the accent's own colour.
 LedgerThemeData _terracotta(Brightness brightness) => LedgerThemeData.from(
   paper: const Color(0xFFFBF7F0),

@@ -1,7 +1,7 @@
 // Four ways to make Appliance an app's own, written with the look's public
 // API only (README "Make it yours"). Each preset is a style (its texture,
 // moulding, corners, lamps, knobs, display, keys and density, with no
-// colours of its own) and its own colours by day and by night:
+// colours of its own) and its own colours in light and dark mode:
 // `preset.theme(brightness)` draws it in its own colours, and
 // `preset.style(colors)` draws the same style in any others, such as a
 // brand's (`ApplianceColors.from(brightness: b, signal: brand)`). Copy the
@@ -33,7 +33,7 @@ class AppliancePreset {
   /// Its style on [colors]: everything but the colours.
   final ApplianceThemeData Function(ApplianceColors colors) style;
 
-  /// Its own colours by day and by night.
+  /// Its own colours in light and dark mode.
   final ApplianceColors Function(Brightness brightness) colors;
 
   /// The preset in its own colours.
@@ -133,8 +133,8 @@ ApplianceThemeData toyStyle(ApplianceColors colors) => ApplianceThemeData(
   ),
 );
 
-/// Toy radio's colours: buttercup plastic (by day each part at its own tone
-/// in the buttercup, more of its colour than `finish` gives) and a violet
+/// Toy radio's colours: buttercup plastic (in light mode each part at its own
+/// tone in the buttercup, more of its colour than `finish` gives) and a violet
 /// signal.
 ApplianceColors toyColors(Brightness brightness) {
   const buttercup = Color(0xFFFFD34D);

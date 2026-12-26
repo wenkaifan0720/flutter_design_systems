@@ -22,8 +22,8 @@ import 'package:pixel_art_ui/pixel_art_ui.dart';
 void main() => runApp(
   PixelApp(
     title: 'Hello',
-    theme: PixelThemeData.day(),
-    darkTheme: PixelThemeData.night(),
+    theme: PixelThemeData.light(),
+    darkTheme: PixelThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: PixelButton(
@@ -41,7 +41,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Quiet, Plain. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart).
+Default, Quiet, Plain, Chunky, Handheld. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart).
 
 Quiet, as an example:
 
@@ -51,10 +51,10 @@ import 'package:pixel_art_ui/pixel_art_ui.dart';
 PixelThemeData themeFor(
   Brightness brightness,
 ) => brightness == Brightness.dark
-    ? PixelThemeData.night(
+    ? PixelThemeData.dark(
         effects: PixelEffects.quiet,
       )
-    : PixelThemeData.day(
+    : PixelThemeData.light(
         effects: PixelEffects.quiet,
       );
 

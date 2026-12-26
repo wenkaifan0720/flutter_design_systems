@@ -1,19 +1,24 @@
-// The site's styles for Polariscope: how much interference colour the
-// material shows, on any palette. Each uses the public theme API
-// (PolariscopeEffects).
+// Ways to make Polariscope an app's own, written with the look's public API
+// only (README, "The material" and "An accent dye"). Each preset is a style
+// and its own colours: the style sets everything but the colours (how much
+// interference colour the plastic shows, its bands at rest, its dye) on
+// whatever colours it is given, so it can be worn in any palette. Copy the one
+// nearest your app and change what you like; none is part of the package's
+// API.
 import 'package:polariscope_ui/polariscope_ui.dart';
 
-/// A style: an effects level and a line saying what it shows.
+/// A preset: a [style] and its own [colors].
 class PolariscopePreset {
-  /// A style called [name].
+  /// A preset called [name].
   const PolariscopePreset({
     required this.id,
     required this.name,
     required this.description,
-    required this.effects,
+    required this.style,
+    required this.colors,
   });
 
-  /// A short id (`quiet`).
+  /// A short id (`amber`).
   final String id;
 
   /// Its name as a person reads it.
@@ -22,15 +27,18 @@ class PolariscopePreset {
   /// What it is, in a line.
   final String description;
 
-  /// How strongly the material shows.
-  final PolariscopeEffects effects;
+  /// Everything but the colours, on the colours given.
+  final PolariscopeThemeData Function(PolariscopeColors colors) style;
 
-  /// [base] with this style's effects.
-  PolariscopeThemeData style(PolariscopeThemeData base) =>
-      base.copyWith(effects: effects);
+  /// Its own colours in light and in dark mode.
+  final PolariscopeColors Function(Brightness brightness) colors;
+
+  /// The preset whole: its [style] in its own [colors].
+  PolariscopeThemeData theme(Brightness brightness) =>
+      style(colors(brightness));
 }
 
-/// The default and the gallery styles.
+/// The look as it ships, then the presets.
 const polariscopePresets = <PolariscopePreset>[
   PolariscopePreset(
     id: 'standard',
@@ -38,7 +46,8 @@ const polariscopePresets = <PolariscopePreset>[
     description:
         'The look as it ships: a press shows about two and a half orders of '
         'interference colour; moulding stress traces every edge.',
-    effects: PolariscopeEffects.standard,
+    style: standardStyle,
+    colors: polariscopeColors,
   ),
   PolariscopePreset(
     id: 'vivid',
@@ -46,7 +55,8 @@ const polariscopePresets = <PolariscopePreset>[
     description:
         'Thick plastic: a press runs through five orders of colour, from '
         'first-order yellow to pale greens and pinks.',
-    effects: PolariscopeEffects.vivid,
+    style: vividStyle,
+    colors: polariscopeColors,
   ),
   PolariscopePreset(
     id: 'quiet',
@@ -54,7 +64,8 @@ const polariscopePresets = <PolariscopePreset>[
     description:
         'Thin plastic: first- and second-order colour only, and softer '
         'moulding stress.',
-    effects: PolariscopeEffects.quiet,
+    style: quietStyle,
+    colors: polariscopeColors,
   ),
   PolariscopePreset(
     id: 'plain',
@@ -62,6 +73,48 @@ const polariscopePresets = <PolariscopePreset>[
     description:
         'Stress as greys of the first order: no interference colours; '
         'outlines and touches still show.',
-    effects: PolariscopeEffects.plain,
+    style: plainStyle,
+    colors: polariscopeColors,
+  ),
+  PolariscopePreset(
+    id: 'amber',
+    name: 'Amber',
+    description:
+        'Amber resin in the main action, the chosen item and the focus, and '
+        'calm bands at rest.',
+    style: amberStyle,
+    colors: polariscopeColors,
   ),
 ];
+
+/// The look's own style.
+PolariscopeThemeData standardStyle(PolariscopeColors colors) =>
+    PolariscopeThemeData(colors: colors);
+
+/// The look's own colours.
+PolariscopeColors polariscopeColors(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? PolariscopeThemeData.dark().colors
+    : PolariscopeThemeData.light().colors;
+
+/// Vivid: thick plastic, five orders of colour under a press.
+PolariscopeThemeData vividStyle(PolariscopeColors colors) =>
+    PolariscopeThemeData(colors: colors, effects: PolariscopeEffects.vivid);
+
+/// Quiet: thin plastic, softer moulding stress.
+PolariscopeThemeData quietStyle(PolariscopeColors colors) =>
+    PolariscopeThemeData(colors: colors, effects: PolariscopeEffects.quiet);
+
+/// Plain: stress as greys, with no interference colours.
+PolariscopeThemeData plainStyle(PolariscopeColors colors) =>
+    PolariscopeThemeData(colors: colors, effects: PolariscopeEffects.plain);
+
+/// Amber: the parts that carry meaning moulded in amber resin, and fewer
+/// bands at rest. The dye brings the main action's amber into any colours.
+PolariscopeThemeData amberStyle(PolariscopeColors colors) =>
+    PolariscopeThemeData(colors: colors).copyWith(
+      dye: PolariscopeDye.amber,
+      effects: PolariscopeEffects.standard.copyWith(
+        bands: PolariscopeBands.calm,
+      ),
+    );

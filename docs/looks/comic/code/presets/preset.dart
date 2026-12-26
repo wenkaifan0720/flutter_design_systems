@@ -1,6 +1,6 @@
-/// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours by day and by night.
-/// The style dresses a theme in any palette ([ComicThemeData.fromPalette]), so a preset can wear its own colours or
-/// another's.
+/// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours in light and dark
+/// mode. The style dresses a theme in any palette ([ComicThemeData.fromPalette]), so a preset can wear its own colours
+/// or another's.
 library;
 
 import 'package:comic_ui/comic_ui.dart';
@@ -21,7 +21,7 @@ class ComicPreset {
   /// One line on what it is.
   final String description;
 
-  /// Its own colours: its act, its captions, its group ink and its page, by day and by night.
+  /// Its own colours: its act, its captions, its group ink and its page, in light and dark mode.
   final RawNamedPalette palette;
 
   /// Its style over a theme in any palette: shapes, strokes, effects, type, density and motion. Where it names an ink

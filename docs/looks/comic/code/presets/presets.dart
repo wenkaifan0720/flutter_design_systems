@@ -1,5 +1,5 @@
-/// Comic's five style presets beside its own print: each a style with no colours of its own and its own colours by day
-/// and by night ([ComicPreset]). Copy one into an app, or dress any of Comic's palettes in its style.
+/// Comic's five style presets beside its own print: each a style with no colours of its own and its own colours in
+/// light and dark mode ([ComicPreset]). Copy one into an app, or dress any of Comic's palettes in its style.
 library;
 
 import 'package:comic_ui/comic_ui.dart';

@@ -1,9 +1,9 @@
 // Acid is the package default. The five additional palettes use the public
-// cyberdeck_ui theme API and supply colours for day and night.
+// cyberdeck_ui theme API and supply colours for light and dark mode.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-// One palette's inks by night and by day, and its status inks where they
+// One palette's inks in dark and light mode, and its status inks where they
 // differ from the shared ones.
 class _Palette {
   const _Palette({
@@ -14,7 +14,7 @@ class _Palette {
   });
 
   // fill, onFill, fillEdge, line, lineInk, mark, and the focus (null: the
-  // line by night, the fill's edge over the paper by day).
+  // line in dark mode, the fill's edge over the paper in light mode).
   final (int, int, int, int, int, int, int?) night;
   final (int, int, int, int, int, int, int?) day;
   // info, success, warning, danger, onDanger.
@@ -95,7 +95,7 @@ const Map<String, _Palette> _palettes = {
       null,
     ),
   ),
-  // Cyan fills and lines, yellow marks; by night the pips take the words'
+  // Cyan fills and lines, yellow marks; in dark mode the pips take the words'
   // ink, since the line and the fill are one ink.
   'ice': _Palette(
     night: (
@@ -184,7 +184,7 @@ const Map<String, _Palette> _palettes = {
     nightStatus: (0xFF8FA6FF, 0xFF44F0A2, 0xFFFF7A5C, 0xFFFF4F8B, 0xFF12000A),
     dayStatus: (0xFF2443C4, 0xFF0B7442, 0xFF9A3A00, 0xFFB51034, 0xFFFFFFFF),
   ),
-  // Bone-white fills, orange lines, cyan marks; by day, ink fills.
+  // Bone-white fills, orange lines, cyan marks; in light mode, ink fills.
   'flare': _Palette(
     night: (
       0xFFF4F2FB,
@@ -210,8 +210,8 @@ const Map<String, _Palette> _palettes = {
 };
 
 /// The six by id: acid (Cyberdeck's own, [CyberdeckThemeData.defaultPalette])
-/// first, then ice, magenta, toxic, amber and flare, each by day and by
-/// night, their swatches the fill, line and mark inks.
+/// first, then ice, magenta, toxic, amber and flare, each in light and dark
+/// mode, their swatches the fill, line and mark inks.
 final List<RawNamedPalette> cyberdeckPalettes = [
   for (final id in _palettes.keys)
     RawNamedPalette(

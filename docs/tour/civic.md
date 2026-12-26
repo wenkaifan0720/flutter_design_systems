@@ -92,7 +92,7 @@ void main() => runApp(
 - `onFinish, onSkip`: Called when Done ends the tour on its last step, and when Skip or Escape ends it early.
 - `CivicTourStep.side`: The side of the part the card stands on: below by default. It flips to the other side when that one lacks room.
 - `CivicTourStep.targetInteractive`: Whether the part takes taps through the spotlight: off here, so a tap on the dim does nothing.
-- `(look)`: The popover's floating panel (the page's surface, by night the raised band, on a hairline and the soft shadow) beside the part, the part lifted out of the dialog's scrim in a spotlight with a panel's corners: the step's place in the caption, its title as a small heading and its words, and Skip as a link, Back as a secondary button and Next or Done as the button, which takes the first focus and shows the yellow focus.
+- `(look)`: The popover's floating panel (the page's surface, in dark mode the raised band, on a hairline and the soft shadow) beside the part, the part lifted out of the dialog's scrim in a spotlight with a panel's corners: the step's place in the caption, its title as a small heading and its words, and Skip as a link, Back as a secondary button and Next or Done as the button, which takes the first focus and shows the yellow focus.
 
 API: [CivicTour](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicTour-class.html)
 

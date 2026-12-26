@@ -64,7 +64,7 @@ void main() => runApp(
 - `low, high, optimum`: An HTML meter's zones: fine below 60, a warning to 85, full above it; optimum 0 says lower is better. Without zones the lit part is the display's figure colour; with them it takes the zone's light: the figure colour in the good zone, the display's signal a step from it, the danger red two steps from it.
 - `label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `size`: The gauge's width. Behind a display window's glass (a pale LCD by day, smoked glass at night): the arc a recessed slot lit to the reading.
+- `size`: The gauge's width. Behind a display window's glass (a pale LCD in light mode, smoked glass in dark mode): the arc a recessed slot lit to the reading.
 
 API: [ApplianceGauge](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceGauge-class.html)
 

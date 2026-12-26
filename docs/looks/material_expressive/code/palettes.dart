@@ -1,5 +1,5 @@
 // Baseline is the package default. The five additional palettes are Compose's
-// tonal schemes for their seeds, kept as Compose bakes them, by day and by night,
+// tonal schemes for their seeds, kept as Compose bakes them, in light and dark mode,
 // with their own status colours and motion, built with the look's public theme
 // API.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
@@ -63,7 +63,7 @@ class ExpressivePalette {
   }
 }
 
-/// A palette's colours: every colour role by day and by night (ARGB), the
+/// A palette's colours: every colour role in light and dark mode (ARGB), the
 /// success and warning colours, and the motion scheme.
 class ExpressivePaletteColors {
   /// Colours given role by role.
@@ -78,16 +78,16 @@ class ExpressivePaletteColors {
   /// The motion scheme.
   final ExpressiveMotionScheme motion;
 
-  /// Every colour role by day, by its name.
+  /// Every colour role in light mode, by its name.
   final Map<String, int> light;
 
-  /// Every colour role by night, by its name.
+  /// Every colour role in dark mode, by its name.
   final Map<String, int> dark;
 
-  /// The success and warning colours by day.
+  /// The success and warning colours in light mode.
   final Map<String, int> statusLight;
 
-  /// The success and warning colours by night.
+  /// The success and warning colours in dark mode.
   final Map<String, int> statusDark;
 }
 

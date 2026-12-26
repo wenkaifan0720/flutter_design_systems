@@ -4,7 +4,7 @@
 // icon stroke and part themes) reads colours by role only, so it lays over
 // any palette's theme (Minimal's own, an app's, a palette a demo offers), and
 // the colours (an accent and a neutral grey through MinimalThemeData.from)
-// give its theme by day and by night. Each keeps the look's laws: corners
+// give its theme in light and dark mode. Each keeps the look's laws: corners
 // inside its shape ranges and the same on every side, hairlines no heavier
 // than 1, an icon stroke Lucide cuts (1.5 to 2), one accent, a choice said
 // in ink, nothing on the page casting a shadow. The options that leave them
@@ -37,7 +37,7 @@ class MinimalPreset {
   /// What it is, in one line.
   final String description;
 
-  /// Its own colours by day or by night: a theme whose colours are the
+  /// Its own colours in light or dark mode: a theme whose colours are the
   /// preset's, everything else the look's.
   final MinimalThemeData Function(Brightness brightness) colors;
 
@@ -271,8 +271,8 @@ MinimalThemeData studioStyle(MinimalThemeData palette) {
   );
 }
 
-/// Print's colours: ink on Minimal's neutral greys, near-black by day and
-/// near-white by night.
+/// Print's colours: ink on Minimal's neutral greys, near-black in light mode
+/// and near-white in dark mode.
 MinimalThemeData printColors(Brightness brightness) => MinimalThemeData.from(
   primary: brightness == Brightness.light
       ? const Color(0xFF18181B)
@@ -281,7 +281,7 @@ MinimalThemeData printColors(Brightness brightness) => MinimalThemeData.from(
 );
 
 /// Print, ink on paper: rules half a pixel (a control's rim keeps a whole
-/// one, so an empty check reads by night), 2 px corners, 36 px controls,
+/// one, so an empty check reads in dark mode), 2 px corners, 36 px controls,
 /// the finer icon cut, flat cards, no shadows, and rows set apart by a gap
 /// rather than ruled.
 MinimalThemeData printStyle(MinimalThemeData palette) {

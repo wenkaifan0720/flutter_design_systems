@@ -1,5 +1,5 @@
 // Blue is the package default. The five additional palettes use the public
-// sketch_ui theme API and supply colours for day and night.
+// sketch_ui theme API and supply colours for light and dark mode.
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -17,16 +17,16 @@ class SketchPalette {
   /// Its name and swatches, for a picker.
   final RawNamedPalette named;
 
-  /// Its colours by day.
+  /// Its colours in light mode.
   final SketchColors day;
 
-  /// Its colours by night.
+  /// Its colours in dark mode.
   final SketchColors night;
 
-  /// Its theme by day.
+  /// Its theme in light mode.
   SketchThemeData get dayTheme => SketchThemeData(colors: day);
 
-  /// Its theme by night.
+  /// Its theme in dark mode.
   SketchThemeData get nightTheme => SketchThemeData(colors: night);
 }
 
@@ -38,7 +38,7 @@ final blue = SketchPalette(
   SketchColors.dark,
 );
 
-/// Graphite: a near-black ink by day, a near-white one by night.
+/// Graphite: a near-black ink in light mode, a near-white one in dark mode.
 final graphite = SketchPalette(
   'graphite',
   'Graphite',

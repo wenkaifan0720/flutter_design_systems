@@ -1,6 +1,6 @@
 # Ledger
 
-A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, by day and by lamplight.
+A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 
 Distinctive: for apps that want to stand out.
 

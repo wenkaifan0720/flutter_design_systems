@@ -13,7 +13,64 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Set your weight
 
-Not in Liquid Glass: Liquid Glass has no ruler; a wheel or a slider sets a measure (see Wheel picker).
+In Liquid Glass it stops where a pull or a throw leaves it, as the scale in Photos does, and Page Up and Page Down go a tenth of the way.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class SetWeight extends StatefulWidget {
+  const SetWeight({super.key});
+
+  @override
+  State<SetWeight> createState() => _SetWeightState();
+}
+
+class _SetWeightState extends State<SetWeight> {
+  double kg = 68;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('${kg.round()} kg'),
+        const SizedBox(height: 12),
+        GlassRuler(
+          semanticLabel: 'Weight',
+          semanticFormatterCallback: (kg) => '${kg.round()} kg',
+          min: 30,
+          max: 200,
+          interval: 1,
+          value: kg,
+          onChanged: (next) => setState(() => kg = next),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: SetWeight()),
+  ),
+);
+```
+
+## Parameters
+
+- `value, onChanged`: The value under the fixed place, and what is called as the scale slides; null turns the ruler off.
+- `min, max`: The values at the two ends: 30 and 200 kg.
+- `interval`: How far apart two marks are: one kilogram.
+- `major`: Every how many marks one is darker: ten.
+- `step`: How far an arrow key or a screen reader goes at once; `interval` when null.
+- `origin`: A value marked with a dot beside the scale, as Photos marks no turn at all.
+- `axis`: Which way the scale runs.
+- `semanticLabel`: What a screen reader calls it.
+- `semanticFormatterCallback`: What a screen reader hears for a value.
+
+API: [GlassRuler](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassRuler-class.html)
 
 ## Shared behaviour
 

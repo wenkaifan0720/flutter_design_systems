@@ -1,6 +1,6 @@
 # Retro Desktop
 
-Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, by day and night, in your colours.
+Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
 
 Themed: for apps with a creative or fun theme.
 

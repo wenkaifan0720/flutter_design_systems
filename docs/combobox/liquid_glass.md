@@ -14,7 +14,59 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Find a city
 
-Not in Liquid Glass: Liquid Glass has no combo box; a search field filters a list as iOS does (see Search field).
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class FindCity extends StatefulWidget {
+  const FindCity({super.key});
+
+  @override
+  State<FindCity> createState() => _FindCityState();
+}
+
+class _FindCityState extends State<FindCity> {
+  String? city;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassComboBox<String>(
+          semanticLabel: 'Destination',
+          hintText: 'Destination',
+          options: const ['Lima', 'Lisbon', 'Oslo'],
+          value: city,
+          onSelected: (option) => setState(() => city = option),
+        ),
+        const SizedBox(height: 12),
+        Text(city == null ? 'No destination chosen' : 'Destination: $city'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: FindCity()),
+  ),
+);
+```
+
+## Parameters
+
+- `options`: What the list offers.
+- `value`: The option chosen; its words stand in the field while nothing else is typed.
+- `onSelected`: Called with the option taken.
+- `labelOf`: An option's words, in the field and in the list; its `toString` when null.
+- `iconOf`: A small mark before an option's words in the list.
+- `hintText`: Words shown while the field is empty.
+- `requireSelection`: Whether only an option can stand in the field: other words go back to the chosen option's when the field is left.
+- `semanticLabel`: What a screen reader calls the field.
+
+API: [GlassComboBox](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassComboBox-class.html)
 
 ## Shared behaviour
 

@@ -1,10 +1,10 @@
 // Classic is the package default. The five additional palettes use the public
-// retro_desktop_ui theme API and supply colours for day and night.
+// retro_desktop_ui theme API and supply colours for light and dark mode.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// A Retro Desktop palette for the site picker, with its [named] id, label and swatches (the desk, the highlight and the platinum, what
-/// `RetroDesktopPaletteSwatch` draws), and its colours by [day] and by [night].
+/// `RetroDesktopPaletteSwatch` draws), and its colours in light mode ([day]) and dark mode ([night]).
 class RetroPalette {
   /// The palette [named] on [day]'s and [night]'s colours.
   const RetroPalette(this.named, this.day, this.night);
@@ -12,10 +12,10 @@ class RetroPalette {
   /// Its id, label and swatches.
   final RawNamedPalette named;
 
-  /// Its colours by day.
+  /// Its colours in light mode.
   final RetroDesktopColors day;
 
-  /// Its colours by night.
+  /// Its colours in dark mode.
   final RetroDesktopColors night;
 
   /// The id an app stores.
@@ -28,7 +28,7 @@ class RetroPalette {
       );
 }
 
-/// `lagoon`: a cool grey on a deep teal desktop and a teal highlight; at night the lamp is a cyan over black water.
+/// `lagoon`: a cool grey on a deep teal desktop and a teal highlight; in dark mode the lamp is a cyan over black water.
 const RetroPalette lagoon = RetroPalette(
   RawNamedPalette(
     id: 'lagoon',
@@ -208,7 +208,8 @@ const RetroPalette lagoon = RetroPalette(
   ),
 );
 
-/// `berry`: a warm pink grey on a mulberry desktop and a raspberry highlight; at night a rose lamp over a wine-black desk.
+/// `berry`: a warm pink grey on a mulberry desktop and a raspberry highlight; in dark mode a rose lamp over a
+/// wine-black desk.
 const RetroPalette berry = RetroPalette(
   RawNamedPalette(
     id: 'berry',
@@ -388,7 +389,8 @@ const RetroPalette berry = RetroPalette(
   ),
 );
 
-/// `marmalade`: a warm grey on an amber desktop and a burnt-orange highlight; at night an orange lamp over a brown-black desk.
+/// `marmalade`: a warm grey on an amber desktop and a burnt-orange highlight; in dark mode an orange lamp over a
+/// brown-black desk.
 const RetroPalette marmalade = RetroPalette(
   RawNamedPalette(
     id: 'marmalade',
@@ -568,7 +570,7 @@ const RetroPalette marmalade = RetroPalette(
   ),
 );
 
-/// `slate`: a quieter blue-grey desktop with a steel highlight; at night a pale steel lamp over a blue-black desk.
+/// `slate`: a quieter blue-grey desktop with a steel highlight; in dark mode a pale steel lamp over a blue-black desk.
 const RetroPalette slate = RetroPalette(
   RawNamedPalette(
     id: 'slate',
@@ -748,7 +750,8 @@ const RetroPalette slate = RetroPalette(
   ),
 );
 
-/// `lime`: a sage grey on a lime-green desktop and a deep lime highlight; at night a lime lamp over a moss-black desk.
+/// `lime`: a sage grey on a lime-green desktop and a deep lime highlight; in dark mode a lime lamp over a moss-black
+/// desk.
 const RetroPalette lime = RetroPalette(
   RawNamedPalette(
     id: 'lime',

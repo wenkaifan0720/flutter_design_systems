@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Choose a quantity</h2><a class="permalink" href="#count-copies" aria-label="Link to Choose a quantity">#</a></div>
   <p>Start with two copies. Add a copy, then lower the count to one and try to decrease it again.</p>
 
-  <p class="keyboard-note">iOS sets a number with a stepper beside its value; the arrow keys step it too.</p>
+  <p class="keyboard-note">The field is the one Tab stop: Up and Down step it, and Enter takes a number that is typed. The stepper beside it is for a finger or a mouse.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Choose a quantity example">
       <button type="button" role="tab" id="count-copies-preview-tab" aria-selected="true" aria-controls="count-copies-preview">Preview</button>
@@ -41,20 +41,16 @@
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: <span class="hljs-number">12</span>,
-          children: [
-            Text(<span class="hljs-string">'Copies: <span class="hljs-subst">$copies</span>'</span>),
-            GlassStepper(
-              semanticLabel: <span class="hljs-string">'Copies'</span>,
-              min: <span class="hljs-number">1</span>,
-              max: <span class="hljs-number">9</span>,
-              value: copies.toDouble(),
-              onChanged: (value) =&gt; setState(() =&gt; copies = value.round()),
-            ),
-          ],
+        GlassNumberField(
+          label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Copies'</span>),
+          min: <span class="hljs-number">1</span>,
+          max: <span class="hljs-number">9</span>,
+          value: copies.toDouble(),
+          onChanged: (value) =&gt;
+              setState(() =&gt; copies = value?.round() ?? copies),
         ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        Text(<span class="hljs-string">'Copies: <span class="hljs-subst">$copies</span>'</span>),
       ],
     ),
   );
@@ -69,6 +65,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassStepper-class.html">GlassStepper API ↗</a></div>
-  <dl><div><dt><code>value</code></dt><dd>Where it stands, from <code>min</code> to <code>max</code>.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the new value.</dd></div><div><dt><code>min</code></dt><dd>The least value.</dd></div><div><dt><code>max</code></dt><dd>The greatest value.</dd></div><div><dt><code>step</code></dt><dd>How far one press goes.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semanticFormatterCallback</code></dt><dd>How a screen reader says a value; the number when null.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassNumberField-class.html">GlassNumberField API ↗</a></div>
+  <dl><div><dt><code>value</code></dt><dd>The number shown; null while the field is empty.</dd></div><div><dt><code>onChanged</code></dt><dd>Called with the number as it is taken: on Enter, when the field is left, or on a step; null when it is emptied.</dd></div><div><dt><code>label</code></dt><dd>What the number is, in front of it.</dd></div><div><dt><code>min, max</code></dt><dd>The least and the greatest number.</dd></div><div><dt><code>step</code></dt><dd>How far a step goes; one by default.</dd></div><div><dt><code>fractionDigits</code></dt><dd>The decimals a typed number keeps.</dd></div><div><dt><code>width</code></dt><dd>How wide the field is, without the stepper; as wide as its widest number when null.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What a screen reader calls it; the label&#39;s words when null.</dd></div></dl>
 </section>

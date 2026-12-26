@@ -1,5 +1,5 @@
-// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours by day and by night.
-// The style dresses a theme in any palette (TermThemeData.fromPalette), so a preset can wear its own colours or
+// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours in light and dark
+// mode. The style dresses a theme in any palette (TermThemeData.fromPalette), so a preset can wear its own colours or
 // another's.
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,7 +20,7 @@ class TermPreset {
   /// One line on what it is.
   final String description;
 
-  /// Its own colours: its accent by day and by night, then the screen.
+  /// Its own colours: its accent in light and dark mode, then the screen.
   final RawNamedPalette palette;
 
   /// Its style over a theme in any palette: the frames' box set, the

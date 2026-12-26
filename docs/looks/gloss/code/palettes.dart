@@ -1,5 +1,5 @@
 // Jade is the package default. The five additional palettes use the public
-// gloss_ui theme API and supply colours for day and night.
+// gloss_ui theme API and supply colours for light and dark mode.
 import 'package:gloss_ui/gloss_ui.dart';
 
 /// One palette: its name and swatch for a picker, and its themes.

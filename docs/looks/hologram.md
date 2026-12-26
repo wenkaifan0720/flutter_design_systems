@@ -1,6 +1,6 @@
 # Hologram
 
-Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, by night or by day.
+Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
 
 Themed: for apps with a creative or fun theme.
 
@@ -22,8 +22,8 @@ import 'package:hologram_ui/hologram_ui.dart';
 void main() => runApp(
   HologramApp(
     title: 'Hello',
-    theme: HologramThemeData.day(),
-    darkTheme: HologramThemeData.night(),
+    theme: HologramThemeData.light(),
+    darkTheme: HologramThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: HologramButton.primary(
@@ -52,11 +52,11 @@ import 'package:hologram_ui/hologram_ui.dart';
 HologramThemeData themeFor(
   Brightness brightness,
 ) => brightness == Brightness.dark
-    ? HologramThemeData.night(
+    ? HologramThemeData.dark(
         effects:
             HologramEffects.fullProjection,
       )
-    : HologramThemeData.day(
+    : HologramThemeData.light(
         effects:
             HologramEffects.fullProjection,
       );
@@ -86,14 +86,14 @@ import 'palettes.dart' as palettes;
 HologramThemeData themeFor(
   Brightness brightness,
 ) => brightness == Brightness.dark
-    ? HologramThemeData.night(
+    ? HologramThemeData.dark(
         colors: palettes
             .hologramPaletteColors(
               'jade',
               brightness,
             ),
       )
-    : HologramThemeData.day(
+    : HologramThemeData.light(
         colors: palettes
             .hologramPaletteColors(
               'jade',

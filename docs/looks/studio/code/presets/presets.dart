@@ -1,11 +1,11 @@
-// Six presets, each written from the public API as an app writes its own: a name, a line on what it is, a style and
-// the colours it comes in. A style sets the hardware (panel, display, knobs, keys, legends, lamps) and its sizes, the
-// density and how a chosen row shows, over whatever colours it is given, and names none of its own, so any palette can wear it; the
-// colours are the preset's own light and finish, by day and by night. Across them every option appears at least once.
-// None is a constructor of the package; copy one into an app and change what it likes.
+// Six presets, each written from the public API as an app writes its own: a name, a line on what it is, a style and the
+// colours it comes in. A style sets the hardware (panel, display, knobs, keys, legends, lamps) and its sizes, the
+// density and how a chosen row shows, over whatever colours it is given, and names none of its own, so any palette can
+// wear it; the colours are the preset's own light and finish, in light and dark mode. Across them every option appears
+// at least once. None is a constructor of the package; copy one into an app and change what it likes.
 import 'package:studio_ui/studio_ui.dart';
 
-/// A preset: its name, a line on what it is, its style over any colours, and its own colours by day and by night.
+/// A preset: its name, a line on what it is, its style over any colours, and its own colours in light and dark mode.
 typedef StudioPreset = ({
   String name,
   String description,
@@ -24,7 +24,8 @@ StudioThemeData presetTheme(
 }) =>
     preset.style(StudioThemeData(colors: colors ?? preset.colors(brightness)));
 
-/// [theme] with a chosen row's slot washed in its indicator, so the chosen row shows at a glance by day and by night.
+/// [theme] with a chosen row's slot washed in its indicator, so the chosen row shows at a glance in light and dark
+/// mode.
 StudioThemeData _chosenRows(StudioThemeData theme) {
   final c = theme.colors;
   final night = c.brightness == Brightness.dark;
@@ -62,20 +63,20 @@ StudioThemeData _sized(
   );
 }
 
-/// The colours [StudioThemeData.from] makes of an [indicator] and a [finish], with the lit legends by day in
-/// [dayInk], a deeper tone of the light that reads on a pale key.
+/// The colours [StudioThemeData.from] makes of an [indicator] and a [finish], with the lit legends in light mode in
+/// [lightInk], a deeper tone of the light that reads on a pale key.
 StudioColors _lit(
   Brightness brightness, {
   required Color indicator,
   Color? finish,
-  required Color dayInk,
+  required Color lightInk,
 }) {
   final c = StudioThemeData.from(
     indicator: indicator,
     finish: finish,
     brightness: brightness,
   ).colors;
-  return brightness == Brightness.dark ? c : c.copyWith(litLegend: dayInk);
+  return brightness == Brightness.dark ? c : c.copyWith(litLegend: lightInk);
 }
 
 /// The presets the gallery and the README show, in order.
@@ -114,7 +115,7 @@ final StudioPreset broadcastDesk = (
     brightness,
     indicator: const Color(0xFFFFB347),
     finish: const Color(0xFF3A4A5E),
-    dayInk: const Color(0xFF8F5200),
+    lightInk: const Color(0xFF8F5200),
   ),
 );
 
@@ -142,7 +143,7 @@ final StudioPreset valveAmp = (
     brightness,
     indicator: const Color(0xFFE4572E),
     finish: const Color(0xFFD8C49A),
-    dayInk: const Color(0xFFA8361A),
+    lightInk: const Color(0xFFA8361A),
   ),
 );
 
@@ -172,7 +173,7 @@ final StudioPreset synth = (
     brightness,
     indicator: const Color(0xFFFF4130),
     finish: const Color(0xFF34302E),
-    dayInk: const Color(0xFFB81E10),
+    lightInk: const Color(0xFFB81E10),
   ),
 );
 
@@ -201,7 +202,7 @@ final StudioPreset labBench = (
     brightness,
     indicator: const Color(0xFF2FBF71),
     finish: const Color(0xFFC9BD9A),
-    dayInk: const Color(0xFF1B7444),
+    lightInk: const Color(0xFF1B7444),
   ),
 );
 
@@ -229,7 +230,7 @@ final StudioPreset hiFi = (
   colors: (brightness) => _lit(
     brightness,
     indicator: const Color(0xFF4FD8E6),
-    dayInk: const Color(0xFF0B6F7A),
+    lightInk: const Color(0xFF0B6F7A),
   ),
 );
 
@@ -257,6 +258,6 @@ final StudioPreset fieldRecorder = (
     brightness,
     indicator: const Color(0xFFB38CFF),
     finish: const Color(0xFF26262A),
-    dayInk: const Color(0xFF5E36B8),
+    lightInk: const Color(0xFF5E36B8),
   ),
 );

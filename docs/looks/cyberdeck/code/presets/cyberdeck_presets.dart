@@ -26,7 +26,7 @@ class CyberdeckPreset {
   /// layers, lettering, density, motion, selection and focus.
   final CyberdeckThemeData Function(CyberdeckColors colors) style;
 
-  /// Its own colours by day or by night.
+  /// Its own colours in light or dark mode.
   final CyberdeckColors Function(Brightness brightness) palette;
 
   /// The preset whole: its [style] in its [palette].
@@ -171,7 +171,7 @@ CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
 );
 
-/// Neon line's magenta and violet inks, on a violet black by night.
+/// Neon line's magenta and violet inks, on a violet black in dark mode.
 CyberdeckColors neonLinePalette(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final inks = CyberdeckColors.from(

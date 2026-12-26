@@ -35,7 +35,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Marker, Draftsman, Print hand, Notebook, Blueprint. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart).
+Default, Marker, Draftsman, Print hand, Notebook, Blueprint, Charcoal. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart).
 
 Marker, as an example:
 

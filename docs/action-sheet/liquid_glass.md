@@ -14,7 +14,71 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a file action
 
-Not in Liquid Glass: Liquid Glass has no action sheet; a menu that opens out of the button offers the choices, as iOS now does (see Menu).
+As on iOS, it comes out of the button and shows no Cancel: a tap beside it, Escape or the system's back put it away.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class FileActions extends StatefulWidget {
+  const FileActions({super.key});
+
+  @override
+  State<FileActions> createState() => _FileActionsState();
+}
+
+class _FileActionsState extends State<FileActions> {
+  bool open = false;
+  bool pinned = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      GlassConfirmationDialog(
+        open: open,
+        onOpenChanged: (next) => setState(() => open = next),
+        title: 'File actions',
+        actions: [
+          GlassAlertAction(
+            label: 'Pin',
+            onPressed: () => setState(() => pinned = true),
+          ),
+          GlassAlertAction(
+            label: 'Unpin',
+            onPressed: () => setState(() => pinned = false),
+          ),
+        ],
+        child: GlassButton(
+          onPressed: () => setState(() => open = true),
+          expanded: open,
+          child: const Text('File actions'),
+        ),
+      ),
+      const SizedBox(height: 12),
+      Text(pinned ? 'Pinned' : 'Unpinned'),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: FileActions()),
+  ),
+);
+```
+
+## Parameters
+
+- `open`: Whether it is there.
+- `onOpenChanged`: Asks to open or close it: an answer, a tap beside it, Escape or the system's back close it.
+- `title`: What it asks, in bold.
+- `message`: More about it, in grey.
+- `actions`: Its answers, from the top.
+- `child`: What it comes out of: the button that asked.
+- `GlassAlertAction`: An answer: its words, what it does, and whether it destroys something. One that cancels is not shown; it runs when the dialog is put away without an answer.
+
+API: [GlassConfirmationDialog](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassConfirmationDialog-class.html)
 
 ## Shared behaviour
 

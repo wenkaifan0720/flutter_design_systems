@@ -1,11 +1,11 @@
 // Raw is the package default. The five additional palettes use the public
-// brutal_ui theme API and supply colours for day and night.
+// brutal_ui theme API and supply colours for light and dark mode.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// A Brutal palette for the site picker, with its [named] id, label and swatches for a picker
-/// (a `BrutalRadioGroup` with `BrutalPaletteSwatch`), and its colours by
-/// [day] and by [night].
+/// (a `BrutalRadioGroup` with `BrutalPaletteSwatch`), and its colours in
+/// light mode ([day]) and dark mode ([night]).
 class BrutalPalette {
   /// The palette [named] on [day]'s and [night]'s colours.
   const BrutalPalette(this.named, this.day, this.night);
@@ -13,10 +13,10 @@ class BrutalPalette {
   /// Its id, label and swatches (its signal, its lead block, its page).
   final RawNamedPalette named;
 
-  /// Its colours by day.
+  /// Its colours in light mode.
   final BrutalColors day;
 
-  /// Its colours by night.
+  /// Its colours in dark mode.
   final BrutalColors night;
 
   /// The id an app stores.
@@ -95,8 +95,8 @@ const BrutalPalette poster = BrutalPalette(
 );
 
 /// `zine`: soft colours on newsprint, a coral signal and a peach lead, sky,
-/// bubblegum and lilac blocks on a cream page; by night a warm near-black and a
-/// crimson danger, apart from the coral.
+/// bubblegum and lilac blocks on a cream page; in dark mode a warm near-black
+/// and a crimson danger, apart from the coral.
 const BrutalPalette zine = BrutalPalette(
   RawNamedPalette(
     id: 'zine',
@@ -191,7 +191,7 @@ const BrutalPalette riso = BrutalPalette(
 );
 
 /// `blueprint`: cool and technical, a cobalt signal, a periwinkle lead and a
-/// sky block on a pale blue page; by night a navy-black.
+/// sky block on a pale blue page; in dark mode a navy-black.
 const BrutalPalette blueprint = BrutalPalette(
   RawNamedPalette(
     id: 'blueprint',
@@ -238,7 +238,7 @@ const BrutalPalette blueprint = BrutalPalette(
 );
 
 /// `acid`: loud, an acid green signal and an electric cyan lead, hot pink and
-/// violet blocks; by night on black.
+/// violet blocks; in dark mode on black.
 const BrutalPalette acid = BrutalPalette(
   RawNamedPalette(
     id: 'acid',

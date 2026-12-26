@@ -1,5 +1,5 @@
 // Opal is the package default. The five additional palettes use the public
-// frosted_ui theme API and supply colours for day and night.
+// frosted_ui theme API and supply colours for light and dark mode.
 import 'package:frosted_ui/frosted_ui.dart';
 
 /// One palette: its name and swatch for a picker, and its themes.

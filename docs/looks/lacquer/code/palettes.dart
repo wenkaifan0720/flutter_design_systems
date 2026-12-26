@@ -1,5 +1,5 @@
 // Laque noire is the package default. The five additional palettes use the public
-// lacquer_ui theme API and supply colours for day and night.
+// lacquer_ui theme API and supply colours for light and dark mode.
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -296,8 +296,8 @@ LacquerThemeData lacquerPreset(
   ornament: ornament,
 );
 
-/// The six lacquers as palettes: ground, brass and red lacquer, by day and
-/// by night.
+/// The six lacquers as palettes: ground, brass and red lacquer, in light and
+/// dark mode.
 final List<RawNamedPalette> lacquerPalettes = [
   for (final id in lacquerPresets)
     RawNamedPalette(

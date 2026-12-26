@@ -58,8 +58,8 @@ CivicThemeData _style(CivicThemeData base) => base
       secondaryButtonStyle: _round,
       startButtonStyle: _round,
       destructiveButtonStyle: _round,
-      // By day the band in the town's own colour, not a deep shade of it; by
-      // night Civic's deep band, which never outshines the page.
+      // In light mode the band in the town's own colour, not a deep shade of it; in
+      // dark mode Civic's deep band, which never outshines the page.
       topBarStyle: base.isDark
           ? null
           : CivicStyle.from(

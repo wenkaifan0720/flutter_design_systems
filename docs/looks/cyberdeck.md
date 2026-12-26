@@ -1,6 +1,6 @@
 # Cyberdeck
 
-Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, night first, in its palette or yours.
+Flutter controls cut like a cyberdeck: flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours.
 
 Themed: for apps with a creative or fun theme.
 

@@ -1,5 +1,5 @@
 // Five ways to make Fluent 2 an app's own, written with the look's public
-// API only (README "Make it yours"): each gives a theme by day and by night,
+// API only (README "Make it yours"): each gives a theme in light and dark mode,
 // and each leans on different signature options. Copy the one nearest your
 // brand and change what you like; none is part of the package's API.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
@@ -15,7 +15,7 @@ class Fluent2Preset {
   /// Its name as a person reads it.
   final String name;
 
-  /// The theme by day or by night.
+  /// The theme in light or dark mode.
   final Fluent2ThemeData Function(Brightness brightness) theme;
 }
 
@@ -44,7 +44,7 @@ RawShapeScheme _corners(
 );
 
 /// The chosen row in the brand's tint, its title in the brand's ink, so it
-/// reads apart from its neighbours at a glance by day and by night.
+/// reads apart from its neighbours at a glance in light and dark mode.
 Fluent2ComponentThemes _chosenRows(Fluent2Colors c) => Fluent2ComponentThemes(
   listItem: Fluent2Style(
     backgroundColor: WidgetStateProperty.resolveWith(

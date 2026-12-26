@@ -1,5 +1,5 @@
-// Civic's five style presets beside its own: each a style with no colours of its own and its own colours by day and
-// by night (CivicPreset). They keep to Civic's laws; between them every option within those laws shows. Copy one into
+// Civic's five style presets beside its own: each a style with no colours of its own and its own colours in light and
+// dark mode (CivicPreset). They keep to Civic's laws; between them every option within those laws shows. Copy one into
 // an app, or dress any palette in its style.
 import 'package:civic_ui/civic_ui.dart';
 

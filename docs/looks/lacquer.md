@@ -1,6 +1,6 @@
 # Lacquer
 
-Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, by day and by night.
+Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode.
 
 Distinctive: for apps that want to stand out.
 
@@ -35,7 +35,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Salon, Brand house, Deco office. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart).
+Default, Salon, Brand house, Deco office, Silver. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart).
 
 Salon, as an example:
 

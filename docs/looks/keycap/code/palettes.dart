@@ -1,5 +1,5 @@
 // Classic is the package default. The five additional palettes use the public
-// keycap_ui theme API and supply colours for day and night.
+// keycap_ui theme API and supply colours for light and dark mode.
 import 'package:keycap_ui/keycap_ui.dart';
 import 'package:ui_core/ui_core.dart';
 

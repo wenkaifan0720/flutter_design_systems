@@ -1,9 +1,9 @@
 // Porcelain is the package default. The five additional palettes use the public
-// neumorphism_ui theme API and supply colours for day and night.
+// neumorphism_ui theme API and supply colours for light and dark mode.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 /// The six palettes, Porcelain first: what a palette choice lists, each with its label and its accent and plaster
-/// by day and by night as swatches (what [NeumorphicPaletteSwatch] draws), and the id an app stores and hands back
+/// in light and dark mode as swatches (what [NeumorphicPaletteSwatch] draws), and the id an app stores and hands back
 /// to [neumorphicPaletteTheme]. Porcelain is ultramarine on cool porcelain, Pompeii cinnabar on warm limestone,
 /// Verona malachite on green-grey, Siena burnt umber on ochre, Tyrian purple on mauve-grey and Capri a blue-green
 /// on sea-grey.
@@ -46,7 +46,7 @@ const List<RawNamedPalette> neumorphicPalettes = <RawNamedPalette>[
   ),
 ];
 
-/// The theme of one of [neumorphicPalettes], by its id, by day or by night, one instance for each. An id the list
+/// The theme of one of [neumorphicPalettes], by its id, in light or dark mode, one instance for each. An id the list
 /// doesn't hold (one an app stored before its palette was retired) gives Porcelain, so a stored choice never stops
 /// an app.
 NeumorphicThemeData neumorphicPaletteTheme(String id, Brightness brightness) {
@@ -73,8 +73,8 @@ NeumorphicThemeData _palette(
   return porcelain.copyWith(id: id, colors: colours(porcelain.colors));
 }
 
-/// Warm lime and Pompeian red: a villa's wall. At night an umber wall by lamplight, the red lifted to vermilion. Its
-/// danger is a crimson, apart from the pigment's red.
+/// Warm lime and Pompeian red: a villa's wall. In dark mode an umber wall, the red lifted to vermilion.
+/// Its danger is a crimson, apart from the pigment's red.
 NeumorphicColors _pompeiiDay(NeumorphicColors c) => c.copyWith(
   background: const Color(0xFFEDE7DF),
   surfaceStart: const Color(0xFFF5F0E9),
@@ -163,7 +163,7 @@ NeumorphicColors _pompeiiNight(NeumorphicColors c) => c.copyWith(
   ),
 );
 
-/// Grey-green lime and Verona's green earth: a cloister wall. At night deep fir, the green lit to verdigris.
+/// Grey-green lime and Verona's green earth: a cloister wall. In dark mode deep fir, the green lit to verdigris.
 NeumorphicColors _veronaDay(NeumorphicColors c) => c.copyWith(
   background: const Color(0xFFE3E9E3),
   surfaceStart: const Color(0xFFEDF2ED),
@@ -252,7 +252,7 @@ NeumorphicColors _veronaNight(NeumorphicColors c) => c.copyWith(
   ),
 );
 
-/// A sand wall and raw sienna: a hill town's wall in the sun. At night olive umber, the sienna lit to gold.
+/// A sand wall and raw sienna: a hill town's wall in the sun. In dark mode olive umber, the sienna lit to gold.
 NeumorphicColors _sienaDay(NeumorphicColors c) => c.copyWith(
   background: const Color(0xFFEBE4D3),
   surfaceStart: const Color(0xFFF4EEE1),
@@ -341,7 +341,7 @@ NeumorphicColors _sienaNight(NeumorphicColors c) => c.copyWith(
   ),
 );
 
-/// Rose-grey lime and Tyrian purple: a palace's wall. At night aubergine, the purple lit to orchid.
+/// Rose-grey lime and Tyrian purple: a palace's wall. In dark mode aubergine, the purple lit to orchid.
 NeumorphicColors _tyrianDay(NeumorphicColors c) => c.copyWith(
   background: const Color(0xFFE9E3E8),
   surfaceStart: const Color(0xFFF2EDF1),
@@ -430,8 +430,8 @@ NeumorphicColors _tyrianNight(NeumorphicColors c) => c.copyWith(
   ),
 );
 
-/// A sea-grey wall and Capri's blue-green: the grotto's water on lime. At night deep sea slate, the blue-green lit to
-/// aqua.
+/// A sea-grey wall and Capri's blue-green: the grotto's water on lime. In dark mode deep sea slate, the blue-green lit
+/// to aqua.
 NeumorphicColors _capriDay(NeumorphicColors c) => c.copyWith(
   background: const Color(0xFFE1E9EB),
   surfaceStart: const Color(0xFFEBF2F4),

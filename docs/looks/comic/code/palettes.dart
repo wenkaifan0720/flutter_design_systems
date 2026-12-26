@@ -1,8 +1,8 @@
 // Offset is the package default. The five additional palettes use the public
-// comic_ui theme API and supply colours for day and night.
+// comic_ui theme API and supply colours for light and dark mode.
 import 'package:comic_ui/comic_ui.dart';
 
-/// One print run: its palette (name and swatches) and its colours by day and by night.
+/// One print run: its palette (name and swatches) and its colours in light and dark mode.
 class ComicPrintRun {
   /// A print run of [named], drawn in [day] and [night].
   const ComicPrintRun(this.named, this.day, this.night);
@@ -10,10 +10,10 @@ class ComicPrintRun {
   /// Its name and swatches, as a palette picker shows it.
   final RawNamedPalette named;
 
-  /// Its colours by day.
+  /// Its colours in light mode.
   final ComicColors Function() day;
 
-  /// Its colours by night.
+  /// Its colours in dark mode.
   final ComicColors Function() night;
 
   /// Its id.
@@ -112,7 +112,7 @@ const _reprintDayColors = ComicColors(
     green: 0.6147058823529412,
     blue: 0.6558823529411765,
   ),
-  nightLine: Color(0xFF0E1E26),
+  darkModeLine: Color(0xFF0E1E26),
   sky: Color(0xFFBDE5E4),
   window: Color(0xFFFFC48A),
   check: Color(0xFFBDE5E4),
@@ -244,7 +244,7 @@ const _reprintNightColors = ComicColors(
     green: 0.8205882352941176,
     blue: 0.8558823529411765,
   ),
-  nightLine: Color(0xFFE9F5EF),
+  darkModeLine: Color(0xFFE9F5EF),
   sky: Color.from(
     alpha: 1,
     red: 0.024313725490196076,
@@ -352,7 +352,7 @@ final _newsstandDayColors = ComicColors(
     green: 0.6235294117647059,
     blue: 0.4470588235294118,
   ),
-  nightLine: Color(0xFF111114),
+  darkModeLine: Color(0xFF111114),
   sky: Color(0xFFCBEAD7),
   window: Color(0xFF7FD8F2),
   check: Color(0xFFCBEAD7),
@@ -480,7 +480,7 @@ final _newsstandNightColors = ComicColors(
     green: 0.8500000000000001,
     blue: 0.6205882352941177,
   ),
-  nightLine: Color(0xFFF6F6F0),
+  darkModeLine: Color(0xFFF6F6F0),
   sky: Color.from(
     alpha: 1,
     red: 0.06352941176470589,
@@ -593,7 +593,7 @@ final _pulpDayColors = ComicColors(
     green: 0.5147058823529411,
     blue: 0.47352941176470587,
   ),
-  nightLine: Color(0xFF24140A),
+  darkModeLine: Color(0xFF24140A),
   sky: Color(0xFFC0D5C3),
   window: Color(0xFFF0AE2E),
   check: Color(0xFFC0D5C3),
@@ -726,7 +726,7 @@ final _pulpNightColors = ComicColors(
     green: 0.7735294117647058,
     blue: 0.6970588235294117,
   ),
-  nightLine: Color(0xFFF4E6C8),
+  darkModeLine: Color(0xFFF4E6C8),
   sky: Color.from(
     alpha: 1,
     red: 0.10196078431372549,
@@ -838,7 +838,7 @@ const _sundayDayColors = ComicColors(
     green: 0.45882352941176474,
     blue: 0.8264705882352942,
   ),
-  nightLine: Color(0xFF1A1C2C),
+  darkModeLine: Color(0xFF1A1C2C),
   sky: Color(0xFFDDD6F8),
   window: Color(0xFFFFE26A),
   check: Color(0xFFDDD6F8),
@@ -970,7 +970,7 @@ const _sundayNightColors = ComicColors(
     green: 0.6794117647058824,
     blue: 0.9676470588235294,
   ),
-  nightLine: Color(0xFFF6F1E6),
+  darkModeLine: Color(0xFFF6F1E6),
   sky: Color.from(
     alpha: 1,
     red: 0.09647058823529411,
@@ -1082,7 +1082,7 @@ const _cosmicDayColors = ComicColors(
     green: 0.7294117647058823,
     blue: 0.8264705882352942,
   ),
-  nightLine: Color(0xFF180F2A),
+  darkModeLine: Color(0xFF180F2A),
   sky: Color(0xFFC8EEF5),
   window: Color(0xFFD9F25A),
   check: Color(0xFFC8EEF5),
@@ -1214,7 +1214,7 @@ const _cosmicNightColors = ComicColors(
     green: 0.8352941176470589,
     blue: 0.9264705882352942,
   ),
-  nightLine: Color(0xFFF3EEFF),
+  darkModeLine: Color(0xFFF3EEFF),
   sky: Color.from(
     alpha: 1,
     red: 0.07137254901960785,

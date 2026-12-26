@@ -1,11 +1,11 @@
-// Five ways to make Clay an app's own, written with the look's public API
-// only (README "Make it yours"). Each preset is a style (its corners, relief,
-// sheen, light, press, type, density and motion, with no colours of its own)
-// and its own colours by day and by night: `preset.theme(brightness)` draws it
-// in its own colours, and `preset.style(colors)` draws the same style in any
-// others, such as a brand's (`ClayThemeData.from(accent: brand).colors`).
-// Copy the one nearest your brand and change what you like; none is part of
-// the package's API.
+// Five ways to make Clay an app's own, written with the look's public API only
+// (README "Make it yours"). Each preset is a style (its corners, relief, sheen,
+// light, press, type, density and motion, with no colours of its own) and its
+// own colours in light and dark mode: `preset.theme(brightness)` draws it in
+// its own colours, and `preset.style(colors)` draws the same style in any
+// others, such as a brand's (`ClayThemeData.from(accent: brand).colors`). Copy
+// the one nearest your brand and change what you like; none is part of the
+// package's API.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -33,7 +33,7 @@ class ClayPreset {
   /// Its style on [colors]: everything but the colours.
   final ClayThemeData Function(ClayColors colors) style;
 
-  /// Its own colours by day and by night.
+  /// Its own colours in light and dark mode.
   final ClayColors Function(Brightness brightness) colors;
 
   /// The preset in its own colours.

@@ -37,7 +37,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Pillow, Console, Pebble, Linen, Moonstone. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart).
+Default, Pillow, Console, Pebble, Linen, Moonstone, Hairline. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart).
 
 Pillow, as an example:
 

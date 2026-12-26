@@ -1,5 +1,5 @@
-// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours by day and by night.
-// The style dresses a theme in any palette (CivicThemeData.fromPalette), so a preset can wear its own colours or
+// A preset: a name, a line on what it is, a style with no colours of its own, and its own colours in light and dark
+// mode. The style dresses a theme in any palette (CivicThemeData.fromPalette), so a preset can wear its own colours or
 // another's.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -20,7 +20,7 @@ class CivicPreset {
   /// One line on what it is.
   final String description;
 
-  /// Its own colours: its action, then the ground, the page and the words, by day and by night.
+  /// Its own colours: its action, then the ground, the page and the words, in light and dark mode.
   final RawNamedPalette palette;
 
   /// Its style over a theme in any palette: shapes, the button's edge, the link line, the field's side, the notice's

@@ -215,6 +215,14 @@ addEventListener('message', event => {
   }
   effective = next;
   const address = new URL(location.href);
+  // The app's open page: another look opens on it, and a link to this page does. The app opens on Today by itself.
+  if (typeof data.page === 'string' && data.page !== (params.get('page') ?? 'today')) {
+    for (const query of [params, address.searchParams]) {
+      if (data.page === 'today') query.delete('page');
+      else query.set('page', data.page);
+    }
+    fullApp.href = frameUrl(selector.value);
+  }
   address.searchParams.set('look', selector.value);
   address.searchParams.set('preset', next.preset || 'default');
   address.searchParams.set('palette', next.accent);

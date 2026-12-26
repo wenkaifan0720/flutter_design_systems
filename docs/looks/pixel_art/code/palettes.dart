@@ -1,9 +1,9 @@
 // Twilight is the package default. The five more palettes use the public
-// pixel_art_ui theme API and give colours for day and night.
+// pixel_art_ui theme API and give colours for light and dark mode.
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The colours of one palette by day or by night: the main action's fill,
+/// The colours of one palette in light or dark mode: the main action's fill,
 /// the ground, the windows, the ink of edges and words.
 class PixelTones {
   /// Tones for a palette.
@@ -42,10 +42,10 @@ class PixelPalette {
   /// The name a picker shows.
   final String label;
 
-  /// Its tones by day; null is Pixel's own.
+  /// Its tones in light mode; null is Pixel's own.
   final PixelTones? day;
 
-  /// Its tones by night; null is Pixel's own.
+  /// Its tones in dark mode; null is Pixel's own.
   final PixelTones? night;
 
   /// The theme in [brightness] with [effects].
@@ -56,8 +56,8 @@ class PixelPalette {
     final tones = brightness == Brightness.dark ? night : day;
     if (tones == null) {
       return brightness == Brightness.dark
-          ? PixelThemeData.night(effects: effects)
-          : PixelThemeData.day(effects: effects);
+          ? PixelThemeData.dark(effects: effects)
+          : PixelThemeData.light(effects: effects);
     }
     return PixelThemeData.from(
       brightness: brightness,
@@ -89,9 +89,9 @@ class PixelPalette {
 
 /// Twilight, Pixel's own, then the five site palettes.
 const List<PixelPalette> pixelPalettes = [
-  // Indigo ink on parchment by day, a gold key on a deep blue night.
+  // Indigo ink on parchment in light mode, a gold key on a deep blue night.
   PixelPalette('twilight', 'Twilight'),
-  // A leaf-green key on pale meadow by day; a spring-green key in a pine
+  // A leaf-green key on pale meadow in light mode; a spring-green key in a pine
   // night.
   PixelPalette(
     'meadow',
@@ -111,7 +111,8 @@ const List<PixelPalette> pixelPalettes = [
       text: Color(0xFFEAF5E3),
     ),
   ),
-  // A brick-red key on sand by day; an ember-orange key on charcoal by night.
+  // A brick-red key on sand in light mode; an ember-orange key on charcoal in
+  // dark mode.
   PixelPalette(
     'ember',
     'Ember',
@@ -130,7 +131,7 @@ const List<PixelPalette> pixelPalettes = [
       text: Color(0xFFFBEDE4),
     ),
   ),
-  // A violet key on lavender by day; a lilac key in a plum night.
+  // A violet key on lavender in light mode; a lilac key in a plum night.
   PixelPalette(
     'dusk',
     'Dusk',
@@ -149,7 +150,7 @@ const List<PixelPalette> pixelPalettes = [
       text: Color(0xFFF1ECFF),
     ),
   ),
-  // A teal key on sea glass by day; an aqua key in a deep-water night.
+  // A teal key on sea glass in light mode; an aqua key in a deep-water night.
   PixelPalette(
     'lagoon',
     'Lagoon',
@@ -168,7 +169,8 @@ const List<PixelPalette> pixelPalettes = [
       text: Color(0xFFE6F7F8),
     ),
   ),
-  // A slate key on cool grey by day; a pale steel key on graphite by night.
+  // A slate key on cool grey in light mode; a pale steel key on graphite in
+  // dark mode.
   PixelPalette(
     'slate',
     'Slate',

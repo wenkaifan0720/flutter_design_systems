@@ -4,7 +4,7 @@
 // motion, library shapes, part themes) reads colours by role
 // only, so it lays over any palette's theme (Baseline, an app's own, a
 // palette a demo offers), and the colours (a scheme variant, contrast and
-// status colours from one seed) give its theme by day and by night. Each
+// status colours from one seed) give its theme in light and dark mode. Each
 // keeps the look's laws: round corners on a scale inside its shape ranges,
 // pills that stay pills, Material's outlines, elevation and state layers,
 // and springs. The options that leave them (another corner style, a capped
@@ -35,7 +35,7 @@ class ExpressivePreset {
   /// What it is, in one line.
   final String description;
 
-  /// Its own colours by day or by night: a theme whose colours, status
+  /// Its own colours in light or dark mode: a theme whose colours, status
   /// colours and contrast are the preset's, everything else the look's.
   final ExpressiveThemeData Function(Brightness brightness) colors;
 
@@ -283,12 +283,19 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     chipTheme: chosen,
     tabTheme: chosen,
     listTileTheme: chosen,
+    // The chosen row is filled, so the radio on it takes the row's words' colour.
+    radioRowTheme: ExpressiveComponentThemeData(
+      foregroundColor: chosen.foregroundColor,
+    ),
     segmentedButtonTheme: chosen,
     // A destination's label stands outside its indicator, so the indicator
-    // alone darkens, under the icon's own ink.
+    // alone darkens, and the icon on it takes the page's colour.
     navigationItemTheme: ExpressiveComponentThemeData(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? c.outline : null,
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.surface : null,
       ),
     ),
   );

@@ -1,11 +1,11 @@
 // Five presets, each written from the public API as an app writes its own: a name, a line on what it is, a style and
-// the colours it comes in. A style sets shapes, sizes, strokes, effects, type, density and motion over whatever colours it is
-// given and names none of its own, so any palette can wear it; the colours are the preset's own palette, by day and by
-// night. Across them every option appears at least once. None is a constructor of the package; copy one into an app
-// and change what it likes.
+// the colours it comes in. A style sets shapes, sizes, strokes, effects, type, density and motion over whatever colours
+// it is given and names none of its own, so any palette can wear it; the colours are the preset's own palette, in light
+// and dark mode. Across them every option appears at least once. None is a constructor of the package; copy one into an
+// app and change what it likes.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
-/// A preset: its name, a line on what it is, its style over any colours, and its own colours by day and by night.
+/// A preset: its name, a line on what it is, its style over any colours, and its own colours in light and dark mode.
 typedef RetroDesktopPreset = ({
   String name,
   String description,

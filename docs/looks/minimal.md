@@ -1,6 +1,6 @@
 # Minimal
 
-A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, by day and by night, in its own palette or yours.
+A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 
 General: for apps that follow an established design language.
 

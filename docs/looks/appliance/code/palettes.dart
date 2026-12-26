@@ -1,5 +1,5 @@
 // Warm is the package default. The five additional palettes use the public
-// appliance_ui theme API and supply colours for day and night.
+// appliance_ui theme API and supply colours for light and dark mode.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:ui_core/ui_core.dart';
 

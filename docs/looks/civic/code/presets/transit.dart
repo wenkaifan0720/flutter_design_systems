@@ -47,7 +47,7 @@ CivicThemeData _style(CivicThemeData base) => base
       checkboxStyle: _box,
       radioStyle: _box,
       // A sign band: the words' ink for the ground, the page's colour for the
-      // words, by day; by night Civic's own deep band.
+      // words, in light mode; in dark mode Civic's own deep band.
       topBarStyle: base.isDark
           ? null
           : CivicStyle.from(

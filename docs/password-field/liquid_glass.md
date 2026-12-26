@@ -33,11 +33,9 @@ class _CheckSecretState extends State<CheckSecret> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlassTextField(
-          obscureText: true,
+        GlassPasswordField(
           semanticLabel: 'Sample password',
           hintText: 'Password',
-          autofillHints: const [AutofillHints.password],
           onChanged: (value) => setState(() => entered = value.isNotEmpty),
         ),
         const SizedBox(height: 12),
@@ -56,13 +54,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `obscureText`: Whether its text is hidden, as a password's.
+- `onChanged`: Called on every change of the password.
+- `onSubmitted`: Called by the keyboard's action key.
+- `hintText`: Words shown while it is empty.
+- `hideOnBlur`: Whether a password that shows hides again when the field is left.
+- `error`: What was wrong with the password: the field empties and says so under it until a character is typed.
 - `autofillHints`: What the platform's autofill may put in it.
-- `hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
-- `onChanged`: Called on every change of its text.
-- `semanticLabel`: What a screen reader calls it.
+- `semanticLabel`: What a screen reader calls the field.
 
-API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
+API: [GlassPasswordField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassPasswordField-class.html)
 
 ## Shared behaviour
 

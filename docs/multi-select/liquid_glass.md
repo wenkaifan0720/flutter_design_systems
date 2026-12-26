@@ -14,7 +14,61 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Tag a draft
 
-Not in Liquid Glass: Liquid Glass has no field of chosen tags; chips choose several of a few (see Chips).
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class TagDraft extends StatefulWidget {
+  const TagDraft({super.key});
+
+  @override
+  State<TagDraft> createState() => _TagDraftState();
+}
+
+class _TagDraftState extends State<TagDraft> {
+  List<String> labels = ['Work'];
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassTagInput<String>(
+          semanticLabel: 'Labels',
+          hintText: 'Labels',
+          options: const ['Work', 'Home', 'Travel'],
+          values: labels,
+          onChanged: (next) => setState(() => labels = next),
+        ),
+        const SizedBox(height: 12),
+        Text(
+          labels.isEmpty ? 'No labels' : 'Draft labels: ${labels.join(', ')}',
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: TagDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `values`: The values chosen, in order.
+- `onChanged`: Called with the new list when a tag is added or removed.
+- `options`: What typing suggests, less what is chosen.
+- `onCreate`: Makes a value of words typed that no suggestion is; when null only suggestions are taken.
+- `labelOf`: A value's words, on its tag and in the list; its `toString` when null.
+- `hintText`: Words shown while there are no tags and nothing is typed.
+- `maxTags`: The most tags it takes.
+- `semanticLabel`: What a screen reader calls the field.
+
+API: [GlassTagInput](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTagInput-class.html)
 
 ## Shared behaviour
 

@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a quantity
 
-iOS sets a number with a stepper beside its value; the arrow keys step it too.
+The field is the one Tab stop: Up and Down step it, and Enter takes a number that is typed. The stepper beside it is for a finger or a mouse.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -36,20 +36,16 @@ class _CountCopiesState extends State<CountCopies> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 12,
-          children: [
-            Text('Copies: $copies'),
-            GlassStepper(
-              semanticLabel: 'Copies',
-              min: 1,
-              max: 9,
-              value: copies.toDouble(),
-              onChanged: (value) => setState(() => copies = value.round()),
-            ),
-          ],
+        GlassNumberField(
+          label: const Text('Copies'),
+          min: 1,
+          max: 9,
+          value: copies.toDouble(),
+          onChanged: (value) =>
+              setState(() => copies = value?.round() ?? copies),
         ),
+        const SizedBox(height: 12),
+        Text('Copies: $copies'),
       ],
     ),
   );
@@ -64,15 +60,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: Where it stands, from `min` to `max`.
-- `onChanged`: Called with the new value.
-- `min`: The least value.
-- `max`: The greatest value.
-- `step`: How far one press goes.
-- `semanticLabel`: What a screen reader calls it.
-- `semanticFormatterCallback`: How a screen reader says a value; the number when null.
+- `value`: The number shown; null while the field is empty.
+- `onChanged`: Called with the number as it is taken: on Enter, when the field is left, or on a step; null when it is emptied.
+- `label`: What the number is, in front of it.
+- `min, max`: The least and the greatest number.
+- `step`: How far a step goes; one by default.
+- `fractionDigits`: The decimals a typed number keeps.
+- `width`: How wide the field is, without the stepper; as wide as its widest number when null.
+- `semanticLabel`: What a screen reader calls it; the label's words when null.
 
-API: [GlassStepper](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassStepper-class.html)
+API: [GlassNumberField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassNumberField-class.html)
 
 ## Shared behaviour
 

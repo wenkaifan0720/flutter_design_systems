@@ -30,7 +30,7 @@ class CarbonPreset {
   /// The brightness its theme is drawn for.
   final Brightness brightness;
 
-  /// Its colours by day or by night.
+  /// Its colours in light or dark mode.
   final CarbonColors Function(Brightness brightness) palette;
 
   /// The preset whole.
@@ -38,11 +38,11 @@ class CarbonPreset {
       CarbonThemeData(colors: palette(brightness));
 }
 
-/// White by day and Gray 100 by night (the look as it ships).
+/// White in light mode and Gray 100 in dark mode (the look as it ships).
 CarbonColors whitePalette(Brightness brightness) =>
     brightness == Brightness.light ? CarbonColors.white : CarbonColors.g100;
 
-/// Gray 10 by day and Gray 90 by night.
+/// Gray 10 in light mode and Gray 90 in dark mode.
 CarbonColors g10Palette(Brightness brightness) =>
     brightness == Brightness.light ? CarbonColors.g10 : CarbonColors.g90;
 

@@ -1,6 +1,6 @@
 # Polariscope
 
-Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, by night on a dark field, by day on a light one.
+Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
 
 Themed: for apps with a creative or fun theme.
 
@@ -22,8 +22,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 void main() => runApp(
   PolariscopeApp(
     title: 'Hello',
-    theme: PolariscopeThemeData.day(),
-    darkTheme: PolariscopeThemeData.night(),
+    theme: PolariscopeThemeData.light(),
+    darkTheme: PolariscopeThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: PolariscopeButton.primary(
@@ -42,7 +42,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Vivid, Quiet, Plain. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart).
+Default, Vivid, Quiet, Plain, Amber. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart).
 
 Vivid, as an example:
 
@@ -52,10 +52,10 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 PolariscopeThemeData themeFor(
   Brightness brightness,
 ) => brightness == Brightness.dark
-    ? PolariscopeThemeData.night(
+    ? PolariscopeThemeData.dark(
         effects: PolariscopeEffects.vivid,
       )
-    : PolariscopeThemeData.day(
+    : PolariscopeThemeData.light(
         effects: PolariscopeEffects.vivid,
       );
 

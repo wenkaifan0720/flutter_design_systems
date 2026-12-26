@@ -1,11 +1,11 @@
 // Analyser is the package default. The five more palettes use the public
-// polariscope_ui theme API and give colours for day and night: the key's
+// polariscope_ui theme API and give colours for light and dark mode: the key's
 // printed ink, and the stage and plates tinted toward it. The stress colours
 // are the material's own and stay the same in every palette.
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The colours of one palette by day or by night: the printed ink of the
+/// The colours of one palette in light or dark mode: the printed ink of the
 /// main action and the selection, the stage under the plates, the plates.
 class PolariscopeTones {
   /// Tones for a palette.
@@ -36,10 +36,10 @@ class PolariscopePalette {
   /// The name a picker shows.
   final String label;
 
-  /// Its tones by day; null is Polariscope's own.
+  /// Its tones in light mode; null is Polariscope's own.
   final PolariscopeTones? day;
 
-  /// Its tones by night; null is Polariscope's own.
+  /// Its tones in dark mode; null is Polariscope's own.
   final PolariscopeTones? night;
 
   /// The theme in [brightness] with [effects].
@@ -50,8 +50,8 @@ class PolariscopePalette {
     final tones = brightness == Brightness.dark ? night : day;
     if (tones == null) {
       return brightness == Brightness.dark
-          ? PolariscopeThemeData.night(effects: effects)
-          : PolariscopeThemeData.day(effects: effects);
+          ? PolariscopeThemeData.dark(effects: effects)
+          : PolariscopeThemeData.light(effects: effects);
     }
     return PolariscopeThemeData.from(
       brightness: brightness,
@@ -77,10 +77,11 @@ class PolariscopePalette {
 
 /// Analyser, Polariscope's own, then the five site palettes.
 const List<PolariscopePalette> polariscopePalettes = [
-  // Black ink on white plastic by day; a white key on black plastic by night.
+  // Black ink on white plastic in light mode; a white key on black plastic in
+  // dark mode.
   PolariscopePalette('analyser', 'Analyser'),
-  // A sodium lamp: a burnt-amber key on warm paper by day, an amber key in a
-  // warm black by night.
+  // A sodium lamp: a burnt-amber key on warm paper in light mode, an amber key
+  // in a warm black in dark mode.
   PolariscopePalette(
     'sodium',
     'Sodium',
@@ -95,7 +96,7 @@ const List<PolariscopePalette> polariscopePalettes = [
       plate: Color(0xFF100D09),
     ),
   ),
-  // A cobalt key on cool grey by day; a sky-blue key in a blue black.
+  // A cobalt key on cool grey in light mode; a sky-blue key in a blue black.
   PolariscopePalette(
     'cobalt',
     'Cobalt',
@@ -110,7 +111,7 @@ const List<PolariscopePalette> polariscopePalettes = [
       plate: Color(0xFF0A0E16),
     ),
   ),
-  // A jade key on pale celadon by day; a mint key in a green black.
+  // A jade key on pale celadon in light mode; a mint key in a green black.
   PolariscopePalette(
     'jade',
     'Jade',
@@ -125,7 +126,7 @@ const List<PolariscopePalette> polariscopePalettes = [
       plate: Color(0xFF08100D),
     ),
   ),
-  // A violet key on lavender grey by day; a lilac key in a violet black.
+  // A violet key on lavender grey in light mode; a lilac key in a violet black.
   PolariscopePalette(
     'violet',
     'Violet',
@@ -140,7 +141,7 @@ const List<PolariscopePalette> polariscopePalettes = [
       plate: Color(0xFF0E0C15),
     ),
   ),
-  // A graphite key on concrete by day; a pale steel key on graphite.
+  // A graphite key on concrete in light mode; a pale steel key on graphite.
   PolariscopePalette(
     'graphite',
     'Graphite',
