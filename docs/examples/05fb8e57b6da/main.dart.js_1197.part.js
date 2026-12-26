@@ -1,6 +1,0 @@
-((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var A,B
-A=c[0]
-B=c[1036]
-var z=a.updateTypes([]);(function constants(){B.afc=new A.j(57684,"Lucide","lucide_icons_flutter",!1)})()};
-(a=>{a["xkWHK8Pfok+iL97bJA2x4Aj4I+8="]=a.current})($__dart_deferred_initializers__);

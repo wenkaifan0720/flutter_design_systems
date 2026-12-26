@@ -3,7 +3,8 @@
 import 'package:studio_ui/studio_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// [StudioThemeData.from], with the lit legends by day in [dayInk], a deeper tone of the light that reads on a pale key.
+/// [StudioThemeData.from], with the lit legends in light mode in [dayInk], a deeper tone of the light that reads on a
+/// pale key.
 StudioThemeData _lit(
   Brightness brightness, {
   required Color indicator,
@@ -52,7 +53,7 @@ StudioThemeData violet(Brightness brightness) => _lit(
   dayInk: const Color(0xFF5E36B8),
 );
 
-/// Neutral steel under a cool white lamp; by day, where white light can't be seen on pale metal, a graphite one.
+/// Neutral steel under a cool white lamp; in light mode, where white light can't be seen on pale metal, a graphite one.
 StudioThemeData graphite(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final theme = StudioThemeData.from(
@@ -60,7 +61,7 @@ StudioThemeData graphite(Brightness brightness) {
     finish: const Color(0xFF8E8E8E),
     brightness: brightness,
   );
-  // A knob's pointer lies on a pale cap by day, not in a dark slot.
+  // A knob's pointer lies on a pale cap in light mode, not in a dark slot.
   return dark
       ? theme
       : theme.copyWith(

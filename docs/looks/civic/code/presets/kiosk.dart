@@ -22,6 +22,9 @@ const CivicPreset kiosk = CivicPreset(
 // A check's or a radio's box: 48 points.
 final _box = CivicStyle.from(fixedSize: const Size.square(48));
 
+// Its fields and its checks stay square beside its rounder buttons.
+final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));
+
 CivicThemeData _style(CivicThemeData base) => base
     .mapText((text) => text.apply(fontSizeFactor: 1.2))
     .copyWith(
@@ -36,7 +39,9 @@ CivicThemeData _style(CivicThemeData base) => base
       ),
       density: const RawDensity(horizontal: 2, vertical: 2),
       controlHeight: 56,
-      checkboxStyle: _box,
+      checkboxStyle: _box.merge(_square),
+      textFieldStyle: _square,
+      selectStyle: _square,
       radioStyle: _box,
       tapTargets: const RawTapTargets(
         touch: Size.square(48),
