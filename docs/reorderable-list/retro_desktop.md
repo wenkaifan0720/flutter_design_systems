@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/retro_desktop.md) for rows sorted by a value.
-- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/retro_desktop.md) for rows in a fixed order.
+- [Board](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/retro_desktop.md) for cards in several columns.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/retro_desktop.md) for rows that come and go by themselves.
 
 Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`. Setup, styles and palettes: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md).

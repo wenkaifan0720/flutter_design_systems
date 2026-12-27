@@ -6,6 +6,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 **Use instead:**
 
+- [Image viewer](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/cupertino.md) to see a picture large.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/cupertino.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/cupertino.md) for a whole part of the page that is still loading.
 

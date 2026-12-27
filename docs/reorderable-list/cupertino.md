@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/cupertino.md) for rows sorted by a value.
-- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/cupertino.md) for rows in a fixed order.
+- [Board](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/cupertino.md) for cards in several columns.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/cupertino.md) for rows that come and go by themselves.
 
 Package: [`cupertino_ui`](https://pub.dev/packages/cupertino_ui), added with `flutter pub add cupertino_ui`. Setup, styles and palettes: [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cupertino.md).

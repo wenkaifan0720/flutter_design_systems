@@ -267,7 +267,7 @@ code { font-family: var(--mono); }
 .hljs-string, .hljs-subst { color: #2b6845; }
 .hljs-title, .hljs-type, .hljs-built_in { color: #325e89; }
 .hljs-comment { color: #646e5d; }
-.reference, .behaviour, .example + .example { margin-top: 35px; }
+.reference, .behaviour, .example + .example, .without { margin-top: 35px; }
 .api { overflow-wrap: anywhere; text-align: right; font-size: 13px; }
 dl { margin-top: 12px; border-top: 1px solid var(--line); }
 dl div { display: grid; grid-template-columns: minmax(100px,30%) 1fr; padding: 10px 0; gap: 15px; border-bottom: 1px solid var(--line); font-size: 14px; }
@@ -356,6 +356,7 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .look-facts details { margin: .8rem 0; }
 .look-facts details summary { cursor: pointer; }
 .preset-pair + p { margin-block-start: 1rem; }
+.style-credits { margin: 1rem 0; padding: 0; list-style: none; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .preset-pair { display: grid; grid-template-columns: repeat(2,minmax(0,390px)); gap: clamp(.45rem,2vw,1.35rem); }
 .preset-pair:has(> :only-child) { grid-template-columns: minmax(0,390px); }
 .preset-pair figure { margin: 0; }

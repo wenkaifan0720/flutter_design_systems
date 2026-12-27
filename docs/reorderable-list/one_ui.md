@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/one_ui.md) for rows sorted by a value.
-- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/one_ui.md) for rows in a fixed order.
+- [Board](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/one_ui.md) for cards in several columns.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/one_ui.md) for rows that come and go by themselves.
 
 Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `flutter pub add one_design_ui`. Setup, styles and palettes: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md).

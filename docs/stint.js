@@ -147,7 +147,7 @@ function showPalettes(palettes, theme = 'day', style) {
   const valid = (Array.isArray(palettes) ? palettes : []).filter(p =>
     p && typeof p.id === 'string' && typeof p.name === 'string' && /^#[0-9a-f]{6}$/i.test(p.swatch));
   const appearance = appearanceOptions(selector.selectedOptions[0]);
-  const colors = new Map(appearance.colors.map(p => [p.id, p]));
+  const colors = new Map(palettesOf(appearance, style).map(p => [p.id, p]));
   const entries = valid.map(p => p.id === 'preset' ? ownColours(appearance, theme, style)
     : {id: p.id, name: p.name, dots: colors.get(p.id)?.[theme] || [p.swatch]});
   const key = JSON.stringify(entries);

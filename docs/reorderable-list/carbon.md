@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/carbon.md) for rows sorted by a value.
-- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/carbon.md) for rows in a fixed order.
+- [Board](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/carbon.md) for cards in several columns.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/carbon.md) for rows that come and go by themselves.
 
 Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).

@@ -1,4 +1,4 @@
-// Five ways to make Clay an app's own, written with the look's public API only
+// Six ways to make Clay an app's own, written with the look's public API only
 // (README "Make it yours"). Each preset is a style (its corners, relief, sheen,
 // light, press, type, density and motion, with no colours of its own) and its
 // own colours in light and dark mode: `preset.theme(brightness)` draws it in
@@ -18,6 +18,7 @@ class ClayPreset {
     required this.description,
     required this.style,
     required this.colors,
+    this.palettes = const [],
   });
 
   /// A short id (`stone`).
@@ -36,11 +37,15 @@ class ClayPreset {
   /// Its own colours in light and dark mode.
   final ClayColors Function(Brightness brightness) colors;
 
+  /// The palettes drawn for it, its own first; empty where any palette suits
+  /// it.
+  final List<ClayPresetPalette> palettes;
+
   /// The preset in its own colours.
   ClayThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the five presets.
+/// The look as it ships, then the six presets.
 const clayPresets = <ClayPreset>[
   ClayPreset(
     id: 'clay',
@@ -97,7 +102,43 @@ const clayPresets = <ClayPreset>[
     style: paperStyle,
     colors: paperColors,
   ),
+  ClayPreset(
+    id: 'cushion',
+    name: 'Cushion',
+    description:
+        'A stitched cushion: a crisp seam along the top and the bottom of '
+        'every piece, a wide soft shadow under it, very round corners and '
+        'pale colours with dark words.',
+    style: cushionStyle,
+    colors: cushionColors,
+    palettes: cushionPalettes,
+  ),
 ];
+
+/// A palette drawn for one preset.
+class ClayPresetPalette {
+  /// A palette called [name].
+  const ClayPresetPalette({
+    required this.id,
+    required this.name,
+    required this.colors,
+  });
+
+  /// A short id (`cushion_lilac`).
+  final String id;
+
+  /// Its name as a person reads it.
+  final String name;
+
+  /// Its colours in light or dark mode.
+  final ClayColors Function(Brightness brightness) colors;
+}
+
+/// The colours of the palette [id] among every preset's own.
+ClayColors clayPresetPalette(String id, Brightness brightness) =>
+    [for (final preset in clayPresets) ...preset.palettes]
+        .firstWhere((palette) => palette.id == id)
+        .colors(brightness);
 
 /// The look's style untouched.
 ClayThemeData clayStyle(ClayColors colors) => ClayThemeData(colors: colors);
@@ -266,4 +307,119 @@ ClayColors paperColors(Brightness brightness) {
     text: night ? const Color(0xFFF4F0E8) : const Color(0xFF29251E),
     textSecondary: night ? const Color(0xFFBDB6A8) : const Color(0xFF5E574B),
   );
+}
+
+/// Cushion: light from the top, and where other clay has a soft edge a crisp
+/// one, the light above and the shade below like a cushion's seam, over a
+/// wide soft shadow. Very round corners and matte pieces.
+ClayThemeData cushionStyle(ClayColors colors) => ClayThemeData(
+  colors: colors,
+  shapeScheme: ClayThemeData.defaultShapeScheme.copyWith(
+    depth: 0.6,
+    corners: ClayThemeData.defaultShapeScheme.corners.scaled(1.35),
+  ),
+  light: ClayLight.top,
+  relief: const ClayRelief(
+    light: 0.9,
+    shade: 1.4,
+    shadow: 0.8,
+    softness: 2.4,
+    edgeSoftness: 0,
+  ),
+);
+
+/// Cushion's colours: a mint key on a pale mint ground.
+ClayColors cushionColors(Brightness brightness) => _stuffed(
+  brightness,
+  accent: const Color(0xFF9BE3C0),
+  words: const Color(0xFF1F4637),
+  wordsQuiet: const Color(0xFF476B5D),
+  ground: const Color(0xFFE4F6ED),
+  seam: const Color(0xFF3F9170),
+  well: const Color(0xFFD2ECDF),
+  darkGround: const Color(0xFF101815),
+  darkPiece: const Color(0xFF1E2A25),
+  darkWell: const Color(0xFF0B110F),
+);
+
+/// Cushion in lilac.
+ClayColors cushionLilacColors(Brightness brightness) => _stuffed(
+  brightness,
+  accent: const Color(0xFFC9A8FF),
+  words: const Color(0xFF3A2E5C),
+  wordsQuiet: const Color(0xFF6A5C92),
+  ground: const Color(0xFFF0E9FF),
+  seam: const Color(0xFF7A5CC4),
+  well: const Color(0xFFE4DAFA),
+  darkGround: const Color(0xFF14121D),
+  darkPiece: const Color(0xFF25222F),
+  darkWell: const Color(0xFF0E0C15),
+);
+
+/// Cushion in peach.
+ClayColors cushionPeachColors(Brightness brightness) => _stuffed(
+  brightness,
+  accent: const Color(0xFFFFB690),
+  words: const Color(0xFF5A2F1C),
+  wordsQuiet: const Color(0xFF835641),
+  ground: const Color(0xFFFFEEE4),
+  seam: const Color(0xFFC06B40),
+  well: const Color(0xFFFADFCF),
+  darkGround: const Color(0xFF1B1411),
+  darkPiece: const Color(0xFF2D231E),
+  darkWell: const Color(0xFF130D0B),
+);
+
+/// Cushion's palettes: what it is covered in.
+const cushionPalettes = <ClayPresetPalette>[
+  ClayPresetPalette(id: 'cushion', name: 'Mint', colors: cushionColors),
+  ClayPresetPalette(
+    id: 'cushion_lilac',
+    name: 'Lilac',
+    colors: cushionLilacColors,
+  ),
+  ClayPresetPalette(
+    id: 'cushion_peach',
+    name: 'Peach',
+    colors: cushionPeachColors,
+  ),
+];
+
+/// White pieces on [ground] with dark [words], also on the pale [accent].
+ClayColors _stuffed(
+  Brightness brightness, {
+  required Color accent,
+  required Color words,
+  required Color wordsQuiet,
+  required Color ground,
+  required Color seam,
+  required Color well,
+  required Color darkGround,
+  required Color darkPiece,
+  required Color darkWell,
+}) {
+  final dark = brightness == Brightness.dark;
+  final colors = ClayThemeData.from(
+    accent: accent,
+    brightness: brightness,
+  ).colors.copyWith(onAccent: words);
+  return dark
+      ? colors.copyWith(
+          background: darkGround,
+          backgroundShade: const Color(0xFF000000),
+          clay: darkPiece,
+          clayShade: const Color(0xFF000000),
+          well: darkWell,
+          textSecondary: Color.lerp(accent, const Color(0xFFBDBDBD), 0.6),
+          accentText: accent,
+        )
+      : colors.copyWith(
+          background: ground,
+          backgroundShade: seam,
+          clay: const Color(0xFFFFFFFF),
+          clayShade: Color.lerp(seam, words, 0.2),
+          well: well,
+          text: words,
+          textSecondary: wordsQuiet,
+        );
 }

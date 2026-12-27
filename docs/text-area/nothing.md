@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/nothing.md) for an answer of a few words.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions/nothing.md) when the text should name people, dates or files.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/nothing.md) for code to read or copy.
 
 Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`. Setup, styles and palettes: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md).

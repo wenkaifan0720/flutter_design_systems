@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hologram.md) for an answer of a few words.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions/hologram.md) when the text should name people, dates or files.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/hologram.md) for code to read or copy.
 
 Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`. Setup, styles and palettes: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md).

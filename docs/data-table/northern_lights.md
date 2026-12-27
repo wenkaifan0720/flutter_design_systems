@@ -79,6 +79,70 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = AuroraDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      AuroraDataColumn(
+        id: 'order',
+        label: 'Order',
+        sortKey: (order) => order.$1,
+      ),
+      AuroraDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: AuroraDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const AuroraApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Holds the rows, the columns, the sorting, the current page and the selection.
@@ -87,6 +151,7 @@ void main() => runApp(
 - `onActivate`: Called when a row is opened with Enter or a double tap.
 - `flexOf`: The share of the width a column gets. By default 1.
 - `selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [AuroraDataTable](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraDataTable-class.html)
 
@@ -95,3 +160,4 @@ API: [AuroraDataTable](https://pub.dev/documentation/northern_lights_ui/latest/n
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

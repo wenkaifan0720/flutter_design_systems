@@ -63,12 +63,73 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:comic_ui/comic_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = RawDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      RawDataColumn(id: 'order', label: 'Order', sortKey: (order) => order.$1),
+      RawDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: ComicDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ComicApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: The rows, columns, sort, page and selection.
 - `cellBuilder`: Builds the widget for a row and column.
 - `selectable`: Whether a press and Space pick rows, with a box on each.
 - `onActivate`: A row's Enter, or its press when the table does not pick.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [ComicDataTable](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicDataTable-class.html)
 
@@ -77,3 +138,4 @@ API: [ComicDataTable](https://pub.dev/documentation/comic_ui/latest/comic_ui/Com
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

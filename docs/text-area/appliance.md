@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/appliance.md) for an answer of a few words.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions/appliance.md) when the text should name people, dates or files.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/appliance.md) for code to read or copy.
 
 Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. Setup, styles and palettes: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md).

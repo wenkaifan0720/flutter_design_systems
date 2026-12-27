@@ -55,6 +55,90 @@ void main() => runApp(
 );
 ```
 
+## Take a suggestion
+
+Cupertino’s text field shows no suggestions.
+
+## Edit in place
+
+```dart
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+
+class EditInPlace extends StatefulWidget {
+  const EditInPlace({super.key});
+  @override
+  State<EditInPlace> createState() => _EditInPlaceState();
+}
+
+class _EditInPlaceState extends State<EditInPlace> {
+  final words = TextEditingController();
+  var name = 'City birds';
+  var editing = false;
+  var edited = false;
+
+  void edit() {
+    words.value = TextEditingValue(
+      text: name,
+      selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+    );
+    setState(() => editing = edited = true);
+  }
+
+  void close({required bool save}) {
+    if (!editing) return;
+    final next = words.text.trim();
+    setState(() {
+      editing = false;
+      if (save && next.isNotEmpty) name = next;
+    });
+  }
+
+  @override
+  void dispose() {
+    words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: editing
+        ? CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  close(save: false),
+            },
+            // Leaving the field saves too.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onFocusChange: (inside) {
+                if (!inside) close(save: true);
+              },
+              child: CupertinoTextField(
+                placeholder: 'Project name',
+                controller: words,
+                autofocus: true,
+                onSubmitted: (_) => close(save: true),
+              ),
+            ),
+          )
+        : CupertinoButton(
+            autofocus: edited,
+            onPressed: edit,
+            child: Text(name, semanticsLabel: 'Rename $name'),
+          ),
+  );
+}
+
+void main() => runApp(
+  const CupertinoApp(
+    home: CupertinoPageScaffold(child: Center(child: EditInPlace())),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Holds and edits the text; one is created if none is given.
@@ -71,3 +155,4 @@ API: [CupertinoTextField](https://pub.dev/documentation/cupertino_ui/latest/cupe
 - **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
 - **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
 - **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.
+- **Suggestions.** A suggestion is read out once. With nothing to take, Tab leaves the field.

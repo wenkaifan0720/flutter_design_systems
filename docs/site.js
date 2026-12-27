@@ -46,7 +46,7 @@ function renderSettings() {
     // it does on a phone.
     const height = Math.max(Number(viewport.dataset.height ?? 0), phone ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
     const query = new URLSearchParams(state);
-    if (height) query.set('align', 'top');
+    if (height && viewport.dataset.align !== 'center') query.set('align', 'top');
     if (readerMode) target.searchParams.set('a11y', '1');
     target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
     viewport.classList.toggle('phone-frame', phone);
@@ -98,7 +98,10 @@ async function renderLook(id) {
   next.innerHTML = variants.get(id);
   const existing = [...specimens.querySelectorAll('.example')];
   const incoming = [...next.content.querySelectorAll('.example')];
-  if (existing.length && existing.length === incoming.length &&
+  // Some looks leave an example out, or list another widget's parameters too.
+  const rest = '.without, .reference';
+  const [kept, coming] = [specimens, next.content].map(part => part.querySelectorAll(rest));
+  if (existing.length && existing.length === incoming.length && kept.length === coming.length &&
       existing.every((entry, i) => entry.dataset.example === incoming[i].dataset.example)) {
     // Keep the mounted Flutter view. Its fragment loads the next deferred
     // library (a look of another build loads that build in the same frame)
@@ -107,14 +110,14 @@ async function renderLook(id) {
       entry.querySelector('.keyboard-note').replaceWith(incoming[i].querySelector('.keyboard-note'));
       entry.querySelector('.source').replaceChildren(...incoming[i].querySelector('.source').childNodes);
       entry.querySelector('iframe').title = incoming[i].querySelector('iframe').title;
-      // A look's frame may have its own height (lookPreviewHeights); renderSettings reads it below.
+      // A look's frame may have its own height (lookPreviewHeights, examplePreviewHeights); renderSettings reads it below.
       const [viewport, from] = [entry, incoming[i]].map(example => example.querySelector('.viewport'));
       for (const key of ['height', 'phoneHeight']) {
         if (from.dataset[key]) viewport.dataset[key] = from.dataset[key];
         else delete viewport.dataset[key];
       }
     });
-    specimens.querySelector('.reference').replaceWith(next.content.querySelector('.reference'));
+    kept.forEach((entry, i) => entry.replaceWith(coming[i]));
   } else {
     specimens.replaceChildren(next.content);
   }

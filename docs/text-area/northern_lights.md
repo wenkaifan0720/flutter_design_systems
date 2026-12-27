@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/northern_lights.md) for an answer of a few words.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions/northern_lights.md) when the text should name people, dates or files.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/northern_lights.md) for code to read or copy.
 
 Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), added with `flutter pub add northern_lights_ui`. Setup, styles and palettes: [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md).

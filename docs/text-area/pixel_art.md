@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/pixel_art.md) for an answer of a few words.
+- [Mentions](https://wenkaifan0720.github.io/flutter_design_systems/docs/mentions/pixel_art.md) when the text should name people, dates or files.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/pixel_art.md) for code to read or copy.
 
 Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`. Setup, styles and palettes: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md).

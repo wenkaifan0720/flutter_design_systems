@@ -79,6 +79,68 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+AppliancePagination uses one-based page numbers. The example connects it to the table controller’s zero-based page index.
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = RawDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      RawDataColumn(id: 'order', label: 'Order', sortKey: (order) => order.$1),
+      RawDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: ApplianceDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellText: (order, column) => cell(order, column.id),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Holds the rows, columns, sorting, selection and current page.
@@ -87,6 +149,7 @@ void main() => runApp(
 - `onActivate`: Opens a row (Enter, or a press when it does not select).
 - `rowLabel`: A row's name for its box, for a screen reader.
 - `style`: Its style, over ApplianceThemeData.tableStyle.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [ApplianceDataTable](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDataTable-class.html)
 
@@ -95,3 +158,4 @@ API: [ApplianceDataTable](https://pub.dev/documentation/appliance_ui/latest/appl
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

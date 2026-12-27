@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/neumorphism.md) for rows sorted by a value.
-- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/neumorphism.md) for rows in a fixed order.
+- [Board](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/neumorphism.md) for cards in several columns.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/neumorphism.md) for rows that come and go by themselves.
 
 Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).

@@ -62,6 +62,66 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:clay_ui/clay_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = ClayTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      ClayDataColumn(id: 'order', label: 'Order', sortKey: (order) => order.$1),
+      ClayDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: ClayDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cell: cell,
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ClayApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: The rows and their state.
@@ -70,6 +130,7 @@ void main() => runApp(
 - `onActivate`: A row opened (Enter, or a double tap).
 - `emptyText`: What it says when no row matches.
 - `style`: This table's own style, over ClayThemeData.dataTableStyle: `backgroundColor` the card, a chosen row's dent under `selected`.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [ClayDataTable](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDataTable-class.html)
 
@@ -78,3 +139,4 @@ API: [ClayDataTable](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayDa
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

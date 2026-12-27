@@ -79,6 +79,70 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:backlit_ui/backlit_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = BacklitDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      BacklitDataColumn(
+        id: 'order',
+        label: 'Order',
+        sortKey: (order) => order.$1,
+      ),
+      BacklitDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: BacklitDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const BacklitApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: The rows, columns, sorting, page and choice.
@@ -87,6 +151,7 @@ void main() => runApp(
 - `onActivate`: Called when a row is opened (Enter, or a double tap).
 - `flexOf`: A column's share of the width; 1 when null.
 - `selectAllLabel`: What a screen reader calls the box that chooses the page.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [BacklitDataTable](https://pub.dev/documentation/backlit_ui/latest/backlit_ui/BacklitDataTable-class.html)
 
@@ -95,3 +160,4 @@ API: [BacklitDataTable](https://pub.dev/documentation/backlit_ui/latest/backlit_
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

@@ -68,6 +68,72 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = HologramDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      HologramDataColumn(
+        id: 'order',
+        label: 'Order',
+        sortKey: (order) => order.$1,
+      ),
+      HologramDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: HologramDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const HologramApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: The model, a `HologramDataTableController`: rows, columns, sort, filter, page and selection. The caller makes it, keeps it and disposes it.
@@ -76,6 +142,7 @@ void main() => runApp(
 - `onActivate`: Called with a row on its Enter, or on its press when the table does not select.
 - `sortedHint`: What a screen reader hears after a sorted header's name.
 - `style`: Overrides, over `HologramThemeData.dataTableStyle`, for each state: the rows' and the rules' light (`sideColor`), the cells' words (`foregroundColor`, `textStyle`), the corners (`borderRadius`) and the cells' padding (`padding`).
+- `detailBuilder`: Builds what opens below a row.
 
 API: [HologramDataTable](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDataTable-class.html)
 
@@ -84,3 +151,4 @@ API: [HologramDataTable](https://pub.dev/documentation/hologram_ui/latest/hologr
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

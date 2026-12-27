@@ -79,6 +79,70 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = PixelDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      PixelDataColumn(
+        id: 'order',
+        label: 'Order',
+        sortKey: (order) => order.$1,
+      ),
+      PixelDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: PixelDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => PixelText(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const PixelApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: The columns, rows, sort and selection.
@@ -86,6 +150,7 @@ void main() => runApp(
 - `selectable`: Whether rows can be chosen.
 - `onActivate`: Opens a row.
 - `style`: Overrides, over PixelThemeData.dataTableStyle.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [PixelDataTable](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDataTable-class.html)
 
@@ -94,3 +159,4 @@ API: [PixelDataTable](https://pub.dev/documentation/pixel_art_ui/latest/pixel_ar
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

@@ -70,6 +70,167 @@
     </div>
   </div>
 </section>
+<section class="example" id="compare-edit" data-example="compare-edit">
+  <div class="section-title"><h2>Before and after</h2><a class="permalink" href="#compare-edit" aria-label="Link to Before and after">#</a></div>
+  <p>Drag across the picture, or use the slider below it, to show more of the original or more of the edit. A double tap goes back to the middle. The example puts two pictures of your own over each other.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Before and after example">
+      <button type="button" role="tab" id="compare-edit-preview-tab" aria-selected="true" aria-controls="compare-edit-preview">Preview</button>
+      <button type="button" role="tab" id="compare-edit-code-tab" aria-selected="false" aria-controls="compare-edit-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="compare-edit-preview" aria-labelledby="compare-edit-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="350"><div class="frame"><iframe loading="lazy" title="Claymorphism Media with fallback interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="compare-edit-code" aria-labelledby="compare-edit-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;media&#47;clay&#47;</span>compare_edit.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/clay_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareEdit</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CompareEdit({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;CompareEdit&gt; createState() =&gt; _CompareEditState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CompareEditState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CompareEdit</span>&gt; </span>{
+  <span class="hljs-built_in">double</span> before = <span class="hljs-number">.5</span>;
+
+  <span class="hljs-keyword">void</span> move(<span class="hljs-built_in">double</span> by) {
+    <span class="hljs-keyword">final</span> ltr = Directionality.of(context) == TextDirection.ltr;
+    setState(() =&gt; before = (before + (ltr ? by : -by)).clamp(<span class="hljs-number">0</span>, <span class="hljs-number">1</span>));
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          image: <span class="hljs-keyword">true</span>,
+          label: <span class="hljs-string">'Hills in the evening, before and after the edit'</span>,
+          child: AspectRatio(
+            aspectRatio: <span class="hljs-number">2</span>,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(<span class="hljs-number">20</span>),
+              child: LayoutBuilder(
+                builder: (context, room) =&gt; GestureDetector(
+                  onHorizontalDragUpdate: (drag) =&gt;
+                      move(drag.delta.dx / room.maxWidth),
+                  onDoubleTap: () =&gt; setState(() =&gt; before = <span class="hljs-number">.5</span>),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      <span class="hljs-keyword">const</span> CustomPaint(
+                        painter: _Hills(Color(<span class="hljs-number">0xFFFFC9A3</span>), Color(<span class="hljs-number">0xFF8A3B4F</span>)),
+                      ),
+                      ClipRect(
+                        clipper: _Start(before, Directionality.of(context)),
+                        child: <span class="hljs-keyword">const</span> CustomPaint(
+                          painter: _Hills(Color(<span class="hljs-number">0xFFD5D5D5</span>), Color(<span class="hljs-number">0xFF6A6A6A</span>)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        ClaySlider(
+          value: before,
+          semanticLabel: <span class="hljs-string">'How much of the original to show'</span>,
+          onChanged: (next) =&gt; setState(() =&gt; before = next),
+        ),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-comment">/// <span class="markdown">The first [part] of a box, in reading direction.</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_Start</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">CustomClipper</span>&lt;<span class="hljs-title">Rect</span>&gt; </span>{
+  <span class="hljs-keyword">const</span> _Start(<span class="hljs-keyword">this</span>.<span class="hljs-keyword">part</span>, <span class="hljs-keyword">this</span>.direction);
+
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">double</span> <span class="hljs-keyword">part</span>;
+  <span class="hljs-keyword">final</span> TextDirection direction;
+
+  <span class="hljs-meta">@override</span>
+  Rect getClip(Size size) =&gt; <span class="hljs-keyword">switch</span> (direction) {
+    TextDirection.ltr =&gt; Rect.fromLTRB(<span class="hljs-number">0</span>, <span class="hljs-number">0</span>, size.width * <span class="hljs-keyword">part</span>, size.height),
+    TextDirection.rtl =&gt; Rect.fromLTRB(
+      size.width * (<span class="hljs-number">1</span> - <span class="hljs-keyword">part</span>),
+      <span class="hljs-number">0</span>,
+      size.width,
+      size.height,
+    ),
+  };
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">bool</span> shouldReclip(_Start old) =&gt;
+      old.<span class="hljs-keyword">part</span> != <span class="hljs-keyword">part</span> || old.direction != direction;
+}
+
+<span class="hljs-comment">/// <span class="markdown">A picture painted in code. An app shows its own: an AssetImage or a</span></span>
+<span class="hljs-comment">/// <span class="markdown">NetworkImage.</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_Hills</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">CustomPainter</span> </span>{
+  <span class="hljs-keyword">const</span> _Hills(<span class="hljs-keyword">this</span>.sky, <span class="hljs-keyword">this</span>.hills);
+
+  <span class="hljs-keyword">final</span> Color sky, hills;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> paint(Canvas canvas, Size size) {
+    <span class="hljs-keyword">final</span> Size(:width, :height) = size;
+    canvas
+      ..drawRect(Offset.zero &amp; size, Paint()..color = sky)
+      ..drawCircle(
+        Offset(width * <span class="hljs-number">.7</span>, height * <span class="hljs-number">.32</span>),
+        height * <span class="hljs-number">.1</span>,
+        Paint()..color = <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFFFFFFF</span>),
+      );
+    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> (top, tone) <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [(<span class="hljs-number">.56</span>, <span class="hljs-number">.4</span>), (<span class="hljs-number">.7</span>, <span class="hljs-number">.7</span>), (<span class="hljs-number">.84</span>, <span class="hljs-number">1.0</span>)]) {
+      <span class="hljs-keyword">final</span> hill = Path()
+        ..moveTo(<span class="hljs-number">0</span>, height * top)
+        ..quadraticBezierTo(
+          width * <span class="hljs-number">.25</span>,
+          height * (top - <span class="hljs-number">.2</span>),
+          width * <span class="hljs-number">.5</span>,
+          height * top,
+        )
+        ..quadraticBezierTo(
+          width * <span class="hljs-number">.8</span>,
+          height * (top + <span class="hljs-number">.16</span>),
+          width,
+          height * (top - <span class="hljs-number">.08</span>),
+        )
+        ..lineTo(width, height)
+        ..lineTo(<span class="hljs-number">0</span>, height);
+      canvas.drawPath(hill, Paint()..color = Color.lerp(sky, hills, tone)!);
+    }
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-built_in">bool</span> shouldRepaint(_Hills old) =&gt; old.sky != sky || old.hills != hills;
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ClayApp(
+    home: Center(child: CompareEdit()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;clay_ui&#47;latest&#47;clay_ui&#47;ClayMedia-class.html">ClayMedia API ↗</a></div>
   <dl><div><dt><code>image</code></dt><dd>The picture; null: the frame and its icon alone.</dd></div><div><dt><code>semanticLabel</code></dt><dd>What it shows, for a screen reader; &#39;&#39; for a picture that only decorates.</dd></div><div><dt><code>aspectRatio</code></dt><dd>Its shape.</dd></div><div><dt><code>fit</code></dt><dd>How it fills its frame.</dd></div><div><dt><code>radius</code></dt><dd>Its corners.</dd></div></dl>

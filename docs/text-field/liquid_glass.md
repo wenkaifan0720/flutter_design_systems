@@ -58,6 +58,14 @@ void main() => runApp(
 );
 ```
 
+## Take a suggestion
+
+Not in Liquid Glass: It comes with the next version.
+
+## Edit in place
+
+Not in Liquid Glass: It comes with the next version.
+
 ## Parameters
 
 - `controller`: The text; the field keeps its own when null.
@@ -79,3 +87,4 @@ API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/lates
 - **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
 - **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
 - **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.
+- **Suggestions.** A suggestion is read out once. With nothing to take, Tab leaves the field.

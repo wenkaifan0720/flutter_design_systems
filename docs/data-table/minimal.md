@@ -47,6 +47,52 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:minimal_ui/minimal_ui.dart';
+
+class OpenOrder extends StatelessWidget {
+  const OpenOrder({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: MinimalDataTable<(String, int, String)>(
+        rows: const [
+          ('A-104', 48, 'Two field guides and a tote bag'),
+          ('A-105', 12, 'One set of postcards'),
+          ('A-106', 30, 'Three notebooks'),
+        ],
+        rowKey: (order) => order.$1,
+        selectable: false,
+        columns: [
+          MinimalDataColumn(
+            'Order',
+            value: (order) => order.$1,
+            sortable: true,
+          ),
+          MinimalDataColumn(
+            'Total',
+            value: (order) => '\$${order.$2}',
+            sortKey: (order) => order.$2,
+            numeric: true,
+          ),
+        ],
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const MinimalApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `rows`: Every row, unsorted.
@@ -58,6 +104,7 @@ void main() => runApp(
 - `selectable`: Whether rows can be selected.
 - `onSelectionChanged`: Called with the selected rows as the selection changes.
 - `onRowActivated`: A row's Enter, or its press when the table does not select.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [MinimalDataTable](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalDataTable-class.html)
 
@@ -66,3 +113,4 @@ API: [MinimalDataTable](https://pub.dev/documentation/minimal_ui/latest/minimal_
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

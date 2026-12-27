@@ -62,6 +62,70 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:carbon_ui/carbon_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = CarbonTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      CarbonDataColumn(
+        id: 'order',
+        label: 'Order',
+        sortKey: (order) => order.$1,
+      ),
+      CarbonDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: CarbonDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        cell: cell,
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const CarbonApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Its rows and columns.
@@ -71,6 +135,7 @@ void main() => runApp(
 - `emptyText`: What it says with no rows; null: the app's "No results".
 - `cellBuilder`: What a cell shows, in place of `cell`'s text, for a row and a column's id.
 - `style`: Overrides, over `CarbonThemeData.dataTableStyle`: the overlay on a heading or a row under a pointer, a press or a choice (`RawStyle.overlayColor`), the cells' text (`RawStyle.foregroundColor`, `RawStyle.textStyle`), the sort arrow (`RawStyle.iconColor`, `RawStyle.iconSize`), the lines (`RawStyle.side`, else `RawStyle.sideColor`), each cell's padding (`RawStyle.padding`) and its size.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [CarbonDataTable](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDataTable-class.html)
 
@@ -79,3 +144,4 @@ API: [CarbonDataTable](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

@@ -81,6 +81,68 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = RawDataTableController<(String, int, String)>(
+    rows: const [
+      ('A-104', 48, 'Two field guides and a tote bag'),
+      ('A-105', 12, 'One set of postcards'),
+      ('A-106', 30, 'Three notebooks'),
+    ],
+    rowKey: (order) => order.$1,
+    columns: [
+      RawDataColumn(id: 'order', label: 'Order', sortKey: (order) => order.$1),
+      RawDataColumn(
+        id: 'total',
+        label: 'Total',
+        numeric: true,
+        sortKey: (order) => order.$2,
+      ),
+    ],
+  );
+
+  String cell((String, int, String) order, String column) =>
+      column == 'order' ? order.$1 : '\$${order.$2}';
+
+  @override
+  void dispose() {
+    orders.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: TermDataTable<(String, int, String)>(
+        controller: orders,
+        selectable: false,
+        widths: const {'order': 9, 'total': 8},
+        cellBuilder: (context, order, column) => Text(cell(order, column.id)),
+        detailBuilder: (context, order) => Text(order.$3),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const TermApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Holds the records, columns, sort order, selection and current page.
@@ -88,6 +150,7 @@ void main() => runApp(
 - `widths`: Sets each column’s width in terminal cells, keyed by column ID.
 - `selectable`: Allows readers to select rows.
 - `onActivate`: Runs when the reader opens a row or node.
+- `detailBuilder`: Builds what opens below a row.
 
 API: [TermDataTable](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDataTable-class.html)
 
@@ -96,3 +159,4 @@ API: [TermDataTable](https://pub.dev/documentation/terminal_ui/latest/terminal_u
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

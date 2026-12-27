@@ -44,7 +44,7 @@ function showGallery() {
   document.querySelector('#style-recipe').hidden = !recipe;
   document.querySelector('#selected-recipe').textContent = recipe?.content.textContent || '';
   const swatches = document.querySelector('#palette-swatches');
-  swatches.replaceChildren(...appearance.colors.map(color => {
+  swatches.replaceChildren(...palettesOf(appearance, preset).map(color => {
     const button = document.createElement('button');
     button.type = 'button';
     button.setAttribute('aria-pressed', String(color.id === palette));

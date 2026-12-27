@@ -57,6 +57,10 @@ void main() => runApp(
 );
 ```
 
+## Show bars above the track
+
+Not in Liquid Glass: It comes with the next version.
+
 ## Parameters
 
 - `values`: Where the two knobs are, from `min` to `max`.

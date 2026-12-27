@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands and their return values.
+- `items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
 - `semanticLabel`: Accessible name for the menu.
 - `title`: Optional heading above the commands.
 

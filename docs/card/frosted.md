@@ -14,6 +14,8 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ## Pin a note
 
+Change a page that has glass on it at once, or slide it. Under a fade of your own (`FadeTransition`, `AnimatedSwitcher`, `Opacity`) the glass is a grey plate until the fade ends.
+
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
 

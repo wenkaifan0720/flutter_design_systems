@@ -15,6 +15,7 @@ class PixelPreset {
     required this.description,
     required this.style,
     required this.colors,
+    this.palettes = const [],
   });
 
   /// A short id (`handheld`).
@@ -31,6 +32,10 @@ class PixelPreset {
 
   /// Its own colours in light and in dark mode.
   final PixelColors Function(Brightness brightness) colors;
+
+  /// The palettes drawn for it, its own first; empty where any palette suits
+  /// it.
+  final List<PixelPresetPalette> palettes;
 
   /// The preset whole: its [style] in its own [colors].
   PixelThemeData theme(Brightness brightness) => style(colors(brightness));
@@ -82,7 +87,42 @@ const pixelPresets = <PixelPreset>[
     style: handheldStyle,
     colors: handheldColors,
   ),
+  PixelPreset(
+    id: 'one_ink',
+    name: 'One ink',
+    description:
+        'A receipt printer: one ink on bare paper. What is chosen is printed '
+        'solid, everything else is an outline.',
+    style: oneInkStyle,
+    colors: oneInkColors,
+    palettes: oneInkPalettes,
+  ),
 ];
+
+/// A palette drawn for one preset.
+class PixelPresetPalette {
+  /// A palette called [name].
+  const PixelPresetPalette({
+    required this.id,
+    required this.name,
+    required this.colors,
+  });
+
+  /// A short id (`one_ink_blue`).
+  final String id;
+
+  /// Its name as a person reads it.
+  final String name;
+
+  /// Its colours in light or dark mode.
+  final PixelColors Function(Brightness brightness) colors;
+}
+
+/// The colours of the palette [id] among every preset's own.
+PixelColors pixelPresetPalette(String id, Brightness brightness) =>
+    [for (final preset in pixelPresets) ...preset.palettes]
+        .firstWhere((palette) => palette.id == id)
+        .colors(brightness);
 
 /// The look's own style.
 PixelThemeData pixelStyle(PixelColors colors) => PixelThemeData(colors: colors);
@@ -161,5 +201,102 @@ PixelColors handheldColors(Brightness brightness) {
     danger: light
         ? ramp(deepest, deep, deepest, deepest, palest)
         : ramp(palest, pale, pale, deep, deepest),
+  );
+}
+
+/// One ink: flat faces, keys on their bands, no light and no drop. What makes
+/// it one ink is its colours, [oneInkColors].
+PixelThemeData oneInkStyle(PixelColors colors) =>
+    PixelThemeData(colors: colors, effects: PixelEffects.quiet);
+
+/// One ink's black on paper, paper on black in dark mode.
+PixelColors oneInkColors(Brightness brightness) => _inked(
+  brightness,
+  ink: const Color(0xFF0A0A0A),
+  paper: const Color(0xFFF2EFE6),
+);
+
+/// One ink in a copying blue.
+PixelColors oneInkBlueColors(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? _inked(
+        brightness,
+        ink: const Color(0xFF0B1238),
+        paper: const Color(0xFFC3CFFF),
+      )
+    : _inked(
+        brightness,
+        ink: const Color(0xFF1E33A8),
+        paper: const Color(0xFFEFF1F7),
+      );
+
+/// One ink in a rubber stamp's red.
+PixelColors oneInkRedColors(Brightness brightness) =>
+    brightness == Brightness.dark
+    ? _inked(
+        brightness,
+        ink: const Color(0xFF260A08),
+        paper: const Color(0xFFFFC2B5),
+      )
+    : _inked(
+        brightness,
+        ink: const Color(0xFFA32216),
+        paper: const Color(0xFFF8F0E9),
+      );
+
+/// One ink's palettes: the ink, and its paper.
+const oneInkPalettes = <PixelPresetPalette>[
+  PixelPresetPalette(id: 'one_ink', name: 'Black', colors: oneInkColors),
+  PixelPresetPalette(
+    id: 'one_ink_blue',
+    name: 'Blue',
+    colors: oneInkBlueColors,
+  ),
+  PixelPresetPalette(id: 'one_ink_red', name: 'Red', colors: oneInkRedColors),
+];
+
+/// [ink] on [paper] in every role, turned round in dark mode.
+PixelColors _inked(
+  Brightness brightness, {
+  required Color ink,
+  required Color paper,
+}) {
+  final (on, ground) = brightness == Brightness.dark
+      ? (paper, ink)
+      : (ink, paper);
+  final open = PixelRamp(
+    light: ground,
+    face: ground,
+    shade: ground,
+    band: on,
+    edge: on,
+    onFace: on,
+  );
+  final solid = PixelRamp(
+    light: on,
+    face: on,
+    shade: on,
+    band: on,
+    edge: on,
+    onFace: ground,
+  );
+  return PixelColors(
+    brightness: brightness,
+    background: ground,
+    text: on,
+    textMuted: on,
+    textFaint: Color.lerp(on, ground, .4)!,
+    edge: on,
+    shadow: on,
+    focus: on,
+    selection: Color.lerp(ground, on, .14)!,
+    surface: open,
+    well: open,
+    key: open,
+    fill: solid,
+    danger: solid,
+    success: solid,
+    warning: solid,
+    info: solid,
   );
 }

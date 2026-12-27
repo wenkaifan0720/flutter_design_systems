@@ -32,7 +32,7 @@ class _SwitchDestinationState extends State<SwitchDestination> {
     LacquerDestination(icon: Icon(LucideIcons.search), label: Text('Search')),
   ];
 
-  // Cyberdeck's places stand in its scaffold, which picks the sidebar for the
+  // Lacquer's places stand in its scaffold, which picks the sidebar for the
   // window's width; here it is held to the sidebar.
   @override
   Widget build(BuildContext context) => SizedBox(

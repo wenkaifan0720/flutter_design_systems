@@ -102,6 +102,10 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+Material’s data table has no rows that open.
+
 ## Parameters
 
 - `source`: A DataTableSource that builds the rows of each page and tracks the chosen ones.
@@ -118,3 +122,4 @@ API: [PaginatedDataTable](https://pub.dev/documentation/material_ui/latest/mater
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

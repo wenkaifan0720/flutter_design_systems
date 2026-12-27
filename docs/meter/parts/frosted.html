@@ -65,7 +65,92 @@
     </div>
   </div>
 </section>
+<section class="example" id="split-storage" data-example="split-storage">
+  <div class="section-title"><h2>Show what uses the storage</h2><a class="permalink" href="#split-storage" aria-label="Link to Show what uses the storage">#</a></div>
+  <p>A meter can show several parts, each in its own colour with its name below. Point at a part, tap it or use the arrow keys, and the line above gives its size.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Show what uses the storage example">
+      <button type="button" role="tab" id="split-storage-preview-tab" aria-selected="true" aria-controls="split-storage-preview">Preview</button>
+      <button type="button" role="tab" id="split-storage-code-tab" aria-selected="false" aria-controls="split-storage-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="split-storage-preview" aria-labelledby="split-storage-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="290"><div class="frame"><iframe loading="lazy" title="Frosted Glass Meter interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="split-storage-code" aria-labelledby="split-storage-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;meter&#47;frosted&#47;</span>split_storage.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/frosted_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">SplitStorage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> SplitStorage({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;SplitStorage&gt; createState() =&gt; _SplitStorageState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_SplitStorageState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">SplitStorage</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> names = [<span class="hljs-string">'Photos'</span>, <span class="hljs-string">'Videos'</span>, <span class="hljs-string">'Documents'</span>, <span class="hljs-string">'Free'</span>];
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> sizes = [<span class="hljs-number">84</span>, <span class="hljs-number">62</span>, <span class="hljs-number">23</span>, <span class="hljs-number">87</span>];
+
+  <span class="hljs-built_in">int</span>? picked;
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> t = context.frostedTheme;
+    <span class="hljs-keyword">return</span> ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            picked == <span class="hljs-keyword">null</span>
+                ? <span class="hljs-string">'169 of 256 GB used'</span>
+                : <span class="hljs-string">'<span class="hljs-subst">${names[picked!]}</span>: <span class="hljs-subst">${sizes[picked!]}</span> GB'</span>,
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          FrostedTrack(
+            size: FrostedTrackSize.small,
+            label: <span class="hljs-string">'Storage'</span>,
+            legend: <span class="hljs-keyword">true</span>,
+            bands: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">var</span> i = <span class="hljs-number">0</span>; i &lt; <span class="hljs-number">3</span>; i++)
+                FrostedBand(sizes[i], hue: t.hue(i), name: names[i]),
+              FrostedBand(
+                sizes[<span class="hljs-number">3</span>],
+                variant: FrostedBandVariant.left,
+                name: names[<span class="hljs-number">3</span>],
+              ),
+            ],
+            formatValue: (size) =&gt; <span class="hljs-string">'<span class="hljs-subst">${size.round()}</span> GB'</span>,
+            onActiveBandChanged: (i) =&gt; setState(() =&gt; picked = i),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> FrostedApp(
+    home: Center(child: SplitStorage()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedMeter-class.html">FrostedMeter API ↗</a></div>
   <dl><div><dt><code>fraction</code></dt><dd>Occupied fraction between zero and one.</dd></div><div><dt><code>hue</code></dt><dd>Colour sampled for the filled portion.</dd></div><div><dt><code>label</code></dt><dd>Names the meter.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of FrostedTrack</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;frosted_ui&#47;latest&#47;frosted_ui&#47;FrostedTrack-class.html">FrostedTrack API ↗</a></div>
+  <dl><div><dt><code>bands</code></dt><dd>The parts: a size, a hue and a name each. The last one may be what is left.</dd></div><div><dt><code>legend</code></dt><dd>Shows the names and sizes below, and lets people pick a part.</dd></div><div><dt><code>formatValue</code></dt><dd>Writes a size in words.</dd></div><div><dt><code>onActiveBandChanged</code></dt><dd>Receives the part people point at, tap or reach with the arrow keys.</dd></div></dl>
 </section>

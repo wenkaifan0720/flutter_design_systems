@@ -69,6 +69,10 @@ void main() => runApp(
 );
 ```
 
+## Open a row
+
+Not in Liquid Glass: It comes with the next version.
+
 ## Parameters
 
 - `columns`: The columns, left to right (right to left on a right-to-left page).
@@ -87,3 +91,4 @@ API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/li
 - **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
 - **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
 - **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.
+- **Rows that open.** The right arrow key opens the focused row and the left one closes it, the other way round in RTL. A screen reader hears whether a row is open.

@@ -1,4 +1,4 @@
-// Five ways to make Ledger an app's own, written with the look's public API
+// Six ways to make Ledger an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style (its corners,
 // density, type, marks and depth, with no colours of its own) and its own
 // colours in light and dark mode: `preset.theme(brightness)` draws it in its
@@ -22,6 +22,7 @@ class LedgerPreset {
     required this.description,
     required this.style,
     required this.colors,
+    this.palettes = const [],
   });
 
   /// A short id (`till`).
@@ -39,11 +40,15 @@ class LedgerPreset {
   /// Its own colours in light and dark mode.
   final LedgerThemeData Function(Brightness brightness) colors;
 
+  /// The palettes drawn for it, its own first; empty where any palette suits
+  /// it.
+  final List<LedgerPresetPalette> palettes;
+
   /// The preset in its own colours.
   LedgerThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then four more.
+/// The look as it ships, then five more.
 const ledgerPresets = <LedgerPreset>[
   LedgerPreset(
     id: 'bank',
@@ -96,7 +101,43 @@ const ledgerPresets = <LedgerPreset>[
     style: plainStyle,
     colors: plainColors,
   ),
+  LedgerPreset(
+    id: 'parcel',
+    name: 'Parcel',
+    description:
+        'A parcel in brown paper: kraft pages and paler slips, typewritten '
+        'labels, fields and acts under serif heads, dash leaders, a worn box '
+        'stamp, torn tear lines and squared corners.',
+    style: parcelStyle,
+    colors: parcelColors,
+    palettes: parcelPalettes,
+  ),
 ];
+
+/// A palette drawn for one preset.
+class LedgerPresetPalette {
+  /// A palette called [name].
+  const LedgerPresetPalette({
+    required this.id,
+    required this.name,
+    required this.colors,
+  });
+
+  /// A short id (`parcel_manila`).
+  final String id;
+
+  /// Its name as a person reads it.
+  final String name;
+
+  /// Its theme in light or dark mode, in the look's own style.
+  final LedgerThemeData Function(Brightness brightness) colors;
+}
+
+/// The theme of the palette [id] among every preset's own.
+LedgerThemeData ledgerPresetPalette(String id, Brightness brightness) =>
+    [for (final preset in ledgerPresets) ...preset.palettes]
+        .firstWhere((palette) => palette.id == id)
+        .colors(brightness);
 
 /// The book's style untouched.
 LedgerThemeData bankBookStyle(LedgerThemeData theme) => theme;
@@ -349,6 +390,123 @@ LedgerThemeData plainColors(Brightness brightness) => LedgerThemeData.from(
   accent: const Color(0xFF2556C6),
   brightness: brightness,
 );
+
+/// Parcel: brown paper and a typed label. The heads keep the book's serif and
+/// the reading words its sans; labels, fields and acts are typewritten. Dash
+/// leaders, one rule over a total, a worn box stamp, a torn tear line, the
+/// squarest corners and square choices.
+LedgerThemeData parcelStyle(LedgerThemeData theme) {
+  TextStyle typed(TextStyle style) => _setIn(LedgerTypeface.plexMono, style);
+  return theme.copyWith(
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 2,
+        small: 3,
+        medium: 4,
+        large: 6,
+        extraLarge: 8,
+      ),
+    ),
+    label: typed(theme.label),
+    meta: typed(theme.meta),
+    button: typed(theme.button),
+    buttonSmall: typed(theme.buttonSmall),
+    navLink: typed(theme.navLink),
+    tab: typed(theme.tab),
+    pill: typed(theme.pill),
+    tag: typed(theme.tag),
+    search: typed(theme.search),
+    components: _cornered(theme, RawCorner.small).copyWith(
+      textField: LedgerStyle(
+        corners: const WidgetStatePropertyAll(RawCorners.all(RawCorner.small)),
+        textStyle: WidgetStatePropertyAll(typed(theme.body)),
+      ),
+    ),
+    marks: const LedgerMarks(
+      leader: LedgerLeader.dashes,
+      rules: LedgerRules(totals: LedgerTotalRule.single),
+      paper: LedgerPaper(watermark: false),
+      stamp: LedgerStamp(shape: LedgerStampShape.box, wear: .5, tilt: -4),
+      slipEdge: LedgerSlipEdge.torn,
+    ),
+  );
+}
+
+/// Parcel's kraft paper, brown ink and a red label.
+LedgerThemeData parcelColors(Brightness brightness) => _wrapped(
+  brightness,
+  paper: const Color(0xFFD6BF98),
+  slip: const Color(0xFFE6D5B4),
+  ink: const Color(0xFF2B2016),
+  label: const Color(0xFF8F2D22),
+  darkPaper: const Color(0xFF211910),
+  darkInk: const Color(0xFFF1E5CD),
+  darkLabel: const Color(0xFFE8917B),
+);
+
+/// Parcel in a manila envelope's yellow, with a blue label.
+LedgerThemeData parcelManilaColors(Brightness brightness) => _wrapped(
+  brightness,
+  paper: const Color(0xFFEBD28E),
+  slip: const Color(0xFFF5E5B8),
+  ink: const Color(0xFF2A2312),
+  label: const Color(0xFF24457F),
+  darkPaper: const Color(0xFF1D1A10),
+  darkInk: const Color(0xFFF4EACB),
+  darkLabel: const Color(0xFF9DBBF0),
+);
+
+/// Parcel in grey board, with a green label.
+LedgerThemeData parcelBoardColors(Brightness brightness) => _wrapped(
+  brightness,
+  paper: const Color(0xFFC3C0B7),
+  slip: const Color(0xFFD9D7CF),
+  ink: const Color(0xFF20211F),
+  label: const Color(0xFF1F5440),
+  darkPaper: const Color(0xFF1A1B1A),
+  darkInk: const Color(0xFFEAEAE4),
+  darkLabel: const Color(0xFF8CCDB0),
+);
+
+/// Parcel's palettes: what it is wrapped in, and its label.
+const parcelPalettes = <LedgerPresetPalette>[
+  LedgerPresetPalette(id: 'parcel', name: 'Kraft', colors: parcelColors),
+  LedgerPresetPalette(
+    id: 'parcel_manila',
+    name: 'Manila',
+    colors: parcelManilaColors,
+  ),
+  LedgerPresetPalette(
+    id: 'parcel_board',
+    name: 'Grey board',
+    colors: parcelBoardColors,
+  ),
+];
+
+/// A book on [paper], its slips and sheets in the paler [slip].
+LedgerThemeData _wrapped(
+  Brightness brightness, {
+  required Color paper,
+  required Color slip,
+  required Color ink,
+  required Color label,
+  required Color darkPaper,
+  required Color darkInk,
+  required Color darkLabel,
+}) {
+  final theme = LedgerThemeData.from(
+    paper: paper,
+    text: ink,
+    accent: label,
+    darkPaper: darkPaper,
+    darkText: darkInk,
+    darkAccent: darkLabel,
+    brightness: brightness,
+  );
+  return brightness == Brightness.dark
+      ? theme
+      : theme.copyWith(surface: slip, selectedFill: slip, tabBarFill: slip);
+}
 
 /// An app's own parts over any theme, the way an app sets them once
 /// (README "Make it yours"): its choices 28 across, its controls 40 tall with
