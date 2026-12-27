@@ -1,4 +1,4 @@
-# Bottom sheet in Clay
+# Bottom sheet in Claymorphism
 
 A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
 
@@ -10,7 +10,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/clay.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md) for a question that has to be answered.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read a delivery note
 

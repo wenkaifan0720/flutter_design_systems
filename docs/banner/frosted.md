@@ -1,4 +1,4 @@
-# Banner in Frosted
+# Banner in Frosted Glass
 
 A banner is a message in the page that stays while it matters.
 
@@ -10,7 +10,7 @@ A banner is a message in the page that stays while it matters.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/frosted.md) for a part of the page that could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/frosted.md) for the state of one item.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Show a connection change
 

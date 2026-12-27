@@ -1,4 +1,4 @@
-# Search field in Lacquer
+# Search field in Art Deco
 
 A search field narrows a list to what matches the words typed into it.
 
@@ -10,7 +10,7 @@ A search field narrows a list to what matches the words typed into it.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/lacquer.md) for finding a command by its name.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for an answer that is kept.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Find a title
 

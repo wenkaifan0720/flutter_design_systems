@@ -1,4 +1,4 @@
-# Pull to refresh in Lacquer
+# Pull to refresh in Art Deco
 
 Pull to refresh loads a list again when people pull it down from the top.
 
@@ -8,7 +8,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/lacquer.md) on a desktop, where nobody pulls a page.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Update the board
 

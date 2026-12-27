@@ -1,4 +1,4 @@
-# Toolbar in Material Expressive
+# Toolbar in Material 3 Expressive
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,7 +10,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/material_expressive.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/material_expressive.md) for the title and the actions of a page.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Format a note
 

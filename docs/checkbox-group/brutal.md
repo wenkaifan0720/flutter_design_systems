@@ -1,4 +1,4 @@
-# Checkbox group in Brutal
+# Checkbox group in Brutalism
 
 A checkbox group is one question with several answers, any number of which can be chosen.
 
@@ -10,7 +10,7 @@ A checkbox group is one question with several answers, any number of which can b
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/brutal.md) for a list too long to show.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/brutal.md) for a single yes or no.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose alerts
 

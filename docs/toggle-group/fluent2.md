@@ -1,4 +1,4 @@
-# Toggle group in Fluent 2
+# Toggle group in Fluent
 
 A toggle group is a row of buttons that stay pressed to show what is on.
 
@@ -10,7 +10,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - [Button group](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/fluent2.md) for actions, which don’t stay on.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/fluent2.md) for an answer in a form.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose a layout
 

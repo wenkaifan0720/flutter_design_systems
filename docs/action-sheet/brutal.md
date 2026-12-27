@@ -1,4 +1,4 @@
-# Action sheet in Brutal
+# Action sheet in Brutalism
 
 An action sheet lists a few commands for one item, with a way to cancel.
 
@@ -10,7 +10,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/brutal.md) for details or a short task.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md) for a question that has to be answered.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a file action
 

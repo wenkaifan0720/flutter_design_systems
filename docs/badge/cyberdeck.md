@@ -1,4 +1,4 @@
-# Count badge in Cyberdeck
+# Count badge in Cyberpunk
 
 A count badge shows a small number beside a name or a symbol.
 
@@ -9,7 +9,7 @@ A count badge shows a small number beside a name or a symbol.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/cyberdeck.md) for a word.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/cyberdeck.md) for a figure that matters by itself.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read messages
 

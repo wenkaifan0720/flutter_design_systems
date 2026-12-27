@@ -1,4 +1,4 @@
-# Bottom sheet in Fluent 2
+# Bottom sheet in Fluent
 
 A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
 
@@ -10,7 +10,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/fluent2.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/fluent2.md) for a question that has to be answered.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read a delivery note
 

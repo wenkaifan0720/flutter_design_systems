@@ -1,4 +1,4 @@
-# Description list in Cyberdeck
+# Description list in Cyberpunk
 
 A description list sets labels and their values in pairs.
 
@@ -10,7 +10,7 @@ A description list sets labels and their values in pairs.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/cyberdeck.md) for values people can change.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/cyberdeck.md) for the one figure that matters most.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Inspect a booking
 

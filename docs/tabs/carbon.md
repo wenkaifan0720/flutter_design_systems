@@ -1,4 +1,4 @@
-# Tabs in Carbon
+# Tabs in IBM Carbon
 
 Tabs switch between the sections of one page.
 
@@ -10,7 +10,7 @@ Tabs switch between the sections of one page.
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/carbon.md) for the main places of an app.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/carbon.md) for sections people read one below the other.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Switch sections
 

@@ -1,4 +1,4 @@
-# Rating in Frosted
+# Rating in Frosted Glass
 
 A rating gives a mark on a short scale, such as one to five stars.
 
@@ -9,7 +9,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/frosted.md) for answers that have names.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/frosted.md) for a value anywhere between two ends.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Rate a guide
 

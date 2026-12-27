@@ -1,4 +1,4 @@
-# Description list in Material Expressive
+# Description list in Material 3 Expressive
 
 A description list sets labels and their values in pairs.
 
@@ -10,7 +10,7 @@ A description list sets labels and their values in pairs.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/material_expressive.md) for values people can change.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/material_expressive.md) for the one figure that matters most.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Inspect a booking
 

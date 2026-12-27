@@ -1,4 +1,4 @@
-# Toast or snackbar in Material Expressive
+# Toast or snackbar in Material 3 Expressive
 
 A toast says that something is done, and goes away by itself.
 
@@ -10,7 +10,7 @@ A toast says that something is done, and goes away by itself.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md) for a question that has to be answered.
 - [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material_expressive.md) for an answer of a word or two, where it was made.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Confirm a save
 

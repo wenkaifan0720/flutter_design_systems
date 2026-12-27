@@ -1,4 +1,4 @@
-# Avatar in Material Expressive
+# Avatar in Material 3 Expressive
 
 An avatar stands for a person, with a photo or initials.
 
@@ -9,7 +9,7 @@ An avatar stands for a person, with a photo or initials.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group/material_expressive.md) for several people.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media/material_expressive.md) for a picture of anything else.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Switch reviewers
 

@@ -1,4 +1,4 @@
-# Navigation rail in Material Expressive
+# Navigation rail in Material 3 Expressive
 
 A navigation rail keeps the main places of an app in a narrow column at the side.
 
@@ -10,7 +10,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/material_expressive.md) for more places, or longer names.
 - [App shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/material_expressive.md) to change between them as the window changes.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Navigate along a rail
 

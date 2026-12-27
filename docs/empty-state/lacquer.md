@@ -1,4 +1,4 @@
-# Empty state in Lacquer
+# Empty state in Art Deco
 
 An empty state says what belongs in a place that has nothing in it yet.
 
@@ -9,7 +9,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/lacquer.md) when something went wrong.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/lacquer.md) while the content is loading.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Start a reading list
 

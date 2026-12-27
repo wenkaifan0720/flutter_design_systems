@@ -1,4 +1,4 @@
-# Grouped list in Brutal
+# Grouped list in Brutalism
 
 A grouped list puts rows that belong together under one name.
 
@@ -10,7 +10,7 @@ A grouped list puts rows that belong together under one name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/brutal.md) for content that isn’t a list.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/brutal.md) for a name above anything else.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a delivery channel
 

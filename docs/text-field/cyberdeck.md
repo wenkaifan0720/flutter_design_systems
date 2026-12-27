@@ -1,4 +1,4 @@
-# Text field in Cyberdeck
+# Text field in Cyberpunk
 
 A text field takes an answer of a few words on one line.
 
@@ -10,7 +10,7 @@ A text field takes an answer of a few words on one line.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/cyberdeck.md) when the possible answers are known.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/cyberdeck.md) for finding something in a list.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Name a draft
 

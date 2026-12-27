@@ -1,4 +1,4 @@
-# One-time code in Material Expressive
+# One-time code in Material 3 Expressive
 
 A one-time code field takes a code of a known length, with a place for each character.
 
@@ -9,7 +9,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - [Password field](https://wenkaifan0720.github.io/flutter_design_systems/docs/password-field/material_expressive.md) for a secret people keep.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md) for a code whose length can differ.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Enter a code
 

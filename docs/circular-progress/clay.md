@@ -1,4 +1,4 @@
-# Circular progress in Clay
+# Circular progress in Claymorphism
 
 Circular progress shows in a small space that a task is running.
 
@@ -10,7 +10,7 @@ Circular progress shows in a small space that a task is running.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/clay.md) for a whole part of the page that is loading.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/clay.md) for a reading that isn’t a task.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Sync a folder
 

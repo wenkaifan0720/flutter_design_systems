@@ -1,4 +1,4 @@
-# Floating action button in Frosted
+# Floating action button in Frosted Glass
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,11 +9,11 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/frosted.md) for an action on the page itself, such as saving it.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Create a note
 
-Not in Frosted: Frosted's one act stands in the navigation bar's middle (FrostedNavAction) or at the page's foot, never floating over the content.
+Not in Frosted Glass: Frosted Glass's one act stands in the navigation bar's middle (FrostedNavAction) or at the page's foot, never floating over the content.
 
 ## Shared behaviour
 

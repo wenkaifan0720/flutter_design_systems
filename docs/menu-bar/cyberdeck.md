@@ -1,4 +1,4 @@
-# Menu bar in Cyberdeck
+# Menu bar in Cyberpunk
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,7 +10,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cyberdeck.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/cyberdeck.md) for finding a command by its name.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Run an editing command
 

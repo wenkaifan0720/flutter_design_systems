@@ -1,4 +1,4 @@
-# Card in Clay
+# Card in Claymorphism
 
 A card holds one subject and its actions, apart from the rest of the page.
 
@@ -10,7 +10,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/clay.md) for settings and other rows that belong together.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/clay.md) for a single figure.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Pin a note
 

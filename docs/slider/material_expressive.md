@@ -1,4 +1,4 @@
-# Slider in Material Expressive
+# Slider in Material 3 Expressive
 
 A slider sets a value by moving a handle along a track.
 
@@ -10,7 +10,7 @@ A slider sets a value by moving a handle along a track.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/material_expressive.md) for a lowest and a highest value.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/material_expressive.md) for a value people know from a knob, such as the temperature of a room.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Set the volume
 

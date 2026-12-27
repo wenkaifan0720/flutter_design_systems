@@ -1,4 +1,4 @@
-# Disclosure in Brutal
+# Disclosure in Brutalism
 
 A disclosure hides a detail under a line that opens it.
 
@@ -9,7 +9,7 @@ A disclosure hides a detail under a line that opens it.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/brutal.md) for several of them in a row.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/brutal.md) for a note that leaves the page as it is.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read pickup instructions
 

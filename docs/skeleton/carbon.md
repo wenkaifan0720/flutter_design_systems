@@ -1,4 +1,4 @@
-# Skeleton in Carbon
+# Skeleton in IBM Carbon
 
 A skeleton shows the shape of content that is still loading.
 
@@ -10,7 +10,7 @@ A skeleton shows the shape of content that is still loading.
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/carbon.md) when there is nothing to load yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/carbon.md) when loading failed.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Load file details
 

@@ -1,4 +1,4 @@
-# Rating in Carbon
+# Rating in IBM Carbon
 
 A rating gives a mark on a short scale, such as one to five stars.
 
@@ -9,7 +9,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/carbon.md) for answers that have names.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/carbon.md) for a value anywhere between two ends.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Rate a guide
 

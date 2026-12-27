@@ -1,4 +1,4 @@
-# Skeleton in Cyberdeck
+# Skeleton in Cyberpunk
 
 A skeleton shows the shape of content that is still loading.
 
@@ -10,7 +10,7 @@ A skeleton shows the shape of content that is still loading.
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/cyberdeck.md) when there is nothing to load yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/cyberdeck.md) when loading failed.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Load file details
 

@@ -1,0 +1,97 @@
+# Data table in Nothing OS
+
+A data table is a table whose rows people can sort.
+
+**Use it** for records people work with, such as stock or invoices.
+
+**Use instead:**
+
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/nothing.md) for figures people only read.
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/nothing.md) for items people open one by one.
+
+Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`. Setup, styles and palettes: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md).
+
+## Sort the stock list
+
+```dart
+import 'package:nothing_ui/nothing_ui.dart';
+
+class SortStock extends StatefulWidget {
+  const SortStock({super.key});
+
+  @override
+  State<SortStock> createState() => _SortStockState();
+}
+
+class _SortStockState extends State<SortStock> {
+  final stock = NothingDataTableController<(String, int)>(
+    rows: const [('Ink', 12), ('Paper', 4), ('Pens', 8)],
+    rowKey: (item) => item.$1,
+    pageSize: 2,
+    columns: [
+      NothingDataColumn(id: 'item', label: 'Item', sortKey: (item) => item.$1),
+      NothingDataColumn(
+        id: 'units',
+        label: 'Units',
+        numeric: true,
+        sortKey: (item) => item.$2,
+      ),
+    ],
+  );
+
+  @override
+  void dispose() {
+    stock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NothingDataTable<(String, int)>(
+            controller: stock,
+            cellBuilder: (context, item, column) =>
+                Text(column.id == 'item' ? item.$1 : '${item.$2}'),
+          ),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: stock,
+            builder: (context, _) => NothingPagination(
+              page: stock.page,
+              count: stock.pageCount,
+              onChanged: stock.goToPage,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const NothingApp(
+    home: Center(child: SortStock()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: Holds the rows, the columns, the sorting, the current page and the selection.
+- `cellBuilder`: Builds the content of a cell.
+- `selectable`: Whether rows can be selected.
+- `onActivate`: Called when a row is opened with Enter or a double tap.
+- `flexOf`: The share of the width a column gets. By default 1.
+- `selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
+
+API: [NothingDataTable](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDataTable-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab through the sortable headers and use Enter or Space. Try the row and paging controls in the order the look supplies.
+- **Screen readers.** Read the header’s sort state, then follow the first item and its quantity. Compare the announced row state before and after selection.
+- **Direction and type.** RTL changes where each column starts. Try sorting at phone width and 200% to check how headers and values fit.

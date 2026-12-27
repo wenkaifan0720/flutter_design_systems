@@ -1,4 +1,4 @@
-# Multi-select in Clay
+# Multi-select in Claymorphism
 
 A multi-select is a field that holds several answers from a list.
 
@@ -10,7 +10,7 @@ A multi-select is a field that holds several answers from a list.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/clay.md) for one answer.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/clay.md) for a few filters above a list.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Tag a draft
 

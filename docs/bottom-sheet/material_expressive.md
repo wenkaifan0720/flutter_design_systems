@@ -1,4 +1,4 @@
-# Bottom sheet in Material Expressive
+# Bottom sheet in Material 3 Expressive
 
 A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
 
@@ -10,7 +10,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/material_expressive.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md) for a question that has to be answered.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read a delivery note
 

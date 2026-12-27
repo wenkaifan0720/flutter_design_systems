@@ -1,4 +1,4 @@
-# Split button in Cyberdeck
+# Split button in Cyberpunk
 
 A split button joins an action with a menu of its variants.
 
@@ -9,7 +9,7 @@ A split button joins an action with a menu of its variants.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md) for an action without variants.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/cyberdeck.md) when no variant is wanted more than the others.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Choose how to save
 

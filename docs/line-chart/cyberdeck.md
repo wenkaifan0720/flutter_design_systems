@@ -1,4 +1,4 @@
-# Line chart in Cyberdeck
+# Line chart in Cyberpunk
 
 A line chart shows how a value rises and falls over time.
 
@@ -10,7 +10,7 @@ A line chart shows how a value rises and falls over time.
 - [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/cyberdeck.md) for an amount that adds up.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/cyberdeck.md) for the direction alone, beside a figure.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Compare daily balances
 

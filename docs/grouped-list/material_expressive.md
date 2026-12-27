@@ -1,4 +1,4 @@
-# Grouped list in Material Expressive
+# Grouped list in Material 3 Expressive
 
 A grouped list puts rows that belong together under one name.
 
@@ -10,7 +10,7 @@ A grouped list puts rows that belong together under one name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/material_expressive.md) for content that isn’t a list.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/material_expressive.md) for a name above anything else.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose a delivery channel
 

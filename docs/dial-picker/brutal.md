@@ -1,4 +1,4 @@
-# Dial picker in Brutal
+# Dial picker in Brutalism
 
 A dial picker sets a number by turning a knob, as on a thermostat.
 
@@ -10,7 +10,7 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/brutal.md) for a number people know and type.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/brutal.md) for a reading people can’t change.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Set the thermostat
 

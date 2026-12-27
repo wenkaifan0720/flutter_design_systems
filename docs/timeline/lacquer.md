@@ -1,4 +1,4 @@
-# Timeline in Lacquer
+# Timeline in Art Deco
 
 A timeline lists events in the order they happened.
 
@@ -9,7 +9,7 @@ A timeline lists events in the order they happened.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/lacquer.md) for the steps of a task still to be done.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/lacquer.md) for a value that changes over time.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Track a parcel
 

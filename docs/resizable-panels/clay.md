@@ -1,4 +1,4 @@
-# Resizable panels in Clay
+# Resizable panels in Claymorphism
 
 Resizable panels are two panes with an edge between them that people can move.
 
@@ -9,7 +9,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/clay.md) for details that come and go.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/clay.md) for one view at a time.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Resize the panes
 

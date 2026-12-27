@@ -1,4 +1,4 @@
-# Date picker in Clay
+# Date picker in Claymorphism
 
 A date picker takes one day, chosen from a calendar or typed.
 
@@ -10,7 +10,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/clay.md) for a day and a time together.
 - [Inline calendar](https://wenkaifan0720.github.io/flutter_design_systems/docs/calendar/clay.md) for a month that stays in view.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Set a due date
 

@@ -1,4 +1,4 @@
-# Switch in Material Expressive
+# Switch in Material 3 Expressive
 
 A switch turns one setting on or off, at once.
 
@@ -9,7 +9,7 @@ A switch turns one setting on or off, at once.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/material_expressive.md) for a choice in a form that is sent later.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/material_expressive.md) for a setting with more than two answers.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Set reminders
 

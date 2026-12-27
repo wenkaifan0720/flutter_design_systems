@@ -1,4 +1,4 @@
-# Text field in Material Expressive
+# Text field in Material 3 Expressive
 
 A text field takes an answer of a few words on one line.
 
@@ -10,7 +10,7 @@ A text field takes an answer of a few words on one line.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/material_expressive.md) when the possible answers are known.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/material_expressive.md) for finding something in a list.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Name a draft
 

@@ -1,4 +1,4 @@
-# Description list in Frosted
+# Description list in Frosted Glass
 
 A description list sets labels and their values in pairs.
 
@@ -10,7 +10,7 @@ A description list sets labels and their values in pairs.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/frosted.md) for values people can change.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/frosted.md) for the one figure that matters most.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Inspect a booking
 

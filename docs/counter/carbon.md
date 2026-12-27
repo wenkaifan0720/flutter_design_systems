@@ -1,4 +1,4 @@
-# Counter in Carbon
+# Counter in IBM Carbon
 
 A counter rolls from one number to the next, digit by digit.
 
@@ -9,7 +9,7 @@ A counter rolls from one number to the next, digit by digit.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/carbon.md) for a figure with its name and its change over time.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/carbon.md) for a small number beside a name.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose tickets
 

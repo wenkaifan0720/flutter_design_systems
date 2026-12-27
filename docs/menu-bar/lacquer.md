@@ -1,4 +1,4 @@
-# Menu bar in Lacquer
+# Menu bar in Art Deco
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,7 +10,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/lacquer.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/lacquer.md) for finding a command by its name.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Run an editing command
 

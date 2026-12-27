@@ -1,4 +1,4 @@
-# Table in Cyberdeck
+# Table in Cyberpunk
 
 A table sets the same facts of several items side by side.
 
@@ -10,7 +10,7 @@ A table sets the same facts of several items side by side.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/cyberdeck.md) for the facts of one item.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/cyberdeck.md) for items with one or two facts.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Compare costs
 

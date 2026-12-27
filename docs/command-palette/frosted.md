@@ -1,4 +1,4 @@
-# Command palette in Frosted
+# Command palette in Frosted Glass
 
 A command palette finds a command by its name and runs it.
 
@@ -9,7 +9,7 @@ A command palette finds a command by its name and runs it.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/frosted.md) for showing which commands there are.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/frosted.md) for finding an item in a list.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Find a note command
 

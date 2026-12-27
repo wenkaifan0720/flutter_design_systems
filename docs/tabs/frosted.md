@@ -1,4 +1,4 @@
-# Tabs in Frosted
+# Tabs in Frosted Glass
 
 Tabs switch between the sections of one page.
 
@@ -10,7 +10,7 @@ Tabs switch between the sections of one page.
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/frosted.md) for the main places of an app.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/frosted.md) for sections people read one below the other.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Switch sections
 

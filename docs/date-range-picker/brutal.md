@@ -1,4 +1,4 @@
-# Date range picker in Brutal
+# Date range picker in Brutalism
 
 A date range picker takes a first and a last day.
 
@@ -9,7 +9,7 @@ A date range picker takes a first and a last day.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/brutal.md) for a single day.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/brutal.md) for a lowest and a highest number.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Book a date range
 

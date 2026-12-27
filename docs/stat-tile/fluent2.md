@@ -1,4 +1,4 @@
-# Stat tile in Fluent 2
+# Stat tile in Fluent
 
 A stat tile shows one figure with its name, and often its change.
 
@@ -10,7 +10,7 @@ A stat tile shows one figure with its name, and often its change.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/fluent2.md) for many facts of one thing.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/fluent2.md) for a small number beside a name.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read the week's figures
 

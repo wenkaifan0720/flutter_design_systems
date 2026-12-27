@@ -1,4 +1,4 @@
-# Toolbar in Fluent 2
+# Toolbar in Fluent
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,7 +10,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/fluent2.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/fluent2.md) for the title and the actions of a page.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Format a note
 

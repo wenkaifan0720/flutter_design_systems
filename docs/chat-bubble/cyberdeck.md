@@ -1,4 +1,4 @@
-# Chat bubble in Cyberdeck
+# Chat bubble in Cyberpunk
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
@@ -10,7 +10,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/cyberdeck.md) for events that are not messages.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cyberdeck.md) for words that are still being written.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read a conversation
 

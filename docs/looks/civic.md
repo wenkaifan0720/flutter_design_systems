@@ -2,7 +2,7 @@
 
 A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
 
-General: for apps that follow an established design language.
+Distinctive: for apps that want to stand out.
 
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui)
 - Source: [packages/civic_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/civic_ui)

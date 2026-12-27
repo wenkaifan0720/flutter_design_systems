@@ -1,4 +1,4 @@
-# Scroll area in Cyberdeck
+# Scroll area in Cyberpunk
 
 A scroll area keeps long content in a part of the page that scrolls by itself.
 
@@ -10,7 +10,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/cyberdeck.md) for a few items people look at one at a time.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cyberdeck.md) for rows that keep coming at the end, such as a chat.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Browse the stops
 

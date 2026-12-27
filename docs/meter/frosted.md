@@ -1,4 +1,4 @@
-# Meter in Frosted
+# Meter in Frosted Glass
 
 A meter shows how much of a limited amount is in use.
 
@@ -9,7 +9,7 @@ A meter shows how much of a limited amount is in use.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/frosted.md) for a task that comes to an end.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/frosted.md) for one reading shown large.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Check room capacity
 

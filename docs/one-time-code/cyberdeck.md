@@ -1,4 +1,4 @@
-# One-time code in Cyberdeck
+# One-time code in Cyberpunk
 
 A one-time code field takes a code of a known length, with a place for each character.
 
@@ -9,7 +9,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - [Password field](https://wenkaifan0720.github.io/flutter_design_systems/docs/password-field/cyberdeck.md) for a secret people keep.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cyberdeck.md) for a code whose length can differ.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Enter a code
 

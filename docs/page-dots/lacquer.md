@@ -1,4 +1,4 @@
-# Page indicator dots in Lacquer
+# Page indicator dots in Art Deco
 
 Page dots show how many pages a short series has, and which is in view.
 
@@ -9,7 +9,7 @@ Page dots show how many pages a short series has, and which is in view.
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/lacquer.md) for a long list.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/lacquer.md) for steps that have names.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Browse three pages
 

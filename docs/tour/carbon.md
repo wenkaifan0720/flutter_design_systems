@@ -1,4 +1,4 @@
-# Tour in Carbon
+# Tour in IBM Carbon
 
 A tour leads people through a screen, one part at a time.
 
@@ -9,7 +9,7 @@ A tour leads people through a screen, one part at a time.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/carbon.md) for a hint that is always there.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/carbon.md) for a note about one thing.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Take a quick tour
 

@@ -1,4 +1,4 @@
-# Table in Lacquer
+# Table in Art Deco
 
 A table sets the same facts of several items side by side.
 
@@ -10,7 +10,7 @@ A table sets the same facts of several items side by side.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/lacquer.md) for the facts of one item.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/lacquer.md) for items with one or two facts.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Compare costs
 

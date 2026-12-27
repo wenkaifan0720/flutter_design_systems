@@ -1,4 +1,4 @@
-# Line chart in Material Expressive
+# Line chart in Material 3 Expressive
 
 A line chart shows how a value rises and falls over time.
 
@@ -10,7 +10,7 @@ A line chart shows how a value rises and falls over time.
 - [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/material_expressive.md) for an amount that adds up.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/material_expressive.md) for the direction alone, beside a figure.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Compare daily balances
 

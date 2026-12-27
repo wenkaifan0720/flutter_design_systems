@@ -1,4 +1,4 @@
-# Number field in Clay
+# Number field in Claymorphism
 
 A number field takes a number, typed or changed in steps.
 
@@ -10,7 +10,7 @@ A number field takes a number, typed or changed in steps.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/clay.md) for a value people look for on a scale, such as a weight.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md) for digits that are not an amount, such as a phone number.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a quantity
 

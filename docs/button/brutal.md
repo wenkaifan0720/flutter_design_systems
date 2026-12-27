@@ -1,4 +1,4 @@
-# Button in Brutal
+# Button in Brutalism
 
 A button runs an action on the current screen.
 
@@ -10,7 +10,7 @@ A button runs an action on the current screen.
 - [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/brutal.md) where there is no room for words and everyone knows the symbol.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/brutal.md) for an action that comes in a few variants.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Save a draft
 

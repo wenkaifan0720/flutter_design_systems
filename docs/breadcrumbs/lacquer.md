@@ -1,4 +1,4 @@
-# Breadcrumbs in Lacquer
+# Breadcrumbs in Art Deco
 
 Breadcrumbs show where a page lies and lead back to the levels above it.
 
@@ -9,7 +9,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/lacquer.md) to show the other folders too.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/lacquer.md) for the steps of a task.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Go up to a parent folder
 

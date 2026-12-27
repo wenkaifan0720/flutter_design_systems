@@ -1,4 +1,4 @@
-# Popover in Clay
+# Popover in Claymorphism
 
 A popover is a small panel beside the thing that opened it.
 
@@ -10,7 +10,7 @@ A popover is a small panel beside the thing that opened it.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/clay.md) for a list of commands.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md) when the app needs an answer before anything else.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read sharing details
 

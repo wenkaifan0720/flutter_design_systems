@@ -1,4 +1,4 @@
-# Dialog in Lacquer
+# Dialog in Art Deco
 
 A dialog puts one message or decision in front of the screen, which waits until it is closed.
 
@@ -10,7 +10,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/lacquer.md) for a short task or a few details, above all on a phone.
 - [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast/lacquer.md) to say that something is done.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read draft details
 

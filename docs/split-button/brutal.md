@@ -1,4 +1,4 @@
-# Split button in Brutal
+# Split button in Brutalism
 
 A split button joins an action with a menu of its variants.
 
@@ -9,7 +9,7 @@ A split button joins an action with a menu of its variants.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md) for an action without variants.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/brutal.md) when no variant is wanted more than the others.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose how to save
 

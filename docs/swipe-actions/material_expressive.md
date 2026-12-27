@@ -1,4 +1,4 @@
-# Swipe actions in Material Expressive
+# Swipe actions in Material 3 Expressive
 
 Swipe actions are commands that appear when a row is pulled aside.
 
@@ -9,7 +9,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/material_expressive.md) for more commands, or longer names.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/material_expressive.md) for commands behind a button people can see.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Archive a note
 
@@ -89,6 +89,6 @@ API: [ExpressiveSwipeActions](https://pub.dev/documentation/material_expressive_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material Expressive places an Archive note button after the row.
+- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material 3 Expressive places an Archive note button after the row.
 - **Screen readers.** Inspect the named actions on the row. Archiving replaces it with a restore button, which also identifies the result.
 - **Direction and type.** Swipe toward the left in LTR and the right in RTL. Compare the revealed action at normal and large text sizes.

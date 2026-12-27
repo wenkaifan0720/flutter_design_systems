@@ -1,4 +1,4 @@
-# Tree view in Carbon
+# Tree view in IBM Carbon
 
 A tree view shows items within items, which open and close in place.
 
@@ -10,7 +10,7 @@ A tree view shows items within items, which open and close in place.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/carbon.md) for a single level.
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/carbon.md) for the main places of an app.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Browse folders
 

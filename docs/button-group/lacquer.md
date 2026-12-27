@@ -1,4 +1,4 @@
-# Button group in Lacquer
+# Button group in Art Deco
 
 A button group joins a few buttons that act on the same thing.
 
@@ -10,7 +10,7 @@ A button group joins a few buttons that act on the same thing.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/lacquer.md) for a longer set of tools.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/lacquer.md) for one main action and its variants.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Adjust zoom
 

@@ -1,4 +1,4 @@
-# Count badge in Fluent 2
+# Count badge in Fluent
 
 A count badge shows a small number beside a name or a symbol.
 
@@ -9,7 +9,7 @@ A count badge shows a small number beside a name or a symbol.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/fluent2.md) for a word.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/fluent2.md) for a figure that matters by itself.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read messages
 

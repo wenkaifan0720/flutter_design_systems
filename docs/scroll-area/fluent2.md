@@ -1,4 +1,4 @@
-# Scroll area in Fluent 2
+# Scroll area in Fluent
 
 A scroll area keeps long content in a part of the page that scrolls by itself.
 
@@ -10,7 +10,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/fluent2.md) for a few items people look at one at a time.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/fluent2.md) for rows that keep coming at the end, such as a chat.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Browse the stops
 

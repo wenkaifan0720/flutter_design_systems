@@ -1,4 +1,4 @@
-# Tabs in Brutal
+# Tabs in Brutalism
 
 Tabs switch between the sections of one page.
 
@@ -10,7 +10,7 @@ Tabs switch between the sections of one page.
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/brutal.md) for the main places of an app.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/brutal.md) for sections people read one below the other.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Switch sections
 

@@ -1,4 +1,4 @@
-# Avatar group in Brutal
+# Avatar group in Brutalism
 
 An avatar group shows several people in little room.
 
@@ -9,7 +9,7 @@ An avatar group shows several people in little room.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/brutal.md) for one person.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) when people need the names.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Invite a reviewer
 

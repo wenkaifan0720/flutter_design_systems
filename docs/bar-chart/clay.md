@@ -1,4 +1,4 @@
-# Bar chart in Clay
+# Bar chart in Claymorphism
 
 A bar chart compares amounts by the length of their bars.
 
@@ -10,7 +10,7 @@ A bar chart compares amounts by the length of their bars.
 - [Pie or donut chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/pie-chart/clay.md) for the parts of a whole.
 - [Heatmap](https://wenkaifan0720.github.io/flutter_design_systems/docs/heatmap/clay.md) for amounts in rows and columns.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Compare monthly orders
 

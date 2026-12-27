@@ -1,4 +1,4 @@
-# Number field in Fluent 2
+# Number field in Fluent
 
 A number field takes a number, typed or changed in steps.
 
@@ -10,7 +10,7 @@ A number field takes a number, typed or changed in steps.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/fluent2.md) for a value people look for on a scale, such as a weight.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md) for digits that are not an amount, such as a phone number.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose a quantity
 

@@ -1,4 +1,4 @@
-# Number field in Material Expressive
+# Number field in Material 3 Expressive
 
 A number field takes a number, typed or changed in steps.
 
@@ -10,7 +10,7 @@ A number field takes a number, typed or changed in steps.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/material_expressive.md) for a value people look for on a scale, such as a weight.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md) for digits that are not an amount, such as a phone number.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose a quantity
 

@@ -1,4 +1,4 @@
-# Pull to refresh in Cyberdeck
+# Pull to refresh in Cyberpunk
 
 Pull to refresh loads a list again when people pull it down from the top.
 
@@ -8,7 +8,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md) on a desktop, where nobody pulls a page.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Update the board
 

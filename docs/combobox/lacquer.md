@@ -1,4 +1,4 @@
-# Combobox in Lacquer
+# Combobox in Art Deco
 
 A combobox is a field that suggests matching items from a list as people type.
 
@@ -10,7 +10,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/lacquer.md) for several answers.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/lacquer.md) for narrowing a list on the page.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Find a city
 

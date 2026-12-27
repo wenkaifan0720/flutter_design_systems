@@ -1,4 +1,4 @@
-# One-time code in Lacquer
+# One-time code in Art Deco
 
 A one-time code field takes a code of a known length, with a place for each character.
 
@@ -9,7 +9,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - [Password field](https://wenkaifan0720.github.io/flutter_design_systems/docs/password-field/lacquer.md) for a secret people keep.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for a code whose length can differ.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Enter a code
 

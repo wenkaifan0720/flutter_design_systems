@@ -1,4 +1,4 @@
-# Count badge in Carbon
+# Count badge in IBM Carbon
 
 A count badge shows a small number beside a name or a symbol.
 
@@ -9,7 +9,7 @@ A count badge shows a small number beside a name or a symbol.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/carbon.md) for a word.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/carbon.md) for a figure that matters by itself.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read messages
 

@@ -1,4 +1,4 @@
-# Swap in Frosted
+# Swap in Frosted Glass
 
 A swap changes a word, an icon or another small piece where it stands, and its width follows.
 
@@ -10,7 +10,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/frosted.md) for a number that goes up and down.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/frosted.md) for the state of a piece of work.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Follow a maker
 

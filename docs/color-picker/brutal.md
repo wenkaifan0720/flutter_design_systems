@@ -1,4 +1,4 @@
-# Color picker in Brutal
+# Color picker in Brutalism
 
 A colour picker takes a colour and shows its hex code.
 
@@ -8,7 +8,7 @@ A colour picker takes a colour and shows its hex code.
 
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/brutal.md) for a few set colours.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a colour
 

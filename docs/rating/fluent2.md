@@ -1,4 +1,4 @@
-# Rating in Fluent 2
+# Rating in Fluent
 
 A rating gives a mark on a short scale, such as one to five stars.
 
@@ -9,7 +9,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/fluent2.md) for answers that have names.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/fluent2.md) for a value anywhere between two ends.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Rate a guide
 

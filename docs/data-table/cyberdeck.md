@@ -1,4 +1,4 @@
-# Data table in Cyberdeck
+# Data table in Cyberpunk
 
 A data table is a table whose rows people can sort.
 
@@ -9,7 +9,7 @@ A data table is a table whose rows people can sort.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/cyberdeck.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/cyberdeck.md) for items people open one by one.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Sort the stock list
 

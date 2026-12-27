@@ -1,4 +1,4 @@
-# Sparkline in Brutal
+# Sparkline in Brutalism
 
 A sparkline is a small line without axes that shows where a value is heading.
 
@@ -9,7 +9,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/brutal.md) when people need to read the values.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/brutal.md) for the figure itself.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read a five-day trend
 

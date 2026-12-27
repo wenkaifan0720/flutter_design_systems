@@ -1,4 +1,4 @@
-# Menu in Frosted
+# Menu in Frosted Glass
 
 A menu is a list of commands or choices that opens from a button.
 
@@ -10,7 +10,7 @@ A menu is a list of commands or choices that opens from a button.
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/frosted.md) for the commands on one item on a phone.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/frosted.md) for a note or a control of another kind.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a sort order
 

@@ -1,4 +1,4 @@
-# Data table in Lacquer
+# Data table in Art Deco
 
 A data table is a table whose rows people can sort.
 
@@ -9,7 +9,7 @@ A data table is a table whose rows people can sort.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/lacquer.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/lacquer.md) for items people open one by one.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Sort the stock list
 

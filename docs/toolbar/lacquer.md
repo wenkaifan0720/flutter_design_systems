@@ -1,4 +1,4 @@
-# Toolbar in Lacquer
+# Toolbar in Art Deco
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,11 +10,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/lacquer.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/lacquer.md) for the title and the actions of a page.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Format a note
 
-The bold, italic and underline keys are Lacquer icon buttons, brass while on (`selected`).
+The bold, italic and underline keys are icon buttons, brass while on (`selected`).
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';

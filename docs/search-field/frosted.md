@@ -1,4 +1,4 @@
-# Search field in Frosted
+# Search field in Frosted Glass
 
 A search field narrows a list to what matches the words typed into it.
 
@@ -10,7 +10,7 @@ A search field narrows a list to what matches the words typed into it.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/frosted.md) for finding a command by its name.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md) for an answer that is kept.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Find a title
 

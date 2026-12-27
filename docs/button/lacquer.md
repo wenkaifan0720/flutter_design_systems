@@ -1,4 +1,4 @@
-# Button in Lacquer
+# Button in Art Deco
 
 A button runs an action on the current screen.
 
@@ -10,7 +10,7 @@ A button runs an action on the current screen.
 - [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/lacquer.md) where there is no room for words and everyone knows the symbol.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/lacquer.md) for an action that comes in a few variants.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Save a draft
 

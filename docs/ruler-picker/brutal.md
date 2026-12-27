@@ -1,4 +1,4 @@
-# Ruler picker in Brutal
+# Ruler picker in Brutalism
 
 A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
 
@@ -9,7 +9,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/brutal.md) for a short range, or a rough value.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/brutal.md) for a number people know and type.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Set your weight
 

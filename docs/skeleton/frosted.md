@@ -1,4 +1,4 @@
-# Skeleton in Frosted
+# Skeleton in Frosted Glass
 
 A skeleton shows the shape of content that is still loading.
 
@@ -10,7 +10,7 @@ A skeleton shows the shape of content that is still loading.
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/frosted.md) when there is nothing to load yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/frosted.md) when loading failed.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Load file details
 

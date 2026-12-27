@@ -1,4 +1,4 @@
-# Heatmap in Material Expressive
+# Heatmap in Material 3 Expressive
 
 A heatmap shows amounts as colours in a grid of rows and columns.
 
@@ -9,7 +9,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/material_expressive.md) for comparing a few amounts exactly.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/material_expressive.md) for the figures themselves.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read a week of activity
 

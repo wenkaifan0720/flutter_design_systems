@@ -1,4 +1,4 @@
-# App bar in Brutal
+# App bar in Brutalism
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/brutal.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/brutal.md) for the name of one part of a page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Save a note from the app bar
 

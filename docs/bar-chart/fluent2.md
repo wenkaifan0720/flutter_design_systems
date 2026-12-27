@@ -1,4 +1,4 @@
-# Bar chart in Fluent 2
+# Bar chart in Fluent
 
 A bar chart compares amounts by the length of their bars.
 
@@ -10,7 +10,7 @@ A bar chart compares amounts by the length of their bars.
 - [Pie or donut chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/pie-chart/fluent2.md) for the parts of a whole.
 - [Heatmap](https://wenkaifan0720.github.io/flutter_design_systems/docs/heatmap/fluent2.md) for amounts in rows and columns.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Compare monthly orders
 

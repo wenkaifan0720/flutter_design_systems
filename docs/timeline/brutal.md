@@ -1,4 +1,4 @@
-# Timeline in Brutal
+# Timeline in Brutalism
 
 A timeline lists events in the order they happened.
 
@@ -9,7 +9,7 @@ A timeline lists events in the order they happened.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/brutal.md) for the steps of a task still to be done.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/brutal.md) for a value that changes over time.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Track a parcel
 

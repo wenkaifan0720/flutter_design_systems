@@ -1,4 +1,4 @@
-# Grouped list in Lacquer
+# Grouped list in Art Deco
 
 A grouped list puts rows that belong together under one name.
 
@@ -10,7 +10,7 @@ A grouped list puts rows that belong together under one name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/lacquer.md) for content that isn’t a list.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/lacquer.md) for a name above anything else.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose a delivery channel
 

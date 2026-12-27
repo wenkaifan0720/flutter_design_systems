@@ -1,4 +1,4 @@
-# Resizable panels in Frosted
+# Resizable panels in Frosted Glass
 
 Resizable panels are two panes with an edge between them that people can move.
 
@@ -9,7 +9,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/frosted.md) for details that come and go.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/frosted.md) for one view at a time.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Resize the panes
 

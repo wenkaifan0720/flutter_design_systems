@@ -1,4 +1,4 @@
-# Navigation rail in Clay
+# Navigation rail in Claymorphism
 
 A navigation rail keeps the main places of an app in a narrow column at the side.
 
@@ -10,7 +10,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/clay.md) for more places, or longer names.
 - [App shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/clay.md) to change between them as the window changes.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Navigate along a rail
 

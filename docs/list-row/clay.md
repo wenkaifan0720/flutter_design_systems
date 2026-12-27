@@ -1,4 +1,4 @@
-# List row in Clay
+# List row in Claymorphism
 
 A list row shows one item of a list: its name, and a second line where needed.
 
@@ -10,7 +10,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/clay.md) for rows that belong under one name.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/clay.md) for comparing several facts of each item.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read a message
 

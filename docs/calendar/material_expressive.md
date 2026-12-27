@@ -1,4 +1,4 @@
-# Inline calendar in Material Expressive
+# Inline calendar in Material 3 Expressive
 
 An inline calendar keeps a month on the page, where people choose a day.
 
@@ -8,7 +8,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/material_expressive.md) for a date in a form.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose a day on the calendar
 

@@ -1,4 +1,4 @@
-# Number field in Lacquer
+# Number field in Art Deco
 
 A number field takes a number, typed or changed in steps.
 
@@ -10,7 +10,7 @@ A number field takes a number, typed or changed in steps.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/lacquer.md) for a value people look for on a scale, such as a weight.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for digits that are not an amount, such as a phone number.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose a quantity
 

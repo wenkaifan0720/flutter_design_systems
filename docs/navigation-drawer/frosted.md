@@ -1,4 +1,4 @@
-# Navigation drawer in Frosted
+# Navigation drawer in Frosted Glass
 
 A navigation drawer lists the places of an app at the side, with room for full names.
 
@@ -10,7 +10,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/frosted.md) on a phone, for three to five places.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/frosted.md) for folders within folders.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose from a sidebar
 

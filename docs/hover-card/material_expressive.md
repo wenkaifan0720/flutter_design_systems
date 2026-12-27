@@ -1,4 +1,4 @@
-# Hover card in Material Expressive
+# Hover card in Material 3 Expressive
 
 A hover card previews what is behind a name while someone points at it.
 
@@ -9,11 +9,11 @@ A hover card previews what is behind a name while someone points at it.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/material_expressive.md) for a few words about a control.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/material_expressive.md) for something people open with a press.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Preview a file owner
 
-Not in Material Expressive: shadcn's hover card; Material has none: a rich tooltip carries what one would
+Not in Material 3 Expressive: shadcn's hover card; Material has none: a rich tooltip carries what one would
 
 ## Shared behaviour
 

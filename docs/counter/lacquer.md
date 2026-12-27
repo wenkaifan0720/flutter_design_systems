@@ -1,4 +1,4 @@
-# Counter in Lacquer
+# Counter in Art Deco
 
 A counter rolls from one number to the next, digit by digit.
 
@@ -9,7 +9,7 @@ A counter rolls from one number to the next, digit by digit.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/lacquer.md) for a figure with its name and its change over time.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/lacquer.md) for a small number beside a name.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose tickets
 

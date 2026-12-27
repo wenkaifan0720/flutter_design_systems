@@ -1,4 +1,4 @@
-# Rating in Lacquer
+# Rating in Art Deco
 
 A rating gives a mark on a short scale, such as one to five stars.
 
@@ -9,7 +9,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/lacquer.md) for answers that have names.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/lacquer.md) for a value anywhere between two ends.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Rate a guide
 

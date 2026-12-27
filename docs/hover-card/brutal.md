@@ -1,4 +1,4 @@
-# Hover card in Brutal
+# Hover card in Brutalism
 
 A hover card previews what is behind a name while someone points at it.
 
@@ -9,7 +9,7 @@ A hover card previews what is behind a name while someone points at it.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/brutal.md) for a few words about a control.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/brutal.md) for something people open with a press.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Preview a file owner
 

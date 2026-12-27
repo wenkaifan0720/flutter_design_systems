@@ -1,4 +1,4 @@
-# Pie or donut chart in Cyberdeck
+# Pie or donut chart in Cyberpunk
 
 A pie or donut chart shows how a whole is divided.
 
@@ -9,7 +9,7 @@ A pie or donut chart shows how a whole is divided.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/cyberdeck.md) for more parts, or parts of nearly the same size.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/cyberdeck.md) for one part of a whole.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Compare budget shares
 

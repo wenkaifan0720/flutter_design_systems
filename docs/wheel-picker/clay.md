@@ -1,4 +1,4 @@
-# Wheel picker in Clay
+# Wheel picker in Claymorphism
 
 A wheel picker turns through a list of values, one step at a time.
 
@@ -10,7 +10,7 @@ A wheel picker turns through a list of values, one step at a time.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/clay.md) for a number in a long range.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/clay.md) for a time of day.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a day with a wheel
 

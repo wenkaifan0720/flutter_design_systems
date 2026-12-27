@@ -1,4 +1,4 @@
-# Menu in Clay
+# Menu in Claymorphism
 
 A menu is a list of commands or choices that opens from a button.
 
@@ -10,7 +10,7 @@ A menu is a list of commands or choices that opens from a button.
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/clay.md) for the commands on one item on a phone.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/clay.md) for a note or a control of another kind.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a sort order
 

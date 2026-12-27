@@ -1,4 +1,4 @@
-# Password field in Lacquer
+# Password field in Art Deco
 
 A password field hides what is typed into it, and shows it when asked.
 
@@ -9,7 +9,7 @@ A password field hides what is typed into it, and shows it when asked.
 - [One-time code](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/lacquer.md) for a code that is used once.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for anything that need not be hidden.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Check your typing
 

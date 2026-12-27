@@ -1,4 +1,4 @@
-# Tooltip in Carbon
+# Tooltip in IBM Carbon
 
 A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
 
@@ -9,7 +9,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/carbon.md) for a note that has to be read, or that holds a control.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/carbon.md) for help with filling in a field.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Explain a bookmark
 

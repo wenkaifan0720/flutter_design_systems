@@ -1,4 +1,4 @@
-# Split button in Clay
+# Split button in Claymorphism
 
 A split button joins an action with a menu of its variants.
 
@@ -9,7 +9,7 @@ A split button joins an action with a menu of its variants.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md) for an action without variants.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/clay.md) when no variant is wanted more than the others.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose how to save
 

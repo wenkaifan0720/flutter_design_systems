@@ -1,4 +1,4 @@
-# Popover in Material Expressive
+# Popover in Material 3 Expressive
 
 A popover is a small panel beside the thing that opened it.
 
@@ -10,7 +10,7 @@ A popover is a small panel beside the thing that opened it.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/material_expressive.md) for a list of commands.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md) when the app needs an answer before anything else.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read sharing details
 

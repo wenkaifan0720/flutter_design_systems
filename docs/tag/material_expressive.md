@@ -1,4 +1,4 @@
-# Tag in Material Expressive
+# Tag in Material 3 Expressive
 
 A tag is a word or two that says what state or kind an item is.
 
@@ -10,7 +10,7 @@ A tag is a word or two that says what state or kind an item is.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/material_expressive.md) for a filter people press.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/material_expressive.md) for a state of the whole page.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Label a draft
 

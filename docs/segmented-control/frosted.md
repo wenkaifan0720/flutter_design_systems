@@ -1,4 +1,4 @@
-# Segmented control in Frosted
+# Segmented control in Frosted Glass
 
 A segmented control is a row of short options, one of which is always on.
 
@@ -10,7 +10,7 @@ A segmented control is a row of short options, one of which is always on.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/frosted.md) for an answer in a form.
 - [Toggle group](https://wenkaifan0720.github.io/flutter_design_systems/docs/toggle-group/frosted.md) for options that can be on together.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a reporting period
 

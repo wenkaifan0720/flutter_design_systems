@@ -1,4 +1,4 @@
-# One-time code in Frosted
+# One-time code in Frosted Glass
 
 A one-time code field takes a code of a known length, with a place for each character.
 
@@ -9,7 +9,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - [Password field](https://wenkaifan0720.github.io/flutter_design_systems/docs/password-field/frosted.md) for a secret people keep.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md) for a code whose length can differ.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Enter a code
 

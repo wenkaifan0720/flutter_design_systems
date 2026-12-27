@@ -1,4 +1,4 @@
-# Carousel in Material Expressive
+# Carousel in Material 3 Expressive
 
 A carousel shows a short series of items that people move through sideways.
 
@@ -10,7 +10,7 @@ A carousel shows a short series of items that people move through sideways.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/material_expressive.md) for a long list.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/material_expressive.md) for the marks alone.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Browse the rooms
 

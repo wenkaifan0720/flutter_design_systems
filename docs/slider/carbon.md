@@ -1,4 +1,4 @@
-# Slider in Carbon
+# Slider in IBM Carbon
 
 A slider sets a value by moving a handle along a track.
 
@@ -10,7 +10,7 @@ A slider sets a value by moving a handle along a track.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/carbon.md) for a lowest and a highest value.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/carbon.md) for a value people know from a knob, such as the temperature of a room.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Set the volume
 

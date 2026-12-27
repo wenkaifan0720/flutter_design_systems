@@ -1,4 +1,4 @@
-# Navigation rail in Brutal
+# Navigation rail in Brutalism
 
 A navigation rail keeps the main places of an app in a narrow column at the side.
 
@@ -10,7 +10,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/brutal.md) for more places, or longer names.
 - [App shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/brutal.md) to change between them as the window changes.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Navigate along a rail
 

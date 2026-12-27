@@ -1,4 +1,4 @@
-# Link in Carbon
+# Link in IBM Carbon
 
 A link is text that takes people somewhere else.
 
@@ -8,7 +8,7 @@ A link is text that takes people somewhere else.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/carbon.md) for something that happens on this screen.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read the guide
 

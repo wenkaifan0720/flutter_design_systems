@@ -1,4 +1,4 @@
-# Navigation drawer in Material Expressive
+# Navigation drawer in Material 3 Expressive
 
 A navigation drawer lists the places of an app at the side, with room for full names.
 
@@ -10,7 +10,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/material_expressive.md) on a phone, for three to five places.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/material_expressive.md) for folders within folders.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose from a sidebar
 

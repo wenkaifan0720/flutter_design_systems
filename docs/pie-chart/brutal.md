@@ -1,4 +1,4 @@
-# Pie or donut chart in Brutal
+# Pie or donut chart in Brutalism
 
 A pie or donut chart shows how a whole is divided.
 
@@ -9,7 +9,7 @@ A pie or donut chart shows how a whole is divided.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/brutal.md) for more parts, or parts of nearly the same size.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/brutal.md) for one part of a whole.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Compare budget shares
 

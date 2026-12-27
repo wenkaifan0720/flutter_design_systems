@@ -1,4 +1,4 @@
-# Bar chart in Carbon
+# Bar chart in IBM Carbon
 
 A bar chart compares amounts by the length of their bars.
 
@@ -10,7 +10,7 @@ A bar chart compares amounts by the length of their bars.
 - [Pie or donut chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/pie-chart/carbon.md) for the parts of a whole.
 - [Heatmap](https://wenkaifan0720.github.io/flutter_design_systems/docs/heatmap/carbon.md) for amounts in rows and columns.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Compare monthly orders
 

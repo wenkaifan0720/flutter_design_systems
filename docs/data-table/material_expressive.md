@@ -1,4 +1,4 @@
-# Data table in Material Expressive
+# Data table in Material 3 Expressive
 
 A data table is a table whose rows people can sort.
 
@@ -9,7 +9,7 @@ A data table is a table whose rows people can sort.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/material_expressive.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material_expressive.md) for items people open one by one.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Sort the stock list
 

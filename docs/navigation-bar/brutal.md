@@ -1,4 +1,4 @@
-# Bottom navigation bar in Brutal
+# Bottom navigation bar in Brutalism
 
 A bottom navigation bar keeps the main places of an app within reach of the thumb.
 
@@ -10,7 +10,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/brutal.md) for more places than fit.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/brutal.md) for the sections of one page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Switch destinations
 

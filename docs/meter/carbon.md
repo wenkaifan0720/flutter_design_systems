@@ -1,4 +1,4 @@
-# Meter in Carbon
+# Meter in IBM Carbon
 
 A meter shows how much of a limited amount is in use.
 
@@ -9,7 +9,7 @@ A meter shows how much of a limited amount is in use.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/carbon.md) for a task that comes to an end.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/carbon.md) for one reading shown large.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Check room capacity
 

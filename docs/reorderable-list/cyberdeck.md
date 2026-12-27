@@ -1,4 +1,4 @@
-# Reorderable list in Cyberdeck
+# Reorderable list in Cyberpunk
 
 A reorderable list lets people put its rows in their own order.
 
@@ -10,7 +10,7 @@ A reorderable list lets people put its rows in their own order.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/cyberdeck.md) for rows in a fixed order.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/cyberdeck.md) for rows that come and go by themselves.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Order the stops
 

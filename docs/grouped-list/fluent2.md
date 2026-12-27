@@ -1,4 +1,4 @@
-# Grouped list in Fluent 2
+# Grouped list in Fluent
 
 A grouped list puts rows that belong together under one name.
 
@@ -10,7 +10,7 @@ A grouped list puts rows that belong together under one name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/fluent2.md) for content that isn’t a list.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/fluent2.md) for a name above anything else.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose a delivery channel
 

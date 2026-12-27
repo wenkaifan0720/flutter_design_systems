@@ -1,4 +1,4 @@
-# Animated rows in Material Expressive
+# Animated rows in Material 3 Expressive
 
 Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
 
@@ -10,7 +10,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material_expressive.md) for rows that keep coming at the end, such as a chat.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material_expressive.md) for a list that stays as it is.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Pack a bag
 

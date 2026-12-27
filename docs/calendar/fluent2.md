@@ -1,4 +1,4 @@
-# Inline calendar in Fluent 2
+# Inline calendar in Fluent
 
 An inline calendar keeps a month on the page, where people choose a day.
 
@@ -8,7 +8,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/fluent2.md) for a date in a form.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose a day on the calendar
 

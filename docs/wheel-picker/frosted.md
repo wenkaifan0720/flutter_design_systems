@@ -1,4 +1,4 @@
-# Wheel picker in Frosted
+# Wheel picker in Frosted Glass
 
 A wheel picker turns through a list of values, one step at a time.
 
@@ -10,7 +10,7 @@ A wheel picker turns through a list of values, one step at a time.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/frosted.md) for a number in a long range.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/frosted.md) for a time of day.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a day with a wheel
 

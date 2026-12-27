@@ -1,4 +1,4 @@
-# Button group in Material Expressive
+# Button group in Material 3 Expressive
 
 A button group joins a few buttons that act on the same thing.
 
@@ -10,7 +10,7 @@ A button group joins a few buttons that act on the same thing.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material_expressive.md) for a longer set of tools.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/material_expressive.md) for one main action and its variants.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Adjust zoom
 

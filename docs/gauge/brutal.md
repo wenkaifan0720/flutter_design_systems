@@ -1,4 +1,4 @@
-# Gauge in Brutal
+# Gauge in Brutalism
 
 A gauge shows one reading between a lowest and a highest value, as on a dial.
 
@@ -10,7 +10,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/brutal.md) for a value people set.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress/brutal.md) for a task that is running.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Check storage use
 

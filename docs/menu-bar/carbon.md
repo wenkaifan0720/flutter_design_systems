@@ -1,4 +1,4 @@
-# Menu bar in Carbon
+# Menu bar in IBM Carbon
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,7 +10,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/carbon.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/carbon.md) for finding a command by its name.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Run an editing command
 

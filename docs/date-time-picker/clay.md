@@ -1,4 +1,4 @@
-# Date-time picker in Clay
+# Date-time picker in Claymorphism
 
 A date-time picker takes a day and a time as one answer.
 
@@ -9,7 +9,7 @@ A date-time picker takes a day and a time as one answer.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/clay.md) when the time doesn’t matter.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/clay.md) for a time that is the same every day.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Schedule a call
 

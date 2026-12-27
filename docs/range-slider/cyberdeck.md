@@ -1,4 +1,4 @@
-# Range slider in Cyberdeck
+# Range slider in Cyberpunk
 
 A range slider sets a lowest and a highest value on one track.
 
@@ -9,7 +9,7 @@ A range slider sets a lowest and a highest value on one track.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/cyberdeck.md) for a single value.
 - [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker/cyberdeck.md) for a first and a last day.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Choose a price range
 

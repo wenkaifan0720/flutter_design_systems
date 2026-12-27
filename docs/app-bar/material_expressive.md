@@ -1,4 +1,4 @@
-# App bar in Material Expressive
+# App bar in Material 3 Expressive
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/material_expressive.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/material_expressive.md) for the name of one part of a page.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Save a note from the app bar
 

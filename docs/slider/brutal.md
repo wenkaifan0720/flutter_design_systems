@@ -1,4 +1,4 @@
-# Slider in Brutal
+# Slider in Brutalism
 
 A slider sets a value by moving a handle along a track.
 
@@ -10,7 +10,7 @@ A slider sets a value by moving a handle along a track.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/brutal.md) for a lowest and a highest value.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/brutal.md) for a value people know from a knob, such as the temperature of a room.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Set the volume
 

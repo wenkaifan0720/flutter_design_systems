@@ -1,4 +1,4 @@
-# Segmented control in Cyberdeck
+# Segmented control in Cyberpunk
 
 A segmented control is a row of short options, one of which is always on.
 
@@ -10,7 +10,7 @@ A segmented control is a row of short options, one of which is always on.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/cyberdeck.md) for an answer in a form.
 - [Toggle group](https://wenkaifan0720.github.io/flutter_design_systems/docs/toggle-group/cyberdeck.md) for options that can be on together.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Choose a reporting period
 

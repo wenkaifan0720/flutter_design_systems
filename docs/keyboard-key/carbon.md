@@ -1,10 +1,10 @@
-# Keyboard key in Carbon
+# Keyboard key in IBM Carbon
 
 A keyboard key label shows which key runs a command.
 
 **Use it** beside the name of a command that has a shortcut.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Reset a counter
 

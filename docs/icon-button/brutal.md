@@ -1,4 +1,4 @@
-# Icon button in Brutal
+# Icon button in Brutalism
 
 An icon button is a button with a symbol in place of words.
 
@@ -9,7 +9,7 @@ An icon button is a button with a symbol in place of words.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md) when the symbol alone could be misread.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/brutal.md) for a whole set of tools.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Add a day
 

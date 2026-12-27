@@ -1,4 +1,4 @@
-# Data table in Brutal
+# Data table in Brutalism
 
 A data table is a table whose rows people can sort.
 
@@ -9,7 +9,7 @@ A data table is a table whose rows people can sort.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/brutal.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for items people open one by one.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Sort the stock list
 

@@ -1,4 +1,4 @@
-# Chips in Lacquer
+# Chips in Art Deco
 
 Chips are small labels that each turn a filter on or off.
 
@@ -10,7 +10,7 @@ Chips are small labels that each turn a filter on or off.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/lacquer.md) when exactly one is always on.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/lacquer.md) for labels chosen from a long list.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Filter saved items
 

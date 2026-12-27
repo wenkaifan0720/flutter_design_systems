@@ -1,4 +1,4 @@
-# Data table in Carbon
+# Data table in IBM Carbon
 
 A data table is a table whose rows people can sort.
 
@@ -9,7 +9,7 @@ A data table is a table whose rows people can sort.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/carbon.md) for figures people only read.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/carbon.md) for items people open one by one.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Sort the stock list
 

@@ -1,4 +1,4 @@
-# Breadcrumbs in Clay
+# Breadcrumbs in Claymorphism
 
 Breadcrumbs show where a page lies and lead back to the levels above it.
 
@@ -9,7 +9,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/clay.md) to show the other folders too.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/clay.md) for the steps of a task.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Go up to a parent folder
 

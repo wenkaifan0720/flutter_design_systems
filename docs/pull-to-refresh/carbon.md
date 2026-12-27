@@ -1,4 +1,4 @@
-# Pull to refresh in Carbon
+# Pull to refresh in IBM Carbon
 
 Pull to refresh loads a list again when people pull it down from the top.
 
@@ -8,7 +8,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/carbon.md) on a desktop, where nobody pulls a page.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Update the board
 

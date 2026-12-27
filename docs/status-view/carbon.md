@@ -1,4 +1,4 @@
-# Status view in Carbon
+# Status view in IBM Carbon
 
 A status view says what happened to a part of the page and what people can do about it.
 
@@ -10,7 +10,7 @@ A status view says what happened to a part of the page and what people can do ab
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/carbon.md) when the rest can still be used.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/carbon.md) for one piece of work among others.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Retry a file list
 

@@ -1,4 +1,4 @@
-# App shell in Clay
+# App shell in Claymorphism
 
 An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one.
 
@@ -10,7 +10,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - [Navigation rail](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-rail/clay.md) for the rail alone.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/clay.md) for the sections of one page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Navigate a workspace
 

@@ -1,4 +1,4 @@
-# Banner in Carbon
+# Banner in IBM Carbon
 
 A banner is a message in the page that stays while it matters.
 
@@ -10,7 +10,7 @@ A banner is a message in the page that stays while it matters.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/carbon.md) for a part of the page that could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/carbon.md) for the state of one item.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Show a connection change
 

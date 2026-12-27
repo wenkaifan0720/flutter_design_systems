@@ -1,4 +1,4 @@
-# Circular progress in Brutal
+# Circular progress in Brutalism
 
 Circular progress shows in a small space that a task is running.
 
@@ -10,7 +10,7 @@ Circular progress shows in a small space that a task is running.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/brutal.md) for a whole part of the page that is loading.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/brutal.md) for a reading that isn’t a task.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Sync a folder
 

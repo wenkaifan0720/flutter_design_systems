@@ -1,4 +1,4 @@
-# Chat bubble in Frosted
+# Chat bubble in Frosted Glass
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
@@ -10,7 +10,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/frosted.md) for events that are not messages.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/frosted.md) for words that are still being written.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read a conversation
 
@@ -159,7 +159,7 @@ void main() => runApp(
 - `time`: When it was sent, under the last of a run, in the reader's clock.
 - `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
 - `onRetry`: Called by Try again on a message that failed; the message is edged in the danger red.
-- `FrostedContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Frosted's menu panel.
+- `FrostedContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its RawMenuEntry rows (Copy, Reply, Delete, Try again) on Frosted Glass's menu panel.
 
 API: [FrostedMessageBubble](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedMessageBubble-class.html)
 

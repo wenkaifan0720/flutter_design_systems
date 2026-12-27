@@ -1,4 +1,4 @@
-# Segmented control in Fluent 2
+# Segmented control in Fluent
 
 A segmented control is a row of short options, one of which is always on.
 
@@ -10,7 +10,7 @@ A segmented control is a row of short options, one of which is always on.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/fluent2.md) for an answer in a form.
 - [Toggle group](https://wenkaifan0720.github.io/flutter_design_systems/docs/toggle-group/fluent2.md) for options that can be on together.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose a reporting period
 

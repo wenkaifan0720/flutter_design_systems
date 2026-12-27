@@ -1,4 +1,4 @@
-# Count badge in Clay
+# Count badge in Claymorphism
 
 A count badge shows a small number beside a name or a symbol.
 
@@ -9,7 +9,7 @@ A count badge shows a small number beside a name or a symbol.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/clay.md) for a word.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/clay.md) for a figure that matters by itself.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read messages
 

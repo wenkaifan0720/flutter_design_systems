@@ -1,4 +1,4 @@
-# Dial picker in Material Expressive
+# Dial picker in Material 3 Expressive
 
 A dial picker sets a number by turning a knob, as on a thermostat.
 
@@ -10,7 +10,7 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/material_expressive.md) for a number people know and type.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/material_expressive.md) for a reading people can’t change.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Set the thermostat
 

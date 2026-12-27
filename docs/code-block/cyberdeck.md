@@ -1,4 +1,4 @@
-# Code block in Cyberdeck
+# Code block in Cyberpunk
 
 A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
 
@@ -9,7 +9,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/cyberdeck.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key/cyberdeck.md) for the keys of a shortcut.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Review a change
 

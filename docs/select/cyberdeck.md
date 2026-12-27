@@ -1,4 +1,4 @@
-# Select in Cyberdeck
+# Select in Cyberpunk
 
 A select holds one answer from a fixed list that opens when it is pressed.
 
@@ -10,7 +10,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - [Combobox](https://wenkaifan0720.github.io/flutter_design_systems/docs/combobox/cyberdeck.md) for a list long enough to search.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/cyberdeck.md) for several answers.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Choose a paper size
 

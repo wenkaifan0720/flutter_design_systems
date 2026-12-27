@@ -1,4 +1,4 @@
-# Reorderable list in Material Expressive
+# Reorderable list in Material 3 Expressive
 
 A reorderable list lets people put its rows in their own order.
 
@@ -10,11 +10,11 @@ A reorderable list lets people put its rows in their own order.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material_expressive.md) for rows in a fixed order.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/material_expressive.md) for rows that come and go by themselves.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Order the stops
 
-The Material Expressive handle starts a pointer drag. With the keyboard, focus the row you want first and activate it.
+The handle starts a pointer drag. With the keyboard, focus the row you want first and activate it.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

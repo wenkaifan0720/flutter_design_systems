@@ -1,4 +1,4 @@
-# Button in Carbon
+# Button in IBM Carbon
 
 A button runs an action on the current screen.
 
@@ -10,7 +10,7 @@ A button runs an action on the current screen.
 - [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/carbon.md) where there is no room for words and everyone knows the symbol.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/carbon.md) for an action that comes in a few variants.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Save a draft
 

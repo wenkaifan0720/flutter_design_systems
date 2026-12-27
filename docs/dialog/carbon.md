@@ -1,4 +1,4 @@
-# Dialog in Carbon
+# Dialog in IBM Carbon
 
 A dialog puts one message or decision in front of the screen, which waits until it is closed.
 
@@ -10,7 +10,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/carbon.md) for a short task or a few details, above all on a phone.
 - [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast/carbon.md) to say that something is done.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read draft details
 

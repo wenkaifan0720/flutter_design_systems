@@ -1,4 +1,4 @@
-# Multi-select in Material Expressive
+# Multi-select in Material 3 Expressive
 
 A multi-select is a field that holds several answers from a list.
 
@@ -10,7 +10,7 @@ A multi-select is a field that holds several answers from a list.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/material_expressive.md) for one answer.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/material_expressive.md) for a few filters above a list.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Tag a draft
 

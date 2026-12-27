@@ -1,4 +1,4 @@
-# Side sheet in Cyberdeck
+# Side sheet in Cyberpunk
 
 A side sheet opens at the side of the window and keeps the page in place beside it.
 
@@ -10,7 +10,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - [Resizable panels](https://wenkaifan0720.github.io/flutter_design_systems/docs/resizable-panels/cyberdeck.md) for two views that are always open.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/cyberdeck.md) for a question that has to be answered.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Inspect a file
 

@@ -1,4 +1,4 @@
-# App bar in Cyberdeck
+# App bar in Cyberpunk
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/cyberdeck.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/cyberdeck.md) for the name of one part of a page.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Save a note from the app bar
 

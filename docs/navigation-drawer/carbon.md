@@ -1,4 +1,4 @@
-# Navigation drawer in Carbon
+# Navigation drawer in IBM Carbon
 
 A navigation drawer lists the places of an app at the side, with room for full names.
 
@@ -10,7 +10,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/carbon.md) on a phone, for three to five places.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/carbon.md) for folders within folders.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose from a sidebar
 

@@ -1,4 +1,4 @@
-# Circular progress in Carbon
+# Circular progress in IBM Carbon
 
 Circular progress shows in a small space that a task is running.
 
@@ -10,7 +10,7 @@ Circular progress shows in a small space that a task is running.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/carbon.md) for a whole part of the page that is loading.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/carbon.md) for a reading that isn’t a task.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Sync a folder
 

@@ -1,4 +1,4 @@
-# Time picker in Clay
+# Time picker in Claymorphism
 
 A time picker takes a time of day.
 
@@ -9,7 +9,7 @@ A time picker takes a time of day.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/clay.md) for a time on a certain day.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md) for a length of time, such as 45 minutes.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Set a reminder time
 

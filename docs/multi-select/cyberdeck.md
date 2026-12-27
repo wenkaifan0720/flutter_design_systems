@@ -1,4 +1,4 @@
-# Multi-select in Cyberdeck
+# Multi-select in Cyberpunk
 
 A multi-select is a field that holds several answers from a list.
 
@@ -10,7 +10,7 @@ A multi-select is a field that holds several answers from a list.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/cyberdeck.md) for one answer.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/cyberdeck.md) for a few filters above a list.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Tag a draft
 

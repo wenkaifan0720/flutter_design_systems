@@ -1,4 +1,4 @@
-# Floating action button in Brutal
+# Floating action button in Brutalism
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,7 +9,7 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/brutal.md) for an action on the page itself, such as saving it.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Create a note
 

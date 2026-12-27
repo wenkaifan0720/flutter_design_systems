@@ -1,4 +1,4 @@
-# Arriving text in Clay
+# Arriving text in Claymorphism
 
 Arriving text shows words as they come in, without moving what is already there.
 
@@ -9,7 +9,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/clay.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/clay.md) for a message that arrives whole.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read live captions
 

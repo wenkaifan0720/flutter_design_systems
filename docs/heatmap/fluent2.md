@@ -1,4 +1,4 @@
-# Heatmap in Fluent 2
+# Heatmap in Fluent
 
 A heatmap shows amounts as colours in a grid of rows and columns.
 
@@ -9,7 +9,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/fluent2.md) for comparing a few amounts exactly.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/fluent2.md) for the figures themselves.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read a week of activity
 

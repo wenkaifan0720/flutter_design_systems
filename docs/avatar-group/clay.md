@@ -1,4 +1,4 @@
-# Avatar group in Clay
+# Avatar group in Claymorphism
 
 An avatar group shows several people in little room.
 
@@ -9,7 +9,7 @@ An avatar group shows several people in little room.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/clay.md) for one person.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/clay.md) when people need the names.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Invite a reviewer
 

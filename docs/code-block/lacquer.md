@@ -1,4 +1,4 @@
-# Code block in Lacquer
+# Code block in Art Deco
 
 A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
 
@@ -9,7 +9,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/lacquer.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key/lacquer.md) for the keys of a shortcut.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Review a change
 

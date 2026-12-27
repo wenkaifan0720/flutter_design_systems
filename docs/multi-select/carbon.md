@@ -1,4 +1,4 @@
-# Multi-select in Carbon
+# Multi-select in IBM Carbon
 
 A multi-select is a field that holds several answers from a list.
 
@@ -10,7 +10,7 @@ A multi-select is a field that holds several answers from a list.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/carbon.md) for one answer.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/carbon.md) for a few filters above a list.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Tag a draft
 

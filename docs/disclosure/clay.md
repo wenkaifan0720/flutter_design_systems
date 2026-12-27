@@ -1,4 +1,4 @@
-# Disclosure in Clay
+# Disclosure in Claymorphism
 
 A disclosure hides a detail under a line that opens it.
 
@@ -9,7 +9,7 @@ A disclosure hides a detail under a line that opens it.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/clay.md) for several of them in a row.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/clay.md) for a note that leaves the page as it is.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read pickup instructions
 

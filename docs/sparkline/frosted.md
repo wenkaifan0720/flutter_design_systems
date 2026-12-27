@@ -1,4 +1,4 @@
-# Sparkline in Frosted
+# Sparkline in Frosted Glass
 
 A sparkline is a small line without axes that shows where a value is heading.
 
@@ -9,7 +9,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/frosted.md) when people need to read the values.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/frosted.md) for the figure itself.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read a five-day trend
 

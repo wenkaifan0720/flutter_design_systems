@@ -1,4 +1,4 @@
-# Accordion in Clay
+# Accordion in Claymorphism
 
 An accordion is a stack of headings that each open their own text.
 
@@ -9,7 +9,7 @@ An accordion is a stack of headings that each open their own text.
 - [Disclosure](https://wenkaifan0720.github.io/flutter_design_systems/docs/disclosure/clay.md) for a single detail.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/clay.md) for sections people switch between.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read delivery questions
 

@@ -1,4 +1,4 @@
-# Sparkline in Lacquer
+# Sparkline in Art Deco
 
 A sparkline is a small line without axes that shows where a value is heading.
 
@@ -9,7 +9,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/lacquer.md) when people need to read the values.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/lacquer.md) for the figure itself.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read a five-day trend
 

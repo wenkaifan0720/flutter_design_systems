@@ -1,4 +1,4 @@
-# Password field in Fluent 2
+# Password field in Fluent
 
 A password field hides what is typed into it, and shows it when asked.
 
@@ -9,7 +9,7 @@ A password field hides what is typed into it, and shows it when asked.
 - [One-time code](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/fluent2.md) for a code that is used once.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md) for anything that need not be hidden.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Check your typing
 

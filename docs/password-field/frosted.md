@@ -1,4 +1,4 @@
-# Password field in Frosted
+# Password field in Frosted Glass
 
 A password field hides what is typed into it, and shows it when asked.
 
@@ -9,7 +9,7 @@ A password field hides what is typed into it, and shows it when asked.
 - [One-time code](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/frosted.md) for a code that is used once.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md) for anything that need not be hidden.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Check your typing
 

@@ -1,4 +1,4 @@
-# Tree view in Frosted
+# Tree view in Frosted Glass
 
 A tree view shows items within items, which open and close in place.
 
@@ -10,7 +10,7 @@ A tree view shows items within items, which open and close in place.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/frosted.md) for a single level.
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/frosted.md) for the main places of an app.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Browse folders
 

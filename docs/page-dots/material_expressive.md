@@ -1,4 +1,4 @@
-# Page indicator dots in Material Expressive
+# Page indicator dots in Material 3 Expressive
 
 Page dots show how many pages a short series has, and which is in view.
 
@@ -9,7 +9,7 @@ Page dots show how many pages a short series has, and which is in view.
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/material_expressive.md) for a long list.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/material_expressive.md) for steps that have names.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Browse three pages
 

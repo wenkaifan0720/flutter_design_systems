@@ -1,4 +1,4 @@
-# Section header in Frosted
+# Section header in Frosted Glass
 
 A section header names the part of the page below it.
 
@@ -10,7 +10,7 @@ A section header names the part of the page below it.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/frosted.md) for the title of the whole page.
 - [Divider](https://wenkaifan0720.github.io/flutter_design_systems/docs/divider/frosted.md) for a break that needs no name.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Browse the agenda
 

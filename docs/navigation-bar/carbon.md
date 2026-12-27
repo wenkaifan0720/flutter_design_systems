@@ -1,4 +1,4 @@
-# Bottom navigation bar in Carbon
+# Bottom navigation bar in IBM Carbon
 
 A bottom navigation bar keeps the main places of an app within reach of the thumb.
 
@@ -10,7 +10,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/carbon.md) for more places than fit.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/carbon.md) for the sections of one page.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Switch destinations
 

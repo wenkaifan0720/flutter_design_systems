@@ -1,4 +1,4 @@
-# Swap in Lacquer
+# Swap in Art Deco
 
 A swap changes a word, an icon or another small piece where it stands, and its width follows.
 
@@ -10,7 +10,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/lacquer.md) for a number that goes up and down.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/lacquer.md) for the state of a piece of work.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Follow a maker
 

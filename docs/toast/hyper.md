@@ -1,0 +1,67 @@
+# Toast or snackbar in HyperOS
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/hyper.md) for a message that stays.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/hyper.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hyper.md) for an answer of a word or two, where it was made.
+
+Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`. Setup, styles and palettes: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md).
+
+## Confirm a save
+
+`HyperToaster.style` has the levers for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+  @override
+  Widget build(BuildContext context) => HyperToaster(
+    child: Center(
+      child: Builder(
+        builder: (context) => HyperButton(
+          onPressed: () =>
+              showHyperToast(context, Text('Revision ${++revision} saved')),
+          child: const Text('Save draft'),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const HyperApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: A context below a `HyperToaster`. `HyperApp` already has one.
+- `message`: The text of the toast, usually a `Text`.
+- `title`: A heading above the text.
+- `actionLabel`: The text of the toast's button.
+- `onAction`: Called when that button is pressed.
+- `duration`: How long the toast stays.
+- `persist`: Whether the toast stays until someone closes it.
+
+API: [showHyperToast](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/showHyperToast.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
+- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
+- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.

@@ -1,4 +1,4 @@
-# Icon button in Clay
+# Icon button in Claymorphism
 
 An icon button is a button with a symbol in place of words.
 
@@ -9,7 +9,7 @@ An icon button is a button with a symbol in place of words.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md) when the symbol alone could be misread.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/clay.md) for a whole set of tools.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Add a day
 

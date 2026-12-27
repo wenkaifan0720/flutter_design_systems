@@ -1,4 +1,4 @@
-# Count badge in Lacquer
+# Count badge in Art Deco
 
 A count badge shows a small number beside a name or a symbol.
 
@@ -9,7 +9,7 @@ A count badge shows a small number beside a name or a symbol.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/lacquer.md) for a word.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/lacquer.md) for a figure that matters by itself.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read messages
 

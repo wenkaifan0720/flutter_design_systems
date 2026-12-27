@@ -1,4 +1,4 @@
-# Select in Frosted
+# Select in Frosted Glass
 
 A select holds one answer from a fixed list that opens when it is pressed.
 
@@ -10,7 +10,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - [Combobox](https://wenkaifan0720.github.io/flutter_design_systems/docs/combobox/frosted.md) for a list long enough to search.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/frosted.md) for several answers.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a paper size
 

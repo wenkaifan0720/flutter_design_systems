@@ -1,4 +1,4 @@
-# Toggle group in Frosted
+# Toggle group in Frosted Glass
 
 A toggle group is a row of buttons that stay pressed to show what is on.
 
@@ -10,7 +10,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - [Button group](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/frosted.md) for actions, which don’t stay on.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/frosted.md) for an answer in a form.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a layout
 

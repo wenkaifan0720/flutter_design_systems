@@ -1,4 +1,4 @@
-# Grouped list in Carbon
+# Grouped list in IBM Carbon
 
 A grouped list puts rows that belong together under one name.
 
@@ -10,7 +10,7 @@ A grouped list puts rows that belong together under one name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/carbon.md) for content that isn’t a list.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/carbon.md) for a name above anything else.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose a delivery channel
 

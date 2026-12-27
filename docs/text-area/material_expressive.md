@@ -1,4 +1,4 @@
-# Text area in Material Expressive
+# Text area in Material 3 Expressive
 
 A text area takes an answer of several lines.
 
@@ -9,7 +9,7 @@ A text area takes an answer of several lines.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md) for an answer of a few words.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/material_expressive.md) for code to read or copy.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Write a note
 

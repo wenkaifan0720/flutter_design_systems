@@ -1,4 +1,4 @@
-# Navigation rail in Frosted
+# Navigation rail in Frosted Glass
 
 A navigation rail keeps the main places of an app in a narrow column at the side.
 
@@ -10,7 +10,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/frosted.md) for more places, or longer names.
 - [App shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/frosted.md) to change between them as the window changes.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Navigate along a rail
 

@@ -1,4 +1,4 @@
-# Pull to refresh in Brutal
+# Pull to refresh in Brutalism
 
 Pull to refresh loads a list again when people pull it down from the top.
 
@@ -8,7 +8,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md) on a desktop, where nobody pulls a page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Update the board
 

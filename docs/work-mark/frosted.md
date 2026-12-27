@@ -1,4 +1,4 @@
-# Work mark in Frosted
+# Work mark in Frosted Glass
 
 A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
 
@@ -10,7 +10,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/frosted.md) when a part of the page could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/frosted.md) for a state that isn’t work, such as Draft or Paid.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Watch an upload
 

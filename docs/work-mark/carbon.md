@@ -1,4 +1,4 @@
-# Work mark in Carbon
+# Work mark in IBM Carbon
 
 A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
 
@@ -10,7 +10,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/carbon.md) when a part of the page could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/carbon.md) for a state that isn’t work, such as Draft or Paid.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Watch an upload
 

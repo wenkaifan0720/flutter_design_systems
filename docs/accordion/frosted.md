@@ -1,4 +1,4 @@
-# Accordion in Frosted
+# Accordion in Frosted Glass
 
 An accordion is a stack of headings that each open their own text.
 
@@ -9,7 +9,7 @@ An accordion is a stack of headings that each open their own text.
 - [Disclosure](https://wenkaifan0720.github.io/flutter_design_systems/docs/disclosure/frosted.md) for a single detail.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/frosted.md) for sections people switch between.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read delivery questions
 

@@ -1,4 +1,4 @@
-# Pagination in Brutal
+# Pagination in Brutalism
 
 Pagination divides a long list into numbered pages.
 
@@ -9,7 +9,7 @@ Pagination divides a long list into numbered pages.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/brutal.md) for a few pages people swipe through.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/brutal.md) for a list that scrolls in its own part of the page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Browse result pages
 

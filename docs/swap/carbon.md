@@ -1,4 +1,4 @@
-# Swap in Carbon
+# Swap in IBM Carbon
 
 A swap changes a word, an icon or another small piece where it stands, and its width follows.
 
@@ -10,7 +10,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/carbon.md) for a number that goes up and down.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/carbon.md) for the state of a piece of work.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Follow a maker
 

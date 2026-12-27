@@ -1,4 +1,4 @@
-# Multi-select in Lacquer
+# Multi-select in Art Deco
 
 A multi-select is a field that holds several answers from a list.
 
@@ -10,7 +10,7 @@ A multi-select is a field that holds several answers from a list.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/lacquer.md) for one answer.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/lacquer.md) for a few filters above a list.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Tag a draft
 

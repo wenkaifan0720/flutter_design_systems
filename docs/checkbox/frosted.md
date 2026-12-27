@@ -1,4 +1,4 @@
-# Checkbox in Frosted
+# Checkbox in Frosted Glass
 
 A checkbox answers one question with yes or no.
 
@@ -9,7 +9,7 @@ A checkbox answers one question with yes or no.
 - [Switch](https://wenkaifan0720.github.io/flutter_design_systems/docs/switch/frosted.md) for a setting that changes at once.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/frosted.md) for several choices under one question.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Request a receipt
 

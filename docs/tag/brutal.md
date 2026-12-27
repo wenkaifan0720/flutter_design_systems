@@ -1,4 +1,4 @@
-# Tag in Brutal
+# Tag in Brutalism
 
 A tag is a word or two that says what state or kind an item is.
 
@@ -10,7 +10,7 @@ A tag is a word or two that says what state or kind an item is.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/brutal.md) for a filter people press.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/brutal.md) for a state of the whole page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Label a draft
 

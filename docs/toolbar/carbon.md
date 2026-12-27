@@ -1,4 +1,4 @@
-# Toolbar in Carbon
+# Toolbar in IBM Carbon
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,7 +10,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/carbon.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/carbon.md) for the title and the actions of a page.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Format a note
 

@@ -1,4 +1,4 @@
-# Rating in Brutal
+# Rating in Brutalism
 
 A rating gives a mark on a short scale, such as one to five stars.
 
@@ -9,7 +9,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/brutal.md) for answers that have names.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/brutal.md) for a value anywhere between two ends.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Rate a guide
 

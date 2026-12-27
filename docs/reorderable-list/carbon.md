@@ -1,4 +1,4 @@
-# Reorderable list in Carbon
+# Reorderable list in IBM Carbon
 
 A reorderable list lets people put its rows in their own order.
 
@@ -10,7 +10,7 @@ A reorderable list lets people put its rows in their own order.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/carbon.md) for rows in a fixed order.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/carbon.md) for rows that come and go by themselves.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Order the stops
 

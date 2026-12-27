@@ -1,4 +1,4 @@
-# Switch in Clay
+# Switch in Claymorphism
 
 A switch turns one setting on or off, at once.
 
@@ -9,7 +9,7 @@ A switch turns one setting on or off, at once.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/clay.md) for a choice in a form that is sent later.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/clay.md) for a setting with more than two answers.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Set reminders
 

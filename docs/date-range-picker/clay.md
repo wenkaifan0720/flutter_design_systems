@@ -1,4 +1,4 @@
-# Date range picker in Clay
+# Date range picker in Claymorphism
 
 A date range picker takes a first and a last day.
 
@@ -9,7 +9,7 @@ A date range picker takes a first and a last day.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/clay.md) for a single day.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/clay.md) for a lowest and a highest number.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Book a date range
 

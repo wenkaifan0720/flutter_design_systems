@@ -1,4 +1,4 @@
-# Date-time picker in Brutal
+# Date-time picker in Brutalism
 
 A date-time picker takes a day and a time as one answer.
 
@@ -9,7 +9,7 @@ A date-time picker takes a day and a time as one answer.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/brutal.md) when the time doesn’t matter.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/brutal.md) for a time that is the same every day.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Schedule a call
 

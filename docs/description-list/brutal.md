@@ -1,4 +1,4 @@
-# Description list in Brutal
+# Description list in Brutalism
 
 A description list sets labels and their values in pairs.
 
@@ -10,7 +10,7 @@ A description list sets labels and their values in pairs.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/brutal.md) for values people can change.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/brutal.md) for the one figure that matters most.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Inspect a booking
 

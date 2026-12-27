@@ -1,4 +1,4 @@
-# Sound bars in Carbon
+# Sound bars in IBM Carbon
 
 Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. The part plays and records nothing itself.
 
@@ -9,7 +9,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/carbon.md) for a value people set, such as the volume.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/carbon.md) for how much of a task is left.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Play a voice message
 

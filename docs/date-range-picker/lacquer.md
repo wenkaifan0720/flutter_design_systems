@@ -1,4 +1,4 @@
-# Date range picker in Lacquer
+# Date range picker in Art Deco
 
 A date range picker takes a first and a last day.
 
@@ -9,7 +9,7 @@ A date range picker takes a first and a last day.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/lacquer.md) for a single day.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/lacquer.md) for a lowest and a highest number.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Book a date range
 

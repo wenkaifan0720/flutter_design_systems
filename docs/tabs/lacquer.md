@@ -1,4 +1,4 @@
-# Tabs in Lacquer
+# Tabs in Art Deco
 
 Tabs switch between the sections of one page.
 
@@ -10,7 +10,7 @@ Tabs switch between the sections of one page.
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/lacquer.md) for the main places of an app.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/lacquer.md) for sections people read one below the other.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Switch sections
 

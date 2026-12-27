@@ -1,4 +1,4 @@
-# Button group in Frosted
+# Button group in Frosted Glass
 
 A button group joins a few buttons that act on the same thing.
 
@@ -10,7 +10,7 @@ A button group joins a few buttons that act on the same thing.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/frosted.md) for a longer set of tools.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/frosted.md) for one main action and its variants.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Adjust zoom
 

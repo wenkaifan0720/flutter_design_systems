@@ -1,10 +1,10 @@
-# Keyboard key in Lacquer
+# Keyboard key in Art Deco
 
 A keyboard key label shows which key runs a command.
 
 **Use it** beside the name of a command that has a shortcut.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Reset a counter
 

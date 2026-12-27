@@ -1,4 +1,4 @@
-# Description list in Lacquer
+# Description list in Art Deco
 
 A description list sets labels and their values in pairs.
 
@@ -10,7 +10,7 @@ A description list sets labels and their values in pairs.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/lacquer.md) for values people can change.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/lacquer.md) for the one figure that matters most.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Inspect a booking
 

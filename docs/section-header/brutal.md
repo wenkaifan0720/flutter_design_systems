@@ -1,4 +1,4 @@
-# Section header in Brutal
+# Section header in Brutalism
 
 A section header names the part of the page below it.
 
@@ -10,7 +10,7 @@ A section header names the part of the page below it.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/brutal.md) for the title of the whole page.
 - [Divider](https://wenkaifan0720.github.io/flutter_design_systems/docs/divider/brutal.md) for a break that needs no name.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Browse the agenda
 

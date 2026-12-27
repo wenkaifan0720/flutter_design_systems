@@ -1,4 +1,4 @@
-# App bar in Carbon
+# App bar in IBM Carbon
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/carbon.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/carbon.md) for the name of one part of a page.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Save a note from the app bar
 

@@ -1,4 +1,4 @@
-# Line chart in Fluent 2
+# Line chart in Fluent
 
 A line chart shows how a value rises and falls over time.
 
@@ -10,7 +10,7 @@ A line chart shows how a value rises and falls over time.
 - [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/fluent2.md) for an amount that adds up.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/fluent2.md) for the direction alone, beside a figure.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Compare daily balances
 

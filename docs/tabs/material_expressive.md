@@ -1,4 +1,4 @@
-# Tabs in Material Expressive
+# Tabs in Material 3 Expressive
 
 Tabs switch between the sections of one page.
 
@@ -10,11 +10,11 @@ Tabs switch between the sections of one page.
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/material_expressive.md) for the main places of an app.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/material_expressive.md) for sections people read one below the other.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Switch sections
 
-In Material Expressive, use Tab or Shift+Tab to move between tabs. Press Enter or Space to select the focused tab.
+Use Tab or Shift+Tab to move between tabs. Press Enter or Space to select the focused tab.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

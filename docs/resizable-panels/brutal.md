@@ -1,4 +1,4 @@
-# Resizable panels in Brutal
+# Resizable panels in Brutalism
 
 Resizable panels are two panes with an edge between them that people can move.
 
@@ -9,7 +9,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/brutal.md) for details that come and go.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/brutal.md) for one view at a time.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Resize the panes
 

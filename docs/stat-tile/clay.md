@@ -1,4 +1,4 @@
-# Stat tile in Clay
+# Stat tile in Claymorphism
 
 A stat tile shows one figure with its name, and often its change.
 
@@ -10,7 +10,7 @@ A stat tile shows one figure with its name, and often its change.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/clay.md) for many facts of one thing.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/clay.md) for a small number beside a name.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read the week's figures
 

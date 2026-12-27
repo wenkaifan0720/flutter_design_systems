@@ -1,4 +1,4 @@
-# Bar chart in Brutal
+# Bar chart in Brutalism
 
 A bar chart compares amounts by the length of their bars.
 
@@ -10,7 +10,7 @@ A bar chart compares amounts by the length of their bars.
 - [Pie or donut chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/pie-chart/brutal.md) for the parts of a whole.
 - [Heatmap](https://wenkaifan0720.github.io/flutter_design_systems/docs/heatmap/brutal.md) for amounts in rows and columns.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Compare monthly orders
 

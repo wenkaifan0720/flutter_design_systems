@@ -1,4 +1,4 @@
-# Text area in Carbon
+# Text area in IBM Carbon
 
 A text area takes an answer of several lines.
 
@@ -9,7 +9,7 @@ A text area takes an answer of several lines.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md) for an answer of a few words.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/carbon.md) for code to read or copy.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Write a note
 

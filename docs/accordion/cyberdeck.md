@@ -1,4 +1,4 @@
-# Accordion in Cyberdeck
+# Accordion in Cyberpunk
 
 An accordion is a stack of headings that each open their own text.
 
@@ -9,7 +9,7 @@ An accordion is a stack of headings that each open their own text.
 - [Disclosure](https://wenkaifan0720.github.io/flutter_design_systems/docs/disclosure/cyberdeck.md) for a single detail.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/cyberdeck.md) for sections people switch between.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read delivery questions
 

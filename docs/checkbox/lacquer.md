@@ -1,4 +1,4 @@
-# Checkbox in Lacquer
+# Checkbox in Art Deco
 
 A checkbox answers one question with yes or no.
 
@@ -9,7 +9,7 @@ A checkbox answers one question with yes or no.
 - [Switch](https://wenkaifan0720.github.io/flutter_design_systems/docs/switch/lacquer.md) for a setting that changes at once.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/lacquer.md) for several choices under one question.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Request a receipt
 

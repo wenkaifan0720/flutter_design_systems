@@ -1,4 +1,4 @@
-# Breadcrumbs in Fluent 2
+# Breadcrumbs in Fluent
 
 Breadcrumbs show where a page lies and lead back to the levels above it.
 
@@ -9,7 +9,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/fluent2.md) to show the other folders too.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/fluent2.md) for the steps of a task.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Go up to a parent folder
 

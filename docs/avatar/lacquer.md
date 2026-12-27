@@ -1,4 +1,4 @@
-# Avatar in Lacquer
+# Avatar in Art Deco
 
 An avatar stands for a person, with a photo or initials.
 
@@ -9,7 +9,7 @@ An avatar stands for a person, with a photo or initials.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group/lacquer.md) for several people.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media/lacquer.md) for a picture of anything else.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Switch reviewers
 

@@ -1,4 +1,4 @@
-# Swipe actions in Frosted
+# Swipe actions in Frosted Glass
 
 Swipe actions are commands that appear when a row is pulled aside.
 
@@ -9,7 +9,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/frosted.md) for more commands, or longer names.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/frosted.md) for commands behind a button people can see.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Archive a note
 
@@ -71,6 +71,6 @@ API: [FrostedSwipeActions](https://pub.dev/documentation/frosted_ui/latest/frost
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material Expressive places an Archive note button after the row.
+- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material 3 Expressive places an Archive note button after the row.
 - **Screen readers.** Inspect the named actions on the row. Archiving replaces it with a restore button, which also identifies the result.
 - **Direction and type.** Swipe toward the left in LTR and the right in RTL. Compare the revealed action at normal and large text sizes.

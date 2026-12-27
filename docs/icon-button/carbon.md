@@ -1,4 +1,4 @@
-# Icon button in Carbon
+# Icon button in IBM Carbon
 
 An icon button is a button with a symbol in place of words.
 
@@ -9,7 +9,7 @@ An icon button is a button with a symbol in place of words.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/carbon.md) when the symbol alone could be misread.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/carbon.md) for a whole set of tools.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Add a day
 

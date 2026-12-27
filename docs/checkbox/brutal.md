@@ -1,4 +1,4 @@
-# Checkbox in Brutal
+# Checkbox in Brutalism
 
 A checkbox answers one question with yes or no.
 
@@ -9,7 +9,7 @@ A checkbox answers one question with yes or no.
 - [Switch](https://wenkaifan0720.github.io/flutter_design_systems/docs/switch/brutal.md) for a setting that changes at once.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/brutal.md) for several choices under one question.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Request a receipt
 

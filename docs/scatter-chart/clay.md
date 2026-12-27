@@ -1,4 +1,4 @@
-# Scatter chart in Clay
+# Scatter chart in Claymorphism
 
 A scatter chart sets each item at the place of its two values, one across and one up.
 
@@ -9,7 +9,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/clay.md) for one value over time.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/clay.md) for one value of each item.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Compare pets' age and weight
 

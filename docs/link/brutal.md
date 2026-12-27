@@ -1,4 +1,4 @@
-# Link in Brutal
+# Link in Brutalism
 
 A link is text that takes people somewhere else.
 
@@ -8,7 +8,7 @@ A link is text that takes people somewhere else.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md) for something that happens on this screen.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read the guide
 

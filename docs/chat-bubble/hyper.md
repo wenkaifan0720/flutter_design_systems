@@ -1,0 +1,101 @@
+# Chat bubble in HyperOS
+
+A chat bubble holds one message of a conversation, on the side of the person who sent it.
+
+**Use it** for messages people write to each other.
+
+**Use instead:**
+
+- [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/hyper.md) for a list of conversations.
+- [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/hyper.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hyper.md) for words that are still being written.
+
+Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`. Setup, styles and palettes: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md).
+
+## Read a conversation
+
+```dart
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+
+class ReadConversation extends StatefulWidget {
+  const ReadConversation({super.key});
+
+  @override
+  State<ReadConversation> createState() => _ReadConversationState();
+}
+
+class _ReadConversationState extends State<ReadConversation> {
+  // Whether the message that was not sent went on a second try.
+  var sent = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          HyperChatBubble(
+            side: HyperChatSide.incoming,
+            text: 'Are we still on for tonight?',
+            position: HyperChatRunPosition.first,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          HyperChatBubble(
+            side: HyperChatSide.incoming,
+            text: 'I booked the table for six.',
+            position: HyperChatRunPosition.last,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 8),
+          HyperChatBubble(
+            side: HyperChatSide.outgoing,
+            text: 'Yes, see you at six',
+            position: HyperChatRunPosition.first,
+            time: DateTime(2026, 11, 12, 18, 4),
+            status: HyperChatStatus.read,
+          ),
+          HyperChatBubble(
+            side: HyperChatSide.outgoing,
+            text: "I'll bring the tickets",
+            position: HyperChatRunPosition.last,
+            time: DateTime(2026, 11, 12, 18, 5),
+            status: sent ? HyperChatStatus.sent : HyperChatStatus.failed,
+            onRetry: () => setState(() => sent = true),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const HyperApp(
+    home: Center(child: ReadConversation()),
+  ),
+);
+```
+
+## Parameters
+
+- `side`: Whether the message was received or sent.
+- `text`: The text of the message.
+- `position`: The message's place among several from one sender: single, first, middle or last.
+- `sender`: The sender's name, above their first message.
+- `time`: When it was sent, under the last message.
+- `status`: Whether your message is being sent, has arrived, was read or has failed.
+- `onRetry`: Called when someone presses Try again on a failed message.
+- `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
+- `style`: The levers for this bubble: `corners` is how round it is, and `accent` colours your own messages.
+
+API: [HyperChatBubble](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperChatBubble-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.
+- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action.
+- **Direction and type.** In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.

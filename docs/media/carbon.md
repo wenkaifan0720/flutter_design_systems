@@ -1,4 +1,4 @@
-# Media with fallback in Carbon
+# Media with fallback in IBM Carbon
 
 Media with fallback keeps the place of a picture, and fills it when the picture is missing.
 
@@ -9,7 +9,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/carbon.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/carbon.md) for a whole part of the page that is still loading.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Resize a missing cover
 

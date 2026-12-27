@@ -1,4 +1,4 @@
-# Checkbox group in Frosted
+# Checkbox group in Frosted Glass
 
 A checkbox group is one question with several answers, any number of which can be chosen.
 
@@ -10,7 +10,7 @@ A checkbox group is one question with several answers, any number of which can b
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/frosted.md) for a list too long to show.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/frosted.md) for a single yes or no.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose alerts
 

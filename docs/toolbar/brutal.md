@@ -1,4 +1,4 @@
-# Toolbar in Brutal
+# Toolbar in Brutalism
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,11 +10,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/brutal.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/brutal.md) for the title and the actions of a page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Format a note
 
-Brutal's toolbar is its button group: one ruled strip that scrolls inside its frame when too long for the row.
+Brutalism's toolbar is its button group: one ruled strip that scrolls inside its frame when too long for the row.
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';

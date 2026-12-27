@@ -1,4 +1,4 @@
-# Text field in Clay
+# Text field in Claymorphism
 
 A text field takes an answer of a few words on one line.
 
@@ -10,7 +10,7 @@ A text field takes an answer of a few words on one line.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/clay.md) when the possible answers are known.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/clay.md) for finding something in a list.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Name a draft
 

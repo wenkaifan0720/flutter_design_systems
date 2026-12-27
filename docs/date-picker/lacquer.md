@@ -1,4 +1,4 @@
-# Date picker in Lacquer
+# Date picker in Art Deco
 
 A date picker takes one day, chosen from a calendar or typed.
 
@@ -10,7 +10,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/lacquer.md) for a day and a time together.
 - [Inline calendar](https://wenkaifan0720.github.io/flutter_design_systems/docs/calendar/lacquer.md) for a month that stays in view.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Set a due date
 

@@ -1,4 +1,4 @@
-# Chat bubble in Lacquer
+# Chat bubble in Art Deco
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
@@ -10,7 +10,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/lacquer.md) for events that are not messages.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/lacquer.md) for words that are still being written.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read a conversation
 

@@ -1,4 +1,4 @@
-# Arriving text in Cyberdeck
+# Arriving text in Cyberpunk
 
 Arriving text shows words as they come in, without moving what is already there.
 
@@ -9,7 +9,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/cyberdeck.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/cyberdeck.md) for a message that arrives whole.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read live captions
 

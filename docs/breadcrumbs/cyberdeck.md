@@ -1,4 +1,4 @@
-# Breadcrumbs in Cyberdeck
+# Breadcrumbs in Cyberpunk
 
 Breadcrumbs show where a page lies and lead back to the levels above it.
 
@@ -9,7 +9,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/cyberdeck.md) to show the other folders too.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/cyberdeck.md) for the steps of a task.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Go up to a parent folder
 

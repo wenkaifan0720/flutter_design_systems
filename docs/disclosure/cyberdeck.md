@@ -1,4 +1,4 @@
-# Disclosure in Cyberdeck
+# Disclosure in Cyberpunk
 
 A disclosure hides a detail under a line that opens it.
 
@@ -9,7 +9,7 @@ A disclosure hides a detail under a line that opens it.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/cyberdeck.md) for several of them in a row.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/cyberdeck.md) for a note that leaves the page as it is.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read pickup instructions
 

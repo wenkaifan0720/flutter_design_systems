@@ -1,4 +1,4 @@
-# Tag in Carbon
+# Tag in IBM Carbon
 
 A tag is a word or two that says what state or kind an item is.
 
@@ -10,7 +10,7 @@ A tag is a word or two that says what state or kind an item is.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/carbon.md) for a filter people press.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/carbon.md) for a state of the whole page.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Label a draft
 

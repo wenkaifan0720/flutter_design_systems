@@ -1,4 +1,4 @@
-# Pie or donut chart in Carbon
+# Pie or donut chart in IBM Carbon
 
 A pie or donut chart shows how a whole is divided.
 
@@ -9,7 +9,7 @@ A pie or donut chart shows how a whole is divided.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/carbon.md) for more parts, or parts of nearly the same size.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/carbon.md) for one part of a whole.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Compare budget shares
 

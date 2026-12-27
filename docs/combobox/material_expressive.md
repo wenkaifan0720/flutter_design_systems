@@ -1,4 +1,4 @@
-# Combobox in Material Expressive
+# Combobox in Material 3 Expressive
 
 A combobox is a field that suggests matching items from a list as people type.
 
@@ -10,7 +10,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/material_expressive.md) for several answers.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/material_expressive.md) for narrowing a list on the page.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Find a city
 

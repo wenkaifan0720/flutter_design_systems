@@ -1,4 +1,4 @@
-# Tour in Brutal
+# Tour in Brutalism
 
 A tour leads people through a screen, one part at a time.
 
@@ -9,7 +9,7 @@ A tour leads people through a screen, one part at a time.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/brutal.md) for a hint that is always there.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/brutal.md) for a note about one thing.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Take a quick tour
 

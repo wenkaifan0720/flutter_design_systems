@@ -1,4 +1,4 @@
-# Select in Brutal
+# Select in Brutalism
 
 A select holds one answer from a fixed list that opens when it is pressed.
 
@@ -10,7 +10,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - [Combobox](https://wenkaifan0720.github.io/flutter_design_systems/docs/combobox/brutal.md) for a list long enough to search.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/brutal.md) for several answers.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a paper size
 

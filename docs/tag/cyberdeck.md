@@ -1,4 +1,4 @@
-# Tag in Cyberdeck
+# Tag in Cyberpunk
 
 A tag is a word or two that says what state or kind an item is.
 
@@ -10,7 +10,7 @@ A tag is a word or two that says what state or kind an item is.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/cyberdeck.md) for a filter people press.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/cyberdeck.md) for a state of the whole page.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Label a draft
 

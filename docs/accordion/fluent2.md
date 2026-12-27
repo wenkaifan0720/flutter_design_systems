@@ -1,4 +1,4 @@
-# Accordion in Fluent 2
+# Accordion in Fluent
 
 An accordion is a stack of headings that each open their own text.
 
@@ -9,7 +9,7 @@ An accordion is a stack of headings that each open their own text.
 - [Disclosure](https://wenkaifan0720.github.io/flutter_design_systems/docs/disclosure/fluent2.md) for a single detail.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/fluent2.md) for sections people switch between.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read delivery questions
 

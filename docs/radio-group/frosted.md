@@ -1,4 +1,4 @@
-# Radio group in Frosted
+# Radio group in Frosted Glass
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -10,7 +10,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/frosted.md) when several answers can be chosen.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/frosted.md) for a short choice that takes effect at once.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a delivery method
 

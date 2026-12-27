@@ -1,4 +1,4 @@
-# Checkbox group in Carbon
+# Checkbox group in IBM Carbon
 
 A checkbox group is one question with several answers, any number of which can be chosen.
 
@@ -10,7 +10,7 @@ A checkbox group is one question with several answers, any number of which can b
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/carbon.md) for a list too long to show.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/carbon.md) for a single yes or no.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose alerts
 

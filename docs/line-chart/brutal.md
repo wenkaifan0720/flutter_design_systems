@@ -1,4 +1,4 @@
-# Line chart in Brutal
+# Line chart in Brutalism
 
 A line chart shows how a value rises and falls over time.
 
@@ -10,7 +10,7 @@ A line chart shows how a value rises and falls over time.
 - [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/brutal.md) for an amount that adds up.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/brutal.md) for the direction alone, beside a figure.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Compare daily balances
 

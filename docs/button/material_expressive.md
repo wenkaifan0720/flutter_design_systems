@@ -1,4 +1,4 @@
-# Button in Material Expressive
+# Button in Material 3 Expressive
 
 A button runs an action on the current screen.
 
@@ -10,7 +10,7 @@ A button runs an action on the current screen.
 - [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button/material_expressive.md) where there is no room for words and everyone knows the symbol.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/material_expressive.md) for an action that comes in a few variants.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Save a draft
 

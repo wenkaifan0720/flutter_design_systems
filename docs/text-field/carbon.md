@@ -1,4 +1,4 @@
-# Text field in Carbon
+# Text field in IBM Carbon
 
 A text field takes an answer of a few words on one line.
 
@@ -10,7 +10,7 @@ A text field takes an answer of a few words on one line.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select/carbon.md) when the possible answers are known.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/carbon.md) for finding something in a list.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Name a draft
 

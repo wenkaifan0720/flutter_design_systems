@@ -1,4 +1,4 @@
-# Avatar in Cyberdeck
+# Avatar in Cyberpunk
 
 An avatar stands for a person, with a photo or initials.
 
@@ -9,7 +9,7 @@ An avatar stands for a person, with a photo or initials.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group/cyberdeck.md) for several people.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media/cyberdeck.md) for a picture of anything else.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Switch reviewers
 

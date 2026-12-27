@@ -1,4 +1,4 @@
-# Toast or snackbar in Clay
+# Toast or snackbar in Claymorphism
 
 A toast says that something is done, and goes away by itself.
 
@@ -10,7 +10,7 @@ A toast says that something is done, and goes away by itself.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md) for a question that has to be answered.
 - [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/clay.md) for an answer of a word or two, where it was made.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Confirm a save
 

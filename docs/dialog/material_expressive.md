@@ -1,4 +1,4 @@
-# Dialog in Material Expressive
+# Dialog in Material 3 Expressive
 
 A dialog puts one message or decision in front of the screen, which waits until it is closed.
 
@@ -10,7 +10,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material_expressive.md) for a short task or a few details, above all on a phone.
 - [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast/material_expressive.md) to say that something is done.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read draft details
 

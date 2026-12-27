@@ -1,4 +1,4 @@
-# Range slider in Carbon
+# Range slider in IBM Carbon
 
 A range slider sets a lowest and a highest value on one track.
 
@@ -9,7 +9,7 @@ A range slider sets a lowest and a highest value on one track.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/carbon.md) for a single value.
 - [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker/carbon.md) for a first and a last day.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose a price range
 

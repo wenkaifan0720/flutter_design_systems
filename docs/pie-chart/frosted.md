@@ -1,4 +1,4 @@
-# Pie or donut chart in Frosted
+# Pie or donut chart in Frosted Glass
 
 A pie or donut chart shows how a whole is divided.
 
@@ -9,7 +9,7 @@ A pie or donut chart shows how a whole is divided.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/frosted.md) for more parts, or parts of nearly the same size.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/frosted.md) for one part of a whole.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Compare budget shares
 

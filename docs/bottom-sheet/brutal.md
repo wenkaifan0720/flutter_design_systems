@@ -1,4 +1,4 @@
-# Bottom sheet in Brutal
+# Bottom sheet in Brutalism
 
 A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
 
@@ -10,7 +10,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/brutal.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md) for a question that has to be answered.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read a delivery note
 

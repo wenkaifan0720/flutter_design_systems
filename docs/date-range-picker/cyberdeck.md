@@ -1,4 +1,4 @@
-# Date range picker in Cyberdeck
+# Date range picker in Cyberpunk
 
 A date range picker takes a first and a last day.
 
@@ -9,7 +9,7 @@ A date range picker takes a first and a last day.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/cyberdeck.md) for a single day.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/cyberdeck.md) for a lowest and a highest number.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Book a date range
 

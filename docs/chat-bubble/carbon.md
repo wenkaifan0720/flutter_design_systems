@@ -1,4 +1,4 @@
-# Chat bubble in Carbon
+# Chat bubble in IBM Carbon
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
@@ -10,7 +10,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/carbon.md) for events that are not messages.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/carbon.md) for words that are still being written.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read a conversation
 

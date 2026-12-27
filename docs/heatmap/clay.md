@@ -1,4 +1,4 @@
-# Heatmap in Clay
+# Heatmap in Claymorphism
 
 A heatmap shows amounts as colours in a grid of rows and columns.
 
@@ -9,7 +9,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/clay.md) for comparing a few amounts exactly.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/clay.md) for the figures themselves.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read a week of activity
 

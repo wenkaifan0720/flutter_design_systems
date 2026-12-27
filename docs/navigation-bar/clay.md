@@ -1,4 +1,4 @@
-# Bottom navigation bar in Clay
+# Bottom navigation bar in Claymorphism
 
 A bottom navigation bar keeps the main places of an app within reach of the thumb.
 
@@ -10,7 +10,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/clay.md) for more places than fit.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/clay.md) for the sections of one page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Switch destinations
 

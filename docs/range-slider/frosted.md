@@ -1,4 +1,4 @@
-# Range slider in Frosted
+# Range slider in Frosted Glass
 
 A range slider sets a lowest and a highest value on one track.
 
@@ -9,7 +9,7 @@ A range slider sets a lowest and a highest value on one track.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/frosted.md) for a single value.
 - [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker/frosted.md) for a first and a last day.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a price range
 

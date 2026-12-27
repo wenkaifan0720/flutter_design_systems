@@ -1,4 +1,4 @@
-# Avatar group in Fluent 2
+# Avatar group in Fluent
 
 An avatar group shows several people in little room.
 
@@ -9,7 +9,7 @@ An avatar group shows several people in little room.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/fluent2.md) for one person.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/fluent2.md) when people need the names.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Invite a reviewer
 

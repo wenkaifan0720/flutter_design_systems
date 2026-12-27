@@ -1,4 +1,4 @@
-# Bottom sheet in Carbon
+# Bottom sheet in IBM Carbon
 
 A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
 
@@ -10,7 +10,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/carbon.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/carbon.md) for a question that has to be answered.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read a delivery note
 

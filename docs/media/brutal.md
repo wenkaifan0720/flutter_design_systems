@@ -1,4 +1,4 @@
-# Media with fallback in Brutal
+# Media with fallback in Brutalism
 
 Media with fallback keeps the place of a picture, and fills it when the picture is missing.
 
@@ -9,7 +9,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/brutal.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/brutal.md) for a whole part of the page that is still loading.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Resize a missing cover
 

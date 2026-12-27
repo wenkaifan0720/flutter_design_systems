@@ -1,4 +1,4 @@
-# Swap in Brutal
+# Swap in Brutalism
 
 A swap changes a word, an icon or another small piece where it stands, and its width follows.
 
@@ -10,7 +10,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/brutal.md) for a number that goes up and down.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/brutal.md) for the state of a piece of work.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Follow a maker
 

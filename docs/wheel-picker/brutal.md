@@ -1,4 +1,4 @@
-# Wheel picker in Brutal
+# Wheel picker in Brutalism
 
 A wheel picker turns through a list of values, one step at a time.
 
@@ -10,7 +10,7 @@ A wheel picker turns through a list of values, one step at a time.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker/brutal.md) for a number in a long range.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/brutal.md) for a time of day.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a day with a wheel
 

@@ -1,4 +1,4 @@
-# Line chart in Frosted
+# Line chart in Frosted Glass
 
 A line chart shows how a value rises and falls over time.
 
@@ -10,7 +10,7 @@ A line chart shows how a value rises and falls over time.
 - [Area chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/frosted.md) for an amount that adds up.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline/frosted.md) for the direction alone, beside a figure.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Compare daily balances
 

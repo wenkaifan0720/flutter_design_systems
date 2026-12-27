@@ -1,4 +1,4 @@
-# Icon button in Material Expressive
+# Icon button in Material 3 Expressive
 
 An icon button is a button with a symbol in place of words.
 
@@ -9,7 +9,7 @@ An icon button is a button with a symbol in place of words.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material_expressive.md) when the symbol alone could be misread.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material_expressive.md) for a whole set of tools.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Add a day
 

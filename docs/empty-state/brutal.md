@@ -1,4 +1,4 @@
-# Empty state in Brutal
+# Empty state in Brutalism
 
 An empty state says what belongs in a place that has nothing in it yet.
 
@@ -9,7 +9,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/brutal.md) when something went wrong.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/brutal.md) while the content is loading.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Start a reading list
 

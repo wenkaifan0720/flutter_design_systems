@@ -1,4 +1,4 @@
-# Banner in Brutal
+# Banner in Brutalism
 
 A banner is a message in the page that stays while it matters.
 
@@ -10,7 +10,7 @@ A banner is a message in the page that stays while it matters.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/brutal.md) for a part of the page that could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/brutal.md) for the state of one item.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Show a connection change
 

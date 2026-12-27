@@ -1,4 +1,4 @@
-# Banner in Lacquer
+# Banner in Art Deco
 
 A banner is a message in the page that stays while it matters.
 
@@ -10,7 +10,7 @@ A banner is a message in the page that stays while it matters.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/lacquer.md) for a part of the page that could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/lacquer.md) for the state of one item.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Show a connection change
 

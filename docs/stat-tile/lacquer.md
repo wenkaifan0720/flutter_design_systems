@@ -1,4 +1,4 @@
-# Stat tile in Lacquer
+# Stat tile in Art Deco
 
 A stat tile shows one figure with its name, and often its change.
 
@@ -10,7 +10,7 @@ A stat tile shows one figure with its name, and often its change.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/lacquer.md) for many facts of one thing.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/lacquer.md) for a small number beside a name.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read the week's figures
 

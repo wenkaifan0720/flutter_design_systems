@@ -1,4 +1,4 @@
-# Inline calendar in Brutal
+# Inline calendar in Brutalism
 
 An inline calendar keeps a month on the page, where people choose a day.
 
@@ -8,7 +8,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/brutal.md) for a date in a form.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a day on the calendar
 

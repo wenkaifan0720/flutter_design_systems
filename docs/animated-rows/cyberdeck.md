@@ -1,4 +1,4 @@
-# Animated rows in Cyberdeck
+# Animated rows in Cyberpunk
 
 Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
 
@@ -10,7 +10,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cyberdeck.md) for rows that keep coming at the end, such as a chat.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/cyberdeck.md) for a list that stays as it is.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Pack a bag
 

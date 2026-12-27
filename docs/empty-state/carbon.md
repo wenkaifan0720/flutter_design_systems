@@ -1,4 +1,4 @@
-# Empty state in Carbon
+# Empty state in IBM Carbon
 
 An empty state says what belongs in a place that has nothing in it yet.
 
@@ -9,7 +9,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/carbon.md) when something went wrong.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/carbon.md) while the content is loading.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Start a reading list
 

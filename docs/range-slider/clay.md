@@ -1,4 +1,4 @@
-# Range slider in Clay
+# Range slider in Claymorphism
 
 A range slider sets a lowest and a highest value on one track.
 
@@ -9,7 +9,7 @@ A range slider sets a lowest and a highest value on one track.
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/clay.md) for a single value.
 - [Date range picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-range-picker/clay.md) for a first and a last day.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a price range
 

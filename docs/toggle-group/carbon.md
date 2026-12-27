@@ -1,4 +1,4 @@
-# Toggle group in Carbon
+# Toggle group in IBM Carbon
 
 A toggle group is a row of buttons that stay pressed to show what is on.
 
@@ -10,7 +10,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - [Button group](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/carbon.md) for actions, which don’t stay on.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/carbon.md) for an answer in a form.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose a layout
 

@@ -1,4 +1,4 @@
-# Side sheet in Frosted
+# Side sheet in Frosted Glass
 
 A side sheet opens at the side of the window and keeps the page in place beside it.
 
@@ -10,7 +10,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - [Resizable panels](https://wenkaifan0720.github.io/flutter_design_systems/docs/resizable-panels/frosted.md) for two views that are always open.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/frosted.md) for a question that has to be answered.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Inspect a file
 

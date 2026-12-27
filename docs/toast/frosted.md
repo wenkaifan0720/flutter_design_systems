@@ -1,4 +1,4 @@
-# Toast or snackbar in Frosted
+# Toast or snackbar in Frosted Glass
 
 A toast says that something is done, and goes away by itself.
 
@@ -10,7 +10,7 @@ A toast says that something is done, and goes away by itself.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/frosted.md) for a question that has to be answered.
 - [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/frosted.md) for an answer of a word or two, where it was made.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Confirm a save
 

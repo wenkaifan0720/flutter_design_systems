@@ -1,4 +1,4 @@
-# Status view in Lacquer
+# Status view in Art Deco
 
 A status view says what happened to a part of the page and what people can do about it.
 
@@ -10,7 +10,7 @@ A status view says what happened to a part of the page and what people can do ab
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/lacquer.md) when the rest can still be used.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/lacquer.md) for one piece of work among others.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Retry a file list
 

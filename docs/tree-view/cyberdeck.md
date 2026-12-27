@@ -1,4 +1,4 @@
-# Tree view in Cyberdeck
+# Tree view in Cyberpunk
 
 A tree view shows items within items, which open and close in place.
 
@@ -10,7 +10,7 @@ A tree view shows items within items, which open and close in place.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/cyberdeck.md) for a single level.
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/cyberdeck.md) for the main places of an app.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Browse folders
 

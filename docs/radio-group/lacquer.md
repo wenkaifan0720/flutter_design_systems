@@ -1,4 +1,4 @@
-# Radio group in Lacquer
+# Radio group in Art Deco
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -10,7 +10,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/lacquer.md) when several answers can be chosen.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/lacquer.md) for a short choice that takes effect at once.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose a delivery method
 

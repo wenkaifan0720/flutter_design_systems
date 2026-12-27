@@ -1,4 +1,4 @@
-# Tooltip in Frosted
+# Tooltip in Frosted Glass
 
 A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
 
@@ -9,7 +9,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/frosted.md) for a note that has to be read, or that holds a control.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/frosted.md) for help with filling in a field.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Explain a bookmark
 

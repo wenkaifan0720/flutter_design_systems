@@ -1,4 +1,4 @@
-# Animated rows in Brutal
+# Animated rows in Brutalism
 
 Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
 
@@ -10,7 +10,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/brutal.md) for rows that keep coming at the end, such as a chat.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for a list that stays as it is.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Pack a bag
 

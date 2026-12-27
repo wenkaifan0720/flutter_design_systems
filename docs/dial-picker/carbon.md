@@ -1,4 +1,4 @@
-# Dial picker in Carbon
+# Dial picker in IBM Carbon
 
 A dial picker sets a number by turning a knob, as on a thermostat.
 
@@ -10,7 +10,7 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/carbon.md) for a number people know and type.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/carbon.md) for a reading people can’t change.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Set the thermostat
 

@@ -1,4 +1,4 @@
-# Chips in Clay
+# Chips in Claymorphism
 
 Chips are small labels that each turn a filter on or off.
 
@@ -10,7 +10,7 @@ Chips are small labels that each turn a filter on or off.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/clay.md) when exactly one is always on.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/clay.md) for labels chosen from a long list.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Filter saved items
 

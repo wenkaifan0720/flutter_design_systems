@@ -1,4 +1,4 @@
-# Inline calendar in Clay
+# Inline calendar in Claymorphism
 
 An inline calendar keeps a month on the page, where people choose a day.
 
@@ -8,7 +8,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/clay.md) for a date in a form.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a day on the calendar
 

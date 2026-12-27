@@ -1,4 +1,4 @@
-# Menu bar in Clay
+# Menu bar in Claymorphism
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,7 +10,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/clay.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/clay.md) for finding a command by its name.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Run an editing command
 

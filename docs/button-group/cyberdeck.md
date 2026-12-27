@@ -1,4 +1,4 @@
-# Button group in Cyberdeck
+# Button group in Cyberpunk
 
 A button group joins a few buttons that act on the same thing.
 
@@ -10,7 +10,7 @@ A button group joins a few buttons that act on the same thing.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cyberdeck.md) for a longer set of tools.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button/cyberdeck.md) for one main action and its variants.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Adjust zoom
 

@@ -1,4 +1,4 @@
-# Combobox in Brutal
+# Combobox in Brutalism
 
 A combobox is a field that suggests matching items from a list as people type.
 
@@ -10,7 +10,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/brutal.md) for several answers.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/brutal.md) for narrowing a list on the page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Find a city
 

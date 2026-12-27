@@ -1,4 +1,4 @@
-# Toolbar in Frosted
+# Toolbar in Frosted Glass
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,11 +10,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/frosted.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/frosted.md) for the title and the actions of a page.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Format a note
 
-Frosted's toolbar is its button group: acts on one glass capsule, a hairline between each two; a capsule too long for its row scrolls along itself.
+Frosted Glass's toolbar is its button group: acts on one glass capsule, a hairline between each two; a capsule too long for its row scrolls along itself.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

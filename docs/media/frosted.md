@@ -1,4 +1,4 @@
-# Media with fallback in Frosted
+# Media with fallback in Frosted Glass
 
 Media with fallback keeps the place of a picture, and fills it when the picture is missing.
 
@@ -9,7 +9,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/frosted.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/frosted.md) for a whole part of the page that is still loading.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Resize a missing cover
 

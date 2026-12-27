@@ -1,4 +1,4 @@
-# Time picker in Lacquer
+# Time picker in Art Deco
 
 A time picker takes a time of day.
 
@@ -9,7 +9,7 @@ A time picker takes a time of day.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/lacquer.md) for a time on a certain day.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/lacquer.md) for a length of time, such as 45 minutes.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Set a reminder time
 

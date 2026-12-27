@@ -1,4 +1,4 @@
-# Section header in Cyberdeck
+# Section header in Cyberpunk
 
 A section header names the part of the page below it.
 
@@ -10,7 +10,7 @@ A section header names the part of the page below it.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/cyberdeck.md) for the title of the whole page.
 - [Divider](https://wenkaifan0720.github.io/flutter_design_systems/docs/divider/cyberdeck.md) for a break that needs no name.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Browse the agenda
 

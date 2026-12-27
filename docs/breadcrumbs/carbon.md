@@ -1,4 +1,4 @@
-# Breadcrumbs in Carbon
+# Breadcrumbs in IBM Carbon
 
 Breadcrumbs show where a page lies and lead back to the levels above it.
 
@@ -9,7 +9,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/carbon.md) to show the other folders too.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/carbon.md) for the steps of a task.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Go up to a parent folder
 

@@ -1,4 +1,4 @@
-# Media with fallback in Lacquer
+# Media with fallback in Art Deco
 
 Media with fallback keeps the place of a picture, and fills it when the picture is missing.
 
@@ -9,7 +9,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/lacquer.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/lacquer.md) for a whole part of the page that is still loading.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Resize a missing cover
 

@@ -1,4 +1,4 @@
-# Circular progress in Frosted
+# Circular progress in Frosted Glass
 
 Circular progress shows in a small space that a task is running.
 
@@ -10,7 +10,7 @@ Circular progress shows in a small space that a task is running.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/frosted.md) for a whole part of the page that is loading.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/frosted.md) for a reading that isn’t a task.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Sync a folder
 

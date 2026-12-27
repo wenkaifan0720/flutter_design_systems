@@ -1,4 +1,4 @@
-# Toggle group in Clay
+# Toggle group in Claymorphism
 
 A toggle group is a row of buttons that stay pressed to show what is on.
 
@@ -10,7 +10,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - [Button group](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/clay.md) for actions, which don’t stay on.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/clay.md) for an answer in a form.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a layout
 

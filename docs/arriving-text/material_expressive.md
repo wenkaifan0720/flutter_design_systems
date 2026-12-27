@@ -1,4 +1,4 @@
-# Arriving text in Material Expressive
+# Arriving text in Material 3 Expressive
 
 Arriving text shows words as they come in, without moving what is already there.
 
@@ -9,7 +9,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/material_expressive.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/material_expressive.md) for a message that arrives whole.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read live captions
 

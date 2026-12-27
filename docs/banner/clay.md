@@ -1,4 +1,4 @@
-# Banner in Clay
+# Banner in Claymorphism
 
 A banner is a message in the page that stays while it matters.
 
@@ -10,7 +10,7 @@ A banner is a message in the page that stays while it matters.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/clay.md) for a part of the page that could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/clay.md) for the state of one item.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Show a connection change
 

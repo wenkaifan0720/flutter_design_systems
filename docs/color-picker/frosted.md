@@ -1,4 +1,4 @@
-# Color picker in Frosted
+# Color picker in Frosted Glass
 
 A colour picker takes a colour and shows its hex code.
 
@@ -8,7 +8,7 @@ A colour picker takes a colour and shows its hex code.
 
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/frosted.md) for a few set colours.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Choose a colour
 

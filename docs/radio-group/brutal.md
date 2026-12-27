@@ -1,4 +1,4 @@
-# Radio group in Brutal
+# Radio group in Brutalism
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -10,7 +10,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/brutal.md) when several answers can be chosen.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/brutal.md) for a short choice that takes effect at once.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a delivery method
 

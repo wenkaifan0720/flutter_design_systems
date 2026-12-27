@@ -1,4 +1,4 @@
-# Sound bars in Frosted
+# Sound bars in Frosted Glass
 
 Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. The part plays and records nothing itself.
 
@@ -9,7 +9,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/frosted.md) for a value people set, such as the volume.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/frosted.md) for how much of a task is left.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Play a voice message
 

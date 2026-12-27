@@ -1,4 +1,4 @@
-# Search field in Material Expressive
+# Search field in Material 3 Expressive
 
 A search field narrows a list to what matches the words typed into it.
 
@@ -10,7 +10,7 @@ A search field narrows a list to what matches the words typed into it.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/material_expressive.md) for finding a command by its name.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md) for an answer that is kept.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Find a title
 

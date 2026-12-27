@@ -1,4 +1,4 @@
-# Gauge in Clay
+# Gauge in Claymorphism
 
 A gauge shows one reading between a lowest and a highest value, as on a dial.
 
@@ -10,7 +10,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/clay.md) for a value people set.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress/clay.md) for a task that is running.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Check storage use
 

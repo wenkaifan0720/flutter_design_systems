@@ -1,4 +1,4 @@
-# Gauge in Lacquer
+# Gauge in Art Deco
 
 A gauge shows one reading between a lowest and a highest value, as on a dial.
 
@@ -10,7 +10,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/lacquer.md) for a value people set.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress/lacquer.md) for a task that is running.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Check storage use
 

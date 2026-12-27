@@ -1,4 +1,4 @@
-# Select in Material Expressive
+# Select in Material 3 Expressive
 
 A select holds one answer from a fixed list that opens when it is pressed.
 
@@ -10,7 +10,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - [Combobox](https://wenkaifan0720.github.io/flutter_design_systems/docs/combobox/material_expressive.md) for a list long enough to search.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/material_expressive.md) for several answers.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose a paper size
 

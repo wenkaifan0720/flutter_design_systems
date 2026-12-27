@@ -1,4 +1,4 @@
-# Search field in Carbon
+# Search field in IBM Carbon
 
 A search field narrows a list to what matches the words typed into it.
 
@@ -10,7 +10,7 @@ A search field narrows a list to what matches the words typed into it.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/carbon.md) for finding a command by its name.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md) for an answer that is kept.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Find a title
 

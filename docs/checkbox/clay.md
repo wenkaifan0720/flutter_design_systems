@@ -1,4 +1,4 @@
-# Checkbox in Clay
+# Checkbox in Claymorphism
 
 A checkbox answers one question with yes or no.
 
@@ -9,7 +9,7 @@ A checkbox answers one question with yes or no.
 - [Switch](https://wenkaifan0720.github.io/flutter_design_systems/docs/switch/clay.md) for a setting that changes at once.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/clay.md) for several choices under one question.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Request a receipt
 

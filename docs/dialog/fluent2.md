@@ -1,4 +1,4 @@
-# Dialog in Fluent 2
+# Dialog in Fluent
 
 A dialog puts one message or decision in front of the screen, which waits until it is closed.
 
@@ -10,7 +10,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/fluent2.md) for a short task or a few details, above all on a phone.
 - [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast/fluent2.md) to say that something is done.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read draft details
 

@@ -1,4 +1,4 @@
-# Table in Brutal
+# Table in Brutalism
 
 A table sets the same facts of several items side by side.
 
@@ -10,7 +10,7 @@ A table sets the same facts of several items side by side.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/brutal.md) for the facts of one item.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for items with one or two facts.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Compare costs
 

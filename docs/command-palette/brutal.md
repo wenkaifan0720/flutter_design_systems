@@ -1,4 +1,4 @@
-# Command palette in Brutal
+# Command palette in Brutalism
 
 A command palette finds a command by its name and runs it.
 
@@ -9,7 +9,7 @@ A command palette finds a command by its name and runs it.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/brutal.md) for showing which commands there are.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/brutal.md) for finding an item in a list.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Find a note command
 

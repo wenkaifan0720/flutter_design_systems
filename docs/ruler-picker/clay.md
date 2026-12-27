@@ -1,4 +1,4 @@
-# Ruler picker in Clay
+# Ruler picker in Claymorphism
 
 A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
 
@@ -9,7 +9,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/clay.md) for a short range, or a rough value.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md) for a number people know and type.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Set your weight
 

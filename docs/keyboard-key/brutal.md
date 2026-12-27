@@ -1,10 +1,10 @@
-# Keyboard key in Brutal
+# Keyboard key in Brutalism
 
 A keyboard key label shows which key runs a command.
 
 **Use it** beside the name of a command that has a shortcut.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Reset a counter
 

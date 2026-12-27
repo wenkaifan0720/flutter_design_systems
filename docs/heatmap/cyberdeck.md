@@ -1,4 +1,4 @@
-# Heatmap in Cyberdeck
+# Heatmap in Cyberpunk
 
 A heatmap shows amounts as colours in a grid of rows and columns.
 
@@ -9,7 +9,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/cyberdeck.md) for comparing a few amounts exactly.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/cyberdeck.md) for the figures themselves.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read a week of activity
 

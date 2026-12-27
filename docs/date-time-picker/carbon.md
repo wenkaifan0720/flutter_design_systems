@@ -1,4 +1,4 @@
-# Date-time picker in Carbon
+# Date-time picker in IBM Carbon
 
 A date-time picker takes a day and a time as one answer.
 
@@ -9,7 +9,7 @@ A date-time picker takes a day and a time as one answer.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/carbon.md) when the time doesn’t matter.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/carbon.md) for a time that is the same every day.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Schedule a call
 

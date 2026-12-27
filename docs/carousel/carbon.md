@@ -1,4 +1,4 @@
-# Carousel in Carbon
+# Carousel in IBM Carbon
 
 A carousel shows a short series of items that people move through sideways.
 
@@ -10,7 +10,7 @@ A carousel shows a short series of items that people move through sideways.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/carbon.md) for a long list.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/carbon.md) for the marks alone.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Browse the rooms
 

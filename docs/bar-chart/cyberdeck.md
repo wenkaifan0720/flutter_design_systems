@@ -1,4 +1,4 @@
-# Bar chart in Cyberdeck
+# Bar chart in Cyberpunk
 
 A bar chart compares amounts by the length of their bars.
 
@@ -10,7 +10,7 @@ A bar chart compares amounts by the length of their bars.
 - [Pie or donut chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/pie-chart/cyberdeck.md) for the parts of a whole.
 - [Heatmap](https://wenkaifan0720.github.io/flutter_design_systems/docs/heatmap/cyberdeck.md) for amounts in rows and columns.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Compare monthly orders
 

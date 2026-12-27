@@ -1,4 +1,4 @@
-# Icon button in Cyberdeck
+# Icon button in Cyberpunk
 
 An icon button is a button with a symbol in place of words.
 
@@ -9,7 +9,7 @@ An icon button is a button with a symbol in place of words.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md) when the symbol alone could be misread.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cyberdeck.md) for a whole set of tools.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Add a day
 

@@ -1,4 +1,4 @@
-# Table in Carbon
+# Table in IBM Carbon
 
 A table sets the same facts of several items side by side.
 
@@ -10,7 +10,7 @@ A table sets the same facts of several items side by side.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/carbon.md) for the facts of one item.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/carbon.md) for items with one or two facts.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Compare costs
 

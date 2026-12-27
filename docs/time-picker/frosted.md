@@ -1,4 +1,4 @@
-# Time picker in Frosted
+# Time picker in Frosted Glass
 
 A time picker takes a time of day.
 
@@ -9,7 +9,7 @@ A time picker takes a time of day.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/frosted.md) for a time on a certain day.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/frosted.md) for a length of time, such as 45 minutes.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Set a reminder time
 

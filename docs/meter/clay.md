@@ -1,4 +1,4 @@
-# Meter in Clay
+# Meter in Claymorphism
 
 A meter shows how much of a limited amount is in use.
 
@@ -9,7 +9,7 @@ A meter shows how much of a limited amount is in use.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/clay.md) for a task that comes to an end.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/clay.md) for one reading shown large.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Check room capacity
 

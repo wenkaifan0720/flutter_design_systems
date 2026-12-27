@@ -1,4 +1,4 @@
-# Pagination in Clay
+# Pagination in Claymorphism
 
 Pagination divides a long list into numbered pages.
 
@@ -9,7 +9,7 @@ Pagination divides a long list into numbered pages.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/clay.md) for a few pages people swipe through.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/clay.md) for a list that scrolls in its own part of the page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Browse result pages
 

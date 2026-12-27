@@ -1,4 +1,4 @@
-# Segmented control in Brutal
+# Segmented control in Brutalism
 
 A segmented control is a row of short options, one of which is always on.
 
@@ -10,7 +10,7 @@ A segmented control is a row of short options, one of which is always on.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/brutal.md) for an answer in a form.
 - [Toggle group](https://wenkaifan0720.github.io/flutter_design_systems/docs/toggle-group/brutal.md) for options that can be on together.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a reporting period
 

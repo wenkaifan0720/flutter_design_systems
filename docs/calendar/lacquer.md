@@ -1,4 +1,4 @@
-# Inline calendar in Lacquer
+# Inline calendar in Art Deco
 
 An inline calendar keeps a month on the page, where people choose a day.
 
@@ -8,7 +8,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/lacquer.md) for a date in a form.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose a day on the calendar
 

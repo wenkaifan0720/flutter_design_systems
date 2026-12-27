@@ -1,4 +1,4 @@
-# Password field in Brutal
+# Password field in Brutalism
 
 A password field hides what is typed into it, and shows it when asked.
 
@@ -9,7 +9,7 @@ A password field hides what is typed into it, and shows it when asked.
 - [One-time code](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/brutal.md) for a code that is used once.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/brutal.md) for anything that need not be hidden.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Check your typing
 

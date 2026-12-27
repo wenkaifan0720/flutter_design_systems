@@ -1,4 +1,4 @@
-# Media with fallback in Clay
+# Media with fallback in Claymorphism
 
 Media with fallback keeps the place of a picture, and fills it when the picture is missing.
 
@@ -9,7 +9,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/clay.md) for a person.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/clay.md) for a whole part of the page that is still loading.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Resize a missing cover
 

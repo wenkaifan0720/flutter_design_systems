@@ -1,4 +1,4 @@
-# Ruler picker in Frosted
+# Ruler picker in Frosted Glass
 
 A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
 
@@ -9,7 +9,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/frosted.md) for a short range, or a rough value.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/frosted.md) for a number people know and type.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Set your weight
 

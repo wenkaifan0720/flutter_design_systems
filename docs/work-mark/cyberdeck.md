@@ -1,4 +1,4 @@
-# Work mark in Cyberdeck
+# Work mark in Cyberpunk
 
 A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
 
@@ -10,7 +10,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/cyberdeck.md) when a part of the page could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/cyberdeck.md) for a state that isn’t work, such as Draft or Paid.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Watch an upload
 

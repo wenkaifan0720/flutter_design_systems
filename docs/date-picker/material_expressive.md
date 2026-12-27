@@ -1,4 +1,4 @@
-# Date picker in Material Expressive
+# Date picker in Material 3 Expressive
 
 A date picker takes one day, chosen from a calendar or typed.
 
@@ -10,7 +10,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/material_expressive.md) for a day and a time together.
 - [Inline calendar](https://wenkaifan0720.github.io/flutter_design_systems/docs/calendar/material_expressive.md) for a month that stays in view.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Set a due date
 

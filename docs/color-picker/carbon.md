@@ -1,4 +1,4 @@
-# Color picker in Carbon
+# Color picker in IBM Carbon
 
 A colour picker takes a colour and shows its hex code.
 
@@ -8,7 +8,7 @@ A colour picker takes a colour and shows its hex code.
 
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/carbon.md) for a few set colours.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Choose a colour
 

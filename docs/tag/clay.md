@@ -1,4 +1,4 @@
-# Tag in Clay
+# Tag in Claymorphism
 
 A tag is a word or two that says what state or kind an item is.
 
@@ -10,7 +10,7 @@ A tag is a word or two that says what state or kind an item is.
 - [Chips](https://wenkaifan0720.github.io/flutter_design_systems/docs/chips/clay.md) for a filter people press.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/clay.md) for a state of the whole page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Label a draft
 

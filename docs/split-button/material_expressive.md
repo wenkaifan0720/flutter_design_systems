@@ -1,4 +1,4 @@
-# Split button in Material Expressive
+# Split button in Material 3 Expressive
 
 A split button joins an action with a menu of its variants.
 
@@ -9,7 +9,7 @@ A split button joins an action with a menu of its variants.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material_expressive.md) for an action without variants.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/material_expressive.md) when no variant is wanted more than the others.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose how to save
 

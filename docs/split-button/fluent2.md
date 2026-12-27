@@ -1,4 +1,4 @@
-# Split button in Fluent 2
+# Split button in Fluent
 
 A split button joins an action with a menu of its variants.
 
@@ -9,7 +9,7 @@ A split button joins an action with a menu of its variants.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/fluent2.md) for an action without variants.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/fluent2.md) when no variant is wanted more than the others.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Choose how to save
 

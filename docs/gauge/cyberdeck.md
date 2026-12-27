@@ -1,4 +1,4 @@
-# Gauge in Cyberdeck
+# Gauge in Cyberpunk
 
 A gauge shows one reading between a lowest and a highest value, as on a dial.
 
@@ -10,7 +10,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cyberdeck.md) for a value people set.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress/cyberdeck.md) for a task that is running.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Check storage use
 

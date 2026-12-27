@@ -1,4 +1,4 @@
-# Arriving text in Brutal
+# Arriving text in Brutalism
 
 Arriving text shows words as they come in, without moving what is already there.
 
@@ -9,7 +9,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/brutal.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/brutal.md) for a message that arrives whole.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read live captions
 

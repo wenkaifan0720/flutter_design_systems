@@ -1,4 +1,4 @@
-# Code block in Frosted
+# Code block in Frosted Glass
 
 A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
 
@@ -9,7 +9,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/frosted.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key/frosted.md) for the keys of a shortcut.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Review a change
 

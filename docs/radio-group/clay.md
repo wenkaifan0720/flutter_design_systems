@@ -1,4 +1,4 @@
-# Radio group in Clay
+# Radio group in Claymorphism
 
 A radio group is one question with a few answers, one of which can be chosen.
 
@@ -10,7 +10,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/clay.md) when several answers can be chosen.
 - [Segmented control](https://wenkaifan0720.github.io/flutter_design_systems/docs/segmented-control/clay.md) for a short choice that takes effect at once.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose a delivery method
 

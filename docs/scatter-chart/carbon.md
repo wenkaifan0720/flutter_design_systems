@@ -1,4 +1,4 @@
-# Scatter chart in Carbon
+# Scatter chart in IBM Carbon
 
 A scatter chart sets each item at the place of its two values, one across and one up.
 
@@ -9,7 +9,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/carbon.md) for one value over time.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/carbon.md) for one value of each item.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Compare pets' age and weight
 

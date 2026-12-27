@@ -1,4 +1,4 @@
-# Switch in Frosted
+# Switch in Frosted Glass
 
 A switch turns one setting on or off, at once.
 
@@ -9,7 +9,7 @@ A switch turns one setting on or off, at once.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/frosted.md) for a choice in a form that is sent later.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/frosted.md) for a setting with more than two answers.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Set reminders
 

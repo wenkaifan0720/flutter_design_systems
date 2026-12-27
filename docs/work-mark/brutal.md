@@ -1,4 +1,4 @@
-# Work mark in Brutal
+# Work mark in Brutalism
 
 A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
 
@@ -10,7 +10,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/brutal.md) when a part of the page could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag/brutal.md) for a state that isn’t work, such as Draft or Paid.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Watch an upload
 

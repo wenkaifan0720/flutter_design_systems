@@ -1,4 +1,4 @@
-# Menu bar in Brutal
+# Menu bar in Brutalism
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,7 +10,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/brutal.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/brutal.md) for finding a command by its name.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Run an editing command
 

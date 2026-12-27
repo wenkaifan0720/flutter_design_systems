@@ -1,4 +1,4 @@
-# Arriving text in Lacquer
+# Arriving text in Art Deco
 
 Arriving text shows words as they come in, without moving what is already there.
 
@@ -9,7 +9,7 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton/lacquer.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/lacquer.md) for a message that arrives whole.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read live captions
 

@@ -1,4 +1,4 @@
-# Skeleton in Brutal
+# Skeleton in Brutalism
 
 A skeleton shows the shape of content that is still loading.
 
@@ -10,7 +10,7 @@ A skeleton shows the shape of content that is still loading.
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/brutal.md) when there is nothing to load yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/brutal.md) when loading failed.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Load file details
 

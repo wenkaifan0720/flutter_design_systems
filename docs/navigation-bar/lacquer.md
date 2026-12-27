@@ -1,4 +1,4 @@
-# Bottom navigation bar in Lacquer
+# Bottom navigation bar in Art Deco
 
 A bottom navigation bar keeps the main places of an app within reach of the thumb.
 
@@ -10,7 +10,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/lacquer.md) for more places than fit.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/lacquer.md) for the sections of one page.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Switch destinations
 

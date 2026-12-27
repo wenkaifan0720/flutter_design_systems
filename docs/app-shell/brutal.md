@@ -1,4 +1,4 @@
-# App shell in Brutal
+# App shell in Brutalism
 
 An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one.
 
@@ -10,7 +10,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - [Navigation rail](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-rail/brutal.md) for the rail alone.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/brutal.md) for the sections of one page.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Navigate a workspace
 

@@ -1,4 +1,4 @@
-# Action sheet in Material Expressive
+# Action sheet in Material 3 Expressive
 
 An action sheet lists a few commands for one item, with a way to cancel.
 
@@ -10,11 +10,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material_expressive.md) for details or a short task.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md) for a question that has to be answered.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Choose a file action
 
-Not in Material Expressive: iOS's action sheet: Material lists a context's actions in a modal bottom sheet (showExpressiveBottomSheet)
+Not in Material 3 Expressive: iOS's action sheet: Material lists a context's actions in a modal bottom sheet (showExpressiveBottomSheet)
 
 ## Shared behaviour
 

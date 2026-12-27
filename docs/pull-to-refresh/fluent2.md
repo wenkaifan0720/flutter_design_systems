@@ -1,4 +1,4 @@
-# Pull to refresh in Fluent 2
+# Pull to refresh in Fluent
 
 Pull to refresh loads a list again when people pull it down from the top.
 
@@ -8,7 +8,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/fluent2.md) on a desktop, where nobody pulls a page.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Update the board
 

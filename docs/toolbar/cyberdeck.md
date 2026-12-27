@@ -1,4 +1,4 @@
-# Toolbar in Cyberdeck
+# Toolbar in Cyberpunk
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,11 +10,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/cyberdeck.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/cyberdeck.md) for the title and the actions of a page.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Format a note
 
-Cyberdeck's toolbar is its button group: controls that wrap onto a second row when the first is full.
+Cyberpunk's toolbar is its button group: controls that wrap onto a second row when the first is full.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

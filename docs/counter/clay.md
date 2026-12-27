@@ -1,4 +1,4 @@
-# Counter in Clay
+# Counter in Claymorphism
 
 A counter rolls from one number to the next, digit by digit.
 
@@ -9,7 +9,7 @@ A counter rolls from one number to the next, digit by digit.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/clay.md) for a figure with its name and its change over time.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/clay.md) for a small number beside a name.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose tickets
 

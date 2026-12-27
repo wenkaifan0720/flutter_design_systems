@@ -1,4 +1,4 @@
-# Heatmap in Lacquer
+# Heatmap in Art Deco
 
 A heatmap shows amounts as colours in a grid of rows and columns.
 
@@ -9,7 +9,7 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/lacquer.md) for comparing a few amounts exactly.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/lacquer.md) for the figures themselves.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read a week of activity
 

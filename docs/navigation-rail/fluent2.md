@@ -1,4 +1,4 @@
-# Navigation rail in Fluent 2
+# Navigation rail in Fluent
 
 A navigation rail keeps the main places of an app in a narrow column at the side.
 
@@ -10,7 +10,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/fluent2.md) for more places, or longer names.
 - [App shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/fluent2.md) to change between them as the window changes.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Navigate along a rail
 

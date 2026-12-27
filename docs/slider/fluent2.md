@@ -1,4 +1,4 @@
-# Slider in Fluent 2
+# Slider in Fluent
 
 A slider sets a value by moving a handle along a track.
 
@@ -10,7 +10,7 @@ A slider sets a value by moving a handle along a track.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/fluent2.md) for a lowest and a highest value.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/fluent2.md) for a value people know from a knob, such as the temperature of a room.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Set the volume
 

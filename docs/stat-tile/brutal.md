@@ -1,4 +1,4 @@
-# Stat tile in Brutal
+# Stat tile in Brutalism
 
 A stat tile shows one figure with its name, and often its change.
 
@@ -10,7 +10,7 @@ A stat tile shows one figure with its name, and often its change.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/brutal.md) for many facts of one thing.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/brutal.md) for a small number beside a name.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read the week's figures
 

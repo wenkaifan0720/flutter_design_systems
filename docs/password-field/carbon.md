@@ -1,4 +1,4 @@
-# Password field in Carbon
+# Password field in IBM Carbon
 
 A password field hides what is typed into it, and shows it when asked.
 
@@ -9,7 +9,7 @@ A password field hides what is typed into it, and shows it when asked.
 - [One-time code](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/carbon.md) for a code that is used once.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md) for anything that need not be hidden.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Check your typing
 

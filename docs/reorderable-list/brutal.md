@@ -1,4 +1,4 @@
-# Reorderable list in Brutal
+# Reorderable list in Brutalism
 
 A reorderable list lets people put its rows in their own order.
 
@@ -10,7 +10,7 @@ A reorderable list lets people put its rows in their own order.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for rows in a fixed order.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/brutal.md) for rows that come and go by themselves.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Order the stops
 

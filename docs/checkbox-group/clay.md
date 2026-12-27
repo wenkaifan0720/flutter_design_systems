@@ -1,4 +1,4 @@
-# Checkbox group in Clay
+# Checkbox group in Claymorphism
 
 A checkbox group is one question with several answers, any number of which can be chosen.
 
@@ -10,7 +10,7 @@ A checkbox group is one question with several answers, any number of which can b
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/clay.md) for a list too long to show.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/clay.md) for a single yes or no.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Choose alerts
 

@@ -1,4 +1,4 @@
-# Meter in Lacquer
+# Meter in Art Deco
 
 A meter shows how much of a limited amount is in use.
 
@@ -9,7 +9,7 @@ A meter shows how much of a limited amount is in use.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/lacquer.md) for a task that comes to an end.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/lacquer.md) for one reading shown large.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Check room capacity
 

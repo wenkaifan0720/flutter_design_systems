@@ -1,4 +1,4 @@
-# Checkbox in Material Expressive
+# Checkbox in Material 3 Expressive
 
 A checkbox answers one question with yes or no.
 
@@ -9,7 +9,7 @@ A checkbox answers one question with yes or no.
 - [Switch](https://wenkaifan0720.github.io/flutter_design_systems/docs/switch/material_expressive.md) for a setting that changes at once.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/material_expressive.md) for several choices under one question.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Request a receipt
 

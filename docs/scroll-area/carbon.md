@@ -1,4 +1,4 @@
-# Scroll area in Carbon
+# Scroll area in IBM Carbon
 
 A scroll area keeps long content in a part of the page that scrolls by itself.
 
@@ -10,7 +10,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/carbon.md) for a few items people look at one at a time.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/carbon.md) for rows that keep coming at the end, such as a chat.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Browse the stops
 

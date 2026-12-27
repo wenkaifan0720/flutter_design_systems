@@ -1,4 +1,4 @@
-# Floating action button in Fluent 2
+# Floating action button in Fluent
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,7 +9,7 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/fluent2.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/fluent2.md) for an action on the page itself, such as saving it.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Create a note
 

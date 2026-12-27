@@ -1,4 +1,4 @@
-# Tooltip in Fluent 2
+# Tooltip in Fluent
 
 A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
 
@@ -9,7 +9,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/fluent2.md) for a note that has to be read, or that holds a control.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/fluent2.md) for help with filling in a field.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Explain a bookmark
 

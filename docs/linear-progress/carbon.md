@@ -1,4 +1,4 @@
-# Linear progress in Carbon
+# Linear progress in IBM Carbon
 
 Linear progress shows how far a task has come, as a bar that fills.
 
@@ -10,7 +10,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/carbon.md) for steps people take themselves.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/carbon.md) for an amount that isn’t a task.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Track four uploads
 

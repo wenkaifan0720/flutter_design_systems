@@ -1,4 +1,4 @@
-# Scatter chart in Brutal
+# Scatter chart in Brutalism
 
 A scatter chart sets each item at the place of its two values, one across and one up.
 
@@ -9,7 +9,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/brutal.md) for one value over time.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/brutal.md) for one value of each item.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Compare pets' age and weight
 

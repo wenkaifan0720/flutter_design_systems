@@ -1,4 +1,4 @@
-# Input group in Frosted
+# Input group in Frosted Glass
 
 An input group is a field with something fixed beside the answer, such as a unit.
 
@@ -9,7 +9,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md) for an answer with nothing fixed beside it.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/frosted.md) for an amount people step up and down.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Weigh a parcel
 

@@ -1,4 +1,4 @@
-# Command palette in Material Expressive
+# Command palette in Material 3 Expressive
 
 A command palette finds a command by its name and runs it.
 
@@ -9,11 +9,11 @@ A command palette finds a command by its name and runs it.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/material_expressive.md) for showing which commands there are.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/material_expressive.md) for finding an item in a list.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Find a note command
 
-Not in Material Expressive: shadcn's command palette: Material searches with the search bar and its view (ExpressiveSearchBar)
+Not in Material 3 Expressive: shadcn's command palette: Material searches with the search bar and its view (ExpressiveSearchBar)
 
 ## Shared behaviour
 

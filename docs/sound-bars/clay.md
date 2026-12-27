@@ -1,4 +1,4 @@
-# Sound bars in Clay
+# Sound bars in Claymorphism
 
 Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. The part plays and records nothing itself.
 
@@ -9,7 +9,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/clay.md) for a value people set, such as the volume.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress/clay.md) for how much of a task is left.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Play a voice message
 

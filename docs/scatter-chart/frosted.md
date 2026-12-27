@@ -1,4 +1,4 @@
-# Scatter chart in Frosted
+# Scatter chart in Frosted Glass
 
 A scatter chart sets each item at the place of its two values, one across and one up.
 
@@ -9,7 +9,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/frosted.md) for one value over time.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/frosted.md) for one value of each item.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Compare pets' age and weight
 
@@ -68,7 +68,7 @@ void main() => runApp(
 - `height`: The plot's height, its axes' words included.
 - `interaction`: Which touches and clicks pick a point: dragOnly leaves a tap to a card.
 - `onShowTable`: Shows the points as a table ("Show data table").
-- `marks`: Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of Frosted's lines over a dashed rule.
+- `marks`: Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of Frosted Glass's lines over a dashed rule.
 
 API: [FrostedScatter](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedScatter-class.html)
 

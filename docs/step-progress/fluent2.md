@@ -1,4 +1,4 @@
-# Step progress in Fluent 2
+# Step progress in Fluent
 
 Step progress shows the steps of a task and which one people are at.
 
@@ -10,7 +10,7 @@ Step progress shows the steps of a task and which one people are at.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/fluent2.md) for pages without names.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/fluent2.md) for what has already happened.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Review an order
 

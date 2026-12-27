@@ -1,4 +1,4 @@
-# Date-time picker in Frosted
+# Date-time picker in Frosted Glass
 
 A date-time picker takes a day and a time as one answer.
 
@@ -9,7 +9,7 @@ A date-time picker takes a day and a time as one answer.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/frosted.md) when the time doesn’t matter.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker/frosted.md) for a time that is the same every day.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Schedule a call
 

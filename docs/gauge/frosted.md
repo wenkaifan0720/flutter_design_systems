@@ -1,4 +1,4 @@
-# Gauge in Frosted
+# Gauge in Frosted Glass
 
 A gauge shows one reading between a lowest and a highest value, as on a dial.
 
@@ -10,7 +10,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/frosted.md) for a value people set.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress/frosted.md) for a task that is running.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Check storage use
 

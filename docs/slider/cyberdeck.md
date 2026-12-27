@@ -1,4 +1,4 @@
-# Slider in Cyberdeck
+# Slider in Cyberpunk
 
 A slider sets a value by moving a handle along a track.
 
@@ -10,7 +10,7 @@ A slider sets a value by moving a handle along a track.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/cyberdeck.md) for a lowest and a highest value.
 - [Dial picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cyberdeck.md) for a value people know from a knob, such as the temperature of a room.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Set the volume
 

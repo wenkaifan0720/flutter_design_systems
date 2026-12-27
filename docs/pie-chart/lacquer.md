@@ -1,4 +1,4 @@
-# Pie or donut chart in Lacquer
+# Pie or donut chart in Art Deco
 
 A pie or donut chart shows how a whole is divided.
 
@@ -9,7 +9,7 @@ A pie or donut chart shows how a whole is divided.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/lacquer.md) for more parts, or parts of nearly the same size.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/lacquer.md) for one part of a whole.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Compare budget shares
 

@@ -1,4 +1,4 @@
-# App bar in Frosted
+# App bar in Frosted Glass
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/frosted.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/frosted.md) for the name of one part of a page.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Save a note from the app bar
 

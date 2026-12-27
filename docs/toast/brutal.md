@@ -1,4 +1,4 @@
-# Toast or snackbar in Brutal
+# Toast or snackbar in Brutalism
 
 A toast says that something is done, and goes away by itself.
 
@@ -10,7 +10,7 @@ A toast says that something is done, and goes away by itself.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md) for a question that has to be answered.
 - [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/brutal.md) for an answer of a word or two, where it was made.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Confirm a save
 

@@ -1,4 +1,4 @@
-# Skeleton in Clay
+# Skeleton in Claymorphism
 
 A skeleton shows the shape of content that is still loading.
 
@@ -10,7 +10,7 @@ A skeleton shows the shape of content that is still loading.
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/clay.md) when there is nothing to load yet.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view/clay.md) when loading failed.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Load file details
 

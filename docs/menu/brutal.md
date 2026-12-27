@@ -1,4 +1,4 @@
-# Menu in Brutal
+# Menu in Brutalism
 
 A menu is a list of commands or choices that opens from a button.
 
@@ -10,7 +10,7 @@ A menu is a list of commands or choices that opens from a button.
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/brutal.md) for the commands on one item on a phone.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/brutal.md) for a note or a control of another kind.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a sort order
 

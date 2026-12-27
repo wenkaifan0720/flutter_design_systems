@@ -1,4 +1,4 @@
-# Scroll area in Clay
+# Scroll area in Claymorphism
 
 A scroll area keeps long content in a part of the page that scrolls by itself.
 
@@ -10,7 +10,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/clay.md) for a few items people look at one at a time.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/clay.md) for rows that keep coming at the end, such as a chat.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Browse the stops
 

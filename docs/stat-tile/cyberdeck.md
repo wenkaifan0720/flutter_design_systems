@@ -1,4 +1,4 @@
-# Stat tile in Cyberdeck
+# Stat tile in Cyberpunk
 
 A stat tile shows one figure with its name, and often its change.
 
@@ -10,7 +10,7 @@ A stat tile shows one figure with its name, and often its change.
 - [Description list](https://wenkaifan0720.github.io/flutter_design_systems/docs/description-list/cyberdeck.md) for many facts of one thing.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge/cyberdeck.md) for a small number beside a name.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read the week's figures
 

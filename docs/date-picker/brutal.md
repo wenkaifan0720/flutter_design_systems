@@ -1,4 +1,4 @@
-# Date picker in Brutal
+# Date picker in Brutalism
 
 A date picker takes one day, chosen from a calendar or typed.
 
@@ -10,7 +10,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/brutal.md) for a day and a time together.
 - [Inline calendar](https://wenkaifan0720.github.io/flutter_design_systems/docs/calendar/brutal.md) for a month that stays in view.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Set a due date
 

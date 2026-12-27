@@ -1,4 +1,4 @@
-# Status view in Brutal
+# Status view in Brutalism
 
 A status view says what happened to a part of the page and what people can do about it.
 
@@ -10,7 +10,7 @@ A status view says what happened to a part of the page and what people can do ab
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/brutal.md) when the rest can still be used.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/brutal.md) for one piece of work among others.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Retry a file list
 

@@ -1,4 +1,4 @@
-# Followed list in Material Expressive
+# Followed list in Material 3 Expressive
 
 A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
 
@@ -10,7 +10,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/material_expressive.md) for a list that stays as it is.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/material_expressive.md) for news people ask for themselves.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read messages as they come
 

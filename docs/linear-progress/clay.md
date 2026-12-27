@@ -1,4 +1,4 @@
-# Linear progress in Clay
+# Linear progress in Claymorphism
 
 Linear progress shows how far a task has come, as a bar that fills.
 
@@ -10,7 +10,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/clay.md) for steps people take themselves.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/clay.md) for an amount that isn’t a task.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Track four uploads
 

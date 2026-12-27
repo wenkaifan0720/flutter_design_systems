@@ -1,4 +1,4 @@
-# List row in Brutal
+# List row in Brutalism
 
 A list row shows one item of a list: its name, and a second line where needed.
 
@@ -10,7 +10,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/brutal.md) for rows that belong under one name.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/brutal.md) for comparing several facts of each item.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read a message
 

@@ -1,4 +1,4 @@
-# Date picker in Carbon
+# Date picker in IBM Carbon
 
 A date picker takes one day, chosen from a calendar or typed.
 
@@ -10,7 +10,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - [Date-time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-time-picker/carbon.md) for a day and a time together.
 - [Inline calendar](https://wenkaifan0720.github.io/flutter_design_systems/docs/calendar/carbon.md) for a month that stays in view.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Set a due date
 

@@ -1,4 +1,4 @@
-# Followed list in Brutal
+# Followed list in Brutalism
 
 A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
 
@@ -10,7 +10,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/brutal.md) for a list that stays as it is.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/brutal.md) for news people ask for themselves.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read messages as they come
 

@@ -1,4 +1,4 @@
-# Sparkline in Carbon
+# Sparkline in IBM Carbon
 
 A sparkline is a small line without axes that shows where a value is heading.
 
@@ -9,7 +9,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/carbon.md) when people need to read the values.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile/carbon.md) for the figure itself.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read a five-day trend
 

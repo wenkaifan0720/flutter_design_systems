@@ -1,4 +1,4 @@
-# Resizable panels in Carbon
+# Resizable panels in IBM Carbon
 
 Resizable panels are two panes with an edge between them that people can move.
 
@@ -9,7 +9,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/carbon.md) for details that come and go.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/carbon.md) for one view at a time.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Resize the panes
 

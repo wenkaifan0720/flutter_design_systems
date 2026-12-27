@@ -1,4 +1,4 @@
-# Step progress in Cyberdeck
+# Step progress in Cyberpunk
 
 Step progress shows the steps of a task and which one people are at.
 
@@ -10,7 +10,7 @@ Step progress shows the steps of a task and which one people are at.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/cyberdeck.md) for pages without names.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/cyberdeck.md) for what has already happened.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Review an order
 

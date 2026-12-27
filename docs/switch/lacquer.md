@@ -1,4 +1,4 @@
-# Switch in Lacquer
+# Switch in Art Deco
 
 A switch turns one setting on or off, at once.
 
@@ -9,7 +9,7 @@ A switch turns one setting on or off, at once.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/lacquer.md) for a choice in a form that is sent later.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/lacquer.md) for a setting with more than two answers.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Set reminders
 

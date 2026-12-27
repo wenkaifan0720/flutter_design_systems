@@ -1,4 +1,4 @@
-# Avatar group in Frosted
+# Avatar group in Frosted Glass
 
 An avatar group shows several people in little room.
 
@@ -9,7 +9,7 @@ An avatar group shows several people in little room.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/frosted.md) for one person.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/frosted.md) when people need the names.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Invite a reviewer
 

@@ -1,4 +1,4 @@
-# Divider in Fluent 2
+# Divider in Fluent
 
 A divider is a line between two parts of a page.
 
@@ -9,7 +9,7 @@ A divider is a line between two parts of a page.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/fluent2.md) for a break that needs a name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/fluent2.md) for a part that stands by itself.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Read a receipt
 

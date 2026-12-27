@@ -1,4 +1,4 @@
-# Combobox in Clay
+# Combobox in Claymorphism
 
 A combobox is a field that suggests matching items from a list as people type.
 
@@ -10,7 +10,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select/clay.md) for several answers.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field/clay.md) for narrowing a list on the page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Find a city
 

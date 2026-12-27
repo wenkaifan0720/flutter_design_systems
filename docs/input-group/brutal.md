@@ -1,4 +1,4 @@
-# Input group in Brutal
+# Input group in Brutalism
 
 An input group is a field with something fixed beside the answer, such as a unit.
 
@@ -9,7 +9,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/brutal.md) for an answer with nothing fixed beside it.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/brutal.md) for an amount people step up and down.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Weigh a parcel
 

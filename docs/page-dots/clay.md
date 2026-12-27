@@ -1,4 +1,4 @@
-# Page indicator dots in Clay
+# Page indicator dots in Claymorphism
 
 Page dots show how many pages a short series has, and which is in view.
 
@@ -9,7 +9,7 @@ Page dots show how many pages a short series has, and which is in view.
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/clay.md) for a long list.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/clay.md) for steps that have names.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Browse three pages
 

@@ -1,4 +1,4 @@
-# App bar in Clay
+# App bar in Claymorphism
 
 An app bar names the current page and holds its main actions.
 
@@ -10,7 +10,7 @@ An app bar names the current page and holds its main actions.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/clay.md) for all the commands of a desktop app.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/clay.md) for the name of one part of a page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Save a note from the app bar
 
@@ -55,7 +55,7 @@ void main() => runApp(
 ## Parameters
 
 - `title`: The place's name.
-- `actions`: Keys at the bar's end (Clay icon buttons).
+- `actions`: Keys at the bar's end (icon buttons).
 
 API: [ClayTopBar](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTopBar-class.html)
 

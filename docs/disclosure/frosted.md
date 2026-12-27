@@ -1,4 +1,4 @@
-# Disclosure in Frosted
+# Disclosure in Frosted Glass
 
 A disclosure hides a detail under a line that opens it.
 
@@ -9,7 +9,7 @@ A disclosure hides a detail under a line that opens it.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/frosted.md) for several of them in a row.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/frosted.md) for a note that leaves the page as it is.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read pickup instructions
 

@@ -1,4 +1,4 @@
-# App shell in Fluent 2
+# App shell in Fluent
 
 An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one.
 
@@ -10,7 +10,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - [Navigation rail](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-rail/fluent2.md) for the rail alone.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/fluent2.md) for the sections of one page.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Navigate a workspace
 

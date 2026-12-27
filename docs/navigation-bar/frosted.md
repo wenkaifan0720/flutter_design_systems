@@ -1,4 +1,4 @@
-# Bottom navigation bar in Frosted
+# Bottom navigation bar in Frosted Glass
 
 A bottom navigation bar keeps the main places of an app within reach of the thumb.
 
@@ -10,7 +10,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/frosted.md) for more places than fit.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/frosted.md) for the sections of one page.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Switch destinations
 

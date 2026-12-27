@@ -1,4 +1,4 @@
-# Disclosure in Carbon
+# Disclosure in IBM Carbon
 
 A disclosure hides a detail under a line that opens it.
 
@@ -9,7 +9,7 @@ A disclosure hides a detail under a line that opens it.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/carbon.md) for several of them in a row.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/carbon.md) for a note that leaves the page as it is.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read pickup instructions
 

@@ -1,4 +1,4 @@
-# Section header in Material Expressive
+# Section header in Material 3 Expressive
 
 A section header names the part of the page below it.
 
@@ -10,7 +10,7 @@ A section header names the part of the page below it.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/material_expressive.md) for the title of the whole page.
 - [Divider](https://wenkaifan0720.github.io/flutter_design_systems/docs/divider/material_expressive.md) for a break that needs no name.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Browse the agenda
 

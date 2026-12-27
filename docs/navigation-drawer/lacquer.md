@@ -1,4 +1,4 @@
-# Navigation drawer in Lacquer
+# Navigation drawer in Art Deco
 
 A navigation drawer lists the places of an app at the side, with room for full names.
 
@@ -10,7 +10,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/lacquer.md) on a phone, for three to five places.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/lacquer.md) for folders within folders.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Choose from a sidebar
 

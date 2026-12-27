@@ -1,4 +1,4 @@
-# Accordion in Material Expressive
+# Accordion in Material 3 Expressive
 
 An accordion is a stack of headings that each open their own text.
 
@@ -9,7 +9,7 @@ An accordion is a stack of headings that each open their own text.
 - [Disclosure](https://wenkaifan0720.github.io/flutter_design_systems/docs/disclosure/material_expressive.md) for a single detail.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs/material_expressive.md) for sections people switch between.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read delivery questions
 

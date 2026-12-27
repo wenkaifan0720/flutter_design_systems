@@ -1,4 +1,4 @@
-# Avatar in Frosted
+# Avatar in Frosted Glass
 
 An avatar stands for a person, with a photo or initials.
 
@@ -9,7 +9,7 @@ An avatar stands for a person, with a photo or initials.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group/frosted.md) for several people.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media/frosted.md) for a picture of anything else.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Switch reviewers
 

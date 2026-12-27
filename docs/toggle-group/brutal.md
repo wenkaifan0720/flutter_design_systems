@@ -1,4 +1,4 @@
-# Toggle group in Brutal
+# Toggle group in Brutalism
 
 A toggle group is a row of buttons that stay pressed to show what is on.
 
@@ -10,7 +10,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - [Button group](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/brutal.md) for actions, which don’t stay on.
 - [Checkbox group](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/brutal.md) for an answer in a form.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose a layout
 

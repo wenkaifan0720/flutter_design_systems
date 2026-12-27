@@ -1,4 +1,4 @@
-# Switch in Cyberdeck
+# Switch in Cyberpunk
 
 A switch turns one setting on or off, at once.
 
@@ -9,7 +9,7 @@ A switch turns one setting on or off, at once.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox/cyberdeck.md) for a choice in a form that is sent later.
 - [Radio group](https://wenkaifan0720.github.io/flutter_design_systems/docs/radio-group/cyberdeck.md) for a setting with more than two answers.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Set reminders
 

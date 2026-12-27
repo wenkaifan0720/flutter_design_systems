@@ -1,4 +1,4 @@
-# Scroll area in Frosted
+# Scroll area in Frosted Glass
 
 A scroll area keeps long content in a part of the page that scrolls by itself.
 
@@ -10,7 +10,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/frosted.md) for a few items people look at one at a time.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/frosted.md) for rows that keep coming at the end, such as a chat.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Browse the stops
 

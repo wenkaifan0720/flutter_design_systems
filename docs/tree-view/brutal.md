@@ -1,4 +1,4 @@
-# Tree view in Brutal
+# Tree view in Brutalism
 
 A tree view shows items within items, which open and close in place.
 
@@ -10,7 +10,7 @@ A tree view shows items within items, which open and close in place.
 - [Accordion](https://wenkaifan0720.github.io/flutter_design_systems/docs/accordion/brutal.md) for a single level.
 - [Navigation drawer](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-drawer/brutal.md) for the main places of an app.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Browse folders
 

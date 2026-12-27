@@ -1,4 +1,4 @@
-# Divider in Material Expressive
+# Divider in Material 3 Expressive
 
 A divider is a line between two parts of a page.
 
@@ -9,7 +9,7 @@ A divider is a line between two parts of a page.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/material_expressive.md) for a break that needs a name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/material_expressive.md) for a part that stands by itself.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read a receipt
 

@@ -1,10 +1,10 @@
-# Keyboard key in Clay
+# Keyboard key in Claymorphism
 
 A keyboard key label shows which key runs a command.
 
 **Use it** beside the name of a command that has a shortcut.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Reset a counter
 

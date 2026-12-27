@@ -1,4 +1,4 @@
-# Date range picker in Frosted
+# Date range picker in Frosted Glass
 
 A date range picker takes a first and a last day.
 
@@ -9,7 +9,7 @@ A date range picker takes a first and a last day.
 - [Date picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/date-picker/frosted.md) for a single day.
 - [Range slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/range-slider/frosted.md) for a lowest and a highest number.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Book a date range
 

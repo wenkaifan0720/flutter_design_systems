@@ -1,4 +1,4 @@
-# Tour in Frosted
+# Tour in Frosted Glass
 
 A tour leads people through a screen, one part at a time.
 
@@ -9,7 +9,7 @@ A tour leads people through a screen, one part at a time.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip/frosted.md) for a hint that is always there.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/frosted.md) for a note about one thing.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Take a quick tour
 

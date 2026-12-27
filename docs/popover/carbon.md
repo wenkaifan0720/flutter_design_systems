@@ -1,4 +1,4 @@
-# Popover in Carbon
+# Popover in IBM Carbon
 
 A popover is a small panel beside the thing that opened it.
 
@@ -10,7 +10,7 @@ A popover is a small panel beside the thing that opened it.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/carbon.md) for a list of commands.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/carbon.md) when the app needs an answer before anything else.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read sharing details
 

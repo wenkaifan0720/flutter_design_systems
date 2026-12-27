@@ -1,4 +1,4 @@
-# Carousel in Brutal
+# Carousel in Brutalism
 
 A carousel shows a short series of items that people move through sideways.
 
@@ -10,7 +10,7 @@ A carousel shows a short series of items that people move through sideways.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/brutal.md) for a long list.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/brutal.md) for the marks alone.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Browse the rooms
 

@@ -1,4 +1,4 @@
-# Section header in Clay
+# Section header in Claymorphism
 
 A section header names the part of the page below it.
 
@@ -10,7 +10,7 @@ A section header names the part of the page below it.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/clay.md) for the title of the whole page.
 - [Divider](https://wenkaifan0720.github.io/flutter_design_systems/docs/divider/clay.md) for a break that needs no name.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Browse the agenda
 

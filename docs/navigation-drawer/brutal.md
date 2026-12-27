@@ -1,4 +1,4 @@
-# Navigation drawer in Brutal
+# Navigation drawer in Brutalism
 
 A navigation drawer lists the places of an app at the side, with room for full names.
 
@@ -10,7 +10,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - [Bottom navigation bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-bar/brutal.md) on a phone, for three to five places.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view/brutal.md) for folders within folders.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Choose from a sidebar
 

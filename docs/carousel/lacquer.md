@@ -1,4 +1,4 @@
-# Carousel in Lacquer
+# Carousel in Art Deco
 
 A carousel shows a short series of items that people move through sideways.
 
@@ -10,7 +10,7 @@ A carousel shows a short series of items that people move through sideways.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/lacquer.md) for a long list.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/lacquer.md) for the marks alone.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Browse the rooms
 

@@ -1,4 +1,4 @@
-# Avatar group in Carbon
+# Avatar group in IBM Carbon
 
 An avatar group shows several people in little room.
 
@@ -9,7 +9,7 @@ An avatar group shows several people in little room.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar/carbon.md) for one person.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/carbon.md) when people need the names.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Invite a reviewer
 

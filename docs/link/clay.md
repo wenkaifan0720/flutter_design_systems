@@ -1,4 +1,4 @@
-# Link in Clay
+# Link in Claymorphism
 
 A link is text that takes people somewhere else.
 
@@ -8,7 +8,7 @@ A link is text that takes people somewhere else.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md) for something that happens on this screen.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read the guide
 

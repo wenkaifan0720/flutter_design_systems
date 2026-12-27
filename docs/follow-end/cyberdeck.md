@@ -1,4 +1,4 @@
-# Followed list in Cyberdeck
+# Followed list in Cyberpunk
 
 A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
 
@@ -10,7 +10,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/cyberdeck.md) for a list that stays as it is.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh/cyberdeck.md) for news people ask for themselves.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Read messages as they come
 

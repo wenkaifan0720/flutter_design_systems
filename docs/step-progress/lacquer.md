@@ -1,4 +1,4 @@
-# Step progress in Lacquer
+# Step progress in Art Deco
 
 Step progress shows the steps of a task and which one people are at.
 
@@ -10,7 +10,7 @@ Step progress shows the steps of a task and which one people are at.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/lacquer.md) for pages without names.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/lacquer.md) for what has already happened.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Review an order
 

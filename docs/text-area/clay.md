@@ -1,4 +1,4 @@
-# Text area in Clay
+# Text area in Claymorphism
 
 A text area takes an answer of several lines.
 
@@ -9,7 +9,7 @@ A text area takes an answer of several lines.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md) for an answer of a few words.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/clay.md) for code to read or copy.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Write a note
 

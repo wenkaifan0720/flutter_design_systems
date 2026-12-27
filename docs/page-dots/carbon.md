@@ -1,4 +1,4 @@
-# Page indicator dots in Carbon
+# Page indicator dots in IBM Carbon
 
 Page dots show how many pages a short series has, and which is in view.
 
@@ -9,7 +9,7 @@ Page dots show how many pages a short series has, and which is in view.
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/carbon.md) for a long list.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/carbon.md) for steps that have names.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Browse three pages
 

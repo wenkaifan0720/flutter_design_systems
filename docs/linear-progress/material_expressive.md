@@ -1,4 +1,4 @@
-# Linear progress in Material Expressive
+# Linear progress in Material 3 Expressive
 
 Linear progress shows how far a task has come, as a bar that fills.
 
@@ -10,7 +10,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/material_expressive.md) for steps people take themselves.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/material_expressive.md) for an amount that isn’t a task.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Track four uploads
 

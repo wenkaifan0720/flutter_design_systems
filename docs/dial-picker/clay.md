@@ -1,4 +1,4 @@
-# Dial picker in Clay
+# Dial picker in Claymorphism
 
 A dial picker sets a number by turning a knob, as on a thermostat.
 
@@ -10,7 +10,7 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md) for a number people know and type.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge/clay.md) for a reading people can’t change.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Set the thermostat
 

@@ -1,4 +1,4 @@
-# Animated rows in Fluent 2
+# Animated rows in Fluent
 
 Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
 
@@ -10,7 +10,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/fluent2.md) for rows that keep coming at the end, such as a chat.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/fluent2.md) for a list that stays as it is.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Pack a bag
 

@@ -1,4 +1,4 @@
-# Link in Frosted
+# Link in Frosted Glass
 
 A link is text that takes people somewhere else.
 
@@ -8,7 +8,7 @@ A link is text that takes people somewhere else.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md) for something that happens on this screen.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read the guide
 

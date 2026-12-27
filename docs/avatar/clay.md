@@ -1,4 +1,4 @@
-# Avatar in Clay
+# Avatar in Claymorphism
 
 An avatar stands for a person, with a photo or initials.
 
@@ -9,7 +9,7 @@ An avatar stands for a person, with a photo or initials.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group/clay.md) for several people.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media/clay.md) for a picture of anything else.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Switch reviewers
 

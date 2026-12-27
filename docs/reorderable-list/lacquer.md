@@ -1,4 +1,4 @@
-# Reorderable list in Lacquer
+# Reorderable list in Art Deco
 
 A reorderable list lets people put its rows in their own order.
 
@@ -10,7 +10,7 @@ A reorderable list lets people put its rows in their own order.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/lacquer.md) for rows in a fixed order.
 - [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/lacquer.md) for rows that come and go by themselves.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Order the stops
 

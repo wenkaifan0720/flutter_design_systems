@@ -1,4 +1,4 @@
-# Code block in Fluent 2
+# Code block in Fluent
 
 A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
 
@@ -9,7 +9,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/fluent2.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key/fluent2.md) for the keys of a shortcut.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Review a change
 

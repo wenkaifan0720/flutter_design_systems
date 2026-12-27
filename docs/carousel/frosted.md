@@ -1,4 +1,4 @@
-# Carousel in Frosted
+# Carousel in Frosted Glass
 
 A carousel shows a short series of items that people move through sideways.
 
@@ -10,7 +10,7 @@ A carousel shows a short series of items that people move through sideways.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area/frosted.md) for a long list.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/frosted.md) for the marks alone.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Browse the rooms
 

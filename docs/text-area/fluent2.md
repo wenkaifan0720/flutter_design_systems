@@ -1,4 +1,4 @@
-# Text area in Fluent 2
+# Text area in Fluent
 
 A text area takes an answer of several lines.
 
@@ -9,7 +9,7 @@ A text area takes an answer of several lines.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md) for an answer of a few words.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/fluent2.md) for code to read or copy.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Write a note
 

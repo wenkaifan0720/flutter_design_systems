@@ -1,4 +1,4 @@
-# Step progress in Frosted
+# Step progress in Frosted Glass
 
 Step progress shows the steps of a task and which one people are at.
 
@@ -10,7 +10,7 @@ Step progress shows the steps of a task and which one people are at.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/frosted.md) for pages without names.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/frosted.md) for what has already happened.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Review an order
 

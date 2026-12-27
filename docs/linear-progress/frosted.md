@@ -1,4 +1,4 @@
-# Linear progress in Frosted
+# Linear progress in Frosted Glass
 
 Linear progress shows how far a task has come, as a bar that fills.
 
@@ -10,7 +10,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/frosted.md) for steps people take themselves.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/frosted.md) for an amount that isn’t a task.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Track four uploads
 

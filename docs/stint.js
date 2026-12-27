@@ -116,7 +116,8 @@ function targetsNote(app, look) {
   const rest = 'red is smaller, grey is cut off by its list or panel.';
   if (app?.raised !== '1') return 'Tap targets: green meets ' + floorWords(app, look.tapFloor) + ', ' + rest;
   const own = Number(app.lookTouchFloor)
-    ? ', raised from ' + (look.tapFloor ? look.tapFloor + ' ' : '') + square(app.lookTouchFloor)
+    ? ', raised from ' + (look.tapFloor ? look.tapFloor + ' ' : '') +
+      app.lookTouchFloor + ' × ' + (app.lookTouchFloorHeight ?? app.lookTouchFloor)
     : '; ' + look.name + ' sets no minimum of its own';
   const lead = 'Larger tap targets: 40 by 40 under a finger' + own + '. ';
   if (app.input !== 'pointer') return lead + 'Green meets it, ' + rest;

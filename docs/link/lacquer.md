@@ -1,4 +1,4 @@
-# Link in Lacquer
+# Link in Art Deco
 
 A link is text that takes people somewhere else.
 
@@ -8,7 +8,7 @@ A link is text that takes people somewhere else.
 
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/lacquer.md) for something that happens on this screen.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read the guide
 

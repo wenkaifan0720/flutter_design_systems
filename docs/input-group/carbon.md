@@ -1,4 +1,4 @@
-# Input group in Carbon
+# Input group in IBM Carbon
 
 An input group is a field with something fixed beside the answer, such as a unit.
 
@@ -9,7 +9,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md) for an answer with nothing fixed beside it.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/carbon.md) for an amount people step up and down.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Weigh a parcel
 

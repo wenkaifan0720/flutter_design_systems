@@ -1,4 +1,4 @@
-# Toolbar in Clay
+# Toolbar in Claymorphism
 
 A toolbar gathers the tools that work on one thing in a single strip.
 
@@ -10,11 +10,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar/clay.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/clay.md) for the title and the actions of a page.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Format a note
 
-Clay's toolbar is its button group: one slab of keys that scrolls along itself when too long for the row.
+Claymorphism's toolbar is its button group: one slab of keys that scrolls along itself when too long for the row.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

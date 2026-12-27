@@ -17,8 +17,8 @@ Most of a page stays dark. What glows is the chosen place, the main action and w
 **Use instead:**
 
 - [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for pages full of text, tables and small controls. A light needs empty space round it.
-- [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md) for panels over photos or a colourful background. This light needs a plain wall to fall on.
-- [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md) for an app that should feel at home on Android.
+- [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md) for panels over photos or a colourful background. This light needs a plain wall to fall on.
+- [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md) for an app that should feel at home on Android.
 
 ## The colours of the light
 

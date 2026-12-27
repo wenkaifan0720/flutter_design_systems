@@ -1,4 +1,4 @@
-# Linear progress in Lacquer
+# Linear progress in Art Deco
 
 Linear progress shows how far a task has come, as a bar that fills.
 
@@ -10,7 +10,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/lacquer.md) for steps people take themselves.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter/lacquer.md) for an amount that isn’t a task.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Track four uploads
 

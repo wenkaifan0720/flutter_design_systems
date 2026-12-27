@@ -1,4 +1,4 @@
-# Code block in Material Expressive
+# Code block in Material 3 Expressive
 
 A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
 
@@ -9,7 +9,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area/material_expressive.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key/material_expressive.md) for the keys of a shortcut.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Review a change
 

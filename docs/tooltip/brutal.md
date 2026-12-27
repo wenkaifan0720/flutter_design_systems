@@ -1,4 +1,4 @@
-# Tooltip in Brutal
+# Tooltip in Brutalism
 
 A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
 
@@ -9,7 +9,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/brutal.md) for a note that has to be read, or that holds a control.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/brutal.md) for help with filling in a field.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Explain a bookmark
 

@@ -1,4 +1,4 @@
-# Input group in Clay
+# Input group in Claymorphism
 
 An input group is a field with something fixed beside the answer, such as a unit.
 
@@ -9,7 +9,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md) for an answer with nothing fixed beside it.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md) for an amount people step up and down.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Weigh a parcel
 

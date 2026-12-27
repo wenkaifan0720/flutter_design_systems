@@ -1,4 +1,4 @@
-# Floating action button in Lacquer
+# Floating action button in Art Deco
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,11 +9,11 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/lacquer.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/lacquer.md) for an action on the page itself, such as saving it.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Create a note
 
-Not in Lacquer: Lacquer floats nothing over its page: a screen’s one main action stays on the page, as the primary button or in the app bar.
+Not in Art Deco: Art Deco floats nothing over its page: a screen’s one main action stays on the page, as the primary button or in the app bar.
 
 ## Shared behaviour
 

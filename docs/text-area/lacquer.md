@@ -1,4 +1,4 @@
-# Text area in Lacquer
+# Text area in Art Deco
 
 A text area takes an answer of several lines.
 
@@ -9,7 +9,7 @@ A text area takes an answer of several lines.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md) for an answer of a few words.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/lacquer.md) for code to read or copy.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Write a note
 

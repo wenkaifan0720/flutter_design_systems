@@ -1,4 +1,4 @@
-# Step progress in Brutal
+# Step progress in Brutalism
 
 Step progress shows the steps of a task and which one people are at.
 
@@ -10,7 +10,7 @@ Step progress shows the steps of a task and which one people are at.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots/brutal.md) for pages without names.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/brutal.md) for what has already happened.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Review an order
 

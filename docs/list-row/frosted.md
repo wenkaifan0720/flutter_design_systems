@@ -1,4 +1,4 @@
-# List row in Frosted
+# List row in Frosted Glass
 
 A list row shows one item of a list: its name, and a second line where needed.
 
@@ -10,7 +10,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/frosted.md) for rows that belong under one name.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/frosted.md) for comparing several facts of each item.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Read a message
 

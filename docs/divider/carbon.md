@@ -1,4 +1,4 @@
-# Divider in Carbon
+# Divider in IBM Carbon
 
 A divider is a line between two parts of a page.
 
@@ -9,7 +9,7 @@ A divider is a line between two parts of a page.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/carbon.md) for a break that needs a name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/carbon.md) for a part that stands by itself.
 
-Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
+Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter pub add carbon_ui`. Setup, styles and palettes: [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md).
 
 ## Read a receipt
 

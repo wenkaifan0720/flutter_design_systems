@@ -1,4 +1,4 @@
-# Divider in Lacquer
+# Divider in Art Deco
 
 A divider is a line between two parts of a page.
 
@@ -9,7 +9,7 @@ A divider is a line between two parts of a page.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/lacquer.md) for a break that needs a name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/lacquer.md) for a part that stands by itself.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Read a receipt
 

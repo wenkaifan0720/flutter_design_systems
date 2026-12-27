@@ -1,4 +1,4 @@
-# Menu bar in Fluent 2
+# Menu bar in Fluent
 
 A menu bar holds all the commands of an app in a row of named menus.
 
@@ -10,11 +10,11 @@ A menu bar holds all the commands of an app in a row of named menus.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/fluent2.md) for the few tools people need all the time.
 - [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/fluent2.md) for finding a command by its name.
 
-Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
+Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 
 ## Run an editing command
 
-Not in Fluent 2: Fluent 2's web, iOS and Android kits have no menu bar; its Windows kit has one (WinUI's MenuBar), planned here. Until then a window's commands are its Toolbar and menu buttons (Fluent2Toolbar, Fluent2MenuButton)
+Not in Fluent: Fluent 2's web, iOS and Android kits have no menu bar; its Windows kit has one (WinUI's MenuBar), planned here. Until then a window's commands are its Toolbar and menu buttons (Fluent2Toolbar, Fluent2MenuButton)
 
 ## Shared behaviour
 

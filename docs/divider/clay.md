@@ -1,4 +1,4 @@
-# Divider in Clay
+# Divider in Claymorphism
 
 A divider is a line between two parts of a page.
 
@@ -9,7 +9,7 @@ A divider is a line between two parts of a page.
 - [Section header](https://wenkaifan0720.github.io/flutter_design_systems/docs/section-header/clay.md) for a break that needs a name.
 - [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/clay.md) for a part that stands by itself.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Read a receipt
 

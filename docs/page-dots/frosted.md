@@ -1,4 +1,4 @@
-# Page indicator dots in Frosted
+# Page indicator dots in Frosted Glass
 
 Page dots show how many pages a short series has, and which is in view.
 
@@ -9,7 +9,7 @@ Page dots show how many pages a short series has, and which is in view.
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/frosted.md) for a long list.
 - [Step progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/step-progress/frosted.md) for steps that have names.
 
-Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
+Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`. Setup, styles and palettes: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md).
 
 ## Browse three pages
 

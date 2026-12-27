@@ -1,4 +1,4 @@
-# List row in Material Expressive
+# List row in Material 3 Expressive
 
 A list row shows one item of a list: its name, and a second line where needed.
 
@@ -10,7 +10,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/material_expressive.md) for rows that belong under one name.
 - [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/material_expressive.md) for comparing several facts of each item.
 
-Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
+Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 
 ## Read a message
 

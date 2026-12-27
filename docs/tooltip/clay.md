@@ -1,4 +1,4 @@
-# Tooltip in Clay
+# Tooltip in Claymorphism
 
 A tooltip is a few words that show while someone points at a control or reaches it with the keyboard.
 
@@ -9,7 +9,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover/clay.md) for a note that has to be read, or that holds a control.
 - [Form field](https://wenkaifan0720.github.io/flutter_design_systems/docs/form-field/clay.md) for help with filling in a field.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Explain a bookmark
 

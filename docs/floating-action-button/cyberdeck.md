@@ -1,4 +1,4 @@
-# Floating action button in Cyberdeck
+# Floating action button in Cyberpunk
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,11 +9,11 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/cyberdeck.md) for an action on the page itself, such as saving it.
 
-Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
+Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 
 ## Create a note
 
-Not in Cyberdeck: Cyberdeck floats nothing over its data: a screen's one main action is the fill key at the head of the rail or the side column, or in the top bar
+Not in Cyberpunk: Cyberpunk floats nothing over its data: a screen's one main action is the fill key at the head of the rail or the side column, or in the top bar
 
 ## Shared behaviour
 

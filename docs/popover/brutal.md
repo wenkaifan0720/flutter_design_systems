@@ -1,4 +1,4 @@
-# Popover in Brutal
+# Popover in Brutalism
 
 A popover is a small panel beside the thing that opened it.
 
@@ -10,7 +10,7 @@ A popover is a small panel beside the thing that opened it.
 - [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/brutal.md) for a list of commands.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md) when the app needs an answer before anything else.
 
-Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
+Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 
 ## Read sharing details
 

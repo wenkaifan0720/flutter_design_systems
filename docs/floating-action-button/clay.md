@@ -1,4 +1,4 @@
-# Floating action button in Clay
+# Floating action button in Claymorphism
 
 A floating action button stays within reach while the page scrolls.
 
@@ -9,11 +9,11 @@ A floating action button stays within reach while the page scrolls.
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md) for every other action.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar/clay.md) for an action on the page itself, such as saving it.
 
-Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
+Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 
 ## Create a note
 
-Not in Clay: Clay's one action is the coral ball at the dock's end
+Not in Claymorphism: Claymorphism's one action is the coral ball at the dock's end
 
 ## Shared behaviour
 

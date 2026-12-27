@@ -1,4 +1,4 @@
-# Ruler picker in Lacquer
+# Ruler picker in Art Deco
 
 A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.
 
@@ -9,7 +9,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider/lacquer.md) for a short range, or a rough value.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/lacquer.md) for a number people know and type.
 
-Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
+Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`. Setup, styles and palettes: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md).
 
 ## Set your weight
 
