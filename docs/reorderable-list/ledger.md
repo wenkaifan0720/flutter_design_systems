@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/ledger.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/ledger.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/ledger.md) for rows that come and go by themselves.
 
 Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
 

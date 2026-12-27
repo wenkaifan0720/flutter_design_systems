@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/ledger.md) for a list with nothing in it yet.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/ledger.md) when the rest can still be used.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/ledger.md) for one piece of work among others.
 
 Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`. Setup, styles and palettes: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md).
 

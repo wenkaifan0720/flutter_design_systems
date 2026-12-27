@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/clay.md) for a message that stays.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/clay.md) for an answer of a word or two, where it was made.
 
 Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`. Setup, styles and palettes: [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md).
 

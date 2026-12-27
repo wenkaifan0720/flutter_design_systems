@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/neumorphism.md) for a list of conversations.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/neumorphism.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/neumorphism.md) for words that are still being written.
 
 Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).
 

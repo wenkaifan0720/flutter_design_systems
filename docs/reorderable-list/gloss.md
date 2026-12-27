@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/gloss.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/gloss.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/gloss.md) for rows that come and go by themselves.
 
 Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`. Setup, styles and palettes: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md).
 

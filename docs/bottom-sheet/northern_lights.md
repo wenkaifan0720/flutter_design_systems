@@ -1,0 +1,59 @@
+# Bottom sheet in Northern Lights
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/northern_lights.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/northern_lights.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/northern_lights.md) for a question that has to be answered.
+
+Package: [`northern_lights_ui`](https://pub.dev/packages/northern_lights_ui), added with `flutter pub add northern_lights_ui`. Setup, styles and palettes: [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md).
+
+## Read a delivery note
+
+Drag the sheet down, press Escape or tap outside it to close it.
+
+```dart
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => AuroraButton(
+    onPressed: () => showAuroraBottomSheet<void>(
+      context: context,
+      title: const Text('Delivery note'),
+      builder: (_) => const Text('Leave the parcel at the side door.'),
+    ),
+    child: const Text('Delivery note'),
+  );
+}
+
+void main() => runApp(
+  const AuroraApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: A context inside the app, below its navigator.
+- `builder`: Builds the content of the sheet.
+- `title`: The heading, with a close button beside it.
+- `snapSizes`: The heights the sheet stops at, as fractions of the screen's height.
+- `barrierDismissible`: Whether a tap outside closes the sheet.
+- `maxWidth`: The largest width on a wide screen.
+- `actions`: Buttons at the bottom of the sheet.
+
+API: [showAuroraBottomSheet](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/showAuroraBottomSheet.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

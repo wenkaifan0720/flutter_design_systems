@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/fluent2.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/fluent2.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/fluent2.md) for rows that come and go by themselves.
 
 Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 

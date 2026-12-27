@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cupertino.md) for an answer of a few words.
+- [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/cupertino.md) for code to read or copy.
 
 Package: [`cupertino_ui`](https://pub.dev/packages/cupertino_ui), added with `flutter pub add cupertino_ui`. Setup, styles and palettes: [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cupertino.md).
 

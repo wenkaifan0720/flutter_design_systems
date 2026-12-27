@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/neumorphism.md) for a message that stays.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/neumorphism.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/neumorphism.md) for an answer of a word or two, where it was made.
 
 Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`. Setup, styles and palettes: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md).
 

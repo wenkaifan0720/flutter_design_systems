@@ -88,7 +88,7 @@ const resize = new ResizeObserver(entries => {
   }
 });
 for (const frame of pairs) resize.observe(frame.parentElement);
-document.querySelector('[data-copy-palette]').addEventListener('click', async event => {
+document.querySelector('[data-copy-palette]')?.addEventListener('click', async event => {
   const code = document.querySelector('#all-palette-code');
   try {
     await navigator.clipboard.writeText(code.textContent);

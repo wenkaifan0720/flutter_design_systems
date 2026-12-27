@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/retro_desktop.md) for a list with nothing in it yet.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/retro_desktop.md) when the rest can still be used.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/retro_desktop.md) for one piece of work among others.
 
 Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`. Setup, styles and palettes: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md).
 

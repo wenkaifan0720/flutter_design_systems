@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/gloss.md) for a message that stays.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/gloss.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/gloss.md) for an answer of a word or two, where it was made.
 
 Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`. Setup, styles and palettes: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md).
 

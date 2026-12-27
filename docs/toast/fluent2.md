@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/fluent2.md) for a message that stays.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/fluent2.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/fluent2.md) for an answer of a word or two, where it was made.
 
 Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 

@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/sketch.md) for a message that stays.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/sketch.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/sketch.md) for an answer of a word or two, where it was made.
 
 Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
 

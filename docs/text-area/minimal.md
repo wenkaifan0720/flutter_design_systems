@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/minimal.md) for an answer of a few words.
+- [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/minimal.md) for code to read or copy.
 
 Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`. Setup, styles and palettes: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md).
 

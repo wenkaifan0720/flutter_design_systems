@@ -8,6 +8,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/pixel_art.md) for a long list in numbered pages.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/pixel_art.md) for a few items people look at one at a time.
+- [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/pixel_art.md) for rows that keep coming at the end, such as a chat.
 
 Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`. Setup, styles and palettes: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md).
 

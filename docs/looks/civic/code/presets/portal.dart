@@ -1,4 +1,4 @@
-// Portal: an account portal's Civic for people who come back often. Compact: 24-point checks and radios, 40-point
+// Portal: an account portal's Civic for people who come back often. Compact: 20-point checks and radios, 40-point
 // controls and smaller words; corners at the top of Civic's range, hairline cards on a white page, a light header over
 // a thin rule, a shallow edge and a narrow measure.
 import 'package:civic_ui/civic_ui.dart';
@@ -19,8 +19,8 @@ const CivicPreset portal = CivicPreset(
   style: _style,
 );
 
-// A check's or a radio's box: 24 points, its target still the tap floor.
-final _box = CivicStyle.from(fixedSize: const Size.square(24));
+// A check's or a radio's box: 20 points, its row still the target.
+final _box = CivicStyle.from(fixedSize: const Size.square(20));
 
 // Its fields and its checks stay square beside its rounder buttons.
 final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));

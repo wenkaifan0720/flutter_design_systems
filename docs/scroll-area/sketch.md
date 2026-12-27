@@ -8,6 +8,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/sketch.md) for a long list in numbered pages.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/sketch.md) for a few items people look at one at a time.
+- [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/sketch.md) for rows that keep coming at the end, such as a chat.
 
 Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
 

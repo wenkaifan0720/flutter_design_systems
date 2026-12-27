@@ -1,0 +1,73 @@
+# Swap
+
+A swap changes a word, an icon or another small piece where it stands, and its width follows.
+
+**Use it** for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text.
+
+**Use instead:**
+
+- [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast.md) for an answer that needs more words, or an Undo.
+- [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter.md) for a number that goes up and down.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark.md) for the state of a piece of work.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/minimal.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/backlit.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cupertino.md).
+
+## Follow a maker
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class FollowMaker extends StatefulWidget {
+  const FollowMaker({super.key});
+  @override
+  State<FollowMaker> createState() => _FollowMakerState();
+}
+
+class _FollowMakerState extends State<FollowMaker> {
+  bool following = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          const Text('Ada Moreau, ceramics'),
+          ApplianceButton.filled(
+            onPressed: () => setState(() => following = !following),
+            child: ApplianceSwap(
+              value: following,
+              builder: (context, following) =>
+                  Text(following ? 'Following' : 'Follow'),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: FollowMaker()),
+  ),
+);
+```
+
+## Parameters
+
+- `value`: What it shows now. A new value changes what stands here.
+- `builder`: Builds what a value looks like.
+- `alignment`: Where the old and the new meet while the size changes.
+
+API: [ApplianceSwap](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSwap-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** The swap itself takes no focus. In a button, the button keeps the focus while its word changes.
+- **Screen readers.** Only the new piece can be read or pressed; the old one is gone for a screen reader at once.
+- **Motion.** With Reduce Motion the size changes at once.
+- **Direction and type.** The two pieces share a baseline, and the text around them moves over as the width changes.

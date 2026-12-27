@@ -1,6 +1,6 @@
 # Flutter Design Systems
 
-> Twenty-five design systems for Flutter, one package per look, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a look is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<look>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
+> Twenty-seven design systems for Flutter, one package per look, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a look is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<look>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
 
 ## General
 
@@ -19,12 +19,14 @@ For apps that follow an established design language.
 For apps that want to stand out.
 
 - [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package `appliance_ui`: Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+- [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit.md), package `backlit_ui`: Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop.
 - [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md), package `brutal_ui`: A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
 - [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md), package `clay_ui`: Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
 - [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md), package `gloss_ui`: Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
 - [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md), package `lacquer_ui`: Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode.
 - [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md), package `ledger_ui`: A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 - [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md), package `neumorphism_ui`: Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+- [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md), package `northern_lights_ui`: Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is chosen, running or in use.
 
 ## Themed
 
@@ -108,11 +110,16 @@ For apps with a creative or fun theme.
 - [Resizable panels](https://wenkaifan0720.github.io/flutter_design_systems/docs/resizable-panels.md): Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel.md): A carousel shows a short series of items that people move through sideways. Use it for a few things worth a look each, such as the rooms of a house.
 - [Reorderable list](https://wenkaifan0720.github.io/flutter_design_systems/docs/reorderable-list.md): A reorderable list lets people put its rows in their own order. Use it when the order is theirs to choose, such as the stops of a trip.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows.md): Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket or a to-do list.
 - [Swipe actions](https://wenkaifan0720.github.io/flutter_design_systems/docs/swipe-actions.md): Swipe actions are commands that appear when a row is pulled aside. Use them on a phone, for one or two quick commands, such as archiving a message.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh.md): Pull to refresh loads a list again when people pull it down from the top. Use it on a phone, for a list that changes while people are away.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view.md): A tree view shows items within items, which open and close in place. Use it for folders and other things several levels deep.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline.md): A timeline lists events in the order they happened. Use it for what happened and when, such as the journey of a parcel.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble.md): A chat bubble holds one message of a conversation, on the side of the person who sent it. Use it for messages people write to each other.
+- [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end.md): A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new. Use it for rows that keep coming at the end, such as a chat or a log.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text.md): Arriving text shows words as they come in, without moving what is already there. Use it for words that are still being spoken or written, such as live captions. Words that are ready when the page opens are plain text.
+- [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block.md): A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed. Use it for a command, a file or a change to read or copy. Prose is plain text.
+- [Sound bars](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars.md): Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. The part plays and records nothing itself. Use them for a voice message, a memo or a podcast.
 - [Avatar](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar.md): An avatar stands for a person, with a photo or initials. Use it beside a name, or where there is no room for one.
 - [Avatar group](https://wenkaifan0720.github.io/flutter_design_systems/docs/avatar-group.md): An avatar group shows several people in little room. Use it for the people in a project or a call.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge.md): A count badge shows a small number beside a name or a symbol. Use it for things that wait, such as unread messages.
@@ -135,6 +142,8 @@ For apps with a creative or fun theme.
 - [Circular progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/circular-progress.md): Circular progress shows in a small space that a task is running. Use it for a wait of unknown length, beside the thing that is busy.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton.md): A skeleton shows the shape of content that is still loading. Use it for a page or a list that takes longer than a moment.
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view.md): A status view says what happened to a part of the page and what people can do about it. Use it in place of content that could not be shown, with a way to try again.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark.md): A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag. Use it where several things go on beside each other, such as files being sent.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap.md): A swap changes a word, an icon or another small piece where it stands, and its width follows. Use it for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text.
 - [Meter](https://wenkaifan0720.github.io/flutter_design_systems/docs/meter.md): A meter shows how much of a limited amount is in use. Use it for storage, seats or another amount with a limit.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart.md): A line chart shows how a value rises and falls over time. Use it for many values in order, such as a balance each day.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart.md): A bar chart compares amounts by the length of their bars. Use it for a few separate amounts, such as the orders of each month.
@@ -145,3 +154,4 @@ For apps with a creative or fun theme.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge.md): A gauge shows one reading between a lowest and a highest value, as on a dial. Use it for a reading people check at a glance, such as the load of a server.
 - [Sparkline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sparkline.md): A sparkline is a small line without axes that shows where a value is heading. Use it beside a figure or a name.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile.md): A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for.
+- [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter.md): A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score.

@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/fluent2.md) for a list of conversations.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/fluent2.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/fluent2.md) for words that are still being written.
 
 Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`. Setup, styles and palettes: [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md).
 

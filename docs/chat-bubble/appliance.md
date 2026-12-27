@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/appliance.md) for a list of conversations.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/appliance.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/appliance.md) for words that are still being written.
 
 Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. Setup, styles and palettes: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md).
 

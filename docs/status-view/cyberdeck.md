@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/cyberdeck.md) for a list with nothing in it yet.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/cyberdeck.md) when the rest can still be used.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/cyberdeck.md) for one piece of work among others.
 
 Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`. Setup, styles and palettes: [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md).
 

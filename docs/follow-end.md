@@ -1,0 +1,98 @@
+# Followed list
+
+A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
+
+**Use it** for rows that keep coming at the end, such as a chat or a log.
+
+**Use instead:**
+
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows.md) for rows that come and go anywhere in a list.
+- [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area.md) for a list that stays as it is.
+- [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh.md) for news people ask for themselves.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/minimal.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/backlit.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cupertino.md).
+
+## Read messages as they come
+
+```dart
+import 'package:appliance_ui/appliance_ui.dart';
+
+class ReadMessages extends StatefulWidget {
+  const ReadMessages({super.key});
+  @override
+  State<ReadMessages> createState() => _ReadMessagesState();
+}
+
+class _ReadMessagesState extends State<ReadMessages> {
+  final scroll = ScrollController();
+  int messages = 12, seen = 12;
+  bool atEnd = true;
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          SizedBox(
+            height: 180,
+            child: ApplianceFollowEnd(
+              controller: scroll,
+              newCount: atEnd ? 0 : messages - seen,
+              onFollowingChanged: (following) => setState(() {
+                atEnd = following;
+                seen = messages;
+              }),
+              child: ListView.builder(
+                controller: scroll,
+                itemCount: messages,
+                itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text('Message ${i + 1}'),
+                ),
+              ),
+            ),
+          ),
+          ApplianceButton.filled(
+            onPressed: () => setState(() => messages++),
+            child: const Text('Receive a message'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: ReadMessages()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: The scroll controller of the list.
+- `newCount`: How many rows came while the reader was elsewhere.
+- `onFollowingChanged`: Receives whether the list follows its end.
+- `child`: The list.
+
+API: [ApplianceFollowEnd](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceFollowEnd-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Scrolling with the keys lets go of the end as the wheel, a finger or the scroll bar does. The button is a Tab stop while it shows.
+- **Screen readers.** The button says "Go to the newest", or how many rows are new.
+- **Long answers.** In a chat, give `keepInView` the key of the last question: the list then stands still once that question is at the top, so a long answer is read from its start.
+- **The button's place.** It stands in the middle of the list's foot. Where the last row has buttons of its own, `alignment: AlignmentDirectional.bottomEnd` moves it to the side.
+- **Motion.** With Reduce Motion the list is at its new end at once.
+- **Direction and type.** Selecting text also keeps the list where it is, so what is being read or copied never moves.

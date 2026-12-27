@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/terminal.md) for a list with nothing in it yet.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/terminal.md) when the rest can still be used.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/terminal.md) for one piece of work among others.
 
 Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`. Setup, styles and palettes: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md).
 

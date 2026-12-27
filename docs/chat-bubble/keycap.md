@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/keycap.md) for a list of conversations.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/keycap.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/keycap.md) for words that are still being written.
 
 Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`. Setup, styles and palettes: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md).
 

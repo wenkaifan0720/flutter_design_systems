@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/material_expressive.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/material_expressive.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/material_expressive.md) for rows that come and go by themselves.
 
 Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`. Setup, styles and palettes: [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md).
 

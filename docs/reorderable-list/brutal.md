@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/brutal.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/brutal.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/brutal.md) for rows that come and go by themselves.
 
 Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`. Setup, styles and palettes: [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md).
 

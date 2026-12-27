@@ -8,12 +8,13 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table/civic.md) for rows sorted by a value.
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/civic.md) for rows in a fixed order.
+- [Animated rows](https://wenkaifan0720.github.io/flutter_design_systems/docs/animated-rows/civic.md) for rows that come and go by themselves.
 
 Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`. Setup, styles and palettes: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md).
 
 ## Order the stops
 
-Each row has its own Move up and Move down buttons, so the order changes with Tab and Enter alone.
+Enter or Space on a row’s grip opens a menu with Move up and Move down. Alt with an arrow key moves the row at once.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
@@ -49,8 +50,8 @@ void main() => runApp(
 - `onReorder`: Receives a row’s old and new positions.
 - `labelOf`: Says each row.
 - `itemBuilder`: Builds a row of its own where its text is not enough.
-- `moveUpLabel`: The label on each row’s Move up button.
-- `moveDownLabel`: The label on each row’s Move down button.
+- `moveUpLabel`: The word for “Move up” in the menu that a row’s grip opens.
+- `moveDownLabel`: The word for “Move down” in the same menu.
 
 API: [CivicReorderableList](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicReorderableList-class.html)
 

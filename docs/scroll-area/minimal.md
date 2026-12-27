@@ -8,6 +8,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 - [Pagination](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/minimal.md) for a long list in numbered pages.
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel/minimal.md) for a few items people look at one at a time.
+- [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/minimal.md) for rows that keep coming at the end, such as a chat.
 
 Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`. Setup, styles and palettes: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md).
 

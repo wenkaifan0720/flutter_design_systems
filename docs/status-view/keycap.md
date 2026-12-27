@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](https://wenkaifan0720.github.io/flutter_design_systems/docs/empty-state/keycap.md) for a list with nothing in it yet.
 - [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/keycap.md) when the rest can still be used.
+- [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/keycap.md) for one piece of work among others.
 
 Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`. Setup, styles and palettes: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md).
 

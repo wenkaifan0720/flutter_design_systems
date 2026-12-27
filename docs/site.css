@@ -345,6 +345,13 @@ h2.look-group { margin-top: 32px; font-size: 19px; }
 .look-facts h3 { font-size: 15px; margin: 22px 0 6px; }
 .look-facts pre { margin-top: 12px; max-height: 23rem; overflow: auto; padding: 1rem; border-radius: var(--corner); }
 .look-facts > pre { max-height: none; white-space: pre-wrap; overflow-wrap: anywhere; }
+.look-words > :is(pre, ul, table) { margin: 12px 0 0; }
+.look-words > :is(p, pre, ul, table) + p { margin-top: 15px; }
+.look-words > :is(ul, table) { color: var(--muted); font-size: 14px; }
+.look-words li + li { margin-top: 4px; }
+.look-words table { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line); }
+.look-words :is(th, td) { padding: 10px 15px 10px 0; text-align: start; vertical-align: top; border-bottom: 1px solid var(--line); }
+.look-words th:first-child { width: 30%; }
 .look-facts details { margin: .8rem 0; }
 .look-facts details summary { cursor: pointer; }
 .preset-pair + p { margin-block-start: 1rem; }

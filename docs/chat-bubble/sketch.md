@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](https://wenkaifan0720.github.io/flutter_design_systems/docs/list-row/sketch.md) for a list of conversations.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline/sketch.md) for events that are not messages.
+- [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/sketch.md) for words that are still being written.
 
 Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`. Setup, styles and palettes: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md).
 

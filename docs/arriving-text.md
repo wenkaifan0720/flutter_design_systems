@@ -1,0 +1,93 @@
+# Arriving text
+
+Arriving text shows words as they come in, without moving what is already there.
+
+**Use it** for words that are still being spoken or written, such as live captions. Words that are ready when the page opens are plain text.
+
+**Use instead:**
+
+- [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton.md) while nothing has come yet.
+- [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble.md) for a message that arrives whole.
+
+The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/carbon.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/civic.md), [Fluent 2](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/fluent2.md), [Frosted](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/frosted.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/liquid_glass.md), [Material Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/minimal.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/backlit.md), [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/brutal.md), [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/gloss.md), [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/lacquer.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/comic.md), [Cyberdeck](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cupertino.md).
+
+## Read live captions
+
+```dart
+import 'dart:async';
+import 'dart:math';
+
+import 'package:appliance_ui/appliance_ui.dart';
+
+class ReadCaptions extends StatefulWidget {
+  const ReadCaptions({super.key});
+  @override
+  State<ReadCaptions> createState() => _ReadCaptionsState();
+}
+
+class _ReadCaptionsState extends State<ReadCaptions> {
+  static const words =
+      'The ferry leaves from pier four at ten past six. '
+      'Please have your ticket ready, and keep to the left on the stairs.';
+  Timer? speaker;
+  int come = 0;
+
+  void listen() {
+    speaker?.cancel();
+    setState(() => come = 0);
+    speaker = Timer.periodic(const Duration(milliseconds: 160), (speaker) {
+      setState(() => come = min(come + 6, words.length));
+      if (come == words.length) speaker.cancel();
+    });
+  }
+
+  @override
+  void dispose() {
+    speaker?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          ApplianceArrivingText(
+            words.substring(0, come),
+            done: come == words.length,
+          ),
+          ApplianceButton.filled(
+            onPressed: listen,
+            child: Text(come == 0 ? 'Listen' : 'Listen again'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const ApplianceApp(
+    home: Center(child: ReadCaptions()),
+  ),
+);
+```
+
+## Parameters
+
+- `text`: All the text so far.
+- `done`: Whether that is all of it.
+- `isNew`: Whether the words it starts with come in as well.
+
+API: [ApplianceArrivingText](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceArrivingText-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** The text takes no focus. Stopping it is up to a button beside it.
+- **Screen readers.** The text can be read at any time. It does not announce itself word by word: let the page say when it begins and when it has ended.
+- **Motion.** With Reduce Motion the words are there at once.
+- **Direction and type.** Words come in from the side reading starts. Give each paragraph a part of its own, so a finished one is never laid out again.

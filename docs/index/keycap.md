@@ -1,6 +1,6 @@
 # Flutter Design Systems
 
-Twenty-five design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
+Twenty-seven design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
 
 All looks and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
 
@@ -23,12 +23,14 @@ For apps that follow an established design language.
 For apps that want to stand out.
 
 - [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package `appliance_ui`: Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+- [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit.md), package `backlit_ui`: Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop.
 - [Brutal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md), package `brutal_ui`: A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
 - [Clay](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md), package `clay_ui`: Claymorphic widgets for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
 - [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md), package `gloss_ui`: Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
 - [Lacquer](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md), package `lacquer_ui`: Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode.
 - [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md), package `ledger_ui`: A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 - [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md), package `neumorphism_ui`: Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+- [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/northern_lights.md), package `northern_lights_ui`: Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is chosen, running or in use.
 
 ### Themed
 
