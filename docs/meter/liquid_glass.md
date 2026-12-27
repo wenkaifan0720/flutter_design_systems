@@ -61,7 +61,44 @@ void main() => runApp(
 
 ## Show what uses the storage
 
-Not in Liquid Glass: It comes with the next version.
+Here a bubble over the part gives its name and its size, in place of a line above.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class SplitStorage extends StatelessWidget {
+  const SplitStorage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Padding(
+      // Room for the bubble that names a part and its size.
+      padding: const EdgeInsets.only(top: 16),
+      child: GlassMeter.parts(
+        parts: const [
+          RawMeterPart('Photos', 84),
+          RawMeterPart('Videos', 62),
+          RawMeterPart('Documents', 23),
+        ],
+        semanticLabel: 'Storage',
+        total: 256,
+        freeLabel: 'Free',
+        formatValue: (size) => '${size.round()} GB',
+        label: const Text('Storage'),
+        valueLabel: const Text('169 of 256 GB used'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: SplitStorage()),
+  ),
+);
+```
 
 ## Parameters
 
@@ -77,6 +114,20 @@ Not in Liquid Glass: It comes with the next version.
 - `semanticValue`: What a screen reader hears as its level; the share of the scale when null.
 
 API: [GlassMeter](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMeter-class.html)
+
+## Parameters of GlassMeter.parts
+
+- `parts`: The parts of a meter with several colours: a name and an amount each.
+- `total`: The whole the parts belong to.
+- `freeLabel`: Names what is left of the whole.
+- `formatValue`: Writes an amount in words.
+- `legend`: What stands under the bar: the names, the names with their amounts, or nothing.
+- `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
+- `label`: What it measures, above the bar at the start.
+- `valueLabel`: The level in words, above the bar at the end.
+- `semanticLabel`: What a screen reader calls it.
+
+API: [GlassMeter.parts](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMeter/GlassMeter.parts.html)
 
 ## Shared behaviour
 

@@ -60,11 +60,137 @@ void main() => runApp(
 
 ## Take a suggestion
 
-Not in Liquid Glass: It comes with the next version.
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class TakeSuggestion extends StatefulWidget {
+  const TakeSuggestion({super.key});
+
+  @override
+  State<TakeSuggestion> createState() => _TakeSuggestionState();
+}
+
+class _TakeSuggestionState extends State<TakeSuggestion> {
+  static const phrases = [
+    'Thank you for your help',
+    'See you on Monday',
+    'Could you send me the file?',
+  ];
+
+  String text = '';
+
+  // The whole sentence, not only the rest of it.
+  String? get suggestion => text.isEmpty
+      ? null
+      : phrases.where((phrase) => phrase.startsWith(text)).firstOrNull;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GlassTextField(
+          semanticLabel: 'Reply',
+          hintText: 'Type T, S or C',
+          suggestion: suggestion,
+          onChanged: (value) => setState(() => text = value),
+        ),
+        const SizedBox(height: 12),
+        Text(text.isEmpty ? 'No reply yet' : text),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: TakeSuggestion()),
+  ),
+);
+```
 
 ## Edit in place
 
-Not in Liquid Glass: It comes with the next version.
+```dart
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class EditInPlace extends StatefulWidget {
+  const EditInPlace({super.key});
+  @override
+  State<EditInPlace> createState() => _EditInPlaceState();
+}
+
+class _EditInPlaceState extends State<EditInPlace> {
+  final words = TextEditingController();
+  var name = 'City birds';
+  var editing = false;
+  var edited = false;
+
+  void edit() {
+    words.value = TextEditingValue(
+      text: name,
+      selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+    );
+    setState(() => editing = edited = true);
+  }
+
+  void close({required bool save}) {
+    if (!editing) return;
+    final next = words.text.trim();
+    setState(() {
+      editing = false;
+      if (save && next.isNotEmpty) name = next;
+    });
+  }
+
+  @override
+  void dispose() {
+    words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: editing
+        ? CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  close(save: false),
+            },
+            // Leaving the field saves too.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onFocusChange: (inside) {
+                if (!inside) close(save: true);
+              },
+              child: GlassTextField(
+                semanticLabel: 'Project name',
+                controller: words,
+                autofocus: true,
+                onSubmitted: (_) => close(save: true),
+              ),
+            ),
+          )
+        : GlassButton(
+            autofocus: edited,
+            onPressed: edit,
+            child: Text(name, semanticsLabel: 'Rename $name'),
+          ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: EditInPlace()),
+  ),
+);
+```
 
 ## Parameters
 
@@ -79,6 +205,7 @@ Not in Liquid Glass: It comes with the next version.
 - `leading`: Comes before the text, such as a small icon.
 - `trailing`: Comes after the text, such as a button that clears it.
 - `semanticLabel`: What a screen reader calls it.
+- `suggestion`: The whole text as it could go on. The part after the caret shows in a faint grey.
 
 API: [GlassTextField](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTextField-class.html)
 

@@ -13,7 +13,136 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Pay an invoice
 
-Not in Liquid Glass: It comes with the next version.
+On a Mac, ask such things in an alert, as macOS does: the slide is for a phone and an iPad first.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class PayInvoice extends StatefulWidget {
+  const PayInvoice({super.key});
+
+  @override
+  State<PayInvoice> createState() => _PayInvoiceState();
+}
+
+class _PayInvoiceState extends State<PayInvoice> {
+  var invoice = 214;
+  var paid = false;
+
+  Future<void> pay() async {
+    // Your payment goes here. If it throws, the slide goes back.
+    await Future<void>.delayed(const Duration(seconds: 1));
+    if (mounted) setState(() => paid = true);
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Invoice $invoice, \$48.00'),
+        const SizedBox(height: 12),
+        GlassSlideToConfirm(
+          key: ValueKey(invoice),
+          label: r'Slide to pay $48.00',
+          workingLabel: 'Paying',
+          doneLabel: 'Paid',
+          onConfirm: pay,
+        ),
+        const SizedBox(height: 12),
+        GlassButton(
+          onPressed: paid
+              ? () => setState(() {
+                  invoice++;
+                  paid = false;
+                })
+              : null,
+          child: const Text('Next invoice'),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: PayInvoice()),
+  ),
+);
+```
+
+## Delete a draft
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class DeleteDraft extends StatefulWidget {
+  const DeleteDraft({super.key});
+
+  @override
+  State<DeleteDraft> createState() => _DeleteDraftState();
+}
+
+class _DeleteDraftState extends State<DeleteDraft> {
+  var deleted = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(deleted ? 'The draft is deleted' : 'Draft: Autumn plans'),
+        const SizedBox(height: 12),
+        if (deleted)
+          GlassButton(
+            onPressed: () => setState(() => deleted = false),
+            child: const Text('Undo'),
+          )
+        else
+          GlassHoldToConfirm(
+            label: 'Hold to delete',
+            isDestructiveAction: true,
+            onConfirm: () => setState(() => deleted = true),
+          ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: DeleteDraft()),
+  ),
+);
+```
+
+## Parameters
+
+- `label`: What it asks for, such as “Slide to pay”.
+- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
+- `workingLabel`: The words while the action runs.
+- `doneLabel`: The words once it is done.
+- `icon`: The sign on the knob; a chevron when null.
+- `isDestructiveAction`: Dyes the knob red, for a step that deletes or ends something.
+- `onError`: Hears what the action failed with.
+
+API: [GlassSlideToConfirm](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSlideToConfirm-class.html)
+
+## Parameters of GlassHoldToConfirm
+
+- `label`: What it asks for, such as “Hold to delete”.
+- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
+- `workingLabel`: The words while the action runs.
+- `doneLabel`: The words once it is done.
+- `isDestructiveAction`: Draws it in red, for a step that deletes or ends something.
+- `onError`: Hears what the action failed with.
+- `duration`: How long to hold.
+
+API: [GlassHoldToConfirm](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassHoldToConfirm-class.html)
 
 ## Shared behaviour
 

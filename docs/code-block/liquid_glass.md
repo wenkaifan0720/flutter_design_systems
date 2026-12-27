@@ -13,7 +13,54 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Review a change
 
-Not in Liquid Glass: Liquid Glass has no code block.
+On an iPhone, an iPad and a Mac the code is in the system’s own fixed-width font. For a browser, name one your app ships in `style`.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ReviewChange extends StatelessWidget {
+  const ReviewChange({super.key});
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: const SingleChildScrollView(
+      child: GlassCodeBlock.lines(
+        [
+          RawCodeLine('void main() {', number: 1),
+          RawCodeLine("  print('Hello');", change: RawLineChange.removed),
+          RawCodeLine("  print('Good morning');", change: RawLineChange.added),
+          RawCodeLine('}'),
+        ],
+        label: 'main.dart',
+        lineNumbers: true,
+        // For browsers: name a fixed-width font your app ships.
+        style: TextStyle(fontFamily: 'Roboto Mono'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ReviewChange()),
+  ),
+);
+```
+
+## Parameters
+
+- `lines`: The lines, each with its change and its number.
+- `label`: The name of the file.
+- `lineNumbers`: Shows the numbers.
+- `wrap`: Whether a long line goes on under itself rather than scroll.
+- `textDirection`: The direction of the lines. By default from left to right, as code runs.
+- `copyable`: Whether there is a button that copies the code.
+- `onCopy`: Called after the code was copied.
+- `style`: The style of the code, with a font of your own.
+
+API: [GlassCodeBlock](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCodeBlock-class.html)
 
 ## Shared behaviour
 

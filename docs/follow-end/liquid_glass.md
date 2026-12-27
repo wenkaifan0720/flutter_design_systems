@@ -14,7 +14,84 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Read messages as they come
 
-Not in Liquid Glass: Liquid Glass has no followed list.
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ReadMessages extends StatefulWidget {
+  const ReadMessages({super.key});
+
+  @override
+  State<ReadMessages> createState() => _ReadMessagesState();
+}
+
+class _ReadMessagesState extends State<ReadMessages> {
+  final scroll = ScrollController();
+  int messages = 12, seen = 12;
+  bool atEnd = true;
+
+  @override
+  void dispose() {
+    scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 12,
+        children: [
+          SizedBox(
+            height: 180,
+            child: GlassFollowEnd(
+              controller: scroll,
+              newCount: atEnd ? 0 : messages - seen,
+              onFollowingChanged: (following) => setState(() {
+                atEnd = following;
+                seen = messages;
+              }),
+              child: ListView.builder(
+                controller: scroll,
+                itemCount: messages,
+                itemBuilder: (context, i) => Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text('Message ${i + 1}'),
+                ),
+              ),
+            ),
+          ),
+          GlassButton(
+            onPressed: () => setState(() => messages++),
+            child: const Text('Receive a message'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ReadMessages()),
+  ),
+);
+```
+
+## Parameters
+
+- `controller`: The scroll controller of the list.
+- `newCount`: How many rows came while the reader was elsewhere.
+- `onFollowingChanged`: Receives whether the list follows its end.
+- `keepInView`: The key of a row that new rows don’t push out of view, such as the last question of a chat.
+- `alignment`: Where the button stands over the list.
+- `margin`: How far the button keeps from the edges of the list.
+- `child`: The list.
+
+API: [GlassFollowEnd](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassFollowEnd-class.html)
 
 ## Shared behaviour
 

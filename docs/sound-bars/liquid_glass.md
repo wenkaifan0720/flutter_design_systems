@@ -13,7 +13,101 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Play a voice message
 
-Not in Liquid Glass: Liquid Glass has no sound bars.
+```dart
+import 'dart:async';
+
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class PlayMessage extends StatefulWidget {
+  const PlayMessage({super.key});
+
+  @override
+  State<PlayMessage> createState() => _PlayMessageState();
+}
+
+class _PlayMessageState extends State<PlayMessage> {
+  static const length = Duration(seconds: 12);
+  static const levels = [
+    .2, .5, .8, .4, .6, .9, .7, .3, .2, .1, .4, .7, .9, .6, .5, .8, .4, .2, //
+    .1, .3, .6, .8, .5, .7, .9, .4, .3, .6, .2, .1, .5, .7, .4, .3, .2, .1,
+  ];
+  Timer? player;
+  Duration position = Duration.zero;
+
+  void playOrPause() => setState(() {
+    if (player != null) return stop();
+    player = Timer.periodic(const Duration(milliseconds: 50), (_) {
+      setState(() {
+        position += const Duration(milliseconds: 50);
+        if (position < length) return;
+        position = Duration.zero;
+        stop();
+      });
+    });
+  });
+
+  void stop() {
+    player?.cancel();
+    player = null;
+  }
+
+  @override
+  void dispose() {
+    stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Row(
+      spacing: 12,
+      children: [
+        GlassButton.round(
+          diameter: 36,
+          semanticLabel: player != null ? 'Pause' : 'Play',
+          onPressed: playOrPause,
+          icon: GlassSwap.symbol(
+            value: player != null,
+            builder: (context, playing) => Icon(
+              playing ? CupertinoIcons.pause_fill : CupertinoIcons.play_fill,
+              size: 16,
+            ),
+          ),
+        ),
+        Expanded(
+          child: GlassSoundBars(
+            levels: levels,
+            position: position,
+            duration: length,
+            onSeek: (to) => setState(() => position = to),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: PlayMessage()),
+  ),
+);
+```
+
+## Parameters
+
+- `levels`: How loud each moment is, from 0 to 1.
+- `position`: How far it has played.
+- `duration`: How long it is.
+- `onSeek`: Receives where the reader moves to.
+- `height`: How high the loudest bar is.
+- `color`: The colour of the bars heard; the accent when null.
+- `aheadColor`: The colour of the bars still to come.
+
+API: [GlassSoundBars](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSoundBars-class.html)
 
 ## Shared behaviour
 

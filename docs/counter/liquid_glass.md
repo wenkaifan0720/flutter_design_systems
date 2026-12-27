@@ -13,7 +13,76 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose tickets
 
-Not in Liquid Glass: Liquid Glass has no counter.
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class ChooseTickets extends StatefulWidget {
+  const ChooseTickets({super.key});
+
+  @override
+  State<ChooseTickets> createState() => _ChooseTicketsState();
+}
+
+class _ChooseTicketsState extends State<ChooseTickets> {
+  int tickets = 2;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          const Text('Tickets'),
+          GlassCounter(value: tickets),
+        ],
+      ),
+      const SizedBox(height: 8),
+      Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 8,
+        children: [
+          const Text('To pay'),
+          GlassCounter(value: tickets * 14, format: (euros) => '€$euros'),
+        ],
+      ),
+      const SizedBox(height: 12),
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          GlassButton(
+            onPressed: tickets == 1 ? null : () => setState(() => tickets--),
+            child: const Text('Fewer'),
+          ),
+          GlassButton(
+            onPressed: () => setState(() => tickets++),
+            child: const Text('More'),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ChooseTickets()),
+  ),
+);
+```
+
+## Parameters
+
+- `value`: The number it goes to.
+- `format`: Writes the number, with a currency or a unit.
+- `style`: The style of the digits, over that of the text around it.
+- `stagger`: How much later than the one before it each digit sets out.
+
+API: [GlassCounter](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCounter-class.html)
 
 ## Shared behaviour
 

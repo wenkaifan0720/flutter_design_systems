@@ -14,7 +14,53 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Follow a maker
 
-Not in Liquid Glass: Liquid Glass has no swap.
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class FollowMaker extends StatefulWidget {
+  const FollowMaker({super.key});
+
+  @override
+  State<FollowMaker> createState() => _FollowMakerState();
+}
+
+class _FollowMakerState extends State<FollowMaker> {
+  bool following = false;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      const Text('Ada Moreau, ceramics'),
+      const SizedBox(height: 12),
+      GlassButton(
+        onPressed: () => setState(() => following = !following),
+        child: GlassSwap(
+          value: following,
+          builder: (context, following) =>
+              Text(following ? 'Following' : 'Follow'),
+        ),
+      ),
+    ],
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: FollowMaker()),
+  ),
+);
+```
+
+## Parameters
+
+- `value`: What it shows now. A new value changes what stands here.
+- `builder`: Builds what a value looks like.
+- `style`: How it changes: words cross in place, and icons shrink and grow into each other.
+- `alignment`: Where the old and the new meet while the size changes.
+
+API: [GlassSwap](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSwap-class.html)
 
 ## Shared behaviour
 

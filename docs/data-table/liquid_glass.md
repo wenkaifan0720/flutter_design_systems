@@ -71,7 +71,69 @@ void main() => runApp(
 
 ## Open a row
 
-Not in Liquid Glass: It comes with the next version.
+On an iPhone the arrow stands at the end of the row. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class OpenOrder extends StatefulWidget {
+  const OpenOrder({super.key});
+
+  @override
+  State<OpenOrder> createState() => _OpenOrderState();
+}
+
+class _OpenOrderState extends State<OpenOrder> {
+  final orders = [
+    ('A-104', 48, 'Two field guides and a tote bag'),
+    ('A-105', 12, 'One set of postcards'),
+    ('A-106', 30, 'Three notebooks'),
+  ];
+  final open = <String>{};
+  int? column;
+  bool ascending = true;
+
+  void sort(int index, bool up) => setState(() {
+    column = index;
+    ascending = up;
+    orders.sort((a, b) {
+      final order = index == 0 ? a.$1.compareTo(b.$1) : a.$2.compareTo(b.$2);
+      return up ? order : -order;
+    });
+  });
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 220),
+    child: GlassTable(
+      sortColumnIndex: column,
+      sortAscending: ascending,
+      columns: [
+        GlassTableColumn(label: const Text('Order'), onSort: sort),
+        GlassTableColumn(label: const Text('Total'), onSort: sort),
+      ],
+      rows: [
+        for (final (id, total, items) in orders)
+          GlassTableRow(
+            key: ValueKey(id),
+            cells: [Text(id), Text('\$$total')],
+            detail: Text(items),
+            expanded: open.contains(id),
+            onExpansionChanged: (opens) =>
+                setState(() => opens ? open.add(id) : open.remove(id)),
+          ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: OpenOrder()),
+  ),
+);
+```
 
 ## Parameters
 
@@ -82,7 +144,7 @@ Not in Liquid Glass: It comes with the next version.
 - `enabled`: Whether titles and rows take taps.
 - `background`: Whether it paints its page, white or black, under the rows.
 - `GlassTableColumn`: A column: its title and what a tap on the title sorts.
-- `GlassTableRow`: A row: its cells, whether it is chosen, and what choosing it does.
+- `GlassTableRow`: A row: its cells, whether it is chosen, what choosing it does, and the `detail` that opens below it.
 
 API: [GlassTable](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassTable-class.html)
 

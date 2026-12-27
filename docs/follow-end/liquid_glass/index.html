@@ -12,7 +12,7 @@
   <script defer src="../../navigation.js?v=d41d8453199ec"></script>
   <script defer src="../../site.js?v=ac41015c7ef34"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="follow-end" data-default-look="appliance" data-fixed-look="" data-build="22d4dfa2648c">
+<body tabindex="-1" data-root="../../" data-page="follow-end" data-default-look="appliance" data-fixed-look="" data-build="69ec948e2945">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -53,7 +53,101 @@
       <noscript><p class="nojs-note">Enable JavaScript to switch design systems and run the Flutter preview.</p></noscript>
       <p class="look-pages" id="look-pages">The code and parameters below are Liquid Glass's. This page in each look:<br>General: <a href="../../follow-end/fluent2/">Fluent</a>, <a href="../../follow-end/frosted/">Frosted Glass</a>, <a href="../../follow-end/hyper/">HyperOS</a>, <a href="../../follow-end/carbon/">IBM Carbon</a>, <a href="../../follow-end/liquid_glass/" aria-current="page">Liquid Glass</a>, <a href="../../follow-end/material_expressive/">Material 3 Expressive</a>, <a href="../../follow-end/minimal/">Minimal</a>, <a href="../../follow-end/nothing/">Nothing OS</a>, <a href="../../follow-end/one_ui/">One UI</a><br>Distinctive: <a href="../../follow-end/appliance/">Appliance</a>, <a href="../../follow-end/lacquer/">Art Deco</a>, <a href="../../follow-end/backlit/">Backlit</a>, <a href="../../follow-end/brutal/">Brutalism</a>, <a href="../../follow-end/civic/">Civic</a>, <a href="../../follow-end/clay/">Claymorphism</a>, <a href="../../follow-end/gloss/">Gloss</a>, <a href="../../follow-end/ledger/">Ledger</a>, <a href="../../follow-end/neumorphism/">Neumorphism</a>, <a href="../../follow-end/northern_lights/">Northern Lights</a><br>Themed: <a href="../../follow-end/comic/">Comic</a>, <a href="../../follow-end/cyberdeck/">Cyberpunk</a>, <a href="../../follow-end/hologram/">Hologram</a>, <a href="../../follow-end/keycap/">Keycap</a>, <a href="../../follow-end/pixel_art/">Pixel</a>, <a href="../../follow-end/polariscope/">Polariscope</a>, <a href="../../follow-end/retro_desktop/">Retro Desktop</a>, <a href="../../follow-end/sketch/">Sketch</a>, <a href="../../follow-end/streamline/">Streamline</a>, <a href="../../follow-end/studio/">Studio</a>, <a href="../../follow-end/terminal/">Terminal</a><br>Flutter’s own libraries: <a href="../../follow-end/material/">Material (Flutter)</a>, <a href="../../follow-end/cupertino/">Cupertino (Flutter)</a></p>
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
-      <div id="specimens" data-look="liquid_glass" data-own><p class="gap">Not in Liquid Glass: Liquid Glass has no followed list.</p></div>
+      <div id="specimens" data-look="liquid_glass" data-own><section class="example" id="read-messages" data-example="read-messages">
+  <div class="section-title"><h2>Read messages as they come</h2><a class="permalink" href="#read-messages" aria-label="Link to Read messages as they come">#</a></div>
+  <p>Receive a message: the list moves up to show it. Scroll up and receive two more: the list stays where you read, and the button says how many are new. Press it to go back to the newest.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read messages as they come example">
+      <button type="button" role="tab" id="read-messages-preview-tab" aria-selected="true" aria-controls="read-messages-preview">Preview</button>
+      <button type="button" role="tab" id="read-messages-code-tab" aria-selected="false" aria-controls="read-messages-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-messages-preview" aria-labelledby="read-messages-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="280"><div class="frame"><iframe loading="lazy" title="Liquid Glass Followed list interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;follow-end&#47;liquid_glass&#47;</span>read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadMessages&gt; createState() =&gt; _ReadMessagesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadMessagesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadMessages</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> scroll = ScrollController();
+  <span class="hljs-built_in">int</span> messages = <span class="hljs-number">12</span>, seen = <span class="hljs-number">12</span>;
+  <span class="hljs-built_in">bool</span> atEnd = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    scroll.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          SizedBox(
+            height: <span class="hljs-number">180</span>,
+            child: GlassFollowEnd(
+              controller: scroll,
+              newCount: atEnd ? <span class="hljs-number">0</span> : messages - seen,
+              onFollowingChanged: (following) =&gt; setState(() {
+                atEnd = following;
+                seen = messages;
+              }),
+              child: ListView.builder(
+                controller: scroll,
+                itemCount: messages,
+                itemBuilder: (context, i) =&gt; Padding(
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">6</span>),
+                  child: Text(<span class="hljs-string">'Message <span class="hljs-subst">${i + <span class="hljs-number">1</span>}</span>'</span>),
+                ),
+              ),
+            ),
+          ),
+          GlassButton(
+            onPressed: () =&gt; setState(() =&gt; messages++),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Receive a message'</span>),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> GlassApp(
+    home: Center(child: ReadMessages()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassFollowEnd-class.html">GlassFollowEnd API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>The scroll controller of the list.</dd></div><div><dt><code>newCount</code></dt><dd>How many rows came while the reader was elsewhere.</dd></div><div><dt><code>onFollowingChanged</code></dt><dd>Receives whether the list follows its end.</dd></div><div><dt><code>keepInView</code></dt><dd>The key of a row that new rows don’t push out of view, such as the last question of a chat.</dd></div><div><dt><code>alignment</code></dt><dd>Where the button stands over the list.</dd></div><div><dt><code>margin</code></dt><dd>How far the button keeps from the edges of the list.</dd></div><div><dt><code>child</code></dt><dd>The list.</dd></div></dl>
+</section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Scrolling with the keys lets go of the end as the wheel, a finger or the scroll bar does. The button is a Tab stop while it shows.</li>
 <li><strong>Screen readers.</strong> The button says &quot;Go to the newest&quot;, or how many rows are new.</li>
