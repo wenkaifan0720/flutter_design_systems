@@ -28,8 +28,7 @@ function showGallery() {
   for (const [index, frame] of pairs.entries()) {
     const url = examplesOf(directory.selectedOptions[0]);
     const settings = {stint:id, preset:index ? preset : 'default', palette, theme};
-    const {page} = frame.parentElement.dataset;
-    if (page) settings.page = page;
+    Object.assign(settings, Object.fromEntries(new URLSearchParams(frame.parentElement.dataset.view)));
     for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src !== url.href) {

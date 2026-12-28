@@ -16,6 +16,12 @@ const presetGroup = settings.querySelector('[data-set="preset"]');
 // desktop.
 const DEVICES = ['1440', '820', '390'];
 const narrowWindow = matchMedia('(max-width: 699px)');
+// Under a finger a field brings up the reader's own keyboard, and the drawn one stays away.
+const mouse = matchMedia('(any-hover: hover)');
+// The phone is a drawn one (phone.js) wherever it has room. A narrow window without a mouse is a phone itself, and there
+// the app needs no other round it.
+const onPhone = () => shownWidth() === '390' && (!narrowWindow.matches || mouse.matches) &&
+  phone.fits(stage.clientWidth, stage.clientHeight);
 const chosenWidth = {
   narrow: history.state?.narrowWidth,
   wide: DEVICES.includes(params.get('width')) ? params.get('width') : undefined,
@@ -23,7 +29,7 @@ const chosenWidth = {
 const shownWidth = () => narrowWindow.matches ? chosenWidth.narrow ?? '390' : chosenWidth.wide ?? '1440';
 // The device the app draws for: the reader's own where they sit at one of its kind.
 const deviceName = () => ({1440: 'desktop', 820: 'tablet', 390: 'phone'})[shownWidth()];
-// A narrow window's phone is as wide as the window, up to this.
+// Without a drawn phone the app is as wide as a narrow window, up to this.
 const WIDEST_PHONE = 520;
 // The narrowest window every edition shows its desktop layout in. In less room than this the app is drawn smaller.
 const DESKTOP = 1024;
@@ -32,8 +38,8 @@ const TABLET = {width: 820, height: 1180};
 
 // The app's settings the settings' controls change in place, by message: the
 // address keeps each choice, and a new edition opens with them.
-const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader'];
-const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0']};
+const settingKeys = ['theme', 'preset', 'accent', 'scale', 'lang', 'density', 'motion', 'bold', 'targets', 'reader', 'keyboard'];
+const toggleValues = {motion: ['reduce', 'full'], bold: ['1', '0'], targets: ['1', '0'], reader: ['1', '0'], keyboard: ['1', '0']};
 const chosen = {};
 for (const key of settingKeys) if (params.has(key)) chosen[key] = params.get(key);
 if (!chosen.lang && params.get('dir') === 'rtl') chosen.lang = 'ar';
@@ -47,19 +53,25 @@ function frameUrl(id) {
   const url = examplesOf(selector.selectedOptions[0]);
   url.searchParams.set('stint', id);
   for (const key of ['page', 'state']) if (params.has(key)) url.searchParams.set(key, params.get(key));
-  for (const [key, value] of Object.entries(chosen)) url.searchParams.set(key, value);
+  for (const [key, value] of Object.entries(chosen)) if (key !== 'keyboard') url.searchParams.set(key, value);
   if (readerMode) url.searchParams.set('a11y', '1');
   return url;
 }
 
-// The app takes all the stage, which is the room the page leaves it: the desktop always, the phone in a narrow window.
-// In a wider one a phone stands in the middle, as tall as one or as there is room for, and so does a tablet, which is
-// drawn smaller where the stage is narrower than it.
+// The app takes all the stage, which is the room the page leaves it: the desktop always. A phone stands in the middle, a
+// drawn one as large as fits; where none does, the app has a phone's width, or a narrow window's. A tablet stands there
+// too, drawn smaller where the stage is narrower than it.
 function sizeStudy() {
   if (study.hidden || !stage.clientWidth) return;
   const device = shownWidth();
   let framed = false;
   const [room, depth] = [stage.clientWidth, stage.clientHeight];
+  tellPhone();
+  if (onPhone()) {
+    viewport.classList.remove('device-frame');
+    return showScale(phone.show(room, depth));
+  }
+  phone.hide();
   let factor = 1;
   let [across, down] = [room, depth];
   if (device === '1440') {
@@ -81,9 +93,24 @@ function sizeStudy() {
   viewport.style.width = across * factor + 'px';
   viewport.style.height = down * factor + 'px';
   studyFrame.style.transform = factor === 1 ? '' : 'scale(' + factor + ')';
+  showScale(factor);
+}
+
+function showScale(factor) {
   const percent = Math.round(factor * 100);
   scaleLabel.textContent = 'Shown at ' + percent + '%';
   scaleLabel.hidden = percent === 100;
+}
+
+// Tells the running app that it is on the phone, or no longer.
+let toldPhone = false;
+function tellPhone() {
+  const on = onPhone();
+  document.querySelector('#phone-keyboard').hidden = !on || !mouse.matches;
+  if (on === toldPhone) return;
+  toldPhone = on;
+  if (!on) keyboard.forget();
+  if (openLook) send({phone: on ? '1' : '0'});
 }
 
 function same(key, a, b) {
@@ -92,7 +119,9 @@ function same(key, a, b) {
 }
 
 function showChoices() {
-  const state = {...chosen, ...effective, width: shownWidth()};
+  const state = {keyboard: '1', ...chosen, ...effective, width: shownWidth()};
+  phone.night = state.theme === 'night';
+  keyboard.language = state.lang;
   showPalettes(offered, state.theme, state.preset);
   for (const group of settings.querySelectorAll('[data-set]')) {
     const key = group.dataset.set;
@@ -295,9 +324,13 @@ function showStudy() {
     showPalettes([]);
     fillChoices(presetGroup, styles.map(([id, name]) => ({id, name})), chosen.preset || 'default');
     studyFrame.returnFocus = document.activeElement === studyFrame ? null : document.activeElement;
+    phone.forget();
+    keyboard.forget();
     // The app in a window of its own is on the reader's device.
     const framed = new URL(url);
     framed.searchParams.set('device', deviceName());
+    if (toldPhone) framed.searchParams.set('phone', '1');
+    if (chosen.keyboard === '0' || !mouse.matches) framed.searchParams.set('keyboard', '0');
     studyFrame.src = framed;
   }
   showChoices();

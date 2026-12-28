@@ -1,0 +1,43 @@
+/* The phone on the Stint page (phone.js) and its keyboard (keyboard.js), in the phone's own points. */
+.study .viewport.drawn-phone { position: absolute; width: 402px; height: 874px; overflow: visible; border-radius: 0; background: none; transform-origin: 0 0; }
+.drawn-phone::before { content: ""; position: absolute; inset: -14px; border-radius: 76px; background: #000; box-shadow: 0 20px 40px -10px rgba(20,24,16,.36), 0 2px 8px rgba(20,24,16,.14); }
+/* The screen's corners are the border's to draw; the app is cut a little inside it. */
+.drawn-phone .frame { position: relative; overflow: hidden; border-radius: 56px; background: #fff; }
+.stage.night .drawn-phone .frame { background: #242925; }
+.drawn-phone iframe { width: 402px; height: 874px; }
+.phone-body, .phone-bars { display: none; position: absolute; pointer-events: none; }
+.drawn-phone > :is(.phone-body, .phone-bars) { display: block; }
+.phone-body { inset: -18px; width: 438px; height: 910px; }
+.phone-metal { fill: #4a4b4e; }
+.phone-buttons { fill: #3a3b3d; }
+.phone-light { fill: none; stroke: #8b8c90; stroke-width: 1; }
+.phone-seam { fill: none; stroke: #1b1b1d; stroke-width: 1; }
+.phone-border { fill: #000; }
+.phone-bars { inset: 0; width: 402px; height: 874px; fill: #000; transition: fill .2s; }
+.phone-bars text { font: 600 17px/1 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; }
+.phone-bars .arc { fill: none; stroke: #000; stroke-width: 2.6; transition: stroke .2s; }
+.phone-bars .shell { fill: none; stroke: #000; stroke-width: 1; opacity: .38; transition: stroke .2s; }
+.phone-bars .nub { opacity: .42; }
+.phone-signal { transition: opacity .2s; }
+.island-grown .phone-signal { opacity: 0; }
+.light-bars .phone-bars { fill: #fff; }
+.light-bars .phone-bars :is(.arc, .shell) { stroke: #fff; }
+.phone-bars :is(.phone-island, .phone-home) { fill: #000; }
+.night-phone .phone-bars .phone-home { fill: #fff; }
+.phone-keys { --panel: #dfe1e6; --key: #fdfdfe; --down: #c3c6ce; --word: #000; --act: #0a6fe0; --act-down: #0858b4; display: none; position: absolute; left: 0; width: 402px; background: var(--panel); color: var(--word); font: 24px/43.5px -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
+.drawn-phone .phone-keys.up { display: block; }
+.night-phone .phone-keys { --panel: #1d1d1f; --key: #4a4a4d; --down: #77777c; --word: #fff; --act: #2a86f0; --act-down: #5ba3f5; }
+.phone-keys button { position: absolute; height: 43.5px; padding: 0; border-radius: 8.5px; background: var(--key); text-align: center; white-space: nowrap; touch-action: none; }
+/* The gap between two keys belongs to them. */
+.phone-keys button::after { content: ""; position: absolute; inset: -5px -3px; }
+.phone-keys .own { font-size: 16px; }
+.phone-keys:lang(ar) button { font-size: 22px; }
+.phone-keys:lang(ar) .own { font-size: 15px; }
+.phone-keys .act { background: var(--act); color: #fff; }
+.phone-keys .down { background: var(--down); }
+.phone-keys .act.down { background: var(--act-down); }
+.phone-keys svg { display: block; height: 23px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.phone-keys .on svg path:first-child { fill: currentColor; }
+.phone-keys button:focus-visible { outline: 3px solid #4775b6; outline-offset: 1px; }
+#phone-keyboard { margin-bottom: 3px; }
+@media (prefers-reduced-motion: reduce) { .phone-bars, .phone-bars * { transition: none; } }

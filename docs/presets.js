@@ -98,7 +98,8 @@ if (live) {
     showChoice(devices, device);
     fit();
     const url = examplesOf(live);
-    const settings = {stint: live.dataset.look, preset: live.dataset.style, page: 'today', theme};
+    const view = Object.fromEntries(new URLSearchParams(live.dataset.view));
+    const settings = {stint: live.dataset.look, preset: live.dataset.style, ...view, theme};
     for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src === url.href) return;
