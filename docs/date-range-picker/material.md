@@ -68,6 +68,10 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+Material’s date range picker has no ranges to choose by name.
+
 ## Parameters
 
 - `context`: Where the picker opens.

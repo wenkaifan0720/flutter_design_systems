@@ -70,9 +70,78 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  final period = RawCalendarController(
+    firstDate: DateTime(2025),
+    lastDate: today,
+    currentDate: today,
+    mode: RawCalendarMode.range,
+  );
+  @override
+  void dispose() {
+    period.dispose();
+    super.dispose();
+  }
+
+  String shown(BuildContext context) {
+    final start = period.selectedRange?.start;
+    final end = period.selectedRange?.end;
+    if (start == null || end == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 720),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          NeumorphicDateRangePicker(controller: period, namedRanges: ranges),
+          const SizedBox(height: 12),
+          ListenableBuilder(
+            listenable: period,
+            builder: (context, _) => Text(shown(context)),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const NeumorphicApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `controller`: Tracks the visible month, available dates and selected interval.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [NeumorphicDateRangePicker](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicDateRangePicker-class.html)
 

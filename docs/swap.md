@@ -10,12 +10,12 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - [Counter](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter.md) for a number that goes up and down.
 - [Work mark](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark.md) for the state of a piece of work.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/cupertino.md).
 
 ## Follow a maker
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class FollowMaker extends StatefulWidget {
   const FollowMaker({super.key});
@@ -36,9 +36,9 @@ class _FollowMakerState extends State<FollowMaker> {
         spacing: 12,
         children: [
           const Text('Ada Moreau, ceramics'),
-          ApplianceButton.filled(
+          AntButton(
             onPressed: () => setState(() => following = !following),
-            child: ApplianceSwap(
+            child: AntSwap(
               value: following,
               builder: (context, following) =>
                   Text(following ? 'Following' : 'Follow'),
@@ -51,7 +51,7 @@ class _FollowMakerState extends State<FollowMaker> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: FollowMaker()),
   ),
 );
@@ -59,11 +59,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: What it shows now. A new value changes what stands here.
-- `builder`: Builds what a value looks like.
-- `alignment`: Where the old and the new meet while the size changes.
+- `value`: What is shown; another value is a change.
+- `builder`: Builds the piece for a value.
+- `alignment`: Where the pieces stand while the size moves; null: where the old one stood, in a button with room to spare as in one that hugs it.
 
-API: [ApplianceSwap](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSwap-class.html)
+API: [AntSwap](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSwap-class.html)
 
 ## Shared behaviour
 

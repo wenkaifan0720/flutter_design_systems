@@ -39,7 +39,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Quayside, Archive, Transit, Portal, Kiosk. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/quayside.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/quayside.dart), [`presets/archive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/archive.dart), [`presets/transit.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/transit.dart), [`presets/portal.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/portal.dart), [`presets/kiosk.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/kiosk.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/quayside.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/quayside.dart), [`presets/archive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/archive.dart), [`presets/transit.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/transit.dart), [`presets/portal.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/portal.dart), [`presets/kiosk.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/code/presets/kiosk.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/default.md): A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
+- [Quayside](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/quayside.md): A harbour town, led by its sea-green colours and soft shapes: rounded checks, round fields and buttons, a soft edge and lighter headings.
+- [Archive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/archive.md): A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.
+- [Transit](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/transit.md): Wayfinding signs: bold, tightly set words on a dark sign band, 36-point checks, the deepest button edge, boxed tabs and solid tags.
+- [Portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/portal.md): An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.
+- [Kiosk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/civic/kiosk.md): A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.
 
 Quayside, as an example:
 

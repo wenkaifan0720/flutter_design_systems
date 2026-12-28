@@ -4,22 +4,26 @@ A file upload takes a file from someone’s device.
 
 **Use it** for a document or a picture that goes with a form.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/file-upload/cupertino.md).
 
 ## Attach a file
 
+Files that are dropped come from a package of your choice; the zone shows the state you give it.
+
 ```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:web/web.dart' as web;
-import 'package:appliance_ui/appliance_ui.dart';
 
 class AttachFile extends StatefulWidget {
   const AttachFile({super.key});
+
   @override
   State<AttachFile> createState() => _AttachFileState();
 }
 
 class _AttachFileState extends State<AttachFile> {
   web.File? attachment;
+
   void chooseFile() {
     final input = web.HTMLInputElement()..type = 'file';
     input.onChange.first.then((_) {
@@ -33,20 +37,27 @@ class _AttachFileState extends State<AttachFile> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 400),
     child: SingleChildScrollView(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ApplianceDropZone(label: Text('Attachment'), onPressed: chooseFile),
-          const SizedBox(height: 12),
-          Text(attachment?.name ?? 'No file selected'),
-        ],
-      ),
+      child: switch (attachment) {
+        null => AntUploadZone(
+          title: 'Choose a file',
+          hint: 'One file, up to 10 MB',
+          onPressed: chooseFile,
+        ),
+        final file => AntUploadList(
+          files: [
+            AntUploadFile(
+              name: file.name,
+              onRemove: () => setState(() => attachment = null),
+            ),
+          ],
+        ),
+      },
     ),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: AttachFile()),
   ),
 );
@@ -54,10 +65,28 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: Identifies the attachment field.
-- `onPressed`: Opens the browser’s file chooser.
+- `title`: What to do.
+- `hint`: More about it, in grey.
+- `icon`: A sign over the words.
+- `onPressed`: Opens the files; null turns it off.
+- `isDropTarget`: Whether files are held over it.
 
-API: [ApplianceDropZone](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDropZone-class.html)
+API: [AntUploadZone](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadZone-class.html)
+
+## Parameters of AntUploadList
+
+- `files`: The files.
+
+API: [AntUploadList](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadList-class.html)
+
+## Parameters of AntUploadPictures
+
+- `files`: The pictures.
+- `onAdd`: Opens the files for one more; there is no plus when null.
+- `addLabel`: What the plus says: under it on a computer, to a screen reader on a phone.
+- `maxCount`: How many there can be: the plus goes with the last.
+
+API: [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html)
 
 ## Shared behaviour
 

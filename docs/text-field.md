@@ -10,31 +10,30 @@ A text field takes an answer of a few words on one line.
 - [Select](https://wenkaifan0720.github.io/flutter_design_systems/docs/select.md) when the possible answers are known.
 - [Search field](https://wenkaifan0720.github.io/flutter_design_systems/docs/search-field.md) for finding something in a list.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field/cupertino.md).
 
 ## Name a draft
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class NameDraft extends StatefulWidget {
   const NameDraft({super.key});
-
   @override
   State<NameDraft> createState() => _NameDraftState();
 }
 
 class _NameDraftState extends State<NameDraft> {
   String title = '';
-
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceTextField(
+        AntInput(
           labelText: 'Draft title',
+          hintText: 'Name the draft',
           onChanged: (value) => setState(() => title = value.trim()),
         ),
         const SizedBox(height: 12),
@@ -50,7 +49,7 @@ class _NameDraftState extends State<NameDraft> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: NameDraft()),
   ),
 );
@@ -59,7 +58,7 @@ void main() => runApp(
 ## Take a suggestion
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class TakeSuggestion extends StatefulWidget {
   const TakeSuggestion({super.key});
@@ -87,7 +86,7 @@ class _TakeSuggestionState extends State<TakeSuggestion> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceTextField(
+        AntInput(
           labelText: 'Reply',
           hintText: 'Type T, S or C',
           suggestion: suggestion,
@@ -101,7 +100,7 @@ class _TakeSuggestionState extends State<TakeSuggestion> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: TakeSuggestion()),
   ),
 );
@@ -110,7 +109,7 @@ void main() => runApp(
 ## Edit in place
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 
 class EditInPlace extends StatefulWidget {
@@ -164,7 +163,7 @@ class _EditInPlaceState extends State<EditInPlace> {
               onFocusChange: (inside) {
                 if (!inside) close(save: true);
               },
-              child: ApplianceTextField(
+              child: AntInput(
                 labelText: 'Project name',
                 controller: words,
                 autofocus: true,
@@ -172,7 +171,8 @@ class _EditInPlaceState extends State<EditInPlace> {
               ),
             ),
           )
-        : ApplianceButton.text(
+        : AntButton(
+            type: AntButtonType.text,
             autofocus: edited,
             onPressed: edit,
             child: Text(name, semanticsLabel: 'Rename $name'),
@@ -181,7 +181,7 @@ class _EditInPlaceState extends State<EditInPlace> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: EditInPlace()),
   ),
 );
@@ -189,11 +189,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: Visible name of the editable field.
-- `onChanged`: Updates the draft heading after each edit.
-- `suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
+- `labelText`: Its name, over it.
+- `hintText`: What stands in it while it is empty.
+- `controller`: Its text; its own when null.
+- `helperText`: A line of help under it.
+- `errorText`: What is wrong, in place of `helperText`.
+- `allowClear`: Whether a cross empties it once there is something in it.
+- `suggestion`: How the text could read: what it has beyond the text typed stands after the cursor in grey. Tab takes it, or the small button behind it.
+- `variant`: How its box looks; as its form says when null.
+- `size`: How large it is; its form's size when null, and the middle one outside one. A phone's field has one size.
+- `onChanged`: Called with the text at each change.
+- `onSubmitted`: Called with the text when the reader is done with it.
 
-API: [ApplianceTextField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceTextField-class.html)
+API: [AntInput](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInput-class.html)
 
 ## Shared behaviour
 

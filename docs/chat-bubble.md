@@ -2,7 +2,7 @@
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
-**Use it** for messages people write to each other.
+**Use it** for messages people write to each other, and for what a person and an assistant say.
 
 **Use instead:**
 
@@ -10,21 +10,12 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline.md) for events that are not messages.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text.md) for words that are still being written.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble/cupertino.md).
 
 ## Read a conversation
 
 ```dart
-import 'package:flutter/services.dart';
-import 'package:appliance_ui/appliance_ui.dart';
-
-typedef _Message = ({
-  int id,
-  String? sender,
-  String text,
-  DateTime time,
-  RawChatStatus? status,
-});
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ReadConversation extends StatefulWidget {
   const ReadConversation({super.key});
@@ -34,137 +25,167 @@ class ReadConversation extends StatefulWidget {
 }
 
 class _ReadConversationState extends State<ReadConversation> {
-  var _thread = <_Message>[
-    (
-      id: 1,
-      sender: 'Ana',
-      text: 'Are we still on for tonight?',
-      time: DateTime(2026, 12, 10, 17, 58),
-      status: null,
-    ),
-    (
-      id: 2,
-      sender: 'Ana',
-      text: 'I can bring the tent.',
-      time: DateTime(2026, 12, 10, 17, 59),
-      status: null,
-    ),
-    (
-      id: 3,
-      sender: null,
-      text: 'Yes! See you at six.',
-      time: DateTime(2026, 12, 10, 18, 2),
-      status: RawChatStatus.read,
-    ),
-    (
-      id: 4,
-      sender: null,
-      text: "I'll bring the snacks.",
-      time: DateTime(2026, 12, 10, 18, 3),
-      status: RawChatStatus.failed,
-    ),
-  ];
-
-  void _retry(_Message message) => setState(
-    () => _thread = [
-      for (final m in _thread)
-        m.id == message.id
-            ? (
-                id: m.id,
-                sender: m.sender,
-                text: m.text,
-                time: m.time,
-                status: RawChatStatus.sent,
-              )
-            : m,
-    ],
-  );
-
-  void _delete(_Message message) => setState(
-    () => _thread = [
-      for (final m in _thread)
-        if (m.id != message.id) m,
-    ],
-  );
+  // Whether the message that was not sent went on a second try.
+  var sent = false;
 
   @override
-  Widget build(BuildContext context) {
-    final positions = RawChatMessage.runPositionsOf(
-      _thread,
-      senderOf: (m) => m.sender,
-      timeOf: (m) => m.time,
-    );
-    return SingleChildScrollView(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 480),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, message) in _thread.indexed)
-              ApplianceContextMenu(
-                key: ValueKey(message.id),
-                entries: [
-                  RawMenuEntry(
-                    label: 'Copy',
-                    onPressed: () =>
-                        Clipboard.setData(ClipboardData(text: message.text)),
-                  ),
-                  RawMenuEntry(label: 'Reply', onPressed: () {}),
-                  if (message.status == RawChatStatus.failed)
-                    RawMenuEntry(
-                      label: 'Try again',
-                      onPressed: () => _retry(message),
-                    ),
-                  RawMenuEntry(
-                    label: 'Delete',
-                    onPressed: () => _delete(message),
-                    isDestructiveAction: true,
-                  ),
-                ],
-                child: ApplianceMessageBubble(
-                  side: message.sender == null
-                      ? RawChatSide.outgoing
-                      : RawChatSide.incoming,
-                  text: message.text,
-                  position: positions[i],
-                  sender: message.sender,
-                  time: message.time,
-                  status: message.status,
-                  onRetry: message.status == RawChatStatus.failed
-                      ? () => _retry(message)
-                      : null,
-                ),
-              ),
-          ],
-        ),
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          AntChatBubble(
+            side: AntChatSide.incoming,
+            text: 'Are we still on for tonight?',
+            position: AntChatRunPosition.first,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          AntChatBubble(
+            side: AntChatSide.incoming,
+            text: 'I booked the table for six.',
+            position: AntChatRunPosition.last,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 8),
+          AntChatBubble(
+            side: AntChatSide.outgoing,
+            text: 'Yes, see you at six',
+            position: AntChatRunPosition.first,
+            time: DateTime(2026, 11, 12, 18, 4),
+            status: AntChatStatus.read,
+          ),
+          AntChatBubble(
+            side: AntChatSide.outgoing,
+            text: "I'll bring the tickets",
+            position: AntChatRunPosition.last,
+            time: DateTime(2026, 11, 12, 18, 5),
+            status: sent ? AntChatStatus.sent : AntChatStatus.failed,
+            onRetry: () => setState(() => sent = true),
+          ),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ReadConversation()),
+  ),
+);
+```
+
+## Compare answers
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class CompareAnswers extends StatefulWidget {
+  const CompareAnswers({super.key});
+
+  @override
+  State<CompareAnswers> createState() => _CompareAnswersState();
+}
+
+class _CompareAnswersState extends State<CompareAnswers> {
+  // Your app asks its assistant; here the next answer is ready.
+  static const _answers = [
+    'Take the 9:40 train. You are there by noon, with one change.',
+    'The 10:15 train is direct. It arrives at 12:30.',
+    'Leave at 8:55 for the quietest train. You arrive at 11:20.',
+  ];
+
+  // How many answers there are, and which one shows.
+  var count = 2;
+  var shown = 1;
+
+  void tryAgain() => setState(() => shown = count++);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AntChatBubble(
+            side: AntChatSide.outgoing,
+            text: 'Which train do I take on Friday?',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          const SizedBox(height: 8),
+          AntChatBubble(
+            side: AntChatSide.incoming,
+            text: _answers[shown % _answers.length],
+            sender: 'Assistant',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              AntButton.icon(
+                icon: const AntIcon(AntIcons.leftOutlined),
+                semanticLabel: 'Previous answer',
+                onPressed: shown == 0 ? null : () => setState(() => shown--),
+              ),
+              // A screen reader hears it whenever it changes.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  '${shown + 1} of $count',
+                  semanticsLabel: 'Answer ${shown + 1} of $count',
+                ),
+              ),
+              AntButton.icon(
+                icon: const AntIcon(AntIcons.rightOutlined),
+                semanticLabel: 'Next answer',
+                onPressed: shown == count - 1
+                    ? null
+                    : () => setState(() => shown++),
+              ),
+              AntButton(
+                type: AntButtonType.text,
+                onPressed: tryAgain,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const AntApp(
+    home: Center(child: CompareAnswers()),
   ),
 );
 ```
 
 ## Parameters
 
-- `side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
-- `text`: The words.
-- `position`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
-- `sender`: Who sent an incoming message, over the first of a run.
-- `time`: When it was sent, under the last of a run, in the reader's clock.
-- `status`: For yours: sending, sent, delivered, read or failed, drawn in words.
-- `onRetry`: Called by Try again on a message that failed.
-- `ApplianceContextMenu`: Wraps a bubble: a long press, a right click, Shift+F10 or the Menu key opens its menu of RawMenuEntry rows (Copy, Reply, Delete, Try again).
+- `side`: Whose message it is.
+- `text`: The message.
+- `position`: Where it falls among those of its sender.
+- `sender`: Who sent it, over the first of theirs.
+- `time`: When, under the last of theirs.
+- `status`: What became of a message of yours.
+- `onRetry`: Sends it again, when it was not sent.
+- `alwaysUse24HourFormat`: Whether the time counts 24 hours; as the device does when null.
 
-API: [ApplianceMessageBubble](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceMessageBubble-class.html)
+API: [AntChatBubble](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntChatBubble-class.html)
 
 ## Shared behaviour
 
 - **Keyboard and focus.** Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.
-- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action.
+- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action. The row under an answer says which version shows, such as "Answer 2 of 3", each time it changes.
 - **Direction and type.** In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.

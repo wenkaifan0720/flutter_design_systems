@@ -39,7 +39,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Daily strip, Saturday adventure, Studio press, Manga screentone, Noir pulp. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/daily_strip.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/daily_strip.dart), [`presets/saturday_adventure.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/saturday_adventure.dart), [`presets/studio_press.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/studio_press.dart), [`presets/manga_screentone.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/manga_screentone.dart), [`presets/noir_pulp.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/noir_pulp.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/daily_strip.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/daily_strip.dart), [`presets/saturday_adventure.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/saturday_adventure.dart), [`presets/studio_press.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/studio_press.dart), [`presets/manga_screentone.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/manga_screentone.dart), [`presets/noir_pulp.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/code/presets/noir_pulp.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/default.md): A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
+- [Daily strip](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/daily_strip.md): A fine nib, line shading, a shallow print and a ring for focus, compact and small-cornered.
+- [Saturday adventure](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/saturday_adventure.md): A fat marker, flat colour, a deep print straight down, rounder corners, jagged balloons and hand-lettered titles.
+- [Studio press](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/studio_press.md): Stipple, a light pen, the act's plate printed a touch off register, cloud balloons and roomy rows.
+- [Manga screentone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/manga_screentone.md): Black ink on white paper (its colours are its identity), fine dots, a brush line, square panels and oval balloons.
+- [Noir pulp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/comic/noir_pulp.md): Crosshatch, a heavy brush and a print thrown toward the start, off register, on aged paper.
 
 Daily strip, as an example:
 

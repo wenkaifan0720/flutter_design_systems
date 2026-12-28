@@ -9,12 +9,12 @@ A one-time code field takes a code of a known length, with a place for each char
 - [Password field](https://wenkaifan0720.github.io/flutter_design_systems/docs/password-field.md) for a secret people keep.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field.md) for a code whose length can differ.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/one-time-code/cupertino.md).
 
 ## Enter a code
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class EnterCode extends StatefulWidget {
   const EnterCode({super.key});
@@ -31,8 +31,9 @@ class _EnterCodeState extends State<EnterCode> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ApplianceOtpField(
+        AntOtp(
           semanticLabel: 'Verification code',
           length: 4,
           onChanged: (value) => setState(() => digits = value.length),
@@ -45,7 +46,7 @@ class _EnterCodeState extends State<EnterCode> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: EnterCode()),
   ),
 );
@@ -53,11 +54,18 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the single code entry.
-- `length`: Number of digits expected.
-- `onChanged`: Receives the whole value after each edit.
+- `length`: How many characters the code has.
+- `controller`: Its text; its own when null.
+- `onChanged`: Called with the code so far as it changes.
+- `onCompleted`: Called with the code once it is whole.
+- `labelText`: Its name, over it.
+- `helperText`: A line of help under it.
+- `errorText`: What is wrong, in place of `helperText`.
+- `obscureText`: Whether dots stand for the characters.
+- `enabled`: Whether it can be used.
+- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
 
-API: [ApplianceOtpField](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceOtpField-class.html)
+API: [AntOtp](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntOtp-class.html)
 
 ## Shared behaviour
 

@@ -39,7 +39,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Lab bench, Toy radio, Mixing desk, Pocket calculator, Bakelite. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/default.md): Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/lab.md): An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
+- [Toy radio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/toy.md): A child's radio: stippled buttercup plastic, a violet signal, the roundest corners, pill lamps, smooth knobs marked with a dot.
+- [Mixing desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/desk.md): A studio console: graphite plastic behind a perforated grille, a red signal, bar lamps, knurled knobs, a short key travel, compact controls.
+- [Pocket calculator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/calculator.md): A calculator: satin putty plastic, round keys, fine parting lines, square lamps, an e-ink readout.
+- [Bakelite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/bakelite.md): A 1940s radio: polished butterscotch in light mode and walnut in dark mode, an ivory dial plate, brass fittings, round shoulders and an amber dial.
 
 Lab bench, as an example:
 

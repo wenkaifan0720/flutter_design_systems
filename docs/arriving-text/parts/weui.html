@@ -1,0 +1,89 @@
+<section class="example" id="read-captions" data-example="read-captions">
+  <div class="section-title"><h2>Read live captions</h2><a class="permalink" href="#read-captions" aria-label="Link to Read live captions">#</a></div>
+  <p>Press Listen and read along. A word appears once it is whole, and the lines above it stay where they are.</p>
+
+  <p class="keyboard-note">New words fade in where they stand.</p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read live captions example">
+      <button type="button" role="tab" id="read-captions-preview-tab" aria-selected="true" aria-controls="read-captions-preview">Preview</button>
+      <button type="button" role="tab" id="read-captions-code-tab" aria-selected="false" aria-controls="read-captions-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-captions-preview" aria-labelledby="read-captions-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="WeUI Arriving text interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-captions-code" aria-labelledby="read-captions-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;arriving-text&#47;weui&#47;</span>read_captions.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'dart:async'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'dart:math'</span>;
+
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:we_design_ui/we_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadCaptions</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadCaptions({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadCaptions&gt; createState() =&gt; _ReadCaptionsState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadCaptionsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadCaptions</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> words =
+      <span class="hljs-string">'The ferry leaves from pier four at ten past six. '</span>
+      <span class="hljs-string">'Please have your ticket ready, and keep to the left on the stairs.'</span>;
+  Timer? speaker;
+  <span class="hljs-built_in">int</span> come = <span class="hljs-number">0</span>;
+
+  <span class="hljs-keyword">void</span> listen() {
+    speaker?.cancel();
+    setState(() =&gt; come = <span class="hljs-number">0</span>);
+    speaker = Timer.periodic(<span class="hljs-keyword">const</span> <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">160</span>), (speaker) {
+      setState(() =&gt; come = min(come + <span class="hljs-number">6</span>, words.length));
+      <span class="hljs-keyword">if</span> (come == words.length) speaker.cancel();
+    });
+  }
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    speaker?.cancel();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          WeArrivingText(words.substring(<span class="hljs-number">0</span>, come), done: come == words.length),
+          WeButton(
+            onPressed: listen,
+            child: Text(come == <span class="hljs-number">0</span> ? <span class="hljs-string">'Listen'</span> : <span class="hljs-string">'Listen again'</span>),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> WeApp(
+    home: Center(child: ReadCaptions()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;we_design_ui&#47;latest&#47;we_design_ui&#47;WeArrivingText-class.html">WeArrivingText API ↗</a></div>
+  <dl><div><dt><code>done</code></dt><dd>Whether nothing more will come.</dd></div><div><dt><code>isNew</code></dt><dd>Whether the words it starts with come in as well: the next paragraph of a text that is still being written.</dd></div><div><dt><code>textStyle</code></dt><dd>The text&#39;s own style, over the <code>DefaultTextStyle</code>.</dd></div></dl>
+</section>

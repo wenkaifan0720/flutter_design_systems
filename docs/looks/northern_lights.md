@@ -132,7 +132,12 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Quiet, Line, Plain. Default is the package’s own.
+Default is the package’s own.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/northern_lights/default.md): Flutter controls in neutral greys with coloured light at their edges: it follows the pointer and shows what is chosen, running or in use.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/northern_lights/quiet.md): A hazy night: half the light, no curtains and little drift.
+- [Line](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/northern_lights/line.md): Light in the line alone, with nothing rising from it.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/northern_lights/plain.md): A night without lights.
 
 Quiet, as an example:
 

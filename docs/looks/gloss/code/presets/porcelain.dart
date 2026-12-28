@@ -9,159 +9,168 @@ Future<void> loadPorcelainFonts({
   await (FontLoader('IBM Plex Sans')..addFont(rootBundle.load(asset))).load();
 }
 
-/// Copyable editions of Gloss, built from its public theme.
-enum PorcelainEdition { jade, parlour, toybox, instrument, tidepool, matte }
+/// The look as it ships, then five editions to copy, built from its public theme.
+const porcelainEditions = <String, GlossThemeData Function(Brightness)>{
+  'jade': GlossThemeData.jade,
+  'parlour': parlourEdition,
+  'toybox': toyboxEdition,
+  'instrument': instrumentEdition,
+  'tidepool': tidepoolEdition,
+  'matte': matteEdition,
+};
 
-/// Build the edition in the current brightness.
-GlossThemeData porcelainEdition(
-  PorcelainEdition edition,
-  Brightness brightness,
-) {
-  if (edition == PorcelainEdition.jade) return GlossThemeData.jade(brightness);
-  final (
-    gel,
-    finish,
-    glaze,
-    texture,
-    height,
-    corner,
-    depth,
-    stroke,
-    weight,
-    spacing,
-  ) = switch (edition) {
-    PorcelainEdition.parlour => (
-      0xff783f74,
-      0xffe1cdb8,
-      GlossGlaze.glossy,
-      GlossPageTexture.plain,
-      46.0,
-      10.0,
-      1.25,
-      1.4,
-      FontWeight.w600,
-      .15,
-    ),
-    PorcelainEdition.toybox => (
-      0xffc62b6d,
-      0xffeac6c9,
-      GlossGlaze.candy,
-      GlossPageTexture.plain,
-      54.0,
-      19.0,
-      1.45,
-      2.0,
-      FontWeight.w800,
-      .4,
-    ),
-    PorcelainEdition.instrument => (
-      0xff284c70,
-      0xff617e91,
-      GlossGlaze.satin,
-      GlossPageTexture.brushed,
-      40.0,
-      4.0,
-      .82,
-      1.5,
-      FontWeight.w600,
-      .7,
-    ),
-    PorcelainEdition.tidepool => (
-      0xff3079ab,
-      0xffbbdce5,
-      GlossGlaze.candy,
-      GlossPageTexture.pinstripes(),
-      48.0,
-      24.0,
-      1.10,
-      1.0,
-      FontWeight.w700,
-      .1,
-    ),
-    PorcelainEdition.matte => (
-      0xff965d46,
-      0xffd3c4ac,
-      GlossGlaze.matte,
-      GlossPageTexture.linen,
-      44.0,
-      7.0,
-      .55,
-      1.0,
-      FontWeight.w500,
-      .45,
-    ),
-    _ => throw StateError('Jade uses the published theme'),
-  };
+/// A front parlour: plum on cream, tall keys with a deep gloss and small corners.
+GlossThemeData parlourEdition(Brightness brightness) => glossEdition(
+  brightness,
+  gel: const Color(0xff783f74),
+  finish: const Color(0xffe1cdb8),
+  glaze: GlossGlaze.glossy,
+  pageTexture: GlossPageTexture.plain,
+  controlHeight: 46,
+  corner: 10,
+  depth: 1.25,
+  line: 1.4,
+  weight: FontWeight.w600,
+  letterSpacing: 0.15,
+);
+
+/// A toy box: raspberry candy, the tallest and roundest keys, heavy words.
+GlossThemeData toyboxEdition(Brightness brightness) => glossEdition(
+  brightness,
+  gel: const Color(0xffc62b6d),
+  finish: const Color(0xffeac6c9),
+  glaze: GlossGlaze.candy,
+  pageTexture: GlossPageTexture.plain,
+  controlHeight: 54,
+  corner: 19,
+  depth: 1.45,
+  line: 2,
+  weight: FontWeight.w800,
+  letterSpacing: 0.4,
+  checkbox: 31,
+);
+
+/// A measuring instrument: satin steel blue on brushed metal, low keys, tight corners.
+GlossThemeData instrumentEdition(Brightness brightness) => glossEdition(
+  brightness,
+  gel: const Color(0xff284c70),
+  finish: const Color(0xff617e91),
+  glaze: GlossGlaze.satin,
+  pageTexture: GlossPageTexture.brushed,
+  controlHeight: 40,
+  corner: 4,
+  depth: 0.82,
+  line: 1.5,
+  weight: FontWeight.w600,
+  letterSpacing: 0.7,
+  checkbox: 21,
+  keyPadding: 13,
+  typeface: const RawTypeface(
+    family: 'IBM Plex Sans',
+    fallback: ['sans-serif'],
+  ),
+);
+
+/// A tide pool: clear blue candy with full corners on a pinstriped page.
+GlossThemeData tidepoolEdition(Brightness brightness) => glossEdition(
+  brightness,
+  gel: const Color(0xff3079ab),
+  finish: const Color(0xffbbdce5),
+  glaze: GlossGlaze.candy,
+  pageTexture: GlossPageTexture.pinstripes(),
+  controlHeight: 48,
+  corner: 24,
+  depth: 1.1,
+  line: 1,
+  weight: FontWeight.w700,
+  letterSpacing: 0.1,
+);
+
+/// Unglazed clay: a dull warm brown on linen, a low relief and light words.
+GlossThemeData matteEdition(Brightness brightness) => glossEdition(
+  brightness,
+  gel: const Color(0xff965d46),
+  finish: const Color(0xffd3c4ac),
+  glaze: GlossGlaze.matte,
+  pageTexture: GlossPageTexture.linen,
+  controlHeight: 44,
+  corner: 7,
+  depth: 0.55,
+  line: 1,
+  weight: FontWeight.w500,
+  letterSpacing: 0.45,
+);
+
+/// Gloss in a gel and a finish of its own, with the measures of its keys, fields and choices.
+GlossThemeData glossEdition(
+  Brightness brightness, {
+  required Color gel,
+  required Color finish,
+  required GlossGlaze glaze,
+  required GlossPageTexture pageTexture,
+  required double controlHeight,
+  required double corner,
+  required double depth,
+  required double line,
+  required FontWeight weight,
+  required double letterSpacing,
+  double checkbox = 26,
+  double keyPadding = 20,
+  RawTypeface? typeface,
+}) {
   final base = GlossThemeData.from(
-    gel: Color(gel),
-    finish: Color(finish),
+    gel: gel,
+    finish: finish,
     brightness: brightness,
-    typeface: edition == PorcelainEdition.instrument
-        ? const RawTypeface(family: 'IBM Plex Sans', fallback: ['sans-serif'])
-        : null,
+    typeface: typeface,
   );
   final c = base.colors;
   final side = BorderSide(
-    width: stroke,
+    width: line,
     color: Color.lerp(
       c.text,
       c.page,
       brightness == Brightness.light ? .57 : .64,
     )!,
   );
-  final border = RoundedRectangleBorder(
+  final shape = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(corner),
   );
   final key = GlossButton.styleFrom(
-    shape: border,
+    shape: shape,
     side: side,
     depth: depth,
-    padding: EdgeInsets.symmetric(
-      horizontal: edition == PorcelainEdition.instrument ? 13 : 20,
-    ),
+    padding: EdgeInsets.symmetric(horizontal: keyPadding),
   );
-  final choice = GlossCheckbox.styleFrom(
-    fixedSize: Size.square(
-      edition == PorcelainEdition.toybox
-          ? 31
-          : edition == PorcelainEdition.instrument
-          ? 21
-          : 26,
-    ),
-    borderRadius: BorderRadius.circular(corner * .45),
-    side: side,
-  );
-  final label = base.textTheme.label.copyWith(
+  final choice = Size.square(checkbox);
+  TextStyle set(TextStyle style) => style.copyWith(
     fontWeight: weight,
-    letterSpacing: spacing,
+    letterSpacing: letterSpacing,
     fontVariations: glossWeightAxis(weight),
   );
   return base.copyWith(
     glaze: glaze,
-    pageTexture: texture,
+    pageTexture: pageTexture,
     wellDepth: depth,
-    controlHeight: height,
+    controlHeight: controlHeight,
     textTheme: base.textTheme.copyWith(
-      label: label,
-      title: base.textTheme.title.copyWith(
-        fontWeight: weight,
-        letterSpacing: spacing,
-        fontVariations: glossWeightAxis(weight),
-      ),
+      label: set(base.textTheme.label),
+      title: set(base.textTheme.title),
     ),
     shapeScheme: base.shapeScheme.copyWith(
       corners: base.shapeScheme.corners.scaled(corner / 12),
     ),
     buttonStyle: key,
     filledButtonStyle: key,
-    checkboxStyle: choice,
-    radioStyle: GlossRadio.styleFrom(
-      fixedSize: choice.fixedSize?.resolve({}),
+    checkboxStyle: GlossCheckbox.styleFrom(
+      fixedSize: choice,
+      borderRadius: BorderRadius.circular(corner * .45),
       side: side,
     ),
-    textFieldStyle: GlossTextField.styleFrom(shape: border, side: side),
+    radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
+    textFieldStyle: GlossTextField.styleFrom(shape: shape, side: side),
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
-      shape: border,
+      shape: shape,
       side: side,
     ),
   );

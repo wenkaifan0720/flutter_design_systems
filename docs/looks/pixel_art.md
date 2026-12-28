@@ -41,7 +41,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Quiet, Plain, Chunky, Handheld, One ink. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/default.md): Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/quiet.md): Keys keep their bands and bevels; windows are flat, with no light and no drop.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/plain.md): Flat faces and outlines on the pixel grid: no bands, bevels or light.
+- [Chunky](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/chunky.md): Pixels half as large again: lines, letters, icons and gaps all grow with them.
+- [Handheld](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/handheld.md): The four greens of a handheld console's screen, on flat windows.
+- [One ink](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/one_ink.md): A receipt printer: one ink on bare paper. What is chosen is printed solid, everything else is an outline.
 
 Quiet, as an example:
 

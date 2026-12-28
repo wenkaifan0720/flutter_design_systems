@@ -37,7 +37,15 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Pillow, Console, Pebble, Linen, Moonstone, Hairline. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/default.md): Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
+- [Pillow](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pillow.md): Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls and an unhurried press.
+- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/console.md): A working instrument: compact controls, tight corners, a shallow crisp relief and quick motion.
+- [Pebble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pebble.md): Smooth stones: round domed checks and radios, tall domed keys, convex chips, a deep relief.
+- [Linen](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/linen.md): Quiet print, calm and roomy: tall controls, small corners, a low relief in soft light, slim checks and switch.
+- [Moonstone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/moonstone.md): Dark-first: keys, fields and round icon keys dished into the stone, under a cool blue accent.
+- [Hairline](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/hairline.md): The relief let down until almost nothing is left of it, and a fine line round every part in its place.
 
 Pillow, as an example:
 

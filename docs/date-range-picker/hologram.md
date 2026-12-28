@@ -65,6 +65,72 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field.
+
+```dart
+import 'package:hologram_ui/hologram_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  HologramDateRange? period;
+
+  String shown(BuildContext context) {
+    final period = this.period;
+    if (period == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(period.start)} – ${dates.formatMediumDate(period.end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HologramDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const HologramApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: The chosen span, a `HologramDateRange`; null shows `hintText`.
@@ -81,6 +147,7 @@ void main() => runApp(
 - `focusNode`: Its focus; null: its own.
 - `style`: Overrides for the field, as `HologramDatePicker.style` reads them, over `HologramThemeData.datePickerStyle`.
 - `calendarStyle`: Overrides for the calendar it opens, as `HologramCalendar.style` reads them.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [HologramDateRangePicker](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramDateRangePicker-class.html)
 

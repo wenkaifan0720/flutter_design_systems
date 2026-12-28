@@ -36,7 +36,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Studio, Wallpaper, Porcelain, Thick glass, Clear. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/default.md): Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
+- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/studio.md): A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one face, quick motion, tinted chosen rows.
+- [Wallpaper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/wallpaper.md): Glass over a picture: the thickest frost and a coarse grain, the light from the upper left, roomy controls 56 tall with large choices, Bricolage throughout, rounder corners.
+- [Porcelain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/porcelain.md): Solid panes on a plain ground, in porcelain blue, corners half as round, square-cut checks and switch, edged fields and chips, the chosen row in the accent's tint: glass where it helps, none where it doesn't.
+- [Thick glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/thick.md): Heavy, frosted panes with a fine grain, a soft rim, moulded corners and checks, tall controls lifted deeper: calm and tactile.
+- [Clear](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/clear.md): The thinnest glass with a bright rim over a smooth sweep of the palette's light, glowing over the night's ground after dark, small choices and slim controls with half the lift: crisp and airy.
 
 Studio, as an example:
 

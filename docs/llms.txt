@@ -1,11 +1,13 @@
 # Flutter Design Systems
 
-> Thirty design systems for Flutter, one package per look, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a look is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<look>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
+> Thirty-three design systems for Flutter, one package per look, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a look is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<look>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
 
 ## General
 
 For apps that follow an established design language.
 
+- [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum.md), package `spectrum_ui`: Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Not affiliated with or endorsed by Adobe.
+- [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package `ant_design_ui`: An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
 - [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md), package `fluent2_design_ui`: Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
 - [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md), package `frosted_ui`: Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
 - [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md), package `hyper_design_ui`: Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
@@ -15,6 +17,7 @@ For apps that follow an established design language.
 - [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md), package `minimal_ui`: A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 - [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md), package `nothing_ui`: Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
 - [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md), package `one_design_ui`: Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
+- [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md), package `we_design_ui`: An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
 
 ## Distinctive
 
@@ -46,6 +49,10 @@ For apps with a creative or fun theme.
 - [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md), package `streamline_ui`: Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, in light mode and a Space-age dark mode.
 - [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md), package `studio_ui`: Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
 - [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md), package `terminal_ui`: Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
+
+## Presets
+
+- [Presets](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets.md): every style of every look, each with its whole code to copy into an app.
 
 ## Components
 
@@ -121,7 +128,7 @@ For apps with a creative or fun theme.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh.md): Pull to refresh loads a list again when people pull it down from the top. Use it on a phone, for a list that changes while people are away.
 - [Tree view](https://wenkaifan0720.github.io/flutter_design_systems/docs/tree-view.md): A tree view shows items within items, which open and close in place. Use it for folders and other things several levels deep.
 - [Timeline](https://wenkaifan0720.github.io/flutter_design_systems/docs/timeline.md): A timeline lists events in the order they happened. Use it for what happened and when, such as the journey of a parcel.
-- [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble.md): A chat bubble holds one message of a conversation, on the side of the person who sent it. Use it for messages people write to each other.
+- [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble.md): A chat bubble holds one message of a conversation, on the side of the person who sent it. Use it for messages people write to each other, and for what a person and an assistant say.
 - [Followed list](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end.md): A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new. Use it for rows that keep coming at the end, such as a chat or a log.
 - [Arriving text](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text.md): Arriving text shows words as they come in, without moving what is already there. Use it for words that are still being spoken or written, such as live captions. Words that are ready when the page opens are plain text.
 - [Code block](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block.md): A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed. Use it for a command, a file or a change to read or copy. Prose is plain text.

@@ -39,7 +39,15 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Broadcast desk, Valve amp, Synth, Lab bench, Hi-fi, Field recorder. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/code/presets/presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/code/presets/presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/default.md): Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
+- [Broadcast desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/broadcast-desk.md): Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys with engraved legends, square lamps, compact with small choice keys; its own colours are slate metal under an amber light.
+- [Valve amp](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/valve-amp.md): Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewel pilot lamp; its own colours are cream metal under a warm red light.
+- [Synth](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/synth.md): Matte plastic, LED segment figures, small knurled knobs, big rubber pads with legends lit from behind, bar lamps; its own colours are dark plastic under a red light.
+- [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/lab-bench.md): Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable with large choice keys; its own colours are beige metal under a green light.
+- [Hi-fi](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/hi-fi.md): Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted volume knob, slim toggles, small keys with engraved legends; its own colours are the silver under a cyan light.
+- [Field recorder](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/studio/field-recorder.md): Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit legends, small choice keys; its own colours are black metal under a violet light.
 
 Broadcast desk, as an example:
 

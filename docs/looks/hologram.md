@@ -42,7 +42,11 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Full projection, Plain. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/hologram_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/presets/hologram_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/hologram_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/presets/hologram_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/default.md): Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
+- [Full projection](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/full_projection.md): A deep raster, a cone of light under every surface, split edges and deeper parallax.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/plain.md): The identity alone: light edges on faint planes over their emitters, no raster, no jitter.
 
 Full projection, as an example:
 

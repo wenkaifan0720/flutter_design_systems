@@ -10,12 +10,12 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area.md) for a list that stays as it is.
 - [Pull to refresh](https://wenkaifan0720.github.io/flutter_design_systems/docs/pull-to-refresh.md) for news people ask for themselves.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/follow-end/cupertino.md).
 
 ## Read messages as they come
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ReadMessages extends StatefulWidget {
   const ReadMessages({super.key});
@@ -45,7 +45,7 @@ class _ReadMessagesState extends State<ReadMessages> {
         children: [
           SizedBox(
             height: 180,
-            child: ApplianceFollowEnd(
+            child: AntFollowEnd(
               controller: scroll,
               newCount: atEnd ? 0 : messages - seen,
               onFollowingChanged: (following) => setState(() {
@@ -62,7 +62,7 @@ class _ReadMessagesState extends State<ReadMessages> {
               ),
             ),
           ),
-          ApplianceButton.filled(
+          AntButton(
             onPressed: () => setState(() => messages++),
             child: const Text('Receive a message'),
           ),
@@ -73,7 +73,7 @@ class _ReadMessagesState extends State<ReadMessages> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ReadMessages()),
   ),
 );
@@ -81,12 +81,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `controller`: The scroll controller of the list.
-- `newCount`: How many rows came while the reader was elsewhere.
-- `onFollowingChanged`: Receives whether the list follows its end.
-- `child`: The list.
+- `controller`: The controller `child` scrolls on.
+- `child`: Any vertical scroll view on `controller`, its newest row last.
+- `keepInView`: The key of the row that following doesn't push out of the view, the last question of a chat; the next question's key follows anew. Null: the list always follows its end, as a log or a feed does.
+- `alignment`: Where the button stands over the list, as far from every edge. At `AlignmentDirectional.bottomEnd` it leaves the middle free, for rows with buttons of their own.
+- `newCount`: How many rows came since the reader let go of the end (`onFollowingChanged`); 0 shows no count.
+- `onFollowingChanged`: Told when the list lets go of its end, and when it follows again.
 
-API: [ApplianceFollowEnd](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceFollowEnd-class.html)
+API: [AntFollowEnd](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntFollowEnd-class.html)
 
 ## Shared behaviour
 

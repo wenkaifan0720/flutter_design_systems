@@ -43,7 +43,11 @@ void main() => runApp(
 
 ## Style presets
 
-Dots and slab, Plain, Square. Dots and slab is the package’s own.
+Dots and slab is the package’s own.
+
+- [Dots and slab](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/default.md): Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/plain.md): One plain typeface for the titles and the figures too.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/nothing/square.md): Corners of 4 px on every part, the buttons too.
 
 Plain, as an example:
 

@@ -2,7 +2,7 @@
 
 A chat bubble holds one message of a conversation, on the side of the person who sent it.
 
-**Use it** for messages people write to each other.
+**Use it** for messages people write to each other, and for what a person and an assistant say.
 
 **Use instead:**
 
@@ -81,6 +81,96 @@ void main() => runApp(
 );
 ```
 
+## Compare answers
+
+```dart
+import 'package:streamline_ui/streamline_ui.dart';
+
+class CompareAnswers extends StatefulWidget {
+  const CompareAnswers({super.key});
+
+  @override
+  State<CompareAnswers> createState() => _CompareAnswersState();
+}
+
+class _CompareAnswersState extends State<CompareAnswers> {
+  // Your app asks its assistant; here the next answer is ready.
+  static const _answers = [
+    'Take the 9:40 train. You are there by noon, with one change.',
+    'The 10:15 train is direct. It arrives at 12:30.',
+    'Leave at 8:55 for the quietest train. You arrive at 11:20.',
+  ];
+
+  // How many answers there are, and which one shows.
+  var count = 2;
+  var shown = 1;
+
+  void tryAgain() => setState(() => shown = count++);
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          StreamlineChatBubble(
+            side: StreamlineChatSide.outgoing,
+            text: 'Which train do I take on Friday?',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          const SizedBox(height: 8),
+          StreamlineChatBubble(
+            side: StreamlineChatSide.incoming,
+            text: _answers[shown % _answers.length],
+            sender: 'Assistant',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              StreamlineIconButton(
+                icon: const StreamlineIcon(StreamlineIcons.chevronStart),
+                semanticLabel: 'Previous answer',
+                onPressed: shown == 0 ? null : () => setState(() => shown--),
+              ),
+              // A screen reader hears it whenever it changes.
+              Semantics(
+                liveRegion: true,
+                child: Text(
+                  '${shown + 1} of $count',
+                  semanticsLabel: 'Answer ${shown + 1} of $count',
+                ),
+              ),
+              StreamlineIconButton(
+                icon: const StreamlineIcon(StreamlineIcons.chevronEnd),
+                semanticLabel: 'Next answer',
+                onPressed: shown == count - 1
+                    ? null
+                    : () => setState(() => shown++),
+              ),
+              StreamlineButton.text(
+                onPressed: tryAgain,
+                child: const Text('Try again'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const StreamlineApp(
+    home: Center(child: CompareAnswers()),
+  ),
+);
+```
+
 ## Parameters
 
 - `side`: Whose message it is.
@@ -97,5 +187,5 @@ API: [StreamlineChatBubble](https://pub.dev/documentation/streamline_ui/latest/s
 ## Shared behaviour
 
 - **Keyboard and focus.** Each message opens its menu from the keyboard with Shift+F10 or the Menu key; Escape closes it.
-- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action.
+- **Screen readers.** Each message is one sentence: who sent it, the words, the time, and for your own its status, such as "You, See you at six, 6:02 PM, Read". A message that was not sent offers Try again as an action. The row under an answer says which version shows, such as "Answer 2 of 3", each time it changes.
 - **Direction and type.** In right-to-left text your messages sit on the left and others' on the right. At 200% text the bubbles grow and wrap; none is wider than about four fifths of the thread.

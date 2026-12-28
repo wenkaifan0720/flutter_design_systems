@@ -9,12 +9,12 @@ An image viewer shows a picture over the whole window, opened from its small pic
 - [Carousel](https://wenkaifan0720.github.io/flutter_design_systems/docs/carousel.md) for pictures people look through on the page itself.
 - [Media with fallback](https://wenkaifan0720.github.io/flutter_design_systems/docs/media.md) for a picture that stays at its size.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/image-viewer/cupertino.md).
 
 ## Open a photo
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class OpenPhotos extends StatelessWidget {
   const OpenPhotos({super.key});
@@ -42,7 +42,7 @@ class OpenPhotos extends StatelessWidget {
           Expanded(
             child: AspectRatio(
               aspectRatio: 3 / 2,
-              child: ApplianceThumbnail(images: photos, index: i),
+              child: AntImage(images: photos, index: i),
             ),
           ),
       ],
@@ -93,7 +93,7 @@ class _Hills extends CustomPainter {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: OpenPhotos()),
   ),
 );
@@ -101,13 +101,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `images`: The pictures the viewer turns through, from an ImageProvider or a builder.
-- `index`: Which of them this small picture shows.
-- `child`: Your own small picture, in place of the image’s.
-- `onPressed`: What a press does; null opens the viewer.
-- `semanticLabel`: What a screen reader says; null reads the picture’s title.
+- `images`: The pictures the viewer turns through.
+- `index`: Which of them this is.
+- `child`: Your own small picture, in place of the image's.
+- `coverText`: A word beside the eye.
+- `onPressed`: What a press does; it opens the viewer when null.
+- `semanticLabel`: What a screen reader says; the picture's title when null.
 
-API: [ApplianceThumbnail](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceThumbnail-class.html)
+API: [AntImage](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntImage-class.html)
 
 ## Shared behaviour
 

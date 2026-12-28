@@ -9,14 +9,16 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - [Slider](https://wenkaifan0720.github.io/flutter_design_systems/docs/slider.md) for a value people set, such as the volume.
 - [Linear progress](https://wenkaifan0720.github.io/flutter_design_systems/docs/linear-progress.md) for how much of a task is left.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/sound-bars/cupertino.md).
 
 ## Play a voice message
+
+The part that has played is in the main colour.
 
 ```dart
 import 'dart:async';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class PlayMessage extends StatefulWidget {
   const PlayMessage({super.key});
@@ -68,17 +70,20 @@ class _PlayMessageState extends State<PlayMessage> {
           Row(
             spacing: 12,
             children: [
-              ApplianceIconButton(
+              AntButton.icon(
+                icon: AntSwap(
+                  value: player != null,
+                  builder: (context, playing) => AntIcon(
+                    playing
+                        ? AntIcons.pauseOutlined
+                        : AntIcons.caretRightOutlined,
+                  ),
+                ),
                 semanticLabel: player != null ? 'Pause' : 'Play',
                 onPressed: playOrPause,
-                icon: ApplianceSwap(
-                  value: player != null,
-                  builder: (context, playing) =>
-                      Icon(playing ? LucideIcons.pause : LucideIcons.play),
-                ),
               ),
               Expanded(
-                child: ApplianceSoundBars(
+                child: AntSoundBars(
                   levels: levels,
                   position: position,
                   duration: length,
@@ -94,7 +99,7 @@ class _PlayMessageState extends State<PlayMessage> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: PlayMessage()),
   ),
 );
@@ -102,12 +107,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `levels`: How loud each moment is, from 0 to 1.
-- `position`: How far it has played.
-- `duration`: How long it is.
-- `onSeek`: Receives where the reader moves to.
+- `levels`: How loud it is through its length, 0 to 1, as many as there are.
+- `position`: Where the player stands.
+- `duration`: The whole length.
+- `onSeek`: Told where to play from; null: it can't be moved through.
+- `semanticLabel`: What a screen reader calls it; null: a voice message or a recording, in the reader's language.
 
-API: [ApplianceSoundBars](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSoundBars-class.html)
+API: [AntSoundBars](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSoundBars-class.html)
 
 ## Shared behaviour
 

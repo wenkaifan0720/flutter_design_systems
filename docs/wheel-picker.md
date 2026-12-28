@@ -10,12 +10,12 @@ A wheel picker turns through a list of values, one step at a time.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker.md) for a number in a long range.
 - [Time picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/time-picker.md) for a time of day.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/wheel-picker/cupertino.md).
 
 ## Choose a day with a wheel
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ChooseDay extends StatefulWidget {
   const ChooseDay({super.key});
@@ -24,6 +24,7 @@ class ChooseDay extends StatefulWidget {
 }
 
 class _ChooseDayState extends State<ChooseDay> {
+  static const days = [10, 11, 12, 13, 14];
   int day = 12;
 
   @override
@@ -33,17 +34,17 @@ class _ChooseDayState extends State<ChooseDay> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          ApplianceKnob<int>(
+          AntPicker(
             semanticLabel: 'Day in November',
-            options: const [
-              ApplianceKnobOption(value: 10, label: Text('10')),
-              ApplianceKnobOption(value: 11, label: Text('11')),
-              ApplianceKnobOption(value: 12, label: Text('12')),
-              ApplianceKnobOption(value: 13, label: Text('13')),
-              ApplianceKnobOption(value: 14, label: Text('14')),
+            columns: [
+              AntPickerColumn(
+                itemCount: days.length,
+                itemLabel: (i) => '${days[i]}',
+                semanticLabel: 'Day',
+              ),
             ],
-            value: day,
-            onChanged: (next) => setState(() => day = next),
+            selection: [days.indexOf(day)],
+            onChanged: (next) => setState(() => day = days[next.first]),
           ),
           const SizedBox(height: 12),
           Text('November $day'),
@@ -54,7 +55,7 @@ class _ChooseDayState extends State<ChooseDay> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ChooseDay()),
   ),
 );
@@ -62,11 +63,22 @@ void main() => runApp(
 
 ## Parameters
 
-- `options`: Days available in order.
-- `value`: Currently selected day.
-- `onChanged`: Receives the day at the selected stop.
+- `columns`: The wheels.
+- `selection`: The row each wheel is turned to.
+- `onChanged`: Called with the rows as a wheel comes to rest; null turns them off.
+- `visibleItemCount`: How many rows a wheel shows.
+- `semanticLabel`: Its name for a screen reader.
 
-API: [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html)
+API: [AntPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPicker-class.html)
+
+## Parameters of showAntPicker
+
+- `context`: The context of the page it opens over.
+- `columns`: The wheels.
+- `selection`: The row each wheel starts on.
+- `title`: What is chosen, between Cancel and OK.
+
+API: [showAntPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntPicker.html)
 
 ## Shared behaviour
 

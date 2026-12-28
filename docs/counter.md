@@ -9,12 +9,12 @@ A counter rolls from one number to the next, digit by digit.
 - [Stat tile](https://wenkaifan0720.github.io/flutter_design_systems/docs/stat-tile.md) for a figure with its name and its change over time.
 - [Count badge](https://wenkaifan0720.github.io/flutter_design_systems/docs/badge.md) for a small number beside a name.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/counter/cupertino.md).
 
 ## Choose tickets
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ChooseTickets extends StatefulWidget {
   const ChooseTickets({super.key});
@@ -39,7 +39,7 @@ class _ChooseTicketsState extends State<ChooseTickets> {
             spacing: 8,
             children: [
               const Text('Tickets'),
-              ApplianceCounter(value: tickets),
+              AntCounter(value: tickets),
             ],
           ),
           Row(
@@ -47,23 +47,20 @@ class _ChooseTicketsState extends State<ChooseTickets> {
             spacing: 8,
             children: [
               const Text('To pay'),
-              ApplianceCounter(
-                value: tickets * 14,
-                format: (euros) => '€$euros',
-              ),
+              AntCounter(value: tickets * 14, format: (euros) => '€$euros'),
             ],
           ),
           Wrap(
             spacing: 12,
             runSpacing: 8,
             children: [
-              ApplianceButton(
+              AntButton(
                 onPressed: tickets == 1
                     ? null
                     : () => setState(() => tickets--),
                 child: const Text('Fewer'),
               ),
-              ApplianceButton.filled(
+              AntButton(
                 onPressed: () => setState(() => tickets++),
                 child: const Text('More'),
               ),
@@ -76,7 +73,7 @@ class _ChooseTicketsState extends State<ChooseTickets> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ChooseTickets()),
   ),
 );
@@ -84,10 +81,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `value`: The number it goes to.
-- `format`: Writes the number, with a currency or a unit.
+- `value`: The number.
+- `format`: Its words; the reader's own way to write it when null.
+- `textStyle`: The digits' style over the one round it.
 
-API: [ApplianceCounter](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCounter-class.html)
+API: [AntCounter](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCounter-class.html)
 
 ## Shared behaviour
 

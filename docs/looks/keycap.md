@@ -39,7 +39,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Studio, Arcade, Retro, Low profile, Typewriter. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/keycap_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/code/presets/keycap_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/keycap_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/code/presets/keycap_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/default.md): Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/studio.md): A quiet desk: a graphite key among warm-white caps on a stone case, wide low caps, no backlight.
+- [Arcade](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/arcade.md): A gaming board, dark in light mode too: a magenta key and a magenta light through the legends.
+- [Retro](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/retro.md): An early computer's board: beige keys in a putty case, tall round-topped caps, words at the top.
+- [Low profile](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/low_profile.md): A laptop's flat keys in a silver case, a green key and, by night, every legend lit through in white.
+- [Typewriter](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/typewriter.md): Round keys and bars of cream enamel in nickel rings on a sand case, a red key.
 
 Studio, as an example:
 

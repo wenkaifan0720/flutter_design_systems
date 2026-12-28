@@ -37,7 +37,12 @@ void main() => runApp(
 
 ## Style presets
 
-White, Gray 10, Gray 90, Gray 100. White is the package’s own. The others are Dart recipes to copy into the app: [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart).
+White is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart), each alone behind its link.
+
+- [White](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/default.md): IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
+- [Gray 10](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g10.md): Carbon’s Gray 10: white cards on a light grey page.
+- [Gray 90](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g90.md): Carbon’s Gray 90: a dark grey page with lighter cards.
+- [Gray 100](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g100.md): Carbon’s Gray 100: the darkest page.
 
 Gray 10, as an example:
 

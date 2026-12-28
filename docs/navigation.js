@@ -251,6 +251,17 @@ function followFrame(iframe) {
   });
 }
 
+// The link beside a row of Style chips, to the page of the chosen style.
+function showPresetLink(row, look, appearance, style, theme) {
+  const link = row.parentElement.querySelector('.preset-link');
+  const name = appearance.styles.find(([id]) => id === style)?.[1];
+  if (!name) return;
+  const url = new URL(page.root + 'presets/' + look + '/' + style + '/', location.href);
+  if (theme === 'night') url.searchParams.set('theme', theme);
+  link.href = withReaderMode(url);
+  link.textContent = 'About ' + name;
+}
+
 // A look's style presets and palettes. Flutter's own libraries have neither.
 function appearanceOptions(option) {
   const colors = option.dataset.palettes ? JSON.parse(option.dataset.palettes) : [];

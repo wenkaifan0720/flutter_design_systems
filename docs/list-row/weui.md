@@ -1,0 +1,69 @@
+# List row in WeUI
+
+A list row shows one item of a list: its name, and a second line where needed.
+
+**Use it** for items of the same kind, one below the other, such as messages.
+
+**Use instead:**
+
+- [Card](https://wenkaifan0720.github.io/flutter_design_systems/docs/card/weui.md) for an item with more content and actions of its own.
+- [Grouped list](https://wenkaifan0720.github.io/flutter_design_systems/docs/grouped-list/weui.md) for rows that belong under one name.
+- [Table](https://wenkaifan0720.github.io/flutter_design_systems/docs/table/weui.md) for comparing several facts of each item.
+
+Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `flutter pub add we_design_ui`. Setup, styles and palettes: [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md).
+
+## Read a message
+
+```dart
+import 'package:we_design_ui/we_design_ui.dart';
+
+class ReadMessage extends StatefulWidget {
+  const ReadMessage({super.key});
+  @override
+  State<ReadMessage> createState() => _ReadMessageState();
+}
+
+class _ReadMessageState extends State<ReadMessage> {
+  bool read = false;
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: WeListGroup(
+      children: [
+        WeListTile(
+          title: const Text('Route change'),
+          subtitle: Text(read ? 'Read' : 'Unread'),
+          onTap: () => setState(() => read = !read),
+        ),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const WeApp(
+    home: Center(child: ReadMessage()),
+  ),
+);
+```
+
+## Parameters
+
+- `title`: Its first line.
+- `subtitle`: Its second line.
+- `leading`: What stands before the words.
+- `trailing`: What stands after them.
+- `onTap`: Called on a press; null for a row that is not pressed.
+- `selected`: Whether it is the one chosen.
+- `enabled`: Whether it can be used.
+- `onLongPress`: Called on a long press.
+- `semanticLabel`: What a screen reader says in place of its words.
+- `arrow`: Whether an arrow at its end says that it leads on.
+
+API: [WeListTile](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeListTile-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the row and activate it. The entire row handles the action.
+- **Screen readers.** Read the message title and its current status before and after activation.
+- **Direction and type.** The title and status share a leading edge. Compare their positions in LTR and RTL at larger type.

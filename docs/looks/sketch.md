@@ -35,7 +35,16 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Marker, Draftsman, Print hand, Notebook, Blueprint, Charcoal, Screen print. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/default.md): Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
+- [Marker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/marker.md): A felt marker on white: broad see-through lines, flat fills, round corners, big friendly parts.
+- [Draftsman](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/draftsman.md): A fine pen on squared paper: a steady hand, square corners met exactly, cross-hatching, compact parts.
+- [Print hand](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/print_hand.md): Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills, lines that bow a little.
+- [Notebook](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/notebook.md): A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards that cast a hatched shadow.
+- [Blueprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/blueprint.md): Chalk on a blueprint by night, a whiteprint by day: a grid, long runs past the corners, dashed fills.
+- [Charcoal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/charcoal.md): Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lines and an open hatch.
+- [Screen print](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/screen_print.md): A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint tags, and a solid shadow a little out of register.
 
 Marker, as an example:
 

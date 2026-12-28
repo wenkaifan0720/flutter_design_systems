@@ -9,12 +9,14 @@ An area chart is a line chart with the space below the line filled.
 - [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart.md) for a value that rises and falls.
 - [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart.md) for separate amounts.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/area-chart/cupertino.md).
 
 ## Track cumulative spending
 
+Point at the chart to pick a point and read its value. The arrow keys move from point to point.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class TrackSpending extends StatefulWidget {
   const TrackSpending({super.key});
@@ -24,9 +26,7 @@ class TrackSpending extends StatefulWidget {
 
 class _TrackSpendingState extends State<TrackSpending> {
   bool alternate = false;
-
   String get period => alternate ? 'February' : 'January';
-
   List<double> get totals =>
       alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80];
 
@@ -38,16 +38,25 @@ class _TrackSpendingState extends State<TrackSpending> {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text('$period · cumulative spending'),
-          const SizedBox(height: 12),
-          ApplianceAreaChart(
-            labels: const ['1', '2', '3', '4'],
-            series: [ApplianceChartSeries('Spent', totals)],
+          const SizedBox(height: 8),
+          AntAreaChart(
+            height: 180,
+            categories: const ['1', '2', '3', '4'],
+            series: [
+              AntChartSeries(
+                label: 'Spent',
+                points: [
+                  for (final (i, y) in totals.indexed)
+                    AntChartPoint(i.toDouble(), y),
+                ],
+              ),
+            ],
             semanticLabel: '$period cumulative spending',
           ),
           const SizedBox(height: 12),
-          ApplianceButton(
-            child: Text(alternate ? 'Show January' : 'Show February'),
+          AntButton(
             onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
           ),
         ],
       ),
@@ -56,7 +65,7 @@ class _TrackSpendingState extends State<TrackSpending> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: TrackSpending()),
   ),
 );
@@ -64,13 +73,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `labels`: A label for each position along the horizontal axis.
-- `series`: The series name and ordered measurements.
-- `semanticLabel`: Names the chart and period.
-- `height`: Sets the plot height.
-- `valueText`: Formats a value in the chart readout.
+- `series`: The data, each series in order along x.
+- `categories`: The names of the x values, where these are categories: a point's x is then its category's place, from 0.
+- `semanticLabel`: The chart's name for a screen reader, which then says what the data shows.
+- `valueFormat`: How values are written, on the axis, over a picked point and for a screen reader.
+- `height`: How high it is, without its legend.
+- `onActivePointChanged`: Called with the picked point, or null when it is let go.
 
-API: [ApplianceAreaChart](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceAreaChart-class.html)
+API: [AntAreaChart](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntAreaChart-class.html)
 
 ## Shared behaviour
 

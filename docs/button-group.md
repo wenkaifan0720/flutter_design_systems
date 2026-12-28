@@ -10,12 +10,14 @@ A button group joins a few buttons that act on the same thing.
 - [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar.md) for a longer set of tools.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button.md) for one main action and its variants.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button-group/cupertino.md).
 
 ## Adjust zoom
 
+Fields can stand in it too: a select, a text field and the button that sends them.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class AdjustZoom extends StatefulWidget {
   const AdjustZoom({super.key});
@@ -31,16 +33,15 @@ class _AdjustZoomState extends State<AdjustZoom> {
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ApplianceToolbar(
-        semanticLabel: 'Zoom',
+      AntCompact(
         children: [
-          ApplianceIconButton(
-            icon: const Icon(LucideIcons.minus),
+          AntButton.icon(
+            icon: const AntIcon(AntIcons.zoomOutOutlined),
             semanticLabel: 'Zoom out',
             onPressed: zoom > 10 ? () => setState(() => zoom -= 10) : null,
           ),
-          ApplianceIconButton(
-            icon: const Icon(LucideIcons.plus),
+          AntButton.icon(
+            icon: const AntIcon(AntIcons.zoomInOutlined),
             semanticLabel: 'Zoom in',
             onPressed: () => setState(() => zoom += 10),
           ),
@@ -53,7 +54,7 @@ class _AdjustZoomState extends State<AdjustZoom> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: AdjustZoom()),
   ),
 );
@@ -61,10 +62,9 @@ void main() => runApp(
 
 ## Parameters
 
-- `children`: Zoom commands in reading order.
-- `semanticLabel`: Names the group for assistive technology.
+- `children`: The controls; one in an `Expanded` takes the room that is left.
 
-API: [ApplianceToolbar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceToolbar-class.html)
+API: [AntCompact](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCompact-class.html)
 
 ## Shared behaviour
 

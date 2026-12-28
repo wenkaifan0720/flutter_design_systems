@@ -63,6 +63,69 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:pixel_art_ui/pixel_art_parts.dart' show RawWidgetsLocalizations;
+import 'package:pixel_art_ui/pixel_art_ui.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  PixelDateRange? period;
+
+  String shown(BuildContext context) {
+    final range = period;
+    if (range == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(range.start)} – ${dates.formatMediumDate(range.end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          PixelDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const PixelGapY(6),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const PixelApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: The days chosen; null shows hintText.
@@ -72,6 +135,7 @@ void main() => runApp(
 - `labelText`: What it asks for, over it.
 - `currentDate`: Today; the clock's when null.
 - `clearable`: Whether a Clear key stands under the calendar while a span is chosen.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [PixelDateRangePicker](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelDateRangePicker-class.html)
 

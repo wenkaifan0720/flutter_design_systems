@@ -1,0 +1,79 @@
+# Menu bar in WeUI
+
+A menu bar holds all the commands of an app in a row of named menus.
+
+**Use it** on a desktop, for an app with many commands, such as an editor.
+
+**Use instead:**
+
+- [Menu](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu/weui.md) for the commands of one thing.
+- [Toolbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/weui.md) for the few tools people need all the time.
+- [Command palette](https://wenkaifan0720.github.io/flutter_design_systems/docs/command-palette/weui.md) for finding a command by its name.
+
+Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `flutter pub add we_design_ui`. Setup, styles and palettes: [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md).
+
+## Run an editing command
+
+The arrow keys move along the bar and through an open menu.
+
+```dart
+import 'package:we_design_ui/we_design_ui.dart';
+
+class EditNote extends StatefulWidget {
+  const EditNote({super.key});
+  @override
+  State<EditNote> createState() => _EditNoteState();
+}
+
+class _EditNoteState extends State<EditNote> {
+  bool reviewed = false;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 460),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        WeMenuBar(
+          menus: [
+            WeMenuEntry(
+              label: 'Edit',
+              children: [
+                WeMenuEntry(
+                  label: 'Mark reviewed',
+                  onPressed: () => setState(() => reviewed = true),
+                ),
+                WeMenuEntry(
+                  label: 'Clear review',
+                  onPressed: () => setState(() => reviewed = false),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(reviewed ? 'Reviewed' : 'Draft'),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const WeApp(
+    home: Center(child: EditNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `menus`: The menus, each an entry with entries of its own.
+- `semanticLabel`: The bar's name for a screen reader.
+
+API: [WeMenuBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeMenuBar-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Edit and open its menu. Move to a command, press Enter to run it or Escape to dismiss the menu.
+- **Screen readers.** Read the menu name, then the commands available while it is open. The note’s status records the result.
+- **Direction and type.** In RTL, inspect where the menu opens relative to Edit. Try both commands with larger text at a phone’s width.

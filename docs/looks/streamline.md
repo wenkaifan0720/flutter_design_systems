@@ -42,7 +42,13 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Vivid, Quiet, Plain, Brushed. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/streamline_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/code/presets/streamline_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/streamline_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/code/presets/streamline_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/streamline/default.md): Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, in light mode and a Space-age dark mode.
+- [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/streamline/vivid.md): More of everything the chrome does: brighter reflections and a stronger lamp.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/streamline/quiet.md): Satin chrome with soft reflections.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/streamline/plain.md): Brushed chrome with no reflection and no ornament.
+- [Brushed](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/streamline/brushed.md): Brushed aluminium: grey satin panels, small corners, no ornament and one signal colour.
 
 Vivid, as an example:
 

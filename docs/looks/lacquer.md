@@ -35,7 +35,13 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Salon, Brand house, Deco office, Silver. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/default.md): Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
+- [Salon](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/salon.md): A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every panel, the rich trim, everything a size up.
+- [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): A brand's own faces and green, a setback fret, a wider main button.
+- [Deco office](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/deco_office.md): The quietest lacquer, for tools: slate and pewter, plain strings, square notched corners, small square switches, no motion.
+- [Silver](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/silver.md): Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
 
 Salon, as an example:
 

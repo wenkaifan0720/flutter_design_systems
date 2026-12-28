@@ -9,12 +9,12 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - [Button](https://wenkaifan0720.github.io/flutter_design_systems/docs/button.md) for a step that is easy to take back.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog.md) when people need to read something before they decide.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/slide-to-confirm/cupertino.md).
 
 ## Pay an invoice
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class PayInvoice extends StatefulWidget {
   const PayInvoice({super.key});
@@ -40,7 +40,7 @@ class _PayInvoiceState extends State<PayInvoice> {
       children: [
         Text('Invoice $invoice, \$48.00'),
         const SizedBox(height: 12),
-        ApplianceSlideToConfirm(
+        AntSlideToConfirm(
           key: ValueKey(invoice),
           label: r'Slide to pay $48.00',
           workingLabel: 'Paying',
@@ -48,7 +48,7 @@ class _PayInvoiceState extends State<PayInvoice> {
           onConfirm: pay,
         ),
         const SizedBox(height: 12),
-        ApplianceButton(
+        AntButton(
           onPressed: paid
               ? () => setState(() {
                   invoice++;
@@ -63,7 +63,7 @@ class _PayInvoiceState extends State<PayInvoice> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: PayInvoice()),
   ),
 );
@@ -72,7 +72,7 @@ void main() => runApp(
 ## Delete a draft
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class DeleteDraft extends StatefulWidget {
   const DeleteDraft({super.key});
@@ -92,12 +92,12 @@ class _DeleteDraftState extends State<DeleteDraft> {
         Text(deleted ? 'The draft is deleted' : 'Draft: Autumn plans'),
         const SizedBox(height: 12),
         if (deleted)
-          ApplianceButton(
+          AntButton(
             onPressed: () => setState(() => deleted = false),
             child: Text('Undo'),
           )
         else
-          ApplianceHoldToConfirm(
+          AntHoldToConfirm(
             label: 'Hold to delete',
             isDestructiveAction: true,
             onConfirm: () => setState(() => deleted = true),
@@ -108,7 +108,7 @@ class _DeleteDraftState extends State<DeleteDraft> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: DeleteDraft()),
   ),
 );
@@ -116,26 +116,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `label`: What it asks for, such as “Slide to pay”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
+- `label`: The words on the track: what sliding does.
+- `onConfirm`: Called at the end; null turns it off. While the Future it returns runs, it can't be slid again.
+- `workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
+- `doneLabel`: The words once it is done; null: "Done".
+- `icon`: The icon on the knob; null: an arrow.
+- `isDestructiveAction`: Whether it destroys something: it is red.
+- `onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
 
-API: [ApplianceSlideToConfirm](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceSlideToConfirm-class.html)
+API: [AntSlideToConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSlideToConfirm-class.html)
 
-## Parameters of ApplianceHoldToConfirm
+## Parameters of AntHoldToConfirm
 
-- `label`: What it asks for, such as “Hold to delete”.
-- `onConfirm`: The action. It shows that it is working while the Future runs, and goes back if that throws.
-- `workingLabel`: The words while the action runs.
-- `doneLabel`: The words once it is done.
-- `isDestructiveAction`: Draws it in the colour of danger.
-- `onError`: Hears what the action failed with.
-- `duration`: How long to hold.
+- `label`: The words on the button: what holding does.
+- `onConfirm`: Called at the end of `duration`; null turns it off. While the Future it returns runs, it can't be held again.
+- `duration`: How long it is held.
 
-API: [ApplianceHoldToConfirm](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHoldToConfirm-class.html)
+API: [AntHoldToConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntHoldToConfirm-class.html)
 
 ## Shared behaviour
 

@@ -51,7 +51,11 @@ class Home extends StatelessWidget {
 
 ## Style presets
 
-Default, Ice, Soap bubble. Default is the package’s own.
+Default is the package’s own.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/default.md): A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or endorsed by Apple.
+- [Ice](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/ice.md): Milky and matt, so that nothing behind the glass keeps an edge.
+- [Soap bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/liquid_glass/soap.md): Thin and clear, with a film’s colours along the rim while it is pressed.
 
 Ice, as an example:
 

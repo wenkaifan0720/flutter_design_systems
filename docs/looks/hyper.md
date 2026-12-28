@@ -198,7 +198,12 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Compact, Square, Tint. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/default.md): Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
+- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/compact.md): Corners half as round, compact controls and a bar that stays in its place.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/square.md): Black and white with no corner rounded, solid bars and no glass.
+- [Tint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/tint.md): The page in the accent’s own colour, under white cards with rounder corners.
 
 Compact, as an example:
 

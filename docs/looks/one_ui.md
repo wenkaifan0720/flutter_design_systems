@@ -44,7 +44,10 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Compact. Default is the package’s own.
+Default is the package’s own.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/default.md): Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
+- [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/one_ui/compact.md): Smaller corners, titles without the room over them, and a bar that stays in its place.
 
 Compact, as an example:
 

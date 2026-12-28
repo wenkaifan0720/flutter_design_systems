@@ -36,6 +36,7 @@ const resize = new ResizeObserver(entries => {
 
 function renderSettings() {
   showChoice(styleGroup, state.preset);
+  showPresetLink(styleGroup, select.value, appearance, state.preset, state.theme);
   state.palette = fillChoices(paletteGroup, paletteChoices(appearance, state.theme, state.preset), state.palette) ?? state.palette;
   for (const example of specimens.querySelectorAll('[data-example]')) {
     const target = examplesOf(select.selectedOptions[0]);

@@ -10,12 +10,12 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - [Number field](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field.md) for a number people know and type.
 - [Gauge](https://wenkaifan0720.github.io/flutter_design_systems/docs/gauge.md) for a reading people can’t change.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dial-picker/cupertino.md).
 
 ## Set the thermostat
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class SetTemperature extends StatefulWidget {
   const SetTemperature({super.key});
@@ -25,22 +25,22 @@ class SetTemperature extends StatefulWidget {
 }
 
 class _SetTemperatureState extends State<SetTemperature> {
-  double _degrees = 21;
+  double celsius = 21;
 
   @override
-  Widget build(BuildContext context) => ApplianceDialPicker(
-    value: _degrees,
+  Widget build(BuildContext context) => AntDialPicker(
+    value: celsius,
     min: 10,
     max: 30,
-    step: 0.5,
-    label: 'Living room',
+    step: .5,
+    semanticLabel: 'Thermostat',
     format: (degrees, words) => '${words.formatDecimal(degrees)} °C',
-    onChanged: (degrees) => setState(() => _degrees = degrees),
+    onChanged: (next) => setState(() => celsius = next),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: SetTemperature()),
   ),
 );
@@ -48,14 +48,17 @@ void main() => runApp(
 
 ## Parameters
 
-- `value, onChanged`: The value the dial points at: 21 °C. A press or a drag points it at the pointer; null turns it off.
-- `min, max, step`: The scale round the arc: 10 to 30 °C by half degrees.
-- `pageStep`: Page Up and Page Down's change; null: a tenth of the range.
-- `format`: How the value is written in the middle, at the arc's ends and to a screen reader: '21.5 °C'.
-- `label`: What it sets, under the value: Living room. A screen reader hears it as the name unless semanticLabel is given.
-- `size`: The dial's width and height. A thermostat's dial: the slider's slot bent round, lit to a round moulded cap whose index line points at the middle.
+- `value`: The number it is turned to.
+- `onChanged`: Called with each number it is turned to; null turns it off.
+- `min`: The least number.
+- `max`: The greatest number.
+- `step`: The number from one stop to the next.
+- `tickCount`: How many marks stand inside its ring; none when 0.
+- `size`: How wide it is.
+- `format`: The words of a number, such as "21.5°".
+- `semanticLabel`: Its name for a screen reader.
 
-API: [ApplianceDialPicker](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDialPicker-class.html)
+API: [AntDialPicker](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntDialPicker-class.html)
 
 ## Shared behaviour
 

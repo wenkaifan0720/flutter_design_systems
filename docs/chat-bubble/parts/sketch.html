@@ -84,6 +84,117 @@
     </div>
   </div>
 </section>
+<section class="example" id="compare-answers" data-example="compare-answers">
+  <div class="section-title"><h2>Compare answers</h2><a class="permalink" href="#compare-answers" aria-label="Link to Compare answers">#</a></div>
+  <p>An answer from an assistant keeps its earlier versions. Try again adds one and shows it, and the arrows under the message go between them. Your app decides what a version is; the row is a few buttons and a text.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Compare answers example">
+      <button type="button" role="tab" id="compare-answers-preview-tab" aria-selected="true" aria-controls="compare-answers-preview">Preview</button>
+      <button type="button" role="tab" id="compare-answers-code-tab" aria-selected="false" aria-controls="compare-answers-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="compare-answers-preview" aria-labelledby="compare-answers-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="320" data-phone-height="340"><div class="frame"><iframe loading="lazy" title="Sketch Chat bubble interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="compare-answers-code" aria-labelledby="compare-answers-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;chat-bubble&#47;sketch&#47;</span>compare_answers.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/sketch_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">CompareAnswers</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> CompareAnswers({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  State&lt;CompareAnswers&gt; createState() =&gt; _CompareAnswersState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CompareAnswersState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CompareAnswers</span>&gt; </span>{
+  <span class="hljs-comment">// Your app asks its assistant; here the next answer is ready.</span>
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _answers = [
+    <span class="hljs-string">'Take the 9:40 train. You are there by noon, with one change.'</span>,
+    <span class="hljs-string">'The 10:15 train is direct. It arrives at 12:30.'</span>,
+    <span class="hljs-string">'Leave at 8:55 for the quietest train. You arrive at 11:20.'</span>,
+  ];
+
+  <span class="hljs-comment">// How many answers there are, and which one shows.</span>
+  <span class="hljs-keyword">var</span> count = <span class="hljs-number">2</span>;
+  <span class="hljs-keyword">var</span> shown = <span class="hljs-number">1</span>;
+
+  <span class="hljs-keyword">void</span> tryAgain() =&gt; setState(() =&gt; shown = count++);
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SketchMessageBubble(
+            outgoing: <span class="hljs-keyword">true</span>,
+            text: <span class="hljs-string">'Which train do I take on Friday?'</span>,
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">1</span>),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
+          SketchMessageBubble(
+            text: _answers[shown % _answers.length],
+            sender: <span class="hljs-string">'Assistant'</span>,
+            time: <span class="hljs-built_in">DateTime</span>(<span class="hljs-number">2026</span>, <span class="hljs-number">11</span>, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>, <span class="hljs-number">2</span>),
+          ),
+          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">4</span>),
+          Wrap(
+            spacing: <span class="hljs-number">8</span>,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              SketchIconButton(
+                icon: <span class="hljs-keyword">const</span> SketchIcon(SketchIcons.chevronLeft),
+                semanticLabel: <span class="hljs-string">'Previous answer'</span>,
+                onPressed: shown == <span class="hljs-number">0</span> ? <span class="hljs-keyword">null</span> : () =&gt; setState(() =&gt; shown--),
+              ),
+              <span class="hljs-comment">// A screen reader hears it whenever it changes.</span>
+              Semantics(
+                liveRegion: <span class="hljs-keyword">true</span>,
+                child: Text(
+                  <span class="hljs-string">'<span class="hljs-subst">${shown + <span class="hljs-number">1</span>}</span> of <span class="hljs-subst">$count</span>'</span>,
+                  semanticsLabel: <span class="hljs-string">'Answer <span class="hljs-subst">${shown + <span class="hljs-number">1</span>}</span> of <span class="hljs-subst">$count</span>'</span>,
+                ),
+              ),
+              SketchIconButton(
+                icon: <span class="hljs-keyword">const</span> SketchIcon(SketchIcons.chevronRight),
+                semanticLabel: <span class="hljs-string">'Next answer'</span>,
+                onPressed: shown == count - <span class="hljs-number">1</span>
+                    ? <span class="hljs-keyword">null</span>
+                    : () =&gt; setState(() =&gt; shown++),
+              ),
+              SketchButton.text(
+                onPressed: tryAgain,
+                child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Try again'</span>),
+              ),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(
+    home: Center(child: CompareAnswers()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;sketch_ui&#47;latest&#47;sketch_ui&#47;SketchMessageBubble-class.html">SketchMessageBubble API ↗</a></div>
   <dl><div><dt><code>text</code></dt><dd>The message.</dd></div><div><dt><code>outgoing</code></dt><dd>Whether it is yours: at the end of the line, in your colour.</dd></div><div><dt><code>position</code></dt><dd>Its place in a run from one sender (RawChatRunPosition): single, first, middle or last.</dd></div><div><dt><code>sender</code></dt><dd>The sender&#39;s name, over the first incoming message of a run.</dd></div><div><dt><code>time</code></dt><dd>When it was sent, under the last of a run.</dd></div><div><dt><code>status</code></dt><dd>What became of yours (RawChatStatus): sending, sent, delivered, read or failed.</dd></div><div><dt><code>onRetry</code></dt><dd>Adds Try again to a message that was not sent.</dd></div></dl>

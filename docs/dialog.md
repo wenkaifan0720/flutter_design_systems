@@ -10,37 +10,40 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - [Bottom sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet.md) for a short task or a few details, above all on a phone.
 - [Toast or snackbar](https://wenkaifan0720.github.io/flutter_design_systems/docs/toast.md) to say that something is done.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/cupertino.md).
 
 ## Read draft details
 
+Escape closes the dialog, and the focus returns to the button that opened it.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class DraftDetails extends StatelessWidget {
   const DraftDetails({super.key});
 
   @override
-  Widget build(BuildContext context) => ApplianceButton.filled(
-    child: Text('View draft details'),
-    onPressed: () => showApplianceDialog<void>(
+  Widget build(BuildContext context) => AntButton(
+    onPressed: () => showAntModal<void>(
       context: context,
-      builder: (dialogContext) => ApplianceDialog(
-        title: Text('Draft details'),
-        content: const Text('Only visible to you until you publish'),
+      builder: (dialogContext) => AntModal(
+        title: const Text('Draft details'),
         actions: [
-          ApplianceButton.filled(
-            child: Text('Done'),
+          AntButton(
+            type: AntButtonType.primary,
             onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Done'),
           ),
         ],
+        child: const Text('Only visible to you until you publish'),
       ),
     ),
+    child: const Text('View draft details'),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: DraftDetails()),
   ),
 );
@@ -48,12 +51,32 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading on the raised panel.
-- `content`: Widget below the heading.
-- `actions`: Keys at the bottom, with the main action last.
-- `style`: Overrides the component’s themed appearance.
+- `context`: The context of the page it opens over.
+- `builder`: Builds the `AntModal`.
+- `barrierDismissible`: Whether a press outside closes it.
+- `semanticLabel`: Its name for a screen reader, where it has no title.
 
-API: [ApplianceDialog](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceDialog-class.html)
+API: [showAntModal](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntModal.html)
+
+## Parameters of AntModal
+
+- `title`: What it is about.
+- `child`: What it says, or the form.
+- `actions`: Its buttons, the main one last.
+- `width`: How wide it is on a computer.
+- `closable`: Whether a cross closes it.
+
+API: [AntModal](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntModal-class.html)
+
+## Parameters of showAntConfirm
+
+- `title`: The question.
+- `content`: More about it.
+- `okLabel`: The words of the button that agrees.
+- `cancelLabel`: The words of the button that does not.
+- `danger`: Whether agreeing destroys something: that button is red.
+
+API: [showAntConfirm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntConfirm.html)
 
 ## Shared behaviour
 

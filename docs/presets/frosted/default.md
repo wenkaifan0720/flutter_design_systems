@@ -1,0 +1,27 @@
+# Default, a preset of Frosted Glass
+
+Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
+
+- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
+
+## Its code
+
+It runs as it is; give its theme to the `FrostedApp` of your app.
+
+```dart
+// Frosted Glass as it ships.
+// Add the package first: flutter pub add frosted_ui
+import 'package:frosted_ui/frosted_ui.dart';
+
+FrostedThemeData themeFor(Brightness brightness) =>
+    FrostedThemeData.opal(brightness);
+
+void main() => runApp(
+  FrostedApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);
+```

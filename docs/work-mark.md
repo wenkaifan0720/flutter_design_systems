@@ -10,14 +10,16 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - [Status view](https://wenkaifan0720.github.io/flutter_design_systems/docs/status-view.md) when a part of the page could not be shown.
 - [Tag](https://wenkaifan0720.github.io/flutter_design_systems/docs/tag.md) for a state that isn’t work, such as Draft or Paid.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/work-mark/cupertino.md).
 
 ## Watch an upload
+
+The states are told apart by their shape and not only by colour.
 
 ```dart
 import 'dart:async';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class WatchUpload extends StatefulWidget {
   const WatchUpload({super.key});
@@ -27,13 +29,13 @@ class WatchUpload extends StatefulWidget {
 
 class _WatchUploadState extends State<WatchUpload> {
   Timer? upload;
-  RawWorkState chapter = RawWorkState.failed;
+  AntWorkState chapter = AntWorkState.failed;
 
   void tryAgain() {
-    setState(() => chapter = RawWorkState.working);
+    setState(() => chapter = AntWorkState.working);
     upload = Timer(
       const Duration(seconds: 2),
-      () => setState(() => chapter = RawWorkState.done),
+      () => setState(() => chapter = AntWorkState.done),
     );
   }
 
@@ -52,20 +54,24 @@ class _WatchUploadState extends State<WatchUpload> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          const ApplianceListTile(
-            leading: ApplianceWorkMark(state: RawWorkState.done),
-            title: Text('cover.jpg'),
+          AntList(
+            children: [
+              const AntListItem(
+                leading: AntWorkMark(state: AntWorkState.done),
+                title: Text('cover.jpg'),
+              ),
+              AntListItem(
+                leading: AntWorkMark(state: chapter),
+                title: const Text('chapter.pdf'),
+              ),
+              const AntListItem(
+                leading: AntWorkMark(state: AntWorkState.waiting),
+                title: Text('index.pdf'),
+              ),
+            ],
           ),
-          ApplianceListTile(
-            leading: ApplianceWorkMark(state: chapter),
-            title: const Text('chapter.pdf'),
-          ),
-          const ApplianceListTile(
-            leading: ApplianceWorkMark(state: RawWorkState.waiting),
-            title: Text('index.pdf'),
-          ),
-          ApplianceButton.filled(
-            onPressed: chapter == RawWorkState.failed ? tryAgain : null,
+          AntButton(
+            onPressed: chapter == AntWorkState.failed ? tryAgain : null,
             child: const Text('Try again'),
           ),
         ],
@@ -75,7 +81,7 @@ class _WatchUploadState extends State<WatchUpload> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: WatchUpload()),
   ),
 );
@@ -83,10 +89,11 @@ void main() => runApp(
 
 ## Parameters
 
-- `state`: Waiting, working, needs you, paused, done or failed.
-- `semanticLabel`: What a screen reader says in place of the state.
+- `state`: Where the work stands.
+- `size`: Its side, at the reader's normal text size; it grows with the text.
+- `semanticLabel`: What a screen reader hears; null: the state in words; empty: nothing.
 
-API: [ApplianceWorkMark](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceWorkMark-class.html)
+API: [AntWorkMark](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntWorkMark-class.html)
 
 ## Shared behaviour
 

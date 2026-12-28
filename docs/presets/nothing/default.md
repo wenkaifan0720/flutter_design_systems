@@ -1,0 +1,24 @@
+# Dots and slab, a preset of Nothing OS
+
+Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
+
+- Look: [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md)
+- Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutter pub add nothing_ui`
+
+## Its code
+
+It runs as it is; give its theme to the `NothingApp` of your app.
+
+```dart
+// Nothing OS as it ships.
+// Add the package first: flutter pub add nothing_ui
+import 'package:nothing_ui/nothing_ui.dart';
+
+void main() => runApp(
+  NothingApp(
+    theme: NothingThemeData.light(),
+    darkTheme: NothingThemeData.dark(),
+    home: const Center(child: Text('Hello')),
+  ),
+);
+```

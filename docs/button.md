@@ -10,12 +10,12 @@ A button runs an action on the current screen.
 - [Icon button](https://wenkaifan0720.github.io/flutter_design_systems/docs/icon-button.md) where there is no room for words and everyone knows the symbol.
 - [Split button](https://wenkaifan0720.github.io/flutter_design_systems/docs/split-button.md) for an action that comes in a few variants.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/button/cupertino.md).
 
 ## Save a draft
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class SaveDraft extends StatefulWidget {
   const SaveDraft({super.key});
@@ -32,20 +32,21 @@ class _SaveDraftState extends State<SaveDraft> {
     spacing: 12,
     runSpacing: 12,
     children: [
-      ApplianceButton.filled(
+      AntButton(
+        type: AntButtonType.primary,
         onPressed: saved ? null : () => setState(() => saved = true),
         child: Text(saved ? 'Draft saved' : 'Save draft'),
       ),
-      ApplianceButton(
+      AntButton(
         onPressed: saved ? () => setState(() => saved = false) : null,
-        child: Text('Reset'),
+        child: const Text('Reset'),
       ),
     ],
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: SaveDraft()),
   ),
 );
@@ -53,15 +54,20 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The widget shown on the control.
-- `onPressed`: Runs the action. Pass null to disable it.
-- `icon`: Adds an icon beside the legend.
-- `style`: Overrides the key.
-- `isDestructiveAction`: Applies the destructive action treatment.
-- `focusNode`: Supplies the FocusNode owned by the caller.
-- `autofocus`: Requests keyboard focus when the control first appears.
+- `onPressed`: Called on a press; null turns the button off.
+- `child`: The words; null for one that holds an icon alone.
+- `icon`: An icon beside them.
+- `iconAtEnd`: Whether the icon stands after the words.
+- `type`: How much it stands out.
+- `danger`: Whether it destroys something.
+- `ghost`: Whether it has no ground of its own, for a picture or a coloured one.
+- `shape`: Its outline.
+- `size`: How large it is.
+- `loading`: Whether its work goes on.
+- `block`: Whether it is as wide as its place.
+- `onLongPress`: Called on a long press.
 
-API: [ApplianceButton](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceButton-class.html)
+API: [AntButton](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntButton-class.html)
 
 ## Shared behaviour
 

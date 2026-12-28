@@ -10,12 +10,12 @@ A number field takes a number, typed or changed in steps.
 - [Ruler picker](https://wenkaifan0720.github.io/flutter_design_systems/docs/ruler-picker.md) for a value people look for on a scale, such as a weight.
 - [Text field](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-field.md) for digits that are not an amount, such as a phone number.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/number-field/cupertino.md).
 
 ## Choose a quantity
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class CountCopies extends StatefulWidget {
   const CountCopies({super.key});
@@ -33,12 +33,14 @@ class _CountCopiesState extends State<CountCopies> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ApplianceStepper(
+        AntInputNumber(
           semanticLabel: 'Copies',
           min: 1,
           max: 9,
-          value: copies,
-          onChanged: (value) => setState(() => copies = value),
+          value: copies.toDouble(),
+          onChanged: (value) {
+            if (value != null) setState(() => copies = value.round());
+          },
         ),
         const SizedBox(height: 12),
         Text('Copies: $copies'),
@@ -48,7 +50,7 @@ class _CountCopiesState extends State<CountCopies> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: CountCopies()),
   ),
 );
@@ -56,13 +58,23 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Identifies the quantity being adjusted.
-- `min`: Smallest quantity allowed.
-- `max`: Largest quantity allowed.
-- `value`: Current number of copies.
-- `onChanged`: Keeps the field and the total in sync.
+- `value`: The number; empty when null.
+- `onChanged`: Called with the number as it is taken, null for none; null turns the field off.
+- `min`: The least it takes.
+- `max`: The most it takes.
+- `step`: How much one press or an arrow key changes it.
+- `pageStep`: How much Page Up and Page Down change it; ten steps when null.
+- `fractionDigits`: How many digits stand after the point; as many as the `step` has when null.
+- `controls`: What steps it on a computer.
+- `prefix`: What stands before the number and is not part of it, such as a currency.
+- `suffix`: What stands after it: a unit.
+- `labelText`: Its name, over it.
+- `hintText`: What stands in it while it is empty.
+- `helperText`: A line of help under it.
+- `errorText`: What is wrong, in place of `helperText`.
+- `semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
 
-API: [ApplianceStepper](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceStepper-class.html)
+API: [AntInputNumber](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntInputNumber-class.html)
 
 ## Shared behaviour
 

@@ -9,12 +9,12 @@ A hover card previews what is behind a name while someone points at it.
 - [Tooltip](https://wenkaifan0720.github.io/flutter_design_systems/docs/tooltip.md) for a few words about a control.
 - [Popover](https://wenkaifan0720.github.io/flutter_design_systems/docs/popover.md) for something people open with a press.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/hover-card/cupertino.md).
 
 ## Preview a file owner
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class PreviewOwner extends StatefulWidget {
   const PreviewOwner({super.key});
@@ -24,16 +24,16 @@ class PreviewOwner extends StatefulWidget {
 
 class _PreviewOwnerState extends State<PreviewOwner> {
   bool showProfile = false;
-
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      ApplianceHoverCard(
-        card: (_) => const Text('Design lead in Toronto.'),
-        child: ApplianceLink(
-          Text('Mara Chen'),
+      AntPopover.hover(
+        width: 200,
+        content: (_, _) => const Text('Design lead in Toronto.'),
+        child: AntLink(
           onPressed: () => setState(() => showProfile = !showProfile),
+          child: const Text('Mara Chen'),
         ),
       ),
       const SizedBox(height: 12),
@@ -43,7 +43,7 @@ class _PreviewOwnerState extends State<PreviewOwner> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: PreviewOwner()),
   ),
 );
@@ -51,11 +51,14 @@ void main() => runApp(
 
 ## Parameters
 
-- `child`: The named link that anchors the preview.
-- `card`: Supplies the profile information shown on hover.
-- `width`: Maximum width of the preview.
+- `content`: Builds what is on it; `close` closes it.
+- `child`: What the pointer rests on, for `AntPopover.hover`.
+- `title`: A short name at its top.
+- `placement`: Where it stands; across the button where there is no room.
+- `width`: How wide it is at most.
+- `arrow`: Whether an arrow points at the button.
 
-API: [ApplianceHoverCard](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHoverCard-class.html)
+API: [AntPopover.hover](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPopover/hover.html)
 
 ## Shared behaviour
 

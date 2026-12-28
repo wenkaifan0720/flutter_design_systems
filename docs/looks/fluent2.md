@@ -35,7 +35,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Desktop, Brand portal, Data desk, Editorial, Square. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/default.md): Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
+- [Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desktop.md): At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.
+- [Brand portal](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/portal.md): A customer’s portal in the brand’s green: corners twice as round, roomy controls and filled icons.
+- [Data desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desk.md): Tables all day: indigo, compact controls, small corners, a flat page and no motion.
+- [Editorial](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/editorial.md): For long reading: larger type, more space, smooth corners and one deep red.
+- [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/square.md): A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.
 
 Desktop, as an example:
 

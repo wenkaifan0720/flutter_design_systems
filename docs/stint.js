@@ -21,6 +21,8 @@ const chosenWidth = {
   wide: DEVICES.includes(params.get('width')) ? params.get('width') : undefined,
 };
 const shownWidth = () => narrowWindow.matches ? chosenWidth.narrow ?? '390' : chosenWidth.wide ?? '1440';
+// The device the app draws for: the reader's own where they sit at one of its kind.
+const deviceName = () => ({1440: 'desktop', 820: 'tablet', 390: 'phone'})[shownWidth()];
 // A narrow window's phone is as wide as the window, up to this.
 const WIDEST_PHONE = 520;
 // The narrowest window every edition shows its desktop layout in. In less room than this the app is drawn smaller.
@@ -293,7 +295,10 @@ function showStudy() {
     showPalettes([]);
     fillChoices(presetGroup, styles.map(([id, name]) => ({id, name})), chosen.preset || 'default');
     studyFrame.returnFocus = document.activeElement === studyFrame ? null : document.activeElement;
-    studyFrame.src = url;
+    // The app in a window of its own is on the reader's device.
+    const framed = new URL(url);
+    framed.searchParams.set('device', deviceName());
+    studyFrame.src = framed;
   }
   showChoices();
 }
@@ -306,6 +311,7 @@ document.addEventListener('reader-mode', () => {
 });
 new ResizeObserver(sizeStudy).observe(stage);
 narrowWindow.addEventListener('change', () => {
+  send({device: deviceName()});
   sizeStudy();
   showChoices();
 });
@@ -326,6 +332,7 @@ for (const group of settings.querySelectorAll('[data-set]')) {
     } else {
       chosenWidth.wide = value;
     }
+    send({device: deviceName()});
     showStudy();
   });
 }

@@ -39,7 +39,15 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Matte stone, Puffy toy, Studio lavender, Glossy candy, Paper cut, Cushion. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/default.md): Claymorphism for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
+- [Matte stone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/stone.md): A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
+- [Puffy toy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/toy.md): A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys that squash under a finger.
+- [Studio lavender](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/studio.md): A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
+- [Glossy candy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/candy.md): A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper relief.
+- [Paper cut](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/paper.md): Layers of card: a thin relief with crisp dark shadows, light from the top, small corners, a hairline round every piece, keys that stay put.
+- [Cushion](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/cushion.md): A stitched cushion: a crisp seam along the top and the bottom of every piece, a wide soft shadow under it, very round corners and pale colours with dark words.
 
 Matte stone, as an example:
 

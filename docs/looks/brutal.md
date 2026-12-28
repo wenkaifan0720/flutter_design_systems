@@ -39,7 +39,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Ledger, Billboard, Newsprint, Pop sticker, Building blocks. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/default.md): Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+- [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/ledger.md): A quiet working tool: a short shadow in the blue block, compact controls that don't move when pressed, a focus outline.
+- [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the look: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
+- [Newsprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/newsprint.md): Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
+- [Pop sticker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/sticker.md): 16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift.
+- [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): A box of toy bricks: white pieces with small round corners and a short black shadow on a pale coloured page.
 
 Ledger, as an example:
 

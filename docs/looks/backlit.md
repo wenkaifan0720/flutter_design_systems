@@ -142,7 +142,11 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Quiet, Plain. Default is the package’s own.
+Default is the package’s own.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/backlit/default.md): Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/backlit/quiet.md): The lamps turned down: less light, and closer to the edge.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/backlit/plain.md): The lamps switched off: the same parts with no light behind them.
 
 Quiet, as an example:
 

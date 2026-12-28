@@ -10,12 +10,12 @@ A checkbox group is one question with several answers, any number of which can b
 - [Multi-select](https://wenkaifan0720.github.io/flutter_design_systems/docs/multi-select.md) for a list too long to show.
 - [Checkbox](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox.md) for a single yes or no.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/checkbox-group/cupertino.md).
 
 ## Choose alerts
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ChooseAlerts extends StatefulWidget {
   const ChooseAlerts({super.key});
@@ -25,6 +25,7 @@ class ChooseAlerts extends StatefulWidget {
 }
 
 class _ChooseAlertsState extends State<ChooseAlerts> {
+  static const options = ['Orders', 'Messages', 'Offers'];
   Set<String> alerts = {'Orders'};
 
   @override
@@ -34,13 +35,13 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ApplianceCheckboxGroup<String>(
+        AntCheckboxGroup<String>(
           labelText: 'Send me alerts about',
           helperText: 'Choose at least one.',
           errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
-          options: const ['Orders', 'Messages', 'Offers'],
-          labelOf: (option) => option,
+          options: options,
           selectAllLabel: 'All alerts',
+          labelOf: (option) => option,
           value: alerts,
           onChanged: (next) => setState(() => alerts = next),
         ),
@@ -48,10 +49,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         Text(
           alerts.isEmpty
               ? 'No alerts chosen'
-              : 'Alerts: ${[
-                  for (final option in const ['Orders', 'Messages', 'Offers'])
-                    if (alerts.contains(option)) option,
-                ].join(', ')}',
+              : 'Alerts: ${options.where(alerts.contains).join(', ')}',
         ),
       ],
     ),
@@ -59,7 +57,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ChooseAlerts()),
   ),
 );
@@ -67,16 +65,19 @@ void main() => runApp(
 
 ## Parameters
 
-- `labelText`: The question, over the boxes.
-- `helperText`: Says how to answer.
-- `errorText`: Says what to fix, beside the fault lamp; each key's rim turns the danger red.
-- `options`: Orders, Messages and Offers, in reading order.
-- `labelOf`: Each option's words.
-- `value`: The checked options.
-- `onChanged`: Called with the checked options after a press.
-- `selectAllLabel`: Adds a box over the options that checks or clears them all.
+- `options`: The choices, in order.
+- `labelOf`: Each choice's words.
+- `value`: What is on.
+- `onChanged`: Called with what is on after a press; null turns the group off.
+- `isEnabled`: Whether a choice can be made; all can when null.
+- `direction`: Along the page, or down it.
+- `labelText`: The group's name over it.
+- `helperText`: A line under it.
+- `errorText`: What is wrong, under it in place of `helperText`.
+- `required`: Whether at least one has to be on.
+- `selectAllLabel`: The words of a check box over the others that turns all on or off.
 
-API: [ApplianceCheckboxGroup](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCheckboxGroup-class.html)
+API: [AntCheckboxGroup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCheckboxGroup-class.html)
 
 ## Shared behaviour
 

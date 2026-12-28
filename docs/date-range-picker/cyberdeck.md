@@ -66,6 +66,70 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:cyberdeck_ui/cyberdeck_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  RawDateRange? period;
+
+  String shown(BuildContext context) {
+    final start = period?.start;
+    final end = period?.end;
+    if (start == null || end == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CyberdeckDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const CyberdeckApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: Selected range, or null.
@@ -75,6 +139,7 @@ void main() => runApp(
 - `labelText`: Optional label above the field.
 - `hintText`: Placeholder text when `value` is null.
 - `style`: Overrides, over `CyberdeckThemeData.selectStyle`.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [CyberdeckDateRangePicker](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDateRangePicker-class.html)
 

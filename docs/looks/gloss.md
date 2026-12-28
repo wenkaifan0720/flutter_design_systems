@@ -40,7 +40,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Parlour, Toybox, Instrument, Tidepool, Matte. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/default.md): Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
+- [Parlour](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/parlour.md): A front parlour: plum on cream, smaller corners and a deeper relief.
+- [Toybox](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/toybox.md): A toy box: raspberry candy, the tallest and roundest keys, heavy words.
+- [Instrument](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/instrument.md): A measuring instrument: steel blue on brushed metal, low keys and tight corners.
+- [Tidepool](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/tidepool.md): A tide pool: clear blue candy with full corners on a pinstriped page.
+- [Matte](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/matte.md): Unglazed clay: a dull warm brown on linen, a low relief and lighter words.
 
 Parlour, as an example:
 
@@ -51,10 +58,7 @@ import 'presets/porcelain.dart' as preset;
 
 GlossThemeData themeFor(
   Brightness brightness,
-) => preset.porcelainEdition(
-  preset.PorcelainEdition.parlour,
-  brightness,
-);
+) => preset.parlourEdition(brightness);
 
 void main() => runApp(
   GlossApp(

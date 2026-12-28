@@ -4,6 +4,8 @@
 
 For apps that follow an established design language.
 
+- [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum.md), package `spectrum_ui`: Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Not affiliated with or endorsed by Adobe.
+- [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package `ant_design_ui`: An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
 - [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md), package `fluent2_design_ui`: Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
 - [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md), package `frosted_ui`: Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
 - [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md), package `hyper_design_ui`: Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
@@ -13,6 +15,7 @@ For apps that follow an established design language.
 - [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md), package `minimal_ui`: A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 - [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md), package `nothing_ui`: Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
 - [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md), package `one_design_ui`: Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
+- [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md), package `we_design_ui`: An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
 
 ## Distinctive
 

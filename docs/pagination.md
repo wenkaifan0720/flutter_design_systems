@@ -9,12 +9,12 @@ Pagination divides a long list into numbered pages.
 - [Page indicator dots](https://wenkaifan0720.github.io/flutter_design_systems/docs/page-dots.md) for a few pages people swipe through.
 - [Scroll area](https://wenkaifan0720.github.io/flutter_design_systems/docs/scroll-area.md) for a list that scrolls in its own part of the page.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/pagination/cupertino.md).
 
 ## Browse result pages
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class BrowseResults extends StatefulWidget {
   const BrowseResults({super.key});
@@ -23,7 +23,7 @@ class BrowseResults extends StatefulWidget {
 }
 
 class _BrowseResultsState extends State<BrowseResults> {
-  int page = 1;
+  int page = 0;
   static const titles = ['Field notes', 'Reading list', 'Trip plan'];
 
   @override
@@ -32,20 +32,20 @@ class _BrowseResultsState extends State<BrowseResults> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        AppliancePagination(
-          pageCount: titles.length,
+        AntPagination(
+          count: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),
         const SizedBox(height: 12),
-        Text('Page $page · ${titles[page - 1]}'),
+        Text('Page ${page + 1} · ${titles[page]}'),
       ],
     ),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: BrowseResults()),
   ),
 );
@@ -53,11 +53,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `pageCount`: Total number of result pages.
-- `page`: Current page, counted from 1.
-- `onChanged`: Receives the requested page.
+- `page`: The open page; the first is 0.
+- `count`: How many pages there are.
+- `onChanged`: Called with the page to open; null turns the row off.
+- `size`: How large the numbers' boxes are.
+- `semanticLabel`: Its name for a screen reader.
 
-API: [AppliancePagination](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/AppliancePagination-class.html)
+API: [AntPagination](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntPagination-class.html)
 
 ## Shared behaviour
 

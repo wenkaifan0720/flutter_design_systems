@@ -67,12 +67,77 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:terminal_ui/terminal_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  RawDateRange? period;
+
+  String shown(BuildContext context) {
+    final start = period?.start;
+    final end = period?.end;
+    if (start == null || end == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TermDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const TermApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: Selected arrival and departure dates.
 - `firstDate`: First available day.
 - `lastDate`: Last available day.
 - `onChanged`: Receives the chosen interval.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [TermDateRangePicker](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermDateRangePicker-class.html)
 

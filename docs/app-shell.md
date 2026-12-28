@@ -10,49 +10,60 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - [Navigation rail](https://wenkaifan0720.github.io/flutter_design_systems/docs/navigation-rail.md) for the rail alone.
 - [Tabs](https://wenkaifan0720.github.io/flutter_design_systems/docs/tabs.md) for the sections of one page.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-shell/cupertino.md).
 
 ## Navigate a workspace
 
+In a wide window it has the header and the list at its side, on a phone the two bars.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class NavigateWorkspace extends StatefulWidget {
   const NavigateWorkspace({super.key});
+
   @override
   State<NavigateWorkspace> createState() => _NavigateWorkspaceState();
 }
 
 class _NavigateWorkspaceState extends State<NavigateWorkspace> {
+  static const pages = [
+    ('Home', AntIcon(AntIcons.homeOutlined)),
+    ('Search', AntIcon(AntIcons.searchOutlined)),
+  ];
   int selected = 0;
 
+  void open(int page) => setState(() => selected = page);
+
+  // A narrow window has the bars, a wider one the list at its side.
   @override
-  Widget build(BuildContext context) => ApplianceScaffold.branches(
-    header: const Text('Workspace'),
-    destinations: const [
-      ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')),
-      ApplianceDestination(
-        icon: Icon(LucideIcons.search),
-        label: Text('Search'),
+  Widget build(BuildContext context) => AntLayout(
+    navBar: const AntNavBar(title: Text('Workspace')),
+    sider: AntSider(
+      child: AntMenu<int>(
+        dark: true,
+        value: selected,
+        onChanged: open,
+        items: [
+          for (final (i, (name, icon)) in pages.indexed)
+            AntMenuItem(value: i, label: name, icon: icon),
+        ],
       ),
-    ],
-    selectedIndex: selected,
-    onSelected: (next) => setState(() => selected = next),
-    branches: [
-      (context) => const ApplianceScreen(
-        topBar: ApplianceAppBar(title: Text('Home')),
-        body: Center(child: Text('Home page')),
-      ),
-      (context) => const ApplianceScreen(
-        topBar: ApplianceAppBar(title: Text('Search')),
-        body: Center(child: Text('Search page')),
-      ),
-    ],
+    ),
+    tabBar: AntTabBar(
+      selectedIndex: selected,
+      onChanged: open,
+      items: [
+        for (final (name, icon) in pages)
+          AntTabBarItem(label: name, icon: icon),
+      ],
+    ),
+    child: Center(child: Text('${pages[selected].$1} page')),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: NavigateWorkspace()),
   ),
 );
@@ -60,13 +71,26 @@ void main() => runApp(
 
 ## Parameters
 
-- `header`: Names the app beside its navigation on wider windows.
-- `destinations`: The destinations, each an icon and a label, in reading order.
-- `selectedIndex`: The place on screen.
-- `onSelected`: Receives the place the reader chooses.
-- `branches`: Builds each place’s first page; each place keeps its own pages, and choosing it again returns to its first.
+- `header`: What stands over the page on a computer, 64 high or as high as it needs.
+- `sider`: What stands beside it on a computer: an `AntSider`.
+- `footer`: What stands under it on a computer.
+- `navBar`: What stands over the page on a phone: an `AntNavBar`.
+- `tabBar`: What stands under it on a phone: an `AntTabBar`.
+- `child`: The page.
 
-API: [ApplianceScaffold](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceScaffold-class.html)
+API: [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html)
+
+## Parameters of AntSider
+
+- `child`: The menu.
+- `collapsed`: Whether it is drawn in.
+- `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
+- `width`: How wide it is.
+- `dark`: Whether it is dark, in a light app too.
+- `header`: What stands over the menu and does not scroll: the app's sign.
+- `footer`: What stands under the menu and does not scroll.
+
+API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSider-class.html)
 
 ## Shared behaviour
 

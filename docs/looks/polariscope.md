@@ -42,7 +42,13 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Vivid, Quiet, Plain, Amber. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/default.md): Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
+- [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/vivid.md): Thick plastic: a press runs through five orders of colour, from first-order yellow to pale greens and pinks.
+- [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/quiet.md): Thin plastic: first- and second-order colour only, and softer moulding stress.
+- [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/plain.md): Stress as greys of the first order: no interference colours; outlines and touches still show.
+- [Amber](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/amber.md): Amber resin in the main action, the chosen item and the focus, and calm bands at rest.
 
 Vivid, as an example:
 

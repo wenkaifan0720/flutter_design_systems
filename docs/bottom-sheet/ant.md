@@ -1,0 +1,60 @@
+# Bottom sheet in Ant Design
+
+A bottom sheet slides up from the bottom of the screen and keeps the page in place behind it.
+
+**Use it** for a short task or a few details that belong to the page, above all on a phone.
+
+**Use instead:**
+
+- [Side sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/side-sheet/ant.md) for details beside the page on a wide window.
+- [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet/ant.md) for a few commands on one item.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/ant.md) for a question that has to be answered.
+
+Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. Setup, styles and palettes: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md).
+
+## Read a delivery note
+
+Drag the sheet down, press Escape or tap outside it to close it.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class ReadDeliveryNote extends StatelessWidget {
+  const ReadDeliveryNote({super.key});
+
+  @override
+  Widget build(BuildContext context) => AntButton(
+    onPressed: () => showAntPopup<void>(
+      context: context,
+      semanticLabel: 'Delivery note',
+      builder: (_) => const Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 48, 32),
+        child: Text('Leave the parcel at the side door.'),
+      ),
+    ),
+    child: const Text('Delivery note'),
+  );
+}
+
+void main() => runApp(
+  const AntApp(
+    home: Center(child: ReadDeliveryNote()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: The context of the page it opens over.
+- `builder`: Builds what is in it.
+- `semanticLabel`: Its name for a screen reader.
+- `barrierDismissible`: Whether a tap outside or a drag down closes it.
+- `showCloseButton`: Whether a cross closes it.
+
+API: [showAntPopup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntPopup.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
+- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
+- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.

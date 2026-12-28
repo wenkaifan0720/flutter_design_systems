@@ -65,6 +65,70 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  CarbonDateRange? period;
+
+  String shown(BuildContext context) {
+    final start = period?.start;
+    final end = period?.end;
+    if (start == null || end == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          CarbonDateRangePicker(
+            labelText: 'Period',
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            value: period,
+            namedRanges: ranges,
+            onChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const CarbonApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `value`: The chosen span; null shows `hintText`.
@@ -83,6 +147,7 @@ void main() => runApp(
 - `clearable`: Whether a Clear key shows under the calendar while a span is chosen, calling `onChanged` with null.
 - `style`: Overrides for the field, over `CarbonThemeData.datePickerStyle` (then `CarbonThemeData.textFieldStyle`), as `CarbonSelect.style` reads them.
 - `calendarStyle`: Overrides for the calendar it opens, over `CarbonThemeData.calendarStyle`, as `CarbonCalendar.style` reads them; the sheet it opens in takes `CarbonThemeData.popoverStyle`.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [CarbonDateRangePicker](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonDateRangePicker-class.html)
 

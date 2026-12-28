@@ -9,15 +9,17 @@ Arriving text shows words as they come in, without moving what is already there.
 - [Skeleton](https://wenkaifan0720.github.io/flutter_design_systems/docs/skeleton.md) while nothing has come yet.
 - [Chat bubble](https://wenkaifan0720.github.io/flutter_design_systems/docs/chat-bubble.md) for a message that arrives whole.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/arriving-text/cupertino.md).
 
 ## Read live captions
+
+New words fade in where they stand.
 
 ```dart
 import 'dart:async';
 import 'dart:math';
 
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ReadCaptions extends StatefulWidget {
   const ReadCaptions({super.key});
@@ -56,11 +58,8 @@ class _ReadCaptionsState extends State<ReadCaptions> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          ApplianceArrivingText(
-            words.substring(0, come),
-            done: come == words.length,
-          ),
-          ApplianceButton.filled(
+          AntArrivingText(words.substring(0, come), done: come == words.length),
+          AntButton(
             onPressed: listen,
             child: Text(come == 0 ? 'Listen' : 'Listen again'),
           ),
@@ -71,7 +70,7 @@ class _ReadCaptionsState extends State<ReadCaptions> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ReadCaptions()),
   ),
 );
@@ -79,11 +78,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `text`: All the text so far.
-- `done`: Whether that is all of it.
-- `isNew`: Whether the words it starts with come in as well.
+- `text`: The words that are there so far.
+- `done`: Whether nothing more will come.
+- `isNew`: Whether the words it starts with come in as well: the next paragraph of a text that is still being written.
+- `textStyle`: The text's own style, over the `DefaultTextStyle`.
 
-API: [ApplianceArrivingText](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceArrivingText-class.html)
+API: [AntArrivingText](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntArrivingText-class.html)
 
 ## Shared behaviour
 

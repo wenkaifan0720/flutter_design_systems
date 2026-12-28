@@ -34,7 +34,16 @@ void main() => runApp(
 
 ## Style presets
 
-Default, Console, Paper, Bento, Magazine, Flip phone, Dairy. Default is the package’s own. The others are Dart recipes to copy into the app: [`presets/minimal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/presets/minimal_presets.dart).
+Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/minimal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/presets/minimal_presets.dart), each alone behind its link.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/default.md): A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
+- [Console](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/console.md): A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 28 px controls, 14 px checks and cards set into the page.
+- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/paper.md): A sheet of warm paper: a cream page, terracotta, 12 px corners, roomy 44 px controls, 22 px choices and rows apart by space.
+- [Bento](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/bento.md): A lunch box: no lines, white boxes on a grey tray, every group of rows in its own box, and buttons as pills.
+- [Magazine](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/magazine.md): A printed page: large headings in Bodoni Moda, square corners, wide air, black ink, and fields that are a line to write on.
+- [Flip phone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/flip_phone.md): A phone menu from 2003: square white boxes in thin dark outlines on lavender, with lime for the second button.
+- [Dairy](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/dairy.md): A milk carton: one ink prints every heading, label and button in round Outfit on butter.
+- [Merge](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/minimal/merge.md): A code review: green for the one button that finishes it, grey for the others, blue links, 6 px corners and labels as outlined pills.
 
 Console, as an example:
 
@@ -65,13 +74,14 @@ void main() => runApp(
 - Magazine, after [shadcn/ui’s Sera](https://ui.shadcn.com) (MIT)
 - Flip phone, after [Astryx’s Y2K theme](https://astryx.atmeta.com) (MIT)
 - Dairy, after [Astryx’s Butter theme](https://astryx.atmeta.com) (MIT)
+- Merge, after [GitHub Primer](https://primer.style) (MIT)
 
 - Magazine sets its headings in Bodoni Moda: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/BodoniModa-OFL.txt)).
 - Dairy sets its headings in Outfit: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit-OFL.txt)).
 
 ## Palettes
 
-Standard, Graphite, Ember, Iris, Lagoon, Berry. Standard is Minimal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/palettes.dart), to copy into the app. Paper, Bento, Magazine, Flip phone and Dairy have palettes of their own instead, in the same file as the style.
+Standard, Graphite, Ember, Iris, Lagoon, Berry. Standard is Minimal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/palettes.dart), to copy into the app. Paper, Bento, Magazine, Flip phone, Dairy and Merge have palettes of their own instead, in the same file as the style.
 
 Graphite, as an example:
 

@@ -1,0 +1,33 @@
+// Compact, a preset of HyperOS.
+// Add the package first: flutter pub add hyper_design_ui
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+void main() => runApp(
+  HyperApp(
+    theme: compactTheme(Brightness.light),
+    darkTheme: compactTheme(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);
+
+/// More on a screen, for an app of lists and tables: small corners, lower rows
+/// and controls, and a bar that stands at the foot from side to side.
+HyperThemeData compactTheme(Brightness brightness, {Color? accent}) {
+  final feel = HyperFeel.standard.copyWith(
+    accent: accent,
+    corners: 0.5,
+    give: HyperGive.none,
+  );
+  return brightness == Brightness.dark
+      ? HyperThemeData.dark(
+          feel: feel,
+          density: RawDensity.compact,
+          bar: HyperBarPlace.fixed,
+        )
+      : HyperThemeData.light(
+          feel: feel,
+          density: RawDensity.compact,
+          bar: HyperBarPlace.fixed,
+        );
+}

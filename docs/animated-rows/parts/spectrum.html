@@ -1,0 +1,98 @@
+<section class="example" id="pack-bag" data-example="pack-bag">
+  <div class="section-title"><h2>Pack a bag</h2><a class="permalink" href="#pack-bag" aria-label="Link to Pack a bag">#</a></div>
+  <p>Add an item, sort the bag, then choose a row to take it out. Take one out and add it again before the row has gone: it turns round where it is.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Pack a bag example">
+      <button type="button" role="tab" id="pack-bag-preview-tab" aria-selected="true" aria-controls="pack-bag-preview">Preview</button>
+      <button type="button" role="tab" id="pack-bag-code-tab" aria-selected="false" aria-controls="pack-bag-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="pack-bag-preview" aria-labelledby="pack-bag-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="380" data-phone-height="400"><div class="frame"><iframe loading="lazy" title="Adobe Spectrum Animated rows interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="pack-bag-code" aria-labelledby="pack-bag-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;animated-rows&#47;spectrum&#47;</span>pack_bag.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:spectrum_ui/spectrum_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">PackBag</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> PackBag({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;PackBag&gt; createState() =&gt; _PackBagState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_PackBagState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">PackBag</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> spare = [<span class="hljs-string">'Umbrella'</span>, <span class="hljs-string">'Camera'</span>, <span class="hljs-string">'Socks'</span>];
+  <span class="hljs-built_in">List</span>&lt;<span class="hljs-built_in">String</span>&gt; bag = [<span class="hljs-string">'Passport'</span>, <span class="hljs-string">'Charger'</span>, <span class="hljs-string">'Book'</span>];
+
+  <span class="hljs-keyword">void</span> add() =&gt; setState(
+    () =&gt; bag = [...bag.take(<span class="hljs-number">1</span>), spare.removeLast(), ...bag.skip(<span class="hljs-number">1</span>)],
+  );
+
+  <span class="hljs-keyword">void</span> takeOut(<span class="hljs-built_in">String</span> item) =&gt; setState(() {
+    spare.add(item);
+    bag = [...bag]..remove(item);
+  });
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          SpectrumAnimatedRows(
+            items: bag,
+            itemBuilder: (context, item) =&gt; SpectrumListTile(
+              title: Text(item),
+              trailing: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Take out'</span>),
+              onPressed: () =&gt; takeOut(item),
+            ),
+          ),
+          <span class="hljs-comment">// Lines up with the text of the rows.</span>
+          Padding(
+            padding: <span class="hljs-keyword">const</span> EdgeInsetsDirectional.only(start: <span class="hljs-number">10</span>),
+            child: Wrap(
+              spacing: <span class="hljs-number">12</span>,
+              runSpacing: <span class="hljs-number">8</span>,
+              children: [
+                SpectrumButton(
+                  onPressed: spare.isEmpty ? <span class="hljs-keyword">null</span> : add,
+                  child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add'</span>),
+                ),
+                SpectrumButton(
+                  onPressed: () =&gt; setState(() =&gt; bag = [...bag]..sort()),
+                  child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Sort'</span>),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SpectrumApp(
+    home: Center(child: PackBag()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;spectrum_ui&#47;latest&#47;spectrum_ui&#47;SpectrumAnimatedRows-class.html">SpectrumAnimatedRows API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>The rows as they are now, in order.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds a row.</dd></div><div><dt><code>keyOf</code></dt><dd>What identifies a row, when the items themselves do not.</dd></div><div><dt><code>spacing</code></dt><dd>The space between rows.</dd></div></dl>
+</section>

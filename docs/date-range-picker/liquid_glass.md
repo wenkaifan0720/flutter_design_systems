@@ -65,6 +65,71 @@ void main() => runApp(
 );
 ```
 
+## Choose a period by its name
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+class NamedRanges extends StatefulWidget {
+  const NamedRanges({super.key});
+
+  @override
+  State<NamedRanges> createState() => _NamedRangesState();
+}
+
+class _NamedRangesState extends State<NamedRanges> {
+  // A set day for this page; an app has DateTime.now().
+  static final today = DateTime(2026, 11, 12);
+  static final ranges = [
+    const RawNamedDateRange.today('Today'),
+    RawNamedDateRange.lastDays(7, 'Last 7 days'),
+    RawNamedDateRange.lastDays(30, 'Last 30 days'),
+    const RawNamedDateRange.thisMonth('This month'),
+    const RawNamedDateRange.lastMonth('Last month'),
+  ];
+
+  RawDateRange? period;
+
+  String shown(BuildContext context) {
+    final start = period?.start;
+    final end = period?.end;
+    if (start == null) return 'Choose a period';
+    final dates = RawWidgetsLocalizations.of(context);
+    if (end == null) return 'From: ${dates.formatMediumDate(start)}';
+    return 'Shown: ${dates.formatMediumDate(start)} – ${dates.formatMediumDate(end)}';
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 560),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          GlassCalendar.range(
+            firstDate: DateTime(2025),
+            lastDate: today,
+            currentDate: today,
+            range: period,
+            namedRanges: ranges,
+            onRangeChanged: (next) => setState(() => period = next),
+          ),
+          const SizedBox(height: 12),
+          Text(shown(context)),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: NamedRanges()),
+  ),
+);
+```
+
 ## Parameters
 
 - `range`: The chosen stretch of days (`GlassCalendar.range`).
@@ -73,6 +138,7 @@ void main() => runApp(
 - `lastDate`: The latest day it offers.
 - `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
 - `selectable`: Which days can be chosen, beside the bounds; null for all.
+- `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [GlassCalendar.range](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar/GlassCalendar.range.html)
 

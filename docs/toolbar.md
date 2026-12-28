@@ -10,12 +10,14 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - [Menu bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/menu-bar.md) for all the commands of a desktop app.
 - [App bar](https://wenkaifan0720.github.io/flutter_design_systems/docs/app-bar.md) for the title and the actions of a page.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/toolbar/cupertino.md).
 
 ## Format a note
 
+It is one stop for Tab; the arrow keys move from tool to tool.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class FormatNote extends StatefulWidget {
   const FormatNote({super.key});
@@ -34,28 +36,30 @@ class _FormatNoteState extends State<FormatNote> {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      ApplianceToolbar(
+      AntToolbar(
         semanticLabel: 'Text formatting',
         children: [
-          ApplianceIconButton(
-            icon: const Icon(LucideIcons.bold),
+          AntButton.icon(
+            type: bold ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.boldOutlined),
             semanticLabel: 'Bold',
-            selected: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
-          ApplianceIconButton(
-            icon: const Icon(LucideIcons.italic),
+          AntButton.icon(
+            type: italic ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.italicOutlined),
             semanticLabel: 'Italic',
-            selected: italic,
             onPressed: () => setState(() => italic = !italic),
           ),
-          ApplianceIconButton(
-            icon: const Icon(LucideIcons.underline),
+          AntButton.icon(
+            type: underline ? AntButtonType.primary : AntButtonType.text,
+            icon: const AntIcon(AntIcons.underlineOutlined),
             semanticLabel: 'Underline',
-            selected: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
-          ApplianceButton(
+          const AntToolbarDivider(),
+          AntButton(
+            type: AntButtonType.text,
             onPressed: () => setState(() => bold = italic = underline = false),
             child: const Text('Clear formatting'),
           ),
@@ -75,7 +79,7 @@ class _FormatNoteState extends State<FormatNote> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: FormatNote()),
   ),
 );
@@ -83,11 +87,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `semanticLabel`: Names the toolbar for assistive technology.
-- `children`: Bold, Italic and Underline toggles and Clear formatting, in reading order.
-- `direction`: Along a row, or down a column.
+- `children`: The tools.
+- `semanticLabel`: The bar's name for a screen reader.
+- `direction`: Along the page, or down it.
+- `overflowBuilder`: Builds what holds the tools that have left the row, given their places in `children`.
+- `framed`: Whether it stands on a piece of its own, or on the page.
 
-API: [ApplianceToolbar](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceToolbar-class.html)
+API: [AntToolbar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntToolbar-class.html)
 
 ## Shared behaviour
 

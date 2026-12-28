@@ -10,29 +10,34 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - [Action sheet](https://wenkaifan0720.github.io/flutter_design_systems/docs/action-sheet.md) for a few commands on one item.
 - [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog.md) for a question that has to be answered.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/bottom-sheet/cupertino.md).
 
 ## Read a delivery note
 
+Drag the sheet down, press Escape or tap outside it to close it.
+
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ReadDeliveryNote extends StatelessWidget {
   const ReadDeliveryNote({super.key});
 
   @override
-  Widget build(BuildContext context) => ApplianceButton(
-    child: Text('Delivery note'),
-    onPressed: () => showApplianceBottomSheet<void>(
+  Widget build(BuildContext context) => AntButton(
+    onPressed: () => showAntPopup<void>(
       context: context,
-      title: Text('Delivery note'),
-      builder: (_) => const Text('Leave the parcel at the side door.'),
+      semanticLabel: 'Delivery note',
+      builder: (_) => const Padding(
+        padding: EdgeInsets.fromLTRB(16, 16, 48, 32),
+        child: Text('Leave the parcel at the side door.'),
+      ),
     ),
+    child: const Text('Delivery note'),
   );
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ReadDeliveryNote()),
   ),
 );
@@ -40,11 +45,13 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: Heading at the top of the panel.
-- `builder`: Builds the content inside the sheet.
-- `barrierDismissible`: Allows a press outside the sheet to dismiss it.
+- `context`: The context of the page it opens over.
+- `builder`: Builds what is in it.
+- `semanticLabel`: Its name for a screen reader.
+- `barrierDismissible`: Whether a tap outside or a drag down closes it.
+- `showCloseButton`: Whether a cross closes it.
 
-API: [showApplianceBottomSheet](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/showApplianceBottomSheet.html)
+API: [showAntPopup](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntPopup.html)
 
 ## Shared behaviour
 

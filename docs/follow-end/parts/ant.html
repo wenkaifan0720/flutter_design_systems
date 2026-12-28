@@ -1,0 +1,93 @@
+<section class="example" id="read-messages" data-example="read-messages">
+  <div class="section-title"><h2>Read messages as they come</h2><a class="permalink" href="#read-messages" aria-label="Link to Read messages as they come">#</a></div>
+  <p>Receive a message: the list moves up to show it. Scroll up and receive two more: the list stays where you read, and the button says how many are new. Press it to go back to the newest.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read messages as they come example">
+      <button type="button" role="tab" id="read-messages-preview-tab" aria-selected="true" aria-controls="read-messages-preview">Preview</button>
+      <button type="button" role="tab" id="read-messages-code-tab" aria-selected="false" aria-controls="read-messages-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-messages-preview" aria-labelledby="read-messages-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-phone-height="280"><div class="frame"><iframe loading="lazy" title="Ant Design Followed list interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-messages-code" aria-labelledby="read-messages-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;follow-end&#47;ant&#47;</span>read_messages.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ant_design_ui/ant_design_ui.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadMessages</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadMessages({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadMessages&gt; createState() =&gt; _ReadMessagesState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadMessagesState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadMessages</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> scroll = ScrollController();
+  <span class="hljs-built_in">int</span> messages = <span class="hljs-number">12</span>, seen = <span class="hljs-number">12</span>;
+  <span class="hljs-built_in">bool</span> atEnd = <span class="hljs-keyword">true</span>;
+
+  <span class="hljs-meta">@override</span>
+  <span class="hljs-keyword">void</span> dispose() {
+    scroll.dispose();
+    <span class="hljs-keyword">super</span>.dispose();
+  }
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: <span class="hljs-number">12</span>,
+        children: [
+          SizedBox(
+            height: <span class="hljs-number">180</span>,
+            child: AntFollowEnd(
+              controller: scroll,
+              newCount: atEnd ? <span class="hljs-number">0</span> : messages - seen,
+              onFollowingChanged: (following) =&gt; setState(() {
+                atEnd = following;
+                seen = messages;
+              }),
+              child: ListView.builder(
+                controller: scroll,
+                itemCount: messages,
+                itemBuilder: (context, i) =&gt; Padding(
+                  padding: <span class="hljs-keyword">const</span> EdgeInsets.symmetric(vertical: <span class="hljs-number">6</span>),
+                  child: Text(<span class="hljs-string">'Message <span class="hljs-subst">${i + <span class="hljs-number">1</span>}</span>'</span>),
+                ),
+              ),
+            ),
+          ),
+          AntButton(
+            onPressed: () =&gt; setState(() =&gt; messages++),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Receive a message'</span>),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> AntApp(
+    home: Center(child: ReadMessages()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntFollowEnd-class.html">AntFollowEnd API ↗</a></div>
+  <dl><div><dt><code>controller</code></dt><dd>The controller <code>child</code> scrolls on.</dd></div><div><dt><code>child</code></dt><dd>Any vertical scroll view on <code>controller</code>, its newest row last.</dd></div><div><dt><code>keepInView</code></dt><dd>The key of the row that following doesn&#39;t push out of the view, the last question of a chat; the next question&#39;s key follows anew. Null: the list always follows its end, as a log or a feed does.</dd></div><div><dt><code>alignment</code></dt><dd>Where the button stands over the list, as far from every edge. At <code>AlignmentDirectional.bottomEnd</code> it leaves the middle free, for rows with buttons of their own.</dd></div><div><dt><code>newCount</code></dt><dd>How many rows came since the reader let go of the end (<code>onFollowingChanged</code>); 0 shows no count.</dd></div><div><dt><code>onFollowingChanged</code></dt><dd>Told when the list lets go of its end, and when it follows again.</dd></div></dl>
+</section>

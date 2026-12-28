@@ -9,12 +9,12 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - [Text area](https://wenkaifan0720.github.io/flutter_design_systems/docs/text-area.md) for text people edit.
 - [Keyboard key](https://wenkaifan0720.github.io/flutter_design_systems/docs/keyboard-key.md) for the keys of a shortcut.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/code-block/cupertino.md).
 
 ## Review a change
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 class ReviewChange extends StatelessWidget {
   const ReviewChange({super.key});
@@ -23,12 +23,12 @@ class ReviewChange extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
-      child: ApplianceCodeBlock.lines(
+      child: AntCodeBlock.lines(
         const [
-          RawCodeLine('void main() {', number: 1),
-          RawCodeLine("  print('Hello');", change: RawLineChange.removed),
-          RawCodeLine("  print('Good morning');", change: RawLineChange.added),
-          RawCodeLine('}'),
+          AntCodeLine('void main() {', number: 1),
+          AntCodeLine("  print('Hello');", change: AntLineChange.removed),
+          AntCodeLine("  print('Good morning');", change: AntLineChange.added),
+          AntCodeLine('}'),
         ],
         label: 'main.dart',
         lineNumbers: true,
@@ -38,7 +38,7 @@ class ReviewChange extends StatelessWidget {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: ReviewChange()),
   ),
 );
@@ -46,12 +46,15 @@ void main() => runApp(
 
 ## Parameters
 
-- `lines`: The lines, each with its change and its number.
-- `label`: The name of the file.
-- `lineNumbers`: Shows the numbers.
-- `onCopy`: Called after the code was copied.
+- `code`: The code.
+- `label`: What the code is: its language, a file's name.
+- `lineNumbers`: Whether the lines are numbered.
+- `wrap`: Whether a long line goes on under itself instead of scrolling.
+- `textDirection`: Which way the lines run; null: from left to right, as code does. Give the reader's direction to words that are no code, such as a changed text.
+- `copyable`: Whether it offers a copy.
+- `onCopy`: Told after the code was copied.
 
-API: [ApplianceCodeBlock](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceCodeBlock-class.html)
+API: [AntCodeBlock](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntCodeBlock-class.html)
 
 ## Shared behaviour
 

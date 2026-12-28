@@ -16,6 +16,7 @@ chosen.preset = pairedStyle(appearance, chosen.preset, chosen.theme);
 function showGallery() {
   chosen.palette = fillChoices(paletteGroup, paletteChoices(appearance, chosen.theme, chosen.preset), chosen.palette);
   showChoice(styleGroup, chosen.preset);
+  showPresetLink(styleGroup, id, appearance, chosen.preset, chosen.theme);
   showChoice(modeGroup, chosen.theme);
   const {preset, palette, theme} = chosen;
   const options = {look:id, preset, palette, theme, brightness:theme};

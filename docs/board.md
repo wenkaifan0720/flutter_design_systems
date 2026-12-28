@@ -9,12 +9,12 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - [Reorderable list](https://wenkaifan0720.github.io/flutter_design_systems/docs/reorderable-list.md) for one list in its own order.
 - [Data table](https://wenkaifan0720.github.io/flutter_design_systems/docs/data-table.md) for records people sort and compare.
 
-The code and the parameters below are those of [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`. The same page in another look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/one_ui.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/cupertino.md).
+The code and the parameters below are those of [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md), package [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. The same page in another look: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/spectrum.md), [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/fluent2.md), [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/frosted.md), [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/hyper.md), [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/carbon.md), [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/liquid_glass.md), [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/material_expressive.md), [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/minimal.md), [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/nothing.md), [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/one_ui.md), [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/weui.md), [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/appliance.md), [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/lacquer.md), [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/backlit.md), [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/brutal.md), [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/civic.md), [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/clay.md), [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/gloss.md), [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/ledger.md), [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/neumorphism.md), [Northern Lights](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/northern_lights.md), [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/comic.md), [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/cyberdeck.md), [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/hologram.md), [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/keycap.md), [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/pixel_art.md), [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/polariscope.md), [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/retro_desktop.md), [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/sketch.md), [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/streamline.md), [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/studio.md), [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/terminal.md), [Material (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/material.md), [Cupertino (Flutter)](https://wenkaifan0720.github.io/flutter_design_systems/docs/board/cupertino.md).
 
 ## Move a card
 
 ```dart
-import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ant_design_ui/ant_design_ui.dart';
 
 typedef Task = ({String title, String due, int notes});
 
@@ -37,7 +37,7 @@ class _MoveCardState extends State<MoveCard> {
   @override
   Widget build(BuildContext context) => SizedBox(
     height: MediaQuery.textScalerOf(context).scale(320),
-    child: ApplianceBoard<Task>(
+    child: AntBoard<Task>(
       columns: [
         for (final MapEntry(:key, :value) in columns.entries)
           RawBoardColumn(id: key, label: key, items: value),
@@ -62,7 +62,7 @@ class _MoveCardState extends State<MoveCard> {
 }
 
 void main() => runApp(
-  const ApplianceApp(
+  const AntApp(
     home: Center(child: MoveCard()),
   ),
 );
@@ -70,16 +70,16 @@ void main() => runApp(
 
 ## Parameters
 
-- `columns`: The columns with their cards.
-- `itemBuilder`: Builds what stands on a card.
-- `labelOf`: A card’s name for a screen reader.
-- `onMove`: Receives a card, where it was and where it goes. Your code moves it.
-- `canMove`: Whether a card may go to a place.
-- `keyOf`: Provides a stable identity for a card whose content changes.
-- `onActivate`: Runs when the reader opens a card.
-- `columnWidth`: A column’s width.
+- `columns`: The columns, from the start of the reading direction.
+- `itemBuilder`: Builds what is on a card.
+- `labelOf`: A card's name, for a screen reader's messages.
+- `onMove`: Called with the move a person made; null: the cards stay where they are.
+- `canMove`: Whether a card may go to a place; null: anywhere. No place opens where it is false.
+- `keyOf`: A card's key, unique on the board; null: the card itself.
+- `onActivate`: Called when a card is pressed, or Enter pressed on it; null: a press does nothing.
+- `columnWidth`: A column's width where the columns don't all fit; where they do they share the board's width.
 
-API: [ApplianceBoard](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceBoard-class.html)
+API: [AntBoard](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntBoard-class.html)
 
 ## Shared behaviour
 

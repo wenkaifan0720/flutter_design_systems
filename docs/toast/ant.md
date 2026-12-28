@@ -1,0 +1,65 @@
+# Toast or snackbar in Ant Design
+
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](https://wenkaifan0720.github.io/flutter_design_systems/docs/banner/ant.md) for a message that stays.
+- [Dialog](https://wenkaifan0720.github.io/flutter_design_systems/docs/dialog/ant.md) for a question that has to be answered.
+- [Swap](https://wenkaifan0720.github.io/flutter_design_systems/docs/swap/ant.md) for an answer of a word or two, where it was made.
+
+Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`. Setup, styles and palettes: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md).
+
+## Confirm a save
+
+It shows at the top of the window, on a phone in the middle.
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+class ConfirmSave extends StatefulWidget {
+  const ConfirmSave({super.key});
+  @override
+  State<ConfirmSave> createState() => _ConfirmSaveState();
+}
+
+class _ConfirmSaveState extends State<ConfirmSave> {
+  int revision = 0;
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Builder(
+      builder: (context) => AntButton(
+        onPressed: () =>
+            showAntMessage(context, Text('Revision ${++revision} saved')),
+        child: const Text('Save draft'),
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const AntApp(
+    home: Center(child: ConfirmSave()),
+  ),
+);
+```
+
+## Parameters
+
+- `context`: The context of the page it shows over.
+- `message`: The words, usually a `Text`.
+- `type`: What its sign says: something to know, done, a warning, an error, or still under way.
+- `actionLabel`: The words of a button in it, such as Undo.
+- `onAction`: Called when that button is pressed.
+- `duration`: How long it stays.
+- `persist`: Whether it stays until it is closed.
+
+API: [showAntMessage](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/showAntMessage.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
+- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
+- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.

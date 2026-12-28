@@ -1,0 +1,83 @@
+<section class="example" id="move-card" data-example="move-card">
+  <div class="section-title"><h2>Move a card</h2><a class="permalink" href="#move-card" aria-label="Link to Move a card">#</a></div>
+  <p>Drag a card within its column or to the next one. The counts change with it. At phone width the board scrolls sideways and stops at each column.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Move a card example">
+      <button type="button" role="tab" id="move-card-preview-tab" aria-selected="true" aria-controls="move-card-preview">Preview</button>
+      <button type="button" role="tab" id="move-card-code-tab" aria-selected="false" aria-controls="move-card-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="move-card-preview" aria-labelledby="move-card-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport" data-height="420" data-phone-height="420"><div class="frame"><iframe loading="lazy" title="Ant Design Board interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="move-card-code" aria-labelledby="move-card-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;board&#47;ant&#47;</span>move_card.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ant_design_ui/ant_design_ui.dart'</span>;
+
+<span class="hljs-keyword">typedef</span> Task = ({<span class="hljs-built_in">String</span> title, <span class="hljs-built_in">String</span> due, <span class="hljs-built_in">int</span> notes});
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">MoveCard</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> MoveCard({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;MoveCard&gt; createState() =&gt; _MoveCardState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_MoveCardState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">MoveCard</span>&gt; </span>{
+  <span class="hljs-keyword">final</span> columns = &lt;<span class="hljs-built_in">String</span>, <span class="hljs-built_in">List</span>&lt;Task&gt;&gt;{
+    <span class="hljs-string">'To do'</span>: [
+      (title: <span class="hljs-string">'Order the paper'</span>, due: <span class="hljs-string">'Dec 27'</span>, notes: <span class="hljs-number">5</span>),
+      (title: <span class="hljs-string">'Choose a cover'</span>, due: <span class="hljs-string">'Jan 4'</span>, notes: <span class="hljs-number">2</span>),
+    ],
+    <span class="hljs-string">'Doing'</span>: [(title: <span class="hljs-string">'Check the proofs'</span>, due: <span class="hljs-string">'Dec 30'</span>, notes: <span class="hljs-number">3</span>)],
+    <span class="hljs-string">'Done'</span>: [(title: <span class="hljs-string">'Ask the printer'</span>, due: <span class="hljs-string">'Dec 22'</span>, notes: <span class="hljs-number">1</span>)],
+  };
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; SizedBox(
+    height: MediaQuery.textScalerOf(context).scale(<span class="hljs-number">320</span>),
+    child: AntBoard&lt;Task&gt;(
+      columns: [
+        <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(:key, :value) <span class="hljs-keyword">in</span> columns.entries)
+          RawBoardColumn(id: key, label: key, items: value),
+      ],
+      labelOf: (task) =&gt; task.title,
+      onMove: (move) =&gt; setState(() {
+        columns[move.from.column]!.remove(move.item);
+        columns[move.to.column]!.insert(move.to.index, move.item);
+      }),
+      itemBuilder: (context, task) =&gt; Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(task.title),
+          Wrap(
+            spacing: <span class="hljs-number">16</span>,
+            children: [Text(task.due), Text(<span class="hljs-string">'Notes: <span class="hljs-subst">${task.notes}</span>'</span>)],
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> AntApp(
+    home: Center(child: MoveCard()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
+<section class="reference" id="parameters">
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntBoard-class.html">AntBoard API ↗</a></div>
+  <dl><div><dt><code>columns</code></dt><dd>The columns, from the start of the reading direction.</dd></div><div><dt><code>itemBuilder</code></dt><dd>Builds what is on a card.</dd></div><div><dt><code>labelOf</code></dt><dd>A card&#39;s name, for a screen reader&#39;s messages.</dd></div><div><dt><code>onMove</code></dt><dd>Called with the move a person made; null: the cards stay where they are.</dd></div><div><dt><code>canMove</code></dt><dd>Whether a card may go to a place; null: anywhere. No place opens where it is false.</dd></div><div><dt><code>keyOf</code></dt><dd>A card&#39;s key, unique on the board; null: the card itself.</dd></div><div><dt><code>onActivate</code></dt><dd>Called when a card is pressed, or Enter pressed on it; null: a press does nothing.</dd></div><div><dt><code>columnWidth</code></dt><dd>A column&#39;s width where the columns don&#39;t all fit; where they do they share the board&#39;s width.</dd></div></dl>
+</section>

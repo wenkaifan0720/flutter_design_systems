@@ -1,0 +1,89 @@
+# Area chart in Adobe Spectrum
+
+An area chart is a line chart with the space below the line filled.
+
+**Use it** for an amount that adds up over time, such as spending.
+
+**Use instead:**
+
+- [Line chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/line-chart/spectrum.md) for a value that rises and falls.
+- [Bar chart](https://wenkaifan0720.github.io/flutter_design_systems/docs/bar-chart/spectrum.md) for separate amounts.
+
+Package: [`spectrum_ui`](https://pub.dev/packages/spectrum_ui), added with `flutter pub add spectrum_ui`. Setup, styles and palettes: [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum.md).
+
+## Track cumulative spending
+
+Point at the chart to pick a point and read its value. The arrow keys move from point to point.
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+class TrackSpending extends StatefulWidget {
+  const TrackSpending({super.key});
+  @override
+  State<TrackSpending> createState() => _TrackSpendingState();
+}
+
+class _TrackSpendingState extends State<TrackSpending> {
+  bool alternate = false;
+  String get period => alternate ? 'February' : 'January';
+  List<double> get totals =>
+      alternate ? const [24, 42, 68, 96] : const [12, 34, 55, 80];
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$period · cumulative spending'),
+          const SizedBox(height: 8),
+          SpectrumAreaChart(
+            height: 180,
+            categories: const ['1', '2', '3', '4'],
+            series: [
+              SpectrumChartSeries(
+                label: 'Spent',
+                points: [
+                  for (final (i, y) in totals.indexed)
+                    SpectrumChartPoint(i.toDouble(), y),
+                ],
+              ),
+            ],
+            semanticLabel: '$period cumulative spending',
+          ),
+          const SizedBox(height: 12),
+          SpectrumButton(
+            onPressed: () => setState(() => alternate = !alternate),
+            child: Text(alternate ? 'Show January' : 'Show February'),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void main() => runApp(
+  const SpectrumApp(
+    home: Center(child: TrackSpending()),
+  ),
+);
+```
+
+## Parameters
+
+- `series`: The data. Each `SpectrumChartSeries` has a label and its points.
+- `categories`: The labels along the horizontal axis, one for each point.
+- `semanticLabel`: What the chart shows, for a screen reader.
+- `valueFormat`: How values are written on the axis and next to the picked point.
+- `height`: The height of the chart.
+- `onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
+
+API: [SpectrumAreaChart](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumAreaChart-class.html)
+
+## Shared behaviour
+
+- **Keyboard and focus.** Tab to the period button and activate it. Where the chart accepts focus, try its arrow keys to inspect a point.
+- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
+- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.
