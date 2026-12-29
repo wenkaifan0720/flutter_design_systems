@@ -8,13 +8,13 @@
   <title>Civic · Flutter Design Systems</title>
   <meta name="description" content="Explore Flutter components and examples in Civic.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../phone.css?v=104be1ca22352">
   <script defer src="../../phone.js?v=7ade1d553f091"></script>
-  <script defer src="../../gallery.js?v=3172a299f7029"></script>
+  <script defer src="../../gallery.js?v=0c2022b9be7c9"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/civic" data-default-look="ant" data-fixed-look="civic" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="looks/civic" data-default-look="ant" data-fixed-look="civic" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1079,8 +1079,8 @@ CivicThemeData _style(CivicThemeData base) =&gt; base
       noticeRule: 6,
     );
 </template><template data-recipe="wayfinding">&#47;&#47; Wayfinding: Civic as the signs of an airport. A yellow band with black words over every page, the main button black
-&#47;&#47; with yellow words by day and yellow with black words by night, square plates without an edge under them, solid status
-&#47;&#47; tags, a heavy bar beside a notice, and Overpass, drawn after the letters of road signs.
+&#47;&#47; with yellow words in light mode and yellow with black words in dark mode, square plates without an edge under them,
+&#47;&#47; solid status tags, a heavy bar beside a notice, and Overpass, drawn after the letters of road signs.
 import &#39;package:civic_ui&#47;civic_ui.dart&#39;;
 import &#39;package:ui_core&#47;ui_core.dart&#39;;
 
@@ -1122,7 +1122,8 @@ const _yellow = Color(0xFFFFD100), _black = Color(0xFF111111);
 CivicThemeData _style(CivicThemeData base) {
   final night = base.isDark;
   &#47;&#47; Its own signs are yellow with black words, and black with yellow ones. In
-  &#47;&#47; another palette they are painted in its colour by day and lit in it by night.
+  &#47;&#47; another palette they are painted in its colour in light mode and lit in it in
+  &#47;&#47; dark mode.
   final own = base.action == (night ? _yellow : _black);
   final sign = own ? _yellow : base.action;
   final onSign = own || night ? _black : base.onAction;
@@ -1158,7 +1159,7 @@ CivicThemeData _style(CivicThemeData base) {
     actionEdge: base.action,
     buttonEdge: base.buttonFill,
     secondaryEdge: second,
-    &#47;&#47; A black line under the yellow band by day. Elsewhere the line would have
+    &#47;&#47; A black line under the yellow band in light mode. Elsewhere the line would have
     &#47;&#47; the band&#39;s own colour, and the page&#39;s name would stand high in it: none.
     topBarStyle: CivicStyle.from(
       backgroundColor: sign,

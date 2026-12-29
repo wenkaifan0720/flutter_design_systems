@@ -48,6 +48,7 @@ HologramThemeData headUpDisplay(
       rise: 0,
       bloom: .6,
       depth: 0,
+      outline: 0,
     ),
     controlRadius: 0,
     panelRadius: 0,

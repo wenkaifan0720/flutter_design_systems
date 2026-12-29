@@ -1,6 +1,6 @@
 # Workstation, a preset of Retro Desktop
 
-A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, wells of darker clay, teal bars with their title in the middle, an orange frame round the window in use, a woven teal desk, square corners and a bold sans in place of the pixel face.
+A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, wells of darker clay, an orange frame and an orange title bar on the window in use, teal keys, a woven teal desk, square corners and a bold sans in place of the pixel face.
 
 - Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - After: [CDE](https://sourceforge.net/projects/cdesktopenv/), LGPL-2.0
@@ -64,8 +64,8 @@ final RetroDesktopPreset workstation = (
   name: 'Workstation',
   description:
       "A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, "
-      "wells of darker clay, teal bars with their title in the middle, an orange frame round the window in use, a "
-      "woven teal desk, square corners and a bold sans in place of the pixel face.",
+      "wells of darker clay, an orange frame and an orange title bar on the window in use, teal keys, a woven teal "
+      "desk, square corners and a bold sans in place of the pixel face.",
   style: (theme) {
     final colors = theme.colors;
     final inUse = _inUse(colors.brightness);
@@ -90,8 +90,10 @@ final RetroDesktopPreset workstation = (
       shapes: RetroDesktopShapes.chisel,
       bevel: const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true),
       desktop: RetroDesktopPattern.dither,
-      titleBar: const RetroDesktopTitleBar(
+      titleBar: RetroDesktopTitleBar(
         finish: RetroDesktopTitleFinish.band,
+        color: inUse,
+        textColor: const Color(0xFF1A1512),
       ),
       windowTheme: RetroDesktopStyle(
         side: WidgetStateProperty.resolveWith(

@@ -200,28 +200,35 @@ main:focus { outline: 0; }
 .phone { width: 7px; height: 12px; }
 
 /* A look's rows of choices: the label beside them, above them where the page is narrow. */
-.prow { display: grid; grid-template-columns: 76px minmax(0,1fr); align-items: start; column-gap: 12px; min-width: 0; }
+.prow { display: grid; grid-template-columns: var(--label, 76px) minmax(0,1fr); align-items: start; column-gap: 12px; min-width: 0; }
 .prow-label { font-size: 13px; line-height: 40px; color: var(--muted); }
 .prow .segc { max-width: 16em; }
 .preset-link { grid-column: 2; justify-self: start; padding-block: 6px 2px; font-size: 13px; }
-/* Four columns where they fit, and one line where every look's choices do. */
+/* Three columns, four, then one line, and a second where the choices need it: a choice keeps its words whole. */
 .rows { container-type: inline-size; }
 @container (min-width: 44em) {
-  .chips { grid-template-columns: repeat(4, minmax(0,1fr)); }
-  .prow[hidden] + .prow .chips { grid-template-columns: repeat(3, minmax(0,1fr)); }
-  .prow:has(> .preset-link) { grid-template-columns: 76px minmax(0,1fr) auto; }
+  .chips { grid-template-columns: repeat(3, minmax(0,1fr)); }
+  .prow:has(> .preset-link) { grid-template-columns: var(--label, 76px) minmax(0,1fr) auto; }
   .prow > .preset-link { grid-column: 3; padding: 0; line-height: 40px; }
   .chip:first-child:nth-last-child(odd) { grid-column: auto; }
 }
-@container (min-width: 62em) {
-  .chips, .prow[hidden] + .prow .chips { display: flex; }
-  .chip { padding-inline: 12px; }
+@container (min-width: 50em) {
+  .chips { grid-template-columns: repeat(4, minmax(0,1fr)); }
+  .prow[hidden] + .prow .chips { grid-template-columns: repeat(3, minmax(0,1fr)); }
+}
+@container (min-width: 64em) {
+  .chips, .prow[hidden] + .prow .chips { display: flex; flex-wrap: wrap; }
+  .chip { flex: none; }
 }
 .look-bar { margin: 24px 0; padding: 12px 0; border-block: 1px solid var(--line); }
 .look-line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; }
 .look-pick { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 40px; }
 .look-pick label { flex: none; font-size: 13px; font-weight: 600; }
-.look-links { display: flex; flex-wrap: wrap; column-gap: 20px; }
+/* On a component's page the design system stands over the rows, in line with their choices: one column for every label,
+   as wide as it says and not as its words, which one system draws wider than another. */
+.comp-bar { --label: 100px; }
+.comp-bar .look-pick label { width: var(--label); white-space: nowrap; }
+.look-links { display: flex; flex-wrap: wrap; column-gap: min(20px, 3.8vw); }
 .home-actions .look-links { margin-inline-start: 10px; }
 .look-links a { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: 13px; white-space: nowrap; }
 .gallery-rows { margin: .75rem 0 1rem; }

@@ -64,9 +64,9 @@ void main() => runApp(
 - `firstDate`: The earliest day it offers.
 - `lastDate`: The latest day it offers.
 - `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
-- `selectable`: Which days can be chosen, beside the bounds; null for all.
+- `selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `showTime`: Whether a row under the weeks shows `value`'s time, in a capsule that opens its wheels on glass, as SwiftUI's graphical date picker with the hour and minute does.
-- `use24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
+- `alwaysUse24HourFormat`: Whether the time is shown in 24 hours; null: as the platform shows it.
 
 API: [GlassCalendar](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar-class.html)
 

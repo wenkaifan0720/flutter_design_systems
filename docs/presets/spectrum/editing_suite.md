@@ -10,6 +10,7 @@ After the first Spectrum: the grey rooms of a picture editor, square panels with
 
 - Corners: 8 px → 4 px
 - Panels: 16 px → 4 px
+- Other buttons: filled → outlined
 - Frame: #f8f8f8 → #cfcfcf
 - Page: #ffffff → #f0f0f0
 - Accent: #3b63fb → #0265dc
@@ -67,7 +68,7 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
     disabledFill: gray[100],
     line: gray[300],
   );
-  // What is chosen: a full plate, dark by day and light by night.
+  // What is chosen: a full plate, dark in light mode and light in dark mode.
   T? chosen<T>(Set<WidgetState> states, T value) =>
       states.contains(WidgetState.selected) ? value : null;
   final plate = SpectrumStyle(
@@ -90,6 +91,12 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
       menu: 4,
       panel: 4,
     ),
+    // Only the button that decides is filled; the others have a line.
+    outlinedButtons: const {
+      SpectrumButtonVariant.primary,
+      SpectrumButtonVariant.secondary,
+      SpectrumButtonVariant.negative,
+    },
     segmentedStyle: plate,
     toggleButtonStyle: plate,
     // Cards and lists are sunk into their panel, with a line and no shadow.

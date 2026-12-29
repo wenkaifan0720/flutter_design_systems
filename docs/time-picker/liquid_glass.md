@@ -40,7 +40,7 @@ class _SetReminderState extends State<SetReminder> {
             const Text('Reminder'),
             GlassDatePicker(
               semanticLabel: 'Reminder',
-              mode: GlassDateWheelMode.time,
+              mode: GlassDatePickerMode.time,
               value: reminder,
               firstDate: DateTime(2026),
               lastDate: DateTime(2027),
@@ -66,10 +66,10 @@ void main() => runApp(
 
 ## Parameters
 
-- `mode`: A day (`GlassDateWheelMode.date`), a time, or a day and a time.
+- `mode`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `value`: The chosen day and time.
 - `onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
-- `use24HourFormat`: A 24-hour clock; null: the platform's choice.
+- `alwaysUse24HourFormat`: A 24-hour clock; null: the platform's choice.
 - `semanticLabel`: What a screen reader calls it, as the label beside it reads.
 - `GlassDateWheel`: The time’s wheels on the page, for a time chosen in place.
 

@@ -55,7 +55,7 @@ class Home extends StatelessWidget {
 
 /// Grand piano in light or dark mode.
 ///
-/// Its bars are the case the keys lie in, black by day too: wrap them in a
+/// Its bars are the case the keys lie in, black in light mode too: wrap them in a
 /// [GlossTheme] with [grandPianoCase].
 GlossThemeData grandPiano(Brightness brightness) => GlossThemeData(
   colors: grandPianoColors(brightness),
@@ -92,7 +92,8 @@ const _square = RoundedRectangleBorder(
 final _key = GlossButton.styleFrom(shape: _square);
 
 /// Its colours. Gloss calls the material of the main key jade and that of the
-/// others pearl: here they are lacquer and ivory, by night the other way round.
+/// others pearl: here they are lacquer and ivory, in dark mode the other way
+/// round.
 GlossColors grandPianoColors(Brightness brightness) =>
     brightness == Brightness.dark
     ? const GlossColors.dark().copyWith(

@@ -36,9 +36,9 @@ class _SortFilesState extends State<SortFiles> {
             final sort = await Fluent2Menu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
-              items: const [
-                Fluent2MenuItem('Name', 'Name'),
-                Fluent2MenuItem('Date', 'Date'),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  Fluent2MenuItem(sort, sort, checked: order == sort),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);
@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands and their return values.
+- `items`: Commands and their return values. `checked` marks the one in force.
 - `semanticLabel`: Accessible name for the menu.
 - `title`: Optional heading above the commands.
 

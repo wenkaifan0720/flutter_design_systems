@@ -137,7 +137,7 @@ void main() => runApp(
 - `firstDate`: The earliest day it offers.
 - `lastDate`: The latest day it offers.
 - `currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
-- `selectable`: Which days can be chosen, beside the bounds; null for all.
+- `selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [GlassCalendar.range](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassCalendar/GlassCalendar.range.html)

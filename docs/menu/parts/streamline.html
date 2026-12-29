@@ -1,6 +1,6 @@
 <section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note">The menu drops on an enamel plate; arrows move through the items, Enter picks one and Escape closes it.</p>
   <div class="workbench">
@@ -42,6 +42,7 @@
           <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
             StreamlineMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () =&gt; setState(() =&gt; order = sort),
             ),
         ],
@@ -66,5 +67,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;streamline_ui&#47;latest&#47;streamline_ui&#47;StreamlineMenu-class.html">StreamlineMenu API ↗</a></div>
-  <dl><div><dt><code>entries</code></dt><dd>The items: each a <code>StreamlineMenuEntry</code> with a label and <code>onPressed</code>, an optional icon, shortcut and <code>children</code> for a submenu.</dd></div><div><dt><code>builder</code></dt><dd>Builds the anchor; its <code>RawOverlayAnchor</code> opens, closes and toggles the menu.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Names the menu for a screen reader.</dd></div></dl>
+  <dl><div><dt><code>entries</code></dt><dd>The items: each a <code>StreamlineMenuEntry</code> with a label and <code>onPressed</code>, an optional icon, shortcut and <code>children</code> for a submenu. <code>checked</code> marks the one in force.</dd></div><div><dt><code>builder</code></dt><dd>Builds the anchor; its <code>RawOverlayAnchor</code> opens, closes and toggles the menu.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Names the menu for a screen reader.</dd></div></dl>
 </section>

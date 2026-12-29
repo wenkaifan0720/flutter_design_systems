@@ -32,9 +32,9 @@ class _SortFilesState extends State<SortFiles> {
       mainAxisSize: MainAxisSize.min,
       children: [
         RetroDesktopMenuAnchor<String>(
-          items: const [
-            RetroDesktopMenuItem('Name', 'Name'),
-            RetroDesktopMenuItem('Date', 'Date'),
+          items: [
+            for (final sort in ['Name', 'Date'])
+              RetroDesktopMenuItem(sort, sort, selected: order == sort),
           ],
           builder: (_, open) =>
               RetroDesktopButton(Text('Sort files'), onPressed: open),
@@ -56,7 +56,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Typed values and visible names.
+- `items`: Typed values and visible names. `selected` marks the one in force.
 - `builder`: Builds the trigger around the supplied open callback.
 - `onSelected`: Receives the chosen sort order.
 

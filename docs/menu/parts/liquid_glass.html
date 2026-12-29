@@ -1,6 +1,6 @@
 <section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -46,7 +46,7 @@
             GlassMenuItem(
               label: sort,
               checked: order == sort,
-              onSelected: () =&gt; setState(() =&gt; order = sort),
+              onPressed: () =&gt; setState(() =&gt; order = sort),
             ),
         ],
         child: <span class="hljs-keyword">const</span> Padding(
@@ -70,5 +70,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassMenu-class.html">GlassMenu API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The rows.</dd></div><div><dt><code>fixed<wbr>Order</code></dt><dd>Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.</dd></div><div><dt><code>child</code></dt><dd>What is on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the button and the menu.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass for the button.</dd></div><div><dt><code>shape</code></dt><dd>The outline of the button.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item</code></dt><dd>A row of the menu: its words, its icon, whether it is checked, and what choosing it does; <code>GlassMenuItem.submenu</code> opens more rows, <code>GlassMenuItem.divider</code> parts two groups.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>The rows. <code>checked</code> marks the one in force.</dd></div><div><dt><code>fixed<wbr>Order</code></dt><dd>Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.</dd></div><div><dt><code>child</code></dt><dd>What is on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the button and the menu.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass for the button.</dd></div><div><dt><code>shape</code></dt><dd>The outline of the button.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item</code></dt><dd>A row of the menu: its words, its icon, whether it is checked, and what choosing it does; <code>GlassMenuItem.submenu</code> opens more rows, <code>GlassMenuItem.divider</code> parts two groups.</dd></div></dl>
 </section>

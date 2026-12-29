@@ -1,6 +1,6 @@
 # Keycap
 
-Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
 
 Themed: for apps with a creative or fun theme.
 
@@ -49,11 +49,11 @@ void main() => runApp(
 
 Default is the package’s own. The others are Dart code to copy into the app: [`presets/keycap_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/code/presets/keycap_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/default.md): Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/default.md): Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
 - [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/studio.md): A quiet desk: a graphite key among warm-white caps on a stone case, wide low caps, no backlight.
 - [Arcade](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/arcade.md): A gaming board, dark in light mode too: a magenta key and a magenta light through the legends.
 - [Retro](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/retro.md): An early computer's board: beige keys in a putty case, tall round-topped caps, words at the top.
-- [Low profile](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/low_profile.md): A laptop's flat keys in a silver case, a green key and, by night, every legend lit through in white.
+- [Low profile](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/low_profile.md): A laptop's flat keys in a silver case, a green key and, in dark mode, every legend lit through in white.
 - [Typewriter](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/keycap/typewriter.md): Round keys and bars of cream enamel in nickel rings on a sand case, a red key.
 
 Studio, as an example:

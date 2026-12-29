@@ -29,6 +29,11 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
+const tasks = [
+  'Water the plants',
+  'Call the printer',
+];
+
 void main() => runApp(
   OneApp(
     title: 'Hello',

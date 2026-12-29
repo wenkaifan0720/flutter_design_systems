@@ -8,11 +8,11 @@
   <title>Navigation drawer in Ant Design · Flutter Design Systems</title>
   <meta name="description" content="A navigation drawer lists the places of an app at the side, with room for full names.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
-  <script defer src="../../site.js?v=95631f0e2209b"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
+  <script defer src="../../site.js?v=47e7872843232"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="navigation-drawer" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="navigation-drawer" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -97,7 +97,6 @@
       children: [
         AntSider(
           child: AntMenu&lt;<span class="hljs-built_in">String</span>&gt;(
-            dark: <span class="hljs-keyword">true</span>,
             value: selected,
             onChanged: (next) =&gt; setState(() =&gt; selected = next),
             items: <span class="hljs-keyword">const</span> [
@@ -130,10 +129,10 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntSider-class.html">AntSider API ↗</a></div>
-  <dl><div><dt><code>child</code></dt><dd>The menu.</dd></div><div><dt><code>collapsed</code></dt><dd>Whether it is drawn in.</dd></div><div><dt><code>on<wbr>Collapsed</code></dt><dd>Called with whether it is to be drawn in: a bar at its foot when given.</dd></div><div><dt><code>width</code></dt><dd>How wide it is.</dd></div><div><dt><code>dark</code></dt><dd>Whether it is dark, in a light app too.</dd></div><div><dt><code>header</code></dt><dd>What stands over the menu and does not scroll: the app&#39;s sign.</dd></div><div><dt><code>footer</code></dt><dd>What stands under the menu and does not scroll.</dd></div></dl>
+  <dl><div><dt><code>child</code></dt><dd>The menu.</dd></div><div><dt><code>collapsed</code></dt><dd>Whether it is drawn in.</dd></div><div><dt><code>on<wbr>Collapsed</code></dt><dd>Called with whether it is to be drawn in: a bar at its foot when given.</dd></div><div><dt><code>width</code></dt><dd>How wide it is.</dd></div><div><dt><code>dark</code></dt><dd>Whether its words are white, in a light app too. When null, its ground says it.</dd></div><div><dt><code>header</code></dt><dd>What stands over the menu and does not scroll: the app&#39;s sign.</dd></div><div><dt><code>footer</code></dt><dd>What stands under the menu and does not scroll.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of AntMenu</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntMenu-class.html">AntMenu API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The places, in order.</dd></div><div><dt><code>value</code></dt><dd>The one that shows; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the place chosen; null turns the menu off.</dd></div><div><dt><code>mode</code></dt><dd>How it lies.</dd></div><div><dt><code>collapsed</code></dt><dd>Whether only its icons show, in a column 80 wide. A name opens its places beside it then.</dd></div><div><dt><code>dark</code></dt><dd>Whether it stands on deep blue.</dd></div><div><dt><code>initially<wbr>Open</code></dt><dd>The names whose places show at first; those over <code>value</code> when null.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>The places, in order.</dd></div><div><dt><code>value</code></dt><dd>The one that shows; null for none.</dd></div><div><dt><code>on<wbr>Changed</code></dt><dd>Called with the place chosen; null turns the menu off.</dd></div><div><dt><code>mode</code></dt><dd>How it lies.</dd></div><div><dt><code>collapsed</code></dt><dd>Whether only its icons show, in a column 80 wide. A name opens its places beside it then.</dd></div><div><dt><code>dark</code></dt><dd>Whether its words are white. When null, it goes with the <code>AntSider</code> round it.</dd></div><div><dt><code>initially<wbr>Open</code></dt><dd>The names whose places show at first; those over <code>value</code> when null.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.</li>

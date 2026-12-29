@@ -43,7 +43,7 @@
       children: [
         Text(<span class="hljs-string">'<span class="hljs-subst">${kg.round()}</span> kg'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        GlassRuler(
+        GlassRulerPicker(
           semanticLabel: <span class="hljs-string">'Weight'</span>,
           semanticFormatterCallback: (kg) =&gt; <span class="hljs-string">'<span class="hljs-subst">${kg.round()}</span> kg'</span>,
           min: <span class="hljs-number">30</span>,
@@ -66,6 +66,6 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassRuler-class.html">GlassRuler API ↗</a></div>
-  <dl><div><dt><code>value, on<wbr>Changed</code></dt><dd>The value under the fixed place, and what is called as the scale slides; null turns the ruler off.</dd></div><div><dt><code>min, max</code></dt><dd>The values at the two ends: 30 and 200 kg.</dd></div><div><dt><code>interval</code></dt><dd>How far apart two marks are: one kilogram.</dd></div><div><dt><code>major</code></dt><dd>Every how many marks one is darker: ten.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; <code>interval</code> when null.</dd></div><div><dt><code>origin</code></dt><dd>A value marked with a dot beside the scale, as Photos marks no turn at all.</dd></div><div><dt><code>axis</code></dt><dd>Which way the scale runs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>What a screen reader hears for a value.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassRulerPicker-class.html">GlassRulerPicker API ↗</a></div>
+  <dl><div><dt><code>value, on<wbr>Changed</code></dt><dd>The value under the fixed place, and what is called as the scale slides; null turns the ruler off.</dd></div><div><dt><code>min, max</code></dt><dd>The values at the two ends: 30 and 200 kg.</dd></div><div><dt><code>interval</code></dt><dd>How far apart two marks are: one kilogram.</dd></div><div><dt><code>major<wbr>Every</code></dt><dd>Every how many marks one is darker: ten.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; <code>interval</code> when null.</dd></div><div><dt><code>origin</code></dt><dd>A value marked with a dot beside the scale, as Photos marks no turn at all.</dd></div><div><dt><code>axis</code></dt><dd>Which way the scale runs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>What a screen reader hears for a value.</dd></div></dl>
 </section>

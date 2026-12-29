@@ -1,6 +1,6 @@
 # Default, a preset of Keycap
 
-Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
+Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
 
 - Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`

@@ -58,7 +58,7 @@ void main() => runApp(
 - `onSubmitted`: Called by the keyboard's action key.
 - `hintText`: Words shown while it is empty.
 - `hideOnBlur`: Whether a password that shows hides again when the field is left.
-- `error`: What was wrong with the password: the field empties and says so under it until a character is typed.
+- `errorText`: What was wrong with the password: the field empties and says so under it until a character is typed.
 - `autofillHints`: What the platform's autofill may put in it.
 - `semanticLabel`: What a screen reader calls the field.
 

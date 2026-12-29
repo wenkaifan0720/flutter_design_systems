@@ -1,6 +1,6 @@
 # Ledger
 
-A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 
 Distinctive: for apps that want to stand out.
 
@@ -48,7 +48,7 @@ void main() => runApp(
 
 Default is the package’s own. The others are Dart code to copy into the app: [`presets/ledger_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/code/presets/ledger_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/default.md): A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/default.md): A Flutter design system kept in ink: warm paper, ink rules where other design systems draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 - [Accountant's ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/accountant.md): A bound ledger: feint-ruled buff paper with the red margin rule, the book's serif over mono figures, totals ruled and underlined twice, square corners on its buttons, segments, fields, tags and links, a step closer, small square choices, a box stamp.
 - [Till roll](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/till.md): A shop receipt: thermal paper in mono throughout, dash leaders, pinked tear lines, a worn square-set stamp, compact square buttons 36 tall, choices 16, flat slips.
 - [Banknote](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ledger/banknote.md): An engraved note: laid paper, waved guilloche, an oval stamp, deckled tear lines, the roundest corners, roomy controls and choices 24 across, deeper shadows.

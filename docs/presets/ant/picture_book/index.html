@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#fdfcf9">
   
   <title>Picture book, a preset of Ant Design · Flutter Design Systems</title>
-  <meta name="description" content="After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper by day and in chalk by night, and cut out with a hard shadow.">
+  <meta name="description" content="After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper in light mode and in chalk in dark mode, and cut out with a hard shadow.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../site.css?v=f9e4b300b9911">
+  <script defer src="../../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
   <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
   <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/ant/picture_book" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../../" data-page="presets/ant/picture_book" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -36,7 +36,7 @@
     <main id="main" tabindex="-1">
       <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="../../../looks/ant/">Ant Design</a></div>
       <div class="page-head"><h1>Picture book</h1><div class="page-text"><button type="button" class="copy-page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="sheets" d="M10.5 5.5V3.4a.9.9 0 0 0-.9-.9H3.4a.9.9 0 0 0-.9.9v6.2c0 .5.4.9.9.9h2.1M6.4 5.5h6.2c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H6.4a.9.9 0 0 1-.9-.9V6.4c0-.5.4-.9.9-.9Z"/><path class="tick" d="m3 8.5 3.2 3.2L13 5"/></svg><span class="copy-words"><span>Copy page</span><span aria-hidden="true">Copied</span></span></button><a id="page-text" href="../../../presets/ant/picture_book.md">View as text</a><span class="sr-only" role="status"></span></div>
-      <p class="lead">After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper by day and in chalk by night, and cut out with a hard shadow.</p></div>
+      <p class="lead">After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper in light mode and in chalk in dark mode, and cut out with a hard shadow.</p></div>
       <div class="home-actions"><button type="button" class="primary-link" data-copy-preset>Copy code</button><a class="second-link" href="../../../stint/?look=ant&amp;preset=picture_book">Open in Stint <span aria-hidden="true">→</span></a></div>
       <div class="preset-page">
         <div class="preset-live" data-look="ant" data-style="picture_book" data-view="page=today">
@@ -69,7 +69,7 @@ AntThemeData themeFor(Brightness brightness) =&gt; pictureBook(brightness);
 <span class="hljs-comment">/// <span class="markdown">Picture book: after Ant Design's Illustration theme. Cards, buttons and</span></span>
 <span class="hljs-comment">/// <span class="markdown">fields are drawn with one pen of 3, round at the corners, and lie on the page</span></span>
 <span class="hljs-comment">/// <span class="markdown">as cut paper does, with a hard shadow. Green for the main action, with dark</span></span>
-<span class="hljs-comment">/// <span class="markdown">words, on cream and pink paper; by night the pen is chalk on a blue page.</span></span>
+<span class="hljs-comment">/// <span class="markdown">words, on cream and pink paper; in dark mode the pen is chalk on a blue page.</span></span>
 <span class="hljs-comment">/// <span class="markdown">Words in Nunito.</span></span>
 AntThemeData pictureBook(
   Brightness brightness, {
@@ -106,7 +106,7 @@ AntThemeData pictureBook(
       container: Color(night ? <span class="hljs-number">0xFF262247</span> : <span class="hljs-number">0xFFFFFFFF</span>),
       elevated: Color(night ? <span class="hljs-number">0xFF2E2955</span> : <span class="hljs-number">0xFFFFFFFF</span>),
       sider: Color(night ? <span class="hljs-number">0xFF1E1A3A</span> : <span class="hljs-number">0xFFFFE3EE</span>),
-      <span class="hljs-comment">// By night a filled piece (a lit row, a label not chosen, a tour's</span>
+      <span class="hljs-comment">// In dark mode a filled piece (a lit row, a label not chosen, a tour's</span>
       <span class="hljs-comment">// dots) is a lighter blue: a phone's own would be holes in the page.</span>
       fill: night ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF5A5388</span>) : <span class="hljs-keyword">null</span>,
       fillSecondary: night ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF464073</span>) : <span class="hljs-keyword">null</span>,
@@ -149,7 +149,6 @@ AntThemeData pictureBook(
       EdgeInsets.symmetric(horizontal: <span class="hljs-number">12</span>, vertical: <span class="hljs-number">7</span>),
     ),
   );
-  <span class="hljs-keyword">const</span> pink = WidgetStatePropertyAll(Color(<span class="hljs-number">0xFFFFE3EE</span>));
   <span class="hljs-keyword">final</span> sheet = AntStyle(side: line, shadows: cut(<span class="hljs-number">4</span>));
   <span class="hljs-keyword">return</span> base.copyWith(
     desktop: drawn(base.desktop, phone: <span class="hljs-keyword">false</span>),
@@ -182,14 +181,10 @@ AntThemeData pictureBook(
     chatBubbleStyle: flat,
     senderStyle: sheet,
     boardStyle: flat,
-    <span class="hljs-comment">// By day the side bar is a light one: AntSider and AntMenu take dark: false.</span>
-    siderStyle: night ? <span class="hljs-keyword">null</span> : <span class="hljs-keyword">const</span> AntStyle(backgroundColor: pink),
+    <span class="hljs-comment">// The chosen place has ink words on its pale green.</span>
     menuStyle: night
         ? <span class="hljs-keyword">null</span>
-        : <span class="hljs-keyword">const</span> AntStyle(
-            backgroundColor: pink,
-            foregroundColor: WidgetStatePropertyAll(ink),
-          ),
+        : <span class="hljs-keyword">const</span> AntStyle(foregroundColor: WidgetStatePropertyAll(ink)),
   );
 }</code></pre></div>
       <section class="preset-look more"><h2>More of Ant Design</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/ant/default/" data-find="Default Ant Design"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/ant-default-day.webp?v=ba9593d35252c" data-day="../../../assets/presets/ant-default-day.webp?v=ba9593d35252c" data-night="../../../assets/presets/ant-default-night.webp?v=9edc9c75a67f9"></span><strong>Default</strong></a></div></section>

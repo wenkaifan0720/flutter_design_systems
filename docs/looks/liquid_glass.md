@@ -16,6 +16,14 @@ An independent package, not affiliated with or endorsed by Apple.
 flutter pub add liquid_glass_design_ui
 ```
 
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
+
+```sh
+dart run skills@ get --skill liquid-glass-design-ui-screens
+```
+
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
+
 ## First app
 
 ```dart

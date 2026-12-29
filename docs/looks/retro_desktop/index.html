@@ -8,13 +8,13 @@
   <title>Retro Desktop · Flutter Design Systems</title>
   <meta name="description" content="Explore Flutter components and examples in Retro Desktop.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../phone.css?v=104be1ca22352">
   <script defer src="../../phone.js?v=7ade1d553f091"></script>
-  <script defer src="../../gallery.js?v=3172a299f7029"></script>
+  <script defer src="../../gallery.js?v=0c2022b9be7c9"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/retro_desktop" data-default-look="ant" data-fixed-look="retro_desktop" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="looks/retro_desktop" data-default-look="ant" data-fixed-look="retro_desktop" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -44,7 +44,7 @@
 <div class="rows gallery-rows"><div class="prow" hidden><span class="prow-label" id="label-gallery-style">Style</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-style" data-set="preset"></div><a class="preset-link" href="../../presets/">About this style</a></div><div class="prow" hidden><span class="prow-label" id="label-gallery-palette">Palette</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-palette" data-set="palette"></div></div><div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div><div class="segc" role="radiogroup" aria-labelledby="label-brightness" data-set="brightness"><button type="button" class="opt" role="radio" data-value="day" aria-checked="false" tabindex="0"><span class="lbl" data-t="Light">Light</span></button><button type="button" class="opt" role="radio" data-value="night" aria-checked="false" tabindex="-1"><span class="lbl" data-t="Dark">Dark</span></button></div></div></div></div>
 <div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Default Stint workspace"></iframe></div></div></div></figure>
 <figure><figcaption id="preset-name"></figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Selected preset in Stint"></iframe></div></div></div></figure></div>
-<ul class="style-credits"><li><a href="../../presets/retro_desktop/workstation/">Workstation</a>, after <a href="https://sourceforge.net/projects/cdesktopenv/">CDE&nbsp;<span aria-hidden="true">↗</span></a> (LGPL-2.0)</li></ul>
+<ul class="style-credits"><li data-style="workstation"><a href="../../presets/retro_desktop/workstation/">Workstation</a>, after <a href="https://sourceforge.net/projects/cdesktopenv/">CDE&nbsp;<span aria-hidden="true">↗</span></a> (LGPL-2.0)</li></ul>
 <p><a class="second-link" id="gallery-stint" href="../../stint/?look=retro_desktop">Open this style in Stint →</a></p>
 <h3>Use this preset</h3><pre tabindex="0"><code id="preset-code"></code></pre><template data-sample="default/preset">import &#39;package:retro_desktop_ui&#47;<wbr>retro_desktop_ui.dart&#39;;
 
@@ -1151,7 +1151,8 @@ final RetroDesktopPreset oneBit = (
     final dark = brightness == Brightness.dark;
     const black = Color(0xFF000000), white = Color(0xFFFFFFFF);
     final ink = dark ? white : black, paper = dark ? black : white;
-    return RetroDesktopThemeData.classic(brightness).colors.copyWith(
+    final classic = RetroDesktopThemeData.classic(brightness).colors;
+    return classic.copyWith(
       desktop: paper,
       desktopThreadLight: paper,
       desktopThreadDark: ink,
@@ -1184,6 +1185,18 @@ final RetroDesktopPreset oneBit = (
       shade: ink,
       titleBoxDark: ink,
       titleBoxLight: paper,
+      markLabel: ink,
+      iconPage: paper,
+      iconFold: paper,
+      iconLine: ink,
+      &#47;&#47; The charts&#39; own hatches tell the series apart.
+      chartTones: List.filled(5, ink),
+      &#47;&#47; The marks in the small pictures, which are black on white in both modes.
+      illustration: classic.illustration.copyWith(
+        note: black,
+        stop: black,
+        caution: white,
+      ),
     );
   },
 );</template><template data-recipe="workstation">&#47;&#47;&#47; Workstation: a Unix workstation of the nineties, after CDE: clay plates, teal bars and an orange frame round what is
@@ -1192,8 +1205,8 @@ final RetroDesktopPreset workstation = (
   name: &#39;Workstation&#39;,
   description:
       &quot;A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, &quot;
-      &quot;wells of darker clay, teal bars with their title in the middle, an orange frame round the window in use, a &quot;
-      &quot;woven teal desk, square corners and a bold sans in place of the pixel face.&quot;,
+      &quot;wells of darker clay, an orange frame and an orange title bar on the window in use, teal keys, a woven teal &quot;
+      &quot;desk, square corners and a bold sans in place of the pixel face.&quot;,
   style: (theme) {
     final colors = theme.colors;
     final inUse = _inUse(colors.brightness);
@@ -1218,8 +1231,10 @@ final RetroDesktopPreset workstation = (
       shapes: RetroDesktopShapes.chisel,
       bevel: const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true),
       desktop: RetroDesktopPattern.dither,
-      titleBar: const RetroDesktopTitleBar(
+      titleBar: RetroDesktopTitleBar(
         finish: RetroDesktopTitleFinish.band,
+        color: inUse,
+        textColor: const Color(0xFF1A1512),
       ),
       windowTheme: RetroDesktopStyle(
         side: WidgetStateProperty.resolveWith(

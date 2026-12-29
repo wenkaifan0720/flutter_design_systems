@@ -54,7 +54,7 @@ Default is the package’s own. The others are Dart code to copy into the app: [
 - [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the default: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
 - [Newsprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/newsprint.md): Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
 - [Pop sticker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/sticker.md): 16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift.
-- [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): A box of toy bricks: white pieces with small round corners and a short black shadow on a pale coloured page.
+- [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): A box of toy bricks: pieces with small round corners and a short black shadow on a pale coloured page.
 
 Ledger, as an example:
 

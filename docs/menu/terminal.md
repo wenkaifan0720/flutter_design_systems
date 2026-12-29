@@ -38,6 +38,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             TermMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -57,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands shown inside the menu.
+- `items`: Commands shown inside the menu. `checked` marks the one in force.
 - `anchorBuilder`: Builds the open button.
 - `semanticLabel`: Names the menu.
 

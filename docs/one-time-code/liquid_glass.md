@@ -60,7 +60,7 @@ void main() => runApp(
 - `onChanged`: Called with the code as it changes.
 - `onCompleted`: Called once each time every box is filled.
 - `verified`: Whether the code was found right: a tick shows beside the boxes.
-- `error`: Why the code was wrong; the boxes empty when it is given, and it shows below them until a character is typed.
+- `errorText`: Why the code was wrong; the boxes empty when it is given, and it shows below them until a character is typed.
 - `obscureText`: Whether the characters are hidden (a PIN).
 - `semanticLabel`: What a screen reader calls it; null: "one-time code" in the app's language.
 

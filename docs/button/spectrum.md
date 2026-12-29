@@ -60,7 +60,7 @@ void main() => runApp(
 - `icon`: An icon before the label, usually a `SpectrumIcon`.
 - `onLongPress`: Called when the button is held down.
 - `variant`: What the button is for: `accent` for the one main action of a page, `primary` and `secondary` for others, `negative` for one that deletes.
-- `fillStyle`: Filled, or with an outline.
+- `fillStyle`: Filled, or with an outline. When null, the theme's `outlinedButtons` says it.
 - `size`: How large it is, from `SpectrumSize.xs` to `SpectrumSize.xl`.
 - `pending`: Whether the action is still running. A ring takes the place of the words after a second, and presses are ignored.
 

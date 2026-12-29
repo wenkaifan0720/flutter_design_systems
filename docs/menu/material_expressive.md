@@ -38,9 +38,10 @@ class _SortFilesState extends State<SortFiles> {
         ),
         entries: [
           for (final sort in ['Name', 'Date'])
-            ExpressiveMenuItem(
+            ExpressiveMenuRadioItem(
               Text(sort),
-              onPressed: () => setState(() => order = sort),
+              selected: order == sort,
+              onSelected: () => setState(() => order = sort),
             ),
         ],
       ),
@@ -60,7 +61,7 @@ void main() => runApp(
 ## Parameters
 
 - `builder`: Builds a trigger with the menu controller.
-- `entries`: Commands shown in display order.
+- `entries`: Commands shown in display order. An `ExpressiveMenuRadioItem` is a choice, and `selected` marks the one in force.
 - `label`: Names the menu.
 - `matchAnchorWidth`: Matches the panel to the trigger width.
 

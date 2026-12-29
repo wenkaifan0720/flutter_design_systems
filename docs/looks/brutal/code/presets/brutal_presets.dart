@@ -87,8 +87,8 @@ const brutalPresets = <BrutalPreset>[
     id: 'building_blocks',
     name: 'Building blocks',
     description:
-        'A box of toy bricks: white pieces with small round corners and a '
-        'short black shadow on a pale coloured page.',
+        'A box of toy bricks: pieces with small round corners and a short '
+        'black shadow on a pale coloured page.',
     style: buildingBlocksStyle,
     colors: buildingBlocksColors,
     palettes: buildingBlocksPalettes,

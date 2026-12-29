@@ -1,6 +1,6 @@
 # Default, a preset of Cyberpunk
 
-Cyberpunk for Flutter: controls cut like a cyberdeck, flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours.
+Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours.
 
 - Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`

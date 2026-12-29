@@ -50,7 +50,7 @@ Default is the package’s own. The others are Dart code to copy into the app: [
 - [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): A brand's own typefaces and green, a setback fret, a wider main button.
 - [Deco office](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/deco_office.md): The quietest lacquer, for tools: slate and pewter, plain strings, square notched corners, small square switches, no motion.
 - [Silver](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/silver.md): Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
-- [Ocean Drive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/ocean_drive.md): The hotels at the beach of Miami: pastel walls and awnings by day, the same stepped lines in neon by night.
+- [Ocean Drive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/ocean_drive.md): The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode.
 
 Salon, as an example:
 

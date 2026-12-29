@@ -35,7 +35,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
       const Text('Call starts'),
       GlassDatePicker(
         semanticLabel: 'Call starts',
-        mode: GlassDateWheelMode.dateAndTime,
+        mode: GlassDatePickerMode.dateAndTime,
         value: starts,
         firstDate: DateTime(2026, 11),
         lastDate: DateTime(2026, 12, 31),
@@ -54,12 +54,12 @@ void main() => runApp(
 
 ## Parameters
 
-- `mode`: A day (`GlassDateWheelMode.date`), a time, or a day and a time.
+- `mode`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `value`: The chosen day and time.
 - `onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
 - `firstDate`: The earliest day the calendar offers.
 - `lastDate`: The latest day the calendar offers.
-- `use24HourFormat`: A 24-hour clock; null: the platform's choice.
+- `alwaysUse24HourFormat`: A 24-hour clock; null: the platform's choice.
 - `semanticLabel`: What a screen reader calls it, as the label beside it reads.
 
 API: [GlassDatePicker](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDatePicker-class.html)

@@ -8,13 +8,13 @@
   <title>Adobe Spectrum · Flutter Design Systems</title>
   <meta name="description" content="Explore Flutter components and examples in Adobe Spectrum.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../phone.css?v=104be1ca22352">
   <script defer src="../../phone.js?v=7ade1d553f091"></script>
-  <script defer src="../../gallery.js?v=3172a299f7029"></script>
+  <script defer src="../../gallery.js?v=0c2022b9be7c9"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/spectrum" data-default-look="ant" data-fixed-look="spectrum" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="looks/spectrum" data-default-look="ant" data-fixed-look="spectrum" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -65,7 +65,7 @@ SpectrumThemeData.light(accentColor: <span class="hljs-keyword">const</span> Col
 <div class="rows gallery-rows"><div class="prow" hidden><span class="prow-label" id="label-gallery-style">Style</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-style" data-set="preset"></div><a class="preset-link" href="../../presets/">About this style</a></div><div class="prow" hidden><span class="prow-label" id="label-gallery-palette">Palette</span><div class="chips" role="radiogroup" aria-labelledby="label-gallery-palette" data-set="palette"></div></div><div class="prow"><span class="prow-label" id="label-brightness">Brightness</span><div><div class="segc" role="radiogroup" aria-labelledby="label-brightness" data-set="brightness"><button type="button" class="opt" role="radio" data-value="day" aria-checked="false" tabindex="0"><span class="lbl" data-t="Light">Light</span></button><button type="button" class="opt" role="radio" data-value="night" aria-checked="false" tabindex="-1"><span class="lbl" data-t="Dark">Dark</span></button></div></div></div></div>
 <div class="preset-pair"><figure><figcaption>Default</figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Default Stint workspace"></iframe></div></div></div></figure>
 <figure><figcaption id="preset-name"></figcaption><div class="mini-place"><div class="mini-app" aria-busy="true"><div class="frame"><iframe title="Selected preset in Stint"></iframe></div></div></div></figure></div>
-<ul class="style-credits"><li><a href="../../presets/spectrum/editing_suite/">Editing suite</a>, after <a href="https://github.com/adobe/spectrum-css">the first Spectrum&nbsp;<span aria-hidden="true">↗</span></a> (Apache-2.0)</li></ul>
+<ul class="style-credits"><li data-style="editing_suite"><a href="../../presets/spectrum/editing_suite/">Editing suite</a>, after <a href="https://github.com/adobe/spectrum-css">the first Spectrum&nbsp;<span aria-hidden="true">↗</span></a> (Apache-2.0)</li></ul>
 <p><a class="second-link" id="gallery-stint" href="../../stint/?look=spectrum">Open this style in Stint →</a></p>
 <h3>Use this preset</h3><pre tabindex="0"><code id="preset-code"></code></pre><template data-sample="default/preset">import &#39;package:spectrum_ui&#47;<wbr>spectrum_ui.dart&#39;;
 
@@ -329,7 +329,7 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
     disabledFill: gray[100],
     line: gray[300],
   );
-  &#47;&#47; What is chosen: a full plate, dark by day and light by night.
+  &#47;&#47; What is chosen: a full plate, dark in light mode and light in dark mode.
   T? chosen&lt;T&gt;(Set&lt;WidgetState&gt; states, T value) =&gt;
       states.contains(WidgetState.selected) ? value : null;
   final plate = SpectrumStyle(
@@ -352,6 +352,12 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
       menu: 4,
       panel: 4,
     ),
+    &#47;&#47; Only the button that decides is filled; the others have a line.
+    outlinedButtons: const {
+      SpectrumButtonVariant.primary,
+      SpectrumButtonVariant.secondary,
+      SpectrumButtonVariant.negative,
+    },
     segmentedStyle: plate,
     toggleButtonStyle: plate,
     &#47;&#47; Cards and lists are sunk into their panel, with a line and no shadow.

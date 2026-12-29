@@ -45,7 +45,7 @@ Default is the package’s own. The others are Dart code to copy into the app: [
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/default.md): Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
 - [Soft shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/soft_shell.md): A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and two-line controls.
-- [Phosphor](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/phosphor.md): One glowing colour on a black tube, and by day the printer's green paper: heavy frames, bigger letters, a steady block cursor and no second hue anywhere.
+- [Phosphor](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/phosphor.md): One glowing colour on a black tube in dark mode, the printer's paper with green bars in light mode: heavy frames, bigger letters, a steady block cursor and no second hue anywhere.
 - [Operator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/operator.md): A dense console: double-line frames, an underline cursor, small type on tight lines and a 44-point finger floor.
 - [BBS](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/bbs.md): A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars and bigger letters.
 - [Modern TUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/modern_tui.md): Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor and two-line controls.

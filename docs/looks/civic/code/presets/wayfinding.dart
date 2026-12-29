@@ -1,6 +1,6 @@
 // Wayfinding: Civic as the signs of an airport. A yellow band with black words over every page, the main button black
-// with yellow words by day and yellow with black words by night, square plates without an edge under them, solid status
-// tags, a heavy bar beside a notice, and Overpass, drawn after the letters of road signs.
+// with yellow words in light mode and yellow with black words in dark mode, square plates without an edge under them,
+// solid status tags, a heavy bar beside a notice, and Overpass, drawn after the letters of road signs.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -42,7 +42,8 @@ const _yellow = Color(0xFFFFD100), _black = Color(0xFF111111);
 CivicThemeData _style(CivicThemeData base) {
   final night = base.isDark;
   // Its own signs are yellow with black words, and black with yellow ones. In
-  // another palette they are painted in its colour by day and lit in it by night.
+  // another palette they are painted in its colour in light mode and lit in it in
+  // dark mode.
   final own = base.action == (night ? _yellow : _black);
   final sign = own ? _yellow : base.action;
   final onSign = own || night ? _black : base.onAction;
@@ -78,7 +79,7 @@ CivicThemeData _style(CivicThemeData base) {
     actionEdge: base.action,
     buttonEdge: base.buttonFill,
     secondaryEdge: second,
-    // A black line under the yellow band by day. Elsewhere the line would have
+    // A black line under the yellow band in light mode. Elsewhere the line would have
     // the band's own colour, and the page's name would stand high in it: none.
     topBarStyle: CivicStyle.from(
       backgroundColor: sign,

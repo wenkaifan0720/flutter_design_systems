@@ -38,6 +38,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             PixelMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -62,7 +63,7 @@ void main() => runApp(
 ## Parameters
 
 - `builder`: Draws the key that opens it; the key calls the anchor's `toggle`.
-- `entries`: The rows, `PixelMenuEntry`s: a label and what a press runs (with none, the row is off), with a shortcut, a leading glyph, a check or the danger colour; `PixelMenuEntry.divider()` between groups.
+- `entries`: The rows, `PixelMenuEntry`s: a label and what a press runs (with none, the row is off), with a shortcut, a leading glyph, a check or the danger colour; `PixelMenuEntry.divider()` between groups. `checked` marks the one in force.
 - `semanticLabel`: What a screen reader calls the menu.
 - `style`: Overrides for the window and its rows, over the theme's `menuStyle`.
 

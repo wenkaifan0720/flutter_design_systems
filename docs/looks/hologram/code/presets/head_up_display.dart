@@ -1,6 +1,8 @@
 // Head-up display: a pilot's instruments in light on the windscreen, and nothing round them. One thin line in one
-// green, square corners, no plane, no raster and no light rising; a card has no outline, only what one can press has.
-// By day it is the same drawing in deep green ink on a pale sky. Its words are set in B612, a typeface drawn for cockpit screens (SIL Open Font License 1.1).
+// green, square corners, no plane, no raster and no light rising; a card has no outline, and what one can press or
+// type in has a bracket at each corner, as a target in the sight has.
+// In light mode it is the same drawing in deep green ink on a pale sky. Its words are set in B612, a typeface drawn for
+// cockpit screens (SIL Open Font License 1.1).
 import 'package:hologram_ui/hologram_ui.dart';
 
 /// Head-up display in light or dark mode, in its own green or in [colors].
@@ -38,6 +40,7 @@ HologramThemeData headUpDisplay(
       rise: 0,
       bloom: .6,
       depth: 0,
+      outline: 0,
     ),
     controlRadius: 0,
     panelRadius: 0,

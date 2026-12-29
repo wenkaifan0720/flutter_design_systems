@@ -37,11 +37,11 @@ class _FindCommandState extends State<FindCommand> {
           commands: [
             GlassCommand(
               label: 'Review note',
-              onSelected: () => setState(() => reviewed = true),
+              onPressed: () => setState(() => reviewed = true),
             ),
             GlassCommand(
               label: 'Reset note',
-              onSelected: () => setState(() => reviewed = false),
+              onPressed: () => setState(() => reviewed = false),
             ),
           ],
         ),

@@ -67,6 +67,7 @@ void main() => runApp(
 
 ## Parameters
 
+- `value`: The one in force, marked in the list.
 - `items`: The menu rows, including their labels and callbacks.
 - `semanticLabel`: Names the list of commands.
 - `head`: Optional heading set above the rows.

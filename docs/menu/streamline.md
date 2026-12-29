@@ -37,6 +37,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             StreamlineMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -60,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu.
+- `entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
 - `builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
 - `semanticLabel`: Names the menu for a screen reader.
 

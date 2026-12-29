@@ -278,10 +278,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
   final finish = unlessDisabled(colors.onSuccess);
   final link = unlessDisabled(colors.primaryText);
   final frame = MinimalStyle(side: edge);
-  final chosen = TextStyle(
-    fontWeight: FontWeight.w600,
-    foreground: Paint()..color = colors.foreground,
-  );
+  const chosen = TextStyle(fontWeight: FontWeight.w600);
   // At least this tall: a text area grows past it.
   final field = MinimalStyle(
     side: edge,
@@ -361,11 +358,14 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
               : colors.muted,
         ),
       ),
-      // The orange is the line's: a paint of their own keeps the words in ink.
+      // The line under the current tab is orange, its words in ink.
       tabBar: MinimalStyle(
-        foregroundColor: WidgetStateProperty.resolveWith(
+        side: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? Color(dark ? 0xFFF78166 : 0xFFE36209)
+              ? BorderSide(
+                  color: Color(dark ? 0xFFF78166 : 0xFFE36209),
+                  width: 2,
+                )
               : null,
         ),
         textStyle: WidgetStateProperty.resolveWith(

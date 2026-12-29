@@ -8,13 +8,13 @@
   <title>Art Deco · Flutter Design Systems</title>
   <meta name="description" content="Explore Flutter components and examples in Art Deco.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../phone.css?v=104be1ca22352">
   <script defer src="../../phone.js?v=7ade1d553f091"></script>
-  <script defer src="../../gallery.js?v=3172a299f7029"></script>
+  <script defer src="../../gallery.js?v=0c2022b9be7c9"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/lacquer" data-default-look="ant" data-fixed-look="lacquer" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="looks/lacquer" data-default-look="ant" data-fixed-look="lacquer" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1073,11 +1073,11 @@ LacquerThemeData silver(Brightness brightness) {
             lineOnLacquer: const Color(0xFFC3C8CE),
           ),
   );
-}</template><template data-recipe="ocean_drive">&#47;&#47;&#47; Ocean Drive: the hotels at the beach of Miami. By day three pastels, painted
-&#47;&#47;&#47; walls, cream panels and awnings, with three strips round every panel; by
-&#47;&#47;&#47; night the building goes dark, its stepped outline is a neon tube and the
-&#47;&#47;&#47; small signs have another gas. Titles and figures in Poiret One, deep
-&#47;&#47;&#47; steps at the corners, buttons with round ends.
+}</template><template data-recipe="ocean_drive">&#47;&#47;&#47; Ocean Drive: the hotels at the beach of Miami. In light mode three pastels,
+&#47;&#47;&#47; painted walls, cream panels and awnings, with three strips round every panel;
+&#47;&#47;&#47; in dark mode the stepped outline is a neon tube that lights the wall round
+&#47;&#47;&#47; it, and the small signs have another gas. Titles and figures in Poiret One,
+&#47;&#47;&#47; deep steps at the corners, buttons with round ends.
 LacquerThemeData oceanDrive(
   Brightness brightness, [
   OceanDrive hotel = OceanDrive.flamingo,
@@ -1103,6 +1103,7 @@ LacquerThemeData oceanDrive(
           metal: hotel.tube,
           onMetal: hotel.street,
           lacquer: hotel.plate,
+          shagreen: hotel.tube,
           onLacquer: const Color(0xFFFFF6F2),
           lineOnLacquer: Color.lerp(hotel.tube, const Color(0xFFFFFFFF), 0.5),
           ebony: lit(0.08),
@@ -1123,6 +1124,8 @@ LacquerThemeData oceanDrive(
           metal: hotel.strips,
           onMetal: const Color(0xFFFFFDF8),
           lacquer: hotel.paint,
+          shagreen: hotel.strips,
+          focusOverlay: hotel.strips,
           onLacquer: hotel.onPaint,
           lineOnLacquer: Color.lerp(hotel.paint, hotel.onPaint, 0.65),
           eggshell: const Color(0xFFFFF6E6),
@@ -1167,6 +1170,22 @@ LacquerThemeData oceanDrive(
       polish: 0,
     ),
   ).copyWith(
+    &#47;&#47; The tube lights the wall round a card; in light mode the sun lays a soft
+    &#47;&#47; shade.
+    cardStyle: LacquerStyle(
+      shadows: WidgetStatePropertyAll([
+        night
+            ? BoxShadow(
+                color: hotel.tube.withValues(alpha: 0.38),
+                blurRadius: 18,
+              )
+            : BoxShadow(
+                color: hotel.strips.withValues(alpha: 0.22),
+                blurRadius: 18,
+                offset: const Offset(0, 4),
+              ),
+      ]),
+    ),
     appBarStyle: bar,
     navigationStyle: bar,
     buttonStyle: round,

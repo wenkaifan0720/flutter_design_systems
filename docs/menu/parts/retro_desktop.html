@@ -1,6 +1,6 @@
 <section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -39,9 +39,9 @@
       mainAxisSize: MainAxisSize.min,
       children: [
         RetroDesktopMenuAnchor&lt;<span class="hljs-built_in">String</span>&gt;(
-          items: <span class="hljs-keyword">const</span> [
-            RetroDesktopMenuItem(<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Name'</span>),
-            RetroDesktopMenuItem(<span class="hljs-string">'Date'</span>, <span class="hljs-string">'Date'</span>),
+          items: [
+            <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
+              RetroDesktopMenuItem(sort, sort, selected: order == sort),
           ],
           builder: (_, open) =&gt;
               RetroDesktopButton(Text(<span class="hljs-string">'Sort files'</span>), onPressed: open),
@@ -64,5 +64,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;retro_desktop_ui&#47;latest&#47;retro_desktop_ui&#47;RetroDesktopMenuAnchor-class.html">RetroDesktopMenuAnchor API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>Typed values and visible names.</dd></div><div><dt><code>builder</code></dt><dd>Builds the trigger around the supplied open callback.</dd></div><div><dt><code>on<wbr>Selected</code></dt><dd>Receives the chosen sort order.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>Typed values and visible names. <code>selected</code> marks the one in force.</dd></div><div><dt><code>builder</code></dt><dd>Builds the trigger around the supplied open callback.</dd></div><div><dt><code>on<wbr>Selected</code></dt><dd>Receives the chosen sort order.</dd></div></dl>
 </section>

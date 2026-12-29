@@ -64,7 +64,7 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
     disabledFill: gray[100],
     line: gray[300],
   );
-  // What is chosen: a full plate, dark by day and light by night.
+  // What is chosen: a full plate, dark in light mode and light in dark mode.
   T? chosen<T>(Set<WidgetState> states, T value) =>
       states.contains(WidgetState.selected) ? value : null;
   final plate = SpectrumStyle(
@@ -87,6 +87,12 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
       menu: 4,
       panel: 4,
     ),
+    // Only the button that decides is filled; the others have a line.
+    outlinedButtons: const {
+      SpectrumButtonVariant.primary,
+      SpectrumButtonVariant.secondary,
+      SpectrumButtonVariant.negative,
+    },
     segmentedStyle: plate,
     toggleButtonStyle: plate,
     // Cards and lists are sunk into their panel, with a line and no shadow.
@@ -107,7 +113,7 @@ SpectrumThemeData editingSuite(Brightness brightness, {SpectrumHue? accent}) {
 }
 
 // The greys from 25 to 1000. The first ones are what lists and fields are sunk
-// into: darker than a panel by night.
+// into: darker than a panel in dark mode.
 const _lightGrays = [
   0xFFFFFFFF, 0xFFFAFAFA, 0xFFF5F5F5, //
   0xFFDEDEDE, 0xFFD1D1D1, 0xFFB8B8B8, 0xFF9E9E9E, 0xFF808080, //

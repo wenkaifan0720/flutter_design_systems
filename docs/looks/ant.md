@@ -123,7 +123,7 @@ void main() => runApp(
 Default is the package’s own. The others are Dart code to copy into the app: [`presets/ant_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/presets/ant_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/default.md): An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
-- [Picture book](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/picture_book.md): After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper by day and in chalk by night, and cut out with a hard shadow.
+- [Picture book](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/picture_book.md): After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper in light mode and in chalk in dark mode, and cut out with a hard shadow.
 
 Picture book, as an example:
 

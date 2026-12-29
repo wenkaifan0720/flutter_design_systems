@@ -21,7 +21,7 @@ export 'studio_press.dart';
 /// Comic's own print: its style as it is, in Offset.
 const ComicPreset comicOwn = ComicPreset(
   name: "Comic's own",
-  description: 'The Sunday edition by day and the night issue by night: a technical pen, Ben-Day dots and square panels.',
+  description: 'The Sunday edition in light mode, the night issue in dark mode: a technical pen, Ben-Day dots and square panels.',
   palette: ComicThemeData.defaultPalette,
   style: _own,
 );

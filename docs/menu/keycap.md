@@ -38,6 +38,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             RawMenuEntry(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -63,7 +64,7 @@ void main() => runApp(
 
 - `builder`: Draws the key that opens it.
 - `semanticLabel`: The menu's name, for a screen reader.
-- `entries`: The rows.
+- `entries`: The rows. `checked` marks the one in force.
 
 API: [KeycapMenu](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapMenu-class.html)
 

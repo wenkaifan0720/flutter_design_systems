@@ -17,7 +17,7 @@ void main() => runApp(
 /// Picture book: after Ant Design's Illustration theme. Cards, buttons and
 /// fields are drawn with one pen of 3, round at the corners, and lie on the page
 /// as cut paper does, with a hard shadow. Green for the main action, with dark
-/// words, on cream and pink paper; by night the pen is chalk on a blue page.
+/// words, on cream and pink paper; in dark mode the pen is chalk on a blue page.
 /// Words in Nunito.
 AntThemeData pictureBook(
   Brightness brightness, {
@@ -54,7 +54,7 @@ AntThemeData pictureBook(
       container: Color(night ? 0xFF262247 : 0xFFFFFFFF),
       elevated: Color(night ? 0xFF2E2955 : 0xFFFFFFFF),
       sider: Color(night ? 0xFF1E1A3A : 0xFFFFE3EE),
-      // By night a filled piece (a lit row, a label not chosen, a tour's
+      // In dark mode a filled piece (a lit row, a label not chosen, a tour's
       // dots) is a lighter blue: a phone's own would be holes in the page.
       fill: night ? const Color(0xFF5A5388) : null,
       fillSecondary: night ? const Color(0xFF464073) : null,
@@ -97,7 +97,6 @@ AntThemeData pictureBook(
       EdgeInsets.symmetric(horizontal: 12, vertical: 7),
     ),
   );
-  const pink = WidgetStatePropertyAll(Color(0xFFFFE3EE));
   final sheet = AntStyle(side: line, shadows: cut(4));
   return base.copyWith(
     desktop: drawn(base.desktop, phone: false),
@@ -130,13 +129,9 @@ AntThemeData pictureBook(
     chatBubbleStyle: flat,
     senderStyle: sheet,
     boardStyle: flat,
-    // By day the side bar is a light one: AntSider and AntMenu take dark: false.
-    siderStyle: night ? null : const AntStyle(backgroundColor: pink),
+    // The chosen place has ink words on its pale green.
     menuStyle: night
         ? null
-        : const AntStyle(
-            backgroundColor: pink,
-            foregroundColor: WidgetStatePropertyAll(ink),
-          ),
+        : const AntStyle(foregroundColor: WidgetStatePropertyAll(ink)),
   );
 }

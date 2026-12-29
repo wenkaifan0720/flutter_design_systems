@@ -75,7 +75,7 @@ const keycapPresets = <KeycapPreset>[
     id: 'low_profile',
     name: 'Low profile',
     description:
-        "A laptop's flat keys in a silver case, a green key and, by night, "
+        "A laptop's flat keys in a silver case, a green key and, in dark mode, "
         'every legend lit through in white.',
     style: lowProfileStyle,
     palette: lowProfilePalette,

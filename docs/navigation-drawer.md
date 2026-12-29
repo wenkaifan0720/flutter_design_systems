@@ -37,7 +37,6 @@ class _SwitchDestinationState extends State<SwitchDestination> {
       children: [
         AntSider(
           child: AntMenu<String>(
-            dark: true,
             value: selected,
             onChanged: (next) => setState(() => selected = next),
             items: const [
@@ -73,7 +72,7 @@ void main() => runApp(
 - `collapsed`: Whether it is drawn in.
 - `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
 - `width`: How wide it is.
-- `dark`: Whether it is dark, in a light app too.
+- `dark`: Whether its words are white, in a light app too. When null, its ground says it.
 - `header`: What stands over the menu and does not scroll: the app's sign.
 - `footer`: What stands under the menu and does not scroll.
 
@@ -86,7 +85,7 @@ API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui
 - `onChanged`: Called with the place chosen; null turns the menu off.
 - `mode`: How it lies.
 - `collapsed`: Whether only its icons show, in a column 80 wide. A name opens its places beside it then.
-- `dark`: Whether it stands on deep blue.
+- `dark`: Whether its words are white. When null, it goes with the `AntSider` round it.
 - `initiallyOpen`: The names whose places show at first; those over `value` when null.
 
 API: [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html)

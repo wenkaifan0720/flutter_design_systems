@@ -37,6 +37,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             AntDropdownItem(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -60,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows, in order.
+- `items`: The rows, in order. `checked` marks the one in force.
 - `builder`: Draws what opens it.
 - `alignEnd`: Whether its end stands under the end of what opened it, for a button at the end of a row.
 - `semanticLabel`: What a screen reader calls the list.

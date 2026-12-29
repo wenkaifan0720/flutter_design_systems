@@ -1,6 +1,6 @@
 # Blueprint, a preset of Sketch
 
-Chalk on a blueprint by night, a whiteprint by day: a grid, long runs past the corners, dashed fills.
+A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, long runs past the corners, dashed fills.
 
 - Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`

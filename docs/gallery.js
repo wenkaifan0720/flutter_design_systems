@@ -6,10 +6,14 @@ const paletteGroup = document.querySelector('#styles [data-set="palette"]');
 const modeGroup = document.querySelector('#styles [data-set="brightness"]');
 const pairs = [...document.querySelectorAll('.mini-app iframe')];
 const boxOf = frame => frame.closest('.mini-app');
+const credits = [...document.querySelectorAll('.style-credits li')];
 const phones = new Map(pairs.map(frame => [boxOf(frame).parentElement, drawnPhone(boxOf(frame))]));
+// Beside the default first stands a style that one can tell from it there.
+const others = appearance.styles.slice(1).map(([id]) => id);
+const first = others.find(id => !appearance.alike.includes(id)) || others[0];
 const chosen = {
   preset: fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})),
-    styleNow(appearance, params.get('preset')) || appearance.styles[1]?.[0]),
+    styleNow(appearance, params.get('preset')) || first),
   palette: params.get('palette'),
   theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
 };
@@ -24,6 +28,7 @@ function showGallery() {
   const options = {look:id, preset, palette, theme, brightness:theme};
   setLook(id, options);
   document.querySelector('#preset-name').textContent = appearance.styles.find(([id]) => id === preset)[1];
+  for (const credit of credits) credit.hidden = credit.dataset.style !== preset;
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
   document.querySelector('#gallery-stint').href = withReaderMode(app);

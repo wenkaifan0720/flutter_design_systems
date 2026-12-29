@@ -39,7 +39,7 @@ class _SortFilesState extends State<SortFiles> {
             GlassMenuItem(
               label: sort,
               checked: order == sort,
-              onSelected: () => setState(() => order = sort),
+              onPressed: () => setState(() => order = sort),
             ),
         ],
         child: const Padding(
@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: The rows.
+- `items`: The rows. `checked` marks the one in force.
 - `fixedOrder`: Keeps the rows from the top down where the menu opens upwards. Without it the first row is the one nearest the button, on phones and iPads.
 - `child`: What is on the button.
 - `semanticLabel`: What a screen reader calls the button and the menu.

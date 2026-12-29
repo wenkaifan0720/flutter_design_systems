@@ -53,6 +53,7 @@ class _SortFilesState extends State<SortFiles> {
             for (final sort in ['Name', 'Date'])
               HyperMenuEntry(
                 label: sort,
+                checked: order == sort,
                 onPressed: () => setState(() => order = sort),
               ),
           ],
@@ -77,7 +78,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu.
+- `entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu. `checked` marks the one in force.
 - `builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
 - `semanticLabel`: The name of the menu, for a screen reader.
 - `style`: The feel for this menu: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.

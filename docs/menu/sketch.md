@@ -36,6 +36,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             SketchMenuItem(
               label: sort,
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -57,7 +58,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: What it holds.
+- `items`: What it holds. `checked` marks the one in force.
 - `builder`: The key that opens it: given the toggle and whether it is open.
 - `semanticLabel`: What a screen reader calls the menu.
 - `alignEnd`: Whether it lines up with the key's end rather than its start.

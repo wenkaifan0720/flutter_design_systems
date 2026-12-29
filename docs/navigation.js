@@ -297,6 +297,7 @@ function appearanceOptions(option, all = {}) {
     pairs: part('stylePairs') || {},
     dark: part('stylesDark') || [],
     darkFoot: part('stylesDarkFoot') || [],
+    alike: part('stylesAlike') || [],
     renamed: part('renamedStyles') || {},
   };
 }

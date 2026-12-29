@@ -8,11 +8,11 @@
   <title>Menu in Minimal · Flutter Design Systems</title>
   <meta name="description" content="A menu is a list of commands or choices that opens from a button.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
-  <script defer src="../../site.js?v=95631f0e2209b"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
+  <script defer src="../../site.js?v=47e7872843232"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -55,7 +55,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="minimal" data-own><section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note">The button shows the current order and carries the accessible name Sort files.</p>
   <div class="workbench">
@@ -122,7 +122,7 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;minimal_ui&#47;latest&#47;minimal_ui&#47;MinimalMenu-class.html">MinimalMenu API ↗</a></div>
-  <dl><div><dt><code>icon</code></dt><dd>Glyph on the built-in menu button.</dd></div><div><dt><code>text</code></dt><dd>Shows the current sort order on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Accessible name for the sort action.</dd></div><div><dt><code>items</code></dt><dd>Commands in display order.</dd></div></dl>
+  <dl><div><dt><code>icon</code></dt><dd>Glyph on the built-in menu button.</dd></div><div><dt><code>text</code></dt><dd>Shows the current sort order on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>Accessible name for the sort action.</dd></div><div><dt><code>items</code></dt><dd>Commands in display order. <code>selected</code> marks the one in force.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> Enter or Space opens the menu. Up and Down go through it, a letter goes to the next command that begins with it, Enter runs one, and Escape closes the menu. The focus goes back to the button.</li>

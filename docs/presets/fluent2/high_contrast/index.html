@@ -8,14 +8,14 @@
   <title>High contrast, a preset of Fluent · Flutter Design Systems</title>
   <meta name="description" content="For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../site.css?v=f9e4b300b9911">
+  <script defer src="../../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
   <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
   <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/fluent2/high_contrast" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../../" data-page="presets/fluent2/high_contrast" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -65,91 +65,9 @@ Fluent2ThemeData themeFor(Brightness brightness) =&gt;
   ),
 );
 
-<span class="hljs-keyword">const</span> _black = Color(<span class="hljs-number">0xFF000000</span>), _white = Color(<span class="hljs-number">0xFFFFFFFF</span>);
-
-<span class="hljs-keyword">const</span> _bright = Color(<span class="hljs-number">0xFF1AEBFF</span>);
-
-<span class="hljs-keyword">const</span> _link = Color(<span class="hljs-number">0xFFFFFF00</span>);
-
-<span class="hljs-keyword">const</span> _off = Color(<span class="hljs-number">0xFF3FF23F</span>);
-
-<span class="hljs-keyword">const</span> _pointed = Color(<span class="hljs-number">0xFF00363C</span>), _chosen = Color(<span class="hljs-number">0xFF00545E</span>);
-
 <span class="hljs-comment">/// <span class="markdown">High contrast, the same in both brightnesses.</span></span>
-Fluent2ThemeData highContrastTheme([Brightness? _]) {
-  <span class="hljs-keyword">final</span> base = Fluent2ThemeData.lapis(Brightness.dark);
-  <span class="hljs-keyword">return</span> base.copyWith(
-    colors: Fluent2Colors.fromMap({
-      <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> MapEntry(key: token, value: own)
-          <span class="hljs-keyword">in</span> base.colors.toMap().entries)
-        token: _tokens[token] ?? _colorOf(token) ?? own,
-    }),
-    background: _black,
-    shadows: Fluent2Shadows.flat,
-    brandShadows: Fluent2Shadows.flat,
-    solidAcrylic: <span class="hljs-keyword">true</span>,
-    acrylic: base.acrylic.copyWith(fallback: _black),
-    components: Fluent2ComponentThemes(
-      badge: <span class="hljs-keyword">const</span> Fluent2Style(
-        backgroundColor: WidgetStatePropertyAll(_white),
-        foregroundColor: WidgetStatePropertyAll(_black),
-      ),
-      <span class="hljs-comment">// A sheet stands on black like its page, so a line says where it begins.</span>
-      bottomSheet: <span class="hljs-keyword">const</span> Fluent2Style(
-        sideColor: WidgetStatePropertyAll(_white),
-      ),
-      listItem: Fluent2Style(
-        foregroundColor: WidgetStateProperty.resolveWith(
-          (states) =&gt; states.contains(WidgetState.selected) ? _bright : <span class="hljs-keyword">null</span>,
-        ),
-      ),
-    ),
-  );
-}
-
-<span class="hljs-comment">/// <span class="markdown">The colour of a token by its name: what it colours, and whether that is</span></span>
-<span class="hljs-comment">/// <span class="markdown">under the pointer, pressed or chosen. Null for a shadow.</span></span>
-Color? _colorOf(<span class="hljs-built_in">String</span> token) {
-  <span class="hljs-built_in">bool</span> has(<span class="hljs-built_in">String</span> <span class="hljs-keyword">part</span>) =&gt; token.contains(<span class="hljs-keyword">part</span>);
-  <span class="hljs-keyword">final</span> pointed = has(<span class="hljs-string">'Hover'</span>) || has(<span class="hljs-string">'Pressed'</span>);
-  <span class="hljs-keyword">final</span> chosen = has(<span class="hljs-string">'Selected'</span>) || has(<span class="hljs-string">'Active'</span>) || has(<span class="hljs-string">'compound'</span>);
-  <span class="hljs-keyword">if</span> (has(<span class="hljs-string">'Shadow'</span>) || has(<span class="hljs-string">'Overlay'</span>)) <span class="hljs-keyword">return</span> <span class="hljs-keyword">null</span>;
-  <span class="hljs-keyword">if</span> (has(<span class="hljs-string">'Link'</span>)) <span class="hljs-keyword">return</span> _link;
-  <span class="hljs-keyword">if</span> (has(<span class="hljs-string">'Background'</span>)) {
-    <span class="hljs-keyword">if</span> (has(<span class="hljs-string">'compound'</span>)) <span class="hljs-keyword">return</span> _bright;
-    <span class="hljs-keyword">return</span> pointed
-        ? _pointed
-        : chosen
-        ? _chosen
-        : _black;
-  }
-  <span class="hljs-keyword">if</span> (has(<span class="hljs-string">'Disabled'</span>)) <span class="hljs-keyword">return</span> _off;
-  <span class="hljs-keyword">return</span> pointed || chosen ? _bright : _white;
-}
-
-<span class="hljs-comment">/// <span class="markdown">The tokens that don't go by their names.</span></span>
-<span class="hljs-keyword">const</span> _tokens = {
-  <span class="hljs-comment">// See-through, so a line behind a tab goes on under it.</span>
-  <span class="hljs-string">'transparentBackground'</span>: Color(<span class="hljs-number">0x00000000</span>),
-  <span class="hljs-comment">// The main button is white with black words, and bright under the pointer.</span>
-  <span class="hljs-string">'brandBackground'</span>: _white,
-  <span class="hljs-string">'brandBackgroundHover'</span>: _bright,
-  <span class="hljs-string">'brandBackgroundPressed'</span>: _bright,
-  <span class="hljs-string">'brandBackgroundSelected'</span>: _bright,
-  <span class="hljs-string">'neutralForegroundOnBrand'</span>: _black,
-  <span class="hljs-string">'brandBackgroundInverted'</span>: _white,
-  <span class="hljs-string">'brandForegroundOnLight'</span>: _black,
-  <span class="hljs-string">'neutralForegroundInverted'</span>: _black,
-  <span class="hljs-string">'neutralForeground1Static'</span>: _black,
-  <span class="hljs-string">'neutralBackgroundDisabled2'</span>: _off,
-  <span class="hljs-comment">// A state's fill, with black words on it.</span>
-  <span class="hljs-string">'statusSuccessBackground3'</span>: _white,
-  <span class="hljs-string">'statusWarningBackground3'</span>: _white,
-  <span class="hljs-string">'statusDangerBackground3'</span>: _white,
-  <span class="hljs-string">'neutralStrokeOnBrand'</span>: _black,
-  <span class="hljs-string">'strokeFocus1'</span>: _black,
-  <span class="hljs-string">'strokeFocus2'</span>: _bright,
-};</code></pre></div>
+Fluent2ThemeData highContrastTheme([Brightness? _]) =&gt;
+    Fluent2ThemeData.lapis(Brightness.dark).highContrast;</code></pre></div>
       <section class="preset-look more"><h2>More of Fluent</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/fluent2/default/" data-find="Default Fluent"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/fluent2-default-day.webp?v=21adbcbe49d86" data-day="../../../assets/presets/fluent2-default-day.webp?v=21adbcbe49d86" data-night="../../../assets/presets/fluent2-default-night.webp?v=59a392fdd9f10"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/fluent2/desktop/" data-find="Desktop Fluent"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/fluent2-desktop-day.webp?v=210bc1e60dd98" data-day="../../../assets/presets/fluent2-desktop-day.webp?v=210bc1e60dd98" data-night="../../../assets/presets/fluent2-desktop-night.webp?v=57d3a8b4be42d"></span><strong>Desktop</strong></a><a class="preset-tile" href="../../../presets/fluent2/portal/" data-find="Brand portal Fluent"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/fluent2-portal-day.webp?v=93f690afc76db" data-day="../../../assets/presets/fluent2-portal-day.webp?v=93f690afc76db" data-night="../../../assets/presets/fluent2-portal-night.webp?v=fe7c61d94c679"></span><strong>Brand portal</strong></a><a class="preset-tile" href="../../../presets/fluent2/desk/" data-find="Data desk Fluent"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/fluent2-desk-day.webp?v=64b8270469f37" data-day="../../../assets/presets/fluent2-desk-day.webp?v=64b8270469f37" data-night="../../../assets/presets/fluent2-desk-night.webp?v=4fbabbc5f2728"></span><strong>Data desk</strong></a><a class="preset-tile" href="../../../presets/fluent2/editorial/" data-find="Editorial Fluent"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/fluent2-editorial-day.webp?v=b48544bdc26ff" data-day="../../../assets/presets/fluent2-editorial-day.webp?v=b48544bdc26ff" data-night="../../../assets/presets/fluent2-editorial-night.webp?v=93ee87d5a9de8"></span><strong>Editorial</strong></a></div></section>
     </main>
     <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>

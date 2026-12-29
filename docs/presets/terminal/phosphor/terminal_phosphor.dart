@@ -16,8 +16,8 @@ void main() => runApp(
 const TermPreset phosphor = TermPreset(
   name: 'Phosphor',
   description:
-      "One glowing colour on a black tube, and by day the printer's green paper: heavy frames, bigger letters, a "
-      'steady block cursor and no second hue anywhere.',
+      "One glowing colour on a black tube in dark mode, the printer's paper with green bars in light mode: heavy "
+      'frames, bigger letters, a steady block cursor and no second hue anywhere.',
   palette: RawNamedPalette(
     id: 'phosphor',
     label: 'Amber',
@@ -29,7 +29,7 @@ const TermPreset phosphor = TermPreset(
   palettes: [phosphorGreen],
 );
 
-/// The second tube: green, and by day a deeper green paper.
+/// The second tube: green, and in light mode a deeper green paper.
 const RawNamedPalette phosphorGreen = RawNamedPalette(
   id: 'phosphor_green',
   label: 'Green',
@@ -95,13 +95,14 @@ TermPalette _tube({
 
 TermThemeData _style(TermThemeData base) {
   final dark = base.brightness == Brightness.dark;
-  // By day a pane is paler than the page it lies on.
-  final pane = dark
+  // In light mode the green is printed on paler paper, one line in three.
+  final paper = dark
       ? null
       : Color.lerp(base.background, const Color(0xFFFFFFFF), .62);
   return base.copyWith(
-    surface: pane,
-    paneStyle: TermStyle.from(backgroundColor: pane),
+    background: paper,
+    surface: paper,
+    pagePattern: dark ? null : TermPagePattern(color: base.background, gap: 2),
     grid: const TermGrid(fontSize: 16, lineHeight: 24),
     box: TermBoxSet.heavy,
     cursor: const TermCursor(steady: true),

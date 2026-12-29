@@ -1,6 +1,6 @@
 <section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note">Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu. On a phone it is a sheet of actions.</p>
   <div class="workbench">
@@ -42,6 +42,7 @@
           <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
             AntDropdownItem(
               label: sort,
+              checked: order == sort,
               onPressed: () =&gt; setState(() =&gt; order = sort),
             ),
         ],
@@ -66,7 +67,7 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntDropdown-class.html">AntDropdown API ↗</a></div>
-  <dl><div><dt><code>items</code></dt><dd>The rows, in order.</dd></div><div><dt><code>builder</code></dt><dd>Draws what opens it.</dd></div><div><dt><code>align<wbr>End</code></dt><dd>Whether its end stands under the end of what opened it, for a button at the end of a row.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the list.</dd></div></dl>
+  <dl><div><dt><code>items</code></dt><dd>The rows, in order. <code>checked</code> marks the one in force.</dd></div><div><dt><code>builder</code></dt><dd>Draws what opens it.</dd></div><div><dt><code>align<wbr>End</code></dt><dd>Whether its end stands under the end of what opened it, for a button at the end of a row.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the list.</dd></div></dl>
 </section><section class="reference" id="parameters-2">
   <div class="section-title"><h2>Parameters of AntContextMenu</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;ant_design_ui&#47;latest&#47;ant_design_ui&#47;AntContextMenu-class.html">AntContextMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>What can be done.</dd></div><div><dt><code>child</code></dt><dd>What it is about.</dd></div></dl>

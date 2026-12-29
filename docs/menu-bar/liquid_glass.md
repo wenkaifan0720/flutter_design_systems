@@ -39,11 +39,11 @@ class _EditNoteState extends State<EditNote> {
           items: [
             GlassMenuItem(
               label: 'Mark reviewed',
-              onSelected: () => setState(() => reviewed = true),
+              onPressed: () => setState(() => reviewed = true),
             ),
             GlassMenuItem(
               label: 'Clear review',
-              onSelected: () => setState(() => reviewed = false),
+              onPressed: () => setState(() => reviewed = false),
             ),
           ],
         ),

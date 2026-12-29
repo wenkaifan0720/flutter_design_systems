@@ -1254,10 +1254,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
   final finish = unlessDisabled(colors.onSuccess);
   final link = unlessDisabled(colors.primaryText);
   final frame = MinimalStyle(side: edge);
-  final chosen = TextStyle(
-    fontWeight: FontWeight.w600,
-    foreground: Paint()..color = colors.foreground,
-  );
+  const chosen = TextStyle(fontWeight: FontWeight.w600);
   // At least this tall: a text area grows past it.
   final field = MinimalStyle(
     side: edge,
@@ -1337,11 +1334,14 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
               : colors.muted,
         ),
       ),
-      // The orange is the line's: a paint of their own keeps the words in ink.
+      // The line under the current tab is orange, its words in ink.
       tabBar: MinimalStyle(
-        foregroundColor: WidgetStateProperty.resolveWith(
+        side: WidgetStateProperty.resolveWith(
           (states) => states.contains(WidgetState.selected)
-              ? Color(dark ? 0xFFF78166 : 0xFFE36209)
+              ? BorderSide(
+                  color: Color(dark ? 0xFFF78166 : 0xFFE36209),
+                  width: 2,
+                )
               : null,
         ),
         textStyle: WidgetStateProperty.resolveWith(
@@ -2486,8 +2486,8 @@ MinimalThemeData controlRoomStyle(MinimalThemeData palette) {
   );
 }
 
-/// The dark side of a control room, by day too: Control room over slate, the
-/// current place on a plate of the palette's colour, in a phone's bar in a
+/// The dark side of a control room, in light mode too: Control room over slate,
+/// the current place on a plate of the palette's colour, in a phone's bar in a
 /// light shade of it.
 MinimalThemeData controlRoomSide(MinimalThemeData palette) {
   final colors = palette.colors;
@@ -2779,8 +2779,9 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   );
 }
 
-/// The dark bar across the top of the window, by day too: the app's name, the
-/// search and the account stand in it. On a phone it is the page's own bar.
+/// The dark bar across the top of the window, in light mode too: the app's
+/// name, the search and the account stand in it. On a phone it is the page's own
+/// bar.
 MinimalThemeData dataCentreBar(MinimalThemeData palette) {
   final night = dataCentreColors(Brightness.dark);
   const ground = Color(0xFF0F141A);

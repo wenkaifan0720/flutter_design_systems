@@ -8,14 +8,14 @@
   <title>Wayfinding, a preset of Civic · Flutter Design Systems</title>
   <meta name="description" content="Airport signs: a yellow band with black words, square plates in black and yellow, solid tags, and the letters of road signs.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../site.css?v=f9e4b300b9911">
+  <script defer src="../../../navigation.js?v=285bacb30ebd7"></script>
   <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
   <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
   <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/civic/wayfinding" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../../" data-page="presets/civic/wayfinding" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -102,7 +102,8 @@ CivicTextTheme _signs(<span class="hljs-built_in">bool</span> night, Color secon
 CivicThemeData _style(CivicThemeData base) {
   <span class="hljs-keyword">final</span> night = base.isDark;
   <span class="hljs-comment">// Its own signs are yellow with black words, and black with yellow ones. In</span>
-  <span class="hljs-comment">// another palette they are painted in its colour by day and lit in it by night.</span>
+  <span class="hljs-comment">// another palette they are painted in its colour in light mode and lit in it in</span>
+  <span class="hljs-comment">// dark mode.</span>
   <span class="hljs-keyword">final</span> own = base.action == (night ? _yellow : _black);
   <span class="hljs-keyword">final</span> sign = own ? _yellow : base.action;
   <span class="hljs-keyword">final</span> onSign = own || night ? _black : base.onAction;
@@ -138,7 +139,7 @@ CivicThemeData _style(CivicThemeData base) {
     actionEdge: base.action,
     buttonEdge: base.buttonFill,
     secondaryEdge: second,
-    <span class="hljs-comment">// A black line under the yellow band by day. Elsewhere the line would have</span>
+    <span class="hljs-comment">// A black line under the yellow band in light mode. Elsewhere the line would have</span>
     <span class="hljs-comment">// the band's own colour, and the page's name would stand high in it: none.</span>
     topBarStyle: CivicStyle.from(
       backgroundColor: sign,

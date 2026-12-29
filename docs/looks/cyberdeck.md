@@ -1,6 +1,6 @@
 # Cyberpunk
 
-Cyberpunk for Flutter: controls cut like a cyberdeck, flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours.
+Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours.
 
 Themed: for apps with a creative or fun theme.
 
@@ -45,7 +45,7 @@ void main() => runApp(
 
 Default is the package’s own. The others are Dart code to copy into the app: [`presets/cyberdeck_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/code/presets/cyberdeck_presets.dart). Each link leads to one of them.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/cyberdeck/default.md): Cyberpunk for Flutter: controls cut like a cyberdeck, flat boxes with 45° chamfered corners, condensed capitals and corner-pip focus, dark first, in its palette or yours.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/cyberdeck/default.md): Cyberpunk for Flutter: flat boxes with corners cut at 45°, narrow capitals and small marks at the corners of what has the focus, dark at first, in its colours or yours.
 - [Quiet ops](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/cyberdeck/quiet_ops.md): A calm operations desk: small cuts, a faint dot grid, words as written.
 - [Neon line](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/cyberdeck/neon_line.md): Lit tubes after dark: glowing edges, cards held by their corner brackets, a hex grid under scanlines.
 - [Clean room](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/cyberdeck/clean_room.md): A lab console: square corners, a heavier line, no HUD layers.

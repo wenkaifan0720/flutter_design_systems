@@ -38,6 +38,7 @@ class _SortFilesState extends State<SortFiles> {
           for (final sort in ['Name', 'Date'])
             CyberdeckMenuItem(
               label: Text(sort),
+              checked: order == sort,
               onPressed: () => setState(() => order = sort),
             ),
         ],
@@ -61,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Menu entries.
+- `items`: Menu entries. `checked` marks the one in force.
 - `anchorBuilder`: Builds the button or widget that toggles the menu.
 - `controller`: Optional controller.
 - `placement`: Placement relative to the anchor.

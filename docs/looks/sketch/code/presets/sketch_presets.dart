@@ -98,8 +98,8 @@ const sketchPresets = <SketchPreset>[
     id: 'blueprint',
     name: 'Blueprint',
     description:
-        'Chalk on a blueprint by night, a whiteprint by day: a grid, long '
-        'runs past the corners, dashed fills.',
+        'A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, '
+        'long runs past the corners, dashed fills.',
     style: blueprintStyle,
     palette: blueprintPalette,
   ),

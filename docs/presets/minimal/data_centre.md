@@ -390,8 +390,9 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   );
 }
 
-/// The dark bar across the top of the window, by day too: the app's name, the
-/// search and the account stand in it. On a phone it is the page's own bar.
+/// The dark bar across the top of the window, in light mode too: the app's
+/// name, the search and the account stand in it. On a phone it is the page's own
+/// bar.
 MinimalThemeData dataCentreBar(MinimalThemeData palette) {
   final night = dataCentreColors(Brightness.dark);
   const ground = Color(0xFF0F141A);

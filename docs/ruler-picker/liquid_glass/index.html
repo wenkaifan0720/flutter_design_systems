@@ -8,11 +8,11 @@
   <title>Ruler picker in Liquid Glass · Flutter Design Systems</title>
   <meta name="description" content="A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
-  <link rel="stylesheet" href="../../site.css?v=8003d01f2e71c">
-  <script defer src="../../navigation.js?v=178c6eae8a965"></script>
-  <script defer src="../../site.js?v=95631f0e2209b"></script>
+  <link rel="stylesheet" href="../../site.css?v=f9e4b300b9911">
+  <script defer src="../../navigation.js?v=285bacb30ebd7"></script>
+  <script defer src="../../site.js?v=47e7872843232"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
+<body tabindex="-1" data-root="../../" data-page="ruler-picker" data-default-look="ant" data-fixed-look="" data-build="bc5db109b57f">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -98,7 +98,7 @@
       children: [
         Text(<span class="hljs-string">'<span class="hljs-subst">${kg.round()}</span> kg'</span>),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        GlassRuler(
+        GlassRulerPicker(
           semanticLabel: <span class="hljs-string">'Weight'</span>,
           semanticFormatterCallback: (kg) =&gt; <span class="hljs-string">'<span class="hljs-subst">${kg.round()}</span> kg'</span>,
           min: <span class="hljs-number">30</span>,
@@ -121,8 +121,8 @@
   </div>
 </section>
 <section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassRuler-class.html">GlassRuler API ↗</a></div>
-  <dl><div><dt><code>value, on<wbr>Changed</code></dt><dd>The value under the fixed place, and what is called as the scale slides; null turns the ruler off.</dd></div><div><dt><code>min, max</code></dt><dd>The values at the two ends: 30 and 200 kg.</dd></div><div><dt><code>interval</code></dt><dd>How far apart two marks are: one kilogram.</dd></div><div><dt><code>major</code></dt><dd>Every how many marks one is darker: ten.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; <code>interval</code> when null.</dd></div><div><dt><code>origin</code></dt><dd>A value marked with a dot beside the scale, as Photos marks no turn at all.</dd></div><div><dt><code>axis</code></dt><dd>Which way the scale runs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>What a screen reader hears for a value.</dd></div></dl>
+  <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassRulerPicker-class.html">GlassRulerPicker API ↗</a></div>
+  <dl><div><dt><code>value, on<wbr>Changed</code></dt><dd>The value under the fixed place, and what is called as the scale slides; null turns the ruler off.</dd></div><div><dt><code>min, max</code></dt><dd>The values at the two ends: 30 and 200 kg.</dd></div><div><dt><code>interval</code></dt><dd>How far apart two marks are: one kilogram.</dd></div><div><dt><code>major<wbr>Every</code></dt><dd>Every how many marks one is darker: ten.</dd></div><div><dt><code>step</code></dt><dd>How far an arrow key or a screen reader goes at once; <code>interval</code> when null.</dd></div><div><dt><code>origin</code></dt><dd>A value marked with a dot beside the scale, as Photos marks no turn at all.</dd></div><div><dt><code>axis</code></dt><dd>Which way the scale runs.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls it.</dd></div><div><dt><code>semantic<wbr>Formatter<wbr>Callback</code></dt><dd>What a screen reader hears for a value.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
 <li><strong>Keyboard and focus.</strong> The picker is one Tab stop. Arrow keys move one step, Page Up and Page Down a major step, Home and End to the ends; the scale glides to the new value.</li>

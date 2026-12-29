@@ -73,8 +73,9 @@ const lacquerPresets = <LacquerPreset>[
     id: 'ocean_drive',
     name: 'Ocean Drive',
     description:
-        'A pastel hotel at the beach by day, aqua, cream and flamingo with '
-        'three strips round every panel; its stepped outline in neon by night.',
+        'A hotel at the beach. In light mode aqua, cream and flamingo, with '
+        'three strips round every panel; in dark mode its stepped outline in '
+        'neon.',
     theme: oceanDrive,
   ),
 ];

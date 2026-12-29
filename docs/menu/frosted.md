@@ -36,9 +36,9 @@ class _SortFilesState extends State<SortFiles> {
             final sort = await FrostedMenu.show<String>(
               anchor,
               semanticLabel: 'Sort files',
-              items: const [
-                FrostedMenuItem('Name', Text('Name')),
-                FrostedMenuItem('Date', Text('Date')),
+              items: [
+                for (final sort in ['Name', 'Date'])
+                  FrostedMenuItem(sort, Text(sort), checked: order == sort),
               ],
             );
             if (mounted && sort != null) setState(() => order = sort);
@@ -61,7 +61,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`.
+- `items`: Commands and their return values. Each draws the widget you give it, with a sign before it as `leading`. `checked` marks the one in force.
 - `semanticLabel`: Accessible name for the menu.
 - `title`: Optional heading above the commands.
 

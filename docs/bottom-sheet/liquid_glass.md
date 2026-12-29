@@ -73,7 +73,7 @@ void main() => runApp(
 - `heights`: The heights it can rest at, each a share of the room there is, from 0 to 1; it opens at the lowest.
 - `grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
 - `grouped`: Whether what lies on it is an inset grouped list, `GlassListSection`s as a SwiftUI Form's: at the full height of the room, where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
-- `card`: The room it has in the middle of a screen that is wider.
+- `cardSize`: The room it has in the middle of a screen that is wider.
 - `semanticLabel`: What a screen reader calls it.
 
 API: [GlassSheet](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSheet-class.html)

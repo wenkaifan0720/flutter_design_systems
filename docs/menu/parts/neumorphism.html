@@ -1,6 +1,6 @@
 <section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Reopen the menu and choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -46,9 +46,13 @@
               anchor,
               anchor: box.localToGlobal(Offset.zero) &amp; box.size,
               label: <span class="hljs-string">'Sort files'</span>,
-              items: <span class="hljs-keyword">const</span> [
-                NeumorphicMenuItem(<span class="hljs-string">'Name'</span>, label: Text(<span class="hljs-string">'Name'</span>)),
-                NeumorphicMenuItem(<span class="hljs-string">'Date'</span>, label: Text(<span class="hljs-string">'Date'</span>)),
+              items: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> sort <span class="hljs-keyword">in</span> [<span class="hljs-string">'Name'</span>, <span class="hljs-string">'Date'</span>])
+                  NeumorphicMenuItem(
+                    sort,
+                    label: Text(sort),
+                    selected: order == sort,
+                  ),
               ],
             );
             <span class="hljs-keyword">if</span> (mounted &amp;&amp; sort != <span class="hljs-keyword">null</span>) setState(() =&gt; order = sort);
@@ -71,5 +75,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;neumorphism_ui&#47;latest&#47;neumorphism_ui&#47;showNeumorphicMenu.html">showNeumorphicMenu API ↗</a></div>
-  <dl><div><dt><code>anchor</code></dt><dd>Global bounds of the button that opened the menu.</dd></div><div><dt><code>items</code></dt><dd>Typed commands with visible names.</dd></div><div><dt><code>label</code></dt><dd>Accessible name for the menu.</dd></div><div><dt><code>width</code></dt><dd>Requested width of the menu.</dd></div></dl>
+  <dl><div><dt><code>anchor</code></dt><dd>Global bounds of the button that opened the menu.</dd></div><div><dt><code>items</code></dt><dd>Typed commands with visible names. <code>selected</code> marks the one in force.</dd></div><div><dt><code>label</code></dt><dd>Accessible name for the menu.</dd></div><div><dt><code>width</code></dt><dd>Requested width of the menu.</dd></div></dl>
 </section>

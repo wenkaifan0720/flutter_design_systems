@@ -31,9 +31,9 @@ class _SortFilesState extends State<SortFiles> {
     mainAxisSize: MainAxisSize.min,
     children: [
       ComicMenuAnchor<String>(
-        items: const [
-          ComicMenuItem('Name', 'Name'),
-          ComicMenuItem('Date', 'Date'),
+        items: [
+          for (final sort in ['Name', 'Date'])
+            ComicMenuItem(sort, sort, selected: order == sort),
         ],
         builder: (_, open) =>
             ComicButton(onPressed: open, child: Text('Sort files')),
@@ -54,7 +54,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `items`: Typed values and visible names.
+- `items`: Typed values and visible names. `selected` marks the one in force.
 - `builder`: Builds the trigger around the supplied open callback.
 - `onSelected`: Receives the chosen sort order.
 - `matchAnchorWidth`: Matches the panel to the trigger width.

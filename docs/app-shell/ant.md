@@ -41,7 +41,6 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
     navBar: const AntNavBar(title: Text('Workspace')),
     sider: AntSider(
       child: AntMenu<int>(
-        dark: true,
         value: selected,
         onChanged: open,
         items: [
@@ -93,7 +92,7 @@ API: [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_u
 - `collapsed`: Whether it is drawn in.
 - `onCollapsed`: Called with whether it is to be drawn in: a bar at its foot when given.
 - `width`: How wide it is.
-- `dark`: Whether it is dark, in a light app too.
+- `dark`: Whether its words are white, in a light app too. When null, its ground says it.
 - `header`: What stands over the menu and does not scroll: the app's sign.
 - `footer`: What stands under the menu and does not scroll.
 

@@ -38,7 +38,7 @@ class _SaveOptionsState extends State<SaveOptions> {
         items: [
           GlassMenuItem(
             label: 'Save a copy',
-            onSelected: () => setState(() => result = 'Copy saved'),
+            onPressed: () => setState(() => result = 'Copy saved'),
           ),
         ],
       ),

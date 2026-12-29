@@ -92,7 +92,6 @@ void main() => runApp(
 - `onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
 - `title`: Its title, in the middle of its head.
 - `actions`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar.
-- `desktopRows`: Deprecated: use GlassSizes. Whether it has the sizes of a Mac's sidebar; by the platform when null.
 - `semanticLabel`: What a screen reader calls the list of places.
 - `GlassSplitView`: Puts the sidebar beside the page on a wide window, and before it on a narrow one.
 - `GlassSplitPage`: The page of a place with a list of its own, such as Mail's: the list, and beside it what is chosen there. Both come and go with their place, as one page.

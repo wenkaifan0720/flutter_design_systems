@@ -64,7 +64,7 @@ void main() => runApp(
 - `icon`: Glyph on the built-in menu button.
 - `text`: Shows the current sort order on the button.
 - `semanticLabel`: Accessible name for the sort action.
-- `items`: Commands in display order.
+- `items`: Commands in display order. `selected` marks the one in force.
 
 API: [MinimalMenu](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalMenu-class.html)
 
