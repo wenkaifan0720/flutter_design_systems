@@ -18,7 +18,6 @@ On desktop, open the date field, then Tab into the calendar. Use the arrows to m
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

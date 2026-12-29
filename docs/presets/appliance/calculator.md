@@ -13,7 +13,7 @@ A calculator: satin putty plastic, round keys, fine parting lines, square lamps,
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Pocket calculator, a preset of Appliance.

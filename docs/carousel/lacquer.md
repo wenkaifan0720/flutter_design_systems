@@ -16,7 +16,6 @@ Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutte
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

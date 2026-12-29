@@ -14,13 +14,12 @@ A studio console: graphite plastic behind a perforated grille, a red signal, bar
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Mixing desk, a preset of Appliance.
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ApplianceThemeData themeFor(Brightness brightness) =>
     deskStyle(deskColors(brightness));

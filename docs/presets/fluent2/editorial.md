@@ -12,7 +12,7 @@ For long reading: larger type, more space, smooth corners and one deep red.
 
 ## Its code
 
-It runs as it is; give its theme to the `Fluent2App` of your app.
+It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
 
 ```dart
 // Editorial, a preset of Fluent.

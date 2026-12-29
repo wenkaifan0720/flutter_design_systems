@@ -15,7 +15,7 @@ Wayfinding signs: bold, tightly set words on a dark sign band, 36-point checks, 
 
 ## Its code
 
-It runs as it is; give its theme to the `CivicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CivicApp`.
 
 ```dart
 // Transit, a preset of Civic.

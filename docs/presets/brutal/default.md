@@ -7,7 +7,7 @@ Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square 
 
 ## Its code
 
-It runs as it is; give its theme to the `BrutalApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
 
 ```dart
 // Brutalism as it ships.

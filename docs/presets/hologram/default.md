@@ -7,7 +7,7 @@ Flutter controls drawn as projected light: one hue rising from emitter lines, li
 
 ## Its code
 
-It runs as it is; give its theme to the `HologramApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `HologramApp`.
 
 ```dart
 // Hologram as it ships.

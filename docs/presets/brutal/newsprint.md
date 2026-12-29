@@ -13,7 +13,7 @@ Ink and paper only, its identity in its colours (shown in them first): a 3 px do
 
 ## Its code
 
-It runs as it is; give its theme to the `BrutalApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
 
 ```dart
 // Newsprint, a preset of Brutalism.

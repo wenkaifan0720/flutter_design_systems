@@ -1,19 +1,21 @@
-// Seven ways to make Minimal an app's own, written with the look's public API
+// Nine ways to make Minimal an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and its own colours,
 // apart: the style (corners, lines, type, density, cards, dividers, depth,
 // icon stroke and part themes) reads colours by role only, so it lays over
 // any palette's theme (Minimal's own, an app's, a palette a demo offers), and
 // the colours give its theme in light and dark mode. The later ones leave
 // what the look itself keeps to where their idea asks for it: Bento's boxes
-// are raised and its buttons are pills, Magazine's fields are a line. Every
-// one keeps the same corner on each side, lines no heavier than 1, an icon
-// stroke Lucide cuts (1.5 to 2) and a 40 px target. Copy the one nearest your
-// brand and change what you like; none is part of the package's API.
+// are raised and its buttons are pills, Magazine's fields are a line, Swiss
+// poster and Metro map draw in lines of two pixels and more. Every one keeps
+// an icon stroke Lucide cuts (1.5 to 2) and a 40 px target. Copy the one
+// nearest your brand and change what you like; none is part of the package's
+// API.
 //
-// Magazine's headings are set in Bodoni Moda and Dairy's in Outfit, both under
-// the SIL Open Font License: copy the file and its licence from this example's
-// assets/fonts and list it under `fonts:` in your own pubspec.yaml, as this
-// example's does.
+// Magazine's headings are set in Bodoni Moda and Dairy's in Outfit, all of
+// Swiss poster in Inter Tight and all of Metro map in Cabin, each under the SIL
+// Open Font License: copy the file and its licence and list it under `fonts:`
+// in your own pubspec.yaml. The Cabin here has figures of equal width, cut from
+// its narrower widths, for clocks and columns.
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -28,6 +30,7 @@ class MinimalPreset {
     required this.colors,
     required this.style,
     this.palettes = const [],
+    this.side,
   });
 
   /// A short id (`console`).
@@ -52,11 +55,15 @@ class MinimalPreset {
   /// it.
   final List<MinimalPresetPalette> palettes;
 
+  /// Its style for the app's sidebar and tab bar over a palette's theme, where
+  /// they are not as the page is: an app wraps them in a [MinimalTheme] with it.
+  final MinimalThemeData Function(MinimalThemeData palette)? side;
+
   /// The preset in its own colours.
   MinimalThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the seven presets.
+/// The look as it ships, then the nine presets.
 const minimalPresets = <MinimalPreset>[
   MinimalPreset(
     id: 'minimal',
@@ -137,6 +144,29 @@ const minimalPresets = <MinimalPreset>[
     style: mergeStyle,
     palettes: mergePalettes,
   ),
+  MinimalPreset(
+    id: 'swiss_poster',
+    name: 'Swiss poster',
+    description:
+        'A concert poster from Zürich: one heavy grotesque set very large, a '
+        'whole side printed in one red, and a thick rule where others draw a '
+        'box.',
+    colors: swissPosterColors,
+    style: swissPosterStyle,
+    side: swissPosterSide,
+    palettes: swissPosterPalettes,
+  ),
+  MinimalPreset(
+    id: 'metro_map',
+    name: 'Metro map',
+    description:
+        'The map in the station: one thick coloured line runs past every '
+        'page, what stands on it is outlined in its colour, and a choice is a '
+        'stop.',
+    colors: metroMapColors,
+    style: metroMapStyle,
+    palettes: metroMapPalettes,
+  ),
 ];
 
 /// A palette drawn for one preset, in light and in dark mode.
@@ -189,12 +219,14 @@ class MinimalPresetPalette {
         textTertiary: page.quiet,
         surfaceInverse: page.ink,
         textInverse: page.page,
-        primaryText: page.primary,
+        primaryText: page.primaryText ?? page.primary,
         destructive: page.danger,
         destructiveText: page.danger,
         success: page.success,
         onSuccess: page.success == null ? null : const Color(0xFFFFFFFF),
         successText: page.successText,
+        warning: page.warning,
+        warningText: page.warning,
         info: page.primary,
         ring: page.primary,
         selection: page.muted,
@@ -220,10 +252,15 @@ class MinimalPresetPage {
     this.danger,
     this.success,
     this.successText,
+    this.primaryText,
+    this.warning,
   });
 
   /// The accent.
   final Color primary;
+
+  /// The accent as words on the page, where they need another shade.
+  final Color? primaryText;
 
   /// Titles and values.
   final Color ink;
@@ -248,6 +285,10 @@ class MinimalPresetPage {
 
   /// A firmer line.
   final Color borderStrong;
+
+  /// The amber of work under way, where the one that would be drawn sits badly
+  /// on the page.
+  final Color? warning;
 
   /// The red of a destructive button and an error, where the one that would
   /// be drawn for the accent sits badly on the page.
@@ -1254,6 +1295,587 @@ const mergePalettes = <MinimalPresetPalette>[
       danger: Color(0xFFFF9492),
       success: Color(0xFF006222),
       successText: Color(0xFF2BD853),
+    ),
+  ),
+];
+
+/// The rule over what a Swiss poster holds together. Flutter's own
+/// [LinearBorder] draws its top line from the left of the canvas, not of the
+/// box, so this one moves the canvas to the box first.
+class PosterRule extends LinearBorder {
+  /// A rule of [side] along the top.
+  const PosterRule({super.side}) : super(top: const LinearBorderEdge());
+
+  @override
+  PosterRule copyWith({
+    BorderSide? side,
+    LinearBorderEdge? start,
+    LinearBorderEdge? end,
+    LinearBorderEdge? top,
+    LinearBorderEdge? bottom,
+  }) => PosterRule(side: side ?? this.side);
+
+  @override
+  PosterRule scale(double t) => PosterRule(side: side.scale(t));
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => a is PosterRule
+      ? PosterRule(side: BorderSide.lerp(a.side, side, t))
+      : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => b is PosterRule
+      ? PosterRule(side: BorderSide.lerp(side, b.side, t))
+      : super.lerpTo(b, t);
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    canvas
+      ..save()
+      ..translate(rect.left, 0);
+    super.paint(
+      canvas,
+      rect.shift(Offset(-rect.left, 0)),
+      textDirection: textDirection,
+    );
+    canvas.restore();
+  }
+}
+
+/// Swiss poster's colours: black on white, and one red.
+MinimalThemeData swissPosterColors(Brightness brightness) =>
+    swissPosterPalettes.first.theme(brightness);
+
+/// Swiss poster, after the concert posters of Zürich in the 1950s: headings
+/// in one heavy grotesque, four times the text and set tight, a thick rule
+/// over each part instead of a box round it, square corners, no shadow.
+///
+/// A poster's title is as wide as the poster, so its size follows the
+/// [width] of the window: on a phone "Good morning," fills the line. Give
+/// `MediaQuery.sizeOf(context).width`.
+MinimalThemeData swissPosterStyle(
+  MinimalThemeData palette, {
+  double width = 402,
+}) {
+  // What a phone's page leaves between its edges, times what a line of a
+  // dozen letters needs; a computer's title stops growing at 80.
+  final title = ((width - 36) * .148).clamp(40.0, 80.0);
+  final colors = palette.colors;
+  final text = palette.text;
+  final ink = colors.foreground;
+  TextStyle face(TextStyle s) => s.copyWith(
+    fontFamily: 'Inter Tight',
+    fontFamilyFallback: [?s.fontFamily, ...?s.fontFamilyFallback],
+    letterSpacing: 0,
+    wordSpacing: 0,
+  );
+  TextStyle head(TextStyle s, double size, double line) => face(s).copyWith(
+    fontWeight: FontWeight.w700,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: size * -.03,
+  );
+  final rule = WidgetStatePropertyAll(BorderSide(color: ink, width: 3));
+  final line = WidgetStatePropertyAll(BorderSide(color: ink, width: 2));
+  const tall = WidgetStatePropertyAll(Size.fromHeight(40));
+  const button = MinimalStyle(
+    fixedSize: tall,
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+    side: line,
+  );
+  final panel = MinimalStyle(side: line);
+  // What is chosen is printed in the ink, its words in the paper's colour.
+  final chosen = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? ink : null,
+  );
+  final onChosen = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? colors.background : null,
+  );
+  final delete = WidgetStatePropertyAll(colors.destructiveText);
+  return palette.copyWith(
+    shapeScheme: const MinimalShapes(radius: 0).scheme,
+    elevation: MinimalElevation.none,
+    iconStroke: 2,
+    text: text.copyWith(
+      hero: head(text.hero, title * 1.2, title * 1.16),
+      display: head(text.display, title, title),
+      h1: head(text.h1, 40, 42),
+      h2: head(text.h2, 26, 28),
+      h3: head(text.h3, 20, 24),
+      bodyLarge: face(text.bodyLarge),
+      body: face(text.body),
+      bodySmall: face(text.bodySmall),
+      caption: face(text.caption),
+      mono: face(text.mono),
+      figure: face(text.figure),
+      control: face(text.control).copyWith(fontWeight: FontWeight.w700),
+      label: face(text.label).copyWith(color: ink, fontWeight: FontWeight.w700),
+    ),
+    components: palette.components.copyWith(
+      primaryButton: button,
+      secondaryButton: button.copyWith(side: line),
+      ghostButton: button,
+      destructiveButton: button.copyWith(
+        side: WidgetStatePropertyAll(
+          BorderSide(color: colors.destructiveText, width: 2),
+        ),
+        backgroundColor: WidgetStatePropertyAll(colors.background),
+        foregroundColor: delete,
+        iconColor: delete,
+      ),
+      card: MinimalStyle(
+        shape: const WidgetStatePropertyAll(PosterRule()),
+        side: rule,
+        backgroundColor: WidgetStatePropertyAll(colors.background),
+      ),
+      sectionHeader: MinimalStyle(
+        side: rule,
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.only(top: 8, bottom: 12),
+        ),
+      ),
+      textField: field,
+      searchField: field,
+      select: field,
+      composer: panel,
+      segmentedButton: MinimalStyle(
+        fixedSize: tall,
+        side: line,
+        backgroundColor: chosen,
+        foregroundColor: onChosen,
+      ),
+      chip: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
+      filter: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
+      checkbox: MinimalStyle(side: line),
+      radio: MinimalStyle(side: line),
+      datePicker: MinimalStyle(side: line),
+      avatar: const MinimalStyle(
+        shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+      ),
+      board: MinimalStyle(
+        shape: const WidgetStatePropertyAll(PosterRule()),
+        side: line,
+      ),
+      // The bar read out is the one in colour.
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.primary : null,
+        ),
+      ),
+      dialog: panel,
+      menu: panel,
+      bottomSheet: panel,
+      sheet: panel,
+      snackBar: panel,
+    ),
+  );
+}
+
+/// The field of colour beside the page, as on a poster: Swiss poster in the
+/// palette's one ink, the current place cut out of it as paper.
+MinimalThemeData swissPosterSide(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final field = colors.primary, words = colors.primaryForeground;
+  // Under the pointer the field turns a shade away from its words; black can
+  // only grow lighter.
+  final away = words.computeLuminance() > .5 && field.computeLuminance() > .01
+      ? const Color(0xFF000000)
+      : const Color(0xFFFFFFFF);
+  final pressed = Color.lerp(field, away, .16)!;
+  final theme = swissPosterStyle(
+    palette.copyWith(
+      colors: colors.copyWith(
+        background: field,
+        card: field,
+        muted: pressed,
+        sunken: pressed,
+        foreground: words,
+        mutedForeground: words,
+        textTertiary: words,
+        primary: words,
+        primaryForeground: field,
+        primaryText: words,
+        destructiveText: words,
+        warning: words,
+        warningText: words,
+        input: words,
+        border: words,
+        borderStrong: words,
+        ring: words,
+      ),
+    ),
+  );
+  final here = MinimalStyle(
+    side: const WidgetStatePropertyAll(BorderSide.none),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.selected) ? colors.background : null,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.selected) ? colors.foreground : null,
+    ),
+    overlayColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.pressed)
+          ? away.withValues(alpha: .24)
+          : states.contains(WidgetState.hovered)
+          ? away.withValues(alpha: .16)
+          : null,
+    ),
+  );
+  return theme.copyWith(
+    components: theme.components.copyWith(
+      navigationDrawer: here,
+      navigationRail: here,
+      navigationBar: here,
+    ),
+  );
+}
+
+/// Swiss poster's palettes: one ink beside the black.
+const swissPosterPalettes = <MinimalPresetPalette>[
+  MinimalPresetPalette(
+    id: 'swiss_poster',
+    name: 'Red',
+    neutral: Color(0xFF707070),
+    light: MinimalPresetPage(
+      primary: Color(0xFFEB0000),
+      primaryText: Color(0xFFD10000),
+      ink: Color(0xFF0B0B0B),
+      quiet: Color(0xFF5A5A5A),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFF2F2F2),
+      sunken: Color(0xFFF6F6F6),
+      border: Color(0xFFD2D2D2),
+      borderStrong: Color(0xFF0B0B0B),
+      danger: Color(0xFFC60018),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFEB0000),
+      primaryText: Color(0xFFFF5A4F),
+      ink: Color(0xFFFFFFFF),
+      quiet: Color(0xFFABABAB),
+      page: Color(0xFF0D0C0F),
+      card: Color(0xFF0D0C0F),
+      muted: Color(0xFF29282C),
+      sunken: Color(0xFF1C1B1F),
+      border: Color(0xFF3D3C41),
+      borderStrong: Color(0xFFFFFFFF),
+      danger: Color(0xFFFF6A60),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'swiss_poster_orange',
+    name: 'Orange',
+    neutral: Color(0xFF8A6A2A),
+    light: MinimalPresetPage(
+      primary: Color(0xFF0B0B0B),
+      ink: Color(0xFF0B0B0B),
+      quiet: Color(0xFF4A3505),
+      page: Color(0xFFF7A823),
+      card: Color(0xFFF7A823),
+      muted: Color(0xFFFFC55C),
+      sunken: Color(0xFFFFB944),
+      border: Color(0xFFC57F08),
+      borderStrong: Color(0xFF0B0B0B),
+      danger: Color(0xFF8E0A0A),
+      successText: Color(0xFF0C4A22),
+      warning: Color(0xFF5C2E00),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFF7A823),
+      ink: Color(0xFFFFFFFF),
+      quiet: Color(0xFFB4ACA0),
+      page: Color(0xFF0D0C0F),
+      card: Color(0xFF0D0C0F),
+      muted: Color(0xFF2B2926),
+      sunken: Color(0xFF1E1C1A),
+      border: Color(0xFF423E38),
+      borderStrong: Color(0xFFFFFFFF),
+      danger: Color(0xFFFF6A60),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'swiss_poster_blue',
+    name: 'Blue',
+    neutral: Color(0xFF707070),
+    light: MinimalPresetPage(
+      primary: Color(0xFF0038B8),
+      ink: Color(0xFF0B0B0B),
+      quiet: Color(0xFF5A5A5A),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFF2F2F2),
+      sunken: Color(0xFFF6F6F6),
+      border: Color(0xFFD2D2D2),
+      borderStrong: Color(0xFF0B0B0B),
+      danger: Color(0xFFC60018),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF3567F2),
+      primaryText: Color(0xFF86A5FF),
+      ink: Color(0xFFFFFFFF),
+      quiet: Color(0xFFABABAB),
+      page: Color(0xFF0D0C0F),
+      card: Color(0xFF0D0C0F),
+      muted: Color(0xFF29282C),
+      sunken: Color(0xFF1C1B1F),
+      border: Color(0xFF3D3C41),
+      borderStrong: Color(0xFFFFFFFF),
+      danger: Color(0xFFFF6A60),
+    ),
+  ),
+];
+
+/// Metro map's colours: a purple line on white.
+MinimalThemeData metroMapColors(Brightness brightness) =>
+    metroMapPalettes.first.theme(brightness);
+
+/// Metro map, after Grommet and the map in every station: one thick line
+/// beside the page and under its bar, everything else outlined thinly in its
+/// colour, a check and a radio as the round stops on it, pills for what is
+/// pressed, and signs' lettering in Cabin.
+MinimalThemeData metroMapStyle(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final text = palette.text;
+  TextStyle sign(TextStyle s) => s.copyWith(
+    fontFamily: 'Cabin',
+    fontFamilyFallback: [?s.fontFamily, ...?s.fontFamilyFallback],
+    letterSpacing: 0,
+  );
+  TextStyle head(TextStyle s, double size, double line) => sign(
+    s,
+  ).copyWith(fontWeight: FontWeight.w600, fontSize: size, height: line / size);
+  WidgetStatePropertyAll<BorderSide> line(double width) =>
+      WidgetStatePropertyAll(BorderSide(color: colors.primary, width: width));
+  const pill = WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder());
+  const tall = WidgetStatePropertyAll(Size.fromHeight(40));
+  const button = MinimalStyle(
+    shape: pill,
+    fixedSize: tall,
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
+  );
+  // What stands on the map is drawn thin; only the line itself is thick, beside
+  // the page and under its bar.
+  final box = MinimalStyle(side: line(2));
+  // At least this tall: a text area grows past it.
+  final field = box.copyWith(
+    minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
+  );
+  // The current place, or what is chosen, is the name plate of a station.
+  final plate = WidgetStateProperty.resolveWith(
+    (states) => states.contains(WidgetState.selected) ? colors.primary : null,
+  );
+  final onPlate = WidgetStateProperty.resolveWith(
+    (states) =>
+        states.contains(WidgetState.selected) ? colors.primaryForeground : null,
+  );
+  final here = MinimalStyle(
+    side: line(6),
+    backgroundColor: plate,
+    foregroundColor: onPlate,
+  );
+  // A stop on the line: a white ring, filled where the train stands.
+  final stop = MinimalStyle(
+    fixedSize: const WidgetStatePropertyAll(Size.square(20)),
+    shape: const WidgetStatePropertyAll(CircleBorder()),
+    side: WidgetStatePropertyAll(
+      BorderSide(color: colors.foreground, width: 3),
+    ),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.foreground
+          : colors.background,
+    ),
+    foregroundColor: WidgetStatePropertyAll(colors.background),
+  );
+  return palette.copyWith(
+    shapeScheme: const RawShapeScheme(
+      corners: RawCornerScale(
+        extraSmall: 8,
+        small: 20,
+        medium: 24,
+        large: 24,
+        extraLarge: 24,
+      ),
+    ),
+    elevation: MinimalElevation.none,
+    cardTreatment: MinimalCardTreatment.raised,
+    iconStroke: 2,
+    text: text.copyWith(
+      hero: head(text.hero, 60, 64),
+      display: head(text.display, 48, 52),
+      h1: head(text.h1, 34, 40),
+      h2: head(text.h2, 22, 28),
+      h3: head(text.h3, 20, 24),
+      bodyLarge: sign(text.bodyLarge),
+      body: sign(text.body).copyWith(fontSize: 15),
+      bodySmall: sign(text.bodySmall),
+      control: sign(text.control).copyWith(fontSize: 15),
+      caption: sign(text.caption),
+      // Both ask for figures of equal width, which the file here has.
+      mono: sign(text.mono).copyWith(wordSpacing: 0),
+      figure: sign(text.figure).copyWith(wordSpacing: 0),
+      label: sign(text.label).copyWith(
+        color: colors.primaryText,
+        fontWeight: FontWeight.w700,
+        letterSpacing: .4,
+      ),
+    ),
+    components: palette.components.copyWith(
+      primaryButton: button,
+      secondaryButton: button.copyWith(side: line(2)),
+      ghostButton: button,
+      destructiveButton: button,
+      iconButton: const MinimalStyle(shape: pill),
+      card: box,
+      dialog: box,
+      menu: box,
+      snackBar: box,
+      bottomSheet: box,
+      sheet: box,
+      composer: box,
+      textField: field,
+      searchField: field,
+      select: field,
+      checkbox: stop,
+      radio: stop,
+      segmentedButton: MinimalStyle(
+        shape: pill,
+        fixedSize: tall,
+        // The chosen half is one piece with the frame: its line, in the same
+        // colour, covers the seam between the two.
+        side: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? BorderSide(
+                  color: colors.primary,
+                  width: 2,
+                  strokeAlign: BorderSide.strokeAlignCenter,
+                )
+              : BorderSide(color: colors.primary, width: 2),
+        ),
+        backgroundColor: plate,
+        foregroundColor: onPlate,
+      ),
+      chip: const MinimalStyle(shape: pill),
+      filter: const MinimalStyle(shape: pill),
+      tag: const MinimalStyle(shape: pill),
+      // The lettering's figures are of unequal width, the boxes are not.
+      datePicker: field.copyWith(
+        minimumSize: const WidgetStatePropertyAll(Size(72, 40)),
+      ),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.primary
+              : Color.lerp(colors.primary, colors.background, .6),
+        ),
+      ),
+      appBar: MinimalStyle(side: line(6)),
+      // On a phone the line runs right over the places: no plate under it.
+      navigationBar: MinimalStyle(
+        side: line(6),
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =>
+              states.contains(WidgetState.selected) ? colors.primaryText : null,
+        ),
+      ),
+      navigationRail: here,
+      navigationDrawer: here,
+    ),
+  );
+}
+
+/// Metro map's palettes: the lines of the map.
+const metroMapPalettes = <MinimalPresetPalette>[
+  MinimalPresetPalette(
+    id: 'metro_map',
+    name: 'Purple line',
+    neutral: Color(0xFF777777),
+    light: MinimalPresetPage(
+      primary: Color(0xFF7D4CDB),
+      ink: Color(0xFF222222),
+      quiet: Color(0xFF5E5E5E),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFF5F0FD),
+      sunken: Color(0xFFFAF7FE),
+      border: Color(0xFFDADADA),
+      borderStrong: Color(0xFF7D4CDB),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFA886F2),
+      ink: Color(0xFFF8F8F8),
+      quiet: Color(0xFFB3B0BA),
+      page: Color(0xFF16141C),
+      card: Color(0xFF16141C),
+      muted: Color(0xFF2C2638),
+      sunken: Color(0xFF211D2A),
+      border: Color(0xFF3B3745),
+      borderStrong: Color(0xFFA886F2),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'metro_map_green',
+    name: 'Green line',
+    neutral: Color(0xFF777777),
+    light: MinimalPresetPage(
+      primary: Color(0xFF007A3D),
+      ink: Color(0xFF222222),
+      quiet: Color(0xFF5E5E5E),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFEAF6EF),
+      sunken: Color(0xFFF4FAF6),
+      border: Color(0xFFDADADA),
+      borderStrong: Color(0xFF007A3D),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFF4CC384),
+      ink: Color(0xFFF8F8F8),
+      quiet: Color(0xFFAEB5B0),
+      page: Color(0xFF121A16),
+      card: Color(0xFF121A16),
+      muted: Color(0xFF1F3128),
+      sunken: Color(0xFF19261F),
+      border: Color(0xFF36433C),
+      borderStrong: Color(0xFF4CC384),
+    ),
+  ),
+  MinimalPresetPalette(
+    id: 'metro_map_orange',
+    name: 'Orange line',
+    neutral: Color(0xFF777777),
+    light: MinimalPresetPage(
+      primary: Color(0xFFB84600),
+      ink: Color(0xFF222222),
+      quiet: Color(0xFF5E5E5E),
+      page: Color(0xFFFFFFFF),
+      card: Color(0xFFFFFFFF),
+      muted: Color(0xFFFDF1E9),
+      sunken: Color(0xFFFEF7F2),
+      border: Color(0xFFDADADA),
+      borderStrong: Color(0xFFB84600),
+      danger: Color(0xFFA8123A),
+    ),
+    dark: MinimalPresetPage(
+      primary: Color(0xFFFF9452),
+      ink: Color(0xFFF8F8F8),
+      quiet: Color(0xFFB9B1AB),
+      page: Color(0xFF1C1612),
+      card: Color(0xFF1C1612),
+      muted: Color(0xFF382A20),
+      sunken: Color(0xFF2A2019),
+      border: Color(0xFF473A31),
+      borderStrong: Color(0xFFFF9452),
+      danger: Color(0xFFFF7A93),
     ),
   ),
 ];

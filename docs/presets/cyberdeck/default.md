@@ -7,7 +7,7 @@ Cyberpunk for Flutter: controls cut like a cyberdeck, flat boxes with 45° chamf
 
 ## Its code
 
-It runs as it is; give its theme to the `CyberdeckApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
 
 ```dart
 // Cyberpunk as it ships.

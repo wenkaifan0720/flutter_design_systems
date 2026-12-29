@@ -14,7 +14,7 @@ A dense console: double-line frames, an underline cursor, small type on tight li
 
 ## Its code
 
-It runs as it is; give its theme to the `TermApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `TermApp`.
 
 ```dart
 // Operator, a preset of Terminal.

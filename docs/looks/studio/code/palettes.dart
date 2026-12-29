@@ -1,7 +1,6 @@
 // Anodised is the package default. The five additional palettes use the public
 // studio_ui theme API and supply colours for light and dark mode.
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// [StudioThemeData.from], with the lit legends in light mode in [lightInk], a deeper tone of the light that reads on a
 /// pale key.

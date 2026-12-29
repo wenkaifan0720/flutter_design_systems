@@ -11,7 +11,7 @@ Keys keep their bands and bevels; windows are flat, with no light and no drop.
 
 ## Its code
 
-It runs as it is; give its theme to the `PixelApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PixelApp`.
 
 ```dart
 // Quiet, a preset of Pixel.

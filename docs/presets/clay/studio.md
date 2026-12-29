@@ -12,7 +12,7 @@ A design tool: light straight from the top, a lighter shadow, wider filled keys 
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Studio lavender, a preset of Claymorphism.

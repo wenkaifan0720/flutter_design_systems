@@ -12,7 +12,7 @@ One plain typeface for the titles and the figures too.
 
 ## Its code
 
-It runs as it is; give its theme to the `NothingApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NothingApp`.
 
 ```dart
 // Plain, a preset of Nothing OS.

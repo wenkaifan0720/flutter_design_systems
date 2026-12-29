@@ -7,7 +7,7 @@ A Flutter design system kept in ink: warm paper, ink rules where other looks dra
 
 ## Its code
 
-It runs as it is; give its theme to the `LedgerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 
 ```dart
 // Ledger as it ships.

@@ -1,6 +1,5 @@
 import 'package:flutter/services.dart';
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// Loads the optional Instrument face from the example's assets before runApp.
 Future<void> loadPorcelainFonts({

@@ -64,12 +64,14 @@ class MinimalPresetPalette {
         textTertiary: page.quiet,
         surfaceInverse: page.ink,
         textInverse: page.page,
-        primaryText: page.primary,
+        primaryText: page.primaryText ?? page.primary,
         destructive: page.danger,
         destructiveText: page.danger,
         success: page.success,
         onSuccess: page.success == null ? null : const Color(0xFFFFFFFF),
         successText: page.successText,
+        warning: page.warning,
+        warningText: page.warning,
         info: page.primary,
         ring: page.primary,
         selection: page.muted,
@@ -95,10 +97,15 @@ class MinimalPresetPage {
     this.danger,
     this.success,
     this.successText,
+    this.primaryText,
+    this.warning,
   });
 
   /// The accent.
   final Color primary;
+
+  /// The accent as words on the page, where they need another shade.
+  final Color? primaryText;
 
   /// Titles and values.
   final Color ink;
@@ -123,6 +130,10 @@ class MinimalPresetPage {
 
   /// A firmer line.
   final Color borderStrong;
+
+  /// The amber of work under way, where the one that would be drawn sits badly
+  /// on the page.
+  final Color? warning;
 
   /// The red of a destructive button and an error, where the one that would
   /// be drawn for the accent sits badly on the page.

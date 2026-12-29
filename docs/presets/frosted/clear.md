@@ -13,7 +13,7 @@ The thinnest glass with a bright rim over a smooth sweep of the palette's light,
 
 ## Its code
 
-It runs as it is; give its theme to the `FrostedApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
 
 ```dart
 // Clear, a preset of Frosted Glass.

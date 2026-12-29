@@ -1,6 +1,6 @@
 # WeUI
 
-An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
+An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
 
 General: for apps that follow an established design language.
 
@@ -86,6 +86,14 @@ WeUI itself has about a third of these parts. The others, such as the table, the
 flutter pub add we_design_ui
 ```
 
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill we-design-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## First app
 
 ```dart
@@ -118,7 +126,7 @@ void main() => runApp(
 
 Default is the package’s own.
 
-- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/weui/default.md): An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/weui/default.md): An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
 - [Care mode](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/weui/care.md): WeUI’s care mode: stronger colours and heavier words, for people who read with difficulty.
 
 Care mode, as an example:

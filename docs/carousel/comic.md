@@ -16,7 +16,6 @@ Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pu
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

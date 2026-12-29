@@ -7,7 +7,7 @@ Flutter controls inspired by household appliances, with moulded keys, indicator 
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Appliance as it ships.

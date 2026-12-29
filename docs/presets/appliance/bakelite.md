@@ -16,7 +16,7 @@ A 1940s radio: polished butterscotch in light mode and walnut in dark mode, an i
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Bakelite, a preset of Appliance after Bevel (MIT).

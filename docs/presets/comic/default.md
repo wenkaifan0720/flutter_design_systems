@@ -7,7 +7,7 @@ A Flutter design system drawn as a printed comic page: inked panels, speech ball
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Comic as it ships.

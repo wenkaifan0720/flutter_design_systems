@@ -14,13 +14,12 @@ A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars
 
 ## Its code
 
-It runs as it is; give its theme to the `TermApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `TermApp`.
 
 ```dart
 // BBS, a preset of Terminal.
 // Add the package first: flutter pub add terminal_ui
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 TermThemeData themeFor(Brightness brightness) => bbs.theme(brightness);
 

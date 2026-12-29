@@ -12,7 +12,7 @@ Rounder corners, a deeper soft bevel, a plain title bar, one reading face for ev
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // Paper, a preset of Retro Desktop.

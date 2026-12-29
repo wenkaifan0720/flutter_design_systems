@@ -14,7 +14,7 @@ A toy box: the roundest, deepest clay, a strong light and a soft shadow, keys th
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Puffy toy, a preset of Claymorphism.

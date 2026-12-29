@@ -18,7 +18,6 @@ Open the field with Enter. The arrows move through dates, Enter chooses the focu
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

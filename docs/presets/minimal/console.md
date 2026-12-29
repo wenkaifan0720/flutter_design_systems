@@ -16,7 +16,7 @@ A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 
 
 ## Its code
 
-It runs as it is; give its theme to the `MinimalApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
 
 ```dart
 // Console, a preset of Minimal.

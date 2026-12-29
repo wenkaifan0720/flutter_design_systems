@@ -14,7 +14,7 @@ A child's radio: stippled buttercup plastic, a violet signal, the roundest corne
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Toy radio, a preset of Appliance.

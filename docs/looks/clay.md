@@ -14,6 +14,14 @@ Distinctive: for apps that want to stand out.
 flutter pub add clay_ui
 ```
 
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill clay-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## First app
 
 ```dart

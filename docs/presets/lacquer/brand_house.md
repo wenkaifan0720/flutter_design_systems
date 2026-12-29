@@ -13,13 +13,14 @@ A brand's own faces and green, a setback fret, a wider main button.
 
 ## Its code
 
-It runs as it is; give its theme to the `LacquerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
 
 ```dart
 // Brand house, a preset of Art Deco.
 // Add the package first: flutter pub add lacquer_ui
+// It sets its headings in Playfair Display: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay.ttf
+// It sets its words in Inter: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/Inter.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 LacquerThemeData themeFor(Brightness brightness) => brandHouse(brightness);
 

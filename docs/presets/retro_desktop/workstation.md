@@ -16,7 +16,7 @@ A hard two-pixel bevel that sinks when pressed, bricks on the desk, a gradient t
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // Workstation, a preset of Retro Desktop.

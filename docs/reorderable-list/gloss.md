@@ -61,7 +61,7 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items.
-- `onReorder`: Moves the item at from to to (after it is taken out).
+- `onReorder`: Moves the item at `from` to `to`, counted after it is taken out.
 - `itemBuilder`: A row's body.
 - `labelOf`: An item's label, for a screen reader's moves.
 - `shrinkWrap`: Whether it is as tall as its rows (inside another scroll).

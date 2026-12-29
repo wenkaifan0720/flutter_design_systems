@@ -16,7 +16,6 @@ Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pu
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

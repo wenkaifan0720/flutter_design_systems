@@ -16,13 +16,12 @@ A measuring instrument: steel blue on brushed metal, low keys and tight corners.
 
 ## Its code
 
-It runs as it is; give its theme to the `GlossApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `GlossApp`.
 
 ```dart
 // Instrument, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 GlossThemeData themeFor(Brightness brightness) => instrumentEdition(brightness);
 

@@ -15,7 +15,7 @@ A stitched cushion: a crisp seam along the top and the bottom of every piece, a 
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Cushion, a preset of Claymorphism after 1st-Pouf (MIT).

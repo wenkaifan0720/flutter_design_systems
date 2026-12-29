@@ -12,7 +12,7 @@ Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit lege
 
 ## Its code
 
-It runs as it is; give its theme to the `StudioApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StudioApp`.
 
 ```dart
 // Field recorder, a preset of Studio.

@@ -16,7 +16,7 @@ A touch screen in a public hall: big words, 56-point controls, 48-point checks a
 
 ## Its code
 
-It runs as it is; give its theme to the `CivicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CivicApp`.
 
 ```dart
 // Kiosk, a preset of Civic.

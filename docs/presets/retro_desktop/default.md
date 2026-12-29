@@ -7,7 +7,7 @@ Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel be
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // Retro Desktop as it ships.

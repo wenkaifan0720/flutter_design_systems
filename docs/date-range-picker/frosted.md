@@ -17,7 +17,6 @@ Tab to the Stay field and press Enter to open the calendar in a card, or Tab int
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -81,7 +80,6 @@ void main() => runApp(
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

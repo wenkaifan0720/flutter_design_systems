@@ -12,7 +12,7 @@ Round keys and bars of cream enamel in nickel rings on a sand case, a red key.
 
 ## Its code
 
-It runs as it is; give its theme to the `KeycapApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
 
 ```dart
 // Typewriter, a preset of Keycap.
@@ -74,6 +74,9 @@ KeycapThemeData typewriterStyle(KeycapColors colors, Brightness brightness) {
     accentButtonStyle: key,
     iconButtonStyle: key,
     toggleStyle: key,
+    switchStyle: const KeycapStyle(
+      shape: WidgetStatePropertyAll(CircleBorder()),
+    ),
   );
 }
 
@@ -91,7 +94,7 @@ KeycapColors typewriterPalette(Brightness brightness) {
 }
 
 /// A typewriter's key: round where the key is about square (an icon, a
-/// latch, a switch's knob), a bar with rounded ends where it is wider.
+/// latch), a bar with rounded ends where it is wider, as for a short word.
 class TypewriterKeyBorder extends OutlinedBorder {
   /// A typewriter key whose bars round their ends by [radius].
   const TypewriterKeyBorder({super.side, this.radius = 10});
@@ -99,7 +102,7 @@ class TypewriterKeyBorder extends OutlinedBorder {
   /// The bars' corner radius.
   final double radius;
 
-  OutlinedBorder _at(Rect rect) => rect.width <= rect.height * 1.45
+  OutlinedBorder _at(Rect rect) => rect.width <= rect.height * 1.2
       ? CircleBorder(side: side)
       : RoundedRectangleBorder(
           side: side,

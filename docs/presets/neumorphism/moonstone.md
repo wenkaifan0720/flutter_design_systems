@@ -13,7 +13,7 @@ Dark-first: keys, fields and round icon keys dished into the stone, under a cool
 
 ## Its code
 
-It runs as it is; give its theme to the `NeumorphicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
 
 ```dart
 // Moonstone, a preset of Neumorphism.

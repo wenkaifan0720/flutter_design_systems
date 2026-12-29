@@ -14,7 +14,7 @@ A records office: serif headings, square corners throughout, 32-point checks and
 
 ## Its code
 
-It runs as it is; give its theme to the `CivicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CivicApp`.
 
 ```dart
 // Archive, a preset of Civic.

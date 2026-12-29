@@ -15,7 +15,7 @@ Brushed aluminium: grey satin panels, small corners, no ornament and one signal 
 
 ## Its code
 
-It runs as it is; give its theme to the `StreamlineApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
 
 ```dart
 // Brushed, a preset of Streamline.

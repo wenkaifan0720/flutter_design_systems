@@ -15,7 +15,7 @@ A gaming board, dark in light mode too: a magenta key and a magenta light throug
 
 ## Its code
 
-It runs as it is; give its theme to the `KeycapApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
 
 ```dart
 // Arcade, a preset of Keycap.

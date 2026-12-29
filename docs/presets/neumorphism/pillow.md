@@ -16,7 +16,7 @@ Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, ro
 
 ## Its code
 
-It runs as it is; give its theme to the `NeumorphicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
 
 ```dart
 // Pillow, a preset of Neumorphism.

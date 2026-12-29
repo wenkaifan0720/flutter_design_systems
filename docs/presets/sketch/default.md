@@ -7,7 +7,7 @@ Flutter controls drawn in pencil on calm paper: every line, circle and icon by h
 
 ## Its code
 
-It runs as it is; give its theme to the `SketchApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SketchApp`.
 
 ```dart
 // Sketch as it ships.

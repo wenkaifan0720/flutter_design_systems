@@ -1,7 +1,6 @@
 // Soft shell, a preset of Terminal.
 // Add the package first: flutter pub add terminal_ui
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 TermThemeData themeFor(Brightness brightness) => softShell.theme(brightness);
 

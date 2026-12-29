@@ -14,7 +14,6 @@ Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), adde
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

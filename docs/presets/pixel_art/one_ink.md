@@ -14,7 +14,7 @@ A receipt printer: one ink on bare paper. What is chosen is printed solid, every
 
 ## Its code
 
-It runs as it is; give its theme to the `PixelApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PixelApp`.
 
 ```dart
 // One ink, a preset of Pixel after dotgrain (MIT).

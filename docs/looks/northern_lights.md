@@ -16,7 +16,6 @@ The colours stand in separate patches with dark between them, so no two edges lo
 
 **Use instead:**
 
-- [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit.md) for a few large controls, such as a player or the controls of a home. Its light falls on the wall round a part.
 - [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for the same calm page without coloured light.
 - [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md) for an app that should look like science fiction.
 
@@ -105,6 +104,14 @@ A finger has no hover, so on a phone an edge opens where it is pressed. Buttons 
 flutter pub add northern_lights_ui
 ```
 
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill northern-lights-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## First app
 
 ```dart
@@ -161,7 +168,7 @@ void main() => runApp(
 
 ## Palettes
 
-Boreal, Storm, Dusk, Fjord, Heather, Moon. Boreal is Northern Lights’s own. The others come with the package too.
+Boreal, Storm, Dusk, Fjord, Heather, Moon. Boreal is Northern Lights’ own. The others come with the package too.
 
 Storm, as an example:
 

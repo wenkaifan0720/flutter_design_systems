@@ -12,7 +12,7 @@ A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, 
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Glossy candy, a preset of Claymorphism.

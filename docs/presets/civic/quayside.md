@@ -14,7 +14,7 @@ A harbour town, led by its sea-green colours and soft shapes: rounded checks, ro
 
 ## Its code
 
-It runs as it is; give its theme to the `CivicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CivicApp`.
 
 ```dart
 // Quayside, a preset of Civic.

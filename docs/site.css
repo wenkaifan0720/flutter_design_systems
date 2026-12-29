@@ -388,6 +388,11 @@ html:has(> [data-page="presets"]) { scrollbar-gutter: stable; }
 .pub-add { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 10px; padding-inline: 12px 3px; border: 1px solid var(--line); border-radius: var(--corner); background: #f5f6f0; font-size: 12.5px; }
 .pub-add code { min-width: 0; padding-block: 9px; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
 .step p { margin-top: 10px; color: var(--muted); font-size: 13px; }
+.look-facts .pub-add { max-width: 620px; }
+.look-facts .pub-add ~ p { margin-top: 14px; }
+.look-facts .pub-add ~ p code { white-space: nowrap; }
+/* The command for a skill scrolls where it is longer than its box, and fades out there: it goes on. */
+p + .pub-add code { padding-inline-end: 20px; mask-image: linear-gradient(to left, transparent, #000 20px); }
 /* The sample is set in short lines; an import that is still too long breaks after its slash. */
 .step pre.setup { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--corner); font-size: 12px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
 
@@ -577,7 +582,7 @@ html.locked { overflow: hidden; }
   .directory a { font-size: 14px; }
   .home-actions > a { flex: 1 1 0; }
   .home-actions .look-links { flex: 1 0 100%; margin: -6px 0; }
-  .pub-add { gap: 2px; padding-inline: 10px 0; font-size: 11.5px; }
+  .pub-add { gap: 4px; padding-inline: 10px 0; font-size: 11.5px; }
   .pub-add .copy { padding-inline: 7px; }
   .step .picks, .step-head a { display: none; }
   .home-looks { display: block; }

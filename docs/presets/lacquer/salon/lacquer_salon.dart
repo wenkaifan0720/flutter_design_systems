@@ -1,5 +1,6 @@
 // Salon, a preset of Art Deco.
 // Add the package first: flutter pub add lacquer_ui
+// It sets its headings in Playfair Display: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 

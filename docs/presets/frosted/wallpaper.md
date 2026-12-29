@@ -16,7 +16,7 @@ Glass over a picture: the thickest frost and a coarse grain, the light from the 
 
 ## Its code
 
-It runs as it is; give its theme to the `FrostedApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
 
 ```dart
 // Wallpaper, a preset of Frosted Glass.

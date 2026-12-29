@@ -17,7 +17,6 @@ Use the calendar arrows to reach later dates.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -71,7 +70,6 @@ void main() => runApp(
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

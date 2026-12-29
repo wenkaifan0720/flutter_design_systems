@@ -7,7 +7,7 @@ Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft
 
 ## Its code
 
-It runs as it is; give its theme to the `FrostedApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
 
 ```dart
 // Frosted Glass as it ships.

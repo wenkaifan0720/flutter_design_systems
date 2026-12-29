@@ -14,7 +14,7 @@ Brushed chrome with no reflection and no ornament.
 
 ## Its code
 
-It runs as it is; give its theme to the `StreamlineApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
 
 ```dart
 // Plain, a preset of Streamline.

@@ -7,7 +7,7 @@ A glass surface for Flutter that bends, scatters and lights the page behind it. 
 
 ## Its code
 
-It runs as it is; give its theme to the `GlassApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `GlassApp`.
 
 ```dart
 // Liquid Glass as it ships.

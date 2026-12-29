@@ -61,7 +61,7 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Moves the item at from to to.
+- `onReorder`: Moves the item at `from` to `to`.
 - `itemBuilder`: An item's row content.
 - `labelOf`: An item's label, for a screen reader.
 - `shrinkWrap`: Whether it takes only its rows' height.

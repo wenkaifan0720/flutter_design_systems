@@ -7,7 +7,7 @@ Flutter controls for one hand: a page rests with its name in an empty upper thir
 
 ## Its code
 
-It runs as it is; give its theme to the `OneApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `OneApp`.
 
 ```dart
 // One UI as it ships.

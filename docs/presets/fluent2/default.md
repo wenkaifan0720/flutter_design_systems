@@ -7,7 +7,7 @@ Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids an
 
 ## Its code
 
-It runs as it is; give its theme to the `Fluent2App` of your app.
+It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
 
 ```dart
 // Fluent as it ships.

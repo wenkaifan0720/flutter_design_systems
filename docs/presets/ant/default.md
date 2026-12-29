@@ -7,7 +7,7 @@ An independent Flutter version of the open-source Ant Design: its parts for the 
 
 ## Its code
 
-It runs as it is; give its theme to the `AntApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `AntApp`.
 
 ```dart
 // Ant Design as it ships.

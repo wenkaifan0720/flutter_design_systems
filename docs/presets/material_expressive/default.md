@@ -7,7 +7,7 @@ Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that m
 
 ## Its code
 
-It runs as it is; give its theme to the `ExpressiveApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
 
 ```dart
 // Material 3 Expressive as it ships.

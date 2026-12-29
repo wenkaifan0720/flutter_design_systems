@@ -13,7 +13,7 @@ Satin chrome with soft reflections.
 
 ## Its code
 
-It runs as it is; give its theme to the `StreamlineApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
 
 ```dart
 // Quiet, a preset of Streamline.

@@ -1,13 +1,13 @@
 # Default, a preset of WeUI
 
-An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
+An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
 
 - Look: [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md)
 - Package: [`we_design_ui`](https://pub.dev/packages/we_design_ui), added with `flutter pub add we_design_ui`
 
 ## Its code
 
-It runs as it is; give its theme to the `WeApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `WeApp`.
 
 ```dart
 // WeUI as it ships.

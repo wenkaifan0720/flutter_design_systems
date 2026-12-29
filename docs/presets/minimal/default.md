@@ -7,7 +7,7 @@ A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular 
 
 ## Its code
 
-It runs as it is; give its theme to the `MinimalApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
 
 ```dart
 // Minimal as it ships.

@@ -66,7 +66,7 @@ void main() => runApp(
 
 - `hintText`: The words in the empty well.
 - `onChanged`: Called as the words change (and with '' when cleared).
-- `semanticLabel`: Its name for a screen reader when there is no labelText; the kit's "Search" when both are null.
+- `semanticLabel`: Its name for a screen reader when there is no labelText; "Search" when both are null.
 - `labelText`: The words over the well.
 
 API: [PixelSearchField](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/PixelSearchField-class.html)

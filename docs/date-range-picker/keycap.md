@@ -17,7 +17,6 @@ Use the calendar arrows to reach later dates.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -71,7 +70,6 @@ void main() => runApp(
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});
@@ -140,6 +138,7 @@ void main() => runApp(
 - `labelText`: The label above the key.
 - `currentDate`: Today; the clock's when null.
 - `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
+- `well`: Whether it lies in a well, as a form's text fields do, not on a key.
 
 API: [KeycapDateRangePicker](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapDateRangePicker-class.html)
 

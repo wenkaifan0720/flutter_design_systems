@@ -15,7 +15,7 @@ The identity alone: light edges on faint planes over their emitters, no raster, 
 
 ## Its code
 
-It runs as it is; give its theme to the `HologramApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `HologramApp`.
 
 ```dart
 // Plain, a preset of Hologram.

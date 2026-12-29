@@ -61,7 +61,7 @@ void main() => runApp(
 ## Parameters
 
 - `commands`: What can be run.
-- `hintText`: What the empty field says; the kit's "Search" when null.
+- `hintText`: What the empty field says; "Search" when null.
 
 API: [KeycapCommandPalette](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCommandPalette-class.html)
 

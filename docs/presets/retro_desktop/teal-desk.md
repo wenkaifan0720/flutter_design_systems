@@ -15,7 +15,7 @@ The chiselled appearance on a teal dither: the title in a band at the start with
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // Teal desk, a preset of Retro Desktop.

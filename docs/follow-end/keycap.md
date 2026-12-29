@@ -92,7 +92,7 @@ API: [KeycapFollowEnd](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/
 
 - **Keyboard and focus.** Scrolling with the keys lets go of the end as the wheel, a finger or the scroll bar does. The button is a Tab stop while it shows.
 - **Screen readers.** The button says "Go to the newest", or how many rows are new.
-- **Long answers.** In a chat, give `keepInView` the key of the last question: the list then stands still once that question is at the top, so a long answer is read from its start.
-- **The button's place.** It stands in the middle of the list's foot. Where the last row has buttons of its own, `alignment: AlignmentDirectional.bottomEnd` moves it to the side.
+- **Long answers.** With the last question of a chat in `keepInView`, the list stands still once that question is at the top.
+- **The button's place.** Where the last row has buttons of its own, `alignment: AlignmentDirectional.bottomEnd` moves it to the side.
 - **Motion.** With Reduce Motion the list is at its new end at once.
 - **Direction and type.** Selecting text also keeps the list where it is, so what is being read or copied never moves.

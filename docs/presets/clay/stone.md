@@ -15,7 +15,7 @@ A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corn
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Matte stone, a preset of Claymorphism.

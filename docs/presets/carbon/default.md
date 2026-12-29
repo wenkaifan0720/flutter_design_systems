@@ -7,7 +7,7 @@ IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design Sys
 
 ## Its code
 
-It runs as it is; give its theme to the `CarbonApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CarbonApp`.
 
 ```dart
 // IBM Carbon as it ships.

@@ -14,7 +14,7 @@ A finance tool: white paper, one sans face, no leaders or rules over totals, str
 
 ## Its code
 
-It runs as it is; give its theme to the `LedgerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 
 ```dart
 // Plain finance, a preset of Ledger.

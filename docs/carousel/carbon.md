@@ -16,7 +16,6 @@ Package: [`carbon_ui`](https://pub.dev/packages/carbon_ui), added with `flutter 
 
 ```dart
 import 'package:carbon_ui/carbon_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

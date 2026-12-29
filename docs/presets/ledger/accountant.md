@@ -15,7 +15,7 @@ A bound ledger: feint-ruled buff paper with the red margin rule, the book's seri
 
 ## Its code
 
-It runs as it is; give its theme to the `LedgerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 
 ```dart
 // Accountant's ledger, a preset of Ledger.

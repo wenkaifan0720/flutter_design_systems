@@ -14,7 +14,7 @@ Lit tubes after dark: glowing edges, cards held by their corner brackets, a hex 
 
 ## Its code
 
-It runs as it is; give its theme to the `CyberdeckApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
 
 ```dart
 // Neon line, a preset of Cyberpunk.

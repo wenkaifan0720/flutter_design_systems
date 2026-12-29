@@ -59,6 +59,7 @@ void main() => runApp(
 - `value`: The time chosen.
 - `onChanged`: Called with the time set; null turns it off.
 - `semanticLabel`: Its name, for a screen reader, when there is no label.
+- `well`: Whether it lies in a well, as a form's text fields do, not on a key.
 
 API: [KeycapTimePicker](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapTimePicker-class.html)
 

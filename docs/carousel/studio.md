@@ -16,7 +16,6 @@ Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter 
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

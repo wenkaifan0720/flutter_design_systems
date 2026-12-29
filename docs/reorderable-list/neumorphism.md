@@ -60,7 +60,7 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The rows, in order.
-- `onReorder`: Moves the row at from to to.
+- `onReorder`: Moves the row at `from` to `to`.
 - `labelOf`: What a screen reader calls a row.
 - `itemBuilder`: Builds the content for each item.
 - `shrinkWrap`: Whether the list takes only its rows' height.

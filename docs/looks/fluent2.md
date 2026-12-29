@@ -4,6 +4,8 @@ Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids an
 
 General: for apps that follow an established design language.
 
+An independent Flutter implementation of Microsoft's Fluent 2, not affiliated with or endorsed by Microsoft.
+
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui)
 - Source: [packages/fluent2_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/fluent2_design_ui)
 - A whole app in it, a team planner: [site/study/fluent2_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/fluent2_design_ui)
@@ -13,6 +15,14 @@ General: for apps that follow an established design language.
 ```sh
 flutter pub add fluent2_design_ui
 ```
+
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill fluent2-design-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## First app
 

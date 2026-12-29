@@ -14,12 +14,12 @@ A milk carton: one ink prints every heading, label and button in round Outfit on
 
 ## Its code
 
-It runs as it is; give its theme to the `MinimalApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
 
 ```dart
 // Dairy, a preset of Minimal after Astryx’s Butter theme (MIT).
 // Add the package first: flutter pub add minimal_ui
-// Its headings are set in Outfit: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf
+// It sets its headings in Outfit: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/Outfit.ttf
 import 'package:minimal_ui/minimal_ui.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
@@ -83,12 +83,14 @@ class MinimalPresetPalette {
         textTertiary: page.quiet,
         surfaceInverse: page.ink,
         textInverse: page.page,
-        primaryText: page.primary,
+        primaryText: page.primaryText ?? page.primary,
         destructive: page.danger,
         destructiveText: page.danger,
         success: page.success,
         onSuccess: page.success == null ? null : const Color(0xFFFFFFFF),
         successText: page.successText,
+        warning: page.warning,
+        warningText: page.warning,
         info: page.primary,
         ring: page.primary,
         selection: page.muted,
@@ -114,10 +116,15 @@ class MinimalPresetPage {
     this.danger,
     this.success,
     this.successText,
+    this.primaryText,
+    this.warning,
   });
 
   /// The accent.
   final Color primary;
+
+  /// The accent as words on the page, where they need another shade.
+  final Color? primaryText;
 
   /// Titles and values.
   final Color ink;
@@ -142,6 +149,10 @@ class MinimalPresetPage {
 
   /// A firmer line.
   final Color borderStrong;
+
+  /// The amber of work under way, where the one that would be drawn sits badly
+  /// on the page.
+  final Color? warning;
 
   /// The red of a destructive button and an error, where the one that would
   /// be drawn for the accent sits badly on the page.

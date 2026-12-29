@@ -1,7 +1,6 @@
 // Classic is the package default. The five additional palettes use the public
 // retro_desktop_ui theme API and supply colours for light and dark mode.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// A Retro Desktop palette for the site picker, with its [named] id, label and swatches (the desk, the highlight and the platinum, what
 /// `RetroDesktopPaletteSwatch` draws), and its colours in light mode ([day]) and dark mode ([night]).

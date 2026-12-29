@@ -39,6 +39,7 @@ class _MentionTeammateState extends State<MentionTeammate> {
     constraints: const BoxConstraints(maxWidth: 440),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         ExpressiveMentions(
           triggers: [

@@ -15,7 +15,7 @@ A hazy night: half the light, no curtains and little drift.
 
 ## Its code
 
-It runs as it is; give its theme to the `AuroraApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
 
 ```dart
 // Quiet, a preset of Northern Lights.

@@ -15,7 +15,7 @@ A fat marker, flat colour, a deep print straight down, rounder corners, jagged b
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Saturday adventure, a preset of Comic.

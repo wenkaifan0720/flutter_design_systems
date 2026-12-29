@@ -14,7 +14,7 @@ Corners of 4 px on every part, the buttons too.
 
 ## Its code
 
-It runs as it is; give its theme to the `NothingApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NothingApp`.
 
 ```dart
 // Square, a preset of Nothing OS.

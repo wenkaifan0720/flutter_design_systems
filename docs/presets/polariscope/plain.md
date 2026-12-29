@@ -12,7 +12,7 @@ Stress as greys of the first order: no interference colours; outlines and touche
 
 ## Its code
 
-It runs as it is; give its theme to the `PolariscopeApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
 
 ```dart
 // Plain, a preset of Polariscope.

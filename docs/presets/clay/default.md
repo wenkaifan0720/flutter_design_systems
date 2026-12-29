@@ -7,7 +7,7 @@ Claymorphism for Flutter: soft inflated controls, pastel colour, accessible form
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Claymorphism as it ships.

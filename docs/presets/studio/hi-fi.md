@@ -11,7 +11,7 @@ Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted vo
 
 ## Its code
 
-It runs as it is; give its theme to the `StudioApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StudioApp`.
 
 ```dart
 // Hi-fi, a preset of Studio.

@@ -14,7 +14,6 @@ Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutte
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

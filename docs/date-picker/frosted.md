@@ -18,7 +18,6 @@ Tab through the month controls and then the individual dates. Press Enter on a d
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

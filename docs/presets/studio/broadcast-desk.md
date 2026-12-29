@@ -15,7 +15,7 @@ Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys wi
 
 ## Its code
 
-It runs as it is; give its theme to the `StudioApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StudioApp`.
 
 ```dart
 // Broadcast desk, a preset of Studio.

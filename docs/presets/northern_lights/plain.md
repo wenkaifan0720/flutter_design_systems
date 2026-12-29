@@ -11,7 +11,7 @@ A night without lights.
 
 ## Its code
 
-It runs as it is; give its theme to the `AuroraApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
 
 ```dart
 // Plain, a preset of Northern Lights.

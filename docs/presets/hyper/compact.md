@@ -14,7 +14,7 @@ Corners half as round, compact controls and a bar that stays in its place.
 
 ## Its code
 
-It runs as it is; give its theme to the `HyperApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `HyperApp`.
 
 ```dart
 // Compact, a preset of HyperOS.

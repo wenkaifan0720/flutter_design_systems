@@ -15,7 +15,6 @@ Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flut
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class FindCommand extends StatefulWidget {
   const FindCommand({super.key});

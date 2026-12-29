@@ -11,7 +11,7 @@ Its colours are the point: black and white only, every edge in ink. Its style: s
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // One-bit, a preset of Retro Desktop.

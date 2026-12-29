@@ -7,7 +7,7 @@ Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn p
 
 ## Its code
 
-It runs as it is; give its theme to the `TermApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `TermApp`.
 
 ```dart
 // Terminal as it ships.

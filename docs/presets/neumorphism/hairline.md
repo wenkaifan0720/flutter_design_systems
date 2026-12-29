@@ -11,7 +11,7 @@ The relief let down until almost nothing is left of it, and a fine line round ev
 
 ## Its code
 
-It runs as it is; give its theme to the `NeumorphicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NeumorphicApp`.
 
 ```dart
 // Hairline, a preset of Neumorphism.

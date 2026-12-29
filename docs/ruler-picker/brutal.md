@@ -53,7 +53,7 @@ void main() => runApp(
 - `min, max, step`: The scale: 30 to 200 kg by whole kilograms. A fling settles on a step and stops at the ends.
 - `majorEvery`: How many steps from one labelled tick to the next: 10.
 - `format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
-- `semanticLabel`: What a screen reader calls the slider: Weight. Neo-brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
+- `semanticLabel`: What a screen reader calls the slider: Weight. Brutalism has no ruler: the scale slides in a ruled field under a block in the signal colour, the value in the headline's figures over it.
 
 API: [BrutalRulerPicker](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRulerPicker-class.html)
 

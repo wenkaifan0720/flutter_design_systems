@@ -7,7 +7,7 @@ Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessib
 
 ## Its code
 
-It runs as it is; give its theme to the `GlossApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `GlossApp`.
 
 ```dart
 // Gloss as it ships.

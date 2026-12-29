@@ -13,7 +13,7 @@ Black ink on white paper (its colours are its identity), fine dots, a brush line
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Manga screentone, a preset of Comic.

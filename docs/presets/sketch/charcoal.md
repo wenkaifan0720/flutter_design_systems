@@ -13,7 +13,7 @@ Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lin
 
 ## Its code
 
-It runs as it is; give its theme to the `SketchApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SketchApp`.
 
 ```dart
 // Charcoal, a preset of Sketch.

@@ -7,7 +7,7 @@ WeUI’s care mode: stronger colours and heavier words, for people who read with
 
 ## Its code
 
-It runs as it is; give its theme to the `WeApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `WeApp`.
 
 ```dart
 // Care mode, a preset of WeUI.

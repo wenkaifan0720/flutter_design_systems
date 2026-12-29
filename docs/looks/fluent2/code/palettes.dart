@@ -1,7 +1,6 @@
 // Lapis is the package default. The five additional palettes use the public
 // fluent2_design_ui theme API and supply colours for light and dark mode.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// One palette: its name and swatch for a picker, and its themes.
 class Fluent2Palette {

@@ -16,6 +16,14 @@ An independent Flutter look after One UI 9, not affiliated with or endorsed by S
 flutter pub add one_design_ui
 ```
 
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill one-design-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+
 ## First app
 
 ```dart

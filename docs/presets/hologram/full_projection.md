@@ -15,7 +15,7 @@ A deep raster, a cone of light under every surface, split edges and deeper paral
 
 ## Its code
 
-It runs as it is; give its theme to the `HologramApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `HologramApp`.
 
 ```dart
 // Full projection, a preset of Hologram.

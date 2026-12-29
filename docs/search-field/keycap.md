@@ -65,7 +65,7 @@ void main() => runApp(
 
 - `hintText`: The text in the empty field.
 - `onChanged`: Called as the text change (and with '' when cleared).
-- `semanticLabel`: The field's name for a screen reader; the kit's "Search" when null.
+- `semanticLabel`: The field's name for a screen reader; "Search" when null.
 
 API: [KeycapSearchField](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSearchField-class.html)
 

@@ -61,7 +61,7 @@ void main() => runApp(
 ## Parameters
 
 - `items`: The items, in order.
-- `onReorder`: Moves the item at from to to (counted after it left).
+- `onReorder`: Moves the item at `from` to `to`, counted after it left.
 - `labelOf`: What a screen reader calls an item.
 - `itemBuilder`: Paints a row's content, after the grip.
 - `keyOf`: Returns a stable identity for each item as its position changes.

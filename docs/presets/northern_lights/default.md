@@ -7,7 +7,7 @@ Flutter controls in neutral greys with coloured light at their edges: it follows
 
 ## Its code
 
-It runs as it is; give its theme to the `AuroraApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
 
 ```dart
 // Northern Lights as it ships.

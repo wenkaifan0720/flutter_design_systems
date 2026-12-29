@@ -14,13 +14,12 @@ An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring
 
 ## Its code
 
-It runs as it is; give its theme to the `ApplianceApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ApplianceApp`.
 
 ```dart
 // Lab bench, a preset of Appliance.
 // Add the package first: flutter pub add appliance_ui
 import 'package:appliance_ui/appliance_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ApplianceThemeData themeFor(Brightness brightness) =>
     labStyle(labColors(brightness));

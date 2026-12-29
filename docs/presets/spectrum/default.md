@@ -7,7 +7,7 @@ Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black
 
 ## Its code
 
-It runs as it is; give its theme to the `SpectrumApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SpectrumApp`.
 
 ```dart
 // Adobe Spectrum as it ships.

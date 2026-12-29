@@ -14,11 +14,12 @@ A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every pa
 
 ## Its code
 
-It runs as it is; give its theme to the `LacquerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
 
 ```dart
 // Salon, a preset of Art Deco.
 // Add the package first: flutter pub add lacquer_ui
+// It sets its headings in Playfair Display: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay.ttf
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 

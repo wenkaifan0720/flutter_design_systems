@@ -15,7 +15,7 @@ Matte plastic, LED segment figures, small knurled knobs, big rubber pads with le
 
 ## Its code
 
-It runs as it is; give its theme to the `StudioApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StudioApp`.
 
 ```dart
 // Synth, a preset of Studio.

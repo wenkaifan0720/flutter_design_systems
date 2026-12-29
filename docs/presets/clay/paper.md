@@ -16,7 +16,7 @@ Layers of card: a thin relief with crisp dark shadows, light from the top, small
 
 ## Its code
 
-It runs as it is; give its theme to the `ClayApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ClayApp`.
 
 ```dart
 // Paper cut, a preset of Claymorphism.

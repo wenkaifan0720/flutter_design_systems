@@ -15,7 +15,7 @@ A work tool: a plain ground, faint light, compact controls 36 tall, small square
 
 ## Its code
 
-It runs as it is; give its theme to the `FrostedApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
 
 ```dart
 // Studio, a preset of Frosted Glass.

@@ -7,7 +7,7 @@ Flutter controls in black, white and grey: pills and discs, figures made of dots
 
 ## Its code
 
-It runs as it is; give its theme to the `NothingApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `NothingApp`.
 
 ```dart
 // Nothing OS as it ships.

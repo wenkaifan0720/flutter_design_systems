@@ -7,7 +7,7 @@ Flutter controls drawn as pixel art: one chunky grid snapped to the device's pix
 
 ## Its code
 
-It runs as it is; give its theme to the `PixelApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PixelApp`.
 
 ```dart
 // Pixel as it ships.

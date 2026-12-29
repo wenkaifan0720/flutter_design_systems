@@ -63,6 +63,7 @@ void main() => runApp(
 - `items`: The choices.
 - `value`: The chosen value; null shows hint.
 - `onChanged`: Called with a new choice; null turns the select off.
+- `well`: Whether it lies in a well, as a form's text fields do, not on a key.
 
 API: [KeycapSelect](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSelect-class.html)
 

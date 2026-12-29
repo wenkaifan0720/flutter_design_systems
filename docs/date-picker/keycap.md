@@ -16,7 +16,6 @@ Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter 
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class SetDueDate extends StatefulWidget {
   const SetDueDate({super.key});

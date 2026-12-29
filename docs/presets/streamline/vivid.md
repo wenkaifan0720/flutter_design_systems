@@ -11,7 +11,7 @@ More of everything the chrome does: brighter reflections and a stronger lamp.
 
 ## Its code
 
-It runs as it is; give its theme to the `StreamlineApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
 
 ```dart
 // Vivid, a preset of Streamline.

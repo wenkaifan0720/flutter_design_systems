@@ -14,7 +14,7 @@ Black and white with no corner rounded, solid bars and no glass.
 
 ## Its code
 
-It runs as it is; give its theme to the `HyperApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `HyperApp`.
 
 ```dart
 // Square, a preset of HyperOS.

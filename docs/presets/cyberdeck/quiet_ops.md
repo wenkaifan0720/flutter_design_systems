@@ -16,7 +16,7 @@ A calm operations desk: small cuts, a faint dot grid, words as written.
 
 ## Its code
 
-It runs as it is; give its theme to the `CyberdeckApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
 
 ```dart
 // Quiet ops, a preset of Cyberpunk.

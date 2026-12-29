@@ -13,7 +13,7 @@ Light in the line alone, with nothing rising from it.
 
 ## Its code
 
-It runs as it is; give its theme to the `AuroraApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `AuroraApp`.
 
 ```dart
 // Line, a preset of Northern Lights.

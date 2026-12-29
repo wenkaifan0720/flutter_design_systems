@@ -7,7 +7,7 @@ Silver laid in for brass; in light mode a cool paper, the main button in black a
 
 ## Its code
 
-It runs as it is; give its theme to the `LacquerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
 
 ```dart
 // Silver, a preset of Art Deco.

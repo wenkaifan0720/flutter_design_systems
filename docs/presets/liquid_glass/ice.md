@@ -7,7 +7,7 @@ Milky and matt, so that nothing behind the glass keeps an edge.
 
 ## Its code
 
-It runs as it is; give its theme to the `GlassApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `GlassApp`.
 
 ```dart
 // Ice, a preset of Liquid Glass.

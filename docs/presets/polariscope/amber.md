@@ -13,7 +13,7 @@ Amber resin in the main action, the chosen item and the focus, and calm bands at
 
 ## Its code
 
-It runs as it is; give its theme to the `PolariscopeApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
 
 ```dart
 // Amber, a preset of Polariscope.

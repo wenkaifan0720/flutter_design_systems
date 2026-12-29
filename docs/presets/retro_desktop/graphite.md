@@ -14,7 +14,7 @@ Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under 
 
 ## Its code
 
-It runs as it is; give its theme to the `RetroDesktopApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `RetroDesktopApp`.
 
 ```dart
 // Graphite, a preset of Retro Desktop.

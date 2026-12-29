@@ -13,7 +13,7 @@ A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.
 
 ## Its code
 
-It runs as it is; give its theme to the `Fluent2App` of your app.
+It runs as it is; in an app of your own, give the same settings to `Fluent2App`.
 
 ```dart
 // Square, a preset of Fluent.

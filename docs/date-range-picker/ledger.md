@@ -17,7 +17,6 @@ Tab to the Stay line and press Enter to raise the month in a sheet, or Tab into 
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class BookDates extends StatefulWidget {
   const BookDates({super.key});
@@ -82,7 +81,6 @@ void main() => runApp(
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class NamedRanges extends StatefulWidget {
   const NamedRanges({super.key});

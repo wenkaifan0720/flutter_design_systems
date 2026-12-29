@@ -11,7 +11,7 @@ Pixels half as large again: lines, letters, icons and gaps all grow with them.
 
 ## Its code
 
-It runs as it is; give its theme to the `PixelApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PixelApp`.
 
 ```dart
 // Chunky, a preset of Pixel.

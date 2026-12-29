@@ -13,7 +13,7 @@ Thin plastic: first- and second-order colour only, and softer moulding stress.
 
 ## Its code
 
-It runs as it is; give its theme to the `PolariscopeApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `PolariscopeApp`.
 
 ```dart
 // Quiet, a preset of Polariscope.

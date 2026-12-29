@@ -7,7 +7,7 @@ Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards
 
 ## Its code
 
-It runs as it is; give its theme to the `LacquerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LacquerApp`.
 
 ```dart
 // Art Deco as it ships.

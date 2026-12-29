@@ -12,7 +12,7 @@ Stipple, a light pen, the act's plate printed a touch off register, cloud balloo
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Studio press, a preset of Comic.

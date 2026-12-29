@@ -1,7 +1,6 @@
 // Blue is the package default. The five additional palettes use the public
 // sketch_ui theme API and supply colours for light and dark mode.
 import 'package:sketch_ui/sketch_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// One palette: its name and swatches for a picker, and its two themes.
 class SketchPalette {

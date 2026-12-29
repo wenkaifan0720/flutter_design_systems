@@ -16,7 +16,7 @@ A lab console: square corners, a heavier line, no HUD layers.
 
 ## Its code
 
-It runs as it is; give its theme to the `CyberdeckApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CyberdeckApp`.
 
 ```dart
 // Clean room, a preset of Cyberpunk.

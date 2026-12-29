@@ -13,13 +13,12 @@ Ink on paper, its identity in its colours (greys only): square small corners, a 
 
 ## Its code
 
-It runs as it is; give its theme to the `ExpressiveApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ExpressiveApp`.
 
 ```dart
 // Monochrome, a preset of Material 3 Expressive.
 // Add the package first: flutter pub add material_expressive_ui
 import 'package:material_expressive_ui/material_expressive_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 ExpressiveThemeData themeFor(Brightness brightness) =>
     monochromeStyle(monochromeColors(brightness));

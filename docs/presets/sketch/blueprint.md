@@ -15,7 +15,7 @@ Chalk on a blueprint by night, a whiteprint by day: a grid, long runs past the c
 
 ## Its code
 
-It runs as it is; give its theme to the `SketchApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SketchApp`.
 
 ```dart
 // Blueprint, a preset of Sketch.

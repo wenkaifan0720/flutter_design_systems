@@ -14,7 +14,7 @@ Heavy, frosted panes with a fine grain, a soft rim, moulded corners and checks, 
 
 ## Its code
 
-It runs as it is; give its theme to the `FrostedApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `FrostedApp`.
 
 ```dart
 // Thick glass, a preset of Frosted Glass.

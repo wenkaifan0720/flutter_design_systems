@@ -18,7 +18,6 @@ The Previous and Next buttons under the slides move one at a time, so no one has
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

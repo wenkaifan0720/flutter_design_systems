@@ -15,7 +15,7 @@ Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills
 
 ## Its code
 
-It runs as it is; give its theme to the `SketchApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SketchApp`.
 
 ```dart
 // Print hand, a preset of Sketch.

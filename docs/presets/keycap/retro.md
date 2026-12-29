@@ -16,7 +16,7 @@ An early computer's board: beige keys in a putty case, tall round-topped caps, w
 
 ## Its code
 
-It runs as it is; give its theme to the `KeycapApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
 
 ```dart
 // Retro, a preset of Keycap.

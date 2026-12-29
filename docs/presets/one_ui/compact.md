@@ -13,7 +13,7 @@ Smaller corners, titles without the room over them, and a bar that stays in its 
 
 ## Its code
 
-It runs as it is; give its theme to the `OneApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `OneApp`.
 
 ```dart
 // Compact, a preset of One UI.

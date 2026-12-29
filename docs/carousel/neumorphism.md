@@ -16,7 +16,6 @@ Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 class BrowseRooms extends StatefulWidget {
   const BrowseRooms({super.key});

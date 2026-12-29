@@ -13,7 +13,7 @@ Crosshatch, a heavy brush and a print thrown toward the start, off register, on 
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Noir pulp, a preset of Comic.

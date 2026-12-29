@@ -1,7 +1,6 @@
 // Quire is the package default. The five additional palettes use the public
 // ledger_ui theme API and supply colours for light and dark mode.
 import 'package:ledger_ui/ledger_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 // Each palette as an app writes it: its paper, ink and seal in light mode, and
 // what it takes in dark mode where the derived dark isn't the one wanted.

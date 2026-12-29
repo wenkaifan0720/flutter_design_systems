@@ -15,7 +15,7 @@ A quiet desk: a graphite key among warm-white caps on a stone case, wide low cap
 
 ## Its code
 
-It runs as it is; give its theme to the `KeycapApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `KeycapApp`.
 
 ```dart
 // Studio, a preset of Keycap.

@@ -25,9 +25,10 @@ class ReadDeliveryNote extends StatelessWidget {
     child: Text('Delivery note'),
     onPressed: () => showBrutalSheet<void>(
       context: context,
-      builder: (_) => const BrutalSheet(
-        title: Text('Delivery note'),
-        child: Text('Leave the parcel at the side door.'),
+      builder: (context) => BrutalSheet(
+        title: const Text('Delivery note'),
+        onClose: () => Navigator.pop(context),
+        child: const Text('Leave the parcel at the side door.'),
       ),
     ),
   );

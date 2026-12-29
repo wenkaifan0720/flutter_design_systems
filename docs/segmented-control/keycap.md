@@ -61,6 +61,7 @@ void main() => runApp(
 - `selected`: What is chosen.
 - `semanticLabel`: The row's name, for a screen reader.
 - `onSelectionChanged`: Called with the new choice; null turns the row off.
+- `tray`: Whether the choices lie in one tray, the chosen one a key and the others plain words; the theme's tabTray when null.
 
 API: [KeycapSegmentedButton](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapSegmentedButton-class.html)
 

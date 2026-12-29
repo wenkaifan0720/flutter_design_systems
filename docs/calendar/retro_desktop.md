@@ -14,7 +14,6 @@ Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added 
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 class PickDay extends StatefulWidget {
   const PickDay({super.key});

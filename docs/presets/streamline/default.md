@@ -7,7 +7,7 @@ Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels 
 
 ## Its code
 
-It runs as it is; give its theme to the `StreamlineApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StreamlineApp`.
 
 ```dart
 // Streamline as it ships.

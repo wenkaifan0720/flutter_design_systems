@@ -4,6 +4,8 @@ Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that m
 
 General: for apps that follow an established design language.
 
+An independent Flutter implementation of Google's Material 3 Expressive, not affiliated with or endorsed by Google.
+
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui)
 - Source: [packages/material_expressive_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/material_expressive_ui)
 - A whole app in it, a team planner: [site/study/material_expressive_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/material_expressive_ui)
@@ -13,6 +15,14 @@ General: for apps that follow an established design language.
 ```sh
 flutter pub add material_expressive_ui
 ```
+
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill material-expressive-ui-screens
+```
+
+In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
 
 ## First app
 

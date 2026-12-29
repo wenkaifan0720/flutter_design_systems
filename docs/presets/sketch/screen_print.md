@@ -16,7 +16,7 @@ A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint
 
 ## Its code
 
-It runs as it is; give its theme to the `SketchApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `SketchApp`.
 
 ```dart
 // Screen print, a preset of Sketch after PlopUI (MIT).

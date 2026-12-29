@@ -7,7 +7,7 @@ Thin and clear, with a film’s colours along the rim while it is pressed.
 
 ## Its code
 
-It runs as it is; give its theme to the `GlassApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `GlassApp`.
 
 ```dart
 // Soap bubble, a preset of Liquid Glass.

@@ -1,6 +1,6 @@
 # Flutter Design Systems
 
-Thirty-three design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
+Thirty-two design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
 
 All looks and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
 
@@ -21,7 +21,7 @@ For apps that follow an established design language.
 - [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md), package `minimal_ui`: A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 - [Nothing OS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing.md), package `nothing_ui`: Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif that shrink into the bar, for phones and desktops.
 - [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md), package `one_design_ui`: Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
-- [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md), package `we_design_ui`: An independent Flutter version of the open-source WeUI: white rows from edge to edge, one green button, sheets, wheels and toasts, light, dark and care mode. Not affiliated with or endorsed by Tencent.
+- [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/weui.md), package `we_design_ui`: An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
 
 ### Distinctive
 
@@ -29,7 +29,6 @@ For apps that want to stand out.
 
 - [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md), package `appliance_ui`: Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
 - [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md), package `lacquer_ui`: Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
-- [Backlit](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit.md), package `backlit_ui`: Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with the light inside. Dark and light, for phone, web and desktop.
 - [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md), package `brutal_ui`: Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
 - [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md), package `civic_ui`: A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
 - [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md), package `clay_ui`: Claymorphism for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
@@ -83,4 +82,12 @@ void main() => runApp(
     ),
   ),
 );
+```
+
+## 4. Give its skill to a coding agent
+
+The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+
+```sh
+dart run skills@ get --skill comic-ui-screens
 ```

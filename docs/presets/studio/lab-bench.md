@@ -16,7 +16,7 @@ Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys,
 
 ## Its code
 
-It runs as it is; give its theme to the `StudioApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `StudioApp`.
 
 ```dart
 // Lab bench, a preset of Studio.

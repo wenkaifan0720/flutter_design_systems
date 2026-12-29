@@ -13,13 +13,12 @@ A green screen: heavy frames, a steady block cursor, bigger letters, a glowing t
 
 ## Its code
 
-It runs as it is; give its theme to the `TermApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `TermApp`.
 
 ```dart
 // Mainframe, a preset of Terminal.
 // Add the package first: flutter pub add terminal_ui
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 TermThemeData themeFor(Brightness brightness) => mainframe.theme(brightness);
 

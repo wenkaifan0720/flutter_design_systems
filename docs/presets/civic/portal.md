@@ -15,7 +15,7 @@ An account portal for repeat visits: compact 40-point controls, small checks and
 
 ## Its code
 
-It runs as it is; give its theme to the `CivicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `CivicApp`.
 
 ```dart
 // Portal, a preset of Civic.

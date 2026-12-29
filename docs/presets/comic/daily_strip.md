@@ -16,7 +16,7 @@ A fine nib, line shading, a shallow print and a ring for focus, compact and smal
 
 ## Its code
 
-It runs as it is; give its theme to the `ComicApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `ComicApp`.
 
 ```dart
 // Daily strip, a preset of Comic.

@@ -15,7 +15,7 @@ An engraved note: laid paper, waved guilloche, an oval stamp, deckled tear lines
 
 ## Its code
 
-It runs as it is; give its theme to the `LedgerApp` of your app.
+It runs as it is; in an app of your own, give the same settings to `LedgerApp`.
 
 ```dart
 // Banknote, a preset of Ledger.
