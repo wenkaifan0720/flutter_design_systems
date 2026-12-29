@@ -82,12 +82,13 @@ void main() => runApp(
 - `semanticLabel`: The name of the carousel, for a screen reader.
 - `showControls`: Whether to show the buttons and dots under the slides.
 - `height`: The height of the slides. Null fills the height available, or uses 220 where there is no limit.
-- `style`: The levers for this carousel: `corners` is how round the slides are, and `accent` colours the current dot.
+- `style`: The feel for this carousel: `corners` is how round the slides are, and `accent` colours the current dot.
 
 API: [HyperCarousel](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCarousel-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the carousel or its controls. Try its arrow keys or navigation buttons to move to the adjacent room.
-- **Screen readers.** Read the room name and the position information the look provides as you move between slides.
-- **Direction and type.** Check the direction of travel in RTL. Try a phone’s width at 200% text and read the room on each slide.
+- **Keyboard and focus.** The slides are one Tab stop: the arrow keys turn them, Home and End go to the ends. Buttons and dots, where a design system shows them, are stops of their own.
+- **Screen readers.** Each slide is read with its place, such as "Slide 2 of 5". Give every slide something to read: a picture needs a description.
+- **Motion.** Slides that turn by themselves wait under a pointer or the keyboard, and stand still with Reduce Motion.
+- **Direction and type.** In right-to-left text the next slide comes from the left.

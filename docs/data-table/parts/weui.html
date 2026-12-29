@@ -1,6 +1,6 @@
 <section class="example" id="sort-stock" data-example="sort-stock">
   <div class="section-title"><h2>Sort the stock list</h2><a class="permalink" href="#sort-stock" aria-label="Link to Sort the stock list">#</a></div>
-  <p>Sort by Units to put the smallest quantity first, then reverse the order. Select a row or move to the next page to inspect the remaining record.</p>
+  <p>Sort by Units to put the smallest quantity first, then reverse the order. Select a row, or go to the next page for the last record.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -74,7 +74,7 @@
             listenable: stock,
             builder: (context, _) =&gt; WePagination(
               page: stock.page,
-              count: stock.pageCount,
+              pageCount: stock.pageCount,
               onChanged: stock.goToPage,
             ),
           ),
@@ -181,5 +181,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;we_design_ui&#47;latest&#47;we_design_ui&#47;WeDataTable-class.html">WeDataTable API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>The rows, the columns and the table&#39;s view of them.</dd></div><div><dt><code>cellBuilder</code></dt><dd>What stands in a cell.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be chosen, with a box before each.</dd></div><div><dt><code>onActivate</code></dt><dd>Called with a row that is opened: by Enter, or a double tap.</dd></div><div><dt><code>flexOf</code></dt><dd>A column&#39;s share of the width; 1 for each when null.</dd></div><div><dt><code>selectAllLabel</code></dt><dd>What a screen reader calls the box that chooses the page&#39;s rows; the localized &quot;Select all&quot; when null.</dd></div><div><dt><code>detailBuilder</code></dt><dd>What is inside a row; null for a row with nothing inside. The arrow at the row&#39;s start, or the right and left arrow keys, open it below the row. The <code>controller</code> knows which rows are open.</dd></div></dl>
+  <dl><div><dt><code>controller</code></dt><dd>The rows, the columns and the table&#39;s view of them.</dd></div><div><dt><code>cell<wbr>Builder</code></dt><dd>What stands in a cell.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be chosen, with a box before each.</dd></div><div><dt><code>on<wbr>Activate</code></dt><dd>Called with a row that is opened: by Enter, or a double tap.</dd></div><div><dt><code>flex<wbr>Of</code></dt><dd>A column&#39;s share of the width; 1 for each when null.</dd></div><div><dt><code>select<wbr>All<wbr>Label</code></dt><dd>What a screen reader calls the box that chooses the page&#39;s rows; the localized &quot;Select all&quot; when null.</dd></div><div><dt><code>detail<wbr>Builder</code></dt><dd>What is inside a row; null for a row with nothing inside. The arrow at the row&#39;s start, or the right and left arrow keys, open it below the row. The <code>controller</code> knows which rows are open.</dd></div></dl>
 </section>

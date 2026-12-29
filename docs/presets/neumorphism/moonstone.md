@@ -2,7 +2,7 @@
 
 Dark-first: keys, fields and round icon keys dished into the stone, under a cool blue accent.
 
-- Look: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
+- Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes

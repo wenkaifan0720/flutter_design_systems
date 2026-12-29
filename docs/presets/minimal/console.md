@@ -2,7 +2,7 @@
 
 A terminal of a tool: cyan on slate, Geist Mono for every word, square corners, 28 px controls, 14 px checks and cards set into the page.
 
-- Look: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
+- Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## What it changes

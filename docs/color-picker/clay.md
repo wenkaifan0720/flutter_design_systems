@@ -54,6 +54,6 @@ API: [ClayColorPicker](https://pub.dev/documentation/clay_ui/latest/clay_ui/Clay
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab between the picker’s adjustable controls. Use the arrows on the focused control and inspect the hexadecimal result.
-- **Screen readers.** Read the names and values of the colour controls and the hex code beneath the picker.
-- **Direction and type.** Try the picker in RTL and at 200% text. The hexadecimal value keeps its written order.
+- **Keyboard and focus.** Each control is a Tab stop. The arrow keys move it by a step, with Shift by ten.
+- **Screen readers.** Each control is read with its name and its value.
+- **Direction and type.** The hexadecimal code is written from left to right in every language.

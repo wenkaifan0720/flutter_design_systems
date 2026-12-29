@@ -2,7 +2,7 @@
 
 Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under heavier rings, 14-point checks and radios, the compact density, capsule tags, a wide focus ring, a pencil hatch on the desk, dithered title bars and the scroll arrows together at the end.
 
-- Look: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
+- Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
 
 ## What it changes

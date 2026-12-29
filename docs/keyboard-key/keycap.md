@@ -62,6 +62,6 @@ API: [KeycapKbd](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/Keycap
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Count one and use Enter or Space to increment. The displayed key is a hint. Its Escape shortcut works while the button holds focus.
-- **Screen readers.** Read the key label together with “Reset count”. The count appears after the hint.
-- **Direction and type.** The key and its description follow reading order and can wrap at larger text sizes.
+- **Keyboard and focus.** The label takes no focus. The shortcut itself is the app’s to set up.
+- **Screen readers.** Put the name of the command beside the key, so that the two are read together.
+- **Direction and type.** The key stands beside its command in reading order.

@@ -2,7 +2,7 @@
 
 Anodised metal, a vacuum-fluorescent display, small encoders, mechanical keys with engraved legends, square lamps, compact with small choice keys; its own colours are slate metal under an amber light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

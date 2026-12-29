@@ -4,6 +4,8 @@
 // brand and change what you like; none is part of the package's API.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+import 'high_contrast.dart';
+
 /// A preset: its [name] and the theme it gives in each brightness.
 class Fluent2Preset {
   /// A preset called [name], built by [theme].
@@ -19,7 +21,7 @@ class Fluent2Preset {
   final Fluent2ThemeData Function(Brightness brightness) theme;
 }
 
-/// The look as it ships, then the five presets.
+/// The look as it ships, then the presets.
 const fluent2Presets = <Fluent2Preset>[
   Fluent2Preset('fluent2', 'Fluent 2', fluent2Theme),
   Fluent2Preset('desktop', 'Desktop', desktopTheme),
@@ -27,6 +29,7 @@ const fluent2Presets = <Fluent2Preset>[
   Fluent2Preset('desk', 'Data desk', deskTheme),
   Fluent2Preset('editorial', 'Editorial', editorialTheme),
   Fluent2Preset('square', 'Square', squareTheme),
+  Fluent2Preset('high_contrast', 'High contrast', highContrastTheme),
 ];
 
 /// The look untouched.

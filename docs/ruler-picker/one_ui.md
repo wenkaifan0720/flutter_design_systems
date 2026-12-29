@@ -57,6 +57,8 @@ void main() => runApp(
 - `majorEvery`: How many marks there are from one numbered mark to the next.
 - `format`: How the value is written above the ruler and read by a screen reader.
 - `semanticLabel`: The name of the ruler, for a screen reader.
+- `focusNode`: The focus node of the ruler.
+- `autofocus`: Whether it takes the focus when the page opens.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
 

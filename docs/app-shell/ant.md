@@ -77,6 +77,13 @@ void main() => runApp(
 - `navBar`: What stands over the page on a phone: an `AntNavBar`.
 - `tabBar`: What stands under it on a phone: an `AntTabBar`.
 - `child`: The page.
+- `items`: With `AntLayout.branches`: the places, for the bar of a phone and the menu at the side.
+- `selectedIndex`: With `AntLayout.branches`: the index of the place that shows.
+- `onChanged`: With `AntLayout.branches`: called with the index of the chosen place.
+- `branches`: With `AntLayout.branches`: the first page of each place. Each place keeps the pages opened in it while another shows.
+- `backBehavior`: With `AntLayout.branches`: what going back does on the first page of a place. By default it goes to the first place.
+- `hideBarOnPush`: With `AntLayout.branches`: whether the bar of a phone hides while a place has a second page open.
+- `showBack`: With `AntLayout.branches`: whether a second page has a way back at its head on a computer. An `AntNavBar` or an `AntBreadcrumb` on the page takes its place.
 
 API: [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html)
 
@@ -94,6 +101,6 @@ API: [AntSider](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to a destination and activate it. The current page stays in the same shell while the content changes.
-- **Screen readers.** Read the destinations and their selected state, then locate the content of the current page.
-- **Direction and type.** Compare where navigation sits at phone and desktop widths. Try larger text and RTL while Search is selected.
+- **Keyboard and focus.** The places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. F6 moves the focus between the navigation and the page.
+- **Screen readers.** Each place is read as a tab, with its label, its place in the row, such as "Tab 1 of 3", and whether it is open. Give each a label, also where only its icon shows.
+- **Direction and type.** A rail or a sidebar stands at the reading start. The width of the window decides between it and a bar.

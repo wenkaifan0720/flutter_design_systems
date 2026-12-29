@@ -153,12 +153,12 @@ void main() => runApp(
 - `startLabel`: The name of the first knob, for a screen reader.
 - `endLabel`: The name of the second knob, for a screen reader.
 - `semanticFormatterCallback`: How a screen reader reads a value.
-- `style`: The levers for this slider: `accent` colours the track between the knobs, and `corners: 0` makes track and knobs square.
+- `style`: The feel for this slider: `accent` colours the track between the knobs, and `corners: 0` makes track and knobs square.
 
 API: [HyperRangeSlider](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRangeSlider-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab through the two ends and use the arrows to adjust the focused value.
-- **Screen readers.** Inspect each adjustable end separately. The price summary gives both values together.
-- **Direction and type.** Switch direction to compare the two ends of the track. Try larger text while the bounds are close together.
+- **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
+- **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
+- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.

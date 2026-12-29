@@ -2,7 +2,7 @@
 
 A child's radio: stippled buttercup plastic, a violet signal, the roundest corners, pill lamps, smooth knobs marked with a dot.
 
-- Look: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
+- Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes

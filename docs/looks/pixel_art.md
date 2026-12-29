@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add pixel_art_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill pixel-art-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -49,7 +49,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/pixel_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/presets/pixel_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/default.md): Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
 - [Quiet](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/pixel_art/quiet.md): Keys keep their bands and bevels; windows are flat, with no light and no drop.
@@ -88,7 +88,7 @@ void main() => runApp(
 
 ## Palettes
 
-Twilight, Meadow, Ember, Dusk, Lagoon, Slate. Twilight is Pixel’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/palettes.dart), to copy into the app. One ink have palettes of their own instead, in the same file as the style.
+Twilight, Meadow, Ember, Dusk, Lagoon, Slate. Twilight is Pixel’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/code/palettes.dart), to copy into the app. One ink has palettes of its own instead, in the same file as the style.
 
 Meadow, as an example:
 

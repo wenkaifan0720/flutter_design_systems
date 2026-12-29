@@ -30,7 +30,7 @@ List<BoxShadow> _depth(List<BoxShadow> shadows, double k) => [
     ),
 ];
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -81,7 +81,7 @@ LedgerThemeData _deepened(LedgerThemeData theme, double k) => theme.copyWith(
 
 /// The accountant's ledger: feint-ruled paper with the red margin rule, the
 /// book's serif over columns of mono figures, totals ruled twice over and
-/// underlined twice, the squarest corners, squared acts a step closer
+/// underlined twice, the squarest corners, squared buttons a step closer
 /// (comfortable), small square choices and a box stamp.
 LedgerThemeData accountantStyle(LedgerThemeData theme) => _deepened(
   theme.copyWith(

@@ -1,8 +1,8 @@
 # Studio, a preset of Frosted Glass
 
-A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one face, quick motion, tinted chosen rows.
+A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one typeface, quick motion, tinted chosen rows.
 
-- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes

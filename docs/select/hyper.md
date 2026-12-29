@@ -65,12 +65,12 @@ void main() => runApp(
 - `labelText`: The label above the field.
 - `hintText`: The hint shown until something is chosen.
 - `errorText`: An error message under the field, which gets a red outline.
-- `style`: The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `menuStyle` is for the list that opens.
+- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `menuStyle` is for the list that opens.
 
 API: [HyperSelect](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSelect-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the select and open its list. Use the arrows and Enter to choose, or Escape to leave the previous value in place.
-- **Screen readers.** Listen for the field name and current value. In the list, each paper size has a distinct name.
-- **Direction and type.** The menu takes the page’s direction and text scale. Try opening it on a narrow page at 200%.
+- **Keyboard and focus.** Enter or Space opens the list. Up and Down go through it, a letter goes to the next answer that begins with it, Enter chooses, and Escape leaves the answer as it was.
+- **Screen readers.** It is read with its label and its answer, and whether the list is open.
+- **Direction and type.** The list opens at the field, over it where there is no room below.

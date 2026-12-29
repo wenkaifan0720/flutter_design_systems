@@ -15,7 +15,7 @@ void main() => runApp(
   ),
 );
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -49,8 +49,8 @@ LedgerStyle _choice(double side, double mark) => LedgerStyle(
 );
 
 /// The till roll: mono throughout, dash leaders, a single rule over a total,
-/// pinked tear lines, a worn square-set stamp, compact controls (acts 36
-/// tall, choices 16, each target still 40), the smallest corners (its acts
+/// pinked tear lines, a worn square-set stamp, compact controls (buttons 36
+/// tall, choices 16, each target still 40), the smallest corners (its buttons
 /// and chips too) and flat slips.
 LedgerThemeData tillRollStyle(LedgerThemeData theme) => theme.copyWith(
   shapeScheme: const RawShapeScheme(

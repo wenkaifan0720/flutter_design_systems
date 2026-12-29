@@ -68,6 +68,6 @@ API: [AuroraBanner](https://pub.dev/documentation/northern_lights_ui/latest/nort
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Go offline and activate it. The same control lets you reconnect when the banner is visible.
-- **Screen readers.** Read the banner heading and the explanation together. The button’s name changes with the connection state.
-- **Direction and type.** The heading and explanation follow reading direction. At larger type the message can occupy several lines.
+- **Keyboard and focus.** A banner doesn’t take the focus as it appears. Its buttons are Tab stops, in reading order.
+- **Screen readers.** Most design systems read a banner out as it appears, its heading first. Say in the heading what happened: colour alone doesn’t.
+- **Direction and type.** The words follow the reading direction and take as many lines as they need.

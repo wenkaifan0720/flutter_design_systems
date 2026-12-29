@@ -2,7 +2,7 @@
 
 Crosshatch, a heavy brush and a print thrown toward the start, off register, on aged paper.
 
-- Look: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
+- Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes

@@ -1,8 +1,8 @@
 # Plain finance, a preset of Ledger
 
-A finance tool: white paper, one sans face, no leaders or rules over totals, straight tear lines, a square-set stamp, taller rounded acts, rounded segments, fields and links, choices 22 across, squared tags.
+A finance tool: white paper, one sans face, no leaders or rules over totals, straight tear lines, a square-set stamp, taller rounded buttons, rounded segments, fields and links, choices 22 across, squared tags.
 
-- Look: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
+- Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
@@ -43,7 +43,7 @@ LedgerStyle _choice(double side, double mark) => LedgerStyle(
 
 /// Plain finance: one sans face (amounts keep the mono), no leaders, no
 /// rule over a total, straight tear lines, a square-set stamp, plain paper
-/// and taller acts with rounded corners rather than round ends.
+/// and taller buttons with rounded corners rather than round ends.
 LedgerThemeData plainStyle(LedgerThemeData theme) {
   const tall = LedgerStyle(
     minimumSize: WidgetStatePropertyAll(Size(64, 52)),

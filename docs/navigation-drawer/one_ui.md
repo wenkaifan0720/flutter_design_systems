@@ -14,7 +14,7 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 
 ## Choose from a sidebar
 
-In this look the drawer is the navigation rail with `extended: true`. `OneScaffold` shows it in a wide window.
+In this design system the drawer is the navigation rail with `extended: true`. `OneScaffold` shows it in a wide window.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
@@ -79,6 +79,6 @@ API: [OneNavigationRail](https://pub.dev/documentation/one_design_ui/latest/one_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the panel and follow the focus indicator to a destination. Activate it to change the page.
-- **Screen readers.** Read the destination names and inspect which is selected. Continue past the panel for the current page.
-- **Direction and type.** Switch to RTL to move the panel to the reading start. At larger type, inspect each destination’s label in the open panel.
+- **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.

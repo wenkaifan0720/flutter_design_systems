@@ -2,7 +2,7 @@
 
 Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## Its code

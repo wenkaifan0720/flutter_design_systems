@@ -78,7 +78,7 @@ void main() => runApp(
 - `keyOf`: Provides a stable identity for a card whose content changes.
 - `onActivate`: Runs when the reader opens a card.
 - `columnWidth`: A column’s width.
-- `style`: The levers for the cards of this board: `corners` is how round they are.
+- `style`: The feel for the cards of this board: `corners` is how round they are.
 
 API: [OneBoard](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneBoard-class.html)
 
@@ -87,4 +87,4 @@ API: [OneBoard](https://pub.dev/documentation/one_design_ui/latest/one_design_ui
 - **Keyboard and focus.** Tab goes to one card in each column and the arrow keys move between cards. Space picks a card up, the arrow keys move it, Space puts it down and Escape puts it back.
 - **Touch.** Hold a card for a moment to pick it up. A swipe scrolls the column or the board.
 - **Screen readers.** Each card says its place in the column and offers its moves as actions. Every step of a move is read out.
-- **Direction and type.** In RTL the first column stands at the right. Cards grow with larger text.
+- **Direction and type.** In right-to-left text the first column stands at the right. Cards grow with larger text.

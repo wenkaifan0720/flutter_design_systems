@@ -2,7 +2,7 @@
 
 Solid panes on a plain ground, in porcelain blue, corners half as round, square-cut checks and switch, edged fields and chips, the chosen row in the accent's tint: glass where it helps, none where it doesn't.
 
-- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes

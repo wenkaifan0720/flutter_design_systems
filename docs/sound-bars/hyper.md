@@ -109,7 +109,7 @@ void main() => runApp(
 - `duration`: The length of the recording.
 - `onSeek`: Called with the new position when someone presses or drags along the bars.
 - `semanticLabel`: The name of the recording, for a screen reader.
-- `style`: The levers for these bars: `accent` colours the ones already played.
+- `style`: The feel for these bars: `accent` colours the ones already played.
 
 API: [HyperSoundBars](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSoundBars-class.html)
 

@@ -2,7 +2,7 @@
 
 Powder coat between walnut cheeks, big chicken-head knobs, large toggles, a jewel pilot lamp; its own colours are cream metal under a warm red light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

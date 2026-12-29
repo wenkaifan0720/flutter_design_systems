@@ -2,7 +2,7 @@
 
 A quiet working tool: a short shadow in the blue block, compact controls that don't move when pressed, a focus outline.
 
-- Look: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
+- Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes

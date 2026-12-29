@@ -2,7 +2,7 @@
 
 Glass over a picture: the thickest frost and a coarse grain, the light from the upper left, roomy controls 56 tall with large choices, Bricolage throughout, rounder corners.
 
-- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes

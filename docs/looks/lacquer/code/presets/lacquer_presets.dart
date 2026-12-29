@@ -2,6 +2,8 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'ocean_drive.dart';
+
 /// A preset: its [theme] in light or dark mode.
 class LacquerPreset {
   /// A preset called [name].
@@ -47,7 +49,7 @@ const lacquerPresets = <LacquerPreset>[
     id: 'brand_house',
     name: 'Brand house',
     description:
-        "A brand's own faces and green, a setback fret, a wider main "
+        "A brand's own typefaces and green, a setback fret, a wider main "
         'button.',
     theme: brandHouse,
   ),
@@ -66,6 +68,14 @@ const lacquerPresets = <LacquerPreset>[
         'Silver laid in for brass; in light mode a cool paper, the main '
         'button in black and red only for what stops or deletes.',
     theme: silver,
+  ),
+  LacquerPreset(
+    id: 'ocean_drive',
+    name: 'Ocean Drive',
+    description:
+        'A pastel hotel at the beach by day, aqua, cream and flamingo with '
+        'three strips round every panel; its stepped outline in neon by night.',
+    theme: oceanDrive,
   ),
 ];
 

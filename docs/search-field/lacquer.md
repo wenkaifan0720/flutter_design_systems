@@ -73,6 +73,6 @@ API: [LacquerSearchField](https://pub.dev/documentation/lacquer_ui/latest/lacque
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to search. If the look shows a search entry, activate it to reach the editor, then type. The list filters as you edit, so you can keep your place in the field.
-- **Screen readers.** Read past the editable query to reach the matching titles. A query with no matches shows an explicit empty result.
-- **Direction and type.** Try RTL and large text to inspect the search affordance and the wrapping titles.
+- **Keyboard and focus.** The focus stays in the field while the list under it gets shorter. Where a design system folds the field into a button, Enter opens it.
+- **Screen readers.** Say in words how many matches there are, and that there are none.
+- **Direction and type.** The field’s icon stands at the reading start.

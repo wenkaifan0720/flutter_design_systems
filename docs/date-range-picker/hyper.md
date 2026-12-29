@@ -14,7 +14,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 ## Book a date range
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class BookDates extends StatefulWidget {
@@ -66,7 +65,6 @@ void main() => runApp(
 ## Choose a period by its name
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class NamedRanges extends StatefulWidget {
@@ -138,13 +136,13 @@ void main() => runApp(
 - `errorText`: An error message under the field, which gets a red outline.
 - `currentDate`: The day marked as today. Null uses the device's date.
 - `focusNode`: The focus node of the field.
-- `style`: The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
+- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
 - `namedRanges`: Ranges to choose by their names, such as “Last 7 days”.
 
 API: [HyperDateRangePicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDateRangePicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the calendar or its opener. Use the day controls to choose both endpoints, confirming the choice when the look offers a confirmation action.
-- **Screen readers.** Inspect the day labels and the selected range. The booking summary prints both ends once the selection is complete.
-- **Direction and type.** Try the month controls in RTL. At phone width and larger text, scroll within the example to reach the whole grid.
+- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, also over the end of a month, and Page Up and Page Down by a month. Enter chooses the first day, then the last.
+- **Screen readers.** Each day is read as its whole date, with whether it is chosen.
+- **Direction and type.** In right-to-left text the weeks run from the right, and the range with them.

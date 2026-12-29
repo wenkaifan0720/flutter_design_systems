@@ -1,8 +1,8 @@
 # Parcel, a preset of Ledger
 
-A parcel in brown paper: kraft pages and paler slips, typewritten labels, fields and acts under serif heads, dash leaders, a worn box stamp, torn tear lines and squared corners.
+A parcel in brown paper: kraft pages and paler slips, typewritten labels, fields and buttons under serif headings, dash leaders, a worn box stamp, torn tear lines and squared corners.
 
-- Look: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
+- Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - After: [Ephemera’s Kraft theme](https://ephemera.kerrshift.com), MIT
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
@@ -35,7 +35,7 @@ void main() => runApp(
   ),
 );
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -68,7 +68,7 @@ TextStyle _setIn(RawTypeface face, TextStyle style) =>
     style.merge(TextStyle(fontFamily: face.family, package: face.package));
 
 /// Parcel: brown paper and a typed label. The heads keep the book's serif and
-/// the reading words its sans; labels, fields and acts are typewritten. Dash
+/// the reading words its sans; labels, fields and buttons are typewritten. Dash
 /// leaders, one rule over a total, a worn box stamp, a torn tear line, the
 /// squarest corners and square choices.
 LedgerThemeData parcelStyle(LedgerThemeData theme) {

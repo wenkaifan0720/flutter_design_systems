@@ -63,12 +63,12 @@ void main() => runApp(
 - `semanticLabel`: The person's name, for a screen reader.
 - `image`: A picture to show instead of the initials.
 - `active`: Whether the person is active now. An active avatar has a green dot.
-- `style`: The levers for this avatar: `corners: 0` makes it square. `backgroundColor` and `foregroundColor` are the colours of the circle and the letters.
+- `style`: The feel for this avatar: `corners: 0` makes it square. `backgroundColor` and `foregroundColor` are the colours of the circle and the letters.
 
 API: [HyperAvatar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperAvatar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Switch reviewer to change the person. The identity marker itself takes no action.
-- **Screen readers.** Read the full name and compare it with the name the avatar exposes. The caption changes with the initials.
-- **Direction and type.** Initials stay in their usual order in RTL. Try 200% and compare the compact face with the full-size name.
+- **Keyboard and focus.** An avatar takes no focus. Put one that opens something in a button.
+- **Screen readers.** Give it the person’s name: a picture says nothing by itself, and initials say little.
+- **Direction and type.** Initials keep the order they are written in, in right-to-left text too.

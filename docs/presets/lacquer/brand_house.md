@@ -1,12 +1,14 @@
 # Brand house, a preset of Art Deco
 
-A brand's own faces and green, a setback fret, a wider main button.
+A brand's own typefaces and green, a setback fret, a wider main button.
 
-- Look: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
+- Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
+- Headings: Marcellus → Playfair Display
+- Type: Jost → Inter
 - Button height: 44 px → 48 px
 - Frame: ribbed → stepped
 - Checkboxes: 22 px → 24 px

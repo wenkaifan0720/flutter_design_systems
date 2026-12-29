@@ -63,6 +63,6 @@ API: [Fluent2TabList](https://pub.dev/documentation/fluent2_design_ui/latest/flu
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the bar. In looks that use `RawTabBar`, one tab stop serves the bar and the horizontal arrows move selection in reading order.
-- **Screen readers.** Each tab exposes its label and selected state. Read past the bar to reach the current section’s content.
-- **Direction and type.** RTL reverses the horizontal direction. Labels inherit the text scale, so both directions can be tried with larger type.
+- **Keyboard and focus.** The bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
+- **Screen readers.** Each tab is read as a tab, with its words and whether it is open.
+- **Direction and type.** The first tab stands at the reading start, and Left and Right follow the reading direction.

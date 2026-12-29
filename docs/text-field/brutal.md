@@ -197,7 +197,7 @@ API: [BrutalTextField](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
-- **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
-- **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.
+- **Keyboard and focus.** Tab reaches it. The keys for editing are the device’s own: copying, undoing, going by words.
+- **Screen readers.** It is read with its label, its help and its error. Give every field a label: a hint is gone with the first letter.
+- **Direction and type.** The label and the text begin at the reading start.
 - **Suggestions.** A suggestion is read out once. With nothing to take, Tab leaves the field.

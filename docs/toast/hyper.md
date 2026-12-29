@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Confirm a save
 
-`HyperToaster.style` has the levers for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+`HyperToaster.style` has the feel for every toast: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -62,6 +62,6 @@ API: [showHyperToast](https://pub.dev/documentation/hyper_design_ui/latest/hyper
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Activate Save draft from the keyboard and try a second save while the first message is visible.
-- **Screen readers.** Listen for the saved revision. The trigger keeps its name while the message appears and disappears.
-- **Direction and type.** Look at where the messages appear in RTL and whether their words fit at phone width with larger type.
+- **Keyboard and focus.** A toast doesn’t take the focus. F6 goes to the newest one, and Escape there closes it and goes back. A toast waits while the pointer or the focus is on it.
+- **Screen readers.** Its words are read out as it appears. What it offers, such as Undo, has to be possible elsewhere too.
+- **Direction and type.** Its words follow the reading direction and wrap.

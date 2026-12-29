@@ -9,13 +9,13 @@
   <meta name="description" content="A milk carton: one ink prints every heading, label and button in round Outfit on butter.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=0d3a620bc3b59"></script>
-  <link rel="stylesheet" href="../../../phone.css?v=1196848250fe0">
-  <script defer src="../../../phone.js?v=928affa5d640e"></script>
+  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
+  <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
-  <script defer src="../../../presets.js?v=6c268432eae5f"></script>
+  <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/dairy" data-default-look="ant" data-fixed-look="" data-build="cbec0062cbb5">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/dairy" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -45,9 +45,9 @@
           <noscript><p><a href="../../../stint/?look=minimal&amp;preset=dairy">Open Stint in Dairy</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">
-          <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="../../../looks/minimal/">Minimal</a></dd></div><div><dt>After</dt><dd><a href="https://astryx.atmeta.com">Astryx’s Butter theme <span aria-hidden="true">↗</span></a> <small>MIT</small></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/minimal_ui"><code>minimal_ui</code></a></dd></div></dl></section>
+          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="../../../looks/minimal/">Minimal</a></dd></div><div><dt>After</dt><dd><a href="https://astryx.atmeta.com">Astryx’s Butter theme&nbsp;<span aria-hidden="true">↗</span></a> <small>MIT</small></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/minimal_ui"><code>minimal_ui</code></a></dd></div></dl></section>
           <section><h2>What it changes</h2><dl><div><dt>Colours</dt><dd><span class="dots"><i style="background:#3e63dd" data-day="#3e63dd" data-night="#4669e0"></i><i style="background:#ffffff" data-day="#ffffff" data-night="#0e0e11"></i></span> <span aria-hidden="true">→</span><span class="sr-only">to</span> <span class="dots"><i style="background:#1f4fe0" data-day="#1f4fe0" data-night="#fdee8c"></i><i style="background:#fef9d9" data-day="#fef9d9" data-night="#261a13"></i></span></dd></div><div><dt>Corners</dt><dd>8 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 10 px</dd></div><div><dt>Headings</dt><dd>Geist <span aria-hidden="true">→</span><span class="sr-only">to</span> Outfit</dd></div><div><dt>Icon lines</dt><dd>1.8 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 2 px</dd></div></dl></section>
-          <section><h2>Use it</h2><p>Add <code>minimal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>MinimalApp</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>Use it</h2><p>Add <code>minimal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>MinimalApp</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p></section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">minimal_dairy.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// Dairy, a preset of Minimal after Astryx’s Butter theme (MIT).</span>
@@ -75,6 +75,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
     required <span class="hljs-keyword">this</span>.neutral,
     required <span class="hljs-keyword">this</span>.light,
     required <span class="hljs-keyword">this</span>.dark,
+    <span class="hljs-keyword">this</span>.inkOnly = <span class="hljs-keyword">false</span>,
   });
 
   <span class="hljs-comment">/// <span class="markdown">A short id (<span class="hljs-code">`bento_nori`</span>).</span></span>
@@ -92,6 +93,9 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
   <span class="hljs-comment">/// <span class="markdown">Its colours in dark mode.</span></span>
   <span class="hljs-keyword">final</span> MinimalPresetPage dark;
 
+  <span class="hljs-comment">/// <span class="markdown">Whether ink says every state too, with no green, amber or red.</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> inkOnly;
+
   <span class="hljs-comment">/// <span class="markdown">Its theme: the accent and the neutral give every role</span></span>
   <span class="hljs-comment">/// <span class="markdown">([MinimalThemeData.from]), then the page's own colours take their places.</span></span>
   MinimalThemeData theme(Brightness brightness) {
@@ -101,7 +105,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
       neutral: neutral,
       brightness: brightness,
     );
-    <span class="hljs-keyword">return</span> theme.copyWith(
+    <span class="hljs-keyword">final</span> coloured = theme.copyWith(
       id: id,
       colors: theme.colors.copyWith(
         background: page.page,
@@ -125,8 +129,26 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
         warning: page.warning,
         warningText: page.warning,
         info: page.primary,
-        ring: page.primary,
+        ring: page.ring ?? page.primary,
         selection: page.muted,
+      ),
+    );
+    <span class="hljs-keyword">if</span> (!inkOnly) <span class="hljs-keyword">return</span> coloured;
+    <span class="hljs-keyword">return</span> coloured.copyWith(
+      colors: coloured.colors.copyWith(
+        primaryForeground: page.page,
+        primarySubtle: page.muted,
+        success: page.ink,
+        onSuccess: page.page,
+        successSubtle: page.muted,
+        successText: page.ink,
+        warning: page.ink,
+        warningSubtle: page.muted,
+        warningText: page.ink,
+        destructive: page.ink,
+        destructiveForeground: page.page,
+        destructiveSubtle: page.muted,
+        destructiveText: page.ink,
       ),
     );
   }
@@ -151,6 +173,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
     <span class="hljs-keyword">this</span>.successText,
     <span class="hljs-keyword">this</span>.primaryText,
     <span class="hljs-keyword">this</span>.warning,
+    <span class="hljs-keyword">this</span>.ring,
   });
 
   <span class="hljs-comment">/// <span class="markdown">The accent.</span></span>
@@ -196,6 +219,10 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
 
   <span class="hljs-comment">/// <span class="markdown">That green as words on the page.</span></span>
   <span class="hljs-keyword">final</span> Color? successText;
+
+  <span class="hljs-comment">/// <span class="markdown">The ring round what the keyboard is on, where the accent would read as an</span></span>
+  <span class="hljs-comment">/// <span class="markdown">error.</span></span>
+  <span class="hljs-keyword">final</span> Color? ring;
 }
 
 <span class="hljs-comment">/// <span class="markdown">Dairy's colours: blue print on butter, butter on chocolate in dark mode.</span></span>
@@ -337,7 +364,7 @@ MinimalThemeData dairyStyle(MinimalThemeData palette) {
     ),
   ),
 ];</code></pre></div>
-      <section class="preset-look more"><h2>More of Minimal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/minimal/default/" data-find="Default Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-day="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-night="../../../assets/presets/minimal-default-night.webp?v=cd85e266a6679"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/minimal/console/" data-find="Console Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-day="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-night="../../../assets/presets/minimal-console-night.webp?v=790b3c3d5a8c0"></span><strong>Console</strong></a><a class="preset-tile" href="../../../presets/minimal/paper/" data-find="Paper Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-day="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-night="../../../assets/presets/minimal-paper-night.webp?v=212d488424a88"></span><strong>Paper</strong></a><a class="preset-tile" href="../../../presets/minimal/bento/" data-find="Bento Minimal HeroUI"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-day="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-night="../../../assets/presets/minimal-bento-night.webp?v=df475b1266c1b"></span><strong>Bento</strong><span>after HeroUI</span></a><a class="preset-tile" href="../../../presets/minimal/magazine/" data-find="Magazine Minimal shadcn&#47;ui’s Sera"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-day="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-night="../../../assets/presets/minimal-magazine-night.webp?v=e09d47282d8fb"></span><strong>Magazine</strong><span>after shadcn&#47;ui’s Sera</span></a><a class="preset-tile" href="../../../presets/minimal/flip_phone/" data-find="Flip phone Minimal Astryx’s Y2K theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-day="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-night="../../../assets/presets/minimal-flip_phone-night.webp?v=dfcc933d9e79d"></span><strong>Flip phone</strong><span>after Astryx’s Y2K theme</span></a><a class="preset-tile" href="../../../presets/minimal/merge/" data-find="Merge Minimal GitHub Primer"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-merge-day.webp?v=f5d1535935517" data-day="../../../assets/presets/minimal-merge-day.webp?v=f5d1535935517" data-night="../../../assets/presets/minimal-merge-night.webp?v=8a619445d3d87"></span><strong>Merge</strong><span>after GitHub Primer</span></a><a class="preset-tile" href="../../../presets/minimal/swiss_poster/" data-find="Swiss poster Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-day="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-night="../../../assets/presets/minimal-swiss_poster-night.webp?v=bb1860561987b"></span><strong>Swiss poster</strong></a><a class="preset-tile" href="../../../presets/minimal/metro_map/" data-find="Metro map Minimal Grommet"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-day="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-night="../../../assets/presets/minimal-metro_map-night.webp?v=1320f91ce9eb0"></span><strong>Metro map</strong><span>after Grommet</span></a></div></section>
+      <section class="preset-look more"><h2>More of Minimal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/minimal/default/" data-find="Default Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-day="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-night="../../../assets/presets/minimal-default-night.webp?v=cd85e266a6679"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/minimal/console/" data-find="Console Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-day="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-night="../../../assets/presets/minimal-console-night.webp?v=790b3c3d5a8c0"></span><strong>Console</strong></a><a class="preset-tile" href="../../../presets/minimal/paper/" data-find="Paper Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-day="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-night="../../../assets/presets/minimal-paper-night.webp?v=212d488424a88"></span><strong>Paper</strong></a><a class="preset-tile" href="../../../presets/minimal/bento/" data-find="Bento Minimal HeroUI"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-day="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-night="../../../assets/presets/minimal-bento-night.webp?v=df475b1266c1b"></span><strong>Bento</strong><span>after HeroUI</span></a><a class="preset-tile" href="../../../presets/minimal/magazine/" data-find="Magazine Minimal shadcn&#47;ui’s Sera"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-day="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-night="../../../assets/presets/minimal-magazine-night.webp?v=e09d47282d8fb"></span><strong>Magazine</strong><span>after shadcn&#47;ui’s Sera</span></a><a class="preset-tile" href="../../../presets/minimal/flip_phone/" data-find="Flip phone Minimal Astryx’s Y2K theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-day="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-night="../../../assets/presets/minimal-flip_phone-night.webp?v=dfcc933d9e79d"></span><strong>Flip phone</strong><span>after Astryx’s Y2K theme</span></a><a class="preset-tile" href="../../../presets/minimal/merge/" data-find="Merge Minimal GitHub Primer"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-merge-day.webp?v=225f5b22e4883" data-day="../../../assets/presets/minimal-merge-day.webp?v=225f5b22e4883" data-night="../../../assets/presets/minimal-merge-night.webp?v=b540f38fdeb1b"></span><strong>Merge</strong><span>after GitHub Primer</span></a><a class="preset-tile" href="../../../presets/minimal/swiss_poster/" data-find="Swiss poster Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-day="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-night="../../../assets/presets/minimal-swiss_poster-night.webp?v=bb1860561987b"></span><strong>Swiss poster</strong></a><a class="preset-tile" href="../../../presets/minimal/metro_map/" data-find="Metro map Minimal Grommet"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-day="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-night="../../../assets/presets/minimal-metro_map-night.webp?v=1320f91ce9eb0"></span><strong>Metro map</strong><span>after Grommet</span></a><a class="preset-tile" href="../../../presets/minimal/pinboard/" data-find="Pinboard Minimal Gestalt"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-pinboard-day.webp?v=f8963a9809a51" data-day="../../../assets/presets/minimal-pinboard-day.webp?v=f8963a9809a51" data-night="../../../assets/presets/minimal-pinboard-night.webp?v=21eecb161c57d"></span><strong>Pinboard</strong><span>after Gestalt</span></a><a class="preset-tile" href="../../../presets/minimal/control_room/" data-find="Control room Minimal Blueprint"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-control_room-day.webp?v=cc386b8adf1c3" data-day="../../../assets/presets/minimal-control_room-day.webp?v=cc386b8adf1c3" data-night="../../../assets/presets/minimal-control_room-night.webp?v=45fcd8dcc88fb"></span><strong>Control room</strong><span>after Blueprint</span></a><a class="preset-tile" href="../../../presets/minimal/data_centre/" data-find="Data centre Minimal Cloudscape"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-data_centre-day.webp?v=09ea67a405422" data-day="../../../assets/presets/minimal-data_centre-day.webp?v=09ea67a405422" data-night="../../../assets/presets/minimal-data_centre-night.webp?v=d4197dcc0e3d6"></span><strong>Data centre</strong><span>after Cloudscape</span></a><a class="preset-tile" href="../../../presets/minimal/e_reader/" data-find="E-reader Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-e_reader-day.webp?v=d6a3d5ed5c6a4" data-day="../../../assets/presets/minimal-e_reader-day.webp?v=d6a3d5ed5c6a4" data-night="../../../assets/presets/minimal-e_reader-night.webp?v=8c868924bd0a6"></span><strong>E-reader</strong></a></div></section>
     </main>
     <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
   </div>

@@ -55,12 +55,12 @@ void main() => runApp(
 - `page`: The current page, counted from 0.
 - `onPageChanged`: Called with the page when its dot is pressed. Without it the dots only show the current page.
 - `pageLabel`: What a screen reader reads for a dot, such as "Slide 2 of 5".
-- `style`: The levers for the dots: `accent` colours the current one, and `corners: 0` makes them square.
+- `style`: The feel for the dots: `accent` colours the current one, and `corners: 0` makes them square.
 
 API: [HyperPageDots](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperPageDots-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the dot controls, move to another position and activate it. Follow the page title to check which position opened.
-- **Screen readers.** Inspect the page labels and selected state, then read the current page title.
-- **Direction and type.** Switch to RTL to inspect the first and last dots. In larger type, compare the fixed marks with the page title.
+- **Keyboard and focus.** Where the dots can be pressed, the keyboard reaches them and opens another page.
+- **Screen readers.** The dots are read with the page that is open. Give the pages headings, so that a turn can be heard.
+- **Direction and type.** The first dot stands at the reading start. Dots keep their size when the text grows.

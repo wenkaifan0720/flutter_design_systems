@@ -59,6 +59,6 @@ API: [BrutalIconButton](https://pub.dev/documentation/brutal_ui/latest/brutal_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the plus and activate it with Enter or Space. You can press it again without leaving the control.
-- **Screen readers.** The action is named “Add a day”. Read the text below it for the current loan period.
-- **Direction and type.** The plus keeps its meaning in either direction. Its spoken name stays available even when the control shows just the icon.
+- **Keyboard and focus.** Tab reaches it, and Enter or Space presses it.
+- **Screen readers.** Give it a name: the name is read, never the icon.
+- **Direction and type.** An icon that points along the text, such as Back, has to point the other way in right-to-left text. A plus or a bin stays as it is.

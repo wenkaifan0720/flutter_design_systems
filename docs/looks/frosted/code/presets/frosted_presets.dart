@@ -108,7 +108,7 @@ const frostedPresets = <FrostedPreset>[
     name: 'Studio',
     description:
         'A work tool: a plain ground, faint light, compact controls 36 '
-        'tall, small square checks, tighter corners, one face, quick motion, '
+        'tall, small square checks, tighter corners, one typeface, quick motion, '
         'tinted chosen rows.',
     style: studioStyle,
     palette: quartzPalette,

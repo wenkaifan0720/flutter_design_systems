@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add polariscope_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill polariscope-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -50,7 +50,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/polariscope_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/code/presets/polariscope_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/default.md): Flutter controls moulded in clear plastic and seen between polarisers: stress shows as interference colours under each press, on a dark field or a light one.
 - [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/polariscope/vivid.md): Thick plastic: a press runs through five orders of colour, from first-order yellow to pale greens and pinks.

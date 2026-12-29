@@ -8,14 +8,14 @@ import 'kiosk.dart';
 import 'portal.dart';
 import 'preset.dart';
 import 'quayside.dart';
-import 'transit.dart';
+import 'wayfinding.dart';
 
 export 'archive.dart';
 export 'kiosk.dart';
 export 'portal.dart';
 export 'preset.dart';
 export 'quayside.dart';
-export 'transit.dart';
+export 'wayfinding.dart';
 
 /// Civic's own: its style as it is, in its blue.
 const CivicPreset civicOwn = CivicPreset(
@@ -32,7 +32,7 @@ const List<CivicPreset> civicStylePresets = [
   civicOwn,
   quayside,
   archive,
-  transit,
+  wayfinding,
   portal,
   kiosk,
 ];

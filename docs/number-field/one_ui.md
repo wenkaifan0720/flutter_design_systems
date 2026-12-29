@@ -79,6 +79,6 @@ API: [OneNumberField](https://pub.dev/documentation/one_design_ui/latest/one_des
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the control. Depending on the look, use its increase and decrease actions or the Up and Down arrows on the value.
-- **Screen readers.** Read the current quantity and the names of its adjustment controls. The total below the field also reports the number of copies.
-- **Direction and type.** The adjustment controls follow the look’s reading order. Try a phone’s width with larger type to inspect the number and its neighbours.
+- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
+- **Direction and type.** The number is written with the digits and signs of the reader’s language.

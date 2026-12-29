@@ -37,7 +37,7 @@ RetroDesktopThemeData presetTheme(
 final RetroDesktopPreset paper = (
   name: 'Paper',
   description:
-      'Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the '
+      'Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the '
       'comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own '
       'colours are warm paper and a terracotta accent.',
   style: (theme) {

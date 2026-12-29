@@ -61,12 +61,12 @@ void main() => runApp(
 - `focusNode`: The focus node of the link.
 - `autofocus`: Whether it takes the focus when it appears.
 - `semanticLabel`: What a screen reader reads instead of the text.
-- `style`: The levers for this link: `accent` is its colour, and `press` how dark its background gets under a finger.
+- `style`: The feel for this link: `accent` is its colour, and `press` how dark its background gets under a finger.
 
 API: [HyperLink](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperLink-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the link and press Enter. The destination has its own return link.
-- **Screen readers.** Read the destination name before following the link. At the destination, the guide text comes before the way back.
-- **Direction and type.** Both screens keep the selected reading direction and text size. The destination text can wrap on a narrow page.
+- **Keyboard and focus.** Tab reaches it, and Enter follows it.
+- **Screen readers.** It is read as a link. Let its words say where it leads: "here" says nothing.
+- **Direction and type.** It follows the reading direction and wraps with the text round it.

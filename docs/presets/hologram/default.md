@@ -2,7 +2,7 @@
 
 Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
 
-- Look: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
+- Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## Its code

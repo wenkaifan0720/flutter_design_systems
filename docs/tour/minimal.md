@@ -88,7 +88,7 @@ void main() => runApp(
 - `onStepChanged`: Called with the next step, or null when the tour ends.
 - `onFinish, onSkip`: Called when Done finishes the tour, or Skip or Escape ends it.
 - `width`: The card's greatest width.
-- `card`: The look's panel, with Next as its primary button.
+- `card`: The design system's panel, with Next as its primary button.
 
 API: [MinimalTour](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalTour-class.html)
 

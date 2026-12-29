@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add gloss_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill gloss-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -48,7 +48,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/porcelain.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/porcelain.dart), [`presets/grand_piano.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/presets/grand_piano.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/default.md): Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
 - [Parlour](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/parlour.md): A front parlour: plum on cream, smaller corners and a deeper relief.
@@ -56,6 +56,7 @@ Default is the package’s own. The others are Dart recipes to copy into the app
 - [Instrument](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/instrument.md): A measuring instrument: steel blue on brushed metal, low keys and tight corners.
 - [Tidepool](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/tidepool.md): A tide pool: clear blue candy with full corners on a pinstriped page.
 - [Matte](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/matte.md): Unglazed clay: a dull warm brown on linen, a low relief and lighter words.
+- [Grand piano](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/gloss/grand_piano.md): A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes.
 
 Parlour, as an example:
 
@@ -81,7 +82,7 @@ void main() => runApp(
 
 ## Palettes
 
-Jade, Sapphire, Amethyst, Amber, Rose, Teal. Jade is Gloss’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/palettes.dart), to copy into the app.
+Jade, Sapphire, Amethyst, Amber, Rose, Teal. Jade is Gloss’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/code/palettes.dart), to copy into the app. Grand piano keeps to its own colours.
 
 Sapphire, as an example:
 

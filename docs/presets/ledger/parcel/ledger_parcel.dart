@@ -15,7 +15,7 @@ void main() => runApp(
   ),
 );
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -48,7 +48,7 @@ TextStyle _setIn(RawTypeface face, TextStyle style) =>
     style.merge(TextStyle(fontFamily: face.family, package: face.package));
 
 /// Parcel: brown paper and a typed label. The heads keep the book's serif and
-/// the reading words its sans; labels, fields and acts are typewritten. Dash
+/// the reading words its sans; labels, fields and buttons are typewritten. Dash
 /// leaders, one rule over a total, a worn box stamp, a torn tear line, the
 /// squarest corners and square choices.
 LedgerThemeData parcelStyle(LedgerThemeData theme) {

@@ -74,12 +74,12 @@ void main() => runApp(
 - `errorText`: An error message under the field, which gets a red outline.
 - `semanticLabel`: The name of the field, for a screen reader. By default the label.
 - `semanticFormatterCallback`: How a screen reader reads a number.
-- `style`: The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
 
 API: [HyperNumberField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNumberField-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the control. Depending on the look, use its increase and decrease actions or the Up and Down arrows on the value.
-- **Screen readers.** Read the current quantity and the names of its adjustment controls. The total below the field also reports the number of copies.
-- **Direction and type.** The adjustment controls follow the look’s reading order. Try a phone’s width with larger type to inspect the number and its neighbours.
+- **Keyboard and focus.** The field is one Tab stop. Up and Down change the number by a step. In most design systems Page Up and Page Down change it by a larger one.
+- **Screen readers.** It is read with its label and its number, which a screen reader can raise and lower.
+- **Direction and type.** The number is written with the digits and signs of the reader’s language.

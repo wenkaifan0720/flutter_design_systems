@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add retro_desktop_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill retro-desktop-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -43,14 +43,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/code/presets/presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/code/presets/presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/default.md): Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
 - [Teal desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/teal-desk.md): The chiselled appearance on a teal dither: the title in a band at the start with buttons at the end, arrows at both ends of a scroll bar, the compact density and the PC's 13-point checks and radios.
 - [Graphite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/graphite.md): Greys with no hue anywhere, built fine: a hairline bevel, sharper buttons under heavier rings, 14-point checks and radios, the compact density, capsule tags, a wide focus ring, a pencil hatch on the desk, dithered title bars and the scroll arrows together at the end.
-- [One-bit](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/one-bit.md): Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. An app with a pixel face of its own puts it in RetroDesktopTypeface.chrome.
-- [Workstation](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/workstation.md): A hard two-pixel bevel that sinks when pressed, bricks on the desk, a gradient title bar with its title at the start and buttons at the end, split scroll arrows, the comfortable density, 16-point checks and radios, controls at least 36 high and the aligned mono face to read, as a terminal's.
-- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/paper.md): Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
+- [One-bit](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/one-bit.md): Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. An app with a pixel typeface of its own puts it in RetroDesktopTypeface.chrome.
+- [Workstation](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/workstation.md): A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, wells of darker clay, teal bars with their title in the middle, an orange frame round the window in use, a woven teal desk, square corners and a bold sans in place of the pixel face.
+- [Paper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/retro_desktop/paper.md): Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
 
 Teal desk, as an example:
 
@@ -76,6 +76,8 @@ void main() => runApp(
   ),
 );
 ```
+
+- Workstation, after [CDE](https://sourceforge.net/projects/cdesktopenv/) (LGPL-2.0)
 
 ## Palettes
 

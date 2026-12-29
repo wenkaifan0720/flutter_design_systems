@@ -92,7 +92,7 @@ void main() => runApp(
 - `state`: Waiting, working, needs you, paused, done or failed.
 - `size`: The width and height of the mark.
 - `semanticLabel`: What a screen reader says instead of the state.
-- `style`: The levers for this mark: `accent` colours it when the work is done.
+- `style`: The feel for this mark: `accent` colours it when the work is done.
 
 API: [HyperWorkMark](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperWorkMark-class.html)
 

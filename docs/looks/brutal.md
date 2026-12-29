@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add brutal_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill brutal-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -47,11 +47,11 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/brutal_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/presets/brutal_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/default.md): Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
 - [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/ledger.md): A quiet working tool: a short shadow in the blue block, compact controls that don't move when pressed, a focus outline.
-- [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the look: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
+- [Billboard](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/billboard.md): Louder than the default: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
 - [Newsprint](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/newsprint.md): Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
 - [Pop sticker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/sticker.md): 16 px corners and pill buttons and chips, a heavy hatched shadow, controls that lift.
 - [Building blocks](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/brutal/building_blocks.md): A box of toy bricks: white pieces with small round corners and a short black shadow on a pale coloured page.
@@ -85,7 +85,7 @@ void main() => runApp(
 
 ## Palettes
 
-Raw, Poster, Zine, Riso, Blueprint, Acid. Raw is Brutalism’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/palettes.dart), to copy into the app. Building blocks have palettes of their own instead, in the same file as the style.
+Raw, Poster, Zine, Riso, Blueprint, Acid. Raw is Brutalism’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/code/palettes.dart), to copy into the app. Building blocks has palettes of its own instead, in the same file as the style.
 
 Poster, as an example:
 

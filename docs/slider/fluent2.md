@@ -66,6 +66,6 @@ API: [Fluent2Slider](https://pub.dev/documentation/fluent2_design_ui/latest/flue
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the slider and use the arrows to adjust the volume. Try the same keys again in RTL.
-- **Screen readers.** Read the control’s volume label and value, then the percentage printed beside the example.
-- **Direction and type.** At 200% the number grows with the text. Switch direction to see where the low end of the track sits.
+- **Keyboard and focus.** It is one Tab stop. The arrow keys move it by a step, Page Up and Page Down by a larger one, and Home and End to the ends.
+- **Screen readers.** It is read with its label and its value. Give the value words where a percentage says too little, such as "12 books".
+- **Direction and type.** The low end stands at the reading start, so in right-to-left text Left raises the value.

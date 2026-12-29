@@ -2,7 +2,7 @@
 
 An account portal for repeat visits: compact 40-point controls, small checks and radios, hairline cards and a light header.
 
-- Look: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
+- Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes

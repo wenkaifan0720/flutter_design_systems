@@ -6,16 +6,16 @@
   <meta name="theme-color" content="#fdfcf9">
   
   <title>Merge, a preset of Minimal · Flutter Design Systems</title>
-  <meta name="description" content="A code review: green for the one button that finishes it, grey for the others, blue links, 6 px corners and labels as outlined pills.">
+  <meta name="description" content="A code review: lists in framed boxes under a grey head row, an orange line under the chosen tab, blue links, and green for the one button that finishes it.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=0d3a620bc3b59"></script>
-  <link rel="stylesheet" href="../../../phone.css?v=1196848250fe0">
-  <script defer src="../../../phone.js?v=928affa5d640e"></script>
+  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
+  <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
-  <script defer src="../../../presets.js?v=6c268432eae5f"></script>
+  <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/merge" data-default-look="ant" data-fixed-look="" data-build="cbec0062cbb5">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/merge" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -36,7 +36,7 @@
     <main id="main" tabindex="-1">
       <div class="breadcrumb"><a href="../../">Presets</a> <span aria-hidden="true">/</span> <a href="../../../looks/minimal/">Minimal</a></div>
       <div class="page-head"><h1>Merge</h1><div class="page-text"><button type="button" class="copy-page"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><path class="sheets" d="M10.5 5.5V3.4a.9.9 0 0 0-.9-.9H3.4a.9.9 0 0 0-.9.9v6.2c0 .5.4.9.9.9h2.1M6.4 5.5h6.2c.5 0 .9.4.9.9v6.2c0 .5-.4.9-.9.9H6.4a.9.9 0 0 1-.9-.9V6.4c0-.5.4-.9.9-.9Z"/><path class="tick" d="m3 8.5 3.2 3.2L13 5"/></svg><span class="copy-words"><span>Copy page</span><span aria-hidden="true">Copied</span></span></button><a id="page-text" href="../../../presets/minimal/merge.md">View as text</a><span class="sr-only" role="status"></span></div>
-      <p class="lead">A code review: green for the one button that finishes it, grey for the others, blue links, 6 px corners and labels as outlined pills.</p></div>
+      <p class="lead">A code review: lists in framed boxes under a grey head row, an orange line under the chosen tab, blue links, and green for the one button that finishes it.</p></div>
       <div class="home-actions"><button type="button" class="primary-link" data-copy-preset>Copy code</button><a class="second-link" href="../../../stint/?look=minimal&amp;preset=merge">Open in Stint <span aria-hidden="true">→</span></a></div>
       <div class="preset-page">
         <div class="preset-live" data-look="minimal" data-style="merge" data-view="page=today">
@@ -45,25 +45,63 @@
           <noscript><p><a href="../../../stint/?look=minimal&amp;preset=merge">Open Stint in Merge</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">
-          <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="../../../looks/minimal/">Minimal</a></dd></div><div><dt>After</dt><dd><a href="https://primer.style">GitHub Primer <span aria-hidden="true">↗</span></a> <small>MIT</small></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/minimal_ui"><code>minimal_ui</code></a></dd></div></dl></section>
-          <section><h2>What it changes</h2><dl><div><dt>Colours</dt><dd><span class="dots"><i style="background:#3e63dd" data-day="#3e63dd" data-night="#4669e0"></i><i style="background:#ffffff" data-day="#ffffff" data-night="#0e0e11"></i></span> <span aria-hidden="true">→</span><span class="sr-only">to</span> <span class="dots"><i style="background:#1f883d" data-day="#1f883d" data-night="#238636"></i><i style="background:#ffffff" data-day="#ffffff" data-night="#0d1117"></i></span></dd></div><div><dt>Corners</dt><dd>8 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 6 px</dd></div><div><dt>Main button</dt><dd>the accent <span aria-hidden="true">→</span><span class="sr-only">to</span> green</dd></div><div><dt>Delete button</dt><dd>red <span aria-hidden="true">→</span><span class="sr-only">to</span> red words</dd></div><div><dt>Labels</dt><dd>rounded <span aria-hidden="true">→</span><span class="sr-only">to</span> pills</dd></div><div><dt>Icon lines</dt><dd>1.8 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 1.5 px</dd></div></dl></section>
-          <section><h2>Use it</h2><p>Add <code>minimal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>MinimalApp</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="../../../looks/minimal/">Minimal</a></dd></div><div><dt>After</dt><dd><a href="https://primer.style">GitHub Primer&nbsp;<span aria-hidden="true">↗</span></a> <small>MIT</small></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/minimal_ui"><code>minimal_ui</code></a></dd></div></dl></section>
+          <section><h2>What it changes</h2><dl><div><dt>Colours</dt><dd><span class="dots"><i style="background:#3e63dd" data-day="#3e63dd" data-night="#4669e0"></i><i style="background:#ffffff" data-day="#ffffff" data-night="#0e0e11"></i></span> <span aria-hidden="true">→</span><span class="sr-only">to</span> <span class="dots"><i style="background:#1f883d" data-day="#1f883d" data-night="#238636"></i><i style="background:#ffffff" data-day="#ffffff" data-night="#0d1117"></i></span></dd></div><div><dt>Corners</dt><dd>8 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 6 px</dd></div><div><dt>Main button</dt><dd>the accent <span aria-hidden="true">→</span><span class="sr-only">to</span> green</dd></div><div><dt>Delete button</dt><dd>red <span aria-hidden="true">→</span><span class="sr-only">to</span> red words</dd></div><div><dt>Labels</dt><dd>rounded <span aria-hidden="true">→</span><span class="sr-only">to</span> pills</dd></div><div><dt>Controls</dt><dd>standard <span aria-hidden="true">→</span><span class="sr-only">to</span> compact</dd></div></dl></section>
+          <section><h2>Use it</h2><p>Add <code>minimal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>MinimalApp</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p><p>Stint adds the grey head rows, the pills round its counts and the green New button.</p></section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">minimal_merge.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// Merge, a preset of Minimal after GitHub Primer (MIT).</span>
+<span class="hljs-comment">// Stint adds the grey head rows, the pills round its counts and the green New button.</span>
 <span class="hljs-comment">// Add the package first: flutter pub add minimal_ui</span>
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
 
-MinimalThemeData themeFor(Brightness brightness) =&gt;
-    mergeStyle(mergeColors(brightness));
+MinimalThemeData colorsFor(Brightness brightness) =&gt; mergeColors(brightness);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  MinimalApp(
-    light: themeFor(Brightness.light),
-    dark: themeFor(Brightness.dark),
-    home: <span class="hljs-keyword">const</span> Center(child: Text(<span class="hljs-string">'Hello'</span>)),
-  ),
-);
+MinimalThemeData themeFor(Brightness brightness) =&gt;
+    mergeStyle(colorsFor(brightness));
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(<span class="hljs-keyword">const</span> App());
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">App</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> App({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">return</span> MinimalApp(
+      light: themeFor(Brightness.light),
+      dark: themeFor(Brightness.dark),
+      home: <span class="hljs-keyword">const</span> Home(),
+    );
+  }
+}
+
+<span class="hljs-comment">/// <span class="markdown">The sidebar and the tab bar have a theme of their own, the page the app's.</span></span>
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">Home</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> Home({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) {
+    <span class="hljs-keyword">final</span> page = MinimalTheme.of(context);
+    <span class="hljs-keyword">return</span> MinimalTheme(
+      data: mergeSide(colorsFor(page.brightness)),
+      child: MinimalAppShell(
+        destinations: <span class="hljs-keyword">const</span> [
+          MinimalNavItem(Icon(LucideIcons.calendar), <span class="hljs-string">'Today'</span>),
+          MinimalNavItem(Icon(LucideIcons.folder), <span class="hljs-string">'Projects'</span>),
+        ],
+        selectedIndex: <span class="hljs-number">0</span>,
+        onDestinationSelected: (index) {},
+        body: MinimalTheme(
+          data: page,
+          child: MinimalScaffold(
+            body: Text(<span class="hljs-string">'Good morning, Maya'</span>, style: page.text.display),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 <span class="hljs-comment">/// <span class="markdown">A palette drawn for one preset, in light and in dark mode.</span></span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">MinimalPresetPalette</span> </span>{
@@ -74,6 +112,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
     required <span class="hljs-keyword">this</span>.neutral,
     required <span class="hljs-keyword">this</span>.light,
     required <span class="hljs-keyword">this</span>.dark,
+    <span class="hljs-keyword">this</span>.inkOnly = <span class="hljs-keyword">false</span>,
   });
 
   <span class="hljs-comment">/// <span class="markdown">A short id (<span class="hljs-code">`bento_nori`</span>).</span></span>
@@ -91,6 +130,9 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
   <span class="hljs-comment">/// <span class="markdown">Its colours in dark mode.</span></span>
   <span class="hljs-keyword">final</span> MinimalPresetPage dark;
 
+  <span class="hljs-comment">/// <span class="markdown">Whether ink says every state too, with no green, amber or red.</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">bool</span> inkOnly;
+
   <span class="hljs-comment">/// <span class="markdown">Its theme: the accent and the neutral give every role</span></span>
   <span class="hljs-comment">/// <span class="markdown">([MinimalThemeData.from]), then the page's own colours take their places.</span></span>
   MinimalThemeData theme(Brightness brightness) {
@@ -100,7 +142,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
       neutral: neutral,
       brightness: brightness,
     );
-    <span class="hljs-keyword">return</span> theme.copyWith(
+    <span class="hljs-keyword">final</span> coloured = theme.copyWith(
       id: id,
       colors: theme.colors.copyWith(
         background: page.page,
@@ -124,8 +166,26 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
         warning: page.warning,
         warningText: page.warning,
         info: page.primary,
-        ring: page.primary,
+        ring: page.ring ?? page.primary,
         selection: page.muted,
+      ),
+    );
+    <span class="hljs-keyword">if</span> (!inkOnly) <span class="hljs-keyword">return</span> coloured;
+    <span class="hljs-keyword">return</span> coloured.copyWith(
+      colors: coloured.colors.copyWith(
+        primaryForeground: page.page,
+        primarySubtle: page.muted,
+        success: page.ink,
+        onSuccess: page.page,
+        successSubtle: page.muted,
+        successText: page.ink,
+        warning: page.ink,
+        warningSubtle: page.muted,
+        warningText: page.ink,
+        destructive: page.ink,
+        destructiveForeground: page.page,
+        destructiveSubtle: page.muted,
+        destructiveText: page.ink,
       ),
     );
   }
@@ -150,6 +210,7 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
     <span class="hljs-keyword">this</span>.successText,
     <span class="hljs-keyword">this</span>.primaryText,
     <span class="hljs-keyword">this</span>.warning,
+    <span class="hljs-keyword">this</span>.ring,
   });
 
   <span class="hljs-comment">/// <span class="markdown">The accent.</span></span>
@@ -195,21 +256,44 @@ MinimalThemeData themeFor(Brightness brightness) =&gt;
 
   <span class="hljs-comment">/// <span class="markdown">That green as words on the page.</span></span>
   <span class="hljs-keyword">final</span> Color? successText;
+
+  <span class="hljs-comment">/// <span class="markdown">The ring round what the keyboard is on, where the accent would read as an</span></span>
+  <span class="hljs-comment">/// <span class="markdown">error.</span></span>
+  <span class="hljs-keyword">final</span> Color? ring;
 }
 
 <span class="hljs-comment">/// <span class="markdown">Merge's colours: green and blue on white, or on near black.</span></span>
 MinimalThemeData mergeColors(Brightness brightness) =&gt;
     mergePalettes.first.theme(brightness);
 
-<span class="hljs-comment">/// <span class="markdown">Merge, a code review: one green button among grey ones.</span></span>
+<span class="hljs-comment">/// <span class="markdown">The grey of Merge's bars and side, darker than the page in the dark.</span></span>
+Color _mergeGround(MinimalThemeData palette) =&gt;
+    palette.brightness == Brightness.dark
+    ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF010409</span>)
+    : palette.colors.sunken;
+
+<span class="hljs-comment">/// <span class="markdown">Merge, a code review: framed boxes on a dense page under a pale bar, an</span></span>
+<span class="hljs-comment">/// <span class="markdown">orange line under the chosen tab, grey buttons with one green among them,</span></span>
+<span class="hljs-comment">/// <span class="markdown">and words that lead somewhere in blue. [mergeSide] is its grey side.</span></span>
 MinimalThemeData mergeStyle(MinimalThemeData palette) {
   <span class="hljs-keyword">final</span> colors = palette.colors;
-  <span class="hljs-keyword">final</span> text = palette.text;
+  <span class="hljs-keyword">final</span> dark = palette.brightness == Brightness.dark;
+  <span class="hljs-comment">// Figures stand in the face of the words.</span>
+  <span class="hljs-keyword">const</span> typeface = MinimalTypeface(mono: MinimalTypeface.geist);
+  <span class="hljs-keyword">final</span> text = palette.copyWith(typeface: typeface).text;
   WidgetStateProperty&lt;Color?&gt; unlessDisabled(Color color) =&gt;
       WidgetStateProperty.resolveWith(
         (states) =&gt; states.contains(WidgetState.disabled) ? <span class="hljs-keyword">null</span> : color,
       );
+  TextStyle head(TextStyle s, <span class="hljs-built_in">double</span> size, <span class="hljs-built_in">double</span> line) =&gt; s.copyWith(
+    fontWeight: FontWeight.w600,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: <span class="hljs-number">0</span>,
+  );
   <span class="hljs-keyword">final</span> edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
+  <span class="hljs-keyword">const</span> low = WidgetStatePropertyAll(Size.fromHeight(<span class="hljs-number">32</span>));
+  <span class="hljs-keyword">const</span> padding = WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: <span class="hljs-number">12</span>));
   <span class="hljs-comment">// Red words on grey, which turn to white on red under the pointer.</span>
   WidgetStateProperty&lt;Color?&gt; danger(Color rest, Color hovered) =&gt;
       WidgetStateProperty.resolveWith(
@@ -222,31 +306,57 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
       );
   <span class="hljs-keyword">final</span> delete = danger(colors.destructiveText, colors.destructiveForeground);
   <span class="hljs-keyword">final</span> finish = unlessDisabled(colors.onSuccess);
+  <span class="hljs-keyword">final</span> link = unlessDisabled(colors.primaryText);
+  <span class="hljs-keyword">final</span> frame = MinimalStyle(side: edge);
+  <span class="hljs-keyword">final</span> chosen = TextStyle(
+    fontWeight: FontWeight.w600,
+    foreground: Paint()..color = colors.foreground,
+  );
+  <span class="hljs-comment">// At least this tall: a text area grows past it.</span>
+  <span class="hljs-keyword">final</span> field = MinimalStyle(
+    side: edge,
+    minimumSize: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(Size(<span class="hljs-number">0</span>, <span class="hljs-number">32</span>)),
+    backgroundColor: WidgetStatePropertyAll(colors.background),
+  );
   <span class="hljs-keyword">return</span> palette.copyWith(
+    typeface: typeface,
     shapeScheme: <span class="hljs-keyword">const</span> MinimalShapes(radius: <span class="hljs-number">6</span>).scheme,
+    elevation: MinimalElevation.of(palette.brightness).copyWith(sm: <span class="hljs-keyword">const</span> []),
+    cardTreatment: MinimalCardTreatment.raised,
+    density: MinimalDensity.compact,
     iconStroke: <span class="hljs-number">1.5</span>,
     text: text.copyWith(
-      h1: text.h1.copyWith(fontSize: <span class="hljs-number">24</span>, letterSpacing: <span class="hljs-number">0</span>),
-      h2: text.h2.copyWith(fontSize: <span class="hljs-number">18</span>),
-      h3: text.h3.copyWith(fontSize: <span class="hljs-number">16</span>),
+      hero: head(text.hero, <span class="hljs-number">32</span>, <span class="hljs-number">40</span>),
+      display: head(text.display, <span class="hljs-number">26</span>, <span class="hljs-number">32</span>),
+      h1: head(text.h1, <span class="hljs-number">22</span>, <span class="hljs-number">28</span>),
+      h2: head(text.h2, <span class="hljs-number">18</span>, <span class="hljs-number">24</span>),
+      h3: head(text.h3, <span class="hljs-number">14</span>, <span class="hljs-number">20</span>),
       <span class="hljs-comment">// A label is a small heading here, not a caption in capitals' spacing.</span>
-      label: text.label.copyWith(
-        fontSize: <span class="hljs-number">12</span>,
-        letterSpacing: <span class="hljs-number">0</span>,
-        color: colors.foreground,
-      ),
+      label: head(text.label, <span class="hljs-number">12</span>, <span class="hljs-number">18</span>).copyWith(color: colors.foreground),
     ),
     components: palette.components.copyWith(
       primaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         backgroundColor: unlessDisabled(colors.success),
         foregroundColor: finish,
         iconColor: finish,
       ),
       secondaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.muted),
       ),
+      ghostButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
+        foregroundColor: link,
+        iconColor: link,
+      ),
       destructiveButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: danger(colors.muted, colors.destructive),
         foregroundColor: delete,
@@ -256,6 +366,94 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
         shape: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(StadiumBorder()),
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.background),
+      ),
+      card: frame,
+      dialog: frame,
+      menu: frame,
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field,
+      <span class="hljs-comment">// The chosen half is a white key on a grey track.</span>
+      segmentedButton: MinimalStyle(
+        fixedSize: low,
+        side: WidgetStateProperty.resolveWith(
+          (states) =&gt; BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colors.borderStrong
+                : colors.border,
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =&gt; states.contains(WidgetState.selected)
+              ? colors.background
+              : colors.muted,
+        ),
+      ),
+      <span class="hljs-comment">// The orange is the line's: a paint of their own keeps the words in ink.</span>
+      tabBar: MinimalStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) =&gt; states.contains(WidgetState.selected)
+              ? Color(dark ? <span class="hljs-number">0xFFF78166</span> : <span class="hljs-number">0xFFE36209</span>)
+              : <span class="hljs-keyword">null</span>,
+        ),
+        textStyle: WidgetStateProperty.resolveWith(
+          (states) =&gt; states.contains(WidgetState.selected) ? chosen : <span class="hljs-keyword">null</span>,
+        ),
+      ),
+      appBar: MinimalStyle(
+        side: edge,
+        backgroundColor: WidgetStatePropertyAll(_mergeGround(palette)),
+      ),
+      <span class="hljs-comment">// What is done is green, a day's bar as well as a week's.</span>
+      progress: MinimalStyle(
+        foregroundColor: WidgetStatePropertyAll(colors.success),
+      ),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) =&gt; states.contains(WidgetState.selected)
+              ? colors.success
+              : Color.lerp(colors.success, colors.background, <span class="hljs-number">.55</span>),
+        ),
+      ),
+    ),
+  );
+}
+
+<span class="hljs-comment">/// <span class="markdown">Merge's side: its style on the grey of its bars, the current place on a</span></span>
+<span class="hljs-comment">/// <span class="markdown">plate a shade darker.</span></span>
+MinimalThemeData mergeSide(MinimalThemeData palette) {
+  <span class="hljs-keyword">final</span> colors = palette.colors;
+  <span class="hljs-keyword">final</span> ground = _mergeGround(palette);
+  <span class="hljs-keyword">final</span> theme = mergeStyle(
+    palette.copyWith(
+      colors: colors.copyWith(background: ground, card: ground),
+    ),
+  );
+  <span class="hljs-keyword">final</span> here = MinimalStyle(
+    side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) =&gt; states.contains(WidgetState.selected)
+          ? colors.borderStrong.withValues(alpha: <span class="hljs-number">.2</span>)
+          : <span class="hljs-keyword">null</span>,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =&gt;
+          states.contains(WidgetState.selected) ? colors.foreground : <span class="hljs-keyword">null</span>,
+    ),
+  );
+  <span class="hljs-keyword">final</span> page = WidgetStatePropertyAll(colors.background);
+  <span class="hljs-keyword">return</span> theme.copyWith(
+    components: theme.components.copyWith(
+      searchField: theme.components.searchField?.copyWith(
+        backgroundColor: page,
+      ),
+      menu: theme.components.menu?.copyWith(backgroundColor: page),
+      navigationDrawer: here,
+      navigationRail: here,
+      navigationBar: MinimalStyle(
+        side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
     ),
   );
@@ -292,7 +490,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
       sunken: Color(<span class="hljs-number">0xFF151B23</span>),
       border: Color(<span class="hljs-number">0xFF3D444D</span>),
       borderStrong: Color(<span class="hljs-number">0xFF656C76</span>),
-      danger: Color(<span class="hljs-number">0xFFF85149</span>),
+      danger: Color(<span class="hljs-number">0xFFFA5B53</span>),
       success: Color(<span class="hljs-number">0xFF238636</span>),
       successText: Color(<span class="hljs-number">0xFF3FB950</span>),
     ),
@@ -364,7 +562,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
     ),
   ),
 ];</code></pre></div>
-      <section class="preset-look more"><h2>More of Minimal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/minimal/default/" data-find="Default Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-day="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-night="../../../assets/presets/minimal-default-night.webp?v=cd85e266a6679"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/minimal/console/" data-find="Console Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-day="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-night="../../../assets/presets/minimal-console-night.webp?v=790b3c3d5a8c0"></span><strong>Console</strong></a><a class="preset-tile" href="../../../presets/minimal/paper/" data-find="Paper Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-day="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-night="../../../assets/presets/minimal-paper-night.webp?v=212d488424a88"></span><strong>Paper</strong></a><a class="preset-tile" href="../../../presets/minimal/bento/" data-find="Bento Minimal HeroUI"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-day="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-night="../../../assets/presets/minimal-bento-night.webp?v=df475b1266c1b"></span><strong>Bento</strong><span>after HeroUI</span></a><a class="preset-tile" href="../../../presets/minimal/magazine/" data-find="Magazine Minimal shadcn&#47;ui’s Sera"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-day="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-night="../../../assets/presets/minimal-magazine-night.webp?v=e09d47282d8fb"></span><strong>Magazine</strong><span>after shadcn&#47;ui’s Sera</span></a><a class="preset-tile" href="../../../presets/minimal/flip_phone/" data-find="Flip phone Minimal Astryx’s Y2K theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-day="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-night="../../../assets/presets/minimal-flip_phone-night.webp?v=dfcc933d9e79d"></span><strong>Flip phone</strong><span>after Astryx’s Y2K theme</span></a><a class="preset-tile" href="../../../presets/minimal/dairy/" data-find="Dairy Minimal Astryx’s Butter theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-dairy-day.webp?v=4318f1f0cdcd8" data-day="../../../assets/presets/minimal-dairy-day.webp?v=4318f1f0cdcd8" data-night="../../../assets/presets/minimal-dairy-night.webp?v=c8d05a65986b6"></span><strong>Dairy</strong><span>after Astryx’s Butter theme</span></a><a class="preset-tile" href="../../../presets/minimal/swiss_poster/" data-find="Swiss poster Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-day="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-night="../../../assets/presets/minimal-swiss_poster-night.webp?v=bb1860561987b"></span><strong>Swiss poster</strong></a><a class="preset-tile" href="../../../presets/minimal/metro_map/" data-find="Metro map Minimal Grommet"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-day="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-night="../../../assets/presets/minimal-metro_map-night.webp?v=1320f91ce9eb0"></span><strong>Metro map</strong><span>after Grommet</span></a></div></section>
+      <section class="preset-look more"><h2>More of Minimal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/minimal/default/" data-find="Default Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-day="../../../assets/presets/minimal-default-day.webp?v=385c2a73a0cfb" data-night="../../../assets/presets/minimal-default-night.webp?v=cd85e266a6679"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/minimal/console/" data-find="Console Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-day="../../../assets/presets/minimal-console-day.webp?v=3a81c29629d81" data-night="../../../assets/presets/minimal-console-night.webp?v=790b3c3d5a8c0"></span><strong>Console</strong></a><a class="preset-tile" href="../../../presets/minimal/paper/" data-find="Paper Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-day="../../../assets/presets/minimal-paper-day.webp?v=fb61b050ab961" data-night="../../../assets/presets/minimal-paper-night.webp?v=212d488424a88"></span><strong>Paper</strong></a><a class="preset-tile" href="../../../presets/minimal/bento/" data-find="Bento Minimal HeroUI"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-day="../../../assets/presets/minimal-bento-day.webp?v=628b20499f7d7" data-night="../../../assets/presets/minimal-bento-night.webp?v=df475b1266c1b"></span><strong>Bento</strong><span>after HeroUI</span></a><a class="preset-tile" href="../../../presets/minimal/magazine/" data-find="Magazine Minimal shadcn&#47;ui’s Sera"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-day="../../../assets/presets/minimal-magazine-day.webp?v=4f9f10cbad306" data-night="../../../assets/presets/minimal-magazine-night.webp?v=e09d47282d8fb"></span><strong>Magazine</strong><span>after shadcn&#47;ui’s Sera</span></a><a class="preset-tile" href="../../../presets/minimal/flip_phone/" data-find="Flip phone Minimal Astryx’s Y2K theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-day="../../../assets/presets/minimal-flip_phone-day.webp?v=2b87643922401" data-night="../../../assets/presets/minimal-flip_phone-night.webp?v=dfcc933d9e79d"></span><strong>Flip phone</strong><span>after Astryx’s Y2K theme</span></a><a class="preset-tile" href="../../../presets/minimal/dairy/" data-find="Dairy Minimal Astryx’s Butter theme"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-dairy-day.webp?v=4318f1f0cdcd8" data-day="../../../assets/presets/minimal-dairy-day.webp?v=4318f1f0cdcd8" data-night="../../../assets/presets/minimal-dairy-night.webp?v=c8d05a65986b6"></span><strong>Dairy</strong><span>after Astryx’s Butter theme</span></a><a class="preset-tile" href="../../../presets/minimal/swiss_poster/" data-find="Swiss poster Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-day="../../../assets/presets/minimal-swiss_poster-day.webp?v=4a84a15b0de5d" data-night="../../../assets/presets/minimal-swiss_poster-night.webp?v=bb1860561987b"></span><strong>Swiss poster</strong></a><a class="preset-tile" href="../../../presets/minimal/metro_map/" data-find="Metro map Minimal Grommet"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-day="../../../assets/presets/minimal-metro_map-day.webp?v=6cc9a2842cc31" data-night="../../../assets/presets/minimal-metro_map-night.webp?v=1320f91ce9eb0"></span><strong>Metro map</strong><span>after Grommet</span></a><a class="preset-tile" href="../../../presets/minimal/pinboard/" data-find="Pinboard Minimal Gestalt"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-pinboard-day.webp?v=f8963a9809a51" data-day="../../../assets/presets/minimal-pinboard-day.webp?v=f8963a9809a51" data-night="../../../assets/presets/minimal-pinboard-night.webp?v=21eecb161c57d"></span><strong>Pinboard</strong><span>after Gestalt</span></a><a class="preset-tile" href="../../../presets/minimal/control_room/" data-find="Control room Minimal Blueprint"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-control_room-day.webp?v=cc386b8adf1c3" data-day="../../../assets/presets/minimal-control_room-day.webp?v=cc386b8adf1c3" data-night="../../../assets/presets/minimal-control_room-night.webp?v=45fcd8dcc88fb"></span><strong>Control room</strong><span>after Blueprint</span></a><a class="preset-tile" href="../../../presets/minimal/data_centre/" data-find="Data centre Minimal Cloudscape"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-data_centre-day.webp?v=09ea67a405422" data-day="../../../assets/presets/minimal-data_centre-day.webp?v=09ea67a405422" data-night="../../../assets/presets/minimal-data_centre-night.webp?v=d4197dcc0e3d6"></span><strong>Data centre</strong><span>after Cloudscape</span></a><a class="preset-tile" href="../../../presets/minimal/e_reader/" data-find="E-reader Minimal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/minimal-e_reader-day.webp?v=d6a3d5ed5c6a4" data-day="../../../assets/presets/minimal-e_reader-day.webp?v=d6a3d5ed5c6a4" data-night="../../../assets/presets/minimal-e_reader-night.webp?v=8c868924bd0a6"></span><strong>E-reader</strong></a></div></section>
     </main>
     <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
   </div>

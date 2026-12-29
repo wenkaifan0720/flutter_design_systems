@@ -2,7 +2,7 @@
 
 A design tool: light straight from the top, a lighter shadow, wider filled keys with tracked words.
 
-- Look: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
+- Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes

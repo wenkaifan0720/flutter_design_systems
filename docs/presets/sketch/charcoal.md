@@ -2,7 +2,7 @@
 
 Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lines and an open hatch.
 
-- Look: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
+- Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## What it changes

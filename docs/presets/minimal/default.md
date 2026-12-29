@@ -2,7 +2,7 @@
 
 A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 
-- Look: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
+- Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
 ## Its code

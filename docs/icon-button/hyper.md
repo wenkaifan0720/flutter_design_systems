@@ -54,12 +54,12 @@ void main() => runApp(
 - `semanticLabel`: What the button does, for a screen reader.
 - `onPressed`: Called when the button is pressed. Null disables it.
 - `isSelected`: Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.
-- `style`: The levers for this button: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
+- `style`: The feel for this button: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
 
 API: [HyperIconButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperIconButton-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the plus and activate it with Enter or Space. You can press it again without leaving the control.
-- **Screen readers.** The action is named “Add a day”. Read the text below it for the current loan period.
-- **Direction and type.** The plus keeps its meaning in either direction. Its spoken name stays available even when the control shows just the icon.
+- **Keyboard and focus.** Tab reaches it, and Enter or Space presses it.
+- **Screen readers.** Give it a name: the name is read, never the icon.
+- **Direction and type.** An icon that points along the text, such as Back, has to point the other way in right-to-left text. A plus or a bin stays as it is.

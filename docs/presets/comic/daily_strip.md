@@ -2,7 +2,7 @@
 
 A fine nib, line shading, a shallow print and a ring for focus, compact and small-cornered.
 
-- Look: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
+- Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes

@@ -60,12 +60,12 @@ void main() => runApp(
 - `maxLines`: The largest number of lines before the text scrolls. The default, 1, is a single line.
 - `labelText`: The label above the field.
 - `onChanged`: Called with the text as it changes.
-- `style`: The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the note. Enter inserts a line break, and the arrow keys move the caret through the text.
-- **Screen readers.** The editable field has the name “Delivery note”. The count below it includes the lines separated by Enter.
-- **Direction and type.** The field uses the available width. Lines can wrap as the page narrows or the type grows without changing the count.
+- **Keyboard and focus.** Enter begins a line, and the arrow keys move the caret. Tab leaves the field.
+- **Screen readers.** It is read with its label and what is written in it.
+- **Direction and type.** The lines wrap at the width of the field.

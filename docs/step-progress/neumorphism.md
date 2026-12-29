@@ -69,6 +69,6 @@ API: [NeumorphicStepProgress](https://pub.dev/documentation/neumorphism_ui/lates
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Continue and activate it to advance. At Review the same action becomes Start again.
-- **Screen readers.** Read the indicator and the current step’s name. The action below it identifies what happens next.
-- **Direction and type.** In RTL, inspect the sequence from the reading start. At 200% text compare the step labels with the current-step readout.
+- **Keyboard and focus.** It takes no focus where it only shows how far one is.
+- **Screen readers.** The steps are read with their names. Say the current one in the heading of the page as well.
+- **Direction and type.** The first step stands at the reading start.

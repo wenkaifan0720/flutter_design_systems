@@ -32,7 +32,7 @@ class _ScheduleCallState extends State<ScheduleCall> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 360),
     child: SpectrumDatePicker(
-      showsTime: true,
+      showTime: true,
       labelText: 'Call starts',
       helperText: 'Calls last 30 minutes.',
       value: starts,
@@ -63,12 +63,12 @@ void main() => runApp(
 - `currentDate`: The day marked as today. Null uses the device's date.
 - `selectableDayPredicate`: Decides which days can be chosen.
 - `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `showsTime`: Set to true to choose a time with the day.
+- `showTime`: Set to true to choose a time with the day.
 
 API: [SpectrumDatePicker](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumDatePicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab moves through the field's segments, then to the calendar button. In the calendar, arrow keys move the day and Enter picks it; Tab reaches the time, then Cancel and OK. Enter in the time commits; Escape cancels.
+- **Keyboard and focus.** Tab moves through the field's segments, then to the calendar button. In the calendar, arrow keys move the day and Enter picks it; Tab reaches the time, then Cancel and OK. Enter in the time saves the choice; Escape cancels.
 - **Screen readers.** The field reads its label and its value once both the day and the time are complete. The calendar is a dialog; each day reads its date.
 - **Direction and type.** In right-to-left text the field's segments and the calendar's days run from the right. At 200% text the field and the calendar grow and stay inside the screen.

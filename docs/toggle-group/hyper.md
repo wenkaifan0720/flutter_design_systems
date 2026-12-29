@@ -63,14 +63,14 @@ void main() => runApp(
 - `multiSelectionEnabled`: Whether several can be on at once.
 - `emptySelectionAllowed`: Whether all of them can be off.
 - `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expanded`: Whether the toggles share the whole width.
+- `expand`: Whether the toggles share the whole width.
 - `semanticLabel`: The name of the group, for a screen reader.
-- `style`: The levers for this group: `accent` colours the labels that are on, `corners: 0` makes the group square, and `glass` changes it over a picture.
+- `style`: The feel for this group: `accent` colours the labels that are on, `corners: 0` makes the group square, and `glass` changes it over a picture.
 
 API: [HyperToggleGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperToggleGroup-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the group. Try the horizontal arrows to move focus and Space to choose the focused option.
-- **Screen readers.** Read the choices in turn to hear their names and selection state. The caption also names the active layout.
-- **Direction and type.** The options follow reading order in RTL. Try both labels at 200% text on a narrow page.
+- **Keyboard and focus.** In most design systems the group is one Tab stop: the arrow keys go from button to button, and Space or Enter presses one.
+- **Screen readers.** Each button is read with its name and whether it is on.
+- **Direction and type.** The buttons run from the reading start.

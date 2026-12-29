@@ -72,6 +72,7 @@ API: [TermReorderableList](https://pub.dev/documentation/terminal_ui/latest/term
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to a stop and activate Make first to move it to the start. Where the look handles Alt with Up or Down, those keys move the focused stop one position. The look’s note gives any other controls.
-- **Screen readers.** Read the order of the stops after moving one. Check the move actions the look exposes on each item.
-- **Direction and type.** The route still runs from top to bottom in RTL. Larger type should leave room for each stop and its handle.
+- **Keyboard and focus.** Alt with Up or Down moves the row that has the focus, and the focus stays in it.
+- **Touch.** Hold a row for a moment, then drag it.
+- **Screen readers.** Give each row a name. It offers Move up, Move down, Move to start and Move to end, and each move is read out.
+- **Direction and type.** Rows grow with larger text, and the handle changes sides in right-to-left text.

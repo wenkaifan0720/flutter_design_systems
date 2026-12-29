@@ -24,7 +24,7 @@ LedgerStyle _choice(double side, double mark) => LedgerStyle(
 
 /// Plain finance: one sans face (amounts keep the mono), no leaders, no
 /// rule over a total, straight tear lines, a square-set stamp, plain paper
-/// and taller acts with rounded corners rather than round ends.
+/// and taller buttons with rounded corners rather than round ends.
 LedgerThemeData plainStyle(LedgerThemeData theme) {
   const tall = LedgerStyle(
     minimumSize: WidgetStatePropertyAll(Size(64, 52)),

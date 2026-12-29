@@ -75,12 +75,12 @@ void main() => runApp(
 - `size`: The diameter of the ring.
 - `valueFormat`: How the value of the picked part is written.
 - `onActiveSliceChanged`: Called with the picked part.
-- `style`: The levers for this chart: `accent` is the colour of the first slice.
+- `style`: The feel for this chart: `accent` is the colour of the first slice.
 
 API: [HyperDonutChart](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDonutChart-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the plan button and activate it. In a look with keyboard selection on the chart, use the arrows to inspect slices.
-- **Screen readers.** Read the period and the chart’s description. The value or summary provided by the look changes with the data.
-- **Direction and type.** The surrounding text follows reading direction. Check the plot’s own ordering, labels and legend in RTL and at larger type.
+- **Keyboard and focus.** The chart is one Tab stop. Right and Down go to the next slice, Left and Up to the one before, and Home and End to the first and the last. Escape lets the slice go.
+- **Screen readers.** Give the chart a name. It is read with a summary of its data, then with the slice that is picked, such as "40%, Rent: 1,200".
+- **Direction and type.** In right-to-left text Left and Right change places. The words in the legend grow with the text.

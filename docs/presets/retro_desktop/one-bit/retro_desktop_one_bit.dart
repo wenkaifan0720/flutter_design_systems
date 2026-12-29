@@ -39,7 +39,7 @@ final RetroDesktopPreset oneBit = (
   description:
       'Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered '
       'desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. '
-      'An app with a pixel face of '
+      'An app with a pixel typeface of '
       'its own puts it in RetroDesktopTypeface.chrome.',
   style: (theme) {
     // Checks and radios 12 square; their reach stays the look's.
@@ -105,7 +105,7 @@ final RetroDesktopPreset oneBit = (
 final RetroDesktopPreset paper = (
   name: 'Paper',
   description:
-      'Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the '
+      'Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the '
       'comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own '
       'colours are warm paper and a terracotta accent.',
   style: (theme) {

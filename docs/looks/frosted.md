@@ -14,13 +14,13 @@ General: for apps that follow an established design language.
 flutter pub add frosted_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill frosted-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -44,10 +44,10 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/frosted_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/code/presets/frosted_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/default.md): Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
-- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/studio.md): A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one face, quick motion, tinted chosen rows.
+- [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/studio.md): A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one typeface, quick motion, tinted chosen rows.
 - [Wallpaper](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/wallpaper.md): Glass over a picture: the thickest frost and a coarse grain, the light from the upper left, roomy controls 56 tall with large choices, Bricolage throughout, rounder corners.
 - [Porcelain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/porcelain.md): Solid panes on a plain ground, in porcelain blue, corners half as round, square-cut checks and switch, edged fields and chips, the chosen row in the accent's tint: glass where it helps, none where it doesn't.
 - [Thick glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/frosted/thick.md): Heavy, frosted panes with a fine grain, a soft rim, moulded corners and checks, tall controls lifted deeper: calm and tactile.

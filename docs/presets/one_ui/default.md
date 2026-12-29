@@ -2,7 +2,7 @@
 
 Flutter controls for one hand: a page rests with its name in an empty upper third, white groups on pale grey stand below, and round buttons float over them.
 
-- Look: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md)
+- Design system: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md)
 - Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `flutter pub add one_design_ui`
 
 ## Its code

@@ -2,7 +2,7 @@
 
 Brushed metal between teak cheeks, a vacuum-fluorescent display, a big fluted volume knob, slim toggles, small keys with engraved legends; its own colours are the silver under a cyan light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

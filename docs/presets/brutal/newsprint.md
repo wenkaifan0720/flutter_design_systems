@@ -2,7 +2,7 @@
 
 Ink and paper only, its identity in its colours (shown in them first): a 3 px double rule and a halftone shadow.
 
-- Look: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
+- Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes

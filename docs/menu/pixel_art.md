@@ -70,6 +70,6 @@ API: [PixelMenu](https://pub.dev/documentation/pixel_art_ui/latest/pixel_art_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Open the menu with Enter. Use the arrow keys or Tab to reach a choice and activate it. Try Escape to dismiss without choosing.
-- **Screen readers.** Read the two named options, then read the new sort order beneath the trigger.
-- **Direction and type.** Menu labels use the surrounding direction and text size. On a narrow screen check the placement relative to the trigger.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, a letter goes to the next command that begins with it, Enter runs one, and Escape closes the menu. The focus goes back to the button.
+- **Screen readers.** Each command is read with its words. Name the button by what the menu is for.
+- **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

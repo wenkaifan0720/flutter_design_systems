@@ -64,12 +64,12 @@ void main() => runApp(
 - `divisions`: The number of steps. Null allows any value.
 - `semanticLabel`: The name of the slider, for a screen reader.
 - `label`: The value as text. It shows above the knob while you drag, and a screen reader reads it.
-- `style`: The levers for this slider: `const HyperFeel(accent: Color(0xFFE8833A)).asStyle()` colours its track, and `corners: 0` makes track and knob square.
+- `style`: The feel for this slider: `const HyperFeel(accent: Color(0xFFE8833A)).asStyle()` colours its track, and `corners: 0` makes track and knob square.
 
 API: [HyperSlider](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSlider-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the slider and use the arrows to adjust the volume. Try the same keys again in RTL.
-- **Screen readers.** Read the control’s volume label and value, then the percentage printed beside the example.
-- **Direction and type.** At 200% the number grows with the text. Switch direction to see where the low end of the track sits.
+- **Keyboard and focus.** It is one Tab stop. The arrow keys move it by a step, Page Up and Page Down by a larger one, and Home and End to the ends.
+- **Screen readers.** It is read with its label and its value. Give the value words where a percentage says too little, such as "12 books".
+- **Direction and type.** The low end stands at the reading start, so in right-to-left text Left raises the value.

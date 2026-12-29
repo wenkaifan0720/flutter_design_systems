@@ -153,6 +153,6 @@ API: [RangeSlider](https://pub.dev/documentation/material_ui/latest/material_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab through the two ends and use the arrows to adjust the focused value.
-- **Screen readers.** Inspect each adjustable end separately. The price summary gives both values together.
-- **Direction and type.** Switch direction to compare the two ends of the track. Try larger text while the bounds are close together.
+- **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
+- **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
+- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.

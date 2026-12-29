@@ -76,6 +76,6 @@ API: [FrostedSparkline](https://pub.dev/documentation/frosted_ui/latest/frosted_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the week button and activate it. A sparkline may be a single reading rather than a series of focus stops.
-- **Screen readers.** The adjacent text names the week and gives its first and last counts. Compare it with the description the look gives its sparkline.
-- **Direction and type.** The small plot sits beside the week’s reading. Check the direction of the line and the larger text separately.
+- **Keyboard and focus.** In most design systems it takes no focus.
+- **Screen readers.** Give it a description that says what the line shows, and put the figures that matter in words beside it.
+- **Direction and type.** The words beside it follow the reading direction and the text size.

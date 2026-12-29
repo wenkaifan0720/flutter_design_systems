@@ -15,6 +15,7 @@
 function phoneSigns(screen) {
   let ink = null;
   let night = false;
+  let darkFoot = false;
   screen.insertAdjacentHTML('beforeend',
     '<svg class="phone-bars" aria-hidden="true" viewBox="0 0 402 874">' +
       '<rect class="phone-island" x="138" y="14" width="126" height="37" rx="18.5"/>' +
@@ -32,6 +33,7 @@ function phoneSigns(screen) {
   function paint() {
     screen.classList.toggle('light-bars', ink ? ink === 'light' : night);
     screen.classList.toggle('night-phone', night);
+    screen.classList.toggle('dark-foot', night || darkFoot);
   }
 
   return {
@@ -48,6 +50,12 @@ function phoneSigns(screen) {
     set night(value) {
       if (value === night) return;
       night = value;
+      paint();
+    },
+
+    // Whether the app's foot is dark in light mode too: the home bar is light there.
+    set darkFoot(value) {
+      darkFoot = value;
       paint();
     },
 
@@ -129,6 +137,7 @@ function drawnPhone(viewport) {
     },
 
     set night(value) { signs.night = value; },
+    set darkFoot(value) { signs.darkFoot = value; },
     forget: () => signs.forget(),
   };
 }

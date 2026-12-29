@@ -1,10 +1,10 @@
 # Liquid Glass
 
-A glass surface for Flutter that bends, scatters and lights the page behind it. An independent package, not affiliated with or endorsed by Apple.
+A glass surface for Flutter that bends, scatters and lights the page behind it.
 
 General: for apps that follow an established design language.
 
-An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.
+An independent package, not affiliated with or endorsed by Apple.
 
 - Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design_ui)
 - Source: [packages/liquid_glass_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/liquid_glass_design_ui)

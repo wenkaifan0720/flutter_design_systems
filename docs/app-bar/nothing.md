@@ -64,6 +64,6 @@ API: [NothingAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Save and activate it. Read the result below the bar.
-- **Screen readers.** Inspect the bar’s title and the name of its action, then move past the bar to the saved state.
-- **Direction and type.** Change direction to see which edge holds Save. At phone width and 200% text, inspect the space shared by the title and action.
+- **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.
+- **Screen readers.** Give every action that only shows an icon a name: the name is what is read.
+- **Direction and type.** The actions stand at the reading end, so they change sides in right-to-left text. At 200% text they share the width with the title: keep the title short and the actions few.

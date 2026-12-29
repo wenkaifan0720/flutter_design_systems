@@ -52,6 +52,6 @@ API: [LedgerTooltip](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/Le
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the button to try its focus hint. Enter or Space toggles the bookmark.
-- **Screen readers.** The button has a visible action name. Read its hint and the changed name after activation.
-- **Direction and type.** The hint follows its anchor. Compare the available space around the button in RTL and at 200% text.
+- **Keyboard and focus.** The hint shows as well when the keyboard reaches the button. Escape hides it.
+- **Screen readers.** The hint is read with the button. One that only repeats the button’s name is read once.
+- **Direction and type.** It takes the side of the button with room.

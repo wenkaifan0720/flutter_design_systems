@@ -73,6 +73,6 @@ API: [NothingTimeline](https://pub.dev/documentation/nothing_ui/latest/nothing_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Record delivery and activate it. The dated entries can be read without stopping on each marker.
-- **Screen readers.** Read the time and description for each event, then compare the list after recording delivery.
-- **Direction and type.** The events stay in chronological order in RTL. At larger text sizes, check how each description lines up with its time.
+- **Keyboard and focus.** It takes no focus. Only controls in its entries do.
+- **Screen readers.** The entries are read in order, each with its time.
+- **Direction and type.** The line stands at the reading start. The entries keep their order from top to bottom.

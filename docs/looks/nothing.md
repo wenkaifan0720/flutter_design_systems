@@ -4,7 +4,7 @@ Flutter controls in black, white and grey: pills and discs, figures made of dots
 
 General: for apps that follow an established design language.
 
-An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
+An independent Flutter design system after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.
 
 - Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui)
 - Source: [packages/nothing_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/nothing_ui)
@@ -16,13 +16,13 @@ An independent Flutter look after Nothing OS 5, not affiliated with or endorsed 
 flutter pub add nothing_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill nothing-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 

@@ -65,6 +65,6 @@ API: [FrostedSkeleton](https://pub.dev/documentation/frosted_ui/latest/frosted_u
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The skeleton requires no keyboard interaction. Tab to the button to switch between the loading state and the file.
-- **Screen readers.** The example names the wait and supplies real text when it finishes. Read both states and check what the look announces for the placeholder.
-- **Direction and type.** The file text follows the page direction and can wrap at larger sizes. The placeholder sits in the same content area.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** The grey shapes say nothing. Say in words that something is loading.
+- **Direction and type.** Give the shapes the size of what is coming, so that nothing moves when it is there.

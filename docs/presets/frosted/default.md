@@ -2,7 +2,7 @@
 
 Frosted Glass for Flutter: panes rimmed with light stand on a canvas lit by soft washes of colour, and one ink act carries each page, in light and dark mode.
 
-- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## Its code

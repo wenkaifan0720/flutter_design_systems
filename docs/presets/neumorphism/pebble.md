@@ -2,7 +2,7 @@
 
 Smooth stones: round domed checks and radios, tall domed keys, convex chips, a deep relief.
 
-- Look: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
+- Design system: [Neumorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism.md)
 - Package: [`neumorphism_ui`](https://pub.dev/packages/neumorphism_ui), added with `flutter pub add neumorphism_ui`
 
 ## What it changes

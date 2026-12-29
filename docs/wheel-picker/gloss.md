@@ -65,6 +65,6 @@ API: [GlossWheelPicker](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/G
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the wheel or dial and use the arrows to move between adjacent values.
-- **Screen readers.** Inspect the control’s day label and value. The text beneath it gives the selected day.
-- **Direction and type.** In RTL the labels follow reading direction. Compare the current item with its neighbours at the larger text size.
+- **Keyboard and focus.** Each column is a Tab stop. Up and Down go by a row, Page Up and Page Down by five, and Home and End to the ends. A letter or a digit goes to the next row that begins with it, and Left and Right go to the next column.
+- **Screen readers.** Each column is read with its name and its row, and can be raised and lowered.
+- **Direction and type.** The columns run from the reading start.

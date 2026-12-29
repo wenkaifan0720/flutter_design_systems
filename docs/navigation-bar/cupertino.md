@@ -67,6 +67,6 @@ API: [CupertinoTabBar](https://pub.dev/documentation/cupertino_ui/latest/cuperti
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Follow the focus indicator through the destinations. Most bars accept Tab or the arrows to reach Search and Enter to choose it.
-- **Screen readers.** Read both destination names and inspect the selected state. The content identifies the page that opened.
-- **Direction and type.** Compare destination order in RTL. At 200% text, check the labels beneath or beside the icons.
+- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

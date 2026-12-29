@@ -75,6 +75,6 @@ API: [CupertinoSliverRefreshControl](https://pub.dev/documentation/cupertino_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Refresh and activate it to request the same update as a pull. The button is unavailable while that update runs.
-- **Screen readers.** Look for the refresh action on the list. After either trigger, read the new issue number in the first row.
-- **Direction and type.** Try the gesture in RTL. It still starts at the top, and the issue label uses the selected text size.
+- **Keyboard and focus.** A pull needs a finger or a mouse. Give the page a button that does the same.
+- **Screen readers.** The list offers an action named Refresh, and the start and the end of it are read out.
+- **Direction and type.** The pull starts at the top in both reading directions.

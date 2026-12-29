@@ -1,10 +1,10 @@
 # Flutter Design Systems
 
-Thirty-two design systems for Flutter, one package per look, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
+Thirty-two design systems for Flutter, one package each, all built on one foundation, ui_core. Try each one’s components side by side, then add it to your app.
 
-All looks and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
+All design systems and components, a link to the text of each: https://wenkaifan0720.github.io/flutter_design_systems/docs/llms.txt
 
-## 1. Pick a look
+## 1. Pick a design system
 
 ### General
 
@@ -86,7 +86,7 @@ void main() => runApp(
 
 ## 4. Give its skill to a coding agent
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill appliance-ui-screens

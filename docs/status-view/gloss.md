@@ -74,6 +74,6 @@ API: [GlossStateView](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/Glo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the retry action and activate it. The recovered list includes a reset action.
-- **Screen readers.** Read the failure heading, the reason and the retry action in order. After retrying, read the item that replaced them.
-- **Direction and type.** The message follows reading direction and can occupy more lines at larger text sizes.
+- **Keyboard and focus.** Its action, such as Try again, is a Tab stop.
+- **Screen readers.** The heading is read first, then the reason and the action. Say in words what went wrong: an icon alone doesn’t.
+- **Direction and type.** The words follow the reading direction and wrap.

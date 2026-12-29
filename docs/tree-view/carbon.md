@@ -68,6 +68,6 @@ API: [CarbonTree](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/Carbo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the tree. Use the horizontal arrows to open or close a branch and Up or Down to move between visible rows.
-- **Screen readers.** Read the folder names and their expanded states. After closing Files, its children leave the reading order.
-- **Direction and type.** In RTL the arrow toward a child changes direction. Try the tree at the larger text setting and compare the indentation at each level.
+- **Keyboard and focus.** The tree is one Tab stop. Up and Down go from row to row, Right opens a branch or goes into it, Left closes it or goes out to its parent, and Home and End go to the ends. Enter opens a row.
+- **Screen readers.** Each row is read with its level and whether it is open.
+- **Direction and type.** In right-to-left text Left opens a branch and Right closes it.

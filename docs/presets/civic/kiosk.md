@@ -2,7 +2,7 @@
 
 A touch screen in a public hall: big words, 56-point controls, 48-point checks and radios, heavy field edges and 48-point targets.
 
-- Look: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
+- Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes

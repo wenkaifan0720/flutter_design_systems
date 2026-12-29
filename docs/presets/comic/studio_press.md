@@ -1,8 +1,8 @@
 # Studio press, a preset of Comic
 
-Stipple, a light pen, the act's plate printed a touch off register, cloud balloons and roomy rows.
+Stipple, a light pen, the main button's colour printed a touch off register, cloud balloons and roomy rows.
 
-- Look: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
+- Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes
@@ -32,7 +32,7 @@ void main() => runApp(
 /// The Studio press.
 const ComicPreset studioPress = ComicPreset(
   name: 'Studio press',
-  description: "Stipple, a light pen, the act's plate printed a touch off register, cloud balloons and roomy rows.",
+  description: "Stipple, a light pen, the main button's colour printed a touch off register, cloud balloons and roomy rows.",
   palette: RawNamedPalette(
     id: 'studio_press',
     label: 'Studio press',

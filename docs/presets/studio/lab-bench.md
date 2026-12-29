@@ -2,7 +2,7 @@
 
 Bead-blasted metal, a grey-green LCD, skirted knobs with a scale, membrane keys, ring lamps, comfortable with large choice keys; its own colours are beige metal under a green light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

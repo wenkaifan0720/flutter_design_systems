@@ -123,7 +123,7 @@ void main() => runApp(
 - `icon`: The sign at the end of the track. A tick by default.
 - `isDestructiveAction`: Draws it in red, for an action that destroys something.
 - `onError`: Hears what the action failed with.
-- `style`: The levers for this slide: `accent` colours its signs, and `corners: 0` makes it square. `backgroundColor` is the track.
+- `style`: The feel for this slide: `accent` colours its signs, and `corners: 0` makes it square. `backgroundColor` is the track.
 
 API: [HyperSlideToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSlideToConfirm-class.html)
 
@@ -136,7 +136,7 @@ API: [HyperSlideToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/
 - `isDestructiveAction`: Draws it in red, for an action that destroys something.
 - `onError`: Hears what the action failed with.
 - `duration`: How long to hold.
-- `style`: The levers for this button: `accent` is what it fills with, and `corners` is how round it is.
+- `style`: The feel for this button: `accent` is what it fills with, and `corners` is how round it is.
 
 API: [HyperHoldToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperHoldToConfirm-class.html)
 
@@ -145,4 +145,4 @@ API: [HyperHoldToConfirm](https://pub.dev/documentation/hyper_design_ui/latest/h
 - **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
-- **Direction and type.** In RTL the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.
+- **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

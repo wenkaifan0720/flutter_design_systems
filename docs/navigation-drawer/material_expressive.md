@@ -69,6 +69,6 @@ API: [ExpressiveNavigationDrawer](https://pub.dev/documentation/material_express
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the panel and follow the focus indicator to a destination. Activate it to change the page.
-- **Screen readers.** Read the destination names and inspect which is selected. Continue past the panel for the current page.
-- **Direction and type.** Switch to RTL to move the panel to the reading start. At larger type, inspect each destination’s label in the open panel.
+- **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.

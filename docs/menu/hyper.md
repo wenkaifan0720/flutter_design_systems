@@ -80,12 +80,12 @@ void main() => runApp(
 - `entries`: The items. Each `HyperMenuEntry` has a label and `onPressed`, and can have an icon, a shortcut or `children` for a submenu.
 - `builder`: Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.
 - `semanticLabel`: The name of the menu, for a screen reader.
-- `style`: The levers for this menu: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+- `style`: The feel for this menu: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
 
 API: [HyperMenu](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMenu-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Open the menu with Enter. Use the arrow keys or Tab to reach a choice and activate it. Try Escape to dismiss without choosing.
-- **Screen readers.** Read the two named options, then read the new sort order beneath the trigger.
-- **Direction and type.** Menu labels use the surrounding direction and text size. On a narrow screen check the placement relative to the trigger.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, a letter goes to the next command that begins with it, Enter runs one, and Escape closes the menu. The focus goes back to the button.
+- **Screen readers.** Each command is read with its words. Name the button by what the menu is for.
+- **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

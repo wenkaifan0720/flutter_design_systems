@@ -9,7 +9,7 @@ const boxOf = frame => frame.closest('.mini-app');
 const phones = new Map(pairs.map(frame => [boxOf(frame).parentElement, drawnPhone(boxOf(frame))]));
 const chosen = {
   preset: fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})),
-    params.get('preset') || appearance.styles[1]?.[0]),
+    styleNow(appearance, params.get('preset')) || appearance.styles[1]?.[0]),
   palette: params.get('palette'),
   theme: (params.get('brightness') || params.get('theme')) === 'night' ? 'night' : 'day',
 };
@@ -38,6 +38,7 @@ function showGallery() {
       const phone = phones.get(box.parentElement);
       phone.forget();
       phone.night = isDark(appearance, settings.preset, theme);
+      phone.darkFoot = appearance.darkFoot.includes(settings.preset);
       box.setAttribute('aria-busy', 'true');
       frame.inert = true;
       box.classList.toggle('night', theme === 'night');

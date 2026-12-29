@@ -59,12 +59,12 @@ void main() => runApp(
 - `semanticLabel`: The name of the rating, for a screen reader.
 - `focusNode`: The focus node of the rating.
 - `autofocus`: Whether it takes the focus when it appears.
-- `style`: The levers for this rating: `accent` colours the stars up to the value.
+- `style`: The feel for this rating: `accent` colours the stars up to the value.
 
 API: [HyperRating](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperRating-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the rating. Use the arrow keys on a slider, or activate one of the individual stars. The score stays visible after focus leaves.
-- **Screen readers.** Inspect the name and current score, then move past the marks to the numeric result.
-- **Direction and type.** Switch to RTL to inspect the order of the marks. The score below them follows the text scale.
+- **Keyboard and focus.** It is one Tab stop in most design systems. The arrow keys change it by a step, Home clears it, End gives the most, and a digit gives that many.
+- **Screen readers.** It is read with its value, such as "Rating, 3 of 5". One that only shows a rating is read as text.
+- **Direction and type.** The marks run from the reading start.

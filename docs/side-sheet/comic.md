@@ -50,6 +50,6 @@ API: [ComicSheet](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicSh
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Activate the opener with Enter. Tab through the panel and dismiss it with its close action or Escape.
-- **Screen readers.** Read the heading, owner and last edit inside the panel. After dismissal, check where focus returns.
-- **Direction and type.** The panel opens from the reading end by default. Try the phone width with larger text to see how much room the details take.
+- **Keyboard and focus.** The focus goes into the panel as it opens, and back to where it was as it closes. Escape closes it.
+- **Screen readers.** Give the panel a name or a heading, which is read as it opens. The page behind is left out until it closes.
+- **Direction and type.** The panel comes from the reading end unless you choose the other side.

@@ -1,8 +1,8 @@
 # Paper, a preset of Retro Desktop
 
-Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
+Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own colours are warm paper and a terracotta accent.
 
-- Look: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
+- Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
 
 ## What it changes
@@ -54,7 +54,7 @@ RetroDesktopThemeData presetTheme(
 final RetroDesktopPreset paper = (
   name: 'Paper',
   description:
-      'Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the '
+      'Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the '
       'comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own '
       'colours are warm paper and a terracotta accent.',
   style: (theme) {

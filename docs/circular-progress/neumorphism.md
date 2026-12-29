@@ -62,6 +62,6 @@ API: [NeumorphicCircularProgressIndicator](https://pub.dev/documentation/neumorp
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Start sync and press Enter or Space. Activate Finish sync to complete the example.
-- **Screen readers.** Read the current sync status and the button label. Compare how each look names the indicator while it runs.
-- **Direction and type.** The short status sits beside or below the indicator according to the look. Try RTL and large type at phone width.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** Give it a name that says what is under way. With a value it is read as a percentage, without one as loading.
+- **Direction and type.** Where the wait is longer than a moment, put words beside it. They follow the reading direction and the text size.

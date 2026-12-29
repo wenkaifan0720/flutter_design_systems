@@ -94,12 +94,12 @@ void main() => runApp(
 
 - `child`: The content of the card.
 - `onTap`: Called when the card is tapped. Without it the card is not a button.
-- `style`: The levers for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners` is how round it is, `press` how dark it gets under a finger, and `glass` changes it over a picture.
+- `style`: The feel for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners` is how round it is, `press` how dark it gets under a finger, and `glass` changes it over a picture.
 
 API: [HyperCard](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCard-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the action inside the card and activate it with Enter or Space.
-- **Screen readers.** Read the note, then the action. After pinning, its name changes to Unpin.
-- **Direction and type.** The note and its action stay together when the leading edge changes in RTL. Try a narrow page at 200% text to see the note wrap.
+- **Keyboard and focus.** A card that is a button is one Tab stop. In any other card only the controls in it are.
+- **Screen readers.** A card that is a button is read as one, with all its words. Keep other controls out of it, or they are hard to find.
+- **Direction and type.** The content follows the reading direction, and the card grows with larger text.

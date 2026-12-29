@@ -144,4 +144,4 @@ API: [MinimalHoldToConfirm](https://pub.dev/documentation/minimal_ui/latest/mini
 - **Keyboard and focus.** Tab to the knob and push it with the arrow keys. Hold Space or Enter on the button to fill it.
 - **Without dragging.** Press the knob, then the place at the end of the track. A press beside the knob only shows where to take hold.
 - **Screen readers.** Activate either control twice within five seconds. It says what to do after the first time, and reads out when it is working and when it is done.
-- **Direction and type.** In RTL the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.
+- **Direction and type.** In right-to-left text the knob starts at the right and goes left. Long or large words wrap, and the track grows with them.

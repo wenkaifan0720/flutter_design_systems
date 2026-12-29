@@ -130,7 +130,7 @@ final RetroDesktopPreset oneBit = (
   description:
       'Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered '
       'desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. '
-      'An app with a pixel face of '
+      'An app with a pixel typeface of '
       'its own puts it in RetroDesktopTypeface.chrome.',
   style: (theme) {
     // Checks and radios 12 square; their reach stays the look's.
@@ -192,30 +192,65 @@ final RetroDesktopPreset oneBit = (
   },
 );
 
-/// Workstation: a hard two-pixel bevel and the aligned mono face to read, in the default's colours.
+/// The orange a Unix workstation framed the window in use with.
+Color _inUse(Brightness brightness) => brightness == Brightness.dark
+    ? const Color(0xFFEDA870)
+    : const Color(0xFFE8893A);
+
+/// Workstation: a Unix workstation of the nineties, after CDE: clay plates, teal bars and an orange frame round what is
+/// in use.
 final RetroDesktopPreset workstation = (
   name: 'Workstation',
   description:
-      "A hard two-pixel bevel that sinks when pressed, bricks on the desk, a gradient title bar with its title at the "
-      "start and buttons at the end, split scroll arrows, the comfortable density, 16-point checks and radios, "
-      "controls at least 36 high and the aligned mono face to read, as a terminal's.",
+      "A Unix workstation of the nineties: warm clay plates with a hard two-pixel bevel that sinks when pressed, "
+      "wells of darker clay, teal bars with their title in the middle, an orange frame round the window in use, a "
+      "woven teal desk, square corners and a bold sans in place of the pixel face.",
   style: (theme) {
-    // Checks and radios 16 square; their reach stays the look's.
-    final box = RetroDesktopStyle.from(fixedSize: const Size.square(16));
+    final colors = theme.colors;
+    final inUse = _inUse(colors.brightness);
+    // Checks and radios 16 square, orange while chosen; their reach stays the look's.
+    final box = RetroDesktopStyle(
+      fixedSize: const WidgetStatePropertyAll(Size.square(16)),
+      backgroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? inUse : null,
+      ),
+      foregroundColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const Color(0xFF1A1512)
+            : null,
+      ),
+    );
     // Buttons, fields and popups at least 36 high, growing with their words.
     final tall = RetroDesktopStyle.from(minimumSize: const Size(0, 36));
+    // Round the window, dialog or sheet in use.
+    final frame = BorderSide(color: inUse, width: 5);
+    final framed = RetroDesktopStyle.from(side: frame);
     return theme.copyWith(
+      shapes: RetroDesktopShapes.chisel,
       bevel: const RetroDesktopBevel(depth: 2, hard: true, insetOnPress: true),
-      desktop: RetroDesktopPattern.bricks,
+      desktop: RetroDesktopPattern.dither,
       titleBar: const RetroDesktopTitleBar(
-        finish: RetroDesktopTitleFinish.gradient,
-        centerTitle: false,
-        controls: RetroDesktopTitleControls.buttons,
+        finish: RetroDesktopTitleFinish.band,
       ),
+      windowTheme: RetroDesktopStyle(
+        side: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? frame : null,
+        ),
+      ),
+      dialogTheme: framed,
+      sheetTheme: framed,
+      focus: RetroDesktopFocusRing(color: colors.text, width: 2, gap: 0),
       scrollArrows: RetroDesktopScrollArrows.split,
-      density: RetroDesktopDensity.comfortable,
       typeface: const RetroDesktopTypeface(
-        body: RetroDesktopTypeface.atkinsonMono,
+        chrome: RetroDesktopTypeface.atkinsonNext,
+      ),
+      textStyles: const RetroDesktopTextStyles(
+        chrome: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+        small: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+        sub: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        head: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        big: TextStyle(fontSize: 26, fontWeight: FontWeight.w700),
+        title: TextStyle(fontSize: 36, fontWeight: FontWeight.w700),
       ),
       checkboxTheme: box,
       radioTheme: box,
@@ -225,14 +260,41 @@ final RetroDesktopPreset workstation = (
       optionTheme: tall,
     );
   },
-  colors: (brightness) => RetroDesktopThemeData.classic(brightness).colors,
+  colors: (brightness) {
+    final dark = brightness == Brightness.dark;
+    return RetroDesktopColors.from(
+      primary: dark ? const Color(0xFF539FB2) : const Color(0xFF2A6678),
+      brightness: brightness,
+      surface: dark ? const Color(0xFF4A3F3A) : const Color(0xFFC6B2A8),
+    ).copyWith(
+      highlightContainer: dark
+          ? const Color(0xFF2B4850)
+          : const Color(0xFF93B2B9),
+      desktop: dark ? const Color(0xFF16323A) : const Color(0xFF3F8394),
+      desktopThreadDark: dark
+          ? const Color(0xFF0F252C)
+          : const Color(0xFF2F6E80),
+      bevelLight: dark ? const Color(0xFF85756C) : const Color(0xFFEFE4DD),
+      bevelDark: dark ? const Color(0xFF2C2420) : const Color(0xFF8A766C),
+      bevelDarker: dark ? const Color(0xFF1B1512) : const Color(0xFF5C4D46),
+      outline: dark ? const Color(0xFF120E0C) : const Color(0xFF3B302B),
+      control: dark ? const Color(0xFF120E0C) : const Color(0xFF3B302B),
+      paper: dark ? const Color(0xFF332A26) : const Color(0xFFB3A198),
+      paperDim: dark ? const Color(0xFF2C2420) : const Color(0xFFA9978E),
+      controlSurface: dark ? const Color(0xFF6A5B53) : const Color(0xFFD9C9C0),
+      divider: dark ? const Color(0xFF5A4D47) : const Color(0xFF97857B),
+      text: dark ? const Color(0xFFF6EEE9) : const Color(0xFF14100E),
+      textSecondary: dark ? const Color(0xFFD9CCC4) : const Color(0xFF2F2622),
+      textTertiary: dark ? const Color(0xFFCBBCB3) : const Color(0xFF382E29),
+    );
+  },
 );
 
 /// Paper: rounder corners, a deeper soft bevel and one reading face, in warm paper and terracotta.
 final RetroDesktopPreset paper = (
   name: 'Paper',
   description:
-      'Rounder corners, a deeper soft bevel, a plain title bar, one reading face for every word and figure, the '
+      'Rounder corners, a deeper soft bevel, a plain title bar, one reading typeface for every word and figure, the '
       'comfortable density, 20-point checks and radios and controls at least 40 high, on a woven desk; its own '
       'colours are warm paper and a terracotta accent.',
   style: (theme) {

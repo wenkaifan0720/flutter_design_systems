@@ -59,6 +59,6 @@ API: [KeycapHoverCard](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the name and press Enter to open the profile. Moving the pointer away dismisses the hover preview.
-- **Screen readers.** Read the name, activate it, then read the profile below. Some looks intentionally omit the hover copy from the accessibility tree.
-- **Direction and type.** The profile text follows the page direction and wraps at large type. Check the floating copy at phone width too.
+- **Keyboard and focus.** The card opens as the keyboard reaches the name, and the focus stays on the name. Escape closes it.
+- **Screen readers.** A finger has no hover, and some design systems leave the card out for a screen reader. Put nothing in it that isn’t also on the page the name opens.
+- **Direction and type.** The card takes the side with room and stays inside the screen.

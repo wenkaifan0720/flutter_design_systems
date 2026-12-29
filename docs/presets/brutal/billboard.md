@@ -1,8 +1,8 @@
 # Billboard, a preset of Brutalism
 
-Louder than the look: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
+Louder than the default: capitals tracked wide, a 4 px rule, a 10 px striped shadow.
 
-- Look: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
+- Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 
 ## What it changes

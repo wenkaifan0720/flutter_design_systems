@@ -2,7 +2,7 @@
 
 Tables all day: indigo, compact controls, small corners, a flat page and no motion.
 
-- Look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
+- Design system: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`
 
 ## What it changes

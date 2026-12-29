@@ -56,11 +56,15 @@ void main() => runApp(
 - `showNavigation`: Whether a phone's bar shows; it goes away while a page is open over the place.
 - `bar`: Whether a phone's bar floats or stands at the foot.
 - `body`: The content of the chosen page.
+- `branches`: With `OneScaffold.branches`: the first page of each place. Each place keeps the pages opened in it while another shows. A press on the open place goes back to its first page.
+- `navigatorKeys`: With `OneScaffold.branches`: a key for the navigator of each place, to open a page in one from outside.
+- `backBehavior`: With `OneScaffold.branches`: what going back does on the first page of a place. By default it goes to the first place.
+- `hideBarOnPush`: With `OneScaffold.branches`: whether the bar of a phone hides while a place has a second page open.
 
 API: [OneScaffold](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneScaffold-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to a destination and activate it. The current page stays in the same shell while the content changes.
-- **Screen readers.** Read the destinations and their selected state, then locate the content of the current page.
-- **Direction and type.** Compare where navigation sits at phone and desktop widths. Try larger text and RTL while Search is selected.
+- **Keyboard and focus.** The places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. F6 moves the focus between the navigation and the page.
+- **Screen readers.** Each place is read as a tab, with its label, its place in the row, such as "Tab 1 of 3", and whether it is open. Give each a label, also where only its icon shows.
+- **Direction and type.** A rail or a sidebar stands at the reading start. The width of the window decides between it and a bar.

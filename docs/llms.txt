@@ -1,6 +1,6 @@
 # Flutter Design Systems
 
-> Thirty-two design systems for Flutter, one package per look, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a look is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<look>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
+> Thirty-two design systems for Flutter, one package each, all built on one foundation, `ui_core`. Each link leads to a page as text; a component’s code in a design system is at `https://wenkaifan0720.github.io/flutter_design_systems/docs/<component>/<design system>.md`, such as https://wenkaifan0720.github.io/flutter_design_systems/docs/button/frosted.md.
 
 ## General
 
@@ -49,11 +49,11 @@ For apps with a creative or fun theme.
 - [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md), package `studio_ui`: Flutter controls for audio and media apps, with brushed studio panels, dimmable readouts, faders, transport keys, and coordinated light and dark themes.
 - [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md), package `terminal_ui`: Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
 
-A look’s package carries a skill that tells a coding agent which part to use and what keeps a screen in the look: `dart run skills@ get --skill spectrum-ui-screens`, for one. The text of each look says how to get its own.
+A package carries a skill that tells a coding agent which part to use and what makes a screen look right: `dart run skills@ get --skill spectrum-ui-screens`, for one. The text of each design system says how to get its own.
 
 ## Presets
 
-- [Presets](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets.md): every style of every look, each with its whole code to copy into an app.
+- [Presets](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets.md): every style of every design system, each with its whole code to copy into an app.
 
 ## Components
 

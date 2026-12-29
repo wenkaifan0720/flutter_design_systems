@@ -95,4 +95,4 @@ API: [CarbonFollowEnd](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/
 - **Long answers.** With the last question of a chat in `keepInView`, the list stands still once that question is at the top.
 - **The button's place.** Where the last row has buttons of its own, `alignment: AlignmentDirectional.bottomEnd` moves it to the side.
 - **Motion.** With Reduce Motion the list is at its new end at once.
-- **Direction and type.** Selecting text also keeps the list where it is, so what is being read or copied never moves.
+- **Selecting text.** The list also stays where it is while somebody selects text in it.

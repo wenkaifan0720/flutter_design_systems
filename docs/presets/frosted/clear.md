@@ -2,7 +2,7 @@
 
 The thinnest glass with a bright rim over a smooth sweep of the palette's light, glowing over the night's ground after dark, small choices and slim controls with half the lift: crisp and airy.
 
-- Look: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
+- Design system: [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md)
 - Package: [`frosted_ui`](https://pub.dev/packages/frosted_ui), added with `flutter pub add frosted_ui`
 
 ## What it changes

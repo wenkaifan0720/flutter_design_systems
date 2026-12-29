@@ -1,6 +1,6 @@
 <section class="example" id="sort-stock" data-example="sort-stock">
   <div class="section-title"><h2>Sort the stock list</h2><a class="permalink" href="#sort-stock" aria-label="Link to Sort the stock list">#</a></div>
-  <p>Sort by Units to put the smallest quantity first, then reverse the order. Select a row or move to the next page to inspect the remaining record.</p>
+  <p>Sort by Units to put the smallest quantity first, then reverse the order. Select a row, or go to the next page for the last record.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -70,7 +70,7 @@
             listenable: stock,
             builder: (context, _) =&gt; SpectrumPagination(
               page: stock.page,
-              count: stock.pageCount,
+              pageCount: stock.pageCount,
               onChanged: stock.goToPage,
             ),
           ),
@@ -176,5 +176,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;spectrum_ui&#47;latest&#47;spectrum_ui&#47;SpectrumDataTable-class.html">SpectrumDataTable API ↗</a></div>
-  <dl><div><dt><code>controller</code></dt><dd>Holds the rows, the columns, the sorting, the current page and the selection.</dd></div><div><dt><code>cellBuilder</code></dt><dd>Builds the content of a cell.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be selected.</dd></div><div><dt><code>onActivate</code></dt><dd>Called when a row is opened with Enter or a double tap.</dd></div><div><dt><code>flexOf</code></dt><dd>The share of the width a column gets. By default 1.</dd></div><div><dt><code>selectAllLabel</code></dt><dd>The name of the box that selects the whole page, for a screen reader.</dd></div><div><dt><code>detailBuilder</code></dt><dd>Builds what opens below a row.</dd></div></dl>
+  <dl><div><dt><code>controller</code></dt><dd>Holds the rows, the columns, the sorting, the current page and the selection.</dd></div><div><dt><code>cell<wbr>Builder</code></dt><dd>Builds the content of a cell.</dd></div><div><dt><code>selectable</code></dt><dd>Whether rows can be selected.</dd></div><div><dt><code>on<wbr>Activate</code></dt><dd>Called when a row is opened with Enter or a double tap.</dd></div><div><dt><code>flex<wbr>Of</code></dt><dd>The share of the width a column gets. By default 1.</dd></div><div><dt><code>select<wbr>All<wbr>Label</code></dt><dd>The name of the box that selects the whole page, for a screen reader.</dd></div><div><dt><code>detail<wbr>Builder</code></dt><dd>Builds what opens below a row.</dd></div></dl>
 </section>

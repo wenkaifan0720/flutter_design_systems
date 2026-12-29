@@ -2,7 +2,7 @@
 
 Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
 
-- Look: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md)
+- Design system: [HyperOS](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper.md)
 - Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added with `flutter pub add hyper_design_ui`
 
 ## Its code

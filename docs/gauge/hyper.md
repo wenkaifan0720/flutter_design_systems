@@ -68,12 +68,12 @@ void main() => runApp(
 - `label`: The text under the reading.
 - `valueFormat`: How the reading is written. By default as a percentage.
 - `size`: The diameter of the gauge.
-- `style`: The levers for this gauge: `accent` colours the value where its range has no colour of its own.
+- `style`: The feel for this gauge: `accent` colours the value where its range has no colour of its own.
 
 API: [HyperGauge](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperGauge-class.html)
 
 ## Shared behaviour
 
 - **Keyboard and focus.** A gauge is a readout and takes no focus.
-- **Screen readers.** The gauge is one node: its name and its reading as the page writes it, such as "Storage, 72 GB".
+- **Screen readers.** The gauge reads as one item: its name and its reading as the page writes it, such as "Storage, 72 GB".
 - **Direction and type.** In right-to-left text the arc fills from the right. At 200% text the reading in the middle scales down to fit the dial.

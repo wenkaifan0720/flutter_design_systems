@@ -42,7 +42,7 @@ class _StartListState extends State<StartList> {
               ],
             )
           : NothingStatusView(
-              icon: NothingIcons.folder,
+              icon: const NothingIcon(NothingIcons.folder),
               title: const Text('No books yet'),
               message: const Text('Books you save will appear here.'),
               actions: [
@@ -77,6 +77,6 @@ API: [NothingStatusView](https://pub.dev/documentation/nothing_ui/latest/nothing
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Add book and activate it. In the populated view, use Remove book to return to the empty list.
-- **Screen readers.** Read the empty heading and its action. After adding the book, read the title that replaces the invitation.
-- **Direction and type.** The heading, explanation and action follow the reading direction. Try them at phone width and 200% text.
+- **Keyboard and focus.** Its action is a Tab stop.
+- **Screen readers.** The heading is read before the text and the action. Say in it what is missing, such as "No books yet".
+- **Direction and type.** The words follow the reading direction and wrap.

@@ -180,7 +180,7 @@ void main() => runApp(
 - `status`: Whether your message is being sent, has arrived, was read or has failed.
 - `onRetry`: Called when someone presses Try again on a failed message.
 - `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
-- `style`: The levers for this bubble: `corners` is how round it is, and `accent` colours your own messages.
+- `style`: The feel for this bubble: `corners` is how round it is, and `accent` colours your own messages.
 
 API: [HyperChatBubble](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperChatBubble-class.html)
 

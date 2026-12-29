@@ -2,7 +2,7 @@
 
 A sweet shop: glazed pieces with a bright streak, shadows in the key's own hue, pill keys, a deeper relief.
 
-- Look: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
+- Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 
 ## What it changes

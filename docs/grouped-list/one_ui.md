@@ -74,6 +74,6 @@ API: [OneListGroup](https://pub.dev/documentation/one_design_ui/latest/one_desig
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab through the two actions and activate a channel. The current choice appears below the rows.
-- **Screen readers.** Read the two choices in order, then continue to the line that names the chosen channel.
-- **Direction and type.** The choices keep their vertical order in RTL. At larger text sizes check that both actions remain readable.
+- **Keyboard and focus.** Each row that can be pressed is a Tab stop.
+- **Screen readers.** The rows are read in order. Give the group a heading that says what they have in common.
+- **Direction and type.** The rows follow the reading direction and grow with larger text.

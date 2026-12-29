@@ -57,9 +57,11 @@ void main() => runApp(
 - `size`: The width and height of the dial.
 - `format`: How the value is written in the middle and read by a screen reader.
 - `semanticLabel`: The name of the dial, for a screen reader.
+- `focusNode`: The focus node of the dial.
+- `autofocus`: Whether it takes the focus when the page opens.
 - `onChangeStart`: Called when a drag starts.
 - `onChangeEnd`: Called when a drag ends.
-- `style`: The levers for this dial: `accent` colours the arc up to the knob.
+- `style`: The feel for this dial: `accent` colours the arc up to the knob.
 
 API: [HyperDialPicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDialPicker-class.html)
 

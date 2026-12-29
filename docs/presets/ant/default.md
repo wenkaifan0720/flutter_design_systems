@@ -2,7 +2,7 @@
 
 An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
 
-- Look: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md)
+- Design system: [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md)
 - Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui), added with `flutter pub add ant_design_ui`
 
 ## Its code

@@ -76,5 +76,5 @@ API: [StreamlineGauge](https://pub.dev/documentation/streamline_ui/latest/stream
 ## Shared behaviour
 
 - **Keyboard and focus.** A gauge is a readout and takes no focus.
-- **Screen readers.** The gauge is one node: its name and its reading as the page writes it, such as "Storage, 72 GB".
+- **Screen readers.** The gauge reads as one item: its name and its reading as the page writes it, such as "Storage, 72 GB".
 - **Direction and type.** In right-to-left text the arc fills from the right. At 200% text the reading in the middle scales down to fit the dial.

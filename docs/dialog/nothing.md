@@ -14,7 +14,7 @@ Package: [`nothing_ui`](https://pub.dev/packages/nothing_ui), added with `flutte
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it. Two `NothingButton.soft(wide: true)` stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words.
+Escape closes the dialog, and the focus returns to the button that opened it. Two `NothingButton.soft(expand: true)` stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
@@ -60,6 +60,6 @@ API: [showNothingDialog](https://pub.dev/documentation/nothing_ui/latest/nothing
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A modal route keeps Tab and Shift+Tab inside while it is open. Escape dismisses this example and returns focus to the opener.
-- **Screen readers.** The route identifies itself as a dialog. Its heading names the message and its action supplies an explicit way out.
-- **Direction and type.** The reading direction and text scale carry into the overlay. On a narrow screen with larger text the heading, body and action stay together.
+- **Keyboard and focus.** Tab stays inside the dialog while it is open. Where an action is destructive, the focus begins on the safe one, such as Cancel. Escape closes the dialog, and the focus goes back to where it was.
+- **Screen readers.** It is read as a dialog, with its heading. Name its actions by what they do, such as Delete, not Yes.
+- **Direction and type.** Actions that don’t fit beside each other stand one above the other.

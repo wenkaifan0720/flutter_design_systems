@@ -66,12 +66,12 @@ void main() => runApp(
 - `onPressed`: Called when the button is pressed. Null disables it.
 - `semanticLabel`: The name of the action for a screen reader, when there is no label.
 - `label`: The text beside the icon.
-- `style`: The levers for this button: `accent` is its colour, `lift` how strong its shadow is, `corners` how round it is, and `give: HyperGive.none` keeps it still under a finger.
+- `style`: The feel for this button: `accent` is its colour, `lift` how strong its shadow is, `corners` how round it is, and `give: HyperGive.none` keeps it still under a finger.
 
 API: [HyperFloatingActionButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperFloatingActionButton-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the creation action and activate it. Focus stays on the button for the next note.
-- **Screen readers.** The plus has the name “Add note”. The count is separate text at the start of the view.
-- **Direction and type.** The button sits at the lower right in LTR and the lower left in RTL. Try larger type to see the space around its label.
+- **Keyboard and focus.** It is a Tab stop, and keeps the focus after a press.
+- **Screen readers.** Give one that only shows an icon a name, such as "Add note".
+- **Direction and type.** It stands at the lower right, and in right-to-left text at the lower left. Leave room at the end of the page, so that it covers no row.

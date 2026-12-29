@@ -69,12 +69,12 @@ void main() => runApp(
 - `isOptionEnabled`: Decides which options can be chosen.
 - `controller`: The controller of the text. By default the field has its own.
 - `focusNode`: The focus node of the field.
-- `style`: The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type. `menuStyle` is for the list that opens.
+- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type. `menuStyle` is for the list that opens.
 
 API: [HyperCombobox](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCombobox-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the editable field. Type to filter, move through suggestions with the arrows and press Enter to choose. Try Escape with the list open.
-- **Screen readers.** Listen for the editable query and the available options. Read the destination below the field for the committed city.
-- **Direction and type.** The list opens beside the field in the current direction. Try larger type at a phone’s width with the suggestions open.
+- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, Up and Down go through it, Enter takes the marked option, and Escape closes the list. Home, End and letters belong to the text.
+- **Screen readers.** Each option is read as the arrow keys reach it. Whether the typing found anything is read too.
+- **Direction and type.** The list opens at the field, over it where there is no room below.

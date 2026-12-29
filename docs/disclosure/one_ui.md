@@ -50,11 +50,12 @@ void main() => runApp(
 - `onExpansionChanged`: Called with true when it opens and false when it closes.
 - `enabled`: Whether the heading can be pressed.
 - `maintainState`: Whether the content keeps its state while it is closed.
+- `headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 
 API: [OneDisclosure](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneDisclosure-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Pickup instructions and activate it again to collapse it.
-- **Screen readers.** Read the trigger, then move forward with it open to reach the instructions. Compare the expanded and collapsed states.
-- **Direction and type.** The instructions use the same direction and text scale as their trigger. Try the phone width with larger type.
+- **Keyboard and focus.** The heading is a Tab stop, and Enter or Space opens and closes it. If it closes while the focus is inside, the focus goes to the heading.
+- **Screen readers.** The heading is read as a button that is open or closed. Closed, what is inside isn’t read.
+- **Direction and type.** What is inside follows the reading direction and grows with its text.

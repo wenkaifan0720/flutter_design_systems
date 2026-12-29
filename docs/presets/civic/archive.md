@@ -2,7 +2,7 @@
 
 A records office: serif headings, square corners throughout, 32-point checks and radios, hairline cards, a shallow edge and a thin link line.
 
-- Look: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
+- Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes

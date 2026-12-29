@@ -84,7 +84,7 @@ void main() => runApp(
 - `child`: The page the tour explains.
 - `onFinish`: Called after the last step.
 - `onSkip`: Called when someone skips the tour.
-- `style`: The levers for its card: `corners` is how round it is, and `lift` how strong its shadow is.
+- `style`: The feel for its card: `corners` is how round it is, and `lift` how strong its shadow is.
 
 API: [HyperTour](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTour-class.html)
 

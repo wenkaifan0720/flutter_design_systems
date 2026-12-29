@@ -2,7 +2,7 @@
 
 The chiselled appearance on a teal dither: the title in a band at the start with buttons at the end, arrows at both ends of a scroll bar, the compact density and the PC's 13-point checks and radios.
 
-- Look: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
+- Design system: [Retro Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop.md)
 - Package: [`retro_desktop_ui`](https://pub.dev/packages/retro_desktop_ui), added with `flutter pub add retro_desktop_ui`
 
 ## What it changes

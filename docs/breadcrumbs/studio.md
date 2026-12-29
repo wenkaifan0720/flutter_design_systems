@@ -70,6 +70,6 @@ API: [StudioBreadcrumb](https://pub.dev/documentation/studio_ui/latest/studio_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to an ancestor and activate it. Once at Files, use Open Drafts to return.
-- **Screen readers.** Read the path in order, then inspect which crumbs are links and which identify the current location.
-- **Direction and type.** Compare the order and separators in RTL. At 200% text, try both the full trail and its shorter parent view.
+- **Keyboard and focus.** Each crumb that leads somewhere is a Tab stop, and Enter follows it. The page you are on is no link.
+- **Screen readers.** The crumbs are read in order, from the top of the site to the page you are on.
+- **Direction and type.** The trail runs from the reading start, and its separators turn with it. Where the whole trail doesn’t fit, some design systems leave out its middle or show the page above alone.

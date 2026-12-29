@@ -73,6 +73,6 @@ API: [LedgerScrollArea](https://pub.dev/documentation/ledger_ui/latest/ledger_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the region. Try Arrow Down, Page Down and End to reach later stops, then Home to return.
-- **Screen readers.** Read the region’s name, then browse the stops in sequence. Scrolling brings later stops into view.
-- **Direction and type.** The sequence keeps its top-to-bottom order in RTL. At 200% fewer stops fit before you scroll.
+- **Keyboard and focus.** An area with nothing to press in it is a Tab stop: the arrow keys, Page Up, Page Down, Home and End scroll it.
+- **Screen readers.** Give the area a name. It scrolls along as its content is read.
+- **Direction and type.** With larger text less of the content fits, and there is more to scroll.

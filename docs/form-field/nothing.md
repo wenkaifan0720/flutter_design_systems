@@ -59,6 +59,6 @@ API: [NothingTextField](https://pub.dev/documentation/nothing_ui/latest/nothing_
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the name field, type and edit without leaving the field. Focus stays with the entry as the validation message changes.
-- **Screen readers.** Read the label and help, then inspect the message after entering one letter.
-- **Direction and type.** Check how the help and validation text wrap at phone width and 200% text. Switch to RTL to find the start of the field.
+- **Keyboard and focus.** The focus stays in the field as the message under it changes. When a form is sent with mistakes, the focus goes to the first field that is wrong.
+- **Screen readers.** The field is read with its label, its help and its error.
+- **Direction and type.** Label, help and error stand at the reading start and wrap.

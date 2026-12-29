@@ -106,7 +106,7 @@ void main() => runApp(
 - `child`: Your own small picture, in place of the image’s.
 - `onPressed`: What a press does; null opens the viewer.
 - `semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `style`: The levers for this picture: `corners` is how round it is, and `give` whether it sinks under a finger.
+- `style`: The feel for this picture: `corners` is how round it is, and `give` whether it sinks under a finger.
 
 API: [HyperThumbnail](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperThumbnail-class.html)
 
@@ -115,4 +115,4 @@ API: [HyperThumbnail](https://pub.dev/documentation/hyper_design_ui/latest/hyper
 - **Mouse and touch.** Swipe or use the arrow buttons to turn. Pinch, turn the wheel or tap twice to look closer. Pull the picture down to close.
 - **Keyboard and focus.** The arrow keys turn, + and − change the size and Escape closes. The focus goes back to the small picture.
 - **Screen readers.** The viewer reads each picture’s title and its place in the row.
-- **Direction and type.** In RTL the next picture comes from the left. The caption uses the selected text size.
+- **Direction and type.** In right-to-left text the next picture comes from the left. The caption uses the selected text size.

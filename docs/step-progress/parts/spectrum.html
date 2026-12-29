@@ -41,7 +41,7 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SpectrumStepProgress(steps: steps, current: step),
+          SpectrumStepProgress(steps: steps, currentStep: step),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -65,5 +65,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;spectrum_ui&#47;latest&#47;spectrum_ui&#47;SpectrumStepProgress-class.html">SpectrumStepProgress API ↗</a></div>
-  <dl><div><dt><code>steps</code></dt><dd>The names of the steps, in order.</dd></div><div><dt><code>current</code></dt><dd>The current step, counted from 0. Pass the number of steps when all are finished.</dd></div></dl>
+  <dl><div><dt><code>steps</code></dt><dd>The names of the steps, in order.</dd></div><div><dt><code>current<wbr>Step</code></dt><dd>The current step, counted from 0. Pass the number of steps when all are finished.</dd></div></dl>
 </section>

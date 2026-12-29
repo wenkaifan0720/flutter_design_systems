@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add lacquer_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill lacquer-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -43,13 +43,14 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/lacquer_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/lacquer_presets.dart), [`presets/ocean_drive.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/presets/ocean_drive.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/default.md): Art Deco for Flutter: controls in black lacquer inlaid with brass, stepped cards, inlaid focus lines and lacquers of your own, in light and dark mode.
 - [Salon](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/salon.md): A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every panel, the rich trim, everything a size up.
-- [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): A brand's own faces and green, a setback fret, a wider main button.
+- [Brand house](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/brand_house.md): A brand's own typefaces and green, a setback fret, a wider main button.
 - [Deco office](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/deco_office.md): The quietest lacquer, for tools: slate and pewter, plain strings, square notched corners, small square switches, no motion.
 - [Silver](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/silver.md): Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
+- [Ocean Drive](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/lacquer/ocean_drive.md): The hotels at the beach of Miami: pastel walls and awnings by day, the same stepped lines in neon by night.
 
 Salon, as an example:
 
@@ -78,10 +79,11 @@ void main() => runApp(
 - Brand house sets its headings in Playfair Display: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PlayfairDisplay-OFL.txt)).
 - Brand house sets its words in Inter: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/Inter.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/Inter-OFL.txt)).
 - Deco office sets its words in Inter: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/Inter.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/Inter-OFL.txt)).
+- Ocean Drive sets its titles and figures in Poiret One: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PoiretOne.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/assets/fonts/PoiretOne-OFL.txt)).
 
 ## Palettes
 
-Laque noire, Laque rouge, Coquille, Galuchat, Macassar, Lapis. Laque noire is Art Deco’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/palettes.dart), to copy into the app.
+Laque noire, Laque rouge, Coquille, Galuchat, Macassar, Lapis. Laque noire is Art Deco’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/code/palettes.dart), to copy into the app. Ocean Drive has palettes of its own instead, in the same file as the style.
 
 Laque rouge, as an example:
 

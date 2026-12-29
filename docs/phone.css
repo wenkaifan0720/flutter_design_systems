@@ -20,7 +20,9 @@
 .light-bars .phone-bars { fill: #fff; }
 .light-bars .phone-bars :is(.arc, .shell) { stroke: #fff; }
 .phone-bars :is(.phone-island, .phone-home) { fill: #000; }
-.night-phone .phone-bars .phone-home { fill: #fff; }
+.dark-foot .phone-bars .phone-home { fill: #fff; }
+/* It stands on the keyboard while that is up. */
+.dark-foot:not(.night-phone):has(.phone-keys.up) .phone-home { fill: #000; }
 .phone-keys { clip-path: path("M0 47.85C0 34.93 -.18 19.51 9.67 9.67 19.51 -.18 34.93 0 47.85 0H354.15C367.07 0 382.49 -.18 392.33 9.67 402.18 19.51 402 34.93 402 47.85V328H0Z"); --panel: #dfe1e6; --key: #fdfdfe; --down: #c3c6ce; --word: #000; --act: #0a6fe0; --act-down: #0858b4; display: none; position: absolute; left: 0; width: 402px; background: var(--panel); color: var(--word); font: 24px/43.5px -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif; touch-action: none; user-select: none; -webkit-user-select: none; }
 .drawn-phone .phone-keys.up { display: block; }
 .night-phone .phone-keys { --panel: #1d1d1f; --key: #4a4a4d; --down: #77777c; --word: #fff; --act: #2a86f0; --act-down: #5ba3f5; }

@@ -2,7 +2,7 @@
 
 Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
 
-- Look: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
+- Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## Its code

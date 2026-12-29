@@ -2,7 +2,7 @@
 
 Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
 
-- Look: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
+- Design system: [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md)
 - Package: [`fluent2_design_ui`](https://pub.dev/packages/fluent2_design_ui), added with `flutter pub add fluent2_design_ui`
 
 ## Its code

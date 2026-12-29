@@ -2,7 +2,7 @@
 
 Black ink on white paper (its colours are its identity), fine dots, a brush line, square panels and oval balloons.
 
-- Look: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
+- Design system: [Comic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic.md)
 - Package: [`comic_ui`](https://pub.dev/packages/comic_ui), added with `flutter pub add comic_ui`
 
 ## What it changes

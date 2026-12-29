@@ -53,12 +53,12 @@ void main() => runApp(
 - `selected`: Whether the chip is on. A chip that is on has the accent.
 - `onSelected`: Called with the new value when the chip is pressed.
 - `icon`: An icon before the text.
-- `style`: The levers for this chip: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
+- `style`: The feel for this chip: `accent` colours it when it is selected, `corners` is how round it is, and `press` how dark it gets under a finger.
 
 API: [HyperChip](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperChip-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Saved and activate it again to clear the filter.
-- **Screen readers.** Read the chip’s name and selection state, then continue to the list to see which items remain.
-- **Direction and type.** The chip precedes the items in both directions. Increase the text size to check the label alongside the results.
+- **Keyboard and focus.** Each chip is a Tab stop. Enter or Space chooses it, and a second press lets it go.
+- **Screen readers.** A chip is read with its words and whether it is chosen. If it filters a list, say in words what is left of the list.
+- **Direction and type.** The chips run from the reading start and wrap onto more lines.

@@ -4,7 +4,7 @@ Flutter controls for one hand: a page rests with its name in an empty upper thir
 
 General: for apps that follow an established design language.
 
-An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.
+An independent Flutter design system after One UI 9, not affiliated with or endorsed by Samsung.
 
 - Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui)
 - Source: [packages/one_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/one_design_ui)
@@ -16,13 +16,13 @@ An independent Flutter look after One UI 9, not affiliated with or endorsed by S
 flutter pub add one_design_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill one-design-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -32,7 +32,7 @@ import 'package:one_design_ui/one_design_ui.dart';
 void main() => runApp(
   OneApp(
     title: 'Hello',
-    home: OnePage(
+    home: OneScreen(
       appBar: const OneSliverAppBar(
         title: Text('Today'),
       ),

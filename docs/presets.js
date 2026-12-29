@@ -113,6 +113,7 @@ if (live) {
     showChoice(devices, device);
     fit();
     phone.night = theme === 'night' || 'dark' in live.dataset;
+    phone.darkFoot = 'darkFoot' in live.dataset;
     const url = examplesOf(live);
     const view = Object.fromEntries(new URLSearchParams(live.dataset.view));
     const settings = {stint: live.dataset.look, preset: live.dataset.style, ...view, theme};

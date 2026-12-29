@@ -2,7 +2,7 @@
 
 Flutter controls in 1930s-50s streamline chrome: polished bezels, enamel panels and cast catalin keys that travel when pressed, in light mode and a Space-age dark mode.
 
-- Look: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
+- Design system: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
 - Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`
 
 ## Its code

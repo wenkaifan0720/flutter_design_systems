@@ -72,7 +72,7 @@ const expressivePresets = <ExpressivePreset>[
     id: 'playground',
     name: 'Playground',
     description:
-        'Louder than the look: the largest corners, looser rows, '
+        'Louder than the default: the largest corners, looser rows, '
         'Jost throughout, a sunny button and clover avatars.',
     colors: playgroundColors,
     style: playgroundStyle,
@@ -81,7 +81,7 @@ const expressivePresets = <ExpressivePreset>[
     id: 'reader',
     name: 'Reader',
     description:
-        "For long reading: corners a step under the look's, calm standard "
+        "For long reading: corners a step smaller than the default's, calm standard "
         'motion, light headings and roomy body lines.',
     colors: readerColors,
     style: readerStyle,

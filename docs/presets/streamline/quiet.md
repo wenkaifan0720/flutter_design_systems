@@ -2,7 +2,7 @@
 
 Satin chrome with soft reflections.
 
-- Look: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
+- Design system: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
 - Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`
 
 ## What it changes

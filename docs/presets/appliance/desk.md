@@ -2,7 +2,7 @@
 
 A studio console: graphite plastic behind a perforated grille, a red signal, bar lamps, knurled knobs, a short key travel, compact controls.
 
-- Look: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
+- Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes

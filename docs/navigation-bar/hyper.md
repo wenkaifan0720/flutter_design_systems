@@ -76,12 +76,12 @@ void main() => runApp(
 - `destinations`: The pages to switch between, each with an icon and a label.
 - `selectedIndex`: The index of the page shown.
 - `onDestinationSelected`: Called with the index of the chosen page.
-- `style`: The levers for this bar: `corners: 0` makes it square, `lift` is how strong its shadow is, and `glass` what shows through it. `backgroundColor` for the selected state is the colour of the pill.
+- `style`: The feel for this bar: `corners: 0` makes it square, `lift` is how strong its shadow is, and `glass` what shows through it. `backgroundColor` for the selected state is the colour of the pill.
 
 API: [HyperNavigationBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNavigationBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Follow the focus indicator through the destinations. Most bars accept Tab or the arrows to reach Search and Enter to choose it.
-- **Screen readers.** Read both destination names and inspect the selected state. The content identifies the page that opened.
-- **Direction and type.** Compare destination order in RTL. At 200% text, check the labels beneath or beside the icons.
+- **Keyboard and focus.** In most design systems the bar is one Tab stop: the arrow keys go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The first place stands at the reading start. Keep labels to a word: at 200% text they share the width of a phone.

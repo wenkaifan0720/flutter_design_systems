@@ -64,14 +64,14 @@ void main() => runApp(
 
 - `items`: The buttons, in reading order.
 - `iconsOnly`: Whether to show only the icons. A screen reader still reads the labels.
-- `expanded`: Whether the buttons share the whole width.
+- `expand`: Whether the buttons share the whole width.
 - `semanticLabel`: The name of the group, for a screen reader.
-- `style`: The levers for this group: `corners: 0` makes it square, and `press` is how dark a button gets under a finger.
+- `style`: The feel for this group: `corners: 0` makes it square, and `press` is how dark a button gets under a finger.
 
 API: [HyperButtonGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperButtonGroup-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use Tab to reach the group. Depending on the look, move between its controls with Tab or the horizontal arrows, then activate the desired command.
-- **Screen readers.** The commands have separate names. Read the percentage below the group to check the result.
-- **Direction and type.** The pair follows reading order. Try a phone’s width at 200% text to see how each command fits its button.
+- **Keyboard and focus.** Tab reaches the group. In some design systems the arrow keys then go from button to button, in others Tab does. Enter or Space presses the one with the focus.
+- **Screen readers.** Each button is read with a name of its own. Give one that only shows a sign, such as a plus, a name too.
+- **Direction and type.** The first button stands at the reading start, on the right in right-to-left text.

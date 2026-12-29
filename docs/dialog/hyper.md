@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Read draft details
 
-Escape closes the dialog, and the focus returns to the button that opened it. `HyperDialog.style` has the levers: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
+Escape closes the dialog, and the focus returns to the button that opened it. `HyperDialog.style` has the feel: `corners` is how round it is, `lift` how strong its shadow is, and `glass` changes it over a picture.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -60,6 +60,6 @@ API: [showHyperDialog](https://pub.dev/documentation/hyper_design_ui/latest/hype
 
 ## Shared behaviour
 
-- **Keyboard and focus.** A modal route keeps Tab and Shift+Tab inside while it is open. Escape dismisses this example and returns focus to the opener.
-- **Screen readers.** The route identifies itself as a dialog. Its heading names the message and its action supplies an explicit way out.
-- **Direction and type.** The reading direction and text scale carry into the overlay. On a narrow screen with larger text the heading, body and action stay together.
+- **Keyboard and focus.** Tab stays inside the dialog while it is open. Where an action is destructive, the focus begins on the safe one, such as Cancel. Escape closes the dialog, and the focus goes back to where it was.
+- **Screen readers.** It is read as a dialog, with its heading. Name its actions by what they do, such as Delete, not Yes.
+- **Direction and type.** Actions that don’t fit beside each other stand one above the other.

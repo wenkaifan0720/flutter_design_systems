@@ -68,6 +68,6 @@ API: [StreamlineSplitButton](https://pub.dev/documentation/streamline_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Reach the primary action with Tab. Try the menu trigger, the arrow keys and Enter. Escape lets you leave a menu without choosing an action.
-- **Screen readers.** The primary action and the menu trigger have separate names. The confirmation below the pair identifies which action ran.
-- **Direction and type.** The menu trigger sits at the reading end of the pair. Open it with large text at a phone’s width to inspect its alignment and label.
+- **Keyboard and focus.** Enter or Space runs the action. Down opens the menu from either half, the arrow keys go through it, and Escape closes it. The focus goes back to the half that opened it.
+- **Screen readers.** The two halves are read apart: the action by its words, and the other as the button of a menu.
+- **Direction and type.** The half with the menu stands at the reading end.

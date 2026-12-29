@@ -1,26 +1,10 @@
 # Ant Design
 
-An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
+An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. It is made for tools people work with all day, such as an admin panel or a back office: white cards on pale grey, small close type, and one blue for what is chosen and the next thing to do. A press sends a wave out from the button, and everything else moves little and quickly.
 
 General: for apps that follow an established design language.
 
-An independent Flutter version of the open-source Ant Design, not affiliated with or endorsed by Ant Group.
-
-## The idea
-
-Ant Design is made for the tools people work with all day. A page is white cards on pale grey, parted by thin lines. Type is small and close, so that much fits in a window, and one blue marks what is chosen and the one thing to do next.
-
-A press sends a wave out from the button. Everything else moves little and quickly.
-
-## When to use it
-
-**Use it** for an admin panel, a dashboard, a back office or any app with many lists, forms and tables.
-
-**Use instead:**
-
-- [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md) for dense pages of data with square corners and layers of grey.
-- [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md) for an app that should feel at home on Windows.
-- [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for a quieter page with fewer lines and no cards.
+Not affiliated with or endorsed by Ant Group.
 
 ## A computer and a phone
 
@@ -76,6 +60,20 @@ AntLayout(
 )
 ```
 
+`AntLayout.branches` makes the side and the bar from one list of the app's main pages. Each keeps what was opened in it while another shows:
+
+```dart
+AntLayout.branches(
+  items: const [
+    AntTabBarItem(label: 'Tasks', icon: AntIcon(AntIcons.checkOutlined)),
+    AntTabBarItem(label: 'Team', icon: AntIcon(AntIcons.teamOutlined)),
+  ],
+  selectedIndex: place,
+  onChanged: (index) => setState(() => place = index),
+  branches: [(context) => const TasksPage(), (context) => const TeamPage()],
+)
+```
+
 - Package: [`ant_design_ui`](https://pub.dev/packages/ant_design_ui)
 - Source: [packages/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ant_design_ui)
 - A whole app in it, a team planner: [site/study/ant_design_ui](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/site/study/ant_design_ui)
@@ -86,13 +84,13 @@ AntLayout(
 flutter pub add ant_design_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill ant-design-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -119,6 +117,39 @@ void main() => runApp(
   ),
 );
 ```
+
+## Style presets
+
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/ant_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/presets/ant_presets.dart). Each link leads to one of them.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/default.md): An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light, dark and compact. Not affiliated with or endorsed by Ant Group.
+- [Picture book](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/ant/picture_book.md): After Ant Design’s Illustration theme: everything drawn with one thick pen, on cream paper by day and in chalk by night, and cut out with a hard shadow.
+
+Picture book, as an example:
+
+```dart
+import 'package:ant_design_ui/ant_design_ui.dart';
+
+import 'presets/ant_presets.dart' as preset;
+
+AntThemeData themeFor(
+  Brightness brightness,
+) => preset.pictureBook(brightness);
+
+void main() => runApp(
+  AntApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+- Picture book, after [Ant Design’s Illustration theme](https://ant.design) (MIT)
+
+- Picture book sets its words in Nunito: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/code/assets/fonts/Nunito-OFL.txt)).
 
 ## Palettes
 

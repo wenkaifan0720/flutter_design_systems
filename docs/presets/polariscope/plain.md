@@ -2,7 +2,7 @@
 
 Stress as greys of the first order: no interference colours; outlines and touches still show.
 
-- Look: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
+- Design system: [Polariscope](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope.md)
 - Package: [`polariscope_ui`](https://pub.dev/packages/polariscope_ui), added with `flutter pub add polariscope_ui`
 
 ## What it changes

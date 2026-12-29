@@ -99,7 +99,7 @@ void main() => runApp(
 - `increaseIsPositive`: Whether a rise is good; false for Refunds, so its fall shows as good.
 - `comparison`: The period it is compared with: vs last month.
 - `valueParts`: The figure as runs, its units set smaller on the same baseline: 15h 45m.
-- `history`: Recent values, drawn as a sparkline in the look's spectrum under the figure; the tile says the figure, not the history.
+- `history`: Recent values, drawn as a sparkline in the design system's spectrum under the figure; the tile says the figure, not the history.
 - `historySummary`: The history's gist for a screen reader: Rising over six months.
 - `onPressed`: Opens what the figure counts: the tile becomes one link that says the same sentence.
 - `FrostedFigure`: A figure among others (a spending tile's lines, a card's cells) goes in a FrostedStats; each reads its caption, then its amount, as one stat.

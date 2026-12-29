@@ -2,7 +2,7 @@
 
 Anodised metal, an OLED panel, small smooth knobs, rubber pads with backlit legends, small choice keys; its own colours are black metal under a violet light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

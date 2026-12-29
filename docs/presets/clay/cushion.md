@@ -2,7 +2,7 @@
 
 A stitched cushion: a crisp seam along the top and the bottom of every piece, a wide soft shadow under it, very round corners and pale colours with dark words.
 
-- Look: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
+- Design system: [Claymorphism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay.md)
 - After: [1st-Pouf](https://1st-pouf.worksonmy.dev), MIT
 - Package: [`clay_ui`](https://pub.dev/packages/clay_ui), added with `flutter pub add clay_ui`
 

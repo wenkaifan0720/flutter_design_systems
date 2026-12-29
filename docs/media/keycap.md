@@ -210,6 +210,6 @@ API: [KeycapMedia](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/Keyc
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Square cover or Wide cover and activate it to change the frame.
-- **Screen readers.** Read the missing cover’s description and the resize action. The description stays the same when the shape changes.
-- **Direction and type.** The empty picture keeps its proportions in either direction. Its label and the resize action use the selected text size.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** Give it a description of the picture. It is read too while the picture is missing.
+- **Direction and type.** The frame keeps its proportions, so that nothing moves when the picture comes.

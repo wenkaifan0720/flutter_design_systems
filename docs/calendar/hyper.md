@@ -13,7 +13,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 ## Choose a day on the calendar
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -65,12 +64,12 @@ void main() => runApp(
 - `currentDate`: The day marked as today. Null uses the device's date.
 - `selectableDayPredicate`: Decides which days can be chosen.
 - `autofocus`: Whether the calendar takes the focus when it appears.
-- `style`: The levers for this calendar: `accent` colours the chosen day, and `corners` is how round it is.
+- `style`: The feel for this calendar: `accent` colours the chosen day, and `corners` is how round it is.
 
 API: [HyperCalendar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCalendar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use the month controls to browse and focus a date to select it. Try the arrow keys in the day grid.
-- **Screen readers.** Inspect the month heading and day names, then read the selected date under the grid.
-- **Direction and type.** Compare the two reading directions at phone width. In larger type the month grid can be scrolled into view.
+- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month, and with Shift by a year. Enter or Space chooses the day.
+- **Screen readers.** Each day is read as its whole date, with whether it is chosen.
+- **Direction and type.** The week begins on the day the reader’s language begins it on. In right-to-left text it runs from the right, and Left and Right follow it.

@@ -65,7 +65,7 @@ const ledgerPresets = <LedgerPreset>[
     description:
         'A bound ledger: feint-ruled buff paper with the red margin rule, '
         'the book\'s serif over mono figures, totals ruled and underlined '
-        'twice, square corners on its acts, segments, fields, tags and '
+        'twice, square corners on its buttons, segments, fields, tags and '
         'links, a step closer, small square choices, a box stamp.',
     style: accountantStyle,
     colors: accountantColors,
@@ -75,7 +75,7 @@ const ledgerPresets = <LedgerPreset>[
     name: 'Till roll',
     description:
         'A shop receipt: thermal paper in mono throughout, dash leaders, '
-        'pinked tear lines, a worn square-set stamp, compact square acts 36 '
+        'pinked tear lines, a worn square-set stamp, compact square buttons 36 '
         'tall, choices 16, flat slips.',
     style: tillRollStyle,
     colors: tillRollColors,
@@ -96,7 +96,7 @@ const ledgerPresets = <LedgerPreset>[
     description:
         'A finance tool: white paper, one sans face, no leaders or rules '
         'over totals, straight tear lines, a square-set stamp, taller '
-        'rounded acts, rounded segments, fields and links, choices 22 '
+        'rounded buttons, rounded segments, fields and links, choices 22 '
         'across, squared tags.',
     style: plainStyle,
     colors: plainColors,
@@ -106,7 +106,7 @@ const ledgerPresets = <LedgerPreset>[
     name: 'Parcel',
     description:
         'A parcel in brown paper: kraft pages and paler slips, typewritten '
-        'labels, fields and acts under serif heads, dash leaders, a worn box '
+        'labels, fields and buttons under serif headings, dash leaders, a worn box '
         'stamp, torn tear lines and squared corners.',
     style: parcelStyle,
     colors: parcelColors,
@@ -161,7 +161,7 @@ List<BoxShadow> _depth(List<BoxShadow> shadows, double k) => [
     ),
 ];
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -212,7 +212,7 @@ LedgerThemeData _deepened(LedgerThemeData theme, double k) => theme.copyWith(
 
 /// The accountant's ledger: feint-ruled paper with the red margin rule, the
 /// book's serif over columns of mono figures, totals ruled twice over and
-/// underlined twice, the squarest corners, squared acts a step closer
+/// underlined twice, the squarest corners, squared buttons a step closer
 /// (comfortable), small square choices and a box stamp.
 LedgerThemeData accountantStyle(LedgerThemeData theme) => _deepened(
   theme.copyWith(
@@ -254,8 +254,8 @@ LedgerThemeData accountantColors(Brightness brightness) => LedgerThemeData.from(
 );
 
 /// The till roll: mono throughout, dash leaders, a single rule over a total,
-/// pinked tear lines, a worn square-set stamp, compact controls (acts 36
-/// tall, choices 16, each target still 40), the smallest corners (its acts
+/// pinked tear lines, a worn square-set stamp, compact controls (buttons 36
+/// tall, choices 16, each target still 40), the smallest corners (its buttons
 /// and chips too) and flat slips.
 LedgerThemeData tillRollStyle(LedgerThemeData theme) => theme.copyWith(
   shapeScheme: const RawShapeScheme(
@@ -339,7 +339,7 @@ LedgerThemeData banknoteColors(Brightness brightness) => LedgerThemeData.from(
 
 /// Plain finance: one sans face (amounts keep the mono), no leaders, no
 /// rule over a total, straight tear lines, a square-set stamp, plain paper
-/// and taller acts with rounded corners rather than round ends.
+/// and taller buttons with rounded corners rather than round ends.
 LedgerThemeData plainStyle(LedgerThemeData theme) {
   const tall = LedgerStyle(
     minimumSize: WidgetStatePropertyAll(Size(64, 52)),
@@ -392,7 +392,7 @@ LedgerThemeData plainColors(Brightness brightness) => LedgerThemeData.from(
 );
 
 /// Parcel: brown paper and a typed label. The heads keep the book's serif and
-/// the reading words its sans; labels, fields and acts are typewritten. Dash
+/// the reading words its sans; labels, fields and buttons are typewritten. Dash
 /// leaders, one rule over a total, a worn box stamp, a torn tear line, the
 /// squarest corners and square choices.
 LedgerThemeData parcelStyle(LedgerThemeData theme) {

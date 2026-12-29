@@ -71,12 +71,12 @@ void main() => runApp(
 - `helperText`: Help under the field.
 - `errorText`: An error message under the field, which gets a red outline.
 - `enabled`: Whether the field can be used.
-- `style`: The levers for this field: `corners` is how round it is. `tagStyle` is for the chosen tags and `menuStyle` for the list that opens.
+- `style`: The feel for this field: `corners` is how round it is. `tagStyle` is for the chosen tags and `menuStyle` for the list that opens.
 
 API: [HyperTagInput](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTagInput-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the field, type to narrow the options and use the keyboard to choose a match. The field’s selected labels can also be removed.
-- **Screen readers.** Read the names of the selected labels and the available choices. The summary lists the labels still attached to the draft.
-- **Direction and type.** Add all three labels on a narrow page and switch direction. Try larger text to see how the selected labels share the space.
+- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, and Enter adds the marked answer. Backspace in the empty field goes to the answers, and once more removes one.
+- **Screen readers.** Each answer is read with its name and can be removed.
+- **Direction and type.** The answers run from the reading start and take more lines as they are added.

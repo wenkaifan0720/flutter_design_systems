@@ -2,7 +2,7 @@
 
 A harbour town, led by its sea-green colours and soft shapes: rounded checks, round fields and buttons, a soft edge and lighter headings.
 
-- Look: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
+- Design system: [Civic](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic.md)
 - Package: [`civic_ui`](https://pub.dev/packages/civic_ui), added with `flutter pub add civic_ui`
 
 ## What it changes

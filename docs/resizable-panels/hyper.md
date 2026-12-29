@@ -53,12 +53,12 @@ void main() => runApp(
 - `minFirst`: The smallest size of the first pane, in logical pixels.
 - `minSecond`: The smallest size of the second pane, in logical pixels.
 - `semanticLabel`: The name of the divider, for a screen reader.
-- `style`: The levers for the grip: `accent` colours it while you drag.
+- `style`: The feel for the grip: `accent` colours it while you drag.
 
 API: [HyperSplitView](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSplitView-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the divider and use Left or Right to adjust it. Enter collapses the first pane and restores it on a second press.
-- **Screen readers.** Inspect the divider’s adjustable value. Move it and read the new position, then read the labels in both panes.
-- **Direction and type.** In RTL the first pane begins on the right. At phone width and larger type, try the minimum width on each side.
+- **Keyboard and focus.** The divider is a Tab stop. The arrow keys move it by a step. Enter folds the first pane away and brings it back.
+- **Screen readers.** The divider is read as a slider, with a name and its value.
+- **Direction and type.** The first pane stands at the reading start, on the right in right-to-left text.

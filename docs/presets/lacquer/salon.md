@@ -2,12 +2,13 @@
 
 A grand room: oxblood lacquer and gold on warm ebony, a Greek key round every panel, the rich trim, everything a size up.
 
-- Look: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
+- Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
 - Corners: 12 px → 14 px
+- Headings: Marcellus → Playfair Display
 - Button height: 44 px → 52 px
 - Frame: ribbed → Greek key
 - Checkboxes: 22 px → 26 px

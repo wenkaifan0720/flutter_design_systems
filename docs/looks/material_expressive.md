@@ -16,13 +16,13 @@ An independent Flutter implementation of Google's Material 3 Expressive, not aff
 flutter pub add material_expressive_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill material-expressive-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -46,12 +46,12 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/expressive_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/code/presets/expressive_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/expressive_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive/code/presets/expressive_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/default.md): Unofficial Material 3 Expressive for Flutter, ported from Compose: shapes that morph on springs, a 35-shape library, tonal colour and motion that overshoots.
 - [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/ledger.md): A quiet working tool: small corners, hairline outlines on cards and list rows, closer rows, calm standard motion and semibold titles.
-- [Playground](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/playground.md): Louder than the look: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
-- [Reader](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/reader.md): For long reading: corners a step under the look's, calm standard motion, light headings and roomy body lines.
+- [Playground](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/playground.md): Louder than the default: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
+- [Reader](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/reader.md): For long reading: corners a step smaller than the default's, calm standard motion, light headings and roomy body lines.
 - [Monochrome](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/monochrome.md): Ink on paper, its identity in its colours (greys only): square small corners, a Jost display, chosen parts filled in ink.
 - [Vivid](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/material_expressive/vivid.md): Colour first (full orange): rounder corners, heavy tight headings, a cookie button and avatars.
 

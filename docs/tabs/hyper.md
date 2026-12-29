@@ -57,12 +57,12 @@ void main() => runApp(
 - `selectedIndex`: The index of the chosen tab.
 - `onChanged`: Called with the index of the chosen tab.
 - `semanticLabel`: The name of the tabs, for a screen reader.
-- `style`: The levers for the tabs: `corners` is how round they are. `backgroundColor` for the selected state is the colour of the current one.
+- `style`: The feel for the tabs: `corners` is how round they are. `backgroundColor` for the selected state is the colour of the current one.
 
 API: [HyperTabBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTabBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the bar. In looks that use `RawTabBar`, one tab stop serves the bar and the horizontal arrows move selection in reading order.
-- **Screen readers.** Each tab exposes its label and selected state. Read past the bar to reach the current section’s content.
-- **Direction and type.** RTL reverses the horizontal direction. Labels inherit the text scale, so both directions can be tried with larger type.
+- **Keyboard and focus.** The bar is one Tab stop, on the open tab. The arrow keys go along it and round the ends, and Home and End to the first and the last tab.
+- **Screen readers.** Each tab is read as a tab, with its words and whether it is open.
+- **Direction and type.** The first tab stands at the reading start, and Left and Right follow the reading direction.

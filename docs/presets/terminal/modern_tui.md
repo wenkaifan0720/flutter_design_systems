@@ -2,7 +2,7 @@
 
 Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor and two-line controls.
 
-- Look: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
+- Design system: [Terminal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal.md)
 - Package: [`terminal_ui`](https://pub.dev/packages/terminal_ui), added with `flutter pub add terminal_ui`
 
 ## What it changes
@@ -73,6 +73,8 @@ class TermPreset {
     required this.description,
     required this.palette,
     required this.style,
+    this.colors,
+    this.palettes = const [],
   });
 
   /// Its name, as a picker shows it.
@@ -84,6 +86,15 @@ class TermPreset {
   /// Its own colours: its accent in light and dark mode, then the screen.
   final RawNamedPalette palette;
 
+  /// All eighteen colours of its screen, where [palette]'s accent on
+  /// Terminal's own isn't enough; null is that. A name asks for one of
+  /// [palettes].
+  final TermPalette Function(Brightness brightness, [String? palette])? colors;
+
+  /// The palettes drawn for it, beside its own: they stand in place of the
+  /// look's.
+  final List<RawNamedPalette> palettes;
+
   /// Its style over a theme in any palette: the frames' box set, the
   /// brackets, the cursor, the spinner and bars, the grid's type and lines,
   /// control heights, room, tap floors, glyphs, the screen's glass and
@@ -92,6 +103,13 @@ class TermPreset {
 
   /// The preset at [brightness], in [palette] (its own unless given).
   TermThemeData theme(Brightness brightness, {RawNamedPalette? palette}) =>
-      style(TermThemeData.fromPalette(palette ?? this.palette, brightness));
+      style(
+        colors == null
+            ? TermThemeData.fromPalette(palette ?? this.palette, brightness)
+            : TermThemeData.from(
+                colors!(brightness, palette?.id),
+                brightness: brightness,
+              ),
+      );
 }
 ```

@@ -73,12 +73,12 @@ void main() => runApp(
 - `fullSwipe`: Whether a long swipe runs the outermost action at once.
 - `controller`: Opens and closes the actions from your own code.
 - `onOpenChanged`: Called when the actions open or close.
-- `style`: The levers for the actions: `corners` is how round they are, and `accent` colours the one a full swipe runs.
+- `style`: The feel for the actions: `corners` is how round they are, and `accent` colours the one a full swipe runs.
 
 API: [HyperSwipeActions](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSwipeActions-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the row. Where the look supports keyboard reveal, press the arrow toward the reading start to show Archive and Escape to close it. Material 3 Expressive places an Archive note button after the row.
-- **Screen readers.** Inspect the named actions on the row. Archiving replaces it with a restore button, which also identifies the result.
-- **Direction and type.** Swipe toward the left in LTR and the right in RTL. Compare the revealed action at normal and large text sizes.
+- **Keyboard and focus.** In most design systems the arrow key towards the start of the line opens the actions at its end, and the focus goes to the first. Escape closes them.
+- **Screen readers.** The row offers each action by its name, without a swipe. On the web each is a button after the row.
+- **Direction and type.** The actions at the end of the row come with a swipe to the left, in right-to-left text to the right.

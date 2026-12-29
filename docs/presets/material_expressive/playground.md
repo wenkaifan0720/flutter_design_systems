@@ -1,8 +1,8 @@
 # Playground, a preset of Material 3 Expressive
 
-Louder than the look: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
+Louder than the default: the largest corners, looser rows, Jost throughout, a sunny button and clover avatars.
 
-- Look: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
+- Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes

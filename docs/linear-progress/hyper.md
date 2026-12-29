@@ -62,12 +62,12 @@ void main() => runApp(
 
 - `value`: How much is done, from 0 to 1. Null shows that work goes on when the amount is unknown.
 - `semanticLabel`: What is in progress, for a screen reader.
-- `style`: The levers for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
+- `style`: The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
 
 API: [HyperProgressBar](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperProgressBar-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Complete next file and activate it repeatedly. The progress display itself does not need to be operated.
-- **Screen readers.** Read the completed file count after each activation. Compare it with the value exposed by the indicator.
-- **Direction and type.** Try RTL to inspect the fill direction and larger type to see the count above the control.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** Give it a name. Its value is read as a percentage, or in words of your own, such as "4 of 10 files".
+- **Direction and type.** The bar fills from the reading start.

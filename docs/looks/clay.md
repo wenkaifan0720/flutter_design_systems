@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add clay_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill clay-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -47,7 +47,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/clay_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/presets/clay_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/default.md): Claymorphism for Flutter: soft inflated controls, pastel colour, accessible forms, navigation and dialogs in coordinated light and dark themes.
 - [Matte stone](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/clay/stone.md): A calm tool: chalky matte pieces in a low relief with grey shadows, tighter corners, compact controls.
@@ -86,7 +86,7 @@ void main() => runApp(
 
 ## Palettes
 
-Clay, Mint, Sky, Butter, Peach, Lavender. Clay is Claymorphism’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/palettes.dart), to copy into the app. Cushion have palettes of their own instead, in the same file as the style.
+Clay, Mint, Sky, Butter, Peach, Lavender. Clay is Claymorphism’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/code/palettes.dart), to copy into the app. Cushion has palettes of its own instead, in the same file as the style.
 
 Mint, as an example:
 

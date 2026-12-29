@@ -101,7 +101,7 @@ void main() => runApp(
 
 - `triggers`: The signs people type, and what each one finds: a list, or a search that may take a while.
 - `colorOf`: The colour of a mention’s words.
-- `style`: The levers for the list and the pieces: `accent` colours them.
+- `style`: The feel for the list and the pieces: `accent` colours them.
 - `child`: The text field, with a RawMentionsController.
 
 API: [OneMentions](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneMentions-class.html)

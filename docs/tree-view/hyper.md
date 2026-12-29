@@ -69,12 +69,12 @@ void main() => runApp(
 - `iconOf`: The icon of an item. Null shows none.
 - `onActivate`: Called when an item is opened with Enter, or when an item without children is tapped.
 - `semanticLabel`: The name of the tree, for a screen reader.
-- `style`: The levers for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too.
+- `style`: The feel for the rows: `press` is how dark one gets under a finger. Their text style, icons and least height can change too.
 
 API: [HyperTree](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTree-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the tree. Use the horizontal arrows to open or close a branch and Up or Down to move between visible rows.
-- **Screen readers.** Read the folder names and their expanded states. After closing Files, its children leave the reading order.
-- **Direction and type.** In RTL the arrow toward a child changes direction. Try the tree at the larger text setting and compare the indentation at each level.
+- **Keyboard and focus.** The tree is one Tab stop. Up and Down go from row to row, Right opens a branch or goes into it, Left closes it or goes out to its parent, and Home and End go to the ends. Enter opens a row.
+- **Screen readers.** Each row is read with its level and whether it is open.
+- **Direction and type.** In right-to-left text Left opens a branch and Right closes it.

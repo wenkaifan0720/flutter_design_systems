@@ -2,7 +2,7 @@
 
 More of everything the chrome does: brighter reflections and a stronger lamp.
 
-- Look: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
+- Design system: [Streamline](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline.md)
 - Package: [`streamline_ui`](https://pub.dev/packages/streamline_ui), added with `flutter pub add streamline_ui`
 
 ## What it changes

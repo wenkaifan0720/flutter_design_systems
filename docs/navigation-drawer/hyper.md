@@ -14,7 +14,7 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 
 ## Choose from a sidebar
 
-In this look the drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window.
+In this design system the drawer is the navigation rail with `extended: true`. `HyperScaffold` shows it in a wide window.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';
@@ -74,12 +74,12 @@ void main() => runApp(
 - `onDestinationSelected`: Called with the index of the chosen page.
 - `header`: The app's name, above the items.
 - `footer`: Content at the bottom of the drawer.
-- `style`: The levers for the destinations: `corners: 0` makes the background of the current one square, and `backgroundColor` for the selected state is its colour.
+- `style`: The feel for the destinations: `corners: 0` makes the background of the current one square, and `backgroundColor` for the selected state is its colour.
 
 API: [HyperNavigationRail](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperNavigationRail-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the panel and follow the focus indicator to a destination. Activate it to change the page.
-- **Screen readers.** Read the destination names and inspect which is selected. Continue past the panel for the current page.
-- **Direction and type.** Switch to RTL to move the panel to the reading start. At larger type, inspect each destination’s label in the open panel.
+- **Keyboard and focus.** A drawer that opens over the page takes the focus, and Escape closes it. The focus then goes back to where it was.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The drawer stands at the reading start, on the right in right-to-left text.

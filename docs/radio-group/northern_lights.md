@@ -35,7 +35,7 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         AuroraRadioGroup<String>(
-          legendText: 'Delivery method',
+          labelText: 'Delivery method',
           options: const ['Pickup', 'Courier'],
           groupValue: delivery,
           labelOf: (name) => name,
@@ -62,16 +62,16 @@ void main() => runApp(
 - `groupValue`: The chosen option.
 - `onChanged`: Called with the chosen option. Null disables the group.
 - `isEnabled`: Decides which options can be chosen.
-- `legendText`: The question above the options.
+- `labelText`: The question above the options.
 - `helperText`: Help under the options.
 - `errorText`: An error message under the options.
 - `direction`: Whether the options are in a column, or in a row that wraps.
-- `semanticLabel`: The name of the group for a screen reader, when there is no `legendText`.
+- `semanticLabel`: The name of the group for a screen reader, when there is no `labelText`.
 
 API: [AuroraRadioGroup](https://pub.dev/documentation/northern_lights_ui/latest/northern_lights_ui/AuroraRadioGroup-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use Tab to enter the choices. Try the arrow keys in groups with roving focus, or Tab and Space on individually focusable radios.
-- **Screen readers.** Each choice has a distinct name and a checked state. Read the confirmation after the group to hear the chosen delivery method.
-- **Direction and type.** The options follow reading order. Try both directions and larger type on the phone to inspect the labels beside their controls.
+- **Keyboard and focus.** Tab reaches the group once, at the chosen answer, and the arrow keys choose another.
+- **Screen readers.** Give the group its question as a name. Each answer is read with its words and whether it is chosen.
+- **Direction and type.** Each circle stands at the start of its words, on the right in right-to-left text.

@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add terminal_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill terminal-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -41,11 +41,11 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/soft_shell.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/soft_shell.dart), [`presets/mainframe.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/mainframe.dart), [`presets/operator.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/operator.dart), [`presets/bbs.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/bbs.dart), [`presets/modern_tui.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/modern_tui.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/soft_shell.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/soft_shell.dart), [`presets/phosphor.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/phosphor.dart), [`presets/operator.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/operator.dart), [`presets/bbs.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/bbs.dart), [`presets/modern_tui.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/presets/modern_tui.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/default.md): Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
 - [Soft shell](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/soft_shell.md): A friendly shell: rounded frames, round brackets, a bar cursor, airy lines and two-line controls.
-- [Mainframe](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/mainframe.md): A green screen: heavy frames, a steady block cursor, bigger letters, a glowing tube and screens that cut.
+- [Phosphor](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/phosphor.md): One glowing colour on a black tube, and by day the printer's green paper: heavy frames, bigger letters, a steady block cursor and no second hue anywhere.
 - [Operator](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/operator.md): A dense console: double-line frames, an underline cursor, small type on tight lines and a 44-point finger floor.
 - [BBS](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/bbs.md): A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars and bigger letters.
 - [Modern TUI](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/terminal/modern_tui.md): Today's terminal apps: block buttons without brackets, round switches and chips, a steady bar cursor and two-line controls.
@@ -74,7 +74,7 @@ void main() => runApp(
 
 ## Palettes
 
-standard, harbor, dusk, mono, phosphor, amber. standard is Terminal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/palettes.dart), to copy into the app.
+standard, harbor, dusk, mono, phosphor, amber. standard is Terminal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/palettes.dart), to copy into the app. Phosphor has palettes of its own instead, in the same file as the style.
 
 harbor, as an example:
 

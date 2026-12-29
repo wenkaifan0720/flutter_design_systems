@@ -62,6 +62,6 @@ API: [StreamlineDivider](https://pub.dev/documentation/streamline_ui/latest/stre
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the delivery action. The rule itself needs no keyboard stop.
-- **Screen readers.** Read Subtotal and Total in order. Their labels explain the relationship without relying on the divider.
-- **Direction and type.** The horizontal rule separates the same two lines in either direction. The amount and its label grow with the text setting.
+- **Keyboard and focus.** It takes no focus.
+- **Screen readers.** It isn’t read. Where it parts two groups, give each group a heading.
+- **Direction and type.** A line across is the same in both reading directions.

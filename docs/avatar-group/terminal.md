@@ -63,6 +63,6 @@ API: [TermAvatarGroup](https://pub.dev/documentation/terminal_ui/latest/terminal
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use Tab to reach Invite Kim, then activate the same control to remove the invitation.
-- **Screen readers.** Compare the group’s name or count with the names listed beneath it. The list includes everyone, including anyone represented by an overflow count.
-- **Direction and type.** Check which edge holds the overflow count in RTL. The written names can wrap at larger text sizes.
+- **Keyboard and focus.** The group takes no focus. Put one that opens a list of its people in a button.
+- **Screen readers.** Give the group a name that says how many people are in it. A count such as "+3" doesn’t say who the others are: name them beside it, or one press away.
+- **Direction and type.** The pictures run from the reading start, and the count of the others stands at the end.

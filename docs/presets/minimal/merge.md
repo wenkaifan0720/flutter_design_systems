@@ -1,8 +1,8 @@
 # Merge, a preset of Minimal
 
-A code review: green for the one button that finishes it, grey for the others, blue links, 6 px corners and labels as outlined pills.
+A code review: lists in framed boxes under a grey head row, an orange line under the chosen tab, blue links, and green for the one button that finishes it.
 
-- Look: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
+- Design system: [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md)
 - After: [GitHub Primer](https://primer.style), MIT
 - Package: [`minimal_ui`](https://pub.dev/packages/minimal_ui), added with `flutter pub add minimal_ui`
 
@@ -12,27 +12,66 @@ A code review: green for the one button that finishes it, grey for the others, b
 - Main button: the accent → green
 - Delete button: red → red words
 - Labels: rounded → pills
+- Controls: standard → compact
 - Icon lines: 1.8 px → 1.5 px
 
 ## Its code
 
-It runs as it is; in an app of your own, give the same settings to `MinimalApp`.
+It runs as it is; in an app of your own, give the same settings to `MinimalApp`. Stint adds the grey head rows, the pills round its counts and the green New button.
 
 ```dart
 // Merge, a preset of Minimal after GitHub Primer (MIT).
+// Stint adds the grey head rows, the pills round its counts and the green New button.
 // Add the package first: flutter pub add minimal_ui
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
-MinimalThemeData themeFor(Brightness brightness) =>
-    mergeStyle(mergeColors(brightness));
+MinimalThemeData colorsFor(Brightness brightness) => mergeColors(brightness);
 
-void main() => runApp(
-  MinimalApp(
-    light: themeFor(Brightness.light),
-    dark: themeFor(Brightness.dark),
-    home: const Center(child: Text('Hello')),
-  ),
-);
+MinimalThemeData themeFor(Brightness brightness) =>
+    mergeStyle(colorsFor(brightness));
+
+void main() => runApp(const App());
+
+class App extends StatelessWidget {
+  const App({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MinimalApp(
+      light: themeFor(Brightness.light),
+      dark: themeFor(Brightness.dark),
+      home: const Home(),
+    );
+  }
+}
+
+/// The sidebar and the tab bar have a theme of their own, the page the app's.
+class Home extends StatelessWidget {
+  const Home({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final page = MinimalTheme.of(context);
+    return MinimalTheme(
+      data: mergeSide(colorsFor(page.brightness)),
+      child: MinimalAppShell(
+        destinations: const [
+          MinimalNavItem(Icon(LucideIcons.calendar), 'Today'),
+          MinimalNavItem(Icon(LucideIcons.folder), 'Projects'),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (index) {},
+        body: MinimalTheme(
+          data: page,
+          child: MinimalScaffold(
+            body: Text('Good morning, Maya', style: page.text.display),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// A palette drawn for one preset, in light and in dark mode.
 class MinimalPresetPalette {
@@ -43,6 +82,7 @@ class MinimalPresetPalette {
     required this.neutral,
     required this.light,
     required this.dark,
+    this.inkOnly = false,
   });
 
   /// A short id (`bento_nori`).
@@ -60,6 +100,9 @@ class MinimalPresetPalette {
   /// Its colours in dark mode.
   final MinimalPresetPage dark;
 
+  /// Whether ink says every state too, with no green, amber or red.
+  final bool inkOnly;
+
   /// Its theme: the accent and the neutral give every role
   /// ([MinimalThemeData.from]), then the page's own colours take their places.
   MinimalThemeData theme(Brightness brightness) {
@@ -69,7 +112,7 @@ class MinimalPresetPalette {
       neutral: neutral,
       brightness: brightness,
     );
-    return theme.copyWith(
+    final coloured = theme.copyWith(
       id: id,
       colors: theme.colors.copyWith(
         background: page.page,
@@ -93,8 +136,26 @@ class MinimalPresetPalette {
         warning: page.warning,
         warningText: page.warning,
         info: page.primary,
-        ring: page.primary,
+        ring: page.ring ?? page.primary,
         selection: page.muted,
+      ),
+    );
+    if (!inkOnly) return coloured;
+    return coloured.copyWith(
+      colors: coloured.colors.copyWith(
+        primaryForeground: page.page,
+        primarySubtle: page.muted,
+        success: page.ink,
+        onSuccess: page.page,
+        successSubtle: page.muted,
+        successText: page.ink,
+        warning: page.ink,
+        warningSubtle: page.muted,
+        warningText: page.ink,
+        destructive: page.ink,
+        destructiveForeground: page.page,
+        destructiveSubtle: page.muted,
+        destructiveText: page.ink,
       ),
     );
   }
@@ -119,6 +180,7 @@ class MinimalPresetPage {
     this.successText,
     this.primaryText,
     this.warning,
+    this.ring,
   });
 
   /// The accent.
@@ -164,21 +226,44 @@ class MinimalPresetPage {
 
   /// That green as words on the page.
   final Color? successText;
+
+  /// The ring round what the keyboard is on, where the accent would read as an
+  /// error.
+  final Color? ring;
 }
 
 /// Merge's colours: green and blue on white, or on near black.
 MinimalThemeData mergeColors(Brightness brightness) =>
     mergePalettes.first.theme(brightness);
 
-/// Merge, a code review: one green button among grey ones.
+/// The grey of Merge's bars and side, darker than the page in the dark.
+Color _mergeGround(MinimalThemeData palette) =>
+    palette.brightness == Brightness.dark
+    ? const Color(0xFF010409)
+    : palette.colors.sunken;
+
+/// Merge, a code review: framed boxes on a dense page under a pale bar, an
+/// orange line under the chosen tab, grey buttons with one green among them,
+/// and words that lead somewhere in blue. [mergeSide] is its grey side.
 MinimalThemeData mergeStyle(MinimalThemeData palette) {
   final colors = palette.colors;
-  final text = palette.text;
+  final dark = palette.brightness == Brightness.dark;
+  // Figures stand in the face of the words.
+  const typeface = MinimalTypeface(mono: MinimalTypeface.geist);
+  final text = palette.copyWith(typeface: typeface).text;
   WidgetStateProperty<Color?> unlessDisabled(Color color) =>
       WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.disabled) ? null : color,
       );
+  TextStyle head(TextStyle s, double size, double line) => s.copyWith(
+    fontWeight: FontWeight.w600,
+    fontSize: size,
+    height: line / size,
+    letterSpacing: 0,
+  );
   final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
+  const low = WidgetStatePropertyAll(Size.fromHeight(32));
+  const padding = WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 12));
   // Red words on grey, which turn to white on red under the pointer.
   WidgetStateProperty<Color?> danger(Color rest, Color hovered) =>
       WidgetStateProperty.resolveWith(
@@ -191,31 +276,57 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
       );
   final delete = danger(colors.destructiveText, colors.destructiveForeground);
   final finish = unlessDisabled(colors.onSuccess);
+  final link = unlessDisabled(colors.primaryText);
+  final frame = MinimalStyle(side: edge);
+  final chosen = TextStyle(
+    fontWeight: FontWeight.w600,
+    foreground: Paint()..color = colors.foreground,
+  );
+  // At least this tall: a text area grows past it.
+  final field = MinimalStyle(
+    side: edge,
+    minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
+    backgroundColor: WidgetStatePropertyAll(colors.background),
+  );
   return palette.copyWith(
+    typeface: typeface,
     shapeScheme: const MinimalShapes(radius: 6).scheme,
+    elevation: MinimalElevation.of(palette.brightness).copyWith(sm: const []),
+    cardTreatment: MinimalCardTreatment.raised,
+    density: MinimalDensity.compact,
     iconStroke: 1.5,
     text: text.copyWith(
-      h1: text.h1.copyWith(fontSize: 24, letterSpacing: 0),
-      h2: text.h2.copyWith(fontSize: 18),
-      h3: text.h3.copyWith(fontSize: 16),
+      hero: head(text.hero, 32, 40),
+      display: head(text.display, 26, 32),
+      h1: head(text.h1, 22, 28),
+      h2: head(text.h2, 18, 24),
+      h3: head(text.h3, 14, 20),
       // A label is a small heading here, not a caption in capitals' spacing.
-      label: text.label.copyWith(
-        fontSize: 12,
-        letterSpacing: 0,
-        color: colors.foreground,
-      ),
+      label: head(text.label, 12, 18).copyWith(color: colors.foreground),
     ),
     components: palette.components.copyWith(
       primaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         backgroundColor: unlessDisabled(colors.success),
         foregroundColor: finish,
         iconColor: finish,
       ),
       secondaryButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.muted),
       ),
+      ghostButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
+        foregroundColor: link,
+        iconColor: link,
+      ),
       destructiveButton: MinimalStyle(
+        fixedSize: low,
+        padding: padding,
         side: edge,
         backgroundColor: danger(colors.muted, colors.destructive),
         foregroundColor: delete,
@@ -225,6 +336,94 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
         shape: const WidgetStatePropertyAll(StadiumBorder()),
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.background),
+      ),
+      card: frame,
+      dialog: frame,
+      menu: frame,
+      textField: field,
+      searchField: field,
+      select: field,
+      datePicker: field,
+      composer: field,
+      // The chosen half is a white key on a grey track.
+      segmentedButton: MinimalStyle(
+        fixedSize: low,
+        side: WidgetStateProperty.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.selected)
+                ? colors.borderStrong
+                : colors.border,
+          ),
+        ),
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.background
+              : colors.muted,
+        ),
+      ),
+      // The orange is the line's: a paint of their own keeps the words in ink.
+      tabBar: MinimalStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Color(dark ? 0xFFF78166 : 0xFFE36209)
+              : null,
+        ),
+        textStyle: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected) ? chosen : null,
+        ),
+      ),
+      appBar: MinimalStyle(
+        side: edge,
+        backgroundColor: WidgetStatePropertyAll(_mergeGround(palette)),
+      ),
+      // What is done is green, a day's bar as well as a week's.
+      progress: MinimalStyle(
+        foregroundColor: WidgetStatePropertyAll(colors.success),
+      ),
+      barChart: MinimalStyle(
+        backgroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? colors.success
+              : Color.lerp(colors.success, colors.background, .55),
+        ),
+      ),
+    ),
+  );
+}
+
+/// Merge's side: its style on the grey of its bars, the current place on a
+/// plate a shade darker.
+MinimalThemeData mergeSide(MinimalThemeData palette) {
+  final colors = palette.colors;
+  final ground = _mergeGround(palette);
+  final theme = mergeStyle(
+    palette.copyWith(
+      colors: colors.copyWith(background: ground, card: ground),
+    ),
+  );
+  final here = MinimalStyle(
+    side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
+    backgroundColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected)
+          ? colors.borderStrong.withValues(alpha: .2)
+          : null,
+    ),
+    foregroundColor: WidgetStateProperty.resolveWith(
+      (states) =>
+          states.contains(WidgetState.selected) ? colors.foreground : null,
+    ),
+  );
+  final page = WidgetStatePropertyAll(colors.background);
+  return theme.copyWith(
+    components: theme.components.copyWith(
+      searchField: theme.components.searchField?.copyWith(
+        backgroundColor: page,
+      ),
+      menu: theme.components.menu?.copyWith(backgroundColor: page),
+      navigationDrawer: here,
+      navigationRail: here,
+      navigationBar: MinimalStyle(
+        side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
     ),
   );
@@ -261,7 +460,7 @@ const mergePalettes = <MinimalPresetPalette>[
       sunken: Color(0xFF151B23),
       border: Color(0xFF3D444D),
       borderStrong: Color(0xFF656C76),
-      danger: Color(0xFFF85149),
+      danger: Color(0xFFFA5B53),
       success: Color(0xFF238636),
       successText: Color(0xFF3FB950),
     ),

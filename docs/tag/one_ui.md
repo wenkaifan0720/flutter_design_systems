@@ -56,14 +56,13 @@ void main() => runApp(
 ## Parameters
 
 - `label`: The text of the tag.
-- `tone`: The kind of tag: neutral, success, warning or danger.
+- `tone`: The kind of tag: neutral, `accent` for something going on now, success, warning or danger.
 - `icon`: An icon before the text.
-- `active`: Whether something is going on now. An active tag has the accent.
 
 API: [OneTag](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneTag-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Publish or Return to draft. The status tag itself is a label.
-- **Screen readers.** Read Draft or Published before and after using the action. Both states have distinct words.
-- **Direction and type.** The tag follows the surrounding reading direction. Try the longer Published label at the larger text size.
+- **Keyboard and focus.** A tag is a label and takes no focus.
+- **Screen readers.** It is read as the words it shows. Say the state in words: colour alone doesn’t.
+- **Direction and type.** It follows the reading direction and grows with larger text.

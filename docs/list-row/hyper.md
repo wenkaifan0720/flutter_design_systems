@@ -79,13 +79,13 @@ void main() => runApp(
 - `onTap`: Called when the row is tapped. Without it the row is not a button.
 - `selected`: Whether this is the chosen row.
 - `enabled`: Whether the row can be used.
-- `showArrow`: Whether an arrow at the end says that the row opens a page.
-- `style`: The levers for this row: `press` is how dark it gets under a finger. Its text style, icons, padding and least size can change too.
+- `showChevron`: Whether an arrow at the end says that the row opens a page.
+- `style`: The feel for this row: `press` is how dark it gets under a finger. Its text style, icons, padding and least size can change too.
 
 API: [HyperListTile](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperListTile-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the row and activate it. The entire row handles the action.
-- **Screen readers.** Read the message title and its current status before and after activation.
-- **Direction and type.** The title and status share a leading edge. Compare their positions in LTR and RTL at larger type.
+- **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
+- **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
+- **Direction and type.** What stands at the start and at the end changes sides in right-to-left text. The row grows with larger text.

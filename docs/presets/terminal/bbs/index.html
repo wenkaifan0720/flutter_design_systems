@@ -9,13 +9,13 @@
   <meta name="description" content="A dial-up board: ASCII frames and glyphs, angle brackets, a line spinner, # bars and bigger letters.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=8003d01f2e71c">
-  <script defer src="../../../navigation.js?v=0d3a620bc3b59"></script>
-  <link rel="stylesheet" href="../../../phone.css?v=1196848250fe0">
-  <script defer src="../../../phone.js?v=928affa5d640e"></script>
+  <script defer src="../../../navigation.js?v=178c6eae8a965"></script>
+  <link rel="stylesheet" href="../../../phone.css?v=104be1ca22352">
+  <script defer src="../../../phone.js?v=7ade1d553f091"></script>
   <script defer src="../../../keyboard.js?v=a92513c517f6b"></script>
-  <script defer src="../../../presets.js?v=6c268432eae5f"></script>
+  <script defer src="../../../presets.js?v=f0fb048033688"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/terminal/bbs" data-default-look="ant" data-fixed-look="" data-build="cbec0062cbb5">
+<body tabindex="-1" data-root="../../../" data-page="presets/terminal/bbs" data-default-look="ant" data-fixed-look="" data-build="9703e7f81f78">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -45,9 +45,9 @@
           <noscript><p><a href="../../../stint/?look=terminal&amp;preset=bbs">Open Stint in BBS</a>. The preview requires JavaScript.</p></noscript>
         </div>
         <div class="preset-about">
-          <section><h2>About</h2><dl><div><dt>Look</dt><dd><a href="../../../looks/terminal/">Terminal</a></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/terminal_ui"><code>terminal_ui</code></a></dd></div></dl></section>
+          <section><h2>About</h2><dl><div><dt>Design system</dt><dd><a href="../../../looks/terminal/">Terminal</a></dd></div><div><dt>Package</dt><dd><a href="https://pub.dev/packages/terminal_ui"><code>terminal_ui</code></a></dd></div></dl></section>
           <section><h2>What it changes</h2><dl><div><dt>Colours</dt><dd><span class="dots"><i style="background:#0b6870" data-day="#0b6870" data-night="#6ccfd8"></i><i style="background:#f6f3eb" data-day="#f6f3eb" data-night="#0e1013"></i></span> <span aria-hidden="true">→</span><span class="sr-only">to</span> <span class="dots"><i style="background:#6b4100" data-day="#6b4100" data-night="#ffb347"></i><i style="background:#f6f3eb" data-day="#f6f3eb" data-night="#0e1013"></i></span></dd></div><div><dt>Cursor</dt><dd>block <span aria-hidden="true">→</span><span class="sr-only">to</span> underline</dd></div><div><dt>Letters</dt><dd>15 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 16 px</dd></div><div><dt>Line height</dt><dd>24 px <span aria-hidden="true">→</span><span class="sr-only">to</span> 22 px</dd></div><div><dt>Drawn with</dt><dd>lines <span aria-hidden="true">→</span><span class="sr-only">to</span> +</dd></div></dl></section>
-          <section><h2>Use it</h2><p>Add <code>terminal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>TermApp</code>. It uses the look’s public settings only, so everything in it is yours to change.</p></section>
+          <section><h2>Use it</h2><p>Add <code>terminal_ui</code>. The code below runs as it is; in an app of your own, give the same settings to <code>TermApp</code>. It uses the design system’s public settings only, so everything in it is yours to change.</p></section>
         </div>
       </div>
       <div class="workbench preset-code"><div class="source-head"><span class="filename">terminal_bbs.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// BBS, a preset of Terminal.</span>
@@ -119,6 +119,8 @@ TermThemeData _style(TermThemeData base) =&gt; base.copyWith(
     required <span class="hljs-keyword">this</span>.description,
     required <span class="hljs-keyword">this</span>.palette,
     required <span class="hljs-keyword">this</span>.style,
+    <span class="hljs-keyword">this</span>.colors,
+    <span class="hljs-keyword">this</span>.palettes = <span class="hljs-keyword">const</span> [],
   });
 
   <span class="hljs-comment">/// <span class="markdown">Its name, as a picker shows it.</span></span>
@@ -130,6 +132,15 @@ TermThemeData _style(TermThemeData base) =&gt; base.copyWith(
   <span class="hljs-comment">/// <span class="markdown">Its own colours: its accent in light and dark mode, then the screen.</span></span>
   <span class="hljs-keyword">final</span> RawNamedPalette palette;
 
+  <span class="hljs-comment">/// <span class="markdown">All eighteen colours of its screen, where [palette]'s accent on</span></span>
+  <span class="hljs-comment">/// <span class="markdown">Terminal's own isn't enough; null is that. A name asks for one of</span></span>
+  <span class="hljs-comment">/// <span class="markdown">[palettes].</span></span>
+  <span class="hljs-keyword">final</span> TermPalette <span class="hljs-built_in">Function</span>(Brightness brightness, [<span class="hljs-built_in">String</span>? palette])? colors;
+
+  <span class="hljs-comment">/// <span class="markdown">The palettes drawn for it, beside its own: they stand in place of the</span></span>
+  <span class="hljs-comment">/// <span class="markdown">look's.</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">List</span>&lt;RawNamedPalette&gt; palettes;
+
   <span class="hljs-comment">/// <span class="markdown">Its style over a theme in any palette: the frames' box set, the</span></span>
   <span class="hljs-comment">/// <span class="markdown">brackets, the cursor, the spinner and bars, the grid's type and lines,</span></span>
   <span class="hljs-comment">/// <span class="markdown">control heights, room, tap floors, glyphs, the screen's glass and</span></span>
@@ -138,9 +149,16 @@ TermThemeData _style(TermThemeData base) =&gt; base.copyWith(
 
   <span class="hljs-comment">/// <span class="markdown">The preset at [brightness], in [palette] (its own unless given).</span></span>
   TermThemeData theme(Brightness brightness, {RawNamedPalette? palette}) =&gt;
-      style(TermThemeData.fromPalette(palette ?? <span class="hljs-keyword">this</span>.palette, brightness));
+      style(
+        colors == <span class="hljs-keyword">null</span>
+            ? TermThemeData.fromPalette(palette ?? <span class="hljs-keyword">this</span>.palette, brightness)
+            : TermThemeData.from(
+                colors!(brightness, palette?.id),
+                brightness: brightness,
+              ),
+      );
 }</code></pre></div>
-      <section class="preset-look more"><h2>More of Terminal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/terminal/default/" data-find="Default Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-default-day.webp?v=2ee60e399898e" data-day="../../../assets/presets/terminal-default-day.webp?v=2ee60e399898e" data-night="../../../assets/presets/terminal-default-night.webp?v=a74df3668d7ec"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/terminal/soft_shell/" data-find="Soft shell Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-soft_shell-day.webp?v=29932ff76747c" data-day="../../../assets/presets/terminal-soft_shell-day.webp?v=29932ff76747c" data-night="../../../assets/presets/terminal-soft_shell-night.webp?v=5a386f36bec32"></span><strong>Soft shell</strong></a><a class="preset-tile" href="../../../presets/terminal/mainframe/" data-find="Mainframe Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-mainframe-day.webp?v=19d129a439be8" data-day="../../../assets/presets/terminal-mainframe-day.webp?v=19d129a439be8" data-night="../../../assets/presets/terminal-mainframe-night.webp?v=811ce228db06d"></span><strong>Mainframe</strong></a><a class="preset-tile" href="../../../presets/terminal/operator/" data-find="Operator Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-operator-day.webp?v=4b5f50e823af9" data-day="../../../assets/presets/terminal-operator-day.webp?v=4b5f50e823af9" data-night="../../../assets/presets/terminal-operator-night.webp?v=5a4d90b8913f7"></span><strong>Operator</strong></a><a class="preset-tile" href="../../../presets/terminal/modern_tui/" data-find="Modern TUI Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-modern_tui-day.webp?v=1321aa91ca4c2" data-day="../../../assets/presets/terminal-modern_tui-day.webp?v=1321aa91ca4c2" data-night="../../../assets/presets/terminal-modern_tui-night.webp?v=65790743ae750"></span><strong>Modern TUI</strong></a></div></section>
+      <section class="preset-look more"><h2>More of Terminal</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/terminal/default/" data-find="Default Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-default-day.webp?v=2ee60e399898e" data-day="../../../assets/presets/terminal-default-day.webp?v=2ee60e399898e" data-night="../../../assets/presets/terminal-default-night.webp?v=a74df3668d7ec"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/terminal/soft_shell/" data-find="Soft shell Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-soft_shell-day.webp?v=29932ff76747c" data-day="../../../assets/presets/terminal-soft_shell-day.webp?v=29932ff76747c" data-night="../../../assets/presets/terminal-soft_shell-night.webp?v=5a386f36bec32"></span><strong>Soft shell</strong></a><a class="preset-tile" href="../../../presets/terminal/phosphor/" data-find="Phosphor Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-phosphor-day.webp?v=87e0c9f87dbc9" data-day="../../../assets/presets/terminal-phosphor-day.webp?v=87e0c9f87dbc9" data-night="../../../assets/presets/terminal-phosphor-night.webp?v=3ee5b550eb506"></span><strong>Phosphor</strong></a><a class="preset-tile" href="../../../presets/terminal/operator/" data-find="Operator Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-operator-day.webp?v=4b5f50e823af9" data-day="../../../assets/presets/terminal-operator-day.webp?v=4b5f50e823af9" data-night="../../../assets/presets/terminal-operator-night.webp?v=5a4d90b8913f7"></span><strong>Operator</strong></a><a class="preset-tile" href="../../../presets/terminal/modern_tui/" data-find="Modern TUI Terminal"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/terminal-modern_tui-day.webp?v=1321aa91ca4c2" data-day="../../../assets/presets/terminal-modern_tui-day.webp?v=1321aa91ca4c2" data-night="../../../assets/presets/terminal-modern_tui-night.webp?v=65790743ae750"></span><strong>Modern TUI</strong></a></div></section>
     </main>
     <footer class="foot"><p><a href="https://github.com/wenkaifan0720/flutter_design_systems">GitHub <span aria-hidden="true">↗</span></a><a href="https://pub.dev/packages/ui_core">ui_core on pub.dev <span aria-hidden="true">↗</span></a></p></footer>
   </div>

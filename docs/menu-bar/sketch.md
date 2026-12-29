@@ -72,6 +72,6 @@ API: [SketchMenuBar](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/Sk
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Edit and open its menu. Move to a command, press Enter to run it or Escape to dismiss the menu.
-- **Screen readers.** Read the menu name, then the commands available while it is open. The note’s status records the result.
-- **Direction and type.** In RTL, inspect where the menu opens relative to Edit. Try both commands with larger text at a phone’s width.
+- **Keyboard and focus.** The bar is one Tab stop. Left and Right go along it, and Down, Enter or Space opens a menu. In a menu Up and Down go through the commands, a letter goes to the next that begins with it, Right opens a menu inside it or the next one, and Escape closes it.
+- **Screen readers.** The bar, its menus and their commands are read by their names.
+- **Direction and type.** In right-to-left text the first menu stands at the right, and Left and Right change places.

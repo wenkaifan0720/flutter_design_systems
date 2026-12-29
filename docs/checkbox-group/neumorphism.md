@@ -69,7 +69,7 @@ void main() => runApp(
 
 - `labelText`: The legend: the question the boxes answer.
 - `helperText`: Says what to choose.
-- `errorText`: Says what to fix on the look's error line, in place of the help; every check sinks into its error state.
+- `errorText`: Says what to fix on the design system's error line, in place of the help; every check sinks into its error state.
 - `options`: Orders, Messages and Offers, in reading order.
 - `labelOf`: Each option's words.
 - `value`: The checked options.

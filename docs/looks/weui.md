@@ -1,26 +1,10 @@
 # WeUI
 
-An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. Not affiliated with or endorsed by Tencent.
+An independent Flutter version of WeUI, the open-source design system of WeChat's pages and mini programs, in light and dark. White rows run from edge to edge, words are large, and one green button says what the page is for. It suits a short task on a phone, such as a booking, a payment or a form.
 
 General: for apps that follow an established design language.
 
-An independent Flutter version of the open-source WeUI, not affiliated with or endorsed by Tencent.
-
-## The idea
-
-WeUI is the look of the small programs people open inside a chat app. It wants to be left again quickly: white rows run from edge to edge on pale grey, words are large, and one green button in the middle says what the page is for.
-
-Little else has a colour. What is asked rises from the foot of the window, and a dark block says that something is done.
-
-## When to use it
-
-**Use it** for a short task on a phone, such as a booking, a payment, a form or a list to choose from, and for an app that should feel familiar to people who use such programs every day.
-
-**Use instead:**
-
-- [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md) for a phone app with large titles and round cards.
-- [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md) for a tool with many tables and forms on a computer.
-- [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for a quiet page with smaller words.
+Not affiliated with or endorsed by Tencent.
 
 ## Rows from edge to edge
 
@@ -66,7 +50,7 @@ A reader whose device asks for more contrast gets it without a switch.
 
 ## Another colour
 
-The main button, the open place and what is on are green. A colour of your own takes its place everywhere:
+The main button, the open tab and what is switched on are green. A colour of your own takes its place everywhere:
 
 ```dart
 WeThemeData.light(accent: const Color(0xFF1485EE))
@@ -86,13 +70,13 @@ WeUI itself has about a third of these parts. The others, such as the table, the
 flutter pub add we_design_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill we-design-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 

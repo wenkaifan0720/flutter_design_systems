@@ -2,7 +2,7 @@
 
 Silver laid in for brass; in light mode a cool paper, the main button in black and red only for what stops or deletes.
 
-- Look: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
+- Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## Its code

@@ -2,7 +2,7 @@
 
 Matte plastic, LED segment figures, small knurled knobs, big rubber pads with legends lit from behind, bar lamps; its own colours are dark plastic under a red light.
 
-- Look: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
+- Design system: [Studio](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio.md)
 - Package: [`studio_ui`](https://pub.dev/packages/studio_ui), added with `flutter pub add studio_ui`
 
 ## What it changes

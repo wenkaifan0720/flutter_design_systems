@@ -2,7 +2,7 @@
 
 An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
 
-- Look: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
+- Design system: [Appliance](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance.md)
 - Package: [`appliance_ui`](https://pub.dev/packages/appliance_ui), added with `flutter pub add appliance_ui`
 
 ## What it changes

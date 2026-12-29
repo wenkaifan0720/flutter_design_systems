@@ -22,6 +22,7 @@ class MinimalPresetPalette {
     required this.neutral,
     required this.light,
     required this.dark,
+    this.inkOnly = false,
   });
 
   /// A short id (`bento_nori`).
@@ -39,6 +40,9 @@ class MinimalPresetPalette {
   /// Its colours in dark mode.
   final MinimalPresetPage dark;
 
+  /// Whether ink says every state too, with no green, amber or red.
+  final bool inkOnly;
+
   /// Its theme: the accent and the neutral give every role
   /// ([MinimalThemeData.from]), then the page's own colours take their places.
   MinimalThemeData theme(Brightness brightness) {
@@ -48,7 +52,7 @@ class MinimalPresetPalette {
       neutral: neutral,
       brightness: brightness,
     );
-    return theme.copyWith(
+    final coloured = theme.copyWith(
       id: id,
       colors: theme.colors.copyWith(
         background: page.page,
@@ -72,8 +76,26 @@ class MinimalPresetPalette {
         warning: page.warning,
         warningText: page.warning,
         info: page.primary,
-        ring: page.primary,
+        ring: page.ring ?? page.primary,
         selection: page.muted,
+      ),
+    );
+    if (!inkOnly) return coloured;
+    return coloured.copyWith(
+      colors: coloured.colors.copyWith(
+        primaryForeground: page.page,
+        primarySubtle: page.muted,
+        success: page.ink,
+        onSuccess: page.page,
+        successSubtle: page.muted,
+        successText: page.ink,
+        warning: page.ink,
+        warningSubtle: page.muted,
+        warningText: page.ink,
+        destructive: page.ink,
+        destructiveForeground: page.page,
+        destructiveSubtle: page.muted,
+        destructiveText: page.ink,
       ),
     );
   }
@@ -98,6 +120,7 @@ class MinimalPresetPage {
     this.successText,
     this.primaryText,
     this.warning,
+    this.ring,
   });
 
   /// The accent.
@@ -143,6 +166,10 @@ class MinimalPresetPage {
 
   /// That green as words on the page.
   final Color? successText;
+
+  /// The ring round what the keyboard is on, where the accent would read as an
+  /// error.
+  final Color? ring;
 }
 
 /// Flip phone's colours: dark outlines on lavender.

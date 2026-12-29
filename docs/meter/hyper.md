@@ -124,13 +124,13 @@ void main() => runApp(
 - `freeLabel`: Names what is left of the whole.
 - `formatValue`: Writes an amount in words.
 - `onActivePartChanged`: Receives the part people point at, tap or reach with the arrow keys.
-- `style`: The levers for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
+- `style`: The feel for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is.
 
 API: [HyperMeter](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperMeter-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Add two people. Activate it to change the measured amount. The meter itself is a readout.
-- **Screen readers.** Read the count after each change. The separate text gives the units and the capacity alongside the look’s own meter semantics.
-- **Direction and type.** Try the compact readout with the page set to RTL and larger type.
+- **Keyboard and focus.** A meter only shows a reading, and takes no focus.
+- **Screen readers.** Give it a name. It is read as a percentage, or in words of your own, such as "70 GB of 100".
+- **Direction and type.** It fills from the reading start.
 - **Several parts.** Tab goes to the first part and the arrow keys go through them. Each part is read with its name and size.

@@ -49,7 +49,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         ),
         const SizedBox(height: 12),
         HyperCheckboxGroup<String>(
-          legendText: 'Send me alerts about',
+          labelText: 'Send me alerts about',
           helperText: 'Choose at least one.',
           errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
           options: options,
@@ -82,13 +82,13 @@ void main() => runApp(
 - `value`: The checked options.
 - `onChanged`: Called with the checked options after a press. Null disables the group.
 - `isEnabled`: Decides which options can be checked.
-- `legendText`: The question above the boxes.
+- `labelText`: The question above the boxes.
 - `helperText`: Help under the boxes.
 - `errorText`: An error message under the boxes.
 - `required`: Whether at least one option must be checked. A screen reader says so.
 - `selectAllLabel`: The label of a box that checks every option. Null leaves that box out.
 - `direction`: Whether the boxes are in a column, or in a row that wraps.
-- `style`: The levers for all its checkboxes, as on a single `HyperCheckbox`.
+- `style`: The feel for all its checkboxes, as on a single `HyperCheckbox`.
 
 API: [HyperCheckboxGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCheckboxGroup-class.html)
 

@@ -114,4 +114,4 @@ API: [ClayThumbnail](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayTh
 - **Mouse and touch.** Swipe or use the arrow buttons to turn. Pinch, turn the wheel or tap twice to look closer. Pull the picture down to close.
 - **Keyboard and focus.** The arrow keys turn, + and − change the size and Escape closes. The focus goes back to the small picture.
 - **Screen readers.** The viewer reads each picture’s title and its place in the row.
-- **Direction and type.** In RTL the next picture comes from the left. The caption uses the selected text size.
+- **Direction and type.** In right-to-left text the next picture comes from the left. The caption uses the selected text size.

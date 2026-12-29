@@ -66,12 +66,12 @@ void main() => runApp(
 - `content`: Builds the content. It is given a function that closes the popover.
 - `semanticLabel`: The name of the popover, for a screen reader.
 - `width`: The width of the popover.
-- `style`: The levers for this popover: with `const HyperFeel(glass: HyperGlass.off).asStyle()` it is solid.
+- `style`: The feel for this popover: with `const HyperFeel(glass: HyperGlass.off).asStyle()` it is solid.
 
 API: [HyperPopover](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperPopover-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Sharing details and activate it. Try Escape and a press outside the panel to dismiss it.
-- **Screen readers.** The trigger names the subject. Read the note in the open panel, then return to the trigger.
-- **Direction and type.** Near the edge of a phone’s screen, and with larger type, the note stays close to its trigger.
+- **Keyboard and focus.** The focus goes into the panel as it opens, and Tab stays inside. Escape or a press beside it closes it, and the focus goes back to the button.
+- **Screen readers.** Begin the panel with a heading or a sentence that says what it is about.
+- **Direction and type.** It takes the side of the button with room, and stays inside the screen.

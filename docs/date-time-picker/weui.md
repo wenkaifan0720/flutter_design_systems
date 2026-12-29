@@ -24,7 +24,7 @@ class ScheduleCall extends StatefulWidget {
 }
 
 class _ScheduleCallState extends State<ScheduleCall> {
-  var starts = DateTime(2026, 11, 12, 9);
+  DateTime? starts = DateTime(2026, 11, 12, 9);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(
@@ -61,6 +61,7 @@ void main() => runApp(
 - `currentDate`: The day marked as today; the device's when null.
 - `selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
+- `clearable`: Whether the calendar has a button to clear the date and time.
 - `focusNode`: Its focus; its own when null.
 - `required`: Whether it has to be filled in.
 - `calendarStyle`: The calendar's look over `WeThemeData.calendarStyle`.
@@ -69,6 +70,6 @@ API: [WeDateTimePicker](https://pub.dev/documentation/we_design_ui/latest/we_des
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab moves through the field's segments, then to the calendar button. In the calendar, arrow keys move the day and Enter picks it; Tab reaches the time, then Cancel and OK. Enter in the time commits; Escape cancels.
+- **Keyboard and focus.** Tab moves through the field's segments, then to the calendar button. In the calendar, arrow keys move the day and Enter picks it; Tab reaches the time, then Cancel and OK. Enter in the time saves the choice; Escape cancels.
 - **Screen readers.** The field reads its label and its value once both the day and the time are complete. The calendar is a dialog; each day reads its date.
 - **Direction and type.** In right-to-left text the field's segments and the calendar's days run from the right. At 200% text the field and the calendar grow and stay inside the screen.

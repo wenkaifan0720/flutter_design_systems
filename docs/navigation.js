@@ -276,7 +276,7 @@ function showPresetLink(row, look, appearance, style, theme) {
   const url = new URL(page.root + 'presets/' + look + '/' + style + '/', location.href);
   if (theme === 'night') url.searchParams.set('theme', theme);
   link.href = withReaderMode(url);
-  link.textContent = 'About ' + name;
+  link.textContent = 'About ' + (name === 'Default' ? 'the default style' : name);
 }
 
 // A look's style presets and palettes. Flutter's own libraries have no presets. The page's own look has them in its
@@ -296,6 +296,8 @@ function appearanceOptions(option, all = {}) {
     styleColours: part('styleColours') || {},
     pairs: part('stylePairs') || {},
     dark: part('stylesDark') || [],
+    darkFoot: part('stylesDarkFoot') || [],
+    renamed: part('renamedStyles') || {},
   };
 }
 
@@ -303,6 +305,11 @@ function appearanceOptions(option, all = {}) {
 // Arcade.
 function isDark(appearance, style, theme) {
   return theme === 'night' || appearance.dark.includes(style);
+}
+
+// What a style is called now: an address may still name it as it was.
+function styleNow(appearance, style) {
+  return appearance.renamed?.[style] ?? style;
 }
 
 // Carbon's themes come in pairs, one by day and one by night (White with Gray 100, Gray 10 with

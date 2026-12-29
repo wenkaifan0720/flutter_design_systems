@@ -66,12 +66,12 @@ void main() => runApp(
 - `enabled`: Whether the field can be used.
 - `autofocus`: Whether it takes the focus when it appears.
 - `semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `style`: The levers for the boxes: `corners` is how round they are.
+- `style`: The feel for the boxes: `corners` is how round they are.
 
 API: [HyperOtpField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperOtpField-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the code input. Type the digits together and use Backspace to edit.
-- **Screen readers.** The input is named “Verification code”. Read the status beneath it to check how many digits are present.
-- **Direction and type.** The code is a sequence with a fixed order. Compare its display in both directions, especially after enlarging the text.
+- **Keyboard and focus.** The code is one field. Type or paste all of it at once; Backspace takes the last character back.
+- **Screen readers.** It is read as one field with one name, not as a field for every box.
+- **Direction and type.** The boxes run from left to right in every language, as codes are read.

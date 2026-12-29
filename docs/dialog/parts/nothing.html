@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Read draft details</h2><a class="permalink" href="#draft-details" aria-label="Link to Read draft details">#</a></div>
   <p>Open the details and dismiss the dialog to return to its trigger. Changing the theme closes the dialog so you can reopen it in the new palette.</p>
 
-  <p class="keyboard-note">Escape closes the dialog, and the focus returns to the button that opened it. Two <code>NothingButton.soft(wide: true)</code> stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words.</p>
+  <p class="keyboard-note">Escape closes the dialog, and the focus returns to the button that opened it. Two <code>NothingButton.soft(expand: true)</code> stand under each other, for a question with two equal answers. A text field in a dialog is a line under its words.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Read draft details example">
       <button type="button" role="tab" id="draft-details-preview-tab" aria-selected="true" aria-controls="draft-details-preview">Preview</button>
@@ -56,5 +56,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;nothing_ui&#47;latest&#47;nothing_ui&#47;showNothingDialog.html">showNothingDialog API ↗</a></div>
-  <dl><div><dt><code>context</code></dt><dd>A context inside the app, below its navigator.</dd></div><div><dt><code>builder</code></dt><dd>Builds the dialog, usually a <code>NothingDialog</code> with a title, content and actions.</dd></div><div><dt><code>barrierDismissible</code></dt><dd>Whether a tap outside closes the dialog. By default it does, unless <code>isAlert</code> is true.</dd></div><div><dt><code>isAlert</code></dt><dd>Whether the dialog needs an answer before you can go on.</dd></div><div><dt><code>semanticLabel</code></dt><dd>The name of the dialog, for a screen reader.</dd></div></dl>
+  <dl><div><dt><code>context</code></dt><dd>A context inside the app, below its navigator.</dd></div><div><dt><code>builder</code></dt><dd>Builds the dialog, usually a <code>NothingDialog</code> with a title, content and actions.</dd></div><div><dt><code>barrier<wbr>Dismissible</code></dt><dd>Whether a tap outside closes the dialog. By default it does, unless <code>isAlert</code> is true.</dd></div><div><dt><code>is<wbr>Alert</code></dt><dd>Whether the dialog needs an answer before you can go on.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name of the dialog, for a screen reader.</dd></div></dl>
 </section>

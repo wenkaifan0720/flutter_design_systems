@@ -9,7 +9,7 @@ import 'preset.dart';
 /// The Studio press.
 const ComicPreset studioPress = ComicPreset(
   name: 'Studio press',
-  description: "Stipple, a light pen, the act's plate printed a touch off register, cloud balloons and roomy rows.",
+  description: "Stipple, a light pen, the main button's colour printed a touch off register, cloud balloons and roomy rows.",
   palette: RawNamedPalette(
     id: 'studio_press',
     label: 'Studio press',

@@ -60,7 +60,7 @@ void main() => runApp(
 
 - `value`: The one chosen; null for none yet.
 - `onChanged`: Called with the choice made; null turns it off.
-- `expanded`: Whether it is as wide as its place, and as high as a button of a form.
+- `expand`: Whether it is as wide as its place, and as high as a button of a form.
 - `semanticLabel`: What a screen reader calls it.
 - `segments`: The choices, in order.
 
@@ -68,6 +68,6 @@ API: [WeSegmentedButton](https://pub.dev/documentation/we_design_ui/latest/we_de
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the options, then follow their focus indicator to change the period. Some looks move between segments with the arrows.
-- **Screen readers.** Read the segment names and inspect which option is selected. The example also prints the chosen period.
-- **Direction and type.** In RTL the options follow reading order. Try the phone width with larger text to inspect both labels.
+- **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
+- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

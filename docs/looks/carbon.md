@@ -16,13 +16,13 @@ An independent Flutter implementation of IBM's Carbon Design System, not affilia
 flutter pub add carbon_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill carbon-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -45,7 +45,7 @@ void main() => runApp(
 
 ## Style presets
 
-White is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart), each alone behind its link.
+White is the package’s own. The others are Dart code to copy into the app: [`presets/carbon_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/code/presets/carbon_presets.dart). Each link leads to one of them.
 
 - [White](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/default.md): IBM Carbon for Flutter, an independent implementation of IBM's Carbon Design System: its four themes, layers, IBM Plex type, icons, sizes, focus and components.
 - [Gray 10](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/carbon/g10.md): Carbon’s Gray 10: white cards on a light grey page.

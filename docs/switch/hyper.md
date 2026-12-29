@@ -57,12 +57,12 @@ void main() => runApp(
 - `onChanged`: Called with the new value. Null disables the switch.
 - `label`: The text beside the switch. Pressing it turns the switch as well.
 - `semanticLabel`: The name of the switch for a screen reader, when there is no label.
-- `style`: The levers for this switch: `accent` colours the track when it is on, and `corners: 0` makes track and knob square.
+- `style`: The feel for this switch: `accent` colours the track when it is on, and `corners: 0` makes track and knob square.
 
 API: [HyperSwitch](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSwitch-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the switch and press Space. The same control turns the setting back off.
-- **Screen readers.** Read the Reminders label and the current state. The message after the switch spells out the resulting setting.
-- **Direction and type.** Compare where the thumb rests in LTR and RTL. The message can wrap when the text size increases.
+- **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
+- **Screen readers.** It is read with its words and whether it is on.
+- **Direction and type.** In right-to-left text on and off change sides.

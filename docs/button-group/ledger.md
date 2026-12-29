@@ -62,6 +62,6 @@ API: [LedgerButtonRow](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use Tab to reach the group. Depending on the look, move between its controls with Tab or the horizontal arrows, then activate the desired command.
-- **Screen readers.** The commands have separate names. Read the percentage below the group to check the result.
-- **Direction and type.** The pair follows reading order. Try a phone’s width at 200% text to see how each command fits its button.
+- **Keyboard and focus.** Tab reaches the group. In some design systems the arrow keys then go from button to button, in others Tab does. Enter or Space presses the one with the focus.
+- **Screen readers.** Each button is read with a name of its own. Give one that only shows a sign, such as a plus, a name too.
+- **Direction and type.** The first button stands at the reading start, on the right in right-to-left text.

@@ -18,6 +18,6 @@ Cupertino has no table.
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the quantity action to change the figures. Reading the cells takes no keyboard activation.
-- **Screen readers.** Read each item with its amount. Look for the same association after changing the quantity.
-- **Direction and type.** Compare the wide columns with the phone layout, then switch direction. Larger type may wrap labels or make a table scroll.
+- **Keyboard and focus.** It takes no focus. Only controls in its cells do.
+- **Screen readers.** Give every column a heading, so that a figure can be told by its column.
+- **Direction and type.** The first column stands at the reading start. With larger text its words wrap, or the table scrolls sideways.

@@ -56,14 +56,13 @@ void main() => runApp(
 
 - `label`: The number or word to show. Null shows a small dot.
 - `child`: The widget the badge sits on, at its top corner.
-- `tone`: The kind of message: neutral, success, warning or danger.
+- `tone`: The kind of message: `accent` for something new, success, warning or danger. A neutral badge is orange.
 - `semanticLabel`: What a screen reader says for the badge.
-- `active`: Whether something is going on now. An active badge has the accent; a neutral one is orange.
 
 API: [OneBadge](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneBadge-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Mark one read and activate it repeatedly. Reset inbox restores the three messages.
-- **Screen readers.** Read the inbox name, then its unread count. Look-specific badges can hide the mark at zero.
-- **Direction and type.** The count stays with the inbox in RTL. Check the badge and its action at both text sizes.
+- **Keyboard and focus.** A badge takes no focus. The control it stands on does.
+- **Screen readers.** Where a number alone says too little, give the badge words, such as "3 unread".
+- **Direction and type.** The badge stands at the end of its control, so it changes sides in right-to-left text.

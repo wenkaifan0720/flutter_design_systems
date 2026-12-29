@@ -2,7 +2,7 @@
 
 A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint tags, and a solid shadow a little out of register.
 
-- Look: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
+- Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - After: [PlopUI](https://plopui.com), MIT
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 

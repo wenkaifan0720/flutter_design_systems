@@ -81,6 +81,6 @@ API: [HologramToggleGroup](https://pub.dev/documentation/hologram_ui/latest/holo
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the group. Try the horizontal arrows to move focus and Space to choose the focused option.
-- **Screen readers.** Read the choices in turn to hear their names and selection state. The caption also names the active layout.
-- **Direction and type.** The options follow reading order in RTL. Try both labels at 200% text on a narrow page.
+- **Keyboard and focus.** In most design systems the group is one Tab stop: the arrow keys go from button to button, and Space or Enter presses one.
+- **Screen readers.** Each button is read with its name and whether it is on.
+- **Direction and type.** The buttons run from the reading start.

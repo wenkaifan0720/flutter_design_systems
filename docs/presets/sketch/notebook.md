@@ -2,7 +2,7 @@
 
 A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards that cast a hatched shadow.
 
-- Look: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
+- Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## What it changes

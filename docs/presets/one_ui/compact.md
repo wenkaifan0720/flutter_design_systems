@@ -2,7 +2,7 @@
 
 Smaller corners, titles without the room over them, and a bar that stays in its place.
 
-- Look: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md)
+- Design system: [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md)
 - Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `flutter pub add one_design_ui`
 
 ## What it changes

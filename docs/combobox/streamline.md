@@ -74,6 +74,6 @@ API: [StreamlineCombobox](https://pub.dev/documentation/streamline_ui/latest/str
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the editable field. Type to filter, move through suggestions with the arrows and press Enter to choose. Try Escape with the list open.
-- **Screen readers.** Listen for the editable query and the available options. Read the destination below the field for the committed city.
-- **Direction and type.** The list opens beside the field in the current direction. Try larger type at a phone’s width with the suggestions open.
+- **Keyboard and focus.** The focus stays in the field. Typing narrows the list, Up and Down go through it, Enter takes the marked option, and Escape closes the list. Home, End and letters belong to the text.
+- **Screen readers.** Each option is read as the arrow keys reach it. Whether the typing found anything is read too.
+- **Direction and type.** The list opens at the field, over it where there is no room below.

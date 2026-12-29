@@ -2,14 +2,18 @@
 // palette. Each uses the public theme API (HologramEffects).
 import 'package:hologram_ui/hologram_ui.dart';
 
-/// A style: an effects level and a line saying what it shows.
+import 'head_up_display.dart';
+
+/// A style: an effects level, or a theme whole, and a line saying what it
+/// shows.
 class HologramPreset {
   /// A style called [name].
   const HologramPreset({
     required this.id,
     required this.name,
     required this.description,
-    required this.effects,
+    this.effects = HologramEffects.calm,
+    this.theme,
   });
 
   /// A short id (`plain`).
@@ -23,6 +27,14 @@ class HologramPreset {
 
   /// How much of the projection shows.
   final HologramEffects effects;
+
+  /// The theme, for a style with more of its own than its effects: in its
+  /// own colours, or in those given.
+  final HologramThemeData Function(
+    Brightness brightness, {
+    HologramColors? colors,
+  })?
+  theme;
 }
 
 /// The default and the gallery styles.
@@ -50,5 +62,13 @@ const hologramPresets = <HologramPreset>[
         'The identity alone: light edges on faint planes over their emitters, '
         'no raster, no jitter.',
     effects: HologramEffects.plain,
+  ),
+  HologramPreset(
+    id: 'head_up',
+    name: 'Head-up display',
+    description:
+        "A pilot's instruments in light on the windscreen: thin green lines, "
+        'square corners, one stroke for every word and nothing filled.',
+    theme: headUpDisplay,
   ),
 ];

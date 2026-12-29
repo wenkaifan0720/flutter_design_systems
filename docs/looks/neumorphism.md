@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add neumorphism_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill neumorphism-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -45,7 +45,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/neumorphic_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/neumorphism/code/presets/neumorphic_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/default.md): Neumorphism for Flutter: every part is moulded from one wall colour, raised or pressed in by paired light and shadow, with one pigment marking what acts.
 - [Pillow](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/neumorphism/pillow.md): Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls and an unhurried press.

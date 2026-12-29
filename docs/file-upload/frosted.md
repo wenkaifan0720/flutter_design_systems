@@ -63,6 +63,6 @@ API: [FrostedFileUpload](https://pub.dev/documentation/frosted_ui/latest/frosted
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the choose action and activate it. The system file chooser handles keyboard navigation until you pick a file or cancel.
-- **Screen readers.** Read the attachment label before opening the chooser, then locate the selected file name in the example.
-- **Direction and type.** Try a long file name at phone width and 200% text. Its letters keep their own order when the surrounding layout switches to RTL.
+- **Keyboard and focus.** The button is a Tab stop. Enter or Space opens the device’s own window for choosing files. Dropping files is an extra, never the only way.
+- **Screen readers.** Say in words which files you take and how large they may be. A chosen file is read with its name.
+- **Direction and type.** A file’s name keeps its own order in right-to-left text.

@@ -50,6 +50,6 @@ API: [showPixelBottomSheet](https://pub.dev/documentation/pixel_art_ui/latest/pi
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Delivery note and press Enter. Try Escape, then reopen the sheet and use its close action.
-- **Screen readers.** Read from the sheet heading through the note and the dismiss action.
-- **Direction and type.** Try larger type on the phone. On wider screens some looks present the same details on a centred surface.
+- **Keyboard and focus.** The focus goes into the sheet as it opens, and back to where it was as it closes. Escape closes it. With the focus on its handle, Up and Down make the sheet taller or lower.
+- **Screen readers.** Give the sheet a name or a heading, which is read as it opens. The page behind is left out until it closes.
+- **Direction and type.** Give it content that can scroll, for text at 200% and for the keyboard on the screen. In a wide window some design systems show the same content in a dialog.

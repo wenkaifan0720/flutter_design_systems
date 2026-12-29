@@ -16,13 +16,13 @@ An independent Flutter implementation of Microsoft's Fluent 2, not affiliated wi
 flutter pub add fluent2_design_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill fluent2-design-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -45,7 +45,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/fluent2_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/fluent2_presets.dart), [`presets/high_contrast.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/presets/high_contrast.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/default.md): Fluent for Flutter, after Microsoft's Fluent 2: forms, navigation, data grids and charts in Fluent's colours or your brand's, in light and dark mode, on acrylic with Fluent icons.
 - [Desktop](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desktop.md): At home on Windows: its own typeface, a deeper blue, tighter corners and compact controls.
@@ -53,6 +53,7 @@ Default is the package’s own. The others are Dart recipes to copy into the app
 - [Data desk](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/desk.md): Tables all day: indigo, compact controls, small corners, a flat page and no motion.
 - [Editorial](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/editorial.md): For long reading: larger type, more space, smooth corners and one deep red.
 - [Square](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/square.md): A hard-edged tool: no rounding anywhere, heavier lines, plum and filled icons.
+- [High contrast](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/fluent2/high_contrast.md): For people with low vision: white lines and words on black, bright blue for what is chosen, yellow links and no shadow.
 
 Desktop, as an example:
 
@@ -77,9 +78,11 @@ void main() => runApp(
 );
 ```
 
+- High contrast, after [Fluent’s high-contrast theme](https://github.com/microsoft/fluentui) (MIT)
+
 ## Palettes
 
-Lapis, Iris, Juniper, Pumpkin, Berry, Flint. Lapis is Fluent’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/palettes.dart), to copy into the app.
+Lapis, Iris, Juniper, Pumpkin, Berry, Flint. Lapis is Fluent’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/code/palettes.dart), to copy into the app. High contrast keeps to its own colours.
 
 Iris, as an example:
 

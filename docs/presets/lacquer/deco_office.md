@@ -2,17 +2,17 @@
 
 The quietest lacquer, for tools: slate and pewter, plain strings, square notched corners, small square switches, no motion.
 
-- Look: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
+- Design system: [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer.md)
 - Package: [`lacquer_ui`](https://pub.dev/packages/lacquer_ui), added with `flutter pub add lacquer_ui`
 
 ## What it changes
 
+- Headings: Marcellus → Inter
+- Type: Jost → Inter
 - Button height: 44 px → 40 px
 - Frame: ribbed → plain
 - Corner cut: setback → notch
 - Rules: speed lines → none
-- Checkboxes: 22 px → 18 px
-- Polish: 100% → 0%
 
 ## Its code
 

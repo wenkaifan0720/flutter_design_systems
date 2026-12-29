@@ -2,7 +2,7 @@
 
 A receipt printer: one ink on bare paper. What is chosen is printed solid, everything else is an outline.
 
-- Look: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
+- Design system: [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art.md)
 - After: [dotgrain](https://dotgrain.space), MIT
 - Package: [`pixel_art_ui`](https://pub.dev/packages/pixel_art_ui), added with `flutter pub add pixel_art_ui`
 

@@ -70,6 +70,6 @@ API: [LedgerSlip](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/Ledge
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the action inside the card and activate it with Enter or Space.
-- **Screen readers.** Read the note, then the action. After pinning, its name changes to Unpin.
-- **Direction and type.** The note and its action stay together when the leading edge changes in RTL. Try a narrow page at 200% text to see the note wrap.
+- **Keyboard and focus.** A card that is a button is one Tab stop. In any other card only the controls in it are.
+- **Screen readers.** A card that is a button is read as one, with all its words. Keep other controls out of it, or they are hard to find.
+- **Direction and type.** The content follows the reading direction, and the card grows with larger text.

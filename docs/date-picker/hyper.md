@@ -15,7 +15,6 @@ Package: [`hyper_design_ui`](https://pub.dev/packages/hyper_design_ui), added wi
 ## Set a due date
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:hyper_design_ui/hyper_design_ui.dart';
 
 class SetDueDate extends StatefulWidget {
@@ -73,12 +72,12 @@ void main() => runApp(
 - `selectableDayPredicate`: Decides which days can be chosen.
 - `clearable`: Whether the calendar has a button to clear the day.
 - `focusNode`: The focus node of the field.
-- `style`: The levers for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
+- `style`: The feel for this field: `corners` is how round it is, and `press` how dark it gets under a finger. `calendarStyle` is for the calendar that opens.
 
 API: [HyperDatePicker](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperDatePicker-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the field or calendar. Use the calendar’s month controls to browse, or type into each part of a date input.
-- **Screen readers.** Inspect the day names, selected date or labelled date fields. Read the date in those fields or in the summary below the calendar.
-- **Direction and type.** Switch direction to see how the date parts and month controls line up. At phone width, scroll the page to reach a tall calendar.
+- **Keyboard and focus.** In a calendar the days are one Tab stop: the arrow keys go by a day or a week, Page Up and Page Down by a month, and Enter chooses. In a field each part of the date is a stop: type its digits, or step it with Up and Down.
+- **Screen readers.** A day is read as its whole date. In a field each part is read with its name and value, and a date outside `firstDate` and `lastDate` as not valid.
+- **Direction and type.** The parts of a date stand in the order of the reader’s language. In right-to-left text the calendar runs from the right.

@@ -14,13 +14,13 @@ Distinctive: for apps that want to stand out.
 flutter pub add appliance_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill appliance-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -47,7 +47,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/appliance_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/presets/appliance_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/default.md): Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
 - [Lab bench](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/appliance/lab.md): An instrument: smooth cool-white plastic, a cobalt signal, tighter corners, ring lamps, compact controls.
@@ -85,7 +85,7 @@ void main() => runApp(
 
 ## Palettes
 
-Warm, Mint, Butter, Powder, Blush, Slate. Warm is Appliance’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/palettes.dart), to copy into the app. Bakelite have palettes of their own instead, in the same file as the style.
+Warm, Mint, Butter, Powder, Blush, Slate. Warm is Appliance’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/code/palettes.dart), to copy into the app. Bakelite has palettes of its own instead, in the same file as the style.
 
 Mint, as an example:
 

@@ -61,6 +61,6 @@ API: [Fluent2Switch](https://pub.dev/documentation/fluent2_design_ui/latest/flue
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the switch and press Space. The same control turns the setting back off.
-- **Screen readers.** Read the Reminders label and the current state. The message after the switch spells out the resulting setting.
-- **Direction and type.** Compare where the thumb rests in LTR and RTL. The message can wrap when the text size increases.
+- **Keyboard and focus.** Tab reaches it, and Space turns it on or off.
+- **Screen readers.** It is read with its words and whether it is on.
+- **Direction and type.** In right-to-left text on and off change sides.

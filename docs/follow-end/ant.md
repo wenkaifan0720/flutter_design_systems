@@ -83,7 +83,7 @@ void main() => runApp(
 
 - `controller`: The controller `child` scrolls on.
 - `child`: Any vertical scroll view on `controller`, its newest row last.
-- `keepInView`: The key of the row that following doesn't push out of the view, the last question of a chat; the next question's key follows anew. Null: the list always follows its end, as a log or a feed does.
+- `keepInView`: The key of a row that stays in view, such as the last question of a chat: the list stops following when that row is at the top, and follows again with the key of the next question. Null: the list always follows its end, as a log or a feed does.
 - `alignment`: Where the button stands over the list, as far from every edge. At `AlignmentDirectional.bottomEnd` it leaves the middle free, for rows with buttons of their own.
 - `newCount`: How many rows came since the reader let go of the end (`onFollowingChanged`); 0 shows no count.
 - `onFollowingChanged`: Told when the list lets go of its end, and when it follows again.
@@ -97,4 +97,4 @@ API: [AntFollowEnd](https://pub.dev/documentation/ant_design_ui/latest/ant_desig
 - **Long answers.** With the last question of a chat in `keepInView`, the list stands still once that question is at the top.
 - **The button's place.** Where the last row has buttons of its own, `alignment: AlignmentDirectional.bottomEnd` moves it to the side.
 - **Motion.** With Reduce Motion the list is at its new end at once.
-- **Direction and type.** Selecting text also keeps the list where it is, so what is being read or copied never moves.
+- **Selecting text.** The list also stays where it is while somebody selects text in it.

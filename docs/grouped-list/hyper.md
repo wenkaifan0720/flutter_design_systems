@@ -72,12 +72,12 @@ void main() => runApp(
 - `header`: The title above the group.
 - `footer`: A note under the group.
 - `divided`: Whether to draw lines between the rows.
-- `style`: The levers for this card: `const HyperFeel(corners: 0.5).asStyle()` halves its corners.
+- `style`: The feel for this card: `const HyperFeel(corners: 0.5).asStyle()` halves its corners.
 
 API: [HyperListGroup](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperListGroup-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab through the two actions and activate a channel. The current choice appears below the rows.
-- **Screen readers.** Read the two choices in order, then continue to the line that names the chosen channel.
-- **Direction and type.** The choices keep their vertical order in RTL. At larger text sizes check that both actions remain readable.
+- **Keyboard and focus.** Each row that can be pressed is a Tab stop.
+- **Screen readers.** The rows are read in order. Give the group a heading that says what they have in common.
+- **Direction and type.** The rows follow the reading direction and grow with larger text.

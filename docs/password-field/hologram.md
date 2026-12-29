@@ -64,6 +64,6 @@ API: [HologramPasswordField](https://pub.dev/documentation/hologram_ui/latest/ho
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Type in the field, then use Tab to reach the reveal action. Activate it again to conceal the word.
-- **Screen readers.** The field has a password label and the reveal control has its own action name. Read the confirmation below without repeating the sample word.
-- **Direction and type.** The field and its reveal action share the available width. Try a narrow page with RTL and larger type.
+- **Keyboard and focus.** The button that shows the password is a Tab stop after the field. The caret keeps its place as the words are shown and hidden.
+- **Screen readers.** It is read as a password field, and its letters aren’t while they are hidden. The button is read by what it does.
+- **Direction and type.** The button stands at the reading end of the field.

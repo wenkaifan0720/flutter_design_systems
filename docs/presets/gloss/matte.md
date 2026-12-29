@@ -2,7 +2,7 @@
 
 Unglazed clay: a dull warm brown on linen, a low relief and lighter words.
 
-- Look: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md)
+- Design system: [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss.md)
 - Package: [`gloss_ui`](https://pub.dev/packages/gloss_ui), added with `flutter pub add gloss_ui`
 
 ## What it changes

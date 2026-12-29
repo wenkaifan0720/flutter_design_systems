@@ -61,6 +61,6 @@ API: [Fluent2InputGroup](https://pub.dev/documentation/fluent2_design_ui/latest/
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the field and edit the number. The unit is fixed text and has no separate action.
-- **Screen readers.** The field name includes “kilograms”. The summary below repeats the entered amount with its unit.
-- **Direction and type.** Watch the unit beside the field in RTL. At large text sizes the field and the summary still share the width of a phone.
+- **Keyboard and focus.** Only the field takes the focus. The unit is text.
+- **Screen readers.** Say the unit in the field’s name too, such as "Weight in kilograms".
+- **Direction and type.** The unit keeps its place beside the number in reading order, and both grow with the text.

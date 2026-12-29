@@ -1,8 +1,8 @@
 # Reader, a preset of Material 3 Expressive
 
-For long reading: corners a step under the look's, calm standard motion, light headings and roomy body lines.
+For long reading: corners a step smaller than the default's, calm standard motion, light headings and roomy body lines.
 
-- Look: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
+- Design system: [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md)
 - Package: [`material_expressive_ui`](https://pub.dev/packages/material_expressive_ui), added with `flutter pub add material_expressive_ui`
 
 ## What it changes

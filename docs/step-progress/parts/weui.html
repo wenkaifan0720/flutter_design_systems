@@ -41,7 +41,7 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          WeStepProgress(steps: steps, current: step),
+          WeStepProgress(steps: steps, currentStep: step),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
           Text(<span class="hljs-string">'Step <span class="hljs-subst">${step + <span class="hljs-number">1</span>}</span>: <span class="hljs-subst">${steps[step]}</span>'</span>),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
@@ -65,5 +65,5 @@
 </section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;we_design_ui&#47;latest&#47;we_design_ui&#47;WeStepProgress-class.html">WeStepProgress API ↗</a></div>
-  <dl><div><dt><code>steps</code></dt><dd>The steps&#39; names.</dd></div><div><dt><code>current</code></dt><dd>The step under way; the first is 0. As many as there are steps: all are done.</dd></div></dl>
+  <dl><div><dt><code>steps</code></dt><dd>The steps&#39; names.</dd></div><div><dt><code>current<wbr>Step</code></dt><dd>The step under way; the first is 0. As many as there are steps: all are done.</dd></div></dl>
 </section>

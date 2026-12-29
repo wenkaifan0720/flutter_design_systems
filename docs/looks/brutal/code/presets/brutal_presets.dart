@@ -60,7 +60,7 @@ const brutalPresets = <BrutalPreset>[
     id: 'billboard',
     name: 'Billboard',
     description:
-        'Louder than the look: capitals tracked wide, a 4 px rule, a 10 px '
+        'Louder than the default: capitals tracked wide, a 4 px rule, a 10 px '
         'striped shadow.',
     style: billboardStyle,
     colors: billboardColors,

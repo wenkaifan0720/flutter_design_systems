@@ -2,7 +2,7 @@
 
 Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
 
-- Look: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
+- Design system: [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch.md)
 - Package: [`sketch_ui`](https://pub.dev/packages/sketch_ui), added with `flutter pub add sketch_ui`
 
 ## Its code

@@ -68,6 +68,6 @@ API: [ExpressiveNavigationRail](https://pub.dev/documentation/material_expressiv
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the destinations and move down the rail. Activate Search if moving focus alone leaves Home selected.
-- **Screen readers.** Inspect the destination names and selected state, then read the content next to the rail.
-- **Direction and type.** The rail sits at the reading start. Switch to RTL to move it to the other side of the content and try larger text at phone width.
+- **Keyboard and focus.** In most design systems the rail is one Tab stop: Up and Down go along it, and Enter or Space opens a place. In the others each place is a stop.
+- **Screen readers.** Each place is read with its label and whether it is open.
+- **Direction and type.** The rail stands at the reading start, on the right in right-to-left text.

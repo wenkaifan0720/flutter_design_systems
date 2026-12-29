@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add sketch_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill sketch-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -43,7 +43,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/sketch_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/presets/sketch_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/default.md): Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
 - [Marker](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/sketch/marker.md): A felt marker on white: broad see-through lines, flat fills, round corners, big friendly parts.
@@ -83,7 +83,7 @@ void main() => runApp(
 
 ## Palettes
 
-Blue, Graphite, Indigo ink, Sepia, Forest, Plum. Blue is Sketch’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/palettes.dart), to copy into the app. Screen print have palettes of their own instead, in the same file as the style.
+Blue, Graphite, Indigo ink, Sepia, Forest, Plum. Blue is Sketch’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/code/palettes.dart), to copy into the app. Screen print has palettes of its own instead, in the same file as the style.
 
 Graphite, as an example:
 

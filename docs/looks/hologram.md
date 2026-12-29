@@ -14,13 +14,13 @@ Themed: for apps with a creative or fun theme.
 flutter pub add hologram_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill hologram-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -50,11 +50,12 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/hologram_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/presets/hologram_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/hologram_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/presets/hologram_presets.dart), [`presets/head_up_display.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/presets/head_up_display.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/default.md): Flutter controls drawn as projected light: one hue rising from emitter lines, lit edges over faint planes, a fine scan raster and crisp solid words, in dark or light mode.
 - [Full projection](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/full_projection.md): A deep raster, a cone of light under every surface, split edges and deeper parallax.
 - [Plain](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/plain.md): The identity alone: light edges on faint planes over their emitters, no raster, no jitter.
+- [Head-up display](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hologram/head_up.md): A pilot’s instruments on the windscreen: one thin green line, square corners and nothing filled.
 
 Full projection, as an example:
 
@@ -83,6 +84,8 @@ void main() => runApp(
   ),
 );
 ```
+
+- Head-up display sets everything in B612: [the font](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/assets/fonts/B612.ttf), listed under `fonts:` in the app’s `pubspec.yaml` ([licence](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/code/assets/fonts/B612-OFL.txt)).
 
 ## Palettes
 

@@ -1,26 +1,10 @@
 # HyperOS
 
-Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
+Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger. A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
 
 General: for apps that follow an established design language.
 
-An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.
-
-## The idea
-
-A page is a pale grey ground with white cards on it. Little is drawn: no lines round things, and one blue for what is on and for the main action.
-
-The character is in how it moves and in what floats. The name of a page is large and shrinks into the bar as you read on. A button grows into its menu. On a page with a picture, cards and bars turn to glass by themselves.
-
-## When to use it
-
-**Use it** for an app on a phone that people open many times a day, such as weather, music, notes or the settings of a device, and for its tablet and desktop windows.
-
-**Use instead:**
-
-- [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted.md) for glass panels everywhere, on a plain page too.
-- [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for a website or a tool on a desktop that should not call attention to itself.
-- [Material 3 Expressive](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/material_expressive.md) for an app that should feel at home on Android.
+An independent Flutter design system after HyperOS 4, not affiliated with or endorsed by Xiaomi.
 
 ## A page with a large title
 
@@ -48,9 +32,9 @@ CustomScrollView(
 
 ## A bar that floats
 
-`HyperScaffold` puts the places of an app in a bar that floats over the page, with room for one round button beside it. A finger can carry the pill from place to place. From 760 wide the places stand in a list at the side.
+`HyperScaffold` puts the main pages of an app in a bar that floats over the page, with room for one round button beside it. A finger can drag the pill from one to another. From 760 wide they stand in a list at the side.
 
-For a bar that stands at the foot from side to side, set it for the whole app:
+For a bar as wide as the window, at its foot, set it for the whole app:
 
 ```dart
 HyperThemeData.light(
@@ -83,7 +67,7 @@ With a `shade`, a deep colour out of the picture, everything is glass of that co
 
 ## Turn it up or down
 
-`HyperFeel` holds the levers. Set them for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
+`HyperFeel` holds the feel of the parts. Set it for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
 
 ```dart
 // The whole app.
@@ -131,7 +115,7 @@ HyperCard(
 | `bend` | How far the edge of a card bends the picture behind it: 0 is a flat edge. |
 | `bendDepth` | How wide that edge is. |
 
-Every number except those of the colours is a multiple: 1 is the look as designed.
+Every number except those of the colours is a multiple: 1 is as designed.
 
 The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the words the same ones:
 
@@ -167,13 +151,13 @@ Under a finger a row gets darker and a card sinks. With a mouse rows and buttons
 flutter pub add hyper_design_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill hyper-design-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -206,7 +190,7 @@ void main() => runApp(
 
 ## Style presets
 
-Default is the package’s own. The others are Dart recipes to copy into the app, all in [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart), each alone behind its link.
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/hyper_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/code/presets/hyper_presets.dart). Each link leads to one of them.
 
 - [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/default.md): Flutter controls in white groups on pale grey, with one blue, large quiet titles and cards that give way under a finger.
 - [Compact](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/hyper/compact.md): Corners half as round, compact controls and a bar that stays in its place.

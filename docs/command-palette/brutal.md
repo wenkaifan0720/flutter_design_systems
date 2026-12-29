@@ -67,6 +67,6 @@ API: [BrutalCommandPalette](https://pub.dev/documentation/brutal_ui/latest/bruta
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Activate Commands and type a few letters. Use the arrows to highlight a match, Enter to run it, and Escape to return without choosing.
-- **Screen readers.** Inspect the search field, matching command names and focused result. Read the note’s status after the palette closes.
-- **Direction and type.** Try the open palette in RTL at phone width. At 200% text, check both the search field and the matching action.
+- **Keyboard and focus.** The focus stays in the field. Up and Down go through the commands, round the ends, Enter runs the marked one, and Escape closes the palette. The focus then goes back to where it was.
+- **Screen readers.** Each command is read as the arrow keys reach it, and the number of results as it changes.
+- **Direction and type.** With the keyboard on the screen the list gets lower, so that the field stays in sight.

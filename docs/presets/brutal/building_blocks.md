@@ -2,7 +2,7 @@
 
 A box of toy bricks: white pieces with small round corners and a short black shadow on a pale coloured page.
 
-- Look: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
+- Design system: [Brutalism](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal.md)
 - After: [Neobrutalism components](https://www.neobrutalism.dev), MIT
 - Package: [`brutal_ui`](https://pub.dev/packages/brutal_ui), added with `flutter pub add brutal_ui`
 

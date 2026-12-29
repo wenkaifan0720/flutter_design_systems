@@ -13,7 +13,6 @@ Package: [`one_design_ui`](https://pub.dev/packages/one_design_ui), added with `
 ## Choose a day on the calendar
 
 ```dart
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:one_design_ui/one_design_ui.dart';
 
 class PickDay extends StatefulWidget {
@@ -70,6 +69,6 @@ API: [OneCalendar](https://pub.dev/documentation/one_design_ui/latest/one_design
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Use the month controls to browse and focus a date to select it. Try the arrow keys in the day grid.
-- **Screen readers.** Inspect the month heading and day names, then read the selected date under the grid.
-- **Direction and type.** Compare the two reading directions at phone width. In larger type the month grid can be scrolled into view.
+- **Keyboard and focus.** The days are one Tab stop. The arrow keys go by a day or a week, Home and End to the ends of the week, Page Up and Page Down by a month, and with Shift by a year. Enter or Space chooses the day.
+- **Screen readers.** Each day is read as its whole date, with whether it is chosen.
+- **Direction and type.** The week begins on the day the reader’s language begins it on. In right-to-left text it runs from the right, and Left and Right follow it.

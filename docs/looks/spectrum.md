@@ -1,26 +1,10 @@
 # Adobe Spectrum
 
-Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Not affiliated with or endorsed by Adobe.
+Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. A pill decides something, such as Save or Publish, a square box is a tool, such as Bold or Filter, and colour is for what people make and for the one button a page is for. It suits an app that people create or manage things in, such as an editor or a library of pictures.
 
 General: for apps that follow an established design language.
 
-An independent Flutter look after Adobe's Spectrum, not affiliated with or endorsed by Adobe.
-
-## The idea
-
-The app steps back so that the work stands out. The frame is grey, the panels are white, and headings are black. Colour is for what people make in the app, and for the one button a page is for.
-
-The shape says what a control does. A pill decides something, such as Save or Publish. A square box is a tool, such as Bold or Filter.
-
-## When to use it
-
-**Use it** for an app that people create or manage things in, such as an editor, a library of pictures or a place where a team reviews work.
-
-**Use instead:**
-
-- [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon.md) for dense pages of data with square corners and thin lines.
-- [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2.md) for an app that should feel at home on Windows.
-- [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal.md) for the same calm page with smaller controls and hairlines.
+Not affiliated with or endorsed by Adobe.
 
 ## Two sizes
 
@@ -71,13 +55,13 @@ SpectrumPromptField(
 flutter pub add spectrum_ui
 ```
 
-The package carries a skill for coding agents: with it an agent picks the right parts, writes their names as they are and keeps to the look.
+The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.
 
 ```sh
 dart run skills@ get --skill spectrum-ui-screens
 ```
 
-In an app with no folder of your agent yet, add `--agent claude`, `cursor`, `codex` or another the command lists.
+If your app has no folder for your agent yet, add `--agent` with its name: `claude`, `cursor`, `codex` or another that the command lists.
 
 ## First app
 
@@ -109,6 +93,38 @@ void main() => runApp(
   ),
 );
 ```
+
+## Style presets
+
+Default is the package’s own. The others are Dart code to copy into the app: [`presets/spectrum_presets.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/spectrum/code/presets/spectrum_presets.dart). Each link leads to one of them.
+
+- [Default](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/default.md): Flutter controls after Adobe's Spectrum 2: grey frames round white panels, black headings, pills that decide and boxes that work. Not affiliated with or endorsed by Adobe.
+- [Editing suite](https://wenkaifan0720.github.io/flutter_design_systems/docs/presets/spectrum/editing_suite.md): After the first Spectrum: the grey rooms of a picture editor, square panels with gutters between them, sunken lists and a dark plate on the chosen tool.
+
+Editing suite, as an example:
+
+```dart
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+import 'presets/spectrum_presets.dart'
+    as preset;
+
+SpectrumThemeData themeFor(
+  Brightness brightness,
+) => preset.editingSuite(brightness);
+
+void main() => runApp(
+  SpectrumApp(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(
+      child: Text('Hello'),
+    ),
+  ),
+);
+```
+
+- Editing suite, after [the first Spectrum](https://github.com/adobe/spectrum-css) (Apache-2.0)
 
 ## Palettes
 

@@ -60,7 +60,7 @@ void main() => runApp(
 - `onExpansionChanged`: Called with the values of the open sections after a press.
 - `multiple`: Whether several sections can be open at once.
 - `collapsible`: Whether the last open section can be closed.
-- `style`: The levers for this accordion: `corners` is how round its card is, and `glass` changes the card over a picture.
+- `style`: The feel for this accordion: `corners` is how round its card is, and `glass` changes the card over a picture.
 
 API: [HyperAccordion](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperAccordion-class.html)
 

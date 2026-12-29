@@ -66,6 +66,6 @@ API: [Chip](https://pub.dev/documentation/material_ui/latest/material_ui/Chip-cl
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to Publish or Return to draft. The status tag itself is a label.
-- **Screen readers.** Read Draft or Published before and after using the action. Both states have distinct words.
-- **Direction and type.** The tag follows the surrounding reading direction. Try the longer Published label at the larger text size.
+- **Keyboard and focus.** A tag is a label and takes no focus.
+- **Screen readers.** It is read as the words it shows. Say the state in words: colour alone doesn’t.
+- **Direction and type.** It follows the reading direction and grows with larger text.

@@ -2,7 +2,7 @@
 
 An engraved note: laid paper, waved guilloche, an oval stamp, deckled tear lines, the roundest corners, roomy controls and choices 24 across, deeper shadows.
 
-- Look: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
+- Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes

@@ -65,6 +65,6 @@ API: [AuroraTextField](https://pub.dev/documentation/northern_lights_ui/latest/n
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab into the note. Enter inserts a line break, and the arrow keys move the caret through the text.
-- **Screen readers.** The editable field has the name “Delivery note”. The count below it includes the lines separated by Enter.
-- **Direction and type.** The field uses the available width. Lines can wrap as the page narrows or the type grows without changing the count.
+- **Keyboard and focus.** Enter begins a line, and the arrow keys move the caret. Tab leaves the field.
+- **Screen readers.** It is read with its label and what is written in it.
+- **Direction and type.** The lines wrap at the width of the field.

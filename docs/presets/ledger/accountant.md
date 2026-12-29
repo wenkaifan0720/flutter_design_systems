@@ -1,8 +1,8 @@
 # Accountant's ledger, a preset of Ledger
 
-A bound ledger: feint-ruled buff paper with the red margin rule, the book's serif over mono figures, totals ruled and underlined twice, square corners on its acts, segments, fields, tags and links, a step closer, small square choices, a box stamp.
+A bound ledger: feint-ruled buff paper with the red margin rule, the book's serif over mono figures, totals ruled and underlined twice, square corners on its buttons, segments, fields, tags and links, a step closer, small square choices, a box stamp.
 
-- Look: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
+- Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## What it changes
@@ -50,7 +50,7 @@ List<BoxShadow> _depth(List<BoxShadow> shadows, double k) => [
     ),
 ];
 
-/// [theme]'s acts, chips, tags, segments, boxed fields (the composer, the
+/// [theme]'s buttons, chips, tags, segments, boxed fields (the composer, the
 /// search box) and the side bar's links with [corner] corners rather than
 /// round ends.
 LedgerComponentThemes _cornered(
@@ -101,7 +101,7 @@ LedgerThemeData _deepened(LedgerThemeData theme, double k) => theme.copyWith(
 
 /// The accountant's ledger: feint-ruled paper with the red margin rule, the
 /// book's serif over columns of mono figures, totals ruled twice over and
-/// underlined twice, the squarest corners, squared acts a step closer
+/// underlined twice, the squarest corners, squared buttons a step closer
 /// (comfortable), small square choices and a box stamp.
 LedgerThemeData accountantStyle(LedgerThemeData theme) => _deepened(
   theme.copyWith(

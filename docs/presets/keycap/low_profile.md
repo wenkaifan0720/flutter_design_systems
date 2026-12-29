@@ -2,7 +2,7 @@
 
 A laptop's flat keys in a silver case, a green key and, by night, every legend lit through in white.
 
-- Look: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
+- Design system: [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap.md)
 - Package: [`keycap_ui`](https://pub.dev/packages/keycap_ui), added with `flutter pub add keycap_ui`
 
 ## What it changes

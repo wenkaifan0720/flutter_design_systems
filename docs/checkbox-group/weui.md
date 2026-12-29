@@ -36,7 +36,7 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         mainAxisSize: MainAxisSize.min,
         children: [
           WeCheckboxGroup<String>(
-            legendText: 'Send me alerts about',
+            labelText: 'Send me alerts about',
             helperText: 'Choose at least one.',
             errorText: alerts.isEmpty ? 'Choose at least one alert.' : null,
             options: options,
@@ -71,7 +71,7 @@ void main() => runApp(
 - `value`: What is on.
 - `onChanged`: Called with what is on after a press; null turns the group off.
 - `isEnabled`: Whether a choice can be used; all can when null.
-- `legendText`: The group's name.
+- `labelText`: The group's name.
 - `helperText`: A line of help under it.
 - `errorText`: What is wrong, in place of `helperText`.
 - `required`: Whether at least one has to be on.

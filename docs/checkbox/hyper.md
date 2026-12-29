@@ -59,12 +59,12 @@ void main() => runApp(
 - `semanticLabel`: The name of the box for a screen reader, when there is no label.
 - `tristate`: Whether the box can also be mixed.
 - `isError`: Whether to show an error: a red outline round the empty box, a red box with a tick.
-- `style`: The levers for this checkbox: `accent` colours it when it is on, `corners: 0` makes it square, and `give: HyperGive.none` keeps it still under a finger.
+- `style`: The feel for this checkbox: `accent` colours it when it is on, `corners: 0` makes it square, and `give: HyperGive.none` keeps it still under a finger.
 
 API: [HyperCheckbox](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCheckbox-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the checkbox and press Space to change its state. Press Space again to clear it.
-- **Screen readers.** Read the label and checked state at the control. The sentence below describes the result of that choice.
-- **Direction and type.** The label and result use the page’s reading direction. Try larger text to inspect how they fit beside or below the checkbox.
+- **Keyboard and focus.** Tab reaches the box, and Space checks or clears it.
+- **Screen readers.** The box is read with its words and whether it is checked.
+- **Direction and type.** The box stands at the start of its words, on the right in right-to-left text. Long words wrap beside it.

@@ -33,7 +33,7 @@ class _BrowseResultsState extends State<BrowseResults> {
       mainAxisSize: MainAxisSize.min,
       children: [
         AntPagination(
-          count: titles.length,
+          pageCount: titles.length,
           page: page,
           onChanged: (next) => setState(() => page = next),
         ),
@@ -54,7 +54,7 @@ void main() => runApp(
 ## Parameters
 
 - `page`: The open page; the first is 0.
-- `count`: How many pages there are.
+- `pageCount`: How many pages there are.
 - `onChanged`: Called with the page to open; null turns the row off.
 - `size`: How large the numbers' boxes are.
 - `semanticLabel`: Its name for a screen reader.
@@ -63,6 +63,6 @@ API: [AntPagination](https://pub.dev/documentation/ant_design_ui/latest/ant_desi
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab through the available page actions and activate another page. At either end, inspect which controls remain available.
-- **Screen readers.** Read the available page numbers, current selection and result title.
-- **Direction and type.** Compare the previous and next controls in RTL. Increase the text size to see how the page labels fit.
+- **Keyboard and focus.** Each page and each step is a Tab stop, and Enter or Space goes there. At either end the step that leads nowhere is off.
+- **Screen readers.** Each page is read with its number, and the current one as chosen. The steps are read as "Previous page" and "Next page".
+- **Direction and type.** The pages run from the reading start, and the arrows of the steps turn with them.

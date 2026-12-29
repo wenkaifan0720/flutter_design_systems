@@ -2,7 +2,7 @@
 
 A deep raster, a cone of light under every surface, split edges and deeper parallax.
 
-- Look: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
+- Design system: [Hologram](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram.md)
 - Package: [`hologram_ui`](https://pub.dev/packages/hologram_ui), added with `flutter pub add hologram_ui`
 
 ## What it changes

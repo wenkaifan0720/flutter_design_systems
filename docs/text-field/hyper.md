@@ -200,13 +200,13 @@ void main() => runApp(
 - `helperText`: Help under the field.
 - `errorText`: An error message under the field, which gets a red outline.
 - `suggestion`: The whole text as it could go on. The part after the caret shows fainter.
-- `style`: The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
 
 API: [HyperTextField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTextField-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the field and type. Use the arrows to move the caret and the usual editing shortcuts to select or replace text.
-- **Screen readers.** The field is named “Draft title”. Its editable value and the resulting heading can be read separately.
-- **Direction and type.** The label and the heading follow reading direction. Try a long title at 200% to see the heading wrap.
+- **Keyboard and focus.** Tab reaches it. The keys for editing are the device’s own: copying, undoing, going by words.
+- **Screen readers.** It is read with its label, its help and its error. Give every field a label: a hint is gone with the first letter.
+- **Direction and type.** The label and the text begin at the reading start.
 - **Suggestions.** A suggestion is read out once. With nothing to take, Tab leaves the field.

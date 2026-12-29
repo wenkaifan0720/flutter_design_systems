@@ -58,7 +58,7 @@ void main() => runApp(
 - `textDirection`: The direction of the lines. By default from left to right, as code runs.
 - `copyable`: Whether to show the copy button.
 - `onCopy`: Called after the code was copied.
-- `style`: The background, the corners and the padding of the block and the text style of the code. The lever `accent` colours the Copy button.
+- `style`: The background, the corners and the padding of the block and the text style of the code. The `accent` of its feel colours the Copy button.
 
 API: [HyperCodeBlock](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperCodeBlock-class.html)
 

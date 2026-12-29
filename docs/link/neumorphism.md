@@ -63,6 +63,6 @@ API: [NeumorphicLink](https://pub.dev/documentation/neumorphism_ui/latest/neumor
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the link and press Enter. The destination has its own return link.
-- **Screen readers.** Read the destination name before following the link. At the destination, the guide text comes before the way back.
-- **Direction and type.** Both screens keep the selected reading direction and text size. The destination text can wrap on a narrow page.
+- **Keyboard and focus.** Tab reaches it, and Enter follows it.
+- **Screen readers.** It is read as a link. Let its words say where it leads: "here" says nothing.
+- **Direction and type.** It follows the reading direction and wraps with the text round it.

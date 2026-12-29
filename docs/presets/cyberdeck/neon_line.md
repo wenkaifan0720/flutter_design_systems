@@ -2,7 +2,7 @@
 
 Lit tubes after dark: glowing edges, cards held by their corner brackets, a hex grid under scanlines.
 
-- Look: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
+- Design system: [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck.md)
 - Package: [`cyberdeck_ui`](https://pub.dev/packages/cyberdeck_ui), added with `flutter pub add cyberdeck_ui`
 
 ## What it changes

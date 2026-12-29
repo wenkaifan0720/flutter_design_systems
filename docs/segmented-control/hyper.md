@@ -60,15 +60,15 @@ void main() => runApp(
 
 - `value`: The chosen value.
 - `onChanged`: Called with the chosen value. Null disables the control.
-- `expanded`: Whether the segments share the whole width.
+- `expand`: Whether the segments share the whole width.
 - `semanticLabel`: The name of the group, for a screen reader.
 - `segments`: The choices. Each `HyperSegment` has a value and a label.
-- `style`: The levers for this control: `corners: 0` makes it square, and `glass` changes it over a picture. `backgroundColor` for the selected state is the colour of the pill.
+- `style`: The feel for this control: `corners: 0` makes it square, and `glass` changes it over a picture. `backgroundColor` for the selected state is the colour of the pill.
 
 API: [HyperSegmentedButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperSegmentedButton-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab to the options, then follow their focus indicator to change the period. Some looks move between segments with the arrows.
-- **Screen readers.** Read the segment names and inspect which option is selected. The example also prints the chosen period.
-- **Direction and type.** In RTL the options follow reading order. Try the phone width with larger text to inspect both labels.
+- **Keyboard and focus.** Tab reaches the control. In most design systems it is one stop, and the arrow keys choose another option.
+- **Screen readers.** Each option is read with its words and whether it is chosen.
+- **Direction and type.** The options run from the reading start. They share one width, so keep their words short.

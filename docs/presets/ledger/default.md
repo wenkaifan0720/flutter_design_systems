@@ -2,7 +2,7 @@
 
 A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
 
-- Look: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
+- Design system: [Ledger](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger.md)
 - Package: [`ledger_ui`](https://pub.dev/packages/ledger_ui), added with `flutter pub add ledger_ui`
 
 ## Its code

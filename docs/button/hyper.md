@@ -61,12 +61,12 @@ void main() => runApp(
 - `onLongPress`: Called when the button is held down.
 - `isDestructiveAction`: Whether the action deletes or ends something. The label turns red.
 - `loading`: Whether the action is still running. A ring turns in the button, and presses are ignored.
-- `style`: The levers for this button: with `const HyperFeel(corners: 0.4).asStyle()` its corners are tighter, with `press: 2` it gets twice as dark under a finger.
+- `style`: The feel for this button: with `const HyperFeel(corners: 0.4).asStyle()` its corners are tighter, with `press: 2` it gets twice as dark under a finger.
 
 API: [HyperButton](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperButton-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab moves focus to an enabled button. Enter or Space activates it. A disabled action leaves the focus order.
-- **Screen readers.** The button exposes its label, role and enabled state. The visible label changes when the draft is saved.
-- **Direction and type.** The actions follow reading order in RTL. At larger text sizes they can wrap onto separate lines.
+- **Keyboard and focus.** Tab moves the focus to a button that is on. Enter or Space presses it. One that is off is passed over.
+- **Screen readers.** A button is read with its words, and as dimmed while it is off. Give one that only shows an icon a name.
+- **Direction and type.** Buttons in a row follow the reading direction. At larger text sizes they can wrap onto lines of their own.

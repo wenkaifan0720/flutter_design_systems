@@ -65,12 +65,12 @@ void main() => runApp(
 - `showSeconds`: Whether to show seconds as well.
 - `alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
 - `semanticLabel`: The name of the field, for a screen reader. By default the label.
-- `style`: The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
+- `style`: The feel for this field: `corners` is how round it is, and `accent` colours the line round it while you type.
 
 API: [HyperTimeField](https://pub.dev/documentation/hyper_design_ui/latest/hyper_design_ui/HyperTimeField-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Focus the hour or minute control and change its value. Use any confirmation action offered by the picker to apply the new time.
-- **Screen readers.** Inspect the names of the hour and minute controls and read the reminder’s time below them.
-- **Direction and type.** In RTL, check the order of the controls and read the time as a single value. Scroll the page when larger type needs more height.
+- **Keyboard and focus.** In a field each part of the time is a Tab stop: type its digits, or step it with Up and Down. On a wheel or a dial the arrow keys move it.
+- **Screen readers.** The hour and the minutes are read with their names and values.
+- **Direction and type.** The clock has 12 or 24 hours, as the reader’s device or language has it.
