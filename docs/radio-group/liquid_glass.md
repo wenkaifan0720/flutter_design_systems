@@ -14,7 +14,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Choose a delivery method
 
-A Mac’s radio buttons: the group is one Tab stop and the arrow keys move the choice, as macOS does.
+A Mac’s radio buttons, larger on a phone. The group is one Tab stop, and the arrow keys move the choice, as on a Mac.
 
 ```dart
 import 'package:flutter/widgets.dart';

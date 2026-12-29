@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Explain a bookmark
 
-A Mac’s help tag: it comes after a pointer rests on the control a moment, or when the keyboard reaches it; a finger never brings it.
+Under Phone it never opens: an iPhone has no pointer to rest on a control. Choose Desktop to see it, a moment after the pointer rests on the button or when the keyboard reaches it.
 
 ```dart
 import 'package:flutter/widgets.dart';

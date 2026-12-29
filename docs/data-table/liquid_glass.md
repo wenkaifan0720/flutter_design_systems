@@ -13,6 +13,8 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Sort the stock list
 
+On a phone the table shows its first column alone, as a list without titles to tap. This example puts the units under the name there, and a menu sorts the rows.
+
 ```dart
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -39,25 +41,75 @@ class _SortStockState extends State<SortStock> {
     });
   });
 
+  GlassTable table({required bool phone}) => GlassTable(
+    sortColumnIndex: column,
+    sortAscending: ascending,
+    columns: [
+      GlassTableColumn(label: const Text('Item'), onSort: sort),
+      GlassTableColumn(label: const Text('Units'), onSort: sort),
+    ],
+    rows: [
+      for (final (item, units) in stock)
+        GlassTableRow(
+          key: ValueKey(item),
+          selected: chosen == item,
+          onSelectChanged: (on) => setState(() => chosen = on ? item : null),
+          cells: [
+            phone
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(item),
+                      Opacity(
+                        opacity: .6,
+                        child: Text(
+                          '$units units',
+                          style: const TextStyle(fontSize: 15),
+                        ),
+                      ),
+                    ],
+                  )
+                : Text(item),
+            Text('$units'),
+          ],
+        ),
+    ],
+  );
+
+  // On a phone the table shows its first column alone, without titles: the
+  // units stand under the name there, and a menu sorts the rows.
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 220),
-    child: GlassTable(
-      sortColumnIndex: column,
-      sortAscending: ascending,
-      columns: [
-        GlassTableColumn(label: const Text('Item'), onSort: sort),
-        GlassTableColumn(label: const Text('Units'), onSort: sort),
-      ],
-      rows: [
-        for (final (item, units) in stock)
-          GlassTableRow(
-            key: ValueKey(item),
-            selected: chosen == item,
-            onSelectChanged: (on) => setState(() => chosen = on ? item : null),
-            cells: [Text(item), Text('$units')],
-          ),
-      ],
+    constraints: const BoxConstraints(maxWidth: 620),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        if (box.maxWidth >= 600 || GlassSizes.isDesktopOf(context)) {
+          return SizedBox(height: 220, child: table(phone: false));
+        }
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Sort by'),
+                  GlassMenuPicker<int>(
+                    semanticLabel: 'Sort by',
+                    value: column ?? 0,
+                    options: const [0, 1],
+                    labelOf: (index) => index == 0 ? 'Item' : 'Units',
+                    onChanged: (index) => sort(index, true),
+                  ),
+                ],
+              ),
+            ),
+            table(phone: true),
+          ],
+        );
+      },
     ),
   );
 }
@@ -71,7 +123,7 @@ void main() => runApp(
 
 ## Open a row
 
-On an iPhone the arrow stands at the end of the row. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.
+On a phone the table shows its first column alone, with the arrow at the end of the row; this example puts the total under the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`.
 
 ```dart
 import 'package:flutter/widgets.dart';
@@ -103,27 +155,52 @@ class _OpenOrderState extends State<OpenOrder> {
     });
   });
 
+  // On a phone the table shows its first column alone: the total stands under
+  // the order there.
   @override
   Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 220),
-    child: GlassTable(
-      sortColumnIndex: column,
-      sortAscending: ascending,
-      columns: [
-        GlassTableColumn(label: const Text('Order'), onSort: sort),
-        GlassTableColumn(label: const Text('Total'), onSort: sort),
-      ],
-      rows: [
-        for (final (id, total, items) in orders)
-          GlassTableRow(
-            key: ValueKey(id),
-            cells: [Text(id), Text('\$$total')],
-            detail: Text(items),
-            expanded: open.contains(id),
-            onExpansionChanged: (opens) =>
-                setState(() => opens ? open.add(id) : open.remove(id)),
-          ),
-      ],
+    constraints: const BoxConstraints(maxWidth: 620, maxHeight: 260),
+    child: LayoutBuilder(
+      builder: (context, box) {
+        final phone = box.maxWidth < 600 && !GlassSizes.isDesktopOf(context);
+        return GlassTable(
+          sortColumnIndex: column,
+          sortAscending: ascending,
+          columns: [
+            GlassTableColumn(label: const Text('Order'), onSort: sort),
+            GlassTableColumn(label: const Text('Total'), onSort: sort),
+          ],
+          rows: [
+            for (final (id, total, items) in orders)
+              GlassTableRow(
+                key: ValueKey(id),
+                cells: [
+                  phone
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(id),
+                            Opacity(
+                              opacity: .6,
+                              child: Text(
+                                '\$$total',
+                                style: const TextStyle(fontSize: 15),
+                              ),
+                            ),
+                          ],
+                        )
+                      : Text(id),
+                  Text('\$$total'),
+                ],
+                detail: Text(items),
+                expanded: open.contains(id),
+                onExpansionChanged: (opens) =>
+                    setState(() => opens ? open.add(id) : open.remove(id)),
+              ),
+          ],
+        );
+      },
     ),
   );
 }

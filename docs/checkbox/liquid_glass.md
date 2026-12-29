@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Request a receipt
 
-A Mac’s check box: iOS has none, so it is drawn as macOS draws it, at a size a finger can still hit.
+A Mac’s check box. On a phone it is larger, with words as large as those round it.
 
 ```dart
 import 'package:flutter/widgets.dart';

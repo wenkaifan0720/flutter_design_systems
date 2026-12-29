@@ -59,7 +59,10 @@
           ),
           <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> option <span class="hljs-keyword">in</span> _options)
             Padding(
-              padding: <span class="hljs-keyword">const</span> EdgeInsetsDirectional.only(start: <span class="hljs-number">24</span>),
+              <span class="hljs-comment">// Each box begins under the words of the one they belong to.</span>
+              padding: EdgeInsetsDirectional.only(
+                start: GlassSizes.isDesktopOf(context) ? <span class="hljs-number">21</span> : <span class="hljs-number">30</span>,
+              ),
               child: GlassCheckbox(
                 label: Text(option),
                 value: alerts.contains(option),

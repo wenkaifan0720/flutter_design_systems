@@ -81,30 +81,56 @@ const live = document.querySelector('.preset-live');
 if (live) {
   const frame = live.querySelector('iframe');
   const box = live.querySelector('.preset-frame');
-  const devices = live.querySelector('[data-set="width"]');
-  const sizes = {phone: [402, 874], desktop: [1200, 820]};
+  const stage = live.querySelector('.preset-stage');
+  const tools = live.querySelector('.preset-tools');
+  const devices = tools.querySelector('[data-set="width"]');
+  const phone = drawnPhone(box);
+  const keyboard = phoneKeyboard(box, tools);
+  // Under a finger a field brings up the reader's own keyboard, and the drawn one stays away.
+  const mouse = matchMedia('(any-hover: hover)').matches;
+  // As tall as a phone may be on a page and still be seen whole.
+  const TALLEST = 800;
+  const DESKTOP = {width: 1200, height: 820};
   let device = 'phone';
+  let opened = '';
   if (live.dataset.only) theme = live.dataset.only;
   const fit = () => {
-    const [width, height] = sizes[device];
-    const room = live.querySelector('.preset-stage').clientWidth;
-    // As tall as a phone may be on a page and still be seen whole.
-    const scale = Math.min(1, room / width, device === 'phone' ? 760 / height : 1);
+    const room = stage.clientWidth;
+    if (device === 'phone') {
+      const depth = phone.depth(room, TALLEST);
+      stage.style.height = depth + 'px';
+      phone.show(room, depth);
+      return;
+    }
+    phone.hide();
+    stage.style.height = '';
+    const {width, height} = DESKTOP;
+    const scale = Math.min(1, room / width);
     Object.assign(frame.style, {width: width + 'px', height: height + 'px', transform: 'scale(' + scale + ')'});
     Object.assign(box.style, {width: width * scale + 'px', height: height * scale + 'px'});
-    box.dataset.device = device;
   };
   const show = () => {
     showChoice(devices, device);
     fit();
+    phone.night = theme === 'night';
     const url = examplesOf(live);
     const view = Object.fromEntries(new URLSearchParams(live.dataset.view));
     const settings = {stint: live.dataset.look, preset: live.dataset.style, ...view, theme};
     for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
-    if (frame.src === url.href) return;
+    // The running app goes from the one device to the other by itself.
+    const now = {device, phone: device === 'phone' ? '1' : '0'};
+    if (opened === url.href && box.getAttribute('aria-busy') === 'false') {
+      if (device !== 'phone') keyboard.forget();
+      frame.contentWindow.postMessage({type: 'stint-options', params: now}, location.origin);
+      return;
+    }
+    opened = url.href;
+    phone.forget();
+    keyboard.forget();
     box.setAttribute('aria-busy', 'true');
     box.classList.toggle('night', theme === 'night');
+    for (const [key, value] of Object.entries({...now, keyboard: mouse ? '1' : '0'})) url.searchParams.set(key, value);
     frame.src = url;
   };
   followFrame(frame);

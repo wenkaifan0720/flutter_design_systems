@@ -262,17 +262,22 @@ function showPresetLink(row, look, appearance, style, theme) {
   link.textContent = 'About ' + name;
 }
 
-// A look's style presets and palettes. Flutter's own libraries have neither.
-function appearanceOptions(option) {
-  const colors = option.dataset.palettes ? JSON.parse(option.dataset.palettes) : [];
-  const styles = option.dataset.styles ? Object.entries(JSON.parse(option.dataset.styles)) : [];
+// A look's style presets and palettes. Flutter's own libraries have no presets. The page's own look has them in its
+// option, the others in [all], the table of a script whose page can change the look. A browser may hold a page of one
+// build and a script of another: a look without either has no rows of chips.
+function appearanceOptions(option, all = {}) {
+  const own = option.dataset;
+  const part = own.styles || own.palettes ? name => own[name] && JSON.parse(own[name]) :
+    name => all[option.value]?.[name];
+  const colors = part('palettes') || [];
+  const styles = Object.entries(part('styles') || {});
   return {
     styles,
     palettes: styles.length ? [['preset','Preset colours'], ...colors.map(p => [p.id, p.name])] : [],
     colors,
-    stylePalettes: option.dataset.stylePalettes ? JSON.parse(option.dataset.stylePalettes) : {},
-    styleColours: option.dataset.styleColours ? JSON.parse(option.dataset.styleColours) : {},
-    pairs: option.dataset.stylePairs ? JSON.parse(option.dataset.stylePairs) : {},
+    stylePalettes: part('stylePalettes') || {},
+    styleColours: part('styleColours') || {},
+    pairs: part('stylePairs') || {},
   };
 }
 

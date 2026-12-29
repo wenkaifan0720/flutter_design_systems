@@ -2,7 +2,7 @@
   <div class="section-title"><h2>Compare costs</h2><a class="permalink" href="#compare-costs" aria-label="Link to Compare costs">#</a></div>
   <p>Compare the two costs. Switch between one and two orders and check how both amounts change.</p>
 
-  <p class="keyboard-note" hidden></p>
+  <p class="keyboard-note">On a phone the table shows its first column alone, as a list without titles. This example puts the cost under the name there.</p>
   <div class="workbench">
     <div class="example-tabs" role="tablist" aria-label="Compare costs example">
       <button type="button" role="tab" id="compare-costs-preview-tab" aria-selected="true" aria-controls="compare-costs-preview">Preview</button>
@@ -35,35 +35,55 @@
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_CompareCostsState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">CompareCosts</span>&gt; </span>{
   <span class="hljs-built_in">bool</span> doubleOrder = <span class="hljs-keyword">false</span>;
 
+  <span class="hljs-comment">// On a phone the table shows its first column alone: the cost stands under</span>
+  <span class="hljs-comment">// the name there.</span>
+  GlassTableRow row(<span class="hljs-built_in">String</span> item, <span class="hljs-built_in">String</span> cost, {required <span class="hljs-built_in">bool</span> phone}) =&gt;
+      GlassTableRow(
+        cells: [
+          phone
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(item),
+                    Opacity(
+                      opacity: <span class="hljs-number">.6</span>,
+                      child: Text(cost, style: <span class="hljs-keyword">const</span> TextStyle(fontSize: <span class="hljs-number">15</span>)),
+                    ),
+                  ],
+                )
+              : Text(item),
+          Text(cost),
+        ],
+      );
+
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">760</span>),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          height: <span class="hljs-number">140</span>,
-          child: GlassTable(
-            columns: <span class="hljs-keyword">const</span> [
-              GlassTableColumn(label: Text(<span class="hljs-string">'Item'</span>)),
-              GlassTableColumn(label: Text(<span class="hljs-string">'Cost'</span>)),
-            ],
-            rows: [
-              GlassTableRow(
-                cells: [<span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Paper'</span>), Text(doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>)],
-              ),
-              GlassTableRow(
-                cells: [<span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Ink'</span>), Text(doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>)],
-              ),
-            ],
-          ),
-        ),
-        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-        GlassButton(
-          onPressed: () =&gt; setState(() =&gt; doubleOrder = !doubleOrder),
-          child: Text(doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>),
-        ),
-      ],
+    child: LayoutBuilder(
+      builder: (context, box) {
+        <span class="hljs-keyword">final</span> phone = box.maxWidth &lt; <span class="hljs-number">600</span> &amp;&amp; !GlassSizes.isDesktopOf(context);
+        <span class="hljs-keyword">return</span> Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            GlassTable(
+              columns: <span class="hljs-keyword">const</span> [
+                GlassTableColumn(label: Text(<span class="hljs-string">'Item'</span>)),
+                GlassTableColumn(label: Text(<span class="hljs-string">'Cost'</span>)),
+              ],
+              rows: [
+                row(<span class="hljs-string">'Paper'</span>, doubleOrder ? <span class="hljs-string">'£8'</span> : <span class="hljs-string">'£4'</span>, phone: phone),
+                row(<span class="hljs-string">'Ink'</span>, doubleOrder ? <span class="hljs-string">'£14'</span> : <span class="hljs-string">'£7'</span>, phone: phone),
+              ],
+            ),
+            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+            GlassButton(
+              onPressed: () =&gt; setState(() =&gt; doubleOrder = !doubleOrder),
+              child: Text(doubleOrder ? <span class="hljs-string">'One order'</span> : <span class="hljs-string">'Two orders'</span>),
+            ),
+          ],
+        );
+      },
     ),
   );
 }

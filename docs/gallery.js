@@ -5,6 +5,8 @@ const styleGroup = document.querySelector('#styles [data-set="preset"]');
 const paletteGroup = document.querySelector('#styles [data-set="palette"]');
 const modeGroup = document.querySelector('#styles [data-set="brightness"]');
 const pairs = [...document.querySelectorAll('.mini-app iframe')];
+const boxOf = frame => frame.closest('.mini-app');
+const phones = new Map(pairs.map(frame => [boxOf(frame).parentElement, drawnPhone(boxOf(frame))]));
 const chosen = {
   preset: fillChoices(styleGroup, appearance.styles.map(([id, name]) => ({id, name})),
     params.get('preset') || appearance.styles[1]?.[0]),
@@ -28,13 +30,17 @@ function showGallery() {
   for (const [index, frame] of pairs.entries()) {
     const url = examplesOf(directory.selectedOptions[0]);
     const settings = {stint:id, preset:index ? preset : 'default', palette, theme};
-    Object.assign(settings, Object.fromEntries(new URLSearchParams(frame.parentElement.dataset.view)));
+    const box = boxOf(frame);
+    Object.assign(settings, Object.fromEntries(new URLSearchParams(box.dataset.view)), {device: 'phone', phone: '1', keyboard: '0'});
     for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src !== url.href) {
-      frame.parentElement.setAttribute('aria-busy', 'true');
+      const phone = phones.get(box.parentElement);
+      phone.forget();
+      phone.night = theme === 'night';
+      box.setAttribute('aria-busy', 'true');
       frame.inert = true;
-      frame.parentElement.classList.toggle('night', theme === 'night');
+      box.classList.toggle('night', theme === 'night');
       frame.src = url;
     }
   }
@@ -71,7 +77,7 @@ addEventListener('message', event => {
   const frame = pairs.find(item => item.inert && item.src === event.data.href && sentBy(item, event));
   if (!frame) return;
   frame.inert = false;
-  frame.parentElement.setAttribute('aria-busy', 'false');
+  boxOf(frame).setAttribute('aria-busy', 'false');
 });
 
 for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette'], [modeGroup, 'theme']]) {
@@ -82,14 +88,18 @@ for (const [group, key] of [[styleGroup, 'preset'], [paletteGroup, 'palette'], [
     showGallery();
   });
 }
+// Each phone whole, as large as its place is wide and as a page can show.
+const TALLEST = 800;
 const resize = new ResizeObserver(entries => {
-  for (const entry of entries) {
-    const frame = entry.target.querySelector('iframe');
-    const scale = entry.contentRect.width / 390;
-    frame.style.transform = 'scale(' + scale + ')';
+  for (const {target, contentRect: {width}} of entries) {
+    if (!width) continue;
+    const phone = phones.get(target);
+    const depth = phone.depth(width, TALLEST);
+    target.style.height = depth + 'px';
+    phone.show(width, depth);
   }
 });
-for (const frame of pairs) resize.observe(frame.parentElement);
+for (const place of phones.keys()) resize.observe(place);
 document.querySelector('[data-copy-palette]')?.addEventListener('click', async event => {
   const code = document.querySelector('#all-palette-code');
   try {

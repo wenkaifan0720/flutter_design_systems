@@ -1,13 +1,14 @@
-// The phone's keyboard on the Stint page: it comes up when a text field of the app has the focus, and its keys type into
-// that field. The app moves it (phone.js, 'rise'), so that it and the app over it move as one.
+// The keyboard of the drawn phone: it comes up when a text field of the app has the focus, and its keys type into that
+// field. The app moves it (phone.js, 'rise'), so that it and the app over it move as one.
 //
 // A key is typed as it goes down. Pressing one never takes the browser's focus from the app, where the computer's own
 // keys go on typing. Tab reaches the keys as one stop, and the arrow keys move among them.
-const keyboard = (() => {
+//
+// [viewport] is the phone's, and a press in [settings] leaves the focus in the field.
+function phoneKeyboard(viewport, settings) {
   // In the phone's points. The keys stand on four lines, 54 apart.
   const TOP = 546;
-  const HEIGHT = phone.screen.height - TOP;
-  const WIDTH = phone.screen.width;
+  const HEIGHT = 328;
   const LINES = [51.5, 105.5, 159.5, 213.5];
   const LEFT = 6.5;
   const RIGHT = 395.5;
@@ -53,9 +54,8 @@ const keyboard = (() => {
     delete: '<svg viewBox="0 0 26 24"><path d="M9.2 5.2h12a2.2 2.2 0 0 1 2.2 2.2v9.2a2.2 2.2 0 0 1-2.2 2.2h-12L2.6 12z"/><path d="m12.4 9.2 5.6 5.6m0-5.6-5.6 5.6"/></svg>',
   };
 
-  const app = document.querySelector('#study iframe');
-  const glass = document.querySelector('#study .frame');
-  const settings = document.querySelector('#settings');
+  const app = viewport.querySelector('iframe');
+  const glass = viewport.querySelector('.frame');
   let panel = null;
   let field = null;
   let language = 'en';
@@ -202,8 +202,7 @@ const keyboard = (() => {
     panel.setAttribute('role', 'group');
     panel.dir = 'ltr';
     panel.inert = true;
-    panel.style.cssText = 'top:' + TOP + 'px;height:' + HEIGHT + 'px;transform:translateY(' + HEIGHT + 'px);' +
-      'clip-path:path("' + phone.outline(WIDTH, HEIGHT, 33, 0, false) + '")';
+    panel.style.cssText = 'top:' + TOP + 'px;height:' + HEIGHT + 'px;transform:translateY(' + HEIGHT + 'px)';
     glass.append(panel);
     // The press that a click comes from has typed already. A click without one is a screen reader's or a key's.
     let pressed = false;
@@ -292,7 +291,7 @@ const keyboard = (() => {
 
   addEventListener('stint-phone', event => {
     const news = event.detail;
-    if (!news) return;
+    if (!news || ![app, window].includes(event.target)) return;
     if ('field' in news) {
       const another = !field || !news.field || news.field.keys !== field.keys;
       if (news.field) {
@@ -332,4 +331,4 @@ const keyboard = (() => {
       moveTo(0);
     },
   };
-})();
+}

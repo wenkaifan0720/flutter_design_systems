@@ -54,7 +54,10 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
           ),
           for (final option in _options)
             Padding(
-              padding: const EdgeInsetsDirectional.only(start: 24),
+              // Each box begins under the words of the one they belong to.
+              padding: EdgeInsetsDirectional.only(
+                start: GlassSizes.isDesktopOf(context) ? 21 : 30,
+              ),
               child: GlassCheckbox(
                 label: Text(option),
                 value: alerts.contains(option),
