@@ -114,5 +114,5 @@ The text of each, with its code in Fluent, is at `https://wenkaifan0720.github.i
 
 ## More in Fluent
 
-- [Fluent2Plate](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Plate-class.html)
-- [Fluent2WinSurface](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_parts/Fluent2WinSurface-class.html)
+- [Fluent2Plate](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_ui/Fluent2Plate-class.html): The surface that cards, menus and dialogs are made of.
+- [Fluent2WinSurface](https://pub.dev/documentation/fluent2_design_ui/latest/fluent2_design_parts/Fluent2WinSurface-class.html): What floats over a page on Windows, in acrylic.

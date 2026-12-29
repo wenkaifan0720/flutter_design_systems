@@ -4,7 +4,7 @@ import 'package:studio_ui/studio_ui.dart';
 
 /// [StudioThemeData.from], with the lit legends in light mode in [lightInk], a deeper tone of the light that reads on a
 /// pale key.
-StudioThemeData _lit(
+StudioThemeData _backlit(
   Brightness brightness, {
   required Color indicator,
   required Color finish,
@@ -21,7 +21,7 @@ StudioThemeData _lit(
 }
 
 /// Blue-anodised metal under a blue lamp.
-StudioThemeData cobalt(Brightness brightness) => _lit(
+StudioThemeData cobalt(Brightness brightness) => _backlit(
   brightness,
   indicator: const Color(0xFF4DA3FF),
   finish: const Color(0xFF2C5A8C),
@@ -29,7 +29,7 @@ StudioThemeData cobalt(Brightness brightness) => _lit(
 );
 
 /// Blue-green steel under a teal lamp.
-StudioThemeData teal(Brightness brightness) => _lit(
+StudioThemeData teal(Brightness brightness) => _backlit(
   brightness,
   indicator: const Color(0xFF2CD4C0),
   finish: const Color(0xFF7FA8AC),
@@ -37,7 +37,7 @@ StudioThemeData teal(Brightness brightness) => _lit(
 );
 
 /// Olive metal under a green lamp.
-StudioThemeData moss(Brightness brightness) => _lit(
+StudioThemeData moss(Brightness brightness) => _backlit(
   brightness,
   indicator: const Color(0xFF7BD34F),
   finish: const Color(0xFF5C6B45),
@@ -45,7 +45,7 @@ StudioThemeData moss(Brightness brightness) => _lit(
 );
 
 /// Plum metal under a violet lamp.
-StudioThemeData violet(Brightness brightness) => _lit(
+StudioThemeData violet(Brightness brightness) => _backlit(
   brightness,
   indicator: const Color(0xFFB38CFF),
   finish: const Color(0xFF5B4570),

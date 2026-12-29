@@ -116,5 +116,5 @@ The text of each, with its code in Claymorphism, is at `https://wenkaifan0720.gi
 
 ## More in Claymorphism
 
-- [ClaySurface](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySurface-class.html)
-- [ClayWell](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWell-class.html)
+- [ClaySurface](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClaySurface-class.html): A volume of clay with something on it.
+- [ClayWell](https://pub.dev/documentation/clay_ui/latest/clay_ui/ClayWell-class.html): A hollow pressed into the page: what fields and tracks are made of.

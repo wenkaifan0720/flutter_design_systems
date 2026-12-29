@@ -181,10 +181,10 @@ The text of each, with its code in Ant Design, is at `https://wenkaifan0720.gith
 
 ## More in Ant Design
 
-- [AntActionBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntActionBar-class.html)
-- [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntForm-class.html)
-- [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html)
-- [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html)
-- [AntSender](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSender-class.html)
-- [AntStyle](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntStyle-class.html)
-- [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html)
+- [AntActionBar](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntActionBar-class.html): A bar over the foot of a table that says how many rows are chosen and what can be done with them.
+- [AntForm](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntForm-class.html): Fields one under another, with one size and one place for their names.
+- [AntLayout](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntLayout-class.html): The frame of an app: a side, a header, the page and a footer.
+- [AntMenu](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntMenu-class.html): The places of an app, down its side or along its top.
+- [AntSender](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntSender-class.html): Where people write to an agent, with a round button that sends.
+- [AntStyle](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.
+- [AntUploadPictures](https://pub.dev/documentation/ant_design_ui/latest/ant_design_ui/AntUploadPictures-class.html): The pictures an app has taken in, in small squares, and a square for more.

@@ -8,8 +8,8 @@ Neat printed letters in ballpoint on dotted paper: rounded corners, dotted fills
 ## What it changes
 
 - Corners: square → 6 px
-- Pen: 100% → 80%
-- Shake of the hand: 100% → 80%
+- Line thickness: 100% → 80%
+- Line wobble: 100% → 80%
 - Fill: hatched → dots
 - Paper: plain → dots
 

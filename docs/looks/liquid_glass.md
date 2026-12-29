@@ -119,5 +119,5 @@ The text of each, with its code in Liquid Glass, is at `https://wenkaifan0720.gi
 
 ## More in Liquid Glass
 
-- [Glass](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/Glass-class.html)
-- [GlassGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGroup-class.html)
+- [Glass](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/Glass-class.html): One pane of glass under its child.
+- [GlassGroup](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassGroup-class.html): Lets the glass inside it flow together where it comes close.

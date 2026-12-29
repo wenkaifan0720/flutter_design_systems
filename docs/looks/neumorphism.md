@@ -115,5 +115,5 @@ The text of each, with its code in Neumorphism, is at `https://wenkaifan0720.git
 
 ## More in Neumorphism
 
-- [NeumorphicSurface](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSurface-class.html)
-- [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKnob-class.html)
+- [NeumorphicSurface](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicSurface-class.html): The soft surface that slabs and wells are made of.
+- [NeumorphicKnob](https://pub.dev/documentation/neumorphism_ui/latest/neumorphism_ui/NeumorphicKnob-class.html): A round knob for a level, on a scale of ticks that light up.

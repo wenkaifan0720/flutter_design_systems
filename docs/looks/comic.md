@@ -113,5 +113,5 @@ The text of each, with its code in Comic, is at `https://wenkaifan0720.github.io
 
 ## More in Comic
 
-- [ComicStamp](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStamp-class.html)
-- [ComicChapterPanel](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicChapterPanel-class.html)
+- [ComicStamp](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicStamp-class.html): A rubber stamp with a word or two, for a status such as Paid.
+- [ComicChapterPanel](https://pub.dev/documentation/comic_ui/latest/comic_ui/ComicChapterPanel-class.html): A band of art with a caption and a heading, and its rows under it.

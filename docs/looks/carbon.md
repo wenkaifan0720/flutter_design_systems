@@ -113,5 +113,5 @@ The text of each, with its code in IBM Carbon, is at `https://wenkaifan0720.gith
 
 ## More in IBM Carbon
 
-- [CarbonLayer](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLayer-class.html)
-- [CarbonFocusBorder](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFocusBorder-class.html)
+- [CarbonLayer](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonLayer-class.html): Says how many layers up from the page a part stands, so that its fill is one step apart.
+- [CarbonFocusBorder](https://pub.dev/documentation/carbon_ui/latest/carbon_ui/CarbonFocusBorder-class.html): Carbon’s focus border, for a part of your own.

@@ -7,8 +7,8 @@ A whiteprint in light mode, chalk on a blueprint in dark mode: a grid, long runs
 
 ## What it changes
 
-- Pen: 100% → 140%
-- Shake of the hand: 100% → 50%
+- Line thickness: 100% → 140%
+- Line wobble: 100% → 50%
 - Fill: hatched → dashed
 - Paper: plain → grid
 - Lines past a corner: 100% → 160%

@@ -115,5 +115,5 @@ The text of each, with its code in Civic, is at `https://wenkaifan0720.github.io
 
 ## More in Civic
 
-- [CivicConfirmationPanel](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicConfirmationPanel-class.html)
-- [CivicWell](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWell-class.html)
+- [CivicConfirmationPanel](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicConfirmationPanel-class.html): The page that says it is done, with what the reader keeps.
+- [CivicWell](https://pub.dev/documentation/civic_ui/latest/civic_ui/CivicWell-class.html): A field’s box, for a part of your own.

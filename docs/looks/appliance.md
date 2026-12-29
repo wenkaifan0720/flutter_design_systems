@@ -115,6 +115,6 @@ The text of each, with its code in Appliance, is at `https://wenkaifan0720.githu
 
 ## More in Appliance
 
-- [ApplianceHousing](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHousing-class.html)
-- [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html)
-- [ApplianceControlLamp](https://pub.dev/documentation/appliance_ui/latest/appliance_parts/ApplianceControlLamp-class.html)
+- [ApplianceHousing](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceHousing-class.html): The ground that every bar and page stands on.
+- [ApplianceKnob](https://pub.dev/documentation/appliance_ui/latest/appliance_ui/ApplianceKnob-class.html): A knurled knob that turns through named stops, as an oven’s does.
+- [ApplianceControlLamp](https://pub.dev/documentation/appliance_ui/latest/appliance_parts/ApplianceControlLamp-class.html): A small lamp that says whether something is on.

@@ -110,5 +110,5 @@ The text of each, with its code in Cyberpunk, is at `https://wenkaifan0720.githu
 
 ## More in Cyberpunk
 
-- [CyberdeckDataFrame](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDataFrame-class.html)
-- [CyberdeckCutBorder](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCutBorder-class.html)
+- [CyberdeckDataFrame](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckDataFrame-class.html): A frame with clamped corners round a group of rows.
+- [CyberdeckCutBorder](https://pub.dev/documentation/cyberdeck_ui/latest/cyberdeck_ui/CyberdeckCutBorder-class.html): The cut corners of every part, as a border you can use anywhere.

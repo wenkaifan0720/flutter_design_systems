@@ -74,9 +74,9 @@ void main() => runApp(
 
 ## Palettes
 
-standard, harbor, dusk, mono, phosphor, amber. standard is Terminal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/palettes.dart), to copy into the app. Phosphor has palettes of its own instead, in the same file as the style.
+Standard, Harbour, Dusk, Mono, Phosphor, Amber. Standard is Terminal’s own. The others are in [`palettes.dart`](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/code/palettes.dart), to copy into the app. Phosphor has palettes of its own instead, in the same file as the style.
 
-harbor, as an example:
+Harbour, as an example:
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
@@ -107,5 +107,5 @@ The text of each, with its code in Terminal, is at `https://wenkaifan0720.github
 
 ## More in Terminal
 
-- [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html)
-- [TermFramePainter](https://pub.dev/documentation/terminal_ui/latest/terminal_parts/TermFramePainter-class.html)
+- [TermPane](https://pub.dev/documentation/terminal_ui/latest/terminal_ui/TermPane-class.html): A box-drawn frame with a title in its top line: the card and the window.
+- [TermFramePainter](https://pub.dev/documentation/terminal_ui/latest/terminal_parts/TermFramePainter-class.html): Paints that frame, for a part of your own.

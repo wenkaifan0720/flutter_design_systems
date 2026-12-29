@@ -38,5 +38,4 @@
 .phone-keys svg { display: block; height: 23px; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .phone-keys .on svg path:first-child { fill: currentColor; }
 .phone-keys button:focus-visible { outline: 3px solid #4775b6; outline-offset: 1px; }
-#phone-keyboard { margin-bottom: 3px; }
 @media (prefers-reduced-motion: reduce) { .phone-bars, .phone-bars * { transition: none; } }

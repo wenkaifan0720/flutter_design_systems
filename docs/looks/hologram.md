@@ -133,5 +133,5 @@ The text of each, with its code in Hologram, is at `https://wenkaifan0720.github
 
 ## More in Hologram
 
-- [HologramSurface](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSurface-class.html)
-- [HologramLight](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramLight-class.html)
+- [HologramSurface](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramSurface-class.html): A surface of light behind its child.
+- [HologramLight](https://pub.dev/documentation/hologram_ui/latest/hologram_ui/HologramLight-class.html): The light a surface gives off: its colour, edge, glow and fine lines.

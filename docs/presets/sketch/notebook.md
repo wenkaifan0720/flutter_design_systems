@@ -7,7 +7,7 @@ A school notebook: ruled lines and a margin, ballpoint, steep hachures, cards th
 
 ## What it changes
 
-- Pen: 100% → 80%
+- Line thickness: 100% → 80%
 - Paper: plain → ruled
 - Button height: 44 px → 40 px
 

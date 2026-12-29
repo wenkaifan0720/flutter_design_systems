@@ -7,8 +7,8 @@ Charcoal on toned paper, white chalk on black paper in dark mode: soft broad lin
 
 ## What it changes
 
-- Pen: 100% → 160%
-- Shake of the hand: 100% → 80%
+- Line thickness: 100% → 160%
+- Line wobble: 100% → 80%
 - Lines past a corner: 100% → 60%
 
 ## Its code

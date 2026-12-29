@@ -9,8 +9,8 @@ A poster pulled in three inks: cobalt lines and words, flat yellow keys and mint
 ## What it changes
 
 - Corners: square → 14 px
-- Pen: 100% → 180%
-- Shake of the hand: 100% → 50%
+- Line thickness: 100% → 180%
+- Line wobble: 100% → 50%
 - Fill: hatched → flat
 - Lines past a corner: 100% → 0%
 

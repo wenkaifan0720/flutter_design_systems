@@ -116,5 +116,5 @@ The text of each, with its code in Art Deco, is at `https://wenkaifan0720.github
 
 ## More in Art Deco
 
-- [LacquerMonogram](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMonogram-class.html)
-- [LacquerSeal](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSeal-class.html)
+- [LacquerMonogram](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerMonogram-class.html): A tile with one letter, at the start of a row.
+- [LacquerSeal](https://pub.dev/documentation/lacquer_ui/latest/lacquer_ui/LacquerSeal-class.html): The red seal at the end of a field with an error.

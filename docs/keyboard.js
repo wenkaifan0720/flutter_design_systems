@@ -1,11 +1,13 @@
 // The keyboard of the drawn phone: it comes up when a text field of the app has the focus, and its keys type into that
-// field. The app moves it (phone.js, 'rise'), so that it and the app over it move as one.
+// field. The page's switch brings it up without one too, and its keys type nowhere then. The app says when it comes and
+// goes, and moves it (phone.js, 'up' and 'rise'), so that it and the app over it move as one.
 //
 // A key is typed as it goes down. Pressing one never takes the browser's focus from the app, where the computer's own
 // keys go on typing. Tab reaches the keys as one stop, and the arrow keys move among them.
 //
-// [viewport] is the phone's, and a press in [settings] leaves the focus in the field.
-function phoneKeyboard(viewport, settings) {
+// [viewport] is the phone's, and a press in one of [settings] leaves the focus in the field. [told] hears whether the
+// keyboard comes up or goes.
+function phoneKeyboard(viewport, settings, told = () => {}) {
   // In the phone's points. The keys stand on four lines, 54 apart.
   const TOP = 546;
   const HEIGHT = 328;
@@ -47,6 +49,8 @@ function phoneKeyboard(viewport, settings) {
       space: '空格', delete: '删除', shift: '大写', lock: '大写锁定', numbers: '数字', letters: '字母', signs: '更多符号',
       keyboard: '键盘'},
   };
+  // The keys without a field.
+  const NO_FIELD = {keys: 'text', action: 'return', capital: false};
   const LANGUAGE_TAGS = {en: 'en', es: 'es', ar: 'ar', zh: 'zh-Hans'};
   const ICONS = {
     shift: '<svg viewBox="0 0 24 24"><path d="M12 4.2 3.9 12.6h4.2v6.2h7.8v-6.2h4.2z"/></svg>',
@@ -58,6 +62,7 @@ function phoneKeyboard(viewport, settings) {
   const glass = viewport.querySelector('.frame');
   let panel = null;
   let field = null;
+  let up = false;
   let language = 'en';
   // 'letters', 'numbers' or 'signs', of a text keyboard.
   let page = 'letters';
@@ -110,16 +115,16 @@ function phoneKeyboard(viewport, settings) {
   }
 
   function foot() {
+    const {keys, action} = field ?? NO_FIELD;
     const text = page === 'letters';
-    const mail = {email: ['@', '.'], url: ['/', '.']}[field.keys] ?? [];
+    const mail = {email: ['@', '.'], url: ['/', '.']}[keys] ?? [];
     const end = 296.5 - mail.length * PITCH;
     return [
       own(text ? 'numbers' : 'letters', LEFT, LINES[3], 43.5,
         {label: text ? '123' : language === 'ar' ? 'أبت' : 'ABC'}),
       own('space', 56, LINES[3], end - 56, {label: ''}),
       ...line(mail, LINES[3], end + 5.9),
-      own('return', 302.5, LINES[3], 93, {label: words()[field.action], name: words()[field.action],
-        act: field.action !== 'return'}),
+      own('return', 302.5, LINES[3], 93, {label: words()[action], name: words()[action], act: action !== 'return'}),
     ];
   }
 
@@ -137,8 +142,8 @@ function phoneKeyboard(viewport, settings) {
 
   // Draws the keys the field needs. A key that stays keeps its element, and with it a press and the focus.
   function draw() {
-    if (!panel || !field) return;
-    const keys = ['number', 'decimal', 'phone'].includes(field.keys) ? pad()
+    if (!panel) return;
+    const keys = ['number', 'decimal', 'phone'].includes(field?.keys) ? pad()
       : [...(page === 'letters' ? letters() : signs()), ...foot()];
     const now = JSON.stringify([keys, language]);
     if (now === drawn) return;
@@ -166,7 +171,6 @@ function phoneKeyboard(viewport, settings) {
   }
 
   function press(key) {
-    if (!field) return;
     switch (key) {
       case 'shift':
         // Twice in a row, it stays.
@@ -185,7 +189,7 @@ function phoneKeyboard(viewport, settings) {
         send({key: key === 'space' ? ' ' : key});
         if (shift === 1) shift = 0;
         // As on a phone: a space after a sign, and the letters are back.
-        if (key === 'space' && field.keys === 'text') page = 'letters';
+        if (key === 'space' && (field ?? NO_FIELD).keys === 'text') page = 'letters';
     }
     draw();
   }
@@ -307,16 +311,34 @@ function phoneKeyboard(viewport, settings) {
         field = null;
       }
     }
+    if ('up' in news && news.up !== up) {
+      up = news.up;
+      if (up && !field) {
+        page = 'letters';
+        shift = 0;
+        draw();
+      }
+      told(up);
+    }
     if ('rise' in news) moveTo(news.rise);
   });
 
   // A press on a setting leaves the focus in the field, so that the keyboard stays up through another mode or language,
   // and comes and goes with its own switch.
-  settings.addEventListener('mousedown', event => {
-    if (field && event.target.closest('button')) event.preventDefault();
-  });
+  for (const part of settings) {
+    part.addEventListener('mousedown', event => {
+      if (field && event.target.closest('button')) event.preventDefault();
+    });
+    // A menu needs the focus: the field stays the one these keys type in meanwhile.
+    for (const menu of part.querySelectorAll('select')) {
+      menu.addEventListener('focus', () => send({held: true}));
+      menu.addEventListener('blur', () => send({held: false}));
+    }
+  }
 
   return {
+    get up() { return up; },
+
     set language(value) {
       if (value === language || !LETTERS[value]) return;
       language = value;
@@ -327,6 +349,7 @@ function phoneKeyboard(viewport, settings) {
     // Another app loads, or the phone goes: no field, no keys.
     forget() {
       field = null;
+      up = false;
       if (panel) letGo();
       moveTo(0);
     },

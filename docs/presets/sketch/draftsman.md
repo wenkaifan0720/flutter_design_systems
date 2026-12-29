@@ -7,8 +7,8 @@ A fine pen on squared paper: a steady hand, square corners met exactly, cross-ha
 
 ## What it changes
 
-- Pen: 100% → 80%
-- Shake of the hand: 100% → 30%
+- Line thickness: 100% → 80%
+- Line wobble: 100% → 30%
 - Fill: hatched → cross-hatched
 - Paper: plain → grid
 - Button height: 44 px → 36 px

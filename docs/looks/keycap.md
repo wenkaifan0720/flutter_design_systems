@@ -116,5 +116,5 @@ The text of each, with its code in Keycap, is at `https://wenkaifan0720.github.i
 
 ## More in Keycap
 
-- [KeycapCap](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCap-class.html)
-- [KeycapValueCap](https://pub.dev/documentation/keycap_ui/latest/keycap_parts/KeycapValueCap-class.html)
+- [KeycapCap](https://pub.dev/documentation/keycap_ui/latest/keycap_ui/KeycapCap-class.html): A sculpted keycap with its legend.
+- [KeycapValueCap](https://pub.dev/documentation/keycap_ui/latest/keycap_parts/KeycapValueCap-class.html): The small cap at a row’s end that shows the value the row holds.

@@ -112,5 +112,5 @@ The text of each, with its code in Frosted Glass, is at `https://wenkaifan0720.g
 
 ## More in Frosted Glass
 
-- [FrostedBackdropView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBackdropView-class.html)
-- [FrostedPanel](https://pub.dev/documentation/frosted_ui/latest/frosted_parts/FrostedPanel-class.html)
+- [FrostedBackdropView](https://pub.dev/documentation/frosted_ui/latest/frosted_ui/FrostedBackdropView-class.html): The light behind the glass, laid over its box.
+- [FrostedPanel](https://pub.dev/documentation/frosted_ui/latest/frosted_parts/FrostedPanel-class.html): The floating glass panel that menus stand on.

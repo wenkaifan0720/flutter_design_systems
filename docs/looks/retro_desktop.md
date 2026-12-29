@@ -111,5 +111,5 @@ The text of each, with its code in Retro Desktop, is at `https://wenkaifan0720.g
 
 ## More in Retro Desktop
 
-- [RetroDesktopWindow](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopWindow-class.html)
-- [RetroDesktopDesktop](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDesktop-class.html)
+- [RetroDesktopWindow](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopWindow-class.html): A window with a title bar: every section of a page is one.
+- [RetroDesktopDesktop](https://pub.dev/documentation/retro_desktop_ui/latest/retro_desktop_ui/RetroDesktopDesktop-class.html): The desktop behind the windows; it says which one is in use.

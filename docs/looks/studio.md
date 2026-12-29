@@ -114,7 +114,7 @@ The text of each, with its code in Studio, is at `https://wenkaifan0720.github.i
 
 ## More in Studio
 
-- [StudioKnob](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKnob-class.html)
-- [StudioTransportKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTransportKey-class.html)
-- [StudioDisplay](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDisplay-class.html)
-- [StudioControlLamp](https://pub.dev/documentation/studio_ui/latest/studio_parts/StudioControlLamp-class.html)
+- [StudioKnob](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioKnob-class.html): A knurled knob for a level, with ticks round it.
+- [StudioTransportKey](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioTransportKey-class.html): A large round key to play, pause or record.
+- [StudioDisplay](https://pub.dev/documentation/studio_ui/latest/studio_ui/StudioDisplay-class.html): A pane of glass set into the metal, to read content on.
+- [StudioControlLamp](https://pub.dev/documentation/studio_ui/latest/studio_parts/StudioControlLamp-class.html): A small lamp that says whether something is on.

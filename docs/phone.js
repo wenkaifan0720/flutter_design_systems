@@ -8,7 +8,8 @@
 //   {bars: 'light' | 'dark' | null}  the ink of the status bar; null follows the app's light or dark mode
 //   {island: true | false}  whether a piece of the app's stands round the island, where the signal is else
 //   {field: {keys, action, capital} | null}  the text field with the focus (keyboard.js)
-//   {rise: 0 to 328}  how far the keyboard is up
+//   {up: true | false}  whether the keyboard comes up or goes (keyboard.js)
+//   {rise: 0 to 328}  how far it is up
 
 // The signs over an app on the phone: the status bar, the island and the home bar, in [screen], an element of the
 // screen's size, which has the classes that phone.css colours them by.

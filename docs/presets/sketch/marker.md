@@ -8,8 +8,8 @@ A felt marker on white: broad see-through lines, flat fills, round corners, big 
 ## What it changes
 
 - Corners: square → 10 px
-- Pen: 100% → 190%
-- Shake of the hand: 100% → 60%
+- Line thickness: 100% → 190%
+- Line wobble: 100% → 60%
 - Fill: hatched → flat
 - Button height: 44 px → 48 px
 - Lines past a corner: 100% → 40%

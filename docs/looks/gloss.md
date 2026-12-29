@@ -114,5 +114,5 @@ The text of each, with its code in Gloss, is at `https://wenkaifan0720.github.io
 
 ## More in Gloss
 
-- [GlossDialBead](https://pub.dev/documentation/gloss_ui/latest/gloss_parts/GlossDialBead-class.html)
-- [GlossWell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWell-class.html)
+- [GlossDialBead](https://pub.dev/documentation/gloss_ui/latest/gloss_parts/GlossDialBead-class.html): The pearl knob at the end of a field that opens a list.
+- [GlossWell](https://pub.dev/documentation/gloss_ui/latest/gloss_ui/GlossWell-class.html): Rows in a hollow pressed into the porcelain.

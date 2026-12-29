@@ -115,5 +115,5 @@ The text of each, with its code in Brutalism, is at `https://wenkaifan0720.githu
 
 ## More in Brutalism
 
-- [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html)
-- [BrutalRule](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRule-class.html)
+- [BrutalBlock](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalBlock-class.html): A square panel with a thick rule: the card.
+- [BrutalRule](https://pub.dev/documentation/brutal_ui/latest/brutal_ui/BrutalRule-class.html): A line in the design system’s own thickness, across or down.

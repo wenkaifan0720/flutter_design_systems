@@ -156,12 +156,12 @@ The text of each, with its code in Adobe Spectrum, is at `https://wenkaifan0720.
 
 ## More in Adobe Spectrum
 
-- [SpectrumActionBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionBar-class.html)
-- [SpectrumContextualHelp](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumContextualHelp-class.html)
-- [SpectrumIllustratedMessage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumIllustratedMessage-class.html)
-- [SpectrumPixelLoader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPixelLoader-class.html)
-- [SpectrumPromptField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPromptField-class.html)
-- [SpectrumSelectBoxes](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSelectBoxes-class.html)
-- [SpectrumSliverPage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSliverPage-class.html)
-- [SpectrumStatusLight](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStatusLight-class.html)
-- [SpectrumStyle](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStyle-class.html)
+- [SpectrumActionBar](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumActionBar-class.html): A bar over the foot of a table that says how many rows are chosen and what can be done with them.
+- [SpectrumContextualHelp](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumContextualHelp-class.html): A small sign beside a name that opens a few words about it.
+- [SpectrumIllustratedMessage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumIllustratedMessage-class.html): A picture, a title and a line, for a page with nothing on it yet.
+- [SpectrumPixelLoader](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPixelLoader-class.html): A small picture of squares that says something is thinking or writing.
+- [SpectrumPromptField](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumPromptField-class.html): Where people write to an agent.
+- [SpectrumSelectBoxes](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSelectBoxes-class.html): Large boxes with a picture, to choose one or several of a few things.
+- [SpectrumSliverPage](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumSliverPage-class.html): What a page holds under its large name, in a column in the middle.
+- [SpectrumStatusLight](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStatusLight-class.html): A coloured dot before a word that says how something stands.
+- [SpectrumStyle](https://pub.dev/documentation/spectrum_ui/latest/spectrum_ui/SpectrumStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.

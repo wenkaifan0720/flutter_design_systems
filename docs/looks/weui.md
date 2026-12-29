@@ -159,11 +159,11 @@ The text of each, with its code in WeUI, is at `https://wenkaifan0720.github.io/
 
 ## More in WeUI
 
-- [WeHost](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeHost-class.html)
-- [WeIcon](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeIcon-class.html)
-- [WePage](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WePage-class.html)
-- [WeRadio](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRadio-class.html)
-- [WeSliverAppBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverAppBar-class.html)
-- [WeSliverListGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverListGroup-class.html)
-- [WeSliverPage](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverPage-class.html)
-- [WeStyle](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeStyle-class.html)
+- [WeHost](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeHost-class.html): Gives an app with an app widget of its own what WeApp gives its pages.
+- [WeIcon](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeIcon-class.html): One of WeUI’s icons in the size and colour of the words round it.
+- [WePage](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WePage-class.html): A page for a router’s list of pages.
+- [WeRadio](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeRadio-class.html): One of a group of choices, with a green tick when it is chosen.
+- [WeSliverAppBar](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverAppBar-class.html): A bar that stays while the page scrolls under it.
+- [WeSliverListGroup](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverListGroup-class.html): A long list on a white card that builds only the rows in view.
+- [WeSliverPage](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeSliverPage-class.html): What a page holds under its bar, in a column in the middle.
+- [WeStyle](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.

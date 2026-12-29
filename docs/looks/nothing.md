@@ -109,7 +109,7 @@ The text of each, with its code in Nothing OS, is at `https://wenkaifan0720.gith
 
 ## More in Nothing OS
 
-- [NothingDotPicture](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDotPicture-class.html)
-- [NothingSliverAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverAppBar-class.html)
-- [NothingSliverPage](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverPage-class.html)
-- [NothingStyle](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingStyle-class.html)
+- [NothingDotPicture](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingDotPicture-class.html): A small picture made of dots, for an empty page.
+- [NothingSliverAppBar](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverAppBar-class.html): A page’s large name, which shrinks into the bar as the page scrolls.
+- [NothingSliverPage](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingSliverPage-class.html): What a page holds under that bar, in a column in the middle.
+- [NothingStyle](https://pub.dev/documentation/nothing_ui/latest/nothing_ui/NothingStyle-class.html): How one part looks: its fill, corners, padding and text, state by state.

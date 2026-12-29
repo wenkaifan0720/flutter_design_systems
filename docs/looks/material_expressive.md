@@ -114,5 +114,5 @@ The text of each, with its code in Material 3 Expressive, is at `https://wenkaif
 
 ## More in Material 3 Expressive
 
-- [ExpressiveMaterialShapeBorder](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMaterialShapeBorder-class.html)
-- [ExpressiveShapes](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveShapes-class.html)
+- [ExpressiveMaterialShapeBorder](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveMaterialShapeBorder-class.html): One of Material’s shapes as a border, to clip a picture with.
+- [ExpressiveShapes](https://pub.dev/documentation/material_expressive_ui/latest/material_expressive_ui/ExpressiveShapes-class.html): The corners of a theme, from none to full.

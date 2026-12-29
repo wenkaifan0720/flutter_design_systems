@@ -119,5 +119,5 @@ The text of each, with its code in Ledger, is at `https://wenkaifan0720.github.i
 
 ## More in Ledger
 
-- [LedgerSeal](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSeal-class.html)
-- [LedgerMonthRule](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthRule-class.html)
+- [LedgerSeal](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerSeal-class.html): A milled stamp, pressed slightly off square.
+- [LedgerMonthRule](https://pub.dev/documentation/ledger_ui/latest/ledger_ui/LedgerMonthRule-class.html): The dark rule where a register runs back into an earlier month.

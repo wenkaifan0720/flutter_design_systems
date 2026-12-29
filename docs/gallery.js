@@ -31,12 +31,12 @@ function showGallery() {
   for (const credit of credits) credit.hidden = credit.dataset.style !== preset;
   const app = new URL('../../stint/', location.href);
   app.search = new URLSearchParams(options);
-  document.querySelector('#gallery-stint').href = withReaderMode(app);
+  document.querySelector('#gallery-stint').href = withReaderMode(lightOrDark(app));
   for (const [index, frame] of pairs.entries()) {
     const url = examplesOf(directory.selectedOptions[0]);
     const settings = {stint:id, preset:index ? preset : 'default', palette, theme};
     const box = boxOf(frame);
-    Object.assign(settings, Object.fromEntries(new URLSearchParams(box.dataset.view)), {device: 'phone', phone: '1', keyboard: '0'});
+    Object.assign(settings, Object.fromEntries(new URLSearchParams(box.dataset.view)), {device: 'phone', phone: '1', keyboard: 'none'});
     for (const [key, value] of Object.entries(settings)) url.searchParams.set(key, value);
     if (readerMode) url.searchParams.set('a11y', '1');
     if (frame.src !== url.href) {

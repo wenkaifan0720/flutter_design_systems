@@ -5,12 +5,17 @@ import 'package:ui_core/ui_core.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
 /// dark screens with a cyan accent).
-const RawNamedPalette standard = TermThemeData.defaultPalette;
+const RawNamedPalette standard = RawNamedPalette(
+  id: 'standard',
+  label: 'Standard',
+  swatches: [Color(0xFF0B6870), Color(0xFFF6F3EB)],
+  darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
+);
 
 /// `harbor`: a navy screen with a blue accent.
 const RawNamedPalette harbor = RawNamedPalette(
   id: 'harbor',
-  label: 'harbor',
+  label: 'Harbour',
   swatches: [Color(0xFF1F55B8), Color(0xFFF3F2F9)],
   darkSwatches: [Color(0xFF7FA9F5), Color(0xFF151B29)],
 );
@@ -18,7 +23,7 @@ const RawNamedPalette harbor = RawNamedPalette(
 /// `dusk`: a plum screen with a magenta accent.
 const RawNamedPalette dusk = RawNamedPalette(
   id: 'dusk',
-  label: 'dusk',
+  label: 'Dusk',
   swatches: [Color(0xFF8A3399), Color(0xFFFAF1F6)],
   darkSwatches: [Color(0xFFD195E6), Color(0xFF221824)],
 );
@@ -26,7 +31,7 @@ const RawNamedPalette dusk = RawNamedPalette(
 /// `mono`: one ink, as a monochrome terminal draws.
 const RawNamedPalette mono = RawNamedPalette(
   id: 'mono',
-  label: 'mono',
+  label: 'Mono',
   swatches: [Color(0xFF1D1E21), Color(0xFFF6F3EB)],
   darkSwatches: [Color(0xFFD9DCE1), Color(0xFF0E1013)],
 );
@@ -34,7 +39,7 @@ const RawNamedPalette mono = RawNamedPalette(
 /// `phosphor`: one green ink.
 const RawNamedPalette phosphor = RawNamedPalette(
   id: 'phosphor',
-  label: 'phosphor',
+  label: 'Phosphor',
   swatches: [Color(0xFF0D4D20), Color(0xFFEFF5EA)],
   darkSwatches: [Color(0xFFABEBAF), Color(0xFF0B110B)],
 );
@@ -42,7 +47,7 @@ const RawNamedPalette phosphor = RawNamedPalette(
 /// `amber`: one amber ink.
 const RawNamedPalette amber = RawNamedPalette(
   id: 'amber',
-  label: 'amber',
+  label: 'Amber',
   swatches: [Color(0xFF653E00), Color(0xFFFFF1E6)],
   darkSwatches: [Color(0xFFFFB149), Color(0xFF160E06)],
 );
@@ -65,6 +70,7 @@ TermThemeData termPaletteTheme(RawNamedPalette palette, Brightness brightness) {
   TermThemeData of(TermPalette screen, TermAnsi accent) =>
       TermThemeData.from(screen, brightness: brightness, accentSlot: accent);
   return switch (palette.id) {
+    'standard' => TermThemeData.of(brightness),
     'harbor' => of(
       _screen(
         own,

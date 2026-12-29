@@ -137,5 +137,5 @@ The text of each, with its code in Minimal, is at `https://wenkaifan0720.github.
 
 ## More in Minimal
 
-- [MinimalKitPanel](https://pub.dev/documentation/minimal_ui/latest/minimal_parts/MinimalKitPanel-class.html)
-- [MinimalCodeBlock](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCodeBlock-class.html)
+- [MinimalKitPanel](https://pub.dev/documentation/minimal_ui/latest/minimal_parts/MinimalKitPanel-class.html): The floating panel that menus and popovers stand on.
+- [MinimalCodeBlock](https://pub.dev/documentation/minimal_ui/latest/minimal_ui/MinimalCodeBlock-class.html): A block of code, a command or a key, with a button that copies it.

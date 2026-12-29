@@ -115,5 +115,5 @@ The text of each, with its code in Sketch, is at `https://wenkaifan0720.github.i
 
 ## More in Sketch
 
-- [SketchDecoration](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDecoration-class.html)
-- [SketchFrame](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFrame-class.html)
+- [SketchDecoration](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchDecoration-class.html): What the pencil draws for one part: paper, hatching and line.
+- [SketchFrame](https://pub.dev/documentation/sketch_ui/latest/sketch_ui/SketchFrame-class.html): A pencil frame round its child.
