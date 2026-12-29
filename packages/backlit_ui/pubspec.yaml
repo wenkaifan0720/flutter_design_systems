@@ -2,7 +2,7 @@ name: backlit_ui
 description: >-
   Flutter controls lit from behind: panels in front of a wall with a lamp behind them, and openings in the wall with
   the light inside. Dark and light, for phone, web and desktop.
-version: 0.3.0
+version: 0.3.1
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/backlit/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/backlit_ui

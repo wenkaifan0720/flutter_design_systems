@@ -1,3 +1,8 @@
+## 0.3.1
+
+- Backlit is discontinued and gets no new versions. This one is 0.3.0 with a README that says so; it goes on working
+  with ui_core 3.
+
 ## 0.3.0
 
 - `namedRanges` on `BacklitCalendar.range` and `BacklitDateRangePicker`: ranges to choose by their names, "Last 7
