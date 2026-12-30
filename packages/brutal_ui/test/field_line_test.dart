@@ -54,6 +54,7 @@ void _test(BrutalThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'brutal_ui'),
     app: (child) => BrutalApp(theme: theme(), home: child),
+    border: theme().borderWidth,
     // A button is the field's end piece, as high as the field inside its edge.
     onEdge: const {
       'text field with a button',

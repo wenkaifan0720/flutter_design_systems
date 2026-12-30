@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
+  outline was as high as the line of text, 24 px.
+
 ## 5.9.0
 
 ### Added
