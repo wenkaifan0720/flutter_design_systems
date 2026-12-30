@@ -5,6 +5,8 @@
 // - keyboard, search, narrow: a field brings the keyboard up, its keys type, and leaving the field takes it down.
 // - switch: the Keyboard switch and the address say whether it is up, and bring it up without a field too.
 // - island: the signs make room for the island that HyperOS grows.
+import {PATIENCE_MS} from './browser_check.mjs';
+
 const SCREEN = {width: 402, height: 874};
 const KEYS_TOP = 546;
 const LOOK = 'frosted';
@@ -15,10 +17,10 @@ const app = page => page.frameLocator('#study iframe');
 // Waits until the app has built what a screen reader reads, and drawn its first pictures: it can take no touch before,
 // and without a graphics card they take seconds.
 const ready = async page => {
-  await app(page).locator('flt-semantics[role="button"]').first().waitFor({state: 'attached', timeout: 60000});
+  await app(page).locator('flt-semantics[role="button"]').first().waitFor({state: 'attached'});
   await app(page).locator('body').evaluate(() => new Promise(drawn => {
     requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(drawn)));
-  }), null, {timeout: 60000});
+  }));
 };
 
 // Whether the Keyboard switch is on, and whether the address has it.
@@ -285,8 +287,7 @@ export const phoneParts = (browser, base, told) => Object.entries(parts).map(([n
     const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
     contexts.push(context);
     const page = await context.newPage();
-    // Several pages load beside each other.
-    page.setDefaultTimeout(60000);
+    page.setDefaultTimeout(PATIENCE_MS);
     await page.addInitScript(() => {
       window.keyboardAt = 0;
       addEventListener('stint-phone', event => {
