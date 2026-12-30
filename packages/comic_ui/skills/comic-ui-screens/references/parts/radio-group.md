@@ -28,7 +28,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String label`: The label.
 - `Widget? noteWidget`: The note as a widget, shown in place of `note`.
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.
-- `String? note`: A quieter text below the label.
+- `String? note`: A quieter text below the label, which a screen reader reads as a hint.
 - `Widget? leading`: Something before the label, such as a few colours.
 - `bool enabled = true`: Whether it can be selected.
 

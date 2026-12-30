@@ -1,3 +1,16 @@
+## 5.13.0
+
+### Fixed
+
+- A screen reader reads the note of a `ComicRadio` and of a `ComicChoice` as a hint. It read only the label.
+- A disabled action in a `ComicActionSheet` takes the border from the sheet's own style. It took the one from the theme's
+  `sheetStyle`.
+- The list of a `ComicMentions` has the corners of its style. They were always 16.
+- A `ComicThought` with a style keeps its capital letters.
+- `ComicAreaChart` and `ComicBarChart` have a `style`, as `ComicLineChart` has.
+- A `ComicButton` with `isDestructiveAction` takes the theme's `buttonStyle`, as every button with an outline does. It
+  took `filledButtonStyle`.
+
 ## 5.12.0
 
 ### Added
