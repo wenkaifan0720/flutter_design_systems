@@ -191,7 +191,9 @@ Widget _labelled(
         WePart(context, [WeTheme.of(context).listTileStyle], states),
         lead: after ? null : control,
         title: DefaultTextStyle.merge(
-          style: TextStyle(color: part.look.foregroundColor),
+          style: (part.look.textStyle ?? const TextStyle()).copyWith(
+            color: part.look.foregroundColor,
+          ),
           child: label,
         ),
         end: after ? control : null,
@@ -293,8 +295,7 @@ class WeCheckbox extends StatelessWidget {
   /// mark.
   ///
   /// Uses only this, `backgroundColor`, `sideColor`, `foregroundColor`,
-  /// `textStyle` and `mouseCursor`. In a row of a list `textStyle` has no
-  /// effect.
+  /// `textStyle` and `mouseCursor`.
   final WeStyle? style;
 
   bool? get _next => switch (value) {
@@ -389,7 +390,8 @@ class WeRadio<T> extends StatelessWidget {
   /// mark.
   ///
   /// Doesn't use `iconSize`, `padding` and `minimumSize`. In a row of a list
-  /// only the colour of the text, `iconColor` and `mouseCursor` have an effect.
+  /// only `foregroundColor`, `textStyle`, `iconColor` and `mouseCursor` have an
+  /// effect.
   final WeStyle? style;
 
   @override

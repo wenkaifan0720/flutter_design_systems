@@ -116,9 +116,11 @@ class WeTagInput<T extends Object> extends StatefulWidget {
   /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
-  /// The style of the tags, over [WeThemeData.chipStyle].
+  /// The style of the tags, over `foregroundColor`, `textStyle` and
+  /// `iconColor` of [WeThemeData.chipStyle].
   ///
-  /// Uses only `foregroundColor`, `textStyle` and `iconColor`.
+  /// Uses only these, `backgroundColor`, the border, `borderRadius`, `shadows`
+  /// and `padding`.
   final WeStyle? tagStyle;
 
   /// The style of the list, over [WeThemeData.menuStyle].
@@ -260,10 +262,7 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
   }) {
     final part = WePart(
       context,
-      [
-        for (final layer in [widget.tagStyle, WeTheme.of(context).chipStyle])
-          weItemStyle(layer),
-      ],
+      [widget.tagStyle, weItemStyle(WeTheme.of(context).chipStyle)],
       {
         if (focused) WidgetState.focused,
         if (!widget.enabled) WidgetState.disabled,
@@ -275,7 +274,7 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
         WeFace(fill: c.fill, radius: part.corners.tag, focus: focused),
       ),
       child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 8),
+        padding: part.padding(const EdgeInsetsDirectional.only(start: 8)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
