@@ -1,3 +1,20 @@
+## 3.23.0
+
+### Added
+
+- `RawWidgetsLocalizations` has 51 more texts, in all 30 languages: names that a screen reader says, such as
+  `breadcrumbLabel` and `paginationLabel`, the texts of buttons, such as `sendButtonLabel` and `removeForLabel`, the
+  hints of fields, such as `messageFieldHint`, states, such as `unreadLabel` and `noDataLabel`, and counts, such as
+  `nightCountLabel` ("3 nights") and `relativeDayLabel` ("3 days ago"). Several packages had them in English only. If
+  your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
+- `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
+  it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+
+### Fixed
+
+- In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
+  "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
+
 ## 3.22.0
 
 ### Added

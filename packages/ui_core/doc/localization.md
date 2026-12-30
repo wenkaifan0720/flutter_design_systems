@@ -29,7 +29,8 @@ A design system supplies its own Material and Cupertino text in the app's langua
 `cupertino_ui`, whose words are types of their own, and loads them itself. A locale ui_core does not speak gets English. For a language of your own, or
 words of your own, extend `DefaultRawWidgetsLocalizations`, override the words you translate, and add a delegate for
 your subclass to `localizationsDelegates`; a word added in a later version then stays English until you
-translate it. A date or time picker's title (`datePickerHelpText`, `timePickerDialHelpText`) is read through
+translate it. The texts that only your design system has go into a table of its own, which `RawTranslations.of` reads in the
+app's language. A date or time picker's title (`datePickerHelpText`, `timePickerDialHelpText`) is read through
 `RawPickerWords` and overridden in the same subclass. A date range picker's words, a time picker's others, a popup
 menu's and a scrim's names and the weekdays' narrow names (`formatNarrowWeekday`: S M T W T F S) are
 `RawWidgetsLocalizations`' own, under `MaterialLocalizations`' names; Material's short date (`formatShortDate`, "Nov 9,
