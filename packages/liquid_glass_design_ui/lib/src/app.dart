@@ -22,6 +22,7 @@ import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
+import 'stops.dart';
 import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
@@ -1647,7 +1648,7 @@ class _PageMovesState extends State<_PageMoves> {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: spreadGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
                     colors: [

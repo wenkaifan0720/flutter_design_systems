@@ -7,6 +7,7 @@ import 'page.dart';
 import 'page_beneath.dart';
 import 'programs.dart';
 import 'slab.dart' show wayUp;
+import 'stops.dart';
 import 'strips.dart' show PageLook;
 
 /// How what scrolls under a bar at the top is veiled, as iOS's `scrollEdgeEffectStyle`.
@@ -289,7 +290,12 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   static const _over = 8.0;
 
   // What the soft veil's share at each point down the band makes of [color], as a gradient's colours and stops.
-  (List<Color>, List<double>) _thinning(
+  static final _melting = spreadStops(const [
+    Color(0xFF000000),
+    Color(0x00000000),
+  ]);
+
+  ({List<Color> colors, List<double>? stops}) _thinning(
     Color Function(double share, double d) color,
   ) {
     final h = _rect.height, top = _rect.top - _footAt;
@@ -307,7 +313,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       colors.add(color(share, d));
       stops.add(((d - top) / h).clamp(0.0, 1.0));
     }
-    return (colors, stops);
+    return spreadStops(colors, stops);
   }
 
   @override
@@ -385,9 +391,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     final paint = Paint();
     if (flat) {
       // With less transparency or more contrast, as measured: all but flat under a veil from .9 to .82.
-      paint.shader = ui.Gradient.linear(
-        to.topCenter,
-        to.bottomCenter,
+      final (:colors, :stops) = spreadStops(
         [
           for (final (light, night) in const [
             (.9, .87),
@@ -398,8 +402,14 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         ],
         const [0, .6, 1],
       );
+      paint.shader = ui.Gradient.linear(
+        to.topCenter,
+        to.bottomCenter,
+        colors,
+        stops,
+      );
     } else if (_soft) {
-      final (colors, stops) = _thinning(
+      final (:colors, :stops) = _thinning(
         (share, _) => color.withValues(alpha: _cover * share),
       );
       paint.shader = ui.Gradient.linear(
@@ -498,7 +508,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         if (wide != null) {
           // The near blur is as thin as the wide one under it is strong.
           const room = GlassScrollEdge.beyond + _over;
-          final (colors, stops) = _thinning(
+          final (:colors, :stops) = _thinning(
             (share, d) => Color.fromRGBO(
               0,
               0,
@@ -534,7 +544,8 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
               ..shader = ui.Gradient.linear(
                 Offset(0, _footAt - _over),
                 Offset(0, _rect.bottom),
-                const [Color(0xFF000000), Color(0x00000000)],
+                _melting.colors,
+                _melting.stops,
               ),
           )
           ..restore();

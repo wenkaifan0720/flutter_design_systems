@@ -39,6 +39,7 @@ import 'run.dart' show CriticalSpring, Eased, Moves;
 import 'scaled.dart';
 import 'sizes.dart';
 import 'slab.dart' show wayUp;
+import 'stops.dart';
 import 'strips.dart' show PageLook;
 import 'time_field.dart';
 import 'tone.dart';
@@ -1417,7 +1418,7 @@ class _Wheels extends StatelessWidget {
   static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
-  static LinearGradient _fading((double, double) fade) => LinearGradient(
+  static LinearGradient _fading((double, double) fade) => spreadGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: const [
@@ -3622,7 +3623,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           knob: value,
                           track: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: spreadGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: [
@@ -3855,7 +3856,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                   ),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
+                                      gradient: spreadGradient(
                                         begin: AlignmentDirectional.centerStart,
                                         end: AlignmentDirectional.centerEnd,
                                         colors: [

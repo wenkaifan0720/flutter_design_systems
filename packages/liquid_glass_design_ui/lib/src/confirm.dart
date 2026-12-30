@@ -14,6 +14,7 @@ import 'ring.dart';
 import 'run.dart' show Moves;
 import 'shade.dart';
 import 'sizes.dart';
+import 'stops.dart';
 import 'swap.dart';
 import 'tone.dart' show GlassWords;
 import 'tones.dart';
@@ -487,7 +488,7 @@ class _LitState extends State<_Lit> with SingleTickerProviderStateMixin {
                         wide,
                         box.height,
                       );
-                  return LinearGradient(
+                  return spreadGradient(
                     colors: [widget.color, widget.light, widget.color],
                   ).createShader(band.shift(box.topLeft));
                 },

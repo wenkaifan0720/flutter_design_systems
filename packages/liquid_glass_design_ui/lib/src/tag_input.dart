@@ -13,6 +13,7 @@ import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'glass.dart';
 import 'hover.dart' show presentsAsDesktop;
 import 'sizes.dart';
+import 'stops.dart';
 import 'suggestions.dart';
 import 'tones.dart';
 
@@ -347,7 +348,7 @@ class _StripState extends State<_Strip> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (box) => LinearGradient(
+      shaderCallback: (box) => spreadGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: const [Color(0x00000000), Color(0xFF000000)],

@@ -22,6 +22,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'scaled.dart';
 import 'sizes.dart';
+import 'stops.dart';
 import 'style.dart';
 import 'tones.dart';
 
@@ -1006,7 +1007,7 @@ class _SwitchTrack extends CustomPainter {
     final paint = Paint(), box = Offset.zero & size;
     if (change.isAnimating) {
       const steps = 6;
-      paint.shader = LinearGradient(
+      paint.shader = spreadGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: [for (var i = 0; i <= steps; i++) _at(i / steps)],

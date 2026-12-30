@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'slab.dart' show wayUp;
+import 'stops.dart';
 import 'strips.dart' show PageLook;
 
 /// A picture that runs on under the glass beside it, as iOS's background extension effect: [child] keeps out of the padding at its sides,
@@ -415,11 +416,15 @@ class _CopyLayer extends PaneLayer implements SeesUnfaded {
 
   static Shader _ramp(Offset out, double from, double to) =>
       _ramps.putIfAbsent((out, from, to), () {
-        const colours = [Color(0x00000000), Color(0xFF000000)];
         // A corner: by the distance from the nearer of its two edges, which is the larger way out.
-        return out.dx != 0 && out.dy != 0
-            ? ui.Gradient.radial(Offset.zero, to, colours, [from / to, 1])
-            : ui.Gradient.linear(out * from, out * to, colours);
+        final corner = out.dx != 0 && out.dy != 0;
+        final (:colors, :stops) = spreadStops(const [
+          Color(0x00000000),
+          Color(0xFF000000),
+        ], corner ? [from / to, 1] : null);
+        return corner
+            ? ui.Gradient.radial(Offset.zero, to, colors, stops)
+            : ui.Gradient.linear(out * from, out * to, colors, stops);
       });
 
   // Without the page's pictures, or over a view of the system's: the page there mirrored into each strip, blurred once.

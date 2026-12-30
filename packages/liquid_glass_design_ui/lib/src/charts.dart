@@ -11,6 +11,7 @@ import 'glass.dart' show GlassScope, GlassShape, accentTone;
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'stops.dart';
 import 'tones.dart';
 
 // Charts as iOS 27 draws Swift Charts' marks. Charts are what a page shows, not glass: Apple's are drawn on the page, and a glass callout
@@ -2255,7 +2256,7 @@ class _MarksPainter extends CustomPainter {
           ..close();
         final paint = Paint()..color = color;
         if (kind == _Kind.sparkArea) {
-          paint.shader = LinearGradient(
+          paint.shader = spreadGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
