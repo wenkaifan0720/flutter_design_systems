@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';
 
-void main() => runApp(
-  const TermApp(
-    home: TermScreen(
-      title: Text('Books'),
-      body: TermListTile(title: Text('Middlemarch')),
-    ),
-  ),
-);
+void main() => runApp(const TermApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => TermScreen(
+    title: const Text('Books'),
+    body: const TermListTile(title: Text('Middlemarch')),
+    actions: [
+      TermButton.filled(
+        label: const Text('Add a book'),
+        onPressed: () => showTermToast(context, message: 'Added'),
+      ),
+    ],
+  );
+}
 ```
 
 `TermApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

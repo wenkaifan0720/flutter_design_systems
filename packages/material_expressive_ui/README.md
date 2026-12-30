@@ -49,14 +49,21 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
-void main() => runApp(
-  const ExpressiveApp(
-    home: ExpressiveScaffold(
-      topBar: ExpressiveAppBar(title: Text('Books')),
-      body: ExpressiveListTile(title: Text('Middlemarch')),
+void main() => runApp(const ExpressiveApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => ExpressiveScaffold(
+    topBar: const ExpressiveAppBar(title: Text('Books')),
+    body: const ExpressiveListTile(title: Text('Middlemarch')),
+    footer: ExpressiveFilledButton(
+      onPressed: () => showExpressiveSnackBar(context, 'Added'),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `ExpressiveApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your

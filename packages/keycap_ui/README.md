@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
 
-void main() => runApp(
-  const KeycapApp(
-    home: KeycapScreen(
-      topBar: KeycapAppBar(title: Text('Books')),
-      body: KeycapListGroup(children: [KeycapListTile(title: Text('Middlemarch'))]),
+void main() => runApp(const KeycapApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => KeycapScreen(
+    topBar: const KeycapAppBar(title: Text('Books')),
+    body: const KeycapListGroup(
+      children: [KeycapListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: KeycapButton.accent(
+      onPressed: () => showKeycapToast(context, const Text('Added')),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 `KeycapApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

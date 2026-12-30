@@ -51,20 +51,31 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
-void main() => runApp(
-  const OneApp(
-    home: OneScreen(
-      appBar: OneSliverAppBar(title: Text('Books')),
-      slivers: [
-        SliverToBoxAdapter(
-          child: OneListGroup(
-            children: [OneListTile(title: Text('Middlemarch'))],
-          ),
+void main() => runApp(const OneApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => OneScreen(
+    appBar: const OneSliverAppBar(title: Text('Books')),
+    slivers: const [
+      SliverToBoxAdapter(
+        child: OneListGroup(
+          children: [OneListTile(title: Text('Middlemarch'))],
+        ),
+      ),
+    ],
+    foot: OneFootButtons(
+      children: [
+        OneButton.primary(
+          onPressed: () => showOneToast(context, const Text('Added')),
+          child: const Text('Add a book'),
         ),
       ],
     ),
-  ),
-);
+  );
+}
 ```
 
 `OneApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';
 
-void main() => runApp(
-  const BrutalApp(
-    home: BrutalScreen(
-      topBar: BrutalAppBar(title: Text('Books')),
-      body: BrutalListGroup(children: [BrutalListTile(title: Text('Middlemarch'))]),
+void main() => runApp(const BrutalApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => BrutalScreen(
+    topBar: const BrutalAppBar(title: Text('Books')),
+    body: const BrutalListGroup(
+      children: [BrutalListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: BrutalButton.filled(
+      onPressed: () => showBrutalToast(context, 'Added'),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 `BrutalApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:
