@@ -1,5 +1,4 @@
 # Contributing
-- Check that a page's previews come from a slow server, too: `node site/tool/slow_server_test.mjs` against the served build. The previews of a page load their look in turn, the one in sight first; the check answers late, not at all, and with an error.
 
 Issues are welcome. For a bug, give the smallest code that shows it, what you expected, the package's version, the
 Flutter version (`flutter --version`) and the platform. For an idea, say what the app needs it for.

@@ -4,16 +4,40 @@ Stint follows a five-person design studio through a work week. Each design syste
 
 To build Stint in another design system, follow the [contributor guide](CONTRIBUTING.md).
 
-Each directory is a member of the site's Flutter workspace. Run `flutter pub get` in `site/`. From a look directory such as `minimal_ui`, run `flutter run -d chrome`. Run `flutter test` from a look directory or `stint_core` to check its tests. An edition's tests are one file, `test/stint_test.dart`; `--plain-name "walk:"` runs one of its parts. What they ask is in [CONTRIBUTING.md](CONTRIBUTING.md#the-shared-checks). The [documentation site](../README.md) builds all available editions into its app switcher.
+Each folder here is an app of the site's workspace: `stint_core` holds the model, the words and the shared pages, the others
+Stint in one design system each. The [documentation site](../README.md) shows them all.
 
-## Checks
+## Run and check
 
-Run `bash site/tool/stint_gate.sh` before building or reviewing Stint. It runs strict analysis and every Stint test suite, two beside each other; with the names of editions it runs theirs. CI runs it in shares of about the same length, by the times in `site/tool/stint_times.txt`, whenever `site/` changes.
+Every other guide leads here. From `site/`, once: `flutter pub get`. Then, from the folder of a design system:
 
-## Check the page round it
+```sh
+flutter run -d chrome
+flutter test
+```
 
-`node site/tool/stint_page_test.mjs` checks on the built site what the settings of the Stint page do with the app. The head of
-`site/tool/browser_check.mjs` says how to install its browser and which options it has.
+The tests of a design system are one file, `test/stint_test.dart`; `flutter test --plain-name "walk:"` runs one of its
+parts. [What they ask](CONTRIBUTING.md#the-shared-checks).
+
+This is what GitHub runs in shares whenever `site/` changes: strict analysis, the tests of `stint_core` and of every design
+system, what is asked of all of them alike, and the tests of the examples. After a change to one design system, name it.
+
+```sh
+bash site/tool/stint_gate.sh
+bash site/tool/stint_gate.sh gloss_ui
+```
+
+The page round the app, its settings and the drawn phone are checked in a browser, on the built site
+([how](../CONTRIBUTING.md#check-the-site)).
+
+What no test sees, look at yourself, at 390, 800 and 1440, light and dark, in English and Arabic, at 100% and 200% text:
+
+- By keyboard alone: open and close a menu, find something with Ctrl/Cmd–K, change a task and save it.
+- With a screen reader: names, choices, the figures of a chart, what is wrong with a field.
+- Search for something that isn't there. Filter, sort, pick several tasks, delete them and take it back.
+- Change a task on a phone, make the window wide, then save. Enter time, and see the week and its total follow.
+- `?page=tasks&state=error` and Retry; `state=empty`; `state=loading`.
+- Another language, another appearance, both answers to Sign out.
 
 ## Embedding an edition
 

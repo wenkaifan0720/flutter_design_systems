@@ -78,12 +78,32 @@ bash site/tool/build.sh
 python3 site/tool/serve.py
 ```
 
-Open `http://127.0.0.1:8000/docs/<component>/`. The build resolves dependencies, generates the site and example routes, and compiles the Flutter app. For a prose or parameter edit, run `dart site/tool/generate.dart` to refresh the pages; it reads the packages the last build resolved. Rebuild after editing Dart examples or adding routes. For Flutter hot reload, run the generator first, then run `flutter run -d chrome` from `site/examples/` and open `/#/<look>/<component>/<example>` on its local server.
+Open `http://127.0.0.1:8000/docs/<component>/`. After a change to a text or a parameter, `bash site/tool/build.sh --pages` is enough; after one to an example, build again. For hot reload, run `dart site/tool/generate.dart`, then `flutter run -d chrome` in `site/examples/`, and open `/#/<look>/<component>/<example>`.
 
-- Run `dart format site/examples/lib/components/<component>` and `dart analyze --fatal-infos site` after generation. Commit the component folder. Route tables and build output are generated locally.
-- Switch through every look on the page. Try the action in Preview, open Code, and check that Copy code matches the entire example. Open preview should show the same example at native size.
-- Check that every example fits its frame, at rest and opened, in every look, in a browser 1440, 1280 and 1024 px wide and on a phone: `node site/tool/preview_fit_test.mjs --widths 1440,1280,1024,phone` against the served build (`browser_check.mjs` says how to install the browser it drives, and the options that every check has: `--looks gloss` looks at one design system alone). It names each look, page and width whose example is taller than its frame, or whose opened part its frame cuts. CI runs it at each page's tightest width whenever `site/` changes, on the packages in this repository while any of them isn't released yet.
-- After a change to what a part of Liquid Glass draws, run `node site/tool/warm_up_test.mjs` against the served build (its header says how). It opens every example and Stint as a phone does and names the shaders they ask for that the package doesn't make ahead. An iPhone's browser pauses for up to a third of a second for each.
-- After a change to `programs_ahead.js` of Liquid Glass, run `node site/tool/programs_ahead_test.mjs --app` against the package's built example, on a Mac (its header says how). It compares what WebGL answers and draws in WebKit with and without that script, and the example too, also where the script is refused. CI runs it on the latest stable Flutter as well, where it says when a new engine doesn't fit the script, or no longer needs it.
-- Check Desktop at 1440px and 1024px browser widths and Phone at its fixed 390px width. Both previews render at native size. Try light and dark mode, LTR and RTL, and 100% and 200% text. Check long labels, focus indicators and overlays at the narrow size.
-- Operate each present example with the keyboard. Check traversal, activation or selection and, for overlays, dismissal and return of focus. Check with a screen reader that names, roles, values and state changes describe what happened: turn on Screen reader mode, the second stop of the Tab key on every page (`?a11y=1`), which builds every preview's accessibility tree up front, as Flutter's own "Enable accessibility" button does for one preview. A browser accessibility tree also helps localize a missing role or name.
+- Run `dart format site/examples/lib/components/<component>` and `dart analyze --fatal-infos site`. Commit the component's folder: route tables and builds are made on each computer.
+- Go through every look on the page. Try what the text says, and check that Copy code copies the whole example.
+- Try Desktop and Phone, light and dark, LTR and RTL, 100% and 200% text. Look for long labels, focus marks and what opens.
+- Use each example by keyboard: moving, choosing, closing, and where the focus is afterwards. With a screen reader, check names, values and what is said of a change: Screen reader mode, the second stop of Tab on every page (`?a11y=1`), builds every preview's accessibility tree.
+
+## Check the site
+
+The browser checks read the built site. GitHub runs them whenever `site/` changes, all but `warm_up_test.mjs`. Each says at its head what it looks for, and `browser_check.mjs` which options they share. One more runs [before the docs go live](README.md#put-it-live).
+
+```sh
+npm --prefix site/tool install
+npx --prefix site/tool playwright-core install chromium-headless-shell
+python3 site/tool/serve.py &
+node site/tool/preview_fit_test.mjs --pages button
+```
+
+| After a change to | Run |
+| --- | --- |
+| an example, its height, a design system | `preview_fit_test.mjs` (`--looks`, `--pages`, `--widths 1440,1280,1024,phone`) |
+| the example of a menu | `menu_roles_test.mjs` |
+| a page, its script or its style | `page_layout_test.mjs`, `neighbours_test.mjs`, `preview_errors_test.mjs` |
+| Stint's page | `page_layout_test.mjs --pages stint,phone`, `stint_page_test.mjs`, `adjust_page_test.mjs` |
+| how the apps load | `slow_server_test.mjs`, `mixed_builds_test.mjs`, `phone_keyboard_test.mjs` |
+| a script in `examples/web/` | the check of the same name: `page_focus_test.mjs`, `modal_focus_test.mjs`, `keyboard_entry_test.mjs` |
+| what a design system draws | `drawing_cost_test.mjs` |
+| what Liquid Glass draws | `warm_up_test.mjs` as well |
+| `programs_ahead.js` of Liquid Glass | `programs_ahead_test.mjs --app`, on a Mac, with the package's built example |
