@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show Matrix4;
 
 import 'page_shadow.dart';
 import 'programs.dart';
+import 'stops.dart';
 
 /// One drawing, for a canvas of a pixel a point, and which of the package's shaders has to be loaded for it first. One that is `onPage` has
 /// other programs on the page itself than in a picture, so it is drawn there. Nothing of it shows: it is black taken from a colour, which
@@ -61,11 +62,9 @@ abstract final class WarmUp {
   static List<WarmUpDrawing> _elsewhere(ui.Image image) {
     const spot = ui.Rect.fromLTWH(0, 0, 8, 8);
     ui.Paint fill(ui.Color color) => ui.Paint()..color = color;
-    ui.Paint shade(ui.Color color) => ui.Paint()
-      ..shader = ui.Gradient.linear(spot.topLeft, spot.bottomLeft, [
-        color,
-        color,
-      ]);
+    ui.Paint shade(ui.Color color) =>
+        ui.Paint()
+          ..shader = _shade(spot.topLeft, spot.bottomLeft, [color, color]);
     void Function(ui.Canvas) layer(ui.Paint paint) =>
         (c) => c
           ..saveLayer(spot, paint)
@@ -373,11 +372,10 @@ abstract final class WarmUp {
     void edge(ui.Canvas c, double at) => c.drawRect(
       ui.Rect.fromLTWH(10 + at, 10, 18, 40),
       ui.Paint()
-        ..shader = ui.Gradient.linear(
-          ui.Offset(10 + at, 0),
-          ui.Offset(28 + at, 0),
-          const [ui.Color(0x00000000), ui.Color(0x06000000)],
-        ),
+        ..shader = _shade(ui.Offset(10 + at, 0), ui.Offset(28 + at, 0), const [
+          ui.Color(0x00000000),
+          ui.Color(0x06000000),
+        ]),
     );
 
     // A page that comes out of a card or a button, which is cut to its own outline on the way, a path.
@@ -414,7 +412,7 @@ abstract final class WarmUp {
       _large,
       ui.Paint()
         ..color = color
-        ..shader = ui.Gradient.linear(_large.topLeft, _large.bottomLeft, const [
+        ..shader = _shade(_large.topLeft, _large.bottomLeft, const [
           ui.Color(0xCCFFFFFF),
           ui.Color(0x00FFFFFF),
         ]),
@@ -487,12 +485,9 @@ abstract final class WarmUp {
           ui.RSuperellipse.fromRectAndRadius(box, const ui.Radius.circular(14)),
           ui.Paint()
             ..blendMode = ui.BlendMode.dstOver
-            ..shader = ui.Gradient.linear(
-              box.centerLeft,
-              box.centerRight,
-              [for (var i = 0; i <= 6; i++) ui.Color.fromARGB(1, i * 40, 0, 0)],
-              [for (var i = 0; i <= 6; i++) i / 6],
-            ),
+            ..shader = _shade(box.centerLeft, box.centerRight, [
+              for (var i = 0; i <= 6; i++) ui.Color.fromARGB(1, i * 40, 0, 0),
+            ]),
         )
         ..restore();
     }
@@ -1021,6 +1016,12 @@ abstract final class WarmUp {
       ..clipRSuperellipse(ui.RSuperellipse.fromRectAndRadius(to, _round));
     draw();
     c.restore();
+  }
+
+  // As all gradients here are: see [spreadStops].
+  static ui.Gradient _shade(ui.Offset from, ui.Offset to, List<ui.Color> of) {
+    final (:colors, :stops) = spreadStops(of);
+    return ui.Gradient.linear(from, to, colors, stops);
   }
 
   static void _words(ui.Canvas c, [ui.BlendMode? blend]) {
