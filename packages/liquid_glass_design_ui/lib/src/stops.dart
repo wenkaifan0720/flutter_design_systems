@@ -11,7 +11,17 @@ const gradientStops = 13;
 ({List<Color> colors, List<double>? stops}) spreadStops(
   List<Color> colors, [
   List<double>? stops,
-]) => kIsWeb ? moreStops(colors, stops) : (colors: colors, stops: stops);
+]) => kIsWeb
+    ? moreStops(colors, stops)
+    : (
+        colors: colors,
+        // An engine's gradient of more than two colours has to be told where they are.
+        stops: stops ?? (colors.length > 2 ? _even(colors.length) : null),
+      );
+
+List<double> _even(int count) => [
+  for (var i = 0; i < count; i++) i / (count - 1),
+];
 
 /// A [LinearGradient] with [spreadStops].
 LinearGradient spreadGradient({
@@ -35,10 +45,7 @@ LinearGradient spreadGradient({
   List<Color> colors, [
   List<double>? stops,
 ]) {
-  final to = [...colors],
-      at =
-          stops?.toList() ??
-          [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)];
+  final to = [...colors], at = stops?.toList() ?? _even(colors.length);
   while (to.length < gradientStops) {
     var widest = 0;
     for (var i = 1; i < at.length - 1; i++) {

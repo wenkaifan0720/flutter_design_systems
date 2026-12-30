@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:ui' as ui;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -24,27 +23,28 @@ import 'warm_up.dart';
 /// - A drawing leaves its pictures and shaders to the garbage collector.
 abstract final class Ahead {
   // The first page's: its words and fills, and the glass, which has to wait for its shaders.
-  static const _first = '26,820,268,380,812,892,193,609,817,206,836', _firstGlass = '284,288,290';
+  static const _first = '26,820,268,380,812,892,193,609,817,206,836',
+      _firstGlass = '284,288,290';
 
   // By need: what any first touch takes is made ahead and drawn before what comes later is begun.
   static const _dry = [
     '107,196,284,380,817,812,1,2,253,492,604,286,826,824,618,212,461,200,275,996,344,204,102,285,'
-    '362,916,458,106',
+        '362,916,458,106',
     '940,921,924,87,4,108,265,109,110,249,364,884,112,113,912,909,1100,151,149,115,930,894,998,27,'
-    '240,220,324,900,928,287,150,396',
+        '240,220,324,900,928,287,150,396',
     '137,205,898,224,227,203,148,830,934,270,353,564,147,875,133,280,908,225,226',
   ];
 
   // Each for good. An s has a soft shadow in it, a g the glass; it is drawn beside the page (o), on it (p), or on it in a layer (l).
   static const _real = [
     's276o,460l,66o,822o,812o,19o,188p,1o,1p,2p,2o,604o,604p,826o,826p,824o,824p,618p,212o,212p,'
-    '564l,200p,275p,997p,213p,204p,102p,618o,273l,997l,916o,461o,562p,106o,106p,g284l,g596p,g286l,'
-    'g286p,g285p,g285l',
+        '564l,200p,275p,997p,213p,204p,102p,618o,273l,997l,916o,461o,562p,106o,106p,g284l,g596p,g286l,'
+        'g286p,g285p,g285l',
     '145p,998l,894l,270l,270p,192l,192p,28p,s903o,49p,275o,213o,940o,926o,924o,366l,4o,45p,884p,'
-    '11p,22o,364o,884o,112o,113o,1101p,147o,149o,115o,930o,894o,998o,27o,214o,214p,220o,220p,324o,'
-    '324p,928o,1101l,61o,500l,62o,50p,g265p,g265l,g912p,g912l,g909p,g909l,g287l,g287p',
+        '11p,22o,364o,884o,112o,113o,1101p,147o,149o,115o,930o,894o,998o,27o,214o,214p,220o,220p,324o,'
+        '324p,928o,1101l,61o,500l,62o,50p,g265p,g265l,g912p,g912l,g909p,g909l,g287l,g287p',
     '204o,137o,137p,205p,896p,900p,224p,227p,203o,203p,148o,830o,830p,934o,270o,363l,21o,564p,147p,'
-    '875p,133o,133p,280o,280p,g908p,225o,225p,226o,226p',
+        '875p,133o,133p,280o,280p,g908p,225o,225p,226o,226p',
   ];
 
   // How many are made at a time. While the first page waits it is as many as a page would ask for; later few, as a phone that has too much to do
@@ -93,7 +93,9 @@ abstract final class Ahead {
     }
     final page = _page(), image = page.toImageSync(64, 64), all = _all(image);
     // The picture in them is made for good first: a dry pass would leave it empty, and it stays.
-    await _read(_drawing((c) => c.drawImage(image, ui.Offset.zero, ui.Paint())));
+    await _read(
+      _drawing((c) => c.drawImage(image, ui.Offset.zero, ui.Paint())),
+    );
 
     final still = Stopwatch()..start();
     var idle = 1000;
@@ -170,8 +172,8 @@ abstract final class Ahead {
     return true;
   }
 
-  // Whether the layer stands between the engine and the graphics card. Where nothing has been drawn yet it comes there with the first reading; where a
-  // frame was drawn before the layer was loaded, with the end of the next one.
+  // Whether the layer stands between the engine and the graphics card. It comes there with the first reading at the latest, also where frames were
+  // drawn before it was loaded.
   static Future<bool> _there() async {
     if (!may || !await layer.bring()) return false;
     if (!layer.on) await _read(_drawing((_) {}), dry: true);

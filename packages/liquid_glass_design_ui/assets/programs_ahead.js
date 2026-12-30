@@ -45,13 +45,22 @@
     g.ahead = state.on = true;
     install(g, canvas);
   };
-  // One that was there before: found as its first frame ends. What it has made is done, and what is set in it is asked for.
-  const capture = OffscreenCanvas.prototype.transferToImageBitmap;
-  OffscreenCanvas.prototype.transferToImageBitmap = function () {
-    if (!state.on) take(getContext.call(this, 'webgl2'), this);
-    if (!state.on) return capture.call(this);
+  // One that was there before: found as a frame ends. What it has made is done, and what is set in it is asked for.
+  const capture = OffscreenCanvas.prototype.transferToImageBitmap, read = WebGL2RenderingContext.prototype.readPixels;
+  const adopt = (g, canvas) => {
     OffscreenCanvas.prototype.transferToImageBitmap = capture;
-    return this.transferToImageBitmap();
+    WebGL2RenderingContext.prototype.readPixels = read;
+    if (!state.on) take(g, canvas);
+  };
+  OffscreenCanvas.prototype.transferToImageBitmap = function () {
+    const g = getContext.call(this, 'webgl2');
+    if (g) adopt(g, this);
+    return this.transferToImageBitmap === OffscreenCanvas.prototype.transferToImageBitmap ? capture.call(this) : this.transferToImageBitmap();
+  };
+  // Or as a picture is read back, which is how the package looks for it.
+  WebGL2RenderingContext.prototype.readPixels = function (...a) {
+    read.apply(this, a);
+    if (this.canvas instanceof OffscreenCanvas) adopt(this, this.canvas);
   };
 
   const DONE = 0x91B1, LINKED = 0x8B82, COMPILED = 0x8B81, UNIFORMS = 0x8B86, DRY_WIDTH = 1, DRY_HEIGHT = 3, LATEST = 5000;

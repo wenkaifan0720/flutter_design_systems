@@ -2,16 +2,17 @@ This folder is for this branch alone and is never merged: it hands over the work
 
 # Liquid Glass in WebKit: the first touch
 
-> **State of d032012855, seen after it was pushed (29 December, 21:25).** As the package's own version the layer does not work yet:
+> **State (29 December, 21:35).** The package's own layer works in the docs' app, in a Mac's WebKit. d032012855 and b8a92af8ae did not: there the package asked whether the layer was in place before
+> it could be, and went on with the warm-up of 1.0.1; and three tests of the warm-up were red. Both are mended in the commit after them.
 >
-> - It loads and takes over the engine's graphics context, but only as the docs' app ends its first frame, an empty one that comes before the page with the glass. The package has asked by then
->   whether the layer is there, was told no, skipped the first page's pass, and later went on with the warm-up of 1.0.1. Seen with `ft.mjs` on case d: the first page stands still as long as
->   without the layer (998 and 1,297 ms against 1,002, at a load of 40), `programsAhead.on` is true, `programsAhead.through` never comes.
-> - Three tests are red, all in `test/warm_up_test.dart`: "nothing shows of what is drawn on the page", "on the page one takes the place of the last", "and goes when somebody comes". It is not the layer:
->   since cf8e4c2088 the warm-up's switch gives `ui.Gradient.linear` seven colours without stops where the app is no web build, and dart:ui refuses that. Users don't meet it: only a test has the
->   browser's drawings outside a browser.
+> Seen on that build with `ft.mjs`, single visits at a load of 36 to 39, so rough: longest standstill 391 to 425 ms against 1,038 with the layer turned off; tab bar touched at 2.5 s 230 against 1,137.
+> A whole walk with all programs there (10.6 s): every step under 60 ms but Time (83 and 87, the page's own work), a task (75) and the timer (104), which each miss one program.
+> Pictures with the layer on against off, by `cmp.mjs`: Stint as a phone, light 187 of 191 the same and dark 190 of 191; the others differ by one pixel, the same one each time, by up to 14 of 255.
+> With a lost context 17 of 17, resized 14 of 14, programs that come late 21 of 21 with 136 draws left out, none of them on the page. In Chromium the layer isn't there, as meant.
+> Of the package's tests only the 17 files about programs, loading, the warm-up, blurs and menus were run, all green; `dart analyze --fatal-infos` finds nothing. The desktop, the 116 example pages and a program
+> that can't be linked were compared with the trial builds only.
 >
-> The numbers in `results/` are from trial builds in which the test put the layer in before the page, and they hold for those.
+> The numbers in `results/` are from trial builds in which the test put the layer in before the page. Five rounds on the package's own version are still to be measured, on a quiet machine.
 
 ## 1. What is slow, and why
 
@@ -114,8 +115,8 @@ frame apart differ in a spinner or a line of the timer: compare a build with its
 
 - **A real iPhone, and a Pixel.** Everything here was measured in the WebKit that Playwright brings, on a Mac. `phone/` has a page for an iPhone; its README says what it
   asks and how to read it. It hasn't run on one yet.
-- The package's own version of all this (`ahead.dart`, `ahead_web.dart`) is written after the build that was measured: that one had the layer put in by the test, before the
-  page. New in it: loading the file, and taking over a graphics context that is there already.
+- The package's own version (`ahead.dart`, `ahead_web.dart`) beyond what stands at the top. What it has that the measured trial builds hadn't: it loads the file itself, and takes over a graphics
+  context that is there already, as it reads a picture back or as a frame ends. An app that calls `loadGlass()` before `runApp` should have the layer before any context; not tried.
 - Safari in the iOS simulator, two apps on a page, an app in an article (there the warm-up of 1.0.1 runs, as before).
 
 ## 7. When it may go out
@@ -125,7 +126,7 @@ two reviewers who haven't seen it, with the rules a to g in hand.
 
 ## 8. What comes next, in order
 
-1. Measure the package's own version against case A, then compare pictures (`cmp.mjs` light and dark, `every.mjs`, `CASE=lost`, `CASE=resize`, `FAIL=9`).
+1. Five rounds of the package's own version against case A, then the pictures that are missing: `every.mjs` light and dark, `SIZE=desktop`, `FAIL=9`; and all of the package's tests.
 2. The page on an iPhone, then the example app on one and on a Pixel.
 3. The lists in `ahead.dart`. They are numbers of drawings that Stint's walk needed: a stopgap. Let each part name what it draws with, and add a test that
    opens every part and fails when one asks for a program that no drawing makes. Then `warm_extra.dart` goes.

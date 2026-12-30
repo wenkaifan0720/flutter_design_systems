@@ -54,5 +54,7 @@ void main() {
     const two = [Color(0xFF000000), Color(0xFFFFFFFF)];
     final (:colors, :stops) = spreadStops(two);
     expect((colors, stops), (two, null));
+    // Three have to be told where they are: dart:ui asks for it.
+    expect(spreadStops([...two, two.first]).stops, [0, .5, 1]);
   });
 }
