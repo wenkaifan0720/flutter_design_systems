@@ -432,7 +432,11 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
                     ),
                     child: IntrinsicWidth(
                       child: Padding(
-                        padding: const EdgeInsetsDirectional.only(start: 4),
+                        // Without tags the text starts where a text field's
+                        // does.
+                        padding: EdgeInsetsDirectional.only(
+                          start: tags.isEmpty ? 6 : 4,
+                        ),
                         child: field,
                       ),
                     ),

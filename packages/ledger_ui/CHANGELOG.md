@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
+  further in.
+
 ## 5.9.0
 
 ### Added

@@ -328,7 +328,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
           minHeight: large ? 40 : 32,
           cursor: SystemMouseCursors.text,
           padding: EdgeInsetsDirectional.only(
-            start: t.spacing.m,
+            start: Fluent2FieldMetrics.of(Fluent2InputSize.medium).combined,
             end: t.spacing.s,
           ),
           child: Row(

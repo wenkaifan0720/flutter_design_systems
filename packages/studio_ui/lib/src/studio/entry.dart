@@ -1672,8 +1672,11 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
           ),
         ),
         fieldBuilder: (context, field) => Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: StudioSpacing.small - StudioSpacing.hair,
+          // Without tags the text starts where a text field's does.
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.values.isEmpty
+                ? StudioSpacing.small + StudioSpacing.hair
+                : StudioSpacing.small - StudioSpacing.hair,
           ),
           // The entry says whether its list is expanded, as a select's
           // window does.

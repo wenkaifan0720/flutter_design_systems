@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- With a mouse the text in a `CyberdeckInputGroup`, a `CyberdeckSelect` and the pickers for a date, a range and a date
+  with a time starts where that in a `CyberdeckTextField` does. It was 2 px further in.
+
 ## 5.12.0
 
 ### Added

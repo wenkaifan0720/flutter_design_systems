@@ -29,6 +29,9 @@ import 'raised.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
+// The space on both sides of a figure, for its highlight.
+const double _figureRoom = 1;
+
 DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 DateTime _month(DateTime date) => DateTime(date.year, date.month);
 
@@ -894,16 +897,16 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
             RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(c.paper)),
           ),
           style: style,
-          padding: const EdgeInsetsDirectional.fromSTEB(
-            RetroDesktopSpacing.s8,
-            0,
-            RetroDesktopSpacing.s2,
-            0,
+          padding: const EdgeInsetsDirectional.only(
+            end: RetroDesktopSpacing.s2,
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: tall),
             child: Row(
               children: [
+                // The first figure stands where a text field's text starts, and
+                // its highlight reaches past it.
+                SizedBox(width: retroDesktopFieldStart(t) - _figureRoom),
                 Expanded(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
@@ -932,7 +935,7 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
         return ColoredBox(
           color: on ? c.highlight : const Color(0x00000000),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1),
+            padding: const EdgeInsets.symmetric(horizontal: _figureRoom),
             child: Text(
               segment.text,
               style: body.copyWith(

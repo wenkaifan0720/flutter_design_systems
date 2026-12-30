@@ -512,11 +512,14 @@ class _MinimalMultiSelectState<T extends Object>
     // The tap floor where the field stands: inside it the field's own parts
     // read none, so its runs of tags space themselves by this one.
     final tapFloor = minimalTapTargetHeight(context);
-    final start = _rowStart(
-      context,
-      rim + _startOf(room, Directionality.of(context)) + t.hairline + _tagWords,
-      widget.listStyle,
+    final fieldStart = minimalFieldTextStart(context, widget.style);
+    final textStart = math.max(
+      0.0,
+      fieldStart - rim - _startOf(room, Directionality.of(context)),
     );
+    // The same with and without tags: the open list doesn't move with the
+    // first one.
+    final start = _rowStart(context, fieldStart, widget.listStyle);
 
     Widget tag(T value, RawTagDetails tag) {
       final name = widget.displayStringForOption(value);
@@ -652,13 +655,13 @@ class _MinimalMultiSelectState<T extends Object>
         );
         // The line by its capitals, level with the tags' words beside it.
         text = minimalCapLabel(text);
-        // Alone, the entry's words stand where the first tag's will. The
-        // padding stays, at none, once a tag stands before it: a wrapper that
-        // came and went would build the field again as the first tag came or
-        // the last went, dropping its text input mid-typing.
+        // Without tags the text starts where a text field's does. The padding
+        // stays, at none, when there is a tag: a wrapper that came and went
+        // would build the field again with the first tag and after the last,
+        // and the user could not go on typing.
         text = Padding(
           padding: EdgeInsetsDirectional.only(
-            start: widget.values.isEmpty ? t.hairline + _tagWords : 0,
+            start: widget.values.isEmpty ? textStart : 0,
           ),
           child: text,
         );

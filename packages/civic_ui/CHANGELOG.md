@@ -1,3 +1,9 @@
+## 5.11.0
+
+### Fixed
+
+- In a theme with another border width the text in a `CivicSelect` starts where that in a `CivicTextField` does.
+
 ## 5.10.0
 
 ### Added

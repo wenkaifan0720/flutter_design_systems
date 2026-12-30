@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- The text in a `Fluent2InputGroup` starts where that in a `Fluent2TextField` does. It was 2 px further out. In a
+  theme with another `spacing` so does the text in a `Fluent2Select`, a `Fluent2Combobox` and a `Fluent2MultiSelect`.
+
 ## 5.10.0
 
 ### Added

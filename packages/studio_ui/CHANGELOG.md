@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- The text in an empty `StudioTagInput` and the first digit in a `StudioDateTimePicker` start 14 px from the edge,
+  like the text in a `StudioTextField`. They were at 10 and 11.
+
 ## 5.9.0
 
 ### Added

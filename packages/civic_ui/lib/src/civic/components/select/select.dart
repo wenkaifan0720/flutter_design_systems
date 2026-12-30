@@ -290,8 +290,9 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
                           // the open list's words stand on them.
                           padding:
                               so.padding(direction) ??
-                              const EdgeInsetsDirectional.only(
-                                start: CivicMetrics.edge + CivicSpacing.s12,
+                              EdgeInsetsDirectional.only(
+                                start:
+                                    civicFieldEdgeOf(t, so) + CivicSpacing.s12,
                                 end: CivicSpacing.s8,
                               ),
                           child: Row(

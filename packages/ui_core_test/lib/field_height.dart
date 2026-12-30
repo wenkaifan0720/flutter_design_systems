@@ -45,17 +45,23 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 ///
 /// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
 /// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
+/// Their texts must start on one line, unless an icon or a tag is before them. [ownStart] names those that do not.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
   required Future<void> Function() loadFonts,
   Set<String> onEdge = const {},
   Set<Type> faces = const {},
+  Set<String> ownStart = const {},
 }) {
   assert(fields.length > 1, 'Name the fields that are as high as each other.');
   assert(
     onEdge.every(fields.containsKey),
     'Each name in onEdge is one of the fields.',
+  );
+  assert(
+    ownStart.every(fields.containsKey),
+    'Each name in ownStart is one of the fields.',
   );
   final first = fields.keys.first;
   setUpAll(loadFonts);
@@ -133,6 +139,45 @@ void testFieldHeight({
       variant: _sizes,
     );
   }
+  for (final direction in TextDirection.values) {
+    testWidgets('the text of a field starts where the text of a $first does, '
+        '${direction.name}', (tester) async {
+      final rtl = direction == TextDirection.rtl;
+      Widget turned(Widget child) =>
+          app(Directionality(textDirection: direction, child: child));
+      final starts = <String, double>{};
+      for (final MapEntry(key: name, value: field) in fields.entries) {
+        // Its first text is the tag's.
+        if (name.endsWith(' with a tag')) continue;
+        final box = await _show(tester, turned, field, 1);
+        // An address or a number can be written from left to right in any
+        // language.
+        final reads = _entryIn(box)?.textDirection ?? direction;
+        final text = _textIn(box, fromRight: rtl);
+        if (text == null || reads != direction) continue;
+        final wide = box.size.width;
+        final start = rtl ? wide - text.right : text.left;
+        if (name != first &&
+            (await _picture(tester, box)).isMarkedBefore(text, atRight: rtl)) {
+          continue;
+        }
+        starts[name] = start;
+      }
+      await _clear(tester);
+      final line = starts[first];
+      if (line == null) return;
+      expect(
+        [
+          for (final MapEntry(key: name, value: start) in starts.entries)
+            if (!ownStart.contains(name) && (start - line).abs() > .5)
+              '$name: ${start.toStringAsFixed(1)}',
+        ],
+        isEmpty,
+        reason: 'In a $first it starts at ${line.toStringAsFixed(1)}',
+      );
+    }, variant: _sizes);
+  }
+
   final buttons = {
     for (final name in fields.keys)
       if (name.split(' with a button') case [final plain, _]
@@ -342,11 +387,50 @@ Rect? _boxOf(
   return found;
 }
 
-Rect? _wordsIn(RenderBox box) {
-  Rect? found;
+// The first text in the field: what can be edited, or a tag or a prefix before it,
+// or else the first letters or figures of its lowest line. A label is above it.
+Rect? _textIn(RenderBox box, {required bool fromRight}) {
+  // Flutter leaves room for the caret at the right end of a text.
+  final entry = _wordsIn(box, caret: fromRight);
+  final lines = <Rect>[];
+  void visit(RenderObject part) {
+    if (part is RenderParagraph) {
+      final said = part.text.toPlainText();
+      if (_letters.hasMatch(said)) {
+        lines.add(part.localToGlobal(Offset.zero, ancestor: box) & part.size);
+      }
+    }
+    part.visitChildren(visit);
+  }
+
+  visit(box);
+  if (entry != null) lines.add(entry);
+  if (lines.isEmpty) return null;
+  final middle =
+      entry?.center.dy ?? lines.map((line) => line.center.dy).reduce(math.max);
+  return lines
+      .where((line) => (line.center.dy - middle).abs() < 8)
+      .reduce(
+        (a, b) => (fromRight ? b.right > a.right : b.left < a.left) ? b : a,
+      );
+}
+
+// An icon is a letter too, but in the range for private use.
+final _letters = RegExp(r'[\p{L}\p{N}–-]', unicode: true);
+
+Rect? _wordsIn(RenderBox box, {bool caret = false}) {
+  final entry = _entryIn(box);
+  if (entry == null) return null;
+  final at = entry.localToGlobal(Offset.zero, ancestor: box) & entry.size;
+  final free = caret ? entry.cursorWidth + 1 : 0.0;
+  return Rect.fromLTRB(at.left, at.top, at.right - free, at.bottom);
+}
+
+RenderEditable? _entryIn(RenderBox box) {
+  RenderEditable? found;
   void visit(RenderObject part) {
     if (part is RenderEditable) {
-      found = part.localToGlobal(Offset.zero, ancestor: box) & part.size;
+      found = part;
     } else {
       part.visitChildren(visit);
     }
@@ -448,6 +532,25 @@ class _Picture {
     return across(start) &&
         (high || down(box.top)) &&
         (high && last || across(end));
+  }
+
+  /// Whether something is drawn between the edge of the field and [text], such as
+  /// an icon. The border is in the first [_free] pixels.
+  bool isMarkedBefore(Rect text, {required bool atRight}) {
+    final start = ((atRight ? text.right : text.left) * _ratio).round();
+    final edge = (_free * _ratio).round();
+    final from = atRight ? start + 2 : edge;
+    final to = atRight ? width - edge : start - 2;
+    for (
+      var y = (text.top * _ratio).ceil();
+      y < (text.bottom * _ratio).floor();
+      y++
+    ) {
+      for (var x = from; x < to - 1; x++) {
+        if (!_alike(x, y, x + 1, y)) return true;
+      }
+    }
+    return false;
   }
 
   /// Whether anything is drawn in the middle of [field]'s end.

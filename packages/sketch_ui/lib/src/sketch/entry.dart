@@ -1588,7 +1588,13 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
                     constraints: tags.isEmpty
                         ? const BoxConstraints(minWidth: double.infinity)
                         : const BoxConstraints(minWidth: 120, maxWidth: 480),
-                    child: IntrinsicWidth(child: field),
+                    child: Padding(
+                      // Without tags the text starts where a text field's does.
+                      padding: EdgeInsetsDirectional.only(
+                        start: tags.isEmpty ? 6 : 0,
+                      ),
+                      child: IntrinsicWidth(child: field),
+                    ),
                   ),
                 ],
               ),

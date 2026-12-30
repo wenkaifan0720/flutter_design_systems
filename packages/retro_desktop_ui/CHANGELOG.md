@@ -1,3 +1,10 @@
+## 5.12.0
+
+### Fixed
+
+- The text in a `RetroDesktopInputGroup` and the first digit in a `RetroDesktopDateTimePicker` start where the text in
+  a `RetroDesktopTextField` does. They were 1 or 2 px further in.
+
 ## 5.11.0
 
 ### Added

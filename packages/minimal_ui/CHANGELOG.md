@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- The text in a `MinimalInputGroup`, in an empty `MinimalMultiSelect` and in the open list of a `MinimalMultiSelect`
+  starts where that in a `MinimalTextField` does. It was up to 4 px further in.
+
 ## 5.9.0
 
 ### Added

@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was
+  14.
+
 ## 5.10.0
 
 ### Added
