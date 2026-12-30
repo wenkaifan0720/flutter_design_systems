@@ -215,10 +215,11 @@ void main() {
     expect(words.nextSlideLabel, de.nextPageTooltip);
     expect(words.cancelLabel, de.cancelButtonLabel);
     expect(words.stepOf(2, 4), de.tourStepLabel(2, 4));
-    // ui_core has no word for these: English.
+    expect(words.rowCount(3), de.rowCountLabel(3));
+    expect(words.paginationLabel, de.paginationLabel);
+    await _show(tester, read(), locale: const Locale('en'));
     expect(words.rowCount(3), '3 rows');
     expect(words.paginationLabel, 'Page');
-    await _show(tester, read(), locale: const Locale('en'));
     expect(words.comboboxEmptyLabel, 'Nothing matches');
     expect(words.dataTableSelectPageLabel, 'Choose the page');
     expect(words.splitViewGripLabel, 'Resize the panes');
