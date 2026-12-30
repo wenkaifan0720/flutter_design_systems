@@ -1,0 +1,17 @@
+# A small app that makes the warm-up's drawings one by one, so that harness.mjs can say which programs each takes. Not of the workspace.
+name: warm_harness
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  flutter:
+    sdk: flutter
+  liquid_glass_design_ui:
+    path: ../../../../packages/liquid_glass_design_ui
+dependency_overrides:
+  ui_core:
+    path: ../../../../packages/ui_core
+  ui_core_test:
+    path: ../../../../packages/ui_core_test
+flutter:
+  uses-material-design: false

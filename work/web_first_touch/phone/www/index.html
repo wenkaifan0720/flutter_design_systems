@@ -1,0 +1,45 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Graphics stress test</title>
+<style>body{font:17px/1.45 -apple-system,system-ui,sans-serif;margin:0;padding:24px 20px 60px;color:#111;background:#fff}h1{font-size:30px;line-height:1.15;margin:0 0 12px}p{margin:0 0 14px}button{font:600 19px -apple-system,system-ui,sans-serif;padding:14px 22px;border:0;border-radius:12px;background:#0a5fd0;color:#fff;width:100%;margin:6px 0 16px}button[disabled]{background:#777}pre{font:13px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#f1f1f3;padding:12px;border-radius:10px}#bar{height:10px;border-radius:5px;background:#ddd;overflow:hidden;margin:0 0 14px}#bar i{display:block;height:100%;width:0;background:#0a5fd0}#now{font-weight:600}</style></head><body>
+<h1>This is a test. It stresses the browser on purpose.</h1>
+<p>It takes about three minutes. The page may stutter, go blank or reload by itself: that is what it looks for. If it reloads, press the button again and it goes on where it was.</p>
+<p>Nothing is installed. Please keep this page in front and the screen on.</p>
+<button id="go">Start the test</button><div id="bar"><i></i></div><p id="now">Not started.</p><pre id="out"></pre><button id="again" hidden>Forget the result and start over</button>
+<script>
+const KEY = 'stress1', $ = id => document.getElementById(id), ROUNDS = []; for (let r = 0; r < 3; r++) for (const n of [1, 2, 4, 8, 19]) ROUNDS.push(n);
+const wait = ms => new Promise(r => setTimeout(r, ms)), frame = () => new Promise(r => requestAnimationFrame(r));
+let S = {at: 0, open: null, done: []}; try { S = JSON.parse(localStorage.getItem(KEY)) ?? S; } catch {}
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// A round that was begun and never ended: the page was thrown away in the middle of it.
+if (S.open) { S.done.push({...S.open, died: true}); S.at++; S.open = null; keep(); }
+function text() {
+  const by = {}; for (const d of S.done) (by[d.n] ??= []).push(d);
+  return [navigator.userAgent, 'screen ' + screen.width + 'x' + screen.height + ' at ' + devicePixelRatio + ', cores ' + (navigator.hardwareConcurrency ?? '?'), 'compiles beside the page: ' + (S.beside ?? '?'), '',
+    ...Object.entries(by).map(([n, l]) => n + ' at a time: ' + l.map(d => d.died ? 'PAGE RELOADED' : (d.lost ? 'CONTEXT LOST after ' + d.made + ', ' : '') + d.ms + ' ms, longest stop ' + d.gap + ', first drawings ' + d.draw + ' (longest ' + d.drawMost + ')' + (d.failed ? ', failed ' + d.failed : '')).join(' | '))].join('\n');
+}
+function show(now) { $('bar').firstElementChild.style.width = 100 * S.at / ROUNDS.length + '%'; $('now').textContent = now; $('out').textContent = S.done.length ? text() : ''; $('again').hidden = S.at < ROUNDS.length; }
+// The texts are made new each time, or the graphics card would know them from before.
+function fresh(t, salt) { const k = t.lastIndexOf('}'); if (/gl_Position/.test(t)) return t.slice(0, k) + 'if(gl_Position.x<-' + salt + '.5e6){gl_Position.x=0.;}}'; const n = (t.match(/out\s+(?:\w+\s+)?vec4\s+(\w+)/) ?? [])[1]; return n ? t.slice(0, k) + 'if(gl_FragCoord.x<-' + salt + '.5){' + n + '=vec4(0.5);}}' : t; }
+async function round(n, list) {
+  const canvas = document.createElement('canvas'); canvas.width = 402; canvas.height = 600; const g = canvas.getContext('webgl2', {antialias: false, stencil: true}); if (!g) throw Error('no WebGL 2');
+  const beside = g.getExtension('KHR_parallel_shader_compile'); S.beside = !!beside; const d = {n, lost: false, made: 0, ms: 0, gap: 0, draw: 0, drawMost: 0, failed: 0}; let over = false; canvas.addEventListener('webglcontextlost', () => { if (!over) d.lost = true; });
+  let last = performance.now(), on = true; const tick = t => { d.gap = Math.max(d.gap, Math.round(t - last)); last = t; if (on) requestAnimationFrame(tick); }; await frame(); last = performance.now(); requestAnimationFrame(tick);
+  const from = performance.now(), flying = [], ready = []; let next = 0;
+  while ((next < list.length || flying.length) && !d.lost && performance.now() - from < 60000) {
+    while (flying.length < n && next < list.length) { const l = list[next++], p = g.createProgram(), salt = 1000 + Math.floor(Math.random() * 8e6); for (const [kind, t] of [[g.VERTEX_SHADER, l.v], [g.FRAGMENT_SHADER, l.f]]) { const s = g.createShader(kind); g.shaderSource(s, fresh(t, salt)); g.compileShader(s); g.attachShader(p, s); } for (const [i, a] of l.n) g.bindAttribLocation(p, i, a); g.linkProgram(p); flying.push(p); }
+    await frame();
+    for (let i = 0; i < flying.length;) { if (!beside || g.getProgramParameter(flying[i], 0x91B1)) { const p = flying.splice(i, 1)[0]; if (g.getProgramParameter(p, g.LINK_STATUS)) ready.push(p); else if (!g.isContextLost()) d.failed++; d.made++; } else i++; }
+  }
+  d.ms = Math.round(performance.now() - from); on = false; await frame();
+  // The first drawing with each, one a frame, waited for.
+  g.viewport(0, 0, 402, 600); g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
+  for (const p of ready) { if (d.lost) break; const t = performance.now(); g.useProgram(p); g.drawArrays(g.TRIANGLES, 0, 3); g.getError(); const ms = performance.now() - t; d.draw += ms; d.drawMost = Math.max(d.drawMost, Math.round(ms)); await frame(); }
+  d.draw = Math.round(d.draw); d.lost ||= g.isContextLost(); await wait(300); over = true; g.getExtension('WEBGL_lose_context')?.loseContext(); return d;
+}
+$('go').onclick = async () => {
+  $('go').disabled = true; const list = await (await fetch('programs.json')).json();
+  try { while (S.at < ROUNDS.length) { const n = ROUNDS[S.at]; show('Round ' + (S.at + 1) + ' of ' + ROUNDS.length + ': ' + n + ' at a time.'); S.open = {n}; keep(); await wait(1200); const d = await round(n, list); S.open = null; S.done.push(d); S.at++; keep(); } show('Done. Thank you.'); fetch('result', {method: 'POST', body: text()}).catch(() => {}); }
+  catch (e) { show('It stopped: ' + e); } $('go').disabled = S.at < ROUNDS.length ? false : true;
+};
+$('again').onclick = () => { localStorage.removeItem(KEY); location.reload(); };
+show(S.at ? (S.at < ROUNDS.length ? 'It reloaded in round ' + S.at + '. Press the button to go on.' : 'Done. Thank you.') : 'Not started.');
+</script></body></html>
