@@ -1,8 +1,9 @@
 // every.mjs <base a> <base b> <out dir> [jobs]: every example of Liquid Glass's component pages in two builds, side by side on one clock of ours: opened, pressed.
+// Needs case d built by build_case.sh: the list of the examples is made with it.
 // env: OFF=a|b|ab (programsAhead = false there) LATE=<n> (see leftout.js) FROM TO (part of the list) DARK=1. The pictures that differ stay in <out dir>.
 import fs from 'node:fs'; import {launch} from './programs.mjs'; const here = import.meta.dirname;
 const [base, baseB, out, jobs = '2'] = process.argv.slice(2), e = process.env; fs.mkdirSync(out, {recursive: true});
-const list = [...fs.readFileSync(here + '/../../../site/examples/lib/generated/liquid_glass.dart', 'utf8').matchAll(/^ {4}'([\w-]+\/[\w-]+)':/gm)].map(m => m[1]).slice(+(e.FROM ?? 0), +(e.TO ?? 999));
+const list = [...fs.readFileSync(here + '/work/d/site/examples/lib/generated/liquid_glass.dart', 'utf8').matchAll(/^ {4}'([\w-]+\/[\w-]+)':/gm)].map(m => m[1]).slice(+(e.FROM ?? 0), +(e.TO ?? 999));
 const b = await launch('webkit'); let next = 0; const all = [], real = ms => new Promise(r => setTimeout(r, ms));
 const find = () => [...document.querySelectorAll('flt-semantics, input, textarea')].filter(n => n.matches('input,textarea') || n.hasAttribute('flt-tappable') || /^(button|tab|checkbox|switch|menuitem|radio|option|link|combobox|slider)$/.test(n.getAttribute('role') ?? '')).map(n => { const r = n.getBoundingClientRect(); return {x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: r.width, h: r.height, said: (n.getAttribute('role') ?? n.localName) + ':' + (n.getAttribute('aria-label') || n.textContent || '').slice(0, 24)}; }).filter(o => o.w > 3 && o.h > 3 && o.x > 0 && o.y > 0 && o.x < innerWidth && o.y < innerHeight);
 const one = async (id, dark) => {

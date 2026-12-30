@@ -12,7 +12,9 @@ This folder is for this branch alone and is never merged: it hands over the work
 > Of the package's tests only the 17 files about programs, loading, the warm-up, blurs and menus were run, all green; `dart analyze --fatal-infos` finds nothing. The desktop, the 116 example pages and a program
 > that can't be linked were compared with the trial builds only.
 >
-> The numbers in `results/` are from trial builds in which the test put the layer in before the page. Five rounds on the package's own version are still to be measured, on a quiet machine.
+> One round from a fresh clone of this branch, by the commands below, load 21 to 28 (7 visits a case): longest standstill 955 ms in 1.0.1, 970 with the layer turned off, 391 with it; first page
+> 1,358, 1,398 and 1,326. The numbers in `results/` are from trial builds in which the test put the layer in before the page. Five rounds on the package's own version are still to be measured, on a
+> quiet machine.
 
 ## 1. What is slow, and why
 
