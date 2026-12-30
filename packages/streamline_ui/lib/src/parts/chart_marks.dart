@@ -3,6 +3,7 @@ import 'dart:ui' show PointMode;
 
 import 'package:flutter/widgets.dart';
 
+import '../material/arc_glow.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/touch.dart';
@@ -213,11 +214,13 @@ void litMarker(Canvas c, Metal m, int series, Offset at) {
   const r = 5.0;
   final ink = seriesInk(m, series);
   if (m.effects.lampGlow > 0) {
-    c.drawPath(
-      _marker(series, at, r + 4),
-      Paint()
-        ..color = withA(ink, 0.6 * m.effects.lampGlow)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    softShape(
+      c,
+      ('marker', series % 4),
+      Rect.fromCircle(center: at, radius: r + 4),
+      (box) => _marker(series, box.center, box.width / 2),
+      sigma: 4,
+      color: withA(ink, 0.6 * m.effects.lampGlow),
     );
   }
   final rim = _marker(series, at, r + 1.8);
@@ -517,11 +520,15 @@ void glassArc(
       ..strokeCap = cap,
   );
   if (glow > 0 && m.effects.lampGlow > 0) {
-    arc(
-      Paint()
-        ..strokeWidth = width + 2
-        ..color = withA(color, glow * m.effects.lampGlow)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+    arcGlow(
+      c,
+      ring,
+      width + 2,
+      withA(color, glow * m.effects.lampGlow),
+      start: start,
+      sweep: sweep,
+      sigma: 4,
+      isRound: cap != StrokeCap.butt,
     );
   }
   final outer = middle + width / 2;

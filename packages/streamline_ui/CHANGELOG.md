@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Changed
+
+- In a browser the glow of a `StreamlineGauge` and of the picked slice of a donut chart, and the shadows of needles and
+  pointers, are drawn faster. They look the same.
+
 ## 5.9.0
 
 ### Added

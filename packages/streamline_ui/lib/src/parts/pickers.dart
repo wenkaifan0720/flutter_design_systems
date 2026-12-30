@@ -798,23 +798,8 @@ class _Needle extends CustomPainter {
         StreamlineRulerPicker._air +
         StreamlineRulerPicker._mark;
     final rod = Rect.fromLTRB(x - 1.2, 8, x + 1.2, foot);
-    c
-      ..drawRect(
-        rod.shift(const Offset(1.6, 1.4)),
-        Paint()
-          ..color = Color.fromRGBO(0, 0, 0, m.night ? 0.6 : 0.26)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.2),
-      )
-      ..drawRect(rod, fill(m.accent));
-    _chromePoint(
-      c,
-      m,
-      Path()
-        ..moveTo(x - 7, 3)
-        ..lineTo(x, 13)
-        ..lineTo(x + 7, 3)
-        ..close(),
-    );
+    m.needle(c, rod, const Offset(1.6, 1.4));
+    _chromePoint(c, m, AxisDirection.down, Rect.fromLTRB(x - 7, 3, x + 7, 13));
   }
 
   @override
@@ -824,22 +809,36 @@ class _Needle extends CustomPainter {
   bool shouldRepaint(_Needle old) => old.m != m;
 }
 
-/// Draws a chrome point on the edge, where the value is read.
-void _chromePoint(Canvas c, Metal m, Path point) => c
-  ..drawPath(
-    point.shift(const Offset(0, 1.4)),
-    Paint()
-      ..color = const Color(0x80000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.4),
-  )
-  ..drawPath(point, m.chromePaint(point.getBounds()).paint)
-  ..drawPath(
+/// Draws a chrome point in [box] on the edge, where the value is read. It points
+/// [to] the text.
+void _chromePoint(Canvas c, Metal m, AxisDirection to, Rect box) {
+  Path point(Rect box) => Path()
+    ..addPolygon([
+      ...switch (to) {
+        AxisDirection.down => [box.topLeft, box.bottomCenter, box.topRight],
+        AxisDirection.up => [box.bottomLeft, box.topCenter, box.bottomRight],
+        AxisDirection.right => [box.topLeft, box.centerRight, box.bottomLeft],
+        AxisDirection.left => [box.topRight, box.centerLeft, box.bottomRight],
+      },
+    ], true);
+  softShape(
+    c,
+    to,
+    box.shift(const Offset(0, 1.4)),
     point,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8
-      ..color = m.night ? const Color(0x66F6DFA4) : const Color(0x80101418),
+    sigma: 1.4,
+    color: const Color(0x80000000),
   );
+  c
+    ..drawPath(point(box), m.chromePaint(box).paint)
+    ..drawPath(
+      point(box),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 0.8
+        ..color = m.night ? const Color(0x66F6DFA4) : const Color(0x80101418),
+    );
+}
 
 /// A wheel of a [StreamlineWheelPicker]: how many items it has and the text of
 /// each.
@@ -1097,18 +1096,14 @@ class _ReadingPoints extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     final y = s.height / 2;
-    for (final side in const [1.0, -1.0]) {
-      final x = side > 0 ? 3.0 : s.width - 3;
-      _chromePoint(
-        c,
-        m,
-        Path()
-          ..moveTo(x, y - 7)
-          ..lineTo(x + side * 10, y)
-          ..lineTo(x, y + 7)
-          ..close(),
-      );
-    }
+    final box = Rect.fromLTWH(3, y - 7, 10, 14);
+    _chromePoint(c, m, AxisDirection.right, box);
+    _chromePoint(
+      c,
+      m,
+      AxisDirection.left,
+      box.shift(Offset(s.width - box.left - box.right, 0)),
+    );
   }
 
   @override
