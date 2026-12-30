@@ -18,5 +18,5 @@ Move Park below Market, then move it back. A row labelled Make first can also be
 
 - **Keyboard and focus.** Alt with Up or Down moves the row that has the focus, and the focus stays in it.
 - **Touch.** Hold a row for a moment, then drag it.
-- **Screen readers.** Give each row a name. It offers Move up, Move down, Move to start and Move to end, and each move is read out.
+- **Screen readers.** Give each row a name. In most design systems it offers Move up, Move down, Move to start and Move to end, and each move is read out.
 - **Direction and type.** Rows grow with larger text, and the handle changes sides in right-to-left text.

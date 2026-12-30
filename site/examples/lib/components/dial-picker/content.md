@@ -16,6 +16,6 @@ The thermostat is at 21 °C. Press anywhere on the dial, or drag round it, to po
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The dial is one Tab stop. Arrow keys move one step, Page Up and Page Down a larger step, Home and End to the ends.
-- **Screen readers.** The dial is a slider: its name, its value as the page writes it, such as "21.5 °C", and increase and decrease actions.
-- **Direction and type.** In right-to-left text the arc turns the other way, rising from the right. At 200% text the value in the middle scales down to fit.
+- **Keyboard and focus.** The dial is one Tab stop. The arrow keys go one step, Page Up and Page Down a larger one, and Home and End to the ends.
+- **Screen readers.** It is read as a slider, with its name and its value as your app writes it, such as "21.5 °C".
+- **Direction and type.** In right-to-left text the arc runs from the right. The value in the middle gets smaller where it doesn’t fit.
