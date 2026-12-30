@@ -83,9 +83,7 @@ class SpectrumSplitButton extends StatelessWidget {
   final String? menuLabel;
 
   /// The style of the label and the arrow, over
-  /// [SpectrumThemeData.buttonStyle].
-  ///
-  /// Doesn't use `borderRadius` and `mouseCursor`.
+  /// [SpectrumThemeData.buttonStyle]. `borderRadius` is for the outer corners.
   final SpectrumStyle? style;
 
   /// The style of the menu, over [SpectrumThemeData.menuStyle].
@@ -94,6 +92,7 @@ class SpectrumSplitButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, SpectrumTheme.of(context).buttonStyle];
+    final cursor = RawStyleOf(layers, const {}).mouseCursor;
     final outlined = _buttonOf(SpectrumPart(context, layers, const {}))
         .isOutlined;
     return RawSplitButton(
@@ -102,6 +101,11 @@ class SpectrumSplitButton extends StatelessWidget {
       actions: actions,
       menuLabel: menuLabel,
       minimumSize: Size.zero,
+      mouseCursor: cursor == null
+          ? null
+          : WidgetStateMouseCursor.resolveWith(
+              (states) => RawStyleOf(layers, states).mouseCursor ?? cursor,
+            ),
       placement: const RawPopoverPlacement(
         align: RawPopoverAlign.end,
         gap: 8,
@@ -175,10 +179,15 @@ class SpectrumSplitButton extends StatelessWidget {
     final round = Radius.circular(
       math.min(part.corners.button, part.heightOf(context) / 2),
     );
-    final corners = BorderRadiusDirectional.horizontal(
-      start: main ? round : Radius.zero,
-      end: main ? Radius.zero : round,
-    ).resolve(part.direction);
+    final all =
+        part.look.borderRadius?.resolve(part.direction) ??
+        BorderRadius.all(round);
+    final corners = main == (part.direction == TextDirection.ltr)
+        ? BorderRadius.only(topLeft: all.topLeft, bottomLeft: all.bottomLeft)
+        : BorderRadius.only(
+            topRight: all.topRight,
+            bottomRight: all.bottomRight,
+          );
     final words = part.text(spectrumWeight(part.words, 700), part.ink(ink));
     final half = SpectrumSurface(
       face: part.face(face).copyWith(corners: corners),
