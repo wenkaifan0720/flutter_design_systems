@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart'
     show WidgetsBinding, WidgetsFlutterBinding;
 
+import 'ahead.dart';
 import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
 import 'lull.dart';
 import 'warm_up.dart';
@@ -135,8 +136,28 @@ abstract final class GlassPrograms {
       }
       return;
     }
-    await bring(_first);
+    await Future.wait([
+      bring(_first),
+      if (Ahead.may) _page ??= _firstPage(),
+    ]);
   }
+
+  // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
+  static Future<void>? _page;
+  static Future<void> _firstPage() async {
+    pageWaits = true;
+    try {
+      await Future.wait([bring(_first), Ahead.first(glass: false)]);
+      if (_first.every(has)) await Ahead.first(glass: true);
+      await Ahead.settled();
+    } finally {
+      pageWaits = false;
+      _news.tell();
+    }
+  }
+
+  /// Whether what the first page is drawn with is still being made.
+  static var pageWaits = false;
 
   /// Loads those of [programs] that aren't there. A failure is reported as Flutter reports errors, once, and they are asked for again until
   /// they come.
@@ -230,6 +251,10 @@ abstract final class GlassPrograms {
   @visibleForTesting
   static Future<void> warm() async {
     if (!WarmUp.wanted) return;
+    if (Ahead.may) {
+      await _page;
+      if (await Ahead.rest(trial)) return;
+    }
     // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what
     // it shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page
     // around it. Where nothing can be heard of that page, they wait until somebody comes to the app.
