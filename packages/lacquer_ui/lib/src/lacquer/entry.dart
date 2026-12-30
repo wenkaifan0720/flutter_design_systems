@@ -1639,10 +1639,11 @@ class LacquerFileDrop extends StatelessWidget {
   /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// Its style. The theme has none for it.
+  /// Its style. Of the theme it takes only `side` of
+  /// [LacquerThemeData.textFieldStyle].
   ///
-  /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
-  /// `iconColor` and `sideColor`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`. Also uses `iconColor`
+  /// and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1656,12 +1657,12 @@ class LacquerFileDrop extends StatelessWidget {
       [style],
       {if (!enabled) WidgetState.disabled, if (wrong) WidgetState.error},
     );
-    final side = !enabled || wrong
-        ? lacquerStateSide(
-            RawStyleOf([style, theme.textFieldStyle], look.states),
-            theme,
-          )
-        : null;
+    final side = lacquerStateSide(
+      RawStyleOf([style, theme.textFieldStyle], look.states),
+      theme,
+    );
+    // Its own sideColor goes before the theme's side.
+    final own = enabled && !wrong && look.side == null ? look.sideColor : null;
     final words = RawWidgetsLocalizations.of(context);
     final lit = dragging && enabled && !wrong;
     return LacquerField(
@@ -1679,6 +1680,7 @@ class LacquerFileDrop extends StatelessWidget {
             CustomPaint(
               painter: _DashedRim(
                 color:
+                    own ??
                     side?.color ??
                     look.sideColor ??
                     // In error the dashes take the danger lacquer, as a

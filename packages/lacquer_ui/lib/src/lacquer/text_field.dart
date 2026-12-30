@@ -824,9 +824,8 @@ class LacquerSelect<T> extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [LacquerThemeData.selectStyle].
-  ///
-  /// Doesn't use `backgroundColor` and `foregroundColor`.
+  /// Its style, over [LacquerThemeData.selectStyle]. `foregroundColor` is for
+  /// the chosen option.
   final LacquerStyle? style;
 
   @override
@@ -918,7 +917,10 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
             final hover =
                 states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed);
-            final words = !enabled
+            final now = look.at({...states, if (wrong) WidgetState.error});
+            final words = chosen != null && now.foregroundColor != null
+                ? now.foregroundColor
+                : !enabled
                 ? c.textDisabled
                 : chosen == null
                 ? c.textMuted
@@ -939,14 +941,12 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
                       hover: h,
                       error: wrong,
                       enabled: enabled,
+                      fill: now.backgroundColor,
                       minHeight: height,
                       corners: look.corners,
                       shape: look.shape,
                       borderRadius: look.borderRadius,
-                      side: lacquerStateSide(
-                        look.at({...states, if (wrong) WidgetState.error}),
-                        theme,
-                      ),
+                      side: lacquerStateSide(now, theme),
                       child: Padding(
                         padding:
                             look.padding(Directionality.of(context)) ??

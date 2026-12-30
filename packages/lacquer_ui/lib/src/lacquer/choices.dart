@@ -1139,9 +1139,8 @@ class LacquerSwitchListTile extends StatelessWidget {
   /// Its style, over [LacquerThemeData.switchStyle], then
   /// [LacquerThemeData.toggleStyle].
   ///
-  /// The theme's two are only for the switch: `foregroundColor`, `textStyle`
-  /// and `padding` of the row come from here alone. Doesn't use
-  /// `backgroundColor` and `iconSize`. Also uses `sideColor`.
+  /// `foregroundColor` and `textStyle` are for the title, `padding` for the
+  /// row. Doesn't use `backgroundColor` and `iconSize`. Also uses `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1154,7 +1153,11 @@ class LacquerSwitchListTile extends StatelessWidget {
       subtitle: subtitle,
       states: states,
       padding: contentPadding,
-      style: style,
+      layers: [
+        style,
+        LacquerTheme.of(context).switchStyle,
+        LacquerTheme.of(context).toggleStyle,
+      ],
       face: LacquerSwitchIndicator(states: states, value: value, style: style),
     ),
   );
@@ -1211,9 +1214,8 @@ class LacquerCheckboxListTile extends StatelessWidget {
   /// Its style, over [LacquerThemeData.checkboxStyle], then
   /// [LacquerThemeData.toggleStyle].
   ///
-  /// The theme's two are only for the checkbox: `foregroundColor`, `textStyle`
-  /// and `padding` of the row come from here alone. Doesn't use `iconSize`.
-  /// Also uses `iconColor` and `sideColor`.
+  /// `foregroundColor` and `textStyle` are for the title, `padding` for the
+  /// row. Doesn't use `iconSize`. Also uses `iconColor` and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1228,7 +1230,11 @@ class LacquerCheckboxListTile extends StatelessWidget {
       subtitle: subtitle,
       states: states,
       padding: contentPadding,
-      style: style,
+      layers: [
+        style,
+        LacquerTheme.of(context).checkboxStyle,
+        LacquerTheme.of(context).toggleStyle,
+      ],
       face: LacquerCheckIndicator(
         states: states,
         value: mixed ? null : value,
@@ -1247,23 +1253,23 @@ class _ToggleRow extends StatelessWidget {
     required this.subtitle,
     required this.states,
     required this.face,
+    required this.layers,
     this.padding,
-    this.style,
   });
 
   final Widget title;
   final Widget? subtitle;
   final Set<WidgetState> states;
   final Widget face;
+  final List<LacquerStyle?> layers;
   final EdgeInsetsGeometry? padding;
-  final LacquerStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final off = states.contains(WidgetState.disabled);
-    final layered = RawStyleOf([style], states);
+    final layered = RawStyleOf(layers, states);
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 56),
       child: Padding(
