@@ -297,8 +297,7 @@ void main() {
       de.formatFullDate(DateTime(2026, 3, 4)),
     );
     expect(words.ratingValue('3', 5), de.ratingValueLabel(3, 5));
-    // ui_core has no word for this: English.
-    expect(words.send, 'Send');
+    expect(words.send, de.sendButtonLabel);
     await _show(tester, read(), locale: const Locale('en'));
     expect(words.backTo('Start'), 'Back to Start');
     expect(words.dismiss, 'Dismiss');
