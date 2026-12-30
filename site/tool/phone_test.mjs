@@ -1,19 +1,10 @@
-// The phone on the Stint page and its keyboard: what the page draws and what the app makes of it. page_layout_test.mjs
-// runs these checks under the name phone. The app's own side is in site/examples/test/stint_phone_test.dart.
+// The phone on the Stint page and its keyboard: what the page draws and what the app makes of it. page_layout_test.mjs runs
+// these parts under the name phone. The app's own side is in site/examples/test/stint_phone_test.dart.
 //
-// - Wherever its place has room the phone stands in the middle of it, whole, never over full size and never under half
-//   of it, in the phone's proportions: from a wide screen to a narrow window with a mouse, and on a tablet.
-// - Where there is no room, on a phone itself, on a component's page and in the full app there is none. The place keeps its
-//   size from the one to the other, and the app goes on running.
-// - The app keeps clear of the status bar, and of the home bar and the keyboard.
-// - A press on a field brings the keyboard up; its keys type, shift is for one letter, delete takes one away, return is
-//   the field's own, and leaving the field takes the keyboard down.
-// - The Keyboard switch is on while the keyboard is up. It brings it up without a field too, with the keys of the app's
-//   language, and the address has it until it goes; another design system keeps it. A field turns the switch on, and off
-//   as it is left. Switched off under a field, the keyboard is back with the next press on it.
-// - The phone's signs make room for the island that HyperOS grows, and have their place back on Today.
-// - In a narrow window the switch is in the drawer. On another device, and without a mouse, there is no keyboard, and the
-//   switch can't be turned.
+// - size, elsewhere, edge: it stands whole in the middle of its place wherever that has room, and nowhere else.
+// - keyboard, search, narrow: a field brings the keyboard up, its keys type, and leaving the field takes it down.
+// - switch: the Keyboard switch and the address say whether it is up, and bring it up without a field too.
+// - island: the signs make room for the island that HyperOS grows.
 const SCREEN = {width: 402, height: 874};
 const KEYS_TOP = 546;
 const LOOK = 'frosted';
@@ -249,13 +240,13 @@ const parts = {
     const page = await open(520, 'page=tasks&a11y=1');
     await ready(page);
     await page.evaluate(() => { document.querySelector('#study iframe').contentWindow.sameApp = true; });
-    const at = async width => {
+    const at = async (width, there) => {
       await page.setViewportSize({width, height: 900});
-      await page.waitForTimeout(300);
+      await page.locator('.phone-body').waitFor({state: there ? 'visible' : 'hidden', timeout: 10000}).catch(() => {});
       const {y, height} = await page.locator('#study .stage').boundingBox();
       return [await page.locator('.phone-body').isVisible(), y, height];
     };
-    const [there, gone, back] = [await at(462), await at(461), await at(462)];
+    const [there, gone, back] = [await at(462, true), await at(461, false), await at(462, true)];
     if (!there[0] || gone[0] || !back[0]) wrong('it does not come and go at its own width');
     if (String(there.slice(1)) !== String(gone.slice(1))) wrong('its place is ' + there.slice(1) + ' with it and ' + gone.slice(1) + ' without');
     if (!await page.evaluate(() => document.querySelector('#study iframe').contentWindow.sameApp)) wrong('the app starts again');
@@ -286,31 +277,30 @@ const parts = {
   },
 };
 
-// Checks the phone on the site at [base] and hands what is wrong with each part to [told].
-export async function checkPhone(browser, base, told) {
-  for (const [name, part] of Object.entries(parts)) {
-    const problems = [];
-    const contexts = [];
-    const open = async (width, query, {height = 900, touch = false, path = 'stint/', look = LOOK} = {}) => {
-      const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
-      contexts.push(context);
-      const page = await context.newPage();
-      page.setDefaultTimeout(20000);
-      await page.addInitScript(() => {
-        window.keyboardAt = 0;
-        addEventListener('stint-phone', event => {
-          if ('rise' in event.detail) window.keyboardAt = event.detail.rise;
-        });
+// The parts as functions to call. Each hands what is wrong with it to [told].
+export const phoneParts = (browser, base, told) => Object.entries(parts).map(([name, part]) => async () => {
+  const problems = [];
+  const contexts = [];
+  const open = async (width, query, {height = 900, touch = false, path = 'stint/', look = LOOK} = {}) => {
+    const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
+    contexts.push(context);
+    const page = await context.newPage();
+    // Several pages load beside each other.
+    page.setDefaultTimeout(60000);
+    await page.addInitScript(() => {
+      window.keyboardAt = 0;
+      addEventListener('stint-phone', event => {
+        if ('rise' in event.detail) window.keyboardAt = event.detail.rise;
       });
-      await page.goto(base + path + '?look=' + look + '&' + query);
-      return page;
-    };
-    try {
-      await part(open, problem => problems.push(problem));
-    } catch (error) {
-      problems.push('the check broke: ' + error.message.split('\n')[0]);
-    }
-    for (const context of contexts) await context.close();
-    told(name, problems);
+    });
+    await page.goto(base + path + '?look=' + look + '&' + query);
+    return page;
+  };
+  try {
+    await part(open, problem => problems.push(problem));
+  } catch (error) {
+    problems.push('the check broke: ' + error.message.split('\n')[0]);
   }
-}
+  for (const context of contexts) await context.close();
+  told(name, problems);
+});
