@@ -1,19 +1,25 @@
 // Every word Neumorphism's parts say on their own: a close, a dismiss, a loading line, a picker's month names. A part takes
-// the caller's words when given, and these otherwise, so an app in another language installs a delegate and every
-// part speaks it.
+// the caller's words when given, and these otherwise, in the app's language.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawSortDirection;
 import 'package:ui_core/ui_core.dart'
-    show RawWidgetsLocalizations, RawPickerWords, RawTimeOfDay;
+    show
+        RawPartWords,
+        RawPickerWords,
+        RawSortDirection,
+        RawTimeOfDay,
+        RawTranslations,
+        RawWidgetsLocalizations;
 
-/// The texts of Neumorphism's components that ui_core doesn't have, such as "Drop files here". They are in English.
+import 'internal/texts.dart';
+
+/// The texts that Neumorphism's components show when you give none, such as "Drop files here".
 ///
-/// For another language, extend this class and load it with a `LocalizationsDelegate` of your own. Common texts, such
-/// as Cancel and Close, are those of `RawWidgetsLocalizations` and come in 30 languages. Numbers and dates are in the
-/// language of the app.
+/// They are in the 30 languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. For
+/// another text or another language, extend this class and load it with a `LocalizationsDelegate` of your own. Numbers
+/// and dates are in the language of the app.
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: const [NeumorphicLocalizations.delegate], home: home)
@@ -32,13 +38,26 @@ abstract class NeumorphicLocalizations {
         installed.runtimeType != NeumorphicLocalizationsEn) {
       return installed;
     }
-    return _FallbackLocalizations(
-      Localizations.of<WidgetsLocalizations>(context, WidgetsLocalizations),
-      RawWidgetsLocalizations.of(context),
-      localeName: installed?.localeName ?? 'en_US',
-      english:
-          (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en',
+    final widgets = Localizations.of<WidgetsLocalizations>(
+      context,
+      WidgetsLocalizations,
     );
+    final design = RawWidgetsLocalizations.of(context);
+    final own = RawTranslations.of(context, neumorphicTexts);
+    final localeName = installed?.localeName ?? 'en_US';
+    return own.isEnglish
+        ? _FallbackLocalizations(
+            widgets,
+            design,
+            english: true,
+            localeName: localeName,
+          )
+        : _TranslatedLocalizations(
+            widgets,
+            design,
+            own,
+            localeName: localeName,
+          );
   }
 
   /// The language and the country of the numbers and dates, such as "en_US" or "de".
@@ -168,19 +187,24 @@ abstract class NeumorphicLocalizations {
   /// Shown in a list without results.
   String get noResults => 'No results';
 
-  /// The text for adding [text] to a list; no component shows it.
+  /// The text for adding [text] to a list.
+  @Deprecated('No component of Neumorphism shows it.')
   String create(String text) => 'Add "$text"';
 
-  /// The text "Pull to refresh"; no component shows it.
+  /// The text "Pull to refresh".
+  @Deprecated('No component of Neumorphism shows it.')
   String get pullToRefresh => 'Pull to refresh';
 
-  /// The text "Release to refresh"; no component shows it.
+  /// The text "Release to refresh".
+  @Deprecated('No component of Neumorphism shows it.')
   String get releaseToRefresh => 'Release to refresh';
 
-  /// The text "Refreshing"; no component shows it.
+  /// The text "Refreshing".
+  @Deprecated('No component of Neumorphism shows it.')
   String get refreshing => 'Refreshing';
 
-  /// The text "Up to date"; no component shows it.
+  /// The text "Up to date".
+  @Deprecated('No component of Neumorphism shows it.')
   String get refreshed => 'Up to date';
 
   /// The button that opens a row of a tree, or a section.
@@ -189,25 +213,31 @@ abstract class NeumorphicLocalizations {
   /// The button that closes a row of a tree, or a section.
   String get collapse => 'Collapse';
 
-  /// The text "Drag to reorder"; no component shows it.
+  /// The text "Drag to reorder".
+  @Deprecated('No component of Neumorphism shows it.')
   String get reorder => 'Drag to reorder';
 
-  /// The text "Move up"; no component shows it.
+  /// The text "Move up".
+  @Deprecated('No component of Neumorphism shows it.')
   String get moveUp => 'Move up';
 
-  /// The text "Move down"; no component shows it.
+  /// The text "Move down".
+  @Deprecated('No component of Neumorphism shows it.')
   String get moveDown => 'Move down';
 
   /// The name of the knob between two panes, for a screen reader.
   String get resize => 'Resize';
 
-  /// The text "Play"; no component shows it.
+  /// The text "Play".
+  @Deprecated('No component of Neumorphism shows it.')
   String get play => 'Play';
 
-  /// The text "Pause"; no component shows it.
+  /// The text "Pause".
+  @Deprecated('No component of Neumorphism shows it.')
   String get pause => 'Pause';
 
-  /// The text "Type a command or search"; no component shows it.
+  /// The text "Type a command or search".
+  @Deprecated('No component of Neumorphism shows it.')
   String get typeCommand => 'Type a command or search';
 
   /// Read for a field that must be filled in.
@@ -219,16 +249,20 @@ abstract class NeumorphicLocalizations {
   /// The last day of a range.
   String get endDate => 'End';
 
-  /// The text "Colour"; no component shows it.
+  /// The text "Colour".
+  @Deprecated('No component of Neumorphism shows it.')
   String get colour => 'Colour';
 
-  /// The text "Hue"; no component shows it.
+  /// The text "Hue".
+  @Deprecated('No component of Neumorphism shows it.')
   String get hue => 'Hue';
 
-  /// The text "Opacity"; no component shows it.
+  /// The text "Opacity".
+  @Deprecated('No component of Neumorphism shows it.')
   String get opacity => 'Opacity';
 
-  /// The text "Hex"; no component shows it.
+  /// The text "Hex".
+  @Deprecated('No component of Neumorphism shows it.')
   String get hex => 'Hex';
 
   /// The checkbox of a row in a table, for a screen reader.
@@ -237,10 +271,12 @@ abstract class NeumorphicLocalizations {
   /// The checkbox for all rows of a table's page.
   String get selectAllRows => 'Select all rows';
 
-  /// The text "Sorted ascending"; no component shows it.
+  /// The text "Sorted ascending".
+  @Deprecated('No component of Neumorphism shows it.')
   String get sortedAscending => 'Sorted ascending';
 
-  /// The text "Sorted descending"; no component shows it.
+  /// The text "Sorted descending".
+  @Deprecated('No component of Neumorphism shows it.')
   String get sortedDescending => 'Sorted descending';
 
   /// The title of a success page.
@@ -261,7 +297,7 @@ abstract class NeumorphicLocalizations {
   /// Read when the value of a meter is outside its usual range.
   String get outOfRange => 'Outside the usual range';
 
-  /// Loads the English texts for every language, with the numbers and dates of that language.
+  /// Loads Neumorphism's texts for every language, with the numbers and dates of that language.
   static const LocalizationsDelegate<NeumorphicLocalizations> delegate =
       _NeumorphicLocalizationsDelegate();
 
@@ -340,7 +376,8 @@ abstract class NeumorphicLocalizations {
   /// The name of a row of tabs for a screen reader.
   String get tabs;
 
-  /// The text "Average"; no component shows it.
+  /// The text "Average".
+  @Deprecated('No component of Neumorphism shows it.')
   String get average;
 
   /// "Cut" in the menu of selected text.
@@ -636,6 +673,73 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   String get searchWeb => widgets?.searchWebButtonLabel ?? super.searchWeb;
   @override
   String get share => widgets?.shareButtonLabel ?? super.share;
+}
+
+/// The texts in another language than English: ui_core's where it has them, or else Neumorphism's own.
+class _TranslatedLocalizations extends _FallbackLocalizations {
+  const _TranslatedLocalizations(
+    super.widgets,
+    super.design,
+    this._own, {
+    super.localeName,
+  }) : super(english: false);
+
+  final RawTranslations _own;
+  @override
+  String get nothingToShow => design.noDataLabel;
+  @override
+  String get verificationCode => design.oneTimeCodeLabel;
+  @override
+  String get information => design.informationLabel;
+  @override
+  String get success => design.successLabel;
+  @override
+  String get warning => design.warningLabel;
+  @override
+  String get breadcrumbs => design.breadcrumbLabel;
+  @override
+  String get chooseFiles => design.chooseFilesButtonLabel;
+  @override
+  String get dropFiles => design.dropFilesLabel;
+  @override
+  String get selectAllRows => design.selectAllButtonLabel;
+  @override
+  String get current => design.currentStepLabel;
+  @override
+  String get upcoming => design.upcomingStepLabel;
+  @override
+  String get send => design.sendButtonLabel;
+  @override
+  String get less => design.decreaseButtonLabel;
+  @override
+  String get more => design.increaseButtonLabel;
+  @override
+  String get choose => design.chooseButtonLabel;
+  @override
+  String get mainNavigation => design.mainNavigationLabel;
+  @override
+  String get tabs => design.tabBarLabel;
+  @override
+  String get scanText => design.scanTextButtonLabel;
+  @override
+  String get releaseToAdd => _own.text('releaseToAdd', super.releaseToAdd);
+  @override
+  String get now => _own.text('now', super.now);
+  @override
+  String get forecast => _own.text('forecast', super.forecast);
+  @override
+  String get outOfRange => _own.text('outOfRange', super.outOfRange);
+  @override
+  String stepOf(int step, int count) => design.tourStepLabel(step, count);
+  @override
+  String nights(int count) => design.nightCountLabel(count);
+  @override
+  String ratingOf(num value, int count) =>
+      design.ratingValueLabel(value.toDouble(), count);
+  @override
+  String remove(String label) => design.removeForLabel(label);
+  @override
+  String select(String label) => design.selectForLabel(label);
 }
 
 // [name] ('en_US', 'zh_Hans_CN', 'de') as a locale.

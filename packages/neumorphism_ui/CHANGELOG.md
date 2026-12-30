@@ -1,3 +1,17 @@
+## 5.12.0
+
+### Changed
+
+- All texts of Neumorphism are now in the 30 languages of ui_core, such as "Drop files here", "Forecast" and "4 nights".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.23.0.
+
+### Deprecated
+
+- 18 texts of `NeumorphicLocalizations` that no component shows: `create`, `pullToRefresh`, `releaseToRefresh`,
+  `refreshing`, `refreshed`, `reorder`, `moveUp`, `moveDown`, `play`, `pause`, `typeCommand`, `colour`, `hue`, `opacity`,
+  `hex`, `sortedAscending`, `sortedDescending` and `average`.
+
 ## 5.11.0
 
 ### Added
