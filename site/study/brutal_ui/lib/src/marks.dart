@@ -1006,36 +1006,38 @@ class _Radios<T extends Object> extends StatelessWidget {
     container: true,
     explicitChildNodes: true,
     label: semanticLabel,
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final option in options)
-          MergeSemantics(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onChanged(option),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 44),
-                child: Row(
-                  spacing: BrutalSpacing.medium,
-                  children: [
-                    BrutalRadio<T>(
-                      value: option,
-                      groupValue: groupValue,
-                      onChanged: (_) => onChanged(option),
+    child: RadioGroup<T>(
+      groupValue: groupValue,
+      onChanged: (value) => onChanged(value!),
+      child: RawRadioGroupTraversal<T>(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final option in options)
+              MergeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => onChanged(option),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      spacing: BrutalSpacing.medium,
+                      children: [
+                        BrutalRadio<T>(value: option),
+                        Expanded(
+                          child: Text(
+                            labelOf(option),
+                            style: context.kit.text(context).row,
+                          ),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: Text(
-                        labelOf(option),
-                        style: context.kit.text(context).row,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        ),
+      ),
     ),
   );
 }
