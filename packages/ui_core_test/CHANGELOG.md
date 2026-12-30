@@ -1,3 +1,13 @@
+## 2.14.0
+
+### Added
+
+- `no_english_left.dart` with `testNoEnglishLeft`: in Spanish, Arabic, Chinese and German no text from a design
+  system's own code is left in English, shown or read out, also in what a button opens. `englishLeft` returns the texts
+  that are, for a page of your own.
+- `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
+  its own table has each of them in all 30 languages of ui_core, with the same placeholders.
+
 ## 2.13.0
 
 ### Added
