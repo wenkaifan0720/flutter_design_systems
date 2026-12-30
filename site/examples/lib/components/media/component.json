@@ -2,6 +2,9 @@
   "order": 82,
   "group": "Containers",
   "title": "Media with fallback",
+  "opens": "click",
+  "opensIn": ["ant/resize-cover"],
+  "opener": "cover",
   "examples": {
     "resize-cover": "Resize a missing cover",
     "compare-edit": "Before and after"

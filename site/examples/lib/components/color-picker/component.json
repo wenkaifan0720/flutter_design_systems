@@ -2,6 +2,8 @@
   "order": 40,
   "group": "Inputs",
   "title": "Colour picker",
+  "opens": "click",
+  "opensIn": ["ant", "liquid_glass"],
   "previewHeight": 470,
   "lookPreviewHeights": {
     "liquid_glass": {

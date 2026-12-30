@@ -2,6 +2,9 @@
   "order": 48,
   "group": "Navigation",
   "title": "Pagination",
+  "opens": "click",
+  "opensIn": ["liquid_glass"],
+  "opener": "of 3",
   "examples": {
     "browse-results": "Browse result pages"
   }

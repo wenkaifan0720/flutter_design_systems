@@ -2,6 +2,9 @@
   "order": 32,
   "group": "Inputs",
   "title": "Date picker",
+  "opens": "click",
+  "opensNotIn": ["comic", "frosted", "material_expressive", "neumorphism", "retro_desktop"],
+  "opener": "choose|due date|open",
   "previewHeight": 640,
   "examples": {
     "set-due-date": "Set a due date"
