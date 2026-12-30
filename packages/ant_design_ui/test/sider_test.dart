@@ -50,6 +50,47 @@ void main() {
     });
   }
 
+  testWidgets('a menu is collapsed with the side around it, unless it says so '
+      'itself', (tester) async {
+    Future<double> menu({required bool side, bool? own}) async {
+      await show(
+        tester,
+        SizedBox(
+          height: 400,
+          child: AntSider(
+            collapsed: side,
+            child: AntMenu<int>(
+              collapsed: own,
+              value: 0,
+              onChanged: (_) {},
+              items: const [
+                AntMenuItem(
+                  value: 0,
+                  label: 'Today',
+                  icon: AntIcon(AntIcons.homeOutlined),
+                ),
+              ],
+            ),
+          ),
+        ),
+        theme: AntThemeData.light(formFactor: AntFormFactor.desktop),
+      );
+      return tester.getSize(find.byType(AntMenu<int>)).width;
+    }
+
+    final name = find.text('Today');
+    expect(await menu(side: false), 200);
+    expect(name, findsOneWidget);
+    expect(await menu(side: true), 80);
+    expect(name, findsNothing);
+    expect(await menu(side: false), 200);
+    expect(name, findsOneWidget);
+    await menu(side: true, own: false);
+    expect(name, findsOneWidget);
+    expect(await menu(side: false, own: true), 80);
+    expect(name, findsNothing);
+  });
+
   group('the side says how dark its menu is:', () {
     const pink = Color(0xFFFFE3EE), white = Color(0xFFFFFFFF);
     const deep = Color(0xFF001529), plum = Color(0xFF1E1A3A);

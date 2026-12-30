@@ -109,7 +109,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.mode = AntMenuMode.inline,
-    this.collapsed = false,
+    this.collapsed,
     this.dark,
     this.initiallyOpen,
     this.semanticLabel,
@@ -129,8 +129,9 @@ class AntMenu<T extends Object> extends StatefulWidget {
   final AntMenuMode mode;
 
   /// Whether only the icons are shown, in a column 80 wide. A submenu then
-  /// opens beside its item.
-  final bool collapsed;
+  /// opens beside its item. When null, it is collapsed when the [AntSider]
+  /// around it is.
+  final bool? collapsed;
 
   /// Whether it has white text on a dark background. When null, it looks as the
   /// [AntSider] around it, or light without one.
@@ -197,6 +198,9 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
   List<AntStyle?> get _layers => [widget.style, AntTheme.of(context).menuStyle];
 
   bool get _dark => widget.dark ?? AntSideScope.maybeOf(context)?.dark ?? false;
+
+  bool get _collapsed =>
+      widget.collapsed ?? AntSideScope.maybeOf(context)?.collapsed ?? false;
 
   // What it stands on: the side's own ground, as dark as that says.
   Color get _ground {
@@ -295,7 +299,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
           ],
         ),
       );
-    } else if (widget.collapsed) {
+    } else if (_collapsed) {
       body = Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -341,9 +345,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
     return AnimatedContainer(
       duration: rawReduceMotionOf(context) ? Duration.zero : antSlow,
       curve: const Cubic(0.2, 0, 0, 1),
-      width: !flat && widget.collapsed
-          ? part.metrics.controlHeightLarge * 2
-          : null,
+      width: !flat && _collapsed ? part.metrics.controlHeightLarge * 2 : null,
       decoration: BoxDecoration(color: ground),
       foregroundDecoration: BoxDecoration(
         border: flat && !_dark

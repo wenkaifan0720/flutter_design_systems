@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Changed
+
+- An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
+  only for a menu that differs from its sider.
+
 ### Fixed
 
 - The `backgroundColor` in an `AntActionSheet`'s style colours its actions and Cancel too. It coloured only the space
