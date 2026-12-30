@@ -261,9 +261,7 @@ class _RenderGlassScope extends RenderProxyBox {
       ..ownAmount = _amount;
     context.pushLayer(page, super.paint, offset);
     // Only now is it known which they are. [GlassPrograms.news] brings it back here once they have come: that frame is the first to show.
-    if (_waits != null &&
-        GlassPrograms.ready &&
-        !GlassPrograms.pageWaits) {
+    if (_waits != null && GlassPrograms.ready && !GlassPrograms.pageWaits) {
       if (GlassPrograms.meet(page.programs.toSet())) _show();
     }
   }

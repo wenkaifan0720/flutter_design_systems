@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:js_interop';
 import 'dart:ui' as ui;
+
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'package:liquid_glass_design_ui/src/warm_up.dart';
@@ -41,20 +42,29 @@ Future<void> main() async {
   mainRuns = "main began".toJS;
   WidgetsFlutterBinding.ensureInitialized();
   mainRuns = 'the binding is there'.toJS;
-  runWidget(View(view: ui.PlatformDispatcher.instance.implicitView!, child: CustomPaint(painter: _Ground(), size: ui.Size.infinite)));
+  runWidget(
+    View(
+      view: ui.PlatformDispatcher.instance.implicitView!,
+      child: CustomPaint(painter: _Ground(), size: ui.Size.infinite),
+    ),
+  );
   await GlassPrograms.bring(GlassProgram.values);
   await WidgetsBinding.instance.endOfFrame;
   await Future<void>.delayed(const Duration(milliseconds: 300));
   final dot = ui.PictureRecorder();
   ui.Canvas(dot).drawPaint(ui.Paint());
-  final page = dot.endRecording(), image = page.toImageSync(64, 64), size = WarmUp.size;
+  final page = dot.endRecording(),
+      image = page.toImageSync(64, 64),
+      size = WarmUp.size;
   final old = WarmUp.drawings(image);
   compare = await same();
   final all = [
     for (final (i, d) in old.indexed) ('old $i', d.draw, d.onPage),
     ...extra(image),
   ];
-  names = [for (final (name, _, onPage) in all) '$name${onPage ? ' page' : ''}'.toJS].toJS;
+  names = [
+    for (final (name, _, onPage) in all) '$name${onPage ? ' page' : ''}'.toJS,
+  ].toJS;
   final chosen = only?.split(',').map(int.parse).toSet();
   for (final (i, (_, draw, onPage)) in all.indexed) {
     if (chosen != null && !chosen.contains(i)) continue;
@@ -63,7 +73,8 @@ Future<void> main() async {
       warming = add + i;
       trial.value = (c) {
         c.drawColor(const ui.Color(0xFFEEEEEE), ui.BlendMode.src);
-        if (layer) c.saveLayer(null, ui.Paint()..color = const ui.Color(0x80000000));
+        if (layer)
+          c.saveLayer(null, ui.Paint()..color = const ui.Color(0x80000000));
         c.save();
         draw(c);
         c.restore();
@@ -75,7 +86,8 @@ Future<void> main() async {
     warming = i;
     final rec = ui.PictureRecorder();
     draw(ui.Canvas(rec));
-    final picture = rec.endRecording(), one = picture.toImageSync(size.width.toInt(), size.height.toInt());
+    final picture = rec.endRecording(),
+        one = picture.toImageSync(size.width.toInt(), size.height.toInt());
     final rec2 = ui.PictureRecorder();
     ui.Canvas(rec2).drawImage(one, ui.Offset.zero, ui.Paint());
     final p2 = rec2.endRecording(), pixel = p2.toImageSync(1, 1);
@@ -98,7 +110,11 @@ Future<String> same() async {
     return (await i.toByteData())!.buffer.asUint8List();
   }
 
-  Future<void> tell(String what, void Function(ui.Canvas c) a, void Function(ui.Canvas c) b) async {
+  Future<void> tell(
+    String what,
+    void Function(ui.Canvas c) a,
+    void Function(ui.Canvas c) b,
+  ) async {
     final x = await bytes(a), y = await bytes(b);
     var n = 0, most = 0, strong = 0;
     for (var i = 0; i < x.length; i += 4) {
@@ -115,10 +131,31 @@ Future<String> same() async {
 
   const box = ui.Rect.fromLTWH(20, 20, 540, 340);
   final few = <(String, List<ui.Color>, List<double>)>[
-    ('2 stops', const [ui.Color(0xFF102040), ui.Color(0xFFE0D0B0)], const [0, 1]),
-    ('2 stops, to clear', const [ui.Color(0xFF000000), ui.Color(0x00000000)], const [0, 1]),
-    ('3 stops', const [ui.Color(0xFFE02020), ui.Color(0xFF20E020), ui.Color(0xFF2020E0)], const [0, .35, 1]),
-    ('4 stops, faint', const [ui.Color(0x80E02020), ui.Color(0x4020E020), ui.Color(0xC02020E0), ui.Color(0x00FFFFFF)], const [0, .3, .7, 1]),
+    (
+      '2 stops',
+      const [ui.Color(0xFF102040), ui.Color(0xFFE0D0B0)],
+      const [0, 1],
+    ),
+    (
+      '2 stops, to clear',
+      const [ui.Color(0xFF000000), ui.Color(0x00000000)],
+      const [0, 1],
+    ),
+    (
+      '3 stops',
+      const [ui.Color(0xFFE02020), ui.Color(0xFF20E020), ui.Color(0xFF2020E0)],
+      const [0, .35, 1],
+    ),
+    (
+      '4 stops, faint',
+      const [
+        ui.Color(0x80E02020),
+        ui.Color(0x4020E020),
+        ui.Color(0xC02020E0),
+        ui.Color(0x00FFFFFF),
+      ],
+      const [0, .3, .7, 1],
+    ),
   ];
   for (final (name, colors, at) in few) {
     // As many as nine stops, each new one on the line between its neighbours.
@@ -131,12 +168,26 @@ Future<String> same() async {
       s.insert(w + 1, (s[w] + s[w + 1]) / 2);
       c.insert(w + 1, ui.Color.lerp(c[w], c[w + 1], .5)!);
     }
-    ui.Paint paint(List<ui.Color> c, List<double> s) => ui.Paint()..shader = ui.Gradient.linear(box.topLeft, box.bottomRight, c, s);
-    await tell('gradient $name as 9', (v) => v.drawRect(box, paint(colors, at)), (v) => v.drawRect(box, paint(c, s)));
+    ui.Paint paint(List<ui.Color> c, List<double> s) =>
+        ui.Paint()
+          ..shader = ui.Gradient.linear(box.topLeft, box.bottomRight, c, s);
+    await tell(
+      'gradient $name as 9',
+      (v) => v.drawRect(box, paint(colors, at)),
+      (v) => v.drawRect(box, paint(c, s)),
+    );
   }
   for (final corner in [20.0, 52.0, 104.0]) {
     final r = ui.Radius.circular(corner);
-    await tell('cut round for superellipse, corner ${corner.toInt()} px', (v) => v..clipRSuperellipse(ui.RSuperellipse.fromRectAndRadius(box, r))..drawRect(box, ui.Paint()), (v) => v..clipRRect(ui.RRect.fromRectAndRadius(box, r))..drawRect(box, ui.Paint()));
+    await tell(
+      'cut round for superellipse, corner ${corner.toInt()} px',
+      (v) => v
+        ..clipRSuperellipse(ui.RSuperellipse.fromRectAndRadius(box, r))
+        ..drawRect(box, ui.Paint()),
+      (v) => v
+        ..clipRRect(ui.RRect.fromRectAndRadius(box, r))
+        ..drawRect(box, ui.Paint()),
+    );
   }
   return out.join('; ');
 }

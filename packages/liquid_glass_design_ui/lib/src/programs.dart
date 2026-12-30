@@ -136,10 +136,7 @@ abstract final class GlassPrograms {
       }
       return;
     }
-    await Future.wait([
-      bring(_first),
-      if (Ahead.may) _page ??= _firstPage(),
-    ]);
+    await Future.wait([bring(_first), if (Ahead.may) _page ??= _firstPage()]);
   }
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.

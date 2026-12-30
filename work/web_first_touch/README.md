@@ -2,6 +2,17 @@ This folder is for this branch alone and is never merged: it hands over the work
 
 # Liquid Glass in WebKit: the first touch
 
+> **State of d032012855, seen after it was pushed (29 December, 21:25).** As the package's own version the layer does not work yet:
+>
+> - It loads and takes over the engine's graphics context, but only as the docs' app ends its first frame, an empty one that comes before the page with the glass. The package has asked by then
+>   whether the layer is there, was told no, skipped the first page's pass, and later went on with the warm-up of 1.0.1. Seen with `ft.mjs` on case d: the first page stands still as long as
+>   without the layer (998 and 1,297 ms against 1,002, at a load of 40), `programsAhead.on` is true, `programsAhead.through` never comes.
+> - Three tests are red, all in `test/warm_up_test.dart`: "nothing shows of what is drawn on the page", "on the page one takes the place of the last", "and goes when somebody comes". It is not the layer:
+>   since cf8e4c2088 the warm-up's switch gives `ui.Gradient.linear` seven colours without stops where the app is no web build, and dart:ui refuses that. Users don't meet it: only a test has the
+>   browser's drawings outside a browser.
+>
+> The numbers in `results/` are from trial builds in which the test put the layer in before the page, and they hold for those.
+
 ## 1. What is slow, and why
 
 A browser compiles a program for the graphics card when something is first drawn with it, and WebKit, which every browser on an iPhone is, keeps the page
@@ -41,7 +52,25 @@ of Flutter could remember more, and only comparing pictures shows that; a job on
 
 ## 4. The four cases
 
-A: 1.0.1. B: the layer alone. C: fewer programs alone. D: both. The numbers are in `results/`.
+A: 1.0.1. B: the layer alone. C: fewer programs alone. D: both. Trial builds, first visits, WebKit as a phone on a Mac, load 6 to 11, 34 or 35 visits a case, five for each touch:
+
+| ms, median / worst | A | B | C | D |
+| --- | --- | --- | --- | --- |
+| visits | 35 | 35 | 34 | 34 |
+| first picture | 446 / 489 | 471 / 521 | 414 / 486 | 464 / 525 |
+| first page | 1337 / 1568 | 1113 / 2676 | 1312 / 1447 | 1109 / 1162 |
+| longest standstill before a touch | 854 / 1062 | 350 / 409 | 861 / 984 | 354 / 376 |
+| tab bar, touched 0.5 s after the first picture | 1043 / 1094 | 446 / 469 | 1024 / 1064 | 423 / 444 |
+| tab bar, touched 2.5 s after the first picture | 1001 / 1090 | 172 / 191 | 1024 / 1050 | 171 / 172 |
+| tab bar, touched 5 s after the first picture | 792 / 839 | 74 / 214 | 806 / 833 | 44 / 243 |
+| menu, touched 0.5 s after the first picture | 878 / 938 | 354 / 368 | 894 / 1064 | 355 / 378 |
+| menu, touched 2.5 s after the first picture | 668 / 671 | 138 / 157 | 478 / 505 | 126 / 127 |
+| menu, touched 5 s after the first picture | 361 / 371 | 208 / 228 | 391 / 488 | 75 / 211 |
+| all programs there | - | 9541 / 9765 | - | 9624 / 9880 |
+| graphics context lost | 0 | 0 | 0 | 0 |
+
+So the layer more than halves the longest standstill and the first picture comes as early as today. Fewer programs alone gain next to nothing on these two touches, and on top of the layer little.
+In one visit of B the longest standstill, 409 ms, came at 2.3 s, in the warm-up; the table takes its end for the first page (2,676), which was there after 1,101.
 
 What was found on the way:
 
