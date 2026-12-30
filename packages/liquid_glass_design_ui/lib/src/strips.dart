@@ -130,12 +130,21 @@ typedef _Mean = (Spot, int, ui.Rect?, bool);
 class Strips extends Held {
   /// [image], which holds [strips] of a page of [dpr] device pixels a point.
   factory Strips(ui.Image image, List<Spot> strips, double dpr) =>
-      Strips._(strips, dpr, [image], []);
+      Strips._(strips, dpr, false, [image], []);
 
-  Strips._(this._strips, this._dpr, super._images, super._shaders);
+  /// All of [image], which is clear where nothing is drawn. It frees that one as well.
+  factory Strips.clear(ui.Image image) {
+    final all =
+        ui.Offset.zero &
+        ui.Size(image.width.toDouble(), image.height.toDouble());
+    return Strips._([Spot(image, all, all, 1)], 1, true, [image], []);
+  }
+
+  Strips._(this._strips, this._dpr, this._clear, super._images, super._shaders);
 
   final List<Spot> _strips;
   final double _dpr;
+  final bool _clear;
 
   final _means = <_Mean, Spot>{};
 
@@ -152,18 +161,21 @@ class Strips extends Held {
   // A blur counts every pixel, each as strongly as the blur is there: with gaps between its readings a fine pattern would beat with them. So
   // that few are enough, one wider than [_most] is made of a smaller strip, of means of so many pixels each way at most. Each mean falls off over
   // its neighbours', which leaves no pattern finer than itself in it.
-  static int _fewer(double sigma) =>
+  int _fewer(double sigma) =>
       sigma <= _most ? 1 : math.min(2 * (sigma / 2 / _own).ceil(), _reads);
 
   // How wide a blur of the strip itself may be; how wide one is of the smallest strip that will do for it, and of one that is there for a
   // narrower blur, at most: in pixels of what it reads.
-  static const _most = 1.5, _own = 1.4, _shared = 4.5;
+  // What is clear is seen as it is, not through glass, and is read more finely, in pixels half as large.
+  double get _most => _clear ? 4 : 1.5;
+  double get _own => _clear ? 4 : 1.4;
+  static const _shared = 4.5;
 
   // How many readings the shader can take each way. Each is of two pixels.
   static const _reads = 20;
 
   // How large the pixels of a blur of [sigma] pixels of a strip are, in that strip's: as large as they can be with nothing of them to be seen.
-  static double _pixel(double sigma) => math.max(1, sigma * .75);
+  double _pixel(double sigma) => math.max(1, sigma * (_clear ? .375 : .75));
 
   /// How many blurs were drawn; for tests and frame counts.
   @visibleForTesting
@@ -267,6 +279,15 @@ class Strips extends Held {
     );
   }
 
+  /// The first strip, all of it blurred by [sigma] points.
+  Looks blurred(double sigma) => look([
+    (
+      (part: _strips.first.part, sigma: sigma, within: null, mirrored: false),
+      _strips.first,
+      null,
+    ),
+  ]);
+
   // Draws the page blurred by [sigma] points on [c], whose units are its device pixels, and gives back the shader that does. [by] is how large the
   // pixels are there, where they aren't those that are best for this blur.
   ui.FragmentShader _blur(
@@ -284,9 +305,12 @@ class Strips extends Held {
     final (from, fewer) = _source(pixels, strip, within, mirrored);
     final own = pixels / fewer,
         shown = (by ?? _pixel(pixels) * strip.by) / strip.by / fewer;
-    // Some of it is done by the smaller strip, and where the result is read between its own pixels.
+    // Some of it is done by the smaller strip, and where the result is read between its own pixels. What is clear is read so when it is sharp too,
+    // a pixel for a pixel, and doesn't get sharper than that on its way there.
     final left = math.max(
-      own * own - (fewer == 1 ? 0 : 1 / 6) - shown * shown / 6,
+      own * own -
+          (fewer == 1 ? 0 : 1 / 6) -
+          (shown * shown - (_clear ? 1 : 0)) / 6,
       .04,
     );
     return _read(
@@ -417,7 +441,7 @@ class Strips extends Held {
   }
 
   // [fall] is how fast the pixels it reads count for less, as the shader takes it.
-  static ui.FragmentShader _read(
+  ui.FragmentShader _read(
     ui.Canvas c,
     ui.Rect to,
     Spot from,
@@ -434,6 +458,7 @@ class Strips extends Held {
       many.toDouble(),
       fall,
       alpha,
+      _clear ? 1.0 : 0.0,
     ].indexed) {
       s.setFloat(i, v);
     }

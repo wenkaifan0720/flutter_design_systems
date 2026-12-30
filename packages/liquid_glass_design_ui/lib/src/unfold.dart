@@ -37,6 +37,7 @@ import 'rows.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'source.dart';
+import 'strips.dart';
 import 'tone.dart';
 
 /// How what lies on a moving piece of glass looks.
@@ -2051,28 +2052,25 @@ class _WordsLayer extends OwnWordsLayer {
           addChildrenToScene(builder);
           ColourOnGlass.apart = false;
         });
-    var picture = sharp;
+    var picture = sharp, by = 1.0;
+    var middle = (whole.center - area.topLeft - l.shift / l.scale) * dpr;
     if (l.blur > .05) {
-      final rec = ui.PictureRecorder();
-      ui.Canvas(rec).drawImage(
-        sharp,
-        Offset.zero,
-        ui.Paint()
-          // Nothing lies at its edge, which is as far away as the blur reaches: any tile mode looks the same, and this one has the browser
-          // compile no programs of its own.
-          ..imageFilter = ui.ImageFilter.blur(
-            sigmaX: l.blur * dpr,
-            sigmaY: l.blur * dpr,
-          ),
-      );
-      final p = rec.endRecording();
-      picture = p.toImageSync(sharp.width, sharp.height);
-      p.dispose();
+      // The blur of the glass itself: the engine's has a program for each of several widths, and a browser would compile them one after another
+      // as the words get sharp.
+      final strips = Strips.clear(sharp.clone())..hold(),
+          looks = strips.blurred(l.blur * dpr)..hold(),
+          spot = looks.at.single;
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        looks.release();
+        strips.release();
+      });
+      picture = looks.image;
+      by = spot.by;
+      middle = spot.at.topLeft + (middle - spot.part.topLeft) / by;
     }
     final s = _shader ??= program.fragmentShader(),
         size = rect.size * dpr,
-        r = radius * dpr,
-        middle = (whole.center - area.topLeft - l.shift / l.scale) * dpr;
+        r = radius * dpr;
     final values = <double>[
       size.width, size.height, r, math.min(1.53 * r, size.shortestSide / 2), //
       for (final side in [size.width, size.height])
@@ -2083,7 +2081,7 @@ class _WordsLayer extends OwnWordsLayer {
       middle.dy,
       picture.width.toDouble(),
       picture.height.toDouble(),
-      1 / l.scale,
+      1 / l.scale / by,
       l.share,
       0,
       0, //
@@ -2100,7 +2098,6 @@ class _WordsLayer extends OwnWordsLayer {
     builder.addPicture(rect.topLeft, drawn);
     // The page draws it again for glass that comes over it later in the frame (a sheet a row opens as the menu folds): it lasts the frame.
     SchedulerBinding.instance.addPostFrameCallback((_) => drawn.dispose());
-    if (picture != sharp) picture.dispose();
   }
 
   // Without the shaders the words fade and grow, but don't blur or bend.
