@@ -7,6 +7,5 @@
     "newCount",
     "onFollowingChanged",
     "child"
-  ],
-  "keyboardNote": "The button back to the newest row lights up while there are new rows."
+  ]
 }

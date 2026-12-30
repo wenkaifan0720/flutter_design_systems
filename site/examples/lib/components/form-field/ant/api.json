@@ -7,7 +7,7 @@
     "required",
     "onChanged"
   ],
-  "keyboardNote": "With an error the outline turns red and the message shows under the field. On a phone the fields of an `AntForm` are the rows of a list.",
+  "keyboardNote": "On a phone the fields of an `AntForm` are the rows of a list.",
   "also": [
     {
       "widget": "AntForm",

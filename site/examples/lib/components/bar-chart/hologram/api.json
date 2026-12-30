@@ -14,6 +14,5 @@
     "focusNode",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "With the chart focused, Left and Right step from bar to bar (mirrored right to left; Up and Down when the bars lie as rows), Home and End go to the first and last; Escape lets go."
+  ]
 }

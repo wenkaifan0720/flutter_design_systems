@@ -5,6 +5,5 @@
     "helperText",
     "errorText",
     "onChanged"
-  ],
-  "keyboardNote": "With an error the outline turns red and the message shows under the field."
+  ]
 }

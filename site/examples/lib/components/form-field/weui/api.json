@@ -30,6 +30,5 @@
     "contextMenuBuilder",
     "onSaved",
     "autovalidateMode"
-  ],
-  "keyboardNote": "With an error the words turn red, and a line under them says what to do."
+  ]
 }

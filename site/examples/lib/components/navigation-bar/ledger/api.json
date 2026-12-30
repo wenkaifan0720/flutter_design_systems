@@ -4,6 +4,5 @@
     "items",
     "selectedIndex",
     "onDestinationSelected"
-  ],
-  "keyboardNote": "For a keyboard-operable destination bar, use the Ledger app shell."
+  ]
 }

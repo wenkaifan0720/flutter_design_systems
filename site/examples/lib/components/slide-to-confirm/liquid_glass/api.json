@@ -1,7 +1,7 @@
 {
   "widget": "GlassSlideToConfirm",
   "keyboardNote": {
-    "pay-invoice": "On a Mac, ask such things in an alert, as macOS does: the slide is for a phone and an iPad first."
+    "pay-invoice": "It is for an iPhone and an iPad. On a Mac, ask in an alert, as macOS does."
   },
   "parameters": [
     {

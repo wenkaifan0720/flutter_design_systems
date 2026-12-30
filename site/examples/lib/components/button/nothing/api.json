@@ -12,5 +12,5 @@
     "expand",
     "semanticLabel"
   ],
-  "keyboardNote": "`NothingButton.primary` is for the main action. `NothingButton.accent` has the accent colour and is for the one thing that matters on a page. `NothingButton.soft` has a quiet fill, for a second wide button in a dialog. `NothingButton.text` has no edge."
+  "keyboardNote": "`NothingButton.primary` is for the main action. `NothingButton.accent` has the accent colour and is for the one thing that matters on a page. `NothingButton.soft` has a pale background, for a second wide button in a dialog. `NothingButton.text` has no border."
 }

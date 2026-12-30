@@ -7,5 +7,5 @@
     "label",
     "style"
   ],
-  "keyboardNote": "This is the main action of the page, so it has the accent. Beside a phone's floating bar in a `HyperScaffold` it is glass, as the bar is."
+  "keyboardNote": "Beside the floating bar of a phone in a `HyperScaffold` it is glass, as the bar is."
 }

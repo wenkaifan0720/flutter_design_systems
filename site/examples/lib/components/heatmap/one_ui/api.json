@@ -8,6 +8,5 @@
     "min",
     "max",
     "valueFormat"
-  ],
-  "keyboardNote": "The stronger the colour, the higher the value. Point at a cell to read its value. A cell without a value is an empty outline."
+  ]
 }

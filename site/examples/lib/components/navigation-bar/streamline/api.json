@@ -4,6 +4,5 @@
     "destinations",
     "selectedIndex",
     "onDestinationSelected"
-  ],
-  "keyboardNote": "The current place's key is held down in the bar; arrows move between places."
+  ]
 }

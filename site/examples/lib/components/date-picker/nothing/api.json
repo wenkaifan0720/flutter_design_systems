@@ -13,6 +13,5 @@
     "selectableDayPredicate",
     "clearable",
     "focusNode"
-  ],
-  "keyboardNote": "The calendar opens under a band with the year and the chosen day."
+  ]
 }
