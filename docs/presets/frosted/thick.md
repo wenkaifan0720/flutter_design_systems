@@ -40,14 +40,16 @@ FrostedThemeData jadePalette(Brightness brightness) => FrostedThemeData.from(
   id: 'jade',
 );
 
-/// Frosted's corners times [factor], in [style].
+/// Frosted's corners times [factor], in [style]; the smallest, a checkbox's,
+/// [extraSmall] where given.
 RawShapeScheme _corners(
   double factor, {
+  double? extraSmall,
   RawCornerStyle style = RawCornerStyle.round,
 }) => FrostedThemeData.defaultShapeScheme.copyWith(
   corners: FrostedThemeData.defaultShapeScheme.corners
       .scaled(factor)
-      .copyWith(style: style),
+      .copyWith(extraSmall: extraSmall, style: style),
 );
 
 /// [base]'s component themes with the chosen row in the accent's subtle tint,
@@ -74,8 +76,8 @@ FrostedComponentThemes _chosenTint(FrostedThemeData base) {
 }
 
 /// [components] with the choices at [mark] (a checkbox and a radio [mark]
-/// square, the checkbox cut to [check] where given), the switch's track at
-/// [track] (cut to [toggle] where given), the buttons and fields [height]
+/// square, the checkbox's corners at the step [check] where given), the
+/// switch's track at [track] (its corners at [toggle] where given), the buttons and fields [height]
 /// tall and the chips 12 shorter, the chips and fields edged by [edge] and
 /// the buttons and chips at [depth] where given. Every target keeps the floor
 /// of 40.
@@ -83,8 +85,8 @@ FrostedComponentThemes _parts(
   FrostedComponentThemes components, {
   required double mark,
   required Size track,
-  OutlinedBorder? check,
-  OutlinedBorder? toggle,
+  RawCorner? check,
+  RawCorner? toggle,
   double? height,
   BorderSide? edge,
   double? depth,
@@ -92,9 +94,15 @@ FrostedComponentThemes _parts(
   final tall = height == null ? null : Size(0, height);
   final chip = height == null ? null : Size(0, height - 12);
   return components.copyWith(
-    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    checkbox: FrostedStyle.from(
+      fixedSize: Size.square(mark),
+      corners: check == null ? null : RawCorners.all(check),
+    ),
     radio: FrostedStyle.from(fixedSize: Size.square(mark)),
-    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    switchTheme: FrostedStyle.from(
+      fixedSize: track,
+      corners: toggle == null ? null : RawCorners.all(toggle),
+    ),
     button: FrostedStyle.from(minimumSize: tall, depth: depth),
     chip: components.chip.merge(
       FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
@@ -112,15 +120,13 @@ FrostedThemeData thickGlassStyle(FrostedThemeData base) => base.copyWith(
     _chosenTint(base),
     mark: 26,
     track: const Size(50, 28),
-    check: const RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(Radius.circular(9)),
-    ),
+    check: RawCorner.extraSmall,
     height: 52,
     depth: 1.6,
   ),
   thickness: FrostedGlassThickness.thick,
   grain: FrostedGrain.fine,
   rim: const FrostedRim(width: 1.5, strength: 0.6),
-  shapeScheme: _corners(1.25, style: RawCornerStyle.continuous),
+  shapeScheme: _corners(1.25, extraSmall: 9, style: RawCornerStyle.continuous),
 );
 ```

@@ -44,9 +44,14 @@
       NeumorphicToolbar(
         semanticLabel: <span class="hljs-string">'Text formatting'</span>,
         children: [
+          <span class="hljs-comment">// Letters for icons: they keep an icon's size at every text size.</span>
           NeumorphicIconButton(
             ExcludeSemantics(
-              child: Text(<span class="hljs-string">'B'</span>, style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(
+                <span class="hljs-string">'B'</span>,
+                style: TextStyle(fontWeight: FontWeight.w700),
+                textScaler: TextScaler.noScaling,
+              ),
             ),
             semanticLabel: <span class="hljs-string">'Bold'</span>,
             selected: bold,
@@ -54,7 +59,11 @@
           ),
           NeumorphicIconButton(
             ExcludeSemantics(
-              child: Text(<span class="hljs-string">'I'</span>, style: TextStyle(fontStyle: FontStyle.italic)),
+              child: Text(
+                <span class="hljs-string">'I'</span>,
+                style: TextStyle(fontStyle: FontStyle.italic),
+                textScaler: TextScaler.noScaling,
+              ),
             ),
             semanticLabel: <span class="hljs-string">'Italic'</span>,
             selected: italic,
@@ -65,6 +74,7 @@
               child: Text(
                 <span class="hljs-string">'U'</span>,
                 style: TextStyle(decoration: TextDecoration.underline),
+                textScaler: TextScaler.noScaling,
               ),
             ),
             semanticLabel: <span class="hljs-string">'Underline'</span>,

@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Neumorphism.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/neumorphism" data-default-look="ant" data-fixed-look="neumorphism" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/neumorphism" data-default-look="ant" data-fixed-look="neumorphism" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1178,38 +1178,42 @@ void main() =&gt; runApp(
 <details id="style-recipe"><summary>See the style’s Dart code</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details><template data-recipe="pillow">&#47;&#47;&#47; Pillow: capsule keys, chips and fields; swelling (convex) faces; 18 px controls and 28 px slabs; a wider blur; one
 &#47;&#47;&#47; density step out (controls 52 high); a slower press.
 NeumorphicThemeData pillowStyle(NeumorphicColors colors) {
-  final capsule = _shaped(const NeumorphicStadiumBorder(maxRadius: 40));
-  return NeumorphicThemeData(
-    colors: colors,
-    density: const NeumorphicDensity(horizontal: 1, vertical: 1),
-    shapeScheme: const RawShapeScheme(
-      corners: RawCornerScale(
-        extraSmall: 8,
-        small: 12,
-        medium: 18,
-        large: 28,
-        extraLarge: 32,
-        fullMaxRadius: 40,
+  const capsule = NeumorphicStyle(
+    shape: WidgetStatePropertyAll(NeumorphicStadiumBorder()),
+  );
+  return shapedKeys(
+    NeumorphicThemeData(
+      colors: colors,
+      density: const NeumorphicDensity(horizontal: 1, vertical: 1),
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 8,
+          small: 12,
+          medium: 18,
+          large: 28,
+          extraLarge: 32,
+          fullMaxRadius: 40,
+        ),
+        depth: 1.1,
       ),
-      depth: 1.1,
+      relief: NeumorphicReliefStyle.standard.copyWith(
+        form: NeumorphicForm.convex,
+        blur: 1.35,
+        intensity: .95,
+      ),
+      motion: const NeumorphicMotion(
+        press: Duration(milliseconds: 220),
+        state: Duration(milliseconds: 200),
+        move: Duration(milliseconds: 240),
+        raise: Duration(milliseconds: 300),
+        travel: Duration(milliseconds: 340),
+        leave: Duration(milliseconds: 160),
+      ),
+      buttonStyle: capsule,
+      filledButtonStyle: capsule,
+      textButtonStyle: capsule,
+      textFieldStyle: capsule,
     ),
-    relief: NeumorphicReliefStyle.standard.copyWith(
-      form: NeumorphicForm.convex,
-      blur: 1.35,
-      intensity: .95,
-    ),
-    motion: const NeumorphicMotion(
-      press: Duration(milliseconds: 220),
-      state: Duration(milliseconds: 200),
-      move: Duration(milliseconds: 240),
-      raise: Duration(milliseconds: 300),
-      travel: Duration(milliseconds: 340),
-      leave: Duration(milliseconds: 160),
-    ),
-    buttonStyle: capsule,
-    filledButtonStyle: capsule,
-    textButtonStyle: capsule,
-    textFieldStyle: capsule,
   );
 }</template><template data-recipe="console">&#47;&#47;&#47; Console: compact controls, 4 to 14 px corners, a shallow crisp relief (depth 0.8, blur 0.7, intensity 1.1), a
 &#47;&#47;&#47; focus that lifts a little further, quick motion.
@@ -1224,7 +1228,7 @@ NeumorphicThemeData consoleStyle(NeumorphicColors colors) =&gt;
           medium: 8,
           large: 12,
           extraLarge: 14,
-          fullMaxRadius: 24,
+          fullMaxRadius: 12,
         ),
         depth: .8,
       ),
@@ -1251,57 +1255,59 @@ NeumorphicThemeData pebbleStyle(NeumorphicColors colors) {
     ),
   };
   const stone = NeumorphicStyle(
-    shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 22)),
+    shape: WidgetStatePropertyAll(NeumorphicRoundedBorder()),
     fixedSize: WidgetStatePropertyAll(Size.fromHeight(52)),
     slots: domed,
   );
-  return NeumorphicThemeData(
-    colors: colors,
-    shapeScheme: const RawShapeScheme(
-      corners: RawCornerScale(
-        extraSmall: 10,
-        small: 14,
-        medium: 22,
-        large: 30,
-        extraLarge: 34,
-        fullMaxRadius: 28,
-      ),
-      depth: 1.35,
-    ),
-    relief: NeumorphicReliefStyle.standard.copyWith(intensity: 1.1),
-    buttonStyle: stone,
-    filledButtonStyle: stone,
-    iconButtonStyle: const NeumorphicStyle(
-      shape: WidgetStatePropertyAll(NeumorphicCircleBorder()),
-      fixedSize: WidgetStatePropertyAll(Size.square(52)),
-      slots: domed,
-    ),
-    checkboxStyle: const NeumorphicStyle(
-      shape: WidgetStatePropertyAll(NeumorphicCircleBorder()),
-      fixedSize: WidgetStatePropertyAll(Size.square(32)),
-      slots: domed,
-    ),
-    radioStyle: const NeumorphicStyle(
-      fixedSize: WidgetStatePropertyAll(Size.square(32)),
-      slots: domed,
-    ),
-    switchStyle: const NeumorphicStyle(
-      fixedSize: WidgetStatePropertyAll(Size(64, 36)),
-    ),
-    chipStyle: const NeumorphicStyle(
-      fixedSize: WidgetStatePropertyAll(Size.fromHeight(44)),
-      slots: {
-        NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
-          NeumorphicReliefStyle(form: NeumorphicForm.convex),
+  return shapedKeys(
+    NeumorphicThemeData(
+      colors: colors,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: 10,
+          small: 14,
+          medium: 22,
+          large: 30,
+          extraLarge: 34,
+          fullMaxRadius: 28,
         ),
-      },
-    ),
-    segmentedButtonStyle: const NeumorphicStyle(
-      fixedSize: WidgetStatePropertyAll(Size.fromHeight(52)),
-    ),
-    textFieldStyle: const NeumorphicStyle(
-      shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 22)),
-      fixedSize: WidgetStatePropertyAll(Size.fromHeight(56)),
+        depth: 1.35,
+      ),
+      relief: NeumorphicReliefStyle.standard.copyWith(intensity: 1.1),
+      buttonStyle: stone,
+      filledButtonStyle: stone,
+      iconButtonStyle: const NeumorphicStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(52)),
+        slots: domed,
+      ),
+      checkboxStyle: const NeumorphicStyle(
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+        fixedSize: WidgetStatePropertyAll(Size.square(32)),
+        slots: domed,
+      ),
+      radioStyle: const NeumorphicStyle(
+        fixedSize: WidgetStatePropertyAll(Size.square(32)),
+        slots: domed,
+      ),
+      switchStyle: const NeumorphicStyle(
+        fixedSize: WidgetStatePropertyAll(Size(64, 36)),
+      ),
+      chipStyle: const NeumorphicStyle(
+        fixedSize: WidgetStatePropertyAll(Size.fromHeight(44)),
+        slots: {
+          NeumorphicReliefStyle.slot: WidgetStatePropertyAll(
+            NeumorphicReliefStyle(form: NeumorphicForm.convex),
+          ),
+        },
+      ),
+      segmentedButtonStyle: const NeumorphicStyle(
+        fixedSize: WidgetStatePropertyAll(Size.fromHeight(52)),
+      ),
+      &#47;&#47; At least this tall: it grows with its lines and with the reader&#39;s letters.
+      textFieldStyle: const NeumorphicStyle(
+        shape: WidgetStatePropertyAll(NeumorphicRoundedBorder()),
+        minimumSize: WidgetStatePropertyAll(Size(0, 56)),
+      ),
     ),
   );
 }</template><template data-recipe="linen">&#47;&#47;&#47; Linen: quiet print, calm and roomy. Two density steps taller (controls 56 high, at the look&#39;s own widths), small
@@ -1337,7 +1343,6 @@ NeumorphicThemeData linenStyle(NeumorphicColors colors) =&gt; NeumorphicThemeDat
   ),
   textFieldStyle: const NeumorphicStyle(depth: WidgetStatePropertyAll(.5)),
   checkboxStyle: const NeumorphicStyle(
-    shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 5)),
     fixedSize: WidgetStatePropertyAll(Size.square(24)),
   ),
   switchStyle: const NeumorphicStyle(
@@ -1380,14 +1385,10 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
         ),
       },
     ),
-    iconButtonStyle: NeumorphicStyle(
-      shape: const WidgetStatePropertyAll(NeumorphicCircleBorder()),
-      backgroundColor: ground,
-      slots: dished,
-    ),
+    iconButtonStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     textFieldStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     checkboxStyle: const NeumorphicStyle(
-      shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 10)),
+      corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.small)),
       fixedSize: WidgetStatePropertyAll(Size.square(30)),
     ),
     radioStyle: const NeumorphicStyle(

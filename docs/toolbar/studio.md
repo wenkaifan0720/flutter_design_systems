@@ -39,10 +39,12 @@ class _FormatNoteState extends State<FormatNote> {
       StudioToolbar(
         semanticLabel: 'Text formatting',
         children: [
+          // Letters for icons: they keep an icon's size at every text size.
           StudioIconButton(
             icon: const Text(
               'B',
               style: TextStyle(fontWeight: FontWeight.w700),
+              textScaler: TextScaler.noScaling,
             ),
             tooltip: 'Bold',
             selected: bold,
@@ -52,6 +54,7 @@ class _FormatNoteState extends State<FormatNote> {
             icon: const Text(
               'I',
               style: TextStyle(fontStyle: FontStyle.italic),
+              textScaler: TextScaler.noScaling,
             ),
             tooltip: 'Italic',
             selected: italic,
@@ -61,6 +64,7 @@ class _FormatNoteState extends State<FormatNote> {
             icon: const Text(
               'U',
               style: TextStyle(decoration: TextDecoration.underline),
+              textScaler: TextScaler.noScaling,
             ),
             tooltip: 'Underline',
             selected: underline,

@@ -1,5 +1,6 @@
 // Gallery styles from the package example. Each recipe uses the public theme API.
 import 'package:brutal_ui/brutal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 /// A preset: its name, a line on what it is, its style and its own colours.
 class BrutalPreset {
@@ -228,7 +229,9 @@ BrutalColors newsprintColors(Brightness brightness) {
 /// Pop sticker: 16 px corners and pill buttons and chips, a heavy hatched
 /// shadow, controls that lift as they are pressed, words as written.
 BrutalThemeData stickerStyle(BrutalColors colors) {
-  const pill = BrutalStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  const pill = BrutalStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  );
   return BrutalThemeData(
     colors: colors,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

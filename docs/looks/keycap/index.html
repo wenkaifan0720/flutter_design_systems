@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Keycap.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/keycap" data-default-look="ant" data-fixed-look="keycap" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/keycap" data-default-look="ant" data-fixed-look="keycap" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1071,7 +1071,7 @@ KeycapThemeData studioStyle(KeycapColors colors, Brightness brightness) =&gt;
     );</template><template data-recipe="arcade">&#47;&#47;&#47; Arcade: a gaming board. Round-topped caps alike on every side, a gloss,
 &#47;&#47;&#47; roomy controls; the light through every legend, and in dark mode in the seam
 &#47;&#47;&#47; under every key, the accent key brightest. Big buttons: a 28 checkbox
-&#47;&#47;&#47; rounded as an arcade button is, a 28 radio and a 64 by 32 switch.
+&#47;&#47;&#47; and radio and a 64 by 32 switch.
 KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
   final night = brightness == Brightness.dark;
   return KeycapThemeData(
@@ -1086,11 +1086,6 @@ KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
     ),
     checkboxStyle: const KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(28)),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
-      ),
     ),
     radioStyle: const KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(28)),
@@ -1138,8 +1133,8 @@ KeycapThemeData retroStyle(KeycapColors colors, Brightness brightness) =&gt;
         ),
       ),
     );</template><template data-recipe="low_profile">&#47;&#47;&#47; Low profile: a laptop&#39;s flat keys, a gloss, rounder corners and every
-&#47;&#47;&#47; legend lit through. A 22 checkbox in a laptop key&#39;s smooth squircle, a 22
-&#47;&#47;&#47; radio and a 50 by 26 switch.
+&#47;&#47;&#47; legend lit through. A 22 checkbox and radio and a 50 by 26
+&#47;&#47;&#47; switch.
 KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =&gt;
     KeycapThemeData(
       colors: colors,
@@ -1151,11 +1146,6 @@ KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =&gt
       ),
       checkboxStyle: const KeycapStyle(
         fixedSize: WidgetStatePropertyAll(Size.square(22)),
-        shape: WidgetStatePropertyAll(
-          RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.all(Radius.circular(7)),
-          ),
-        ),
       ),
       radioStyle: const KeycapStyle(
         fixedSize: WidgetStatePropertyAll(Size.square(22)),
@@ -1183,40 +1173,36 @@ KeycapThemeData typewriterStyle(KeycapColors colors, Brightness brightness) {
   final ringFront = night ? const Color(0xFF5F6267) : const Color(0xFF8F9296);
   KeycapCapColors rimmed(KeycapCapColors cap) =&gt;
       cap.copyWith(wall: ring, back: ringBack, front: ringFront);
-  const key = KeycapStyle(shape: WidgetStatePropertyAll(TypewriterKeyBorder()));
-  return KeycapThemeData(
-    colors: colors.copyWith(
-      alpha: rimmed(colors.alpha),
-      modifier: rimmed(colors.modifier),
-      accent: rimmed(colors.accent),
-      danger: rimmed(colors.danger),
-    ),
-    &#47;&#47; The ring as wide all round, shallow, the top flat.
-    profile: const KeycapProfile(
-      side: 0.08,
-      back: 0.08,
-      front: 0.1,
-      most: (side: 3.5, back: 3.5, front: 4.5),
-      dish: KeycapDish.flat,
-    ),
-    backlight: KeycapBacklight.off,
-    shapeScheme: const RawShapeScheme(
-      corners: RawCornerScale(
-        style: RawCornerStyle.round,
-        extraSmall: 8,
-        small: 10,
-        medium: 12,
-        large: 16,
-        extraLarge: 16,
+  return typewriterKeys(
+    KeycapThemeData(
+      colors: colors.copyWith(
+        alpha: rimmed(colors.alpha),
+        modifier: rimmed(colors.modifier),
+        accent: rimmed(colors.accent),
+        danger: rimmed(colors.danger),
       ),
-    ),
-    buttonStyle: key,
-    modifierButtonStyle: key,
-    accentButtonStyle: key,
-    iconButtonStyle: key,
-    toggleStyle: key,
-    switchStyle: const KeycapStyle(
-      shape: WidgetStatePropertyAll(CircleBorder()),
+      &#47;&#47; The ring as wide all round, shallow, the top flat.
+      profile: const KeycapProfile(
+        side: 0.08,
+        back: 0.08,
+        front: 0.1,
+        most: (side: 3.5, back: 3.5, front: 4.5),
+        dish: KeycapDish.flat,
+      ),
+      backlight: KeycapBacklight.off,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          style: RawCornerStyle.round,
+          extraSmall: 8,
+          small: 10,
+          medium: 12,
+          large: 16,
+          extraLarge: 16,
+        ),
+      ),
+      switchStyle: const KeycapStyle(
+        shape: WidgetStatePropertyAll(CircleBorder()),
+      ),
     ),
   );
 }</template>

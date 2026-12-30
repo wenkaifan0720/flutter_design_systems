@@ -151,10 +151,10 @@ CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
     connectors: false,
   ),
   selection: CyberdeckSelection.underline,
-  cardStyle: const CyberdeckStyle(
+  cardStyle: CyberdeckStyle(
     shape: WidgetStatePropertyAll(
-      CyberdeckCutBorder(
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+      CyberdeckCutBorder.from(
+        cyberdeckShapeScheme.corners.border(RawCorner.large),
         line: CyberdeckLineStyle.brackets,
       ),
     ),

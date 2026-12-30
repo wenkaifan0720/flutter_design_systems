@@ -183,12 +183,12 @@ MinimalThemeData bentoColors(Brightness brightness) =>
 MinimalThemeData bentoStyle(MinimalThemeData palette) {
   final colors = palette.colors;
   const none = WidgetStatePropertyAll(BorderSide.none);
-  const pill = WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(36));
   const wide = WidgetStatePropertyAll<EdgeInsetsGeometry>(
     EdgeInsets.symmetric(horizontal: 16),
   );
-  const button = MinimalStyle(shape: pill, fixedSize: tall, padding: wide);
+  const button = MinimalStyle(corners: pill, fixedSize: tall, padding: wide);
   final quiet = WidgetStatePropertyAll(colors.muted);
   // At least this tall: a text area grows past it.
   final well = MinimalStyle(
@@ -197,7 +197,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
     backgroundColor: WidgetStatePropertyAll(colors.sunken),
   );
   final small = MinimalStyle(
-    shape: pill,
+    corners: pill,
     // The chosen one alone has a line.
     side: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.selected)
@@ -224,7 +224,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: none, backgroundColor: quiet),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: const MinimalStyle(shape: pill),
+      iconButton: const MinimalStyle(corners: pill),
       textField: well,
       numberField: small,
       // A search stands on the tray, not in a box.
@@ -234,12 +234,12 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       chip: small,
       filter: small,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         side: none,
         backgroundColor: WidgetStatePropertyAll(colors.card),
       ),
-      tag: const MinimalStyle(shape: pill, side: none),
+      tag: const MinimalStyle(corners: pill, side: none),
     ),
   );
 }

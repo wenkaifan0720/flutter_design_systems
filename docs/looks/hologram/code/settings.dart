@@ -13,8 +13,15 @@ final siteSettings = LookSettings<HologramThemeData>([
     step: 1,
     unit: ' px',
     read: (theme) => theme.panelRadius,
-    set: (theme, value) =>
-        theme.copyWith(panelRadius: value, controlRadius: _control(value)),
+    set: (theme, value) => theme.copyWith(
+      panelRadius: value,
+      controlRadius: _control(value),
+      // Under a style's own corner its round ends go along, from 24, half of
+      // the tallest usual control.
+      fullMaxRadius: value < theme.panelRadius
+          ? 24 * value / theme.panelRadius
+          : null,
+    ),
   ),
   LookChoice(
     id: 'lines',

@@ -22,6 +22,7 @@ It runs as it is; in an app of your own, give the same settings to `GlossApp`.
 // Instrument, a preset of Gloss.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 GlossThemeData themeFor(Brightness brightness) => instrumentEdition(brightness);
 
@@ -86,14 +87,24 @@ GlossThemeData glossEdition(
       brightness == Brightness.light ? .57 : .64,
     )!,
   );
-  final shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(corner),
-  );
+  // The corner of a field, which its keys have too.
+  const corners = RawCorners.all(RawCorner.small);
   final key = GlossButton.styleFrom(
-    shape: shape,
+    corners: corners,
     side: side,
     depth: depth,
     padding: EdgeInsets.symmetric(horizontal: keyPadding),
+  );
+  // One line round every field of a form, typed in or opened, in the focus's
+  // colour while the field has it.
+  final field = GlossTextField.styleFrom(corners: corners).copyWith(
+    side: WidgetStateProperty.resolveWith(
+      (states) => !states.contains(WidgetState.focused)
+          ? side
+          : side.copyWith(
+              color: states.contains(WidgetState.error) ? c.danger : c.focus,
+            ),
+    ),
   );
   final choice = Size.square(checkbox);
   TextStyle set(TextStyle style) => style.copyWith(
@@ -115,15 +126,15 @@ GlossThemeData glossEdition(
     ),
     buttonStyle: key,
     filledButtonStyle: key,
-    checkboxStyle: GlossCheckbox.styleFrom(
-      fixedSize: choice,
-      borderRadius: BorderRadius.circular(corner * .45),
-      side: side,
-    ),
+    checkboxStyle: GlossCheckbox.styleFrom(fixedSize: choice, side: side),
     radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
-    textFieldStyle: GlossTextField.styleFrom(shape: shape, side: side),
+    textFieldStyle: field,
+    selectStyle: field,
+    comboboxStyle: field,
+    datePickerStyle: field,
+    dateRangePickerStyle: field,
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
-      shape: shape,
+      corners: corners,
       side: side,
     ),
   );

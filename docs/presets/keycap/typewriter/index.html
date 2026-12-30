@@ -9,14 +9,14 @@
   <meta name="description" content="Round keys and bars of cream enamel in nickel rings on a sand case, a red key.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/keycap/typewriter" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/keycap/typewriter" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -79,41 +79,55 @@ KeycapThemeData typewriterStyle(KeycapColors colors, Brightness brightness) {
   <span class="hljs-keyword">final</span> ringFront = night ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF5F6267</span>) : <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF8F9296</span>);
   KeycapCapColors rimmed(KeycapCapColors cap) =&gt;
       cap.copyWith(wall: ring, back: ringBack, front: ringFront);
-  <span class="hljs-keyword">const</span> key = KeycapStyle(shape: WidgetStatePropertyAll(TypewriterKeyBorder()));
-  <span class="hljs-keyword">return</span> KeycapThemeData(
-    colors: colors.copyWith(
-      alpha: rimmed(colors.alpha),
-      modifier: rimmed(colors.modifier),
-      accent: rimmed(colors.accent),
-      danger: rimmed(colors.danger),
-    ),
-    <span class="hljs-comment">// The ring as wide all round, shallow, the top flat.</span>
-    profile: <span class="hljs-keyword">const</span> KeycapProfile(
-      side: <span class="hljs-number">0.08</span>,
-      back: <span class="hljs-number">0.08</span>,
-      front: <span class="hljs-number">0.1</span>,
-      most: (side: <span class="hljs-number">3.5</span>, back: <span class="hljs-number">3.5</span>, front: <span class="hljs-number">4.5</span>),
-      dish: KeycapDish.flat,
-    ),
-    backlight: KeycapBacklight.off,
-    shapeScheme: <span class="hljs-keyword">const</span> RawShapeScheme(
-      corners: RawCornerScale(
-        style: RawCornerStyle.round,
-        extraSmall: <span class="hljs-number">8</span>,
-        small: <span class="hljs-number">10</span>,
-        medium: <span class="hljs-number">12</span>,
-        large: <span class="hljs-number">16</span>,
-        extraLarge: <span class="hljs-number">16</span>,
+  <span class="hljs-keyword">return</span> typewriterKeys(
+    KeycapThemeData(
+      colors: colors.copyWith(
+        alpha: rimmed(colors.alpha),
+        modifier: rimmed(colors.modifier),
+        accent: rimmed(colors.accent),
+        danger: rimmed(colors.danger),
+      ),
+      <span class="hljs-comment">// The ring as wide all round, shallow, the top flat.</span>
+      profile: <span class="hljs-keyword">const</span> KeycapProfile(
+        side: <span class="hljs-number">0.08</span>,
+        back: <span class="hljs-number">0.08</span>,
+        front: <span class="hljs-number">0.1</span>,
+        most: (side: <span class="hljs-number">3.5</span>, back: <span class="hljs-number">3.5</span>, front: <span class="hljs-number">4.5</span>),
+        dish: KeycapDish.flat,
+      ),
+      backlight: KeycapBacklight.off,
+      shapeScheme: <span class="hljs-keyword">const</span> RawShapeScheme(
+        corners: RawCornerScale(
+          style: RawCornerStyle.round,
+          extraSmall: <span class="hljs-number">8</span>,
+          small: <span class="hljs-number">10</span>,
+          medium: <span class="hljs-number">12</span>,
+          large: <span class="hljs-number">16</span>,
+          extraLarge: <span class="hljs-number">16</span>,
+        ),
+      ),
+      switchStyle: <span class="hljs-keyword">const</span> KeycapStyle(
+        shape: WidgetStatePropertyAll(CircleBorder()),
       ),
     ),
+  );
+}
+
+<span class="hljs-comment">/// <span class="markdown">[theme] with typewriter keys as round as its corners let them be: call it</span></span>
+<span class="hljs-comment">/// <span class="markdown">again on a theme whose corners have changed.</span></span>
+KeycapThemeData typewriterKeys(KeycapThemeData theme) {
+  <span class="hljs-keyword">final</span> corners = theme.shapeScheme.corners;
+  <span class="hljs-keyword">final</span> key = KeycapStyle(
+    shape: WidgetStatePropertyAll(
+      TypewriterKeyBorder(radius: corners.small, most: corners.fullMaxRadius),
+    ),
+  );
+  <span class="hljs-keyword">return</span> theme.copyWith(
     buttonStyle: key,
     modifierButtonStyle: key,
     accentButtonStyle: key,
     iconButtonStyle: key,
     toggleStyle: key,
-    switchStyle: <span class="hljs-keyword">const</span> KeycapStyle(
-      shape: WidgetStatePropertyAll(CircleBorder()),
-    ),
   );
 }
 
@@ -131,24 +145,32 @@ KeycapColors typewriterPalette(Brightness brightness) {
 }
 
 <span class="hljs-comment">/// <span class="markdown">A typewriter's key: round where the key is about square (an icon, a</span></span>
-<span class="hljs-comment">/// <span class="markdown">latch), a bar with rounded ends where it is wider, as for a short word.</span></span>
+<span class="hljs-comment">/// <span class="markdown">latch), a bar with rounded ends where it is wider, as for a short word. A</span></span>
+<span class="hljs-comment">/// <span class="markdown">round key's corner reaches [most] where that is given.</span></span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">TypewriterKeyBorder</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">OutlinedBorder</span> </span>{
   <span class="hljs-comment">/// <span class="markdown">A typewriter key whose bars round their ends by [radius].</span></span>
-  <span class="hljs-keyword">const</span> TypewriterKeyBorder({<span class="hljs-keyword">super</span>.side, <span class="hljs-keyword">this</span>.radius = <span class="hljs-number">10</span>});
+  <span class="hljs-keyword">const</span> TypewriterKeyBorder({<span class="hljs-keyword">super</span>.side, <span class="hljs-keyword">this</span>.radius = <span class="hljs-number">10</span>, <span class="hljs-keyword">this</span>.most});
 
   <span class="hljs-comment">/// <span class="markdown">The bars' corner radius.</span></span>
   <span class="hljs-keyword">final</span> <span class="hljs-built_in">double</span> radius;
 
-  OutlinedBorder _at(Rect rect) =&gt; rect.width &lt;= rect.height * <span class="hljs-number">1.2</span>
-      ? CircleBorder(side: side)
-      : RoundedRectangleBorder(
-          side: side,
-          borderRadius: BorderRadius.circular(radius),
-        );
+  <span class="hljs-comment">/// <span class="markdown">The most a round key's corner reaches; null leaves it round.</span></span>
+  <span class="hljs-keyword">final</span> <span class="hljs-built_in">double</span>? most;
+
+  OutlinedBorder _at(Rect rect) {
+    <span class="hljs-keyword">final</span> round = rect.width &lt;= rect.height * <span class="hljs-number">1.2</span>;
+    <span class="hljs-keyword">final</span> corner = round ? most : radius;
+    <span class="hljs-keyword">return</span> corner == <span class="hljs-keyword">null</span>
+        ? CircleBorder(side: side)
+        : RoundedRectangleBorder(
+            side: side,
+            borderRadius: BorderRadius.circular(corner),
+          );
+  }
 
   <span class="hljs-meta">@override</span>
   TypewriterKeyBorder copyWith({BorderSide? side}) =&gt;
-      TypewriterKeyBorder(side: side ?? <span class="hljs-keyword">this</span>.side, radius: radius);
+      TypewriterKeyBorder(side: side ?? <span class="hljs-keyword">this</span>.side, radius: radius, most: most);
 
   <span class="hljs-meta">@override</span>
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =&gt;
@@ -163,17 +185,21 @@ KeycapColors typewriterPalette(Brightness brightness) {
       _at(rect).paint(canvas, rect, textDirection: textDirection);
 
   <span class="hljs-meta">@override</span>
-  TypewriterKeyBorder scale(<span class="hljs-built_in">double</span> t) =&gt;
-      TypewriterKeyBorder(side: side.scale(t), radius: radius * t);
+  TypewriterKeyBorder scale(<span class="hljs-built_in">double</span> t) =&gt; TypewriterKeyBorder(
+    side: side.scale(t),
+    radius: radius * t,
+    most: most == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : most! * t,
+  );
 
   <span class="hljs-meta">@override</span>
   <span class="hljs-built_in">bool</span> <span class="hljs-keyword">operator</span> ==(<span class="hljs-built_in">Object</span> other) =&gt;
       other <span class="hljs-keyword">is</span> TypewriterKeyBorder &amp;&amp;
       other.side == side &amp;&amp;
-      other.radius == radius;
+      other.radius == radius &amp;&amp;
+      other.most == most;
 
   <span class="hljs-meta">@override</span>
-  <span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> hashCode =&gt; <span class="hljs-built_in">Object</span>.hash(side, radius);
+  <span class="hljs-built_in">int</span> <span class="hljs-keyword">get</span> hashCode =&gt; <span class="hljs-built_in">Object</span>.hash(side, radius, most);
 }</code></pre></div>
       <section class="preset-look more"><h2>More of Keycap</h2><div class="preset-grid"><a class="preset-tile" href="../../../presets/keycap/default/" data-find="Default Keycap"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/keycap-default-day.webp?v=251af12f22f9d" data-day="../../../assets/presets/keycap-default-day.webp?v=251af12f22f9d" data-night="../../../assets/presets/keycap-default-night.webp?v=0779293d1bf7f"></span><strong>Default</strong></a><a class="preset-tile" href="../../../presets/keycap/studio/" data-find="Studio Keycap"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/keycap-studio-day.webp?v=9fdc584481919" data-day="../../../assets/presets/keycap-studio-day.webp?v=9fdc584481919" data-night="../../../assets/presets/keycap-studio-night.webp?v=fdb4c650ef345"></span><strong>Studio</strong></a><a class="preset-tile" href="../../../presets/keycap/arcade/" data-find="Arcade Keycap"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/keycap-arcade-day.webp?v=343900f238322" data-day="../../../assets/presets/keycap-arcade-day.webp?v=343900f238322" data-night="../../../assets/presets/keycap-arcade-night.webp?v=9b5f05cda4178"></span><strong>Arcade</strong></a><a class="preset-tile" href="../../../presets/keycap/retro/" data-find="Retro Keycap"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/keycap-retro-day.webp?v=876756254c5c5" data-day="../../../assets/presets/keycap-retro-day.webp?v=876756254c5c5" data-night="../../../assets/presets/keycap-retro-night.webp?v=8a74ab7fe7920"></span><strong>Retro</strong></a><a class="preset-tile" href="../../../presets/keycap/low_profile/" data-find="Low profile Keycap"><span class="phone-picture"><img loading="lazy" decoding="async" alt="" width="402" height="874" src="../../../assets/presets/keycap-low_profile-day.webp?v=64fa1d0d259fe" data-day="../../../assets/presets/keycap-low_profile-day.webp?v=64fa1d0d259fe" data-night="../../../assets/presets/keycap-low_profile-night.webp?v=cbe8eb184b05a"></span><strong>Low profile</strong></a></div></section>
     </main>

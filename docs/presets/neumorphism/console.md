@@ -47,7 +47,7 @@ NeumorphicThemeData consoleStyle(NeumorphicColors colors) =>
           medium: 8,
           large: 12,
           extraLarge: 14,
-          fullMaxRadius: 24,
+          fullMaxRadius: 12,
         ),
         depth: .8,
       ),

@@ -9,14 +9,14 @@
   <meta name="description" content="A phone menu from 2003: square white boxes in thin dark outlines on lavender, with lime for the second button.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/flip_phone" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/flip_phone" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -55,6 +55,7 @@
       <div class="workbench preset-code"><div class="source-head"><span class="filename">minimal_flip_phone.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// Flip phone, a preset of Minimal after Astryx’s Y2K theme (MIT).</span>
 <span class="hljs-comment">// Add the package first: flutter pub add minimal_ui</span>
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/minimal_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 MinimalThemeData themeFor(Brightness brightness) =&gt;
     flipPhoneStyle(flipPhoneColors(brightness));
@@ -276,7 +277,9 @@ MinimalThemeData flipPhoneStyle(MinimalThemeData palette) {
       stat: MinimalStyle(
         side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
-      tag: <span class="hljs-keyword">const</span> MinimalStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+      tag: <span class="hljs-keyword">const</span> MinimalStyle(
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+      ),
     ),
   );
 }

@@ -25,41 +25,55 @@ KeycapThemeData typewriterStyle(KeycapColors colors, Brightness brightness) {
   final ringFront = night ? const Color(0xFF5F6267) : const Color(0xFF8F9296);
   KeycapCapColors rimmed(KeycapCapColors cap) =>
       cap.copyWith(wall: ring, back: ringBack, front: ringFront);
-  const key = KeycapStyle(shape: WidgetStatePropertyAll(TypewriterKeyBorder()));
-  return KeycapThemeData(
-    colors: colors.copyWith(
-      alpha: rimmed(colors.alpha),
-      modifier: rimmed(colors.modifier),
-      accent: rimmed(colors.accent),
-      danger: rimmed(colors.danger),
-    ),
-    // The ring as wide all round, shallow, the top flat.
-    profile: const KeycapProfile(
-      side: 0.08,
-      back: 0.08,
-      front: 0.1,
-      most: (side: 3.5, back: 3.5, front: 4.5),
-      dish: KeycapDish.flat,
-    ),
-    backlight: KeycapBacklight.off,
-    shapeScheme: const RawShapeScheme(
-      corners: RawCornerScale(
-        style: RawCornerStyle.round,
-        extraSmall: 8,
-        small: 10,
-        medium: 12,
-        large: 16,
-        extraLarge: 16,
+  return typewriterKeys(
+    KeycapThemeData(
+      colors: colors.copyWith(
+        alpha: rimmed(colors.alpha),
+        modifier: rimmed(colors.modifier),
+        accent: rimmed(colors.accent),
+        danger: rimmed(colors.danger),
+      ),
+      // The ring as wide all round, shallow, the top flat.
+      profile: const KeycapProfile(
+        side: 0.08,
+        back: 0.08,
+        front: 0.1,
+        most: (side: 3.5, back: 3.5, front: 4.5),
+        dish: KeycapDish.flat,
+      ),
+      backlight: KeycapBacklight.off,
+      shapeScheme: const RawShapeScheme(
+        corners: RawCornerScale(
+          style: RawCornerStyle.round,
+          extraSmall: 8,
+          small: 10,
+          medium: 12,
+          large: 16,
+          extraLarge: 16,
+        ),
+      ),
+      switchStyle: const KeycapStyle(
+        shape: WidgetStatePropertyAll(CircleBorder()),
       ),
     ),
+  );
+}
+
+/// [theme] with typewriter keys as round as its corners let them be: call it
+/// again on a theme whose corners have changed.
+KeycapThemeData typewriterKeys(KeycapThemeData theme) {
+  final corners = theme.shapeScheme.corners;
+  final key = KeycapStyle(
+    shape: WidgetStatePropertyAll(
+      TypewriterKeyBorder(radius: corners.small, most: corners.fullMaxRadius),
+    ),
+  );
+  return theme.copyWith(
     buttonStyle: key,
     modifierButtonStyle: key,
     accentButtonStyle: key,
     iconButtonStyle: key,
     toggleStyle: key,
-    switchStyle: const KeycapStyle(
-      shape: WidgetStatePropertyAll(CircleBorder()),
-    ),
   );
 }
 
@@ -77,24 +91,32 @@ KeycapColors typewriterPalette(Brightness brightness) {
 }
 
 /// A typewriter's key: round where the key is about square (an icon, a
-/// latch), a bar with rounded ends where it is wider, as for a short word.
+/// latch), a bar with rounded ends where it is wider, as for a short word. A
+/// round key's corner reaches [most] where that is given.
 class TypewriterKeyBorder extends OutlinedBorder {
   /// A typewriter key whose bars round their ends by [radius].
-  const TypewriterKeyBorder({super.side, this.radius = 10});
+  const TypewriterKeyBorder({super.side, this.radius = 10, this.most});
 
   /// The bars' corner radius.
   final double radius;
 
-  OutlinedBorder _at(Rect rect) => rect.width <= rect.height * 1.2
-      ? CircleBorder(side: side)
-      : RoundedRectangleBorder(
-          side: side,
-          borderRadius: BorderRadius.circular(radius),
-        );
+  /// The most a round key's corner reaches; null leaves it round.
+  final double? most;
+
+  OutlinedBorder _at(Rect rect) {
+    final round = rect.width <= rect.height * 1.2;
+    final corner = round ? most : radius;
+    return corner == null
+        ? CircleBorder(side: side)
+        : RoundedRectangleBorder(
+            side: side,
+            borderRadius: BorderRadius.circular(corner),
+          );
+  }
 
   @override
   TypewriterKeyBorder copyWith({BorderSide? side}) =>
-      TypewriterKeyBorder(side: side ?? this.side, radius: radius);
+      TypewriterKeyBorder(side: side ?? this.side, radius: radius, most: most);
 
   @override
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
@@ -109,15 +131,19 @@ class TypewriterKeyBorder extends OutlinedBorder {
       _at(rect).paint(canvas, rect, textDirection: textDirection);
 
   @override
-  TypewriterKeyBorder scale(double t) =>
-      TypewriterKeyBorder(side: side.scale(t), radius: radius * t);
+  TypewriterKeyBorder scale(double t) => TypewriterKeyBorder(
+    side: side.scale(t),
+    radius: radius * t,
+    most: most == null ? null : most! * t,
+  );
 
   @override
   bool operator ==(Object other) =>
       other is TypewriterKeyBorder &&
       other.side == side &&
-      other.radius == radius;
+      other.radius == radius &&
+      other.most == most;
 
   @override
-  int get hashCode => Object.hash(side, radius);
+  int get hashCode => Object.hash(side, radius, most);
 }

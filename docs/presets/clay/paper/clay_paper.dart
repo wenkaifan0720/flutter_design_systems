@@ -29,6 +29,7 @@ ClayThemeData paperStyle(ClayColors colors) {
         medium: 6,
         large: 8,
         extraLarge: 10,
+        fullMaxRadius: 10,
       ),
     ),
     light: ClayLight.top,

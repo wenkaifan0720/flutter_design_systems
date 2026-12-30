@@ -39,9 +39,14 @@ class _FormatNoteState extends State<FormatNote> {
       NeumorphicToolbar(
         semanticLabel: 'Text formatting',
         children: [
+          // Letters for icons: they keep an icon's size at every text size.
           NeumorphicIconButton(
             ExcludeSemantics(
-              child: Text('B', style: TextStyle(fontWeight: FontWeight.w700)),
+              child: Text(
+                'B',
+                style: TextStyle(fontWeight: FontWeight.w700),
+                textScaler: TextScaler.noScaling,
+              ),
             ),
             semanticLabel: 'Bold',
             selected: bold,
@@ -49,7 +54,11 @@ class _FormatNoteState extends State<FormatNote> {
           ),
           NeumorphicIconButton(
             ExcludeSemantics(
-              child: Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
+              child: Text(
+                'I',
+                style: TextStyle(fontStyle: FontStyle.italic),
+                textScaler: TextScaler.noScaling,
+              ),
             ),
             semanticLabel: 'Italic',
             selected: italic,
@@ -60,6 +69,7 @@ class _FormatNoteState extends State<FormatNote> {
               child: Text(
                 'U',
                 style: TextStyle(decoration: TextDecoration.underline),
+                textScaler: TextScaler.noScaling,
               ),
             ),
             semanticLabel: 'Underline',

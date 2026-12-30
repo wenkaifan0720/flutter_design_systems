@@ -40,10 +40,12 @@ class _FormatNoteState extends State<FormatNote> {
         semanticLabel: 'Text formatting',
         expand: false,
         children: [
+          // Letters for icons: they keep an icon's size at every text size.
           KeycapIconButton(
             icon: const Text(
               'B',
               style: TextStyle(fontWeight: FontWeight.w700),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: 'Bold',
             isSelected: bold,
@@ -53,6 +55,7 @@ class _FormatNoteState extends State<FormatNote> {
             icon: const Text(
               'I',
               style: TextStyle(fontStyle: FontStyle.italic),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: 'Italic',
             isSelected: italic,
@@ -62,6 +65,7 @@ class _FormatNoteState extends State<FormatNote> {
             icon: const Text(
               'U',
               style: TextStyle(decoration: TextDecoration.underline),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: 'Underline',
             isSelected: underline,

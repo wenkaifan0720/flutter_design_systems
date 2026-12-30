@@ -15,9 +15,13 @@ final siteSettings = LookSettings<CyberdeckThemeData>([
     unit: ' px',
     first: 'None',
     read: (theme) => theme.shapeScheme.corners.medium,
-    set: (theme, value) => theme.copyWith(
-      shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
-    ),
+    set: (theme, value) {
+      final corners = _corners(theme, value);
+      return theme.copyWith(
+        shapeScheme: theme.shapeScheme.copyWith(corners: corners),
+        cardStyle: _card(theme.cardStyle, corners),
+      );
+    },
   ),
   LookSlider(
     id: 'width',
@@ -54,6 +58,18 @@ String _decoration(CyberdeckThemeData theme) => theme.effects.frameBrackets
     : theme.effects.sectionIndices
     ? 'quiet'
     : 'plain';
+
+/// A card with a line of its own, as Neon line's brackets, names its whole
+/// outline, corners and all: it takes theirs from [corners].
+CyberdeckStyle? _card(CyberdeckStyle? card, RawCornerScale corners) =>
+    switch (card?.shape?.resolve(const {})) {
+      CyberdeckCutBorder(:final line) => card!.copyWith(
+        shape: WidgetStatePropertyAll(
+          CyberdeckCutBorder.from(corners.border(RawCorner.large), line: line),
+        ),
+      ),
+      _ => card,
+    };
 
 RawCornerScale _corners(CyberdeckThemeData theme, double value) => cornersAt(
   theme.shapeScheme.corners,

@@ -106,35 +106,26 @@ StreamlineThemeData plainStyle(StreamlineColors colors) =>
 
 /// Brushed: satin metal that reflects nothing, no ornament, a low lamp,
 /// slimmer bezels, and corners of 8 on every key in place of round ends.
-StreamlineThemeData brushedStyle(StreamlineColors colors) {
-  const small = StreamlineStyle(
-    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(8))),
-  );
-  return StreamlineThemeData(
-    colors: colors,
-    effects: StreamlineEffects.standard.copyWith(
-      finish: StreamlineFinish.satin,
-      reflection: 0,
-      glossReflection: 0,
-      ornament: false,
-      lampGlow: 0.4,
-    ),
-    shapes: const StreamlineShapes().copyWith(
-      field: 6,
-      card: 10,
-      menu: 8,
-      row: 6,
-      dialog: 10,
-      bezel: 1.4,
-    ),
-    buttonStyle: small,
-    primaryButtonStyle: small,
-    iconButtonStyle: small,
-    chromeButtonStyle: small,
-    chipStyle: small,
-    fabStyle: small,
-  );
-}
+StreamlineThemeData brushedStyle(StreamlineColors colors) =>
+    StreamlineThemeData(
+      colors: colors,
+      effects: StreamlineEffects.standard.copyWith(
+        finish: StreamlineFinish.satin,
+        reflection: 0,
+        glossReflection: 0,
+        ornament: false,
+        lampGlow: 0.4,
+      ),
+      shapes: const StreamlineShapes(
+        field: 6,
+        card: 10,
+        menu: 8,
+        row: 6,
+        dialog: 10,
+        bezel: 1.4,
+        key: 8,
+      ),
+    );
 
 /// Brushed's pale grey panels in light mode and graphite in dark mode, each
 /// with one orange for what matters.

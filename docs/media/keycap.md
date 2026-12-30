@@ -92,7 +92,9 @@ class _CompareEditState extends State<CompareEdit> {
           child: AspectRatio(
             aspectRatio: 2,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(
+                context.keycapTheme.shapeScheme.corners.small,
+              ),
               child: LayoutBuilder(
                 builder: (context, room) => GestureDetector(
                   onHorizontalDragUpdate: (drag) =>

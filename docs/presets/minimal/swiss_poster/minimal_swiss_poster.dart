@@ -3,6 +3,7 @@
 // It sets everything in Inter Tight: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/code/assets/fonts/InterTight.ttf
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) =>
     swissPosterColors(brightness);
@@ -368,7 +369,7 @@ MinimalThemeData swissPosterStyle(
       radio: MinimalStyle(side: line),
       datePicker: MinimalStyle(side: line),
       avatar: const MinimalStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.none)),
       ),
       board: MinimalStyle(
         shape: const WidgetStatePropertyAll(PosterRule()),

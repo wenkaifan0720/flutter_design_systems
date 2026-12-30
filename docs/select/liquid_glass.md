@@ -36,7 +36,8 @@ class _ChoosePaperState extends State<ChoosePaper> {
       children: [
         Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 8,
+          // Room for the keyboard's ring round the picker.
+          spacing: 16,
           children: [
             const Text('Paper size'),
             GlassMenuPicker<String>(

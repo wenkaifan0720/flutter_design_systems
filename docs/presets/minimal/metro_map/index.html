@@ -9,14 +9,14 @@
   <meta name="description" content="The map in the station: one thick coloured line runs past every page, what stands on it is outlined in its colour, and a choice is a stop.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/metro_map" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/metro_map" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -249,10 +249,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   ).copyWith(fontWeight: FontWeight.w600, fontSize: size, height: line / size);
   WidgetStatePropertyAll&lt;BorderSide&gt; line(<span class="hljs-built_in">double</span> width) =&gt;
       WidgetStatePropertyAll(BorderSide(color: colors.primary, width: width));
-  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   <span class="hljs-keyword">const</span> tall = WidgetStatePropertyAll(Size.fromHeight(<span class="hljs-number">40</span>));
   <span class="hljs-keyword">const</span> button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: <span class="hljs-number">20</span>)),
   );
@@ -279,7 +279,6 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   <span class="hljs-comment">// A stop on the line: a white ring, filled where the train stands.</span>
   <span class="hljs-keyword">final</span> stop = MinimalStyle(
     fixedSize: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(Size.square(<span class="hljs-number">20</span>)),
-    shape: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(CircleBorder()),
     side: WidgetStatePropertyAll(
       BorderSide(color: colors.foreground, width: <span class="hljs-number">3</span>),
     ),
@@ -328,7 +327,7 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: line(<span class="hljs-number">2</span>)),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill),
+      iconButton: <span class="hljs-keyword">const</span> MinimalStyle(corners: pill),
       card: box,
       dialog: box,
       menu: box,
@@ -339,10 +338,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       textField: field,
       searchField: field,
       select: field,
-      checkbox: stop,
+      checkbox: stop.copyWith(corners: pill),
       radio: stop,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         <span class="hljs-comment">// The chosen half is one piece with the frame: its line, in the same</span>
         <span class="hljs-comment">// colour, covers the seam between the two.</span>
@@ -358,9 +357,8 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
         backgroundColor: plate,
         foregroundColor: onPlate,
       ),
-      chip: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill),
-      filter: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill),
-      tag: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill),
+      filter: <span class="hljs-keyword">const</span> MinimalStyle(corners: pill),
+      tag: <span class="hljs-keyword">const</span> MinimalStyle(corners: pill),
       <span class="hljs-comment">// The lettering's figures are of unequal width, the boxes are not.</span>
       datePicker: field.copyWith(
         minimumSize: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(Size(<span class="hljs-number">72</span>, <span class="hljs-number">40</span>)),

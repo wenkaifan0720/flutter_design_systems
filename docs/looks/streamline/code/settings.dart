@@ -10,7 +10,6 @@ final siteSettings = LookSettings<StreamlineThemeData>([
     to: 34,
     step: 1,
     unit: ' px',
-    note: 'Buttons stay round',
     read: (theme) => theme.shapes.card,
     set: (theme, value) => theme.copyWith(shapes: _shapes(theme, value)),
   ),
@@ -38,5 +37,12 @@ StreamlineShapes _shapes(StreamlineThemeData theme, double card) {
     menu: at(own.menu),
     row: at(own.row),
     dialog: at(own.dialog),
+    key: switch (own.key) {
+      final key? => at(key),
+      null => null,
+    },
+    // Under the style's own corner its round ends go along, from 24, half of
+    // a tall key's height.
+    fullMaxRadius: card < own.card ? 24 * card / own.card : null,
   );
 }

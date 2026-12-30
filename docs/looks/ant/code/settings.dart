@@ -12,10 +12,20 @@ final siteSettings = LookSettings<AntThemeData>([
     step: 1,
     unit: ' px',
     read: (theme) => theme.desktop.corners.base,
-    set: (theme, value) => theme.copyWith(
-      desktop: theme.desktop.copyWith(corners: AntCorners.desktop(value)),
-      mobile: theme.mobile.copyWith(corners: AntCorners.mobile(value)),
-    ),
+    set: (theme, value) {
+      // Under the makers' own corner the round ends go along, from 24, half of
+      // the tallest usual control.
+      final own = theme.desktop.corners.base;
+      final most = value < own ? 24 * value / own : null;
+      return theme.copyWith(
+        desktop: theme.desktop.copyWith(
+          corners: AntCorners.desktop(value).copyWith(fullMaxRadius: most),
+        ),
+        mobile: theme.mobile.copyWith(
+          corners: AntCorners.mobile(value).copyWith(fullMaxRadius: most),
+        ),
+      );
+    },
   ),
   LookSlider(
     id: 'text',

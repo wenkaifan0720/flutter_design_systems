@@ -195,10 +195,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   ).copyWith(fontWeight: FontWeight.w600, fontSize: size, height: line / size);
   WidgetStatePropertyAll<BorderSide> line(double width) =>
       WidgetStatePropertyAll(BorderSide(color: colors.primary, width: width));
-  const pill = WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(40));
   const button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
   );
@@ -225,7 +225,6 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   // A stop on the line: a white ring, filled where the train stands.
   final stop = MinimalStyle(
     fixedSize: const WidgetStatePropertyAll(Size.square(20)),
-    shape: const WidgetStatePropertyAll(CircleBorder()),
     side: WidgetStatePropertyAll(
       BorderSide(color: colors.foreground, width: 3),
     ),
@@ -274,7 +273,7 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: line(2)),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: const MinimalStyle(shape: pill),
+      iconButton: const MinimalStyle(corners: pill),
       card: box,
       dialog: box,
       menu: box,
@@ -285,10 +284,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       textField: field,
       searchField: field,
       select: field,
-      checkbox: stop,
+      checkbox: stop.copyWith(corners: pill),
       radio: stop,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         // The chosen half is one piece with the frame: its line, in the same
         // colour, covers the seam between the two.
@@ -304,9 +303,8 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
         backgroundColor: plate,
         foregroundColor: onPlate,
       ),
-      chip: const MinimalStyle(shape: pill),
-      filter: const MinimalStyle(shape: pill),
-      tag: const MinimalStyle(shape: pill),
+      filter: const MinimalStyle(corners: pill),
+      tag: const MinimalStyle(corners: pill),
       // The lettering's figures are of unequal width, the boxes are not.
       datePicker: field.copyWith(
         minimumSize: const WidgetStatePropertyAll(Size(72, 40)),

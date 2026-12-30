@@ -73,22 +73,33 @@ class SplitStorage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Padding(
-      // Room for the bubble that names a part and its size.
-      padding: const EdgeInsets.only(top: 16),
-      child: GlassMeter.parts(
-        parts: const [
-          RawMeterPart('Photos', 84),
-          RawMeterPart('Videos', 62),
-          RawMeterPart('Documents', 23),
-        ],
-        semanticLabel: 'Storage',
-        total: 256,
-        freeLabel: 'Free',
-        formatValue: (size) => '${size.round()} GB',
-        label: const Text('Storage'),
-        valueLabel: const Text('169 of 256 GB used'),
-      ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: 16,
+          children: [
+            Text('Storage'),
+            Opacity(opacity: 0.6, child: Text('169 of 256 GB used')),
+          ],
+        ),
+        // Room for the bubble that names a part and its size: two lines of 16
+        // and 14, its edges and its tail.
+        SizedBox(height: 30 + MediaQuery.textScalerOf(context).scale(30)),
+        GlassMeter.parts(
+          parts: const [
+            RawMeterPart('Photos', 84),
+            RawMeterPart('Videos', 62),
+            RawMeterPart('Documents', 23),
+          ],
+          semanticLabel: 'Storage',
+          total: 256,
+          freeLabel: 'Free',
+          formatValue: (size) => '${size.round()} GB',
+        ),
+      ],
     ),
   );
 }

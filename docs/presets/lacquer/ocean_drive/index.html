@@ -9,14 +9,14 @@
   <meta name="description" content="The hotels at the beach of Miami: pastel walls and awnings in light mode, their stepped lines in neon in dark mode.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/lacquer/ocean_drive" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/lacquer/ocean_drive" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -205,7 +205,9 @@ LacquerThemeData oceanDrive(
       night ? colors.surface : hotel.awning,
     ),
   );
-  <span class="hljs-keyword">const</span> round = LacquerStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  <span class="hljs-keyword">const</span> round = LacquerStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  );
   <span class="hljs-comment">// Poiret One has one thin weight, which reads from a size of 24 on. What is</span>
   <span class="hljs-comment">// smaller, a panel's heading, is set in Jost like the words.</span>
   <span class="hljs-keyword">final</span> signs = LacquerTextTheme.from(

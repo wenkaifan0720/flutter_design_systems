@@ -45,17 +45,9 @@ const CivicPreset quayside = CivicPreset(
   style: _style,
 );
 
-final _check = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(6)),
-  ),
-);
+final _check = CivicStyle.from(corners: const RawCorners.all(RawCorner.small));
 
-final _round = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(12)),
-  ),
-);
+final _round = CivicStyle.from(corners: const RawCorners.all(RawCorner.medium));
 
 CivicThemeData _style(CivicThemeData base) => base
     .mapText(
@@ -78,6 +70,7 @@ CivicThemeData _style(CivicThemeData base) => base
       checkboxStyle: _check,
       textFieldStyle: _round,
       selectStyle: _round,
+      menuStyle: _round,
       primaryButtonStyle: _round,
       secondaryButtonStyle: _round,
       startButtonStyle: _round,

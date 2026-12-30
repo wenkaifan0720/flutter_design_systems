@@ -22,7 +22,7 @@ const CivicPreset portal = CivicPreset(
 // A check's or a radio's box: 20 points, its row still the target.
 final _box = CivicStyle.from(fixedSize: const Size.square(20));
 
-// Its fields and its checks stay square beside its rounder buttons.
+// Its fields, its checks and its switch stay square beside its rounder buttons.
 final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));
 
 CivicThemeData _style(CivicThemeData base) => base
@@ -40,6 +40,7 @@ CivicThemeData _style(CivicThemeData base) => base
       density: RawDensity.compact,
       controlHeight: 40,
       checkboxStyle: _box.merge(_square),
+      switchStyle: _square,
       textFieldStyle: _square,
       selectStyle: _square,
       radioStyle: _box,

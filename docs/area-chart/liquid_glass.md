@@ -39,8 +39,18 @@ class _TrackSpendingState extends State<TrackSpending> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$period · cumulative spending'),
-          const SizedBox(height: 12),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text('$period · cumulative spending'),
+          ),
+          // Room for the callout over a picked value, 10 above the plot.
+          const Padding(
+            padding: EdgeInsets.only(top: 4, bottom: 10),
+            child: Opacity(
+              opacity: 0,
+              child: GlassChartCallout(title: '', value: ''),
+            ),
+          ),
           SizedBox(
             height: 160,
             child: GlassLineChart(

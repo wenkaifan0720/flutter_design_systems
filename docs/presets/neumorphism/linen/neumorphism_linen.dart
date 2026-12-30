@@ -46,7 +46,6 @@ NeumorphicThemeData linenStyle(NeumorphicColors colors) => NeumorphicThemeData(
   ),
   textFieldStyle: const NeumorphicStyle(depth: WidgetStatePropertyAll(.5)),
   checkboxStyle: const NeumorphicStyle(
-    shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 5)),
     fixedSize: WidgetStatePropertyAll(Size.square(24)),
   ),
   switchStyle: const NeumorphicStyle(

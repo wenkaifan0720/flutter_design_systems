@@ -42,9 +42,12 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          <span class="hljs-comment">// The date goes under its name where large text needs the width.</span>
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: <span class="hljs-number">12</span>,
+            runSpacing: <span class="hljs-number">8</span>,
             children: [
               <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Due date'</span>),
               GlassDatePicker(

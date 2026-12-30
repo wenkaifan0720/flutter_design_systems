@@ -430,3 +430,15 @@ function fillChoices(group, entries, selected) {
   if (focused) group.querySelector('[data-value="' + CSS.escape(focused) + '"]')?.focus({preventScroll: true});
   return value;
 }
+
+// Safari keeps the pages one has left, so that Back is at once, and with each its apps. After some ten of them it has no
+// memory for another app, which then can't start. So the apps go as their page is left, and the page loads anew if one
+// comes back to it.
+if (navigator.vendor.startsWith('Apple')) {
+  addEventListener('pagehide', () => {
+    for (const frame of document.querySelectorAll('iframe')) frame.remove();
+  });
+  addEventListener('pageshow', event => {
+    if (event.persisted) location.reload();
+  });
+}

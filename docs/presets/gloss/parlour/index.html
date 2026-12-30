@@ -9,14 +9,14 @@
   <meta name="description" content="A front parlour: plum on cream, smaller corners and a deeper relief.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/gloss/parlour" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/gloss/parlour" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -55,6 +55,7 @@
       <div class="workbench preset-code"><div class="source-head"><span class="filename">gloss_parlour.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// Parlour, a preset of Gloss.</span>
 <span class="hljs-comment">// Add the package first: flutter pub add gloss_ui</span>
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawCorner, RawCorners;
 
 GlossThemeData themeFor(Brightness brightness) =&gt; parlourEdition(brightness);
 
@@ -113,14 +114,24 @@ GlossThemeData glossEdition(
       brightness == Brightness.light ? <span class="hljs-number">.57</span> : <span class="hljs-number">.64</span>,
     )!,
   );
-  <span class="hljs-keyword">final</span> shape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(corner),
-  );
+  <span class="hljs-comment">// The corner of a field, which its keys have too.</span>
+  <span class="hljs-keyword">const</span> corners = RawCorners.all(RawCorner.small);
   <span class="hljs-keyword">final</span> key = GlossButton.styleFrom(
-    shape: shape,
+    corners: corners,
     side: side,
     depth: depth,
     padding: EdgeInsets.symmetric(horizontal: keyPadding),
+  );
+  <span class="hljs-comment">// One line round every field of a form, typed in or opened, in the focus's</span>
+  <span class="hljs-comment">// colour while the field has it.</span>
+  <span class="hljs-keyword">final</span> field = GlossTextField.styleFrom(corners: corners).copyWith(
+    side: WidgetStateProperty.resolveWith(
+      (states) =&gt; !states.contains(WidgetState.focused)
+          ? side
+          : side.copyWith(
+              color: states.contains(WidgetState.error) ? c.danger : c.focus,
+            ),
+    ),
   );
   <span class="hljs-keyword">final</span> choice = Size.square(checkbox);
   TextStyle <span class="hljs-keyword">set</span>(TextStyle style) =&gt; style.copyWith(
@@ -142,15 +153,15 @@ GlossThemeData glossEdition(
     ),
     buttonStyle: key,
     filledButtonStyle: key,
-    checkboxStyle: GlossCheckbox.styleFrom(
-      fixedSize: choice,
-      borderRadius: BorderRadius.circular(corner * <span class="hljs-number">.45</span>),
-      side: side,
-    ),
+    checkboxStyle: GlossCheckbox.styleFrom(fixedSize: choice, side: side),
     radioStyle: GlossRadio.styleFrom(fixedSize: choice, side: side),
-    textFieldStyle: GlossTextField.styleFrom(shape: shape, side: side),
+    textFieldStyle: field,
+    selectStyle: field,
+    comboboxStyle: field,
+    datePickerStyle: field,
+    dateRangePickerStyle: field,
     segmentedButtonStyle: GlossSegmentedButton.styleFrom(
-      shape: shape,
+      corners: corners,
       side: side,
     ),
   );

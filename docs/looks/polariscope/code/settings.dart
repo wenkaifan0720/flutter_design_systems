@@ -60,5 +60,8 @@ PolariscopeShapes _shapes(PolariscopeThemeData theme, double plate) {
     field: at(own.field),
     plate: plate,
     dialog: at(own.dialog),
+    // Under the style's own corner its round ends go along, from 24, half of
+    // the tallest usual control.
+    fullMaxRadius: plate < own.plate ? 24 * plate / own.plate : null,
   );
 }

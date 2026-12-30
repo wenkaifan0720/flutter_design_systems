@@ -9,14 +9,14 @@
   <meta name="description" content="Soft and round: capsule keys, chips and fields, swelling faces, a wider blur, roomy controls and an unhurried press.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/neumorphism/pillow" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/neumorphism/pillow" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -67,45 +67,73 @@ NeumorphicThemeData themeFor(Brightness brightness) =&gt;
   ),
 );
 
-<span class="hljs-comment">/// <span class="markdown">A part shape for every part [style] names: capsules for Pillow's keys.</span></span>
-NeumorphicStyle _shaped(OutlinedBorder shape) =&gt;
-    NeumorphicStyle(shape: WidgetStatePropertyAll(shape));
+<span class="hljs-comment">/// <span class="markdown">[theme] with the shapes its buttons and fields name, Pillow's capsules and Pebble's stones, as round as its scale: a</span></span>
+<span class="hljs-comment">/// <span class="markdown">capsule's end is the most a round end reaches, a stone's corner a control's. A shape rather than corners, as the</span></span>
+<span class="hljs-comment">/// <span class="markdown">words of a button keep clear of its shape alone.</span></span>
+NeumorphicThemeData shapedKeys(NeumorphicThemeData theme) {
+  <span class="hljs-keyword">final</span> shapes = theme.shapes;
+  NeumorphicStyle? cut(NeumorphicStyle? style) {
+    <span class="hljs-keyword">final</span> OutlinedBorder shape;
+    <span class="hljs-keyword">switch</span> (style?.shape?.resolve(<span class="hljs-keyword">const</span> {})) {
+      <span class="hljs-keyword">case</span> NeumorphicStadiumBorder():
+        shape = NeumorphicStadiumBorder(
+          maxRadius: shapes.corners.fullMaxRadius ?? <span class="hljs-number">24</span>,
+        );
+      <span class="hljs-keyword">case</span> NeumorphicRoundedBorder():
+        shape = shapes.corner(shapes.control);
+      <span class="hljs-keyword">default</span>:
+        <span class="hljs-keyword">return</span> style;
+    }
+    <span class="hljs-keyword">return</span> style!.copyWith(shape: WidgetStatePropertyAll(shape));
+  }
+
+  <span class="hljs-keyword">return</span> theme.copyWith(
+    buttonStyle: cut(theme.buttonStyle),
+    filledButtonStyle: cut(theme.filledButtonStyle),
+    textButtonStyle: cut(theme.textButtonStyle),
+    textFieldStyle: cut(theme.textFieldStyle),
+  );
+}
 
 <span class="hljs-comment">/// <span class="markdown">Pillow: capsule keys, chips and fields; swelling (convex) faces; 18 px controls and 28 px slabs; a wider blur; one</span></span>
 <span class="hljs-comment">/// <span class="markdown">density step out (controls 52 high); a slower press.</span></span>
 NeumorphicThemeData pillowStyle(NeumorphicColors colors) {
-  <span class="hljs-keyword">final</span> capsule = _shaped(<span class="hljs-keyword">const</span> NeumorphicStadiumBorder(maxRadius: <span class="hljs-number">40</span>));
-  <span class="hljs-keyword">return</span> NeumorphicThemeData(
-    colors: colors,
-    density: <span class="hljs-keyword">const</span> NeumorphicDensity(horizontal: <span class="hljs-number">1</span>, vertical: <span class="hljs-number">1</span>),
-    shapeScheme: <span class="hljs-keyword">const</span> RawShapeScheme(
-      corners: RawCornerScale(
-        extraSmall: <span class="hljs-number">8</span>,
-        small: <span class="hljs-number">12</span>,
-        medium: <span class="hljs-number">18</span>,
-        large: <span class="hljs-number">28</span>,
-        extraLarge: <span class="hljs-number">32</span>,
-        fullMaxRadius: <span class="hljs-number">40</span>,
+  <span class="hljs-keyword">const</span> capsule = NeumorphicStyle(
+    shape: WidgetStatePropertyAll(NeumorphicStadiumBorder()),
+  );
+  <span class="hljs-keyword">return</span> shapedKeys(
+    NeumorphicThemeData(
+      colors: colors,
+      density: <span class="hljs-keyword">const</span> NeumorphicDensity(horizontal: <span class="hljs-number">1</span>, vertical: <span class="hljs-number">1</span>),
+      shapeScheme: <span class="hljs-keyword">const</span> RawShapeScheme(
+        corners: RawCornerScale(
+          extraSmall: <span class="hljs-number">8</span>,
+          small: <span class="hljs-number">12</span>,
+          medium: <span class="hljs-number">18</span>,
+          large: <span class="hljs-number">28</span>,
+          extraLarge: <span class="hljs-number">32</span>,
+          fullMaxRadius: <span class="hljs-number">40</span>,
+        ),
+        depth: <span class="hljs-number">1.1</span>,
       ),
-      depth: <span class="hljs-number">1.1</span>,
+      relief: NeumorphicReliefStyle.standard.copyWith(
+        form: NeumorphicForm.convex,
+        blur: <span class="hljs-number">1.35</span>,
+        intensity: <span class="hljs-number">.95</span>,
+      ),
+      motion: <span class="hljs-keyword">const</span> NeumorphicMotion(
+        press: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">220</span>),
+        state: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">200</span>),
+        move: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">240</span>),
+        raise: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">300</span>),
+        travel: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">340</span>),
+        leave: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">160</span>),
+      ),
+      buttonStyle: capsule,
+      filledButtonStyle: capsule,
+      textButtonStyle: capsule,
+      textFieldStyle: capsule,
     ),
-    relief: NeumorphicReliefStyle.standard.copyWith(
-      form: NeumorphicForm.convex,
-      blur: <span class="hljs-number">1.35</span>,
-      intensity: <span class="hljs-number">.95</span>,
-    ),
-    motion: <span class="hljs-keyword">const</span> NeumorphicMotion(
-      press: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">220</span>),
-      state: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">200</span>),
-      move: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">240</span>),
-      raise: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">300</span>),
-      travel: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">340</span>),
-      leave: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">160</span>),
-    ),
-    buttonStyle: capsule,
-    filledButtonStyle: capsule,
-    textButtonStyle: capsule,
-    textFieldStyle: capsule,
   );
 }
 

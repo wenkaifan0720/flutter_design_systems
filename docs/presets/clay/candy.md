@@ -43,9 +43,11 @@ ClayThemeData candyStyle(ClayColors colors) => ClayThemeData(
         .toColor(),
   ),
   filledButtonStyle: const ClayStyle(
-    shape: WidgetStatePropertyAll(StadiumBorder()),
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
   ),
-  buttonStyle: const ClayStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+  buttonStyle: const ClayStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  ),
 );
 
 /// Glossy candy's colours: a strawberry key, sugar-pink pieces on a pale

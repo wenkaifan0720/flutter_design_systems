@@ -200,21 +200,15 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
   const none = WidgetStatePropertyAll(BorderSide.none);
   WidgetStatePropertyAll<Color> fill(Color color) =>
       WidgetStatePropertyAll(color);
-  WidgetStatePropertyAll<OutlinedBorder> corner(double radius) =>
-      WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
-        ),
-      );
-  final button = MinimalStyle(
-    shape: corner(16),
+  const small = WidgetStatePropertyAll(RawCorners.all(RawCorner.small));
+  const button = MinimalStyle(
     side: none,
-    fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+    fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
   );
   // At least this tall: a text area grows past it.
   final field = MinimalStyle(
-    shape: corner(16),
+    corners: small,
     side: none,
     minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
     backgroundColor: fill(colors.muted),
@@ -229,7 +223,7 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
         states.contains(WidgetState.selected) ? colors.background : null,
   );
   final chosen = MinimalStyle(
-    shape: corner(16),
+    corners: small,
     side: none,
     backgroundColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.selected)
@@ -299,15 +293,15 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
         foregroundColor: WidgetStatePropertyAll(colors.destructiveText),
         iconColor: WidgetStatePropertyAll(colors.destructiveText),
       ),
-      iconButton: MinimalStyle(shape: corner(16)),
       card: MinimalStyle(side: none, backgroundColor: fill(colors.sunken)),
       textField: field,
       searchField: field,
       select: field,
       datePicker: field,
-      composer: field.copyWith(shape: corner(20)),
+      composer: field.copyWith(
+        corners: const WidgetStatePropertyAll(RawCorners.all(RawCorner.medium)),
+      ),
       segmentedButton: MinimalStyle(
-        shape: corner(16),
         side: none,
         fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
         backgroundColor: plate,
@@ -315,7 +309,7 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
       ),
       chip: chosen,
       filter: chosen,
-      checkbox: ticked.copyWith(shape: corner(6)),
+      checkbox: ticked,
       radio: ticked,
       switchTheme: MinimalStyle(
         backgroundColor: plate,

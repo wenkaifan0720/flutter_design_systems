@@ -9,14 +9,14 @@
   <meta name="description" content="A lunch box: no lines, white boxes on a grey tray, every group of rows in its own box, and buttons as pills.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/bento" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/bento" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -237,12 +237,12 @@ MinimalThemeData bentoColors(Brightness brightness) =&gt;
 MinimalThemeData bentoStyle(MinimalThemeData palette) {
   <span class="hljs-keyword">final</span> colors = palette.colors;
   <span class="hljs-keyword">const</span> none = WidgetStatePropertyAll(BorderSide.none);
-  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   <span class="hljs-keyword">const</span> tall = WidgetStatePropertyAll(Size.fromHeight(<span class="hljs-number">36</span>));
   <span class="hljs-keyword">const</span> wide = WidgetStatePropertyAll&lt;EdgeInsetsGeometry&gt;(
     EdgeInsets.symmetric(horizontal: <span class="hljs-number">16</span>),
   );
-  <span class="hljs-keyword">const</span> button = MinimalStyle(shape: pill, fixedSize: tall, padding: wide);
+  <span class="hljs-keyword">const</span> button = MinimalStyle(corners: pill, fixedSize: tall, padding: wide);
   <span class="hljs-keyword">final</span> quiet = WidgetStatePropertyAll(colors.muted);
   <span class="hljs-comment">// At least this tall: a text area grows past it.</span>
   <span class="hljs-keyword">final</span> well = MinimalStyle(
@@ -251,7 +251,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
     backgroundColor: WidgetStatePropertyAll(colors.sunken),
   );
   <span class="hljs-keyword">final</span> small = MinimalStyle(
-    shape: pill,
+    corners: pill,
     <span class="hljs-comment">// The chosen one alone has a line.</span>
     side: WidgetStateProperty.resolveWith(
       (states) =&gt; states.contains(WidgetState.selected)
@@ -278,7 +278,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: none, backgroundColor: quiet),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill),
+      iconButton: <span class="hljs-keyword">const</span> MinimalStyle(corners: pill),
       textField: well,
       numberField: small,
       <span class="hljs-comment">// A search stands on the tray, not in a box.</span>
@@ -288,12 +288,12 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       chip: small,
       filter: small,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         side: none,
         backgroundColor: WidgetStatePropertyAll(colors.card),
       ),
-      tag: <span class="hljs-keyword">const</span> MinimalStyle(shape: pill, side: none),
+      tag: <span class="hljs-keyword">const</span> MinimalStyle(corners: pill, side: none),
     ),
   );
 }

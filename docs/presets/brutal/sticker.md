@@ -21,6 +21,7 @@ It runs as it is; in an app of your own, give the same settings to `BrutalApp`.
 // Pop sticker, a preset of Brutalism.
 // Add the package first: flutter pub add brutal_ui
 import 'package:brutal_ui/brutal_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 BrutalThemeData themeFor(Brightness brightness) =>
     stickerStyle(stickerColors(brightness));
@@ -36,7 +37,9 @@ void main() => runApp(
 /// Pop sticker: 16 px corners and pill buttons and chips, a heavy hatched
 /// shadow, controls that lift as they are pressed, words as written.
 BrutalThemeData stickerStyle(BrutalColors colors) {
-  const pill = BrutalStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  const pill = BrutalStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  );
   return BrutalThemeData(
     colors: colors,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

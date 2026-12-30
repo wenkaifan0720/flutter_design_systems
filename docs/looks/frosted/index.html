@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Frosted Glass.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/frosted" data-default-look="ant" data-fixed-look="frosted" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/frosted" data-default-look="ant" data-fixed-look="frosted" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -954,16 +954,14 @@ FrostedThemeData studioStyle(FrostedThemeData base) =&gt; base.copyWith(
     _chosenTint(base),
     mark: 18,
     track: const Size(36, 20),
-    check: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(4)),
-    ),
+    check: RawCorner.extraSmall,
     height: 36,
   ),
   backdrop: const FrostedBackdrop.plain(),
   lights: base.lights.copyWith(strength: 0.4),
   thickness: FrostedGlassThickness.thin,
   density: FrostedDensity.compact,
-  shapeScheme: _corners(0.75),
+  shapeScheme: _corners(0.75, extraSmall: 4),
   displayTypeface: FrostedThemeData.defaultTypeface,
   motion: const FrostedMotion(
     fast: Duration(milliseconds: 90),
@@ -1020,12 +1018,8 @@ FrostedThemeData porcelainStyle(FrostedThemeData base) =&gt; base.copyWith(
     _chosenTint(base),
     mark: 22,
     track: const Size(44, 24),
-    check: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(5)),
-    ),
-    toggle: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(7)),
-    ),
+    check: RawCorner.small,
+    toggle: RawCorner.medium,
     height: 44,
     edge: BorderSide(color: base.colorScheme.border),
   ),
@@ -1038,16 +1032,14 @@ FrostedThemeData thickGlassStyle(FrostedThemeData base) =&gt; base.copyWith(
     _chosenTint(base),
     mark: 26,
     track: const Size(50, 28),
-    check: const RoundedSuperellipseBorder(
-      borderRadius: BorderRadius.all(Radius.circular(9)),
-    ),
+    check: RawCorner.extraSmall,
     height: 52,
     depth: 1.6,
   ),
   thickness: FrostedGlassThickness.thick,
   grain: FrostedGrain.fine,
   rim: const FrostedRim(width: 1.5, strength: 0.6),
-  shapeScheme: _corners(1.25, style: RawCornerStyle.continuous),
+  shapeScheme: _corners(1.25, extraSmall: 9, style: RawCornerStyle.continuous),
 );</template><template data-recipe="clear">&#47;&#47;&#47; Clear: the thinnest glass, no grain, a bright rim, over a smooth sweep of
 &#47;&#47;&#47; the palette&#39;s washes (in dark mode glowing over dark mode&#39;s ground: no point
 &#47;&#47;&#47; of light shows through clear glass under words), small choices (20) and

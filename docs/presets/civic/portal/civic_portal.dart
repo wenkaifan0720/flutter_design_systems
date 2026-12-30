@@ -45,6 +45,7 @@ CivicThemeData _style(CivicThemeData base) => base
       density: RawDensity.compact,
       controlHeight: 40,
       checkboxStyle: _box.merge(_square),
+      switchStyle: _square,
       textFieldStyle: _square,
       selectStyle: _square,
       radioStyle: _box,

@@ -39,14 +39,23 @@ class _FormatNoteState extends State<FormatNote> {
       LedgerToolbar(
         semanticLabel: 'Text formatting',
         children: [
+          // Letters for icons: they keep an icon's size at every text size.
           LedgerIconButton(
-            const Text('B', style: TextStyle(fontWeight: FontWeight.w700)),
+            const Text(
+              'B',
+              style: TextStyle(fontWeight: FontWeight.w700),
+              textScaler: TextScaler.noScaling,
+            ),
             semanticLabel: 'Bold',
             selected: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
           LedgerIconButton(
-            const Text('I', style: TextStyle(fontStyle: FontStyle.italic)),
+            const Text(
+              'I',
+              style: TextStyle(fontStyle: FontStyle.italic),
+              textScaler: TextScaler.noScaling,
+            ),
             semanticLabel: 'Italic',
             selected: italic,
             onPressed: () => setState(() => italic = !italic),
@@ -55,6 +64,7 @@ class _FormatNoteState extends State<FormatNote> {
             const Text(
               'U',
               style: TextStyle(decoration: TextDecoration.underline),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: 'Underline',
             selected: underline,

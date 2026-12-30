@@ -9,14 +9,14 @@
   <meta name="description" content="A gaming board, dark in light mode too: a magenta key and a magenta light through the legends.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/keycap/arcade" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/keycap/arcade" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -71,7 +71,7 @@ KeycapThemeData themeFor(Brightness brightness) =&gt;
 <span class="hljs-comment">/// <span class="markdown">Arcade: a gaming board. Round-topped caps alike on every side, a gloss,</span></span>
 <span class="hljs-comment">/// <span class="markdown">roomy controls; the light through every legend, and in dark mode in the seam</span></span>
 <span class="hljs-comment">/// <span class="markdown">under every key, the accent key brightest. Big buttons: a 28 checkbox</span></span>
-<span class="hljs-comment">/// <span class="markdown">rounded as an arcade button is, a 28 radio and a 64 by 32 switch.</span></span>
+<span class="hljs-comment">/// <span class="markdown">and radio and a 64 by 32 switch.</span></span>
 KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
   <span class="hljs-keyword">final</span> night = brightness == Brightness.dark;
   <span class="hljs-keyword">return</span> KeycapThemeData(
@@ -86,11 +86,6 @@ KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
     ),
     checkboxStyle: <span class="hljs-keyword">const</span> KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(<span class="hljs-number">28</span>)),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(<span class="hljs-number">10</span>)),
-        ),
-      ),
     ),
     radioStyle: <span class="hljs-keyword">const</span> KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(<span class="hljs-number">28</span>)),

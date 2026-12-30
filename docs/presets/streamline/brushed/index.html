@@ -9,14 +9,14 @@
   <meta name="description" content="Brushed aluminium: grey satin panels, small corners, no ornament and one signal colour.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/streamline/brushed" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/streamline/brushed" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -69,35 +69,26 @@ StreamlineThemeData themeFor(Brightness brightness) =&gt;
 
 <span class="hljs-comment">/// <span class="markdown">Brushed: satin metal that reflects nothing, no ornament, a low lamp,</span></span>
 <span class="hljs-comment">/// <span class="markdown">slimmer bezels, and corners of 8 on every key in place of round ends.</span></span>
-StreamlineThemeData brushedStyle(StreamlineColors colors) {
-  <span class="hljs-keyword">const</span> small = StreamlineStyle(
-    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(<span class="hljs-number">8</span>))),
-  );
-  <span class="hljs-keyword">return</span> StreamlineThemeData(
-    colors: colors,
-    effects: StreamlineEffects.standard.copyWith(
-      finish: StreamlineFinish.satin,
-      reflection: <span class="hljs-number">0</span>,
-      glossReflection: <span class="hljs-number">0</span>,
-      ornament: <span class="hljs-keyword">false</span>,
-      lampGlow: <span class="hljs-number">0.4</span>,
-    ),
-    shapes: <span class="hljs-keyword">const</span> StreamlineShapes().copyWith(
-      field: <span class="hljs-number">6</span>,
-      card: <span class="hljs-number">10</span>,
-      menu: <span class="hljs-number">8</span>,
-      row: <span class="hljs-number">6</span>,
-      dialog: <span class="hljs-number">10</span>,
-      bezel: <span class="hljs-number">1.4</span>,
-    ),
-    buttonStyle: small,
-    primaryButtonStyle: small,
-    iconButtonStyle: small,
-    chromeButtonStyle: small,
-    chipStyle: small,
-    fabStyle: small,
-  );
-}
+StreamlineThemeData brushedStyle(StreamlineColors colors) =&gt;
+    StreamlineThemeData(
+      colors: colors,
+      effects: StreamlineEffects.standard.copyWith(
+        finish: StreamlineFinish.satin,
+        reflection: <span class="hljs-number">0</span>,
+        glossReflection: <span class="hljs-number">0</span>,
+        ornament: <span class="hljs-keyword">false</span>,
+        lampGlow: <span class="hljs-number">0.4</span>,
+      ),
+      shapes: <span class="hljs-keyword">const</span> StreamlineShapes(
+        field: <span class="hljs-number">6</span>,
+        card: <span class="hljs-number">10</span>,
+        menu: <span class="hljs-number">8</span>,
+        row: <span class="hljs-number">6</span>,
+        dialog: <span class="hljs-number">10</span>,
+        bezel: <span class="hljs-number">1.4</span>,
+        key: <span class="hljs-number">8</span>,
+      ),
+    );
 
 <span class="hljs-comment">/// <span class="markdown">Brushed's pale grey panels in light mode and graphite in dark mode, each</span></span>
 <span class="hljs-comment">/// <span class="markdown">with one orange for what matters.</span></span>

@@ -19,6 +19,7 @@ It runs as it is; in an app of your own, give the same settings to `GlossApp`.
 // Add the package first: flutter pub add gloss_ui
 import 'package:gloss_ui/gloss_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 void main() => runApp(
   GlossApp(
@@ -90,7 +91,7 @@ GlossThemeData grandPiano(Brightness brightness) => GlossThemeData(
   filledButtonStyle: _key,
   iconButtonStyle: _key,
   searchFieldStyle: _key,
-  segmentedButtonStyle: GlossSegmentedButton.styleFrom(shape: _square),
+  segmentedButtonStyle: GlossSegmentedButton.styleFrom(corners: _square),
   // A count is brass, so that red is left to what is late or deletes.
   badgeStyle: GlossBadge.styleFrom(
     fill: const Color(0xFFD6AE58),
@@ -102,11 +103,9 @@ GlossThemeData grandPiano(Brightness brightness) => GlossThemeData(
 GlossThemeData grandPianoCase(GlossThemeData page) =>
     grandPiano(Brightness.dark).copyWith(density: page.density);
 
-const _square = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(4)),
-);
+const _square = RawCorners.all(RawCorner.medium);
 
-final _key = GlossButton.styleFrom(shape: _square);
+final _key = GlossButton.styleFrom(corners: _square);
 
 /// Its colours. Gloss calls the material of the main key jade and that of the
 /// others pearl: here they are lacquer and ivory, in dark mode the other way

@@ -50,14 +50,10 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
         ),
       },
     ),
-    iconButtonStyle: NeumorphicStyle(
-      shape: const WidgetStatePropertyAll(NeumorphicCircleBorder()),
-      backgroundColor: ground,
-      slots: dished,
-    ),
+    iconButtonStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     textFieldStyle: NeumorphicStyle(backgroundColor: ground, slots: dished),
     checkboxStyle: const NeumorphicStyle(
-      shape: WidgetStatePropertyAll(NeumorphicRoundedBorder(radius: 10)),
+      corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.small)),
       fixedSize: WidgetStatePropertyAll(Size.square(30)),
     ),
     radioStyle: const NeumorphicStyle(

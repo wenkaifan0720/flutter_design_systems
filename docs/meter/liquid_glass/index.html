@@ -9,11 +9,11 @@
   <meta name="description" content="A meter shows how much of a limited amount is in use.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="meter" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="meter" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -157,22 +157,33 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Padding(
-      <span class="hljs-comment">// Room for the bubble that names a part and its size.</span>
-      padding: <span class="hljs-keyword">const</span> EdgeInsets.only(top: <span class="hljs-number">16</span>),
-      child: GlassMeter.parts(
-        parts: <span class="hljs-keyword">const</span> [
-          RawMeterPart(<span class="hljs-string">'Photos'</span>, <span class="hljs-number">84</span>),
-          RawMeterPart(<span class="hljs-string">'Videos'</span>, <span class="hljs-number">62</span>),
-          RawMeterPart(<span class="hljs-string">'Documents'</span>, <span class="hljs-number">23</span>),
-        ],
-        semanticLabel: <span class="hljs-string">'Storage'</span>,
-        total: <span class="hljs-number">256</span>,
-        freeLabel: <span class="hljs-string">'Free'</span>,
-        formatValue: (size) =&gt; <span class="hljs-string">'<span class="hljs-subst">${size.round()}</span> GB'</span>,
-        label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Storage'</span>),
-        valueLabel: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'169 of 256 GB used'</span>),
-      ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        <span class="hljs-keyword">const</span> Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: <span class="hljs-number">16</span>,
+          children: [
+            Text(<span class="hljs-string">'Storage'</span>),
+            Opacity(opacity: <span class="hljs-number">0.6</span>, child: Text(<span class="hljs-string">'169 of 256 GB used'</span>)),
+          ],
+        ),
+        <span class="hljs-comment">// Room for the bubble that names a part and its size: two lines of 16</span>
+        <span class="hljs-comment">// and 14, its edges and its tail.</span>
+        SizedBox(height: <span class="hljs-number">30</span> + MediaQuery.textScalerOf(context).scale(<span class="hljs-number">30</span>)),
+        GlassMeter.parts(
+          parts: <span class="hljs-keyword">const</span> [
+            RawMeterPart(<span class="hljs-string">'Photos'</span>, <span class="hljs-number">84</span>),
+            RawMeterPart(<span class="hljs-string">'Videos'</span>, <span class="hljs-number">62</span>),
+            RawMeterPart(<span class="hljs-string">'Documents'</span>, <span class="hljs-number">23</span>),
+          ],
+          semanticLabel: <span class="hljs-string">'Storage'</span>,
+          total: <span class="hljs-number">256</span>,
+          freeLabel: <span class="hljs-string">'Free'</span>,
+          formatValue: (size) =&gt; <span class="hljs-string">'<span class="hljs-subst">${size.round()}</span> GB'</span>,
+        ),
+      ],
     ),
   );
 }

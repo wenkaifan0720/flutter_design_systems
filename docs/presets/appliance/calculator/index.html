@@ -9,14 +9,14 @@
   <meta name="description" content="A calculator: satin putty plastic, round keys, fine parting lines, square lamps, an e-ink readout.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/appliance/calculator" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/appliance/calculator" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -55,6 +55,7 @@
       <div class="workbench preset-code"><div class="source-head"><span class="filename">appliance_calculator.dart</span><button type="button" class="copy" data-copy-preset>Copy code</button></div><pre tabindex="0" aria-label="Dart source"><code><span class="hljs-comment">// Pocket calculator, a preset of Appliance.</span>
 <span class="hljs-comment">// Add the package first: flutter pub add appliance_ui</span>
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:appliance_ui/appliance_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
 
 ApplianceThemeData themeFor(Brightness brightness) =&gt;
     calculatorStyle(calculatorColors(brightness));
@@ -69,18 +70,23 @@ ApplianceThemeData themeFor(Brightness brightness) =&gt;
 
 <span class="hljs-comment">/// <span class="markdown">Pocket calculator: satin plastic, round keys, fine parting lines, square</span></span>
 <span class="hljs-comment">/// <span class="markdown">lamps, an e-ink readout.</span></span>
-ApplianceThemeData calculatorStyle(
-  ApplianceColors colors,
-) =&gt; ApplianceThemeData(
-  colors: colors,
-  texture: <span class="hljs-keyword">const</span> ApplianceTexture(kind: ApplianceTextureKind.satin),
-  moulding: <span class="hljs-keyword">const</span> ApplianceMoulding(seamWidth: <span class="hljs-number">1</span>),
-  lamp: <span class="hljs-keyword">const</span> ApplianceLampStyle(form: ApplianceLampForm.square),
-  display: ApplianceDisplayKind.eInk,
-  buttonStyle: ApplianceButton.styleFrom(shape: <span class="hljs-keyword">const</span> StadiumBorder()),
-  filledButtonStyle: ApplianceButton.styleFrom(shape: <span class="hljs-keyword">const</span> StadiumBorder()),
-  iconButtonStyle: ApplianceIconButton.styleFrom(shape: <span class="hljs-keyword">const</span> CircleBorder()),
-);
+ApplianceThemeData calculatorStyle(ApplianceColors colors) =&gt;
+    ApplianceThemeData(
+      colors: colors,
+      texture: <span class="hljs-keyword">const</span> ApplianceTexture(kind: ApplianceTextureKind.satin),
+      moulding: <span class="hljs-keyword">const</span> ApplianceMoulding(seamWidth: <span class="hljs-number">1</span>),
+      lamp: <span class="hljs-keyword">const</span> ApplianceLampStyle(form: ApplianceLampForm.square),
+      display: ApplianceDisplayKind.eInk,
+      buttonStyle: ApplianceButton.styleFrom(
+        corners: <span class="hljs-keyword">const</span> RawCorners.all(RawCorner.full),
+      ),
+      filledButtonStyle: ApplianceButton.styleFrom(
+        corners: <span class="hljs-keyword">const</span> RawCorners.all(RawCorner.full),
+      ),
+      iconButtonStyle: ApplianceIconButton.styleFrom(
+        corners: <span class="hljs-keyword">const</span> RawCorners.all(RawCorner.full),
+      ),
+    );
 
 <span class="hljs-comment">/// <span class="markdown">Pocket calculator's colours: putty plastic and a teal signal.</span></span>
 ApplianceColors calculatorColors(Brightness brightness) =&gt; ApplianceColors.from(

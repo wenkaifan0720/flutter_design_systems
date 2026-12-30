@@ -101,22 +101,33 @@
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; ConstrainedBox(
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
-    child: Padding(
-      <span class="hljs-comment">// Room for the bubble that names a part and its size.</span>
-      padding: <span class="hljs-keyword">const</span> EdgeInsets.only(top: <span class="hljs-number">16</span>),
-      child: GlassMeter.parts(
-        parts: <span class="hljs-keyword">const</span> [
-          RawMeterPart(<span class="hljs-string">'Photos'</span>, <span class="hljs-number">84</span>),
-          RawMeterPart(<span class="hljs-string">'Videos'</span>, <span class="hljs-number">62</span>),
-          RawMeterPart(<span class="hljs-string">'Documents'</span>, <span class="hljs-number">23</span>),
-        ],
-        semanticLabel: <span class="hljs-string">'Storage'</span>,
-        total: <span class="hljs-number">256</span>,
-        freeLabel: <span class="hljs-string">'Free'</span>,
-        formatValue: (size) =&gt; <span class="hljs-string">'<span class="hljs-subst">${size.round()}</span> GB'</span>,
-        label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Storage'</span>),
-        valueLabel: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'169 of 256 GB used'</span>),
-      ),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        <span class="hljs-keyword">const</span> Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: <span class="hljs-number">16</span>,
+          children: [
+            Text(<span class="hljs-string">'Storage'</span>),
+            Opacity(opacity: <span class="hljs-number">0.6</span>, child: Text(<span class="hljs-string">'169 of 256 GB used'</span>)),
+          ],
+        ),
+        <span class="hljs-comment">// Room for the bubble that names a part and its size: two lines of 16</span>
+        <span class="hljs-comment">// and 14, its edges and its tail.</span>
+        SizedBox(height: <span class="hljs-number">30</span> + MediaQuery.textScalerOf(context).scale(<span class="hljs-number">30</span>)),
+        GlassMeter.parts(
+          parts: <span class="hljs-keyword">const</span> [
+            RawMeterPart(<span class="hljs-string">'Photos'</span>, <span class="hljs-number">84</span>),
+            RawMeterPart(<span class="hljs-string">'Videos'</span>, <span class="hljs-number">62</span>),
+            RawMeterPart(<span class="hljs-string">'Documents'</span>, <span class="hljs-number">23</span>),
+          ],
+          semanticLabel: <span class="hljs-string">'Storage'</span>,
+          total: <span class="hljs-number">256</span>,
+          freeLabel: <span class="hljs-string">'Free'</span>,
+          formatValue: (size) =&gt; <span class="hljs-string">'<span class="hljs-subst">${size.round()}</span> GB'</span>,
+        ),
+      ],
     ),
   );
 }

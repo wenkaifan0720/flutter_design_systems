@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Appliance.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/appliance" data-default-look="ant" data-fixed-look="appliance" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/appliance" data-default-look="ant" data-fixed-look="appliance" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -881,18 +881,23 @@ ApplianceThemeData deskStyle(ApplianceColors colors) =&gt; ApplianceThemeData(
   moulding: const ApplianceMoulding(travel: 1),
 );</template><template data-recipe="calculator">&#47;&#47;&#47; Pocket calculator: satin plastic, round keys, fine parting lines, square
 &#47;&#47;&#47; lamps, an e-ink readout.
-ApplianceThemeData calculatorStyle(
-  ApplianceColors colors,
-) =&gt; ApplianceThemeData(
-  colors: colors,
-  texture: const ApplianceTexture(kind: ApplianceTextureKind.satin),
-  moulding: const ApplianceMoulding(seamWidth: 1),
-  lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
-  display: ApplianceDisplayKind.eInk,
-  buttonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
-  filledButtonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
-  iconButtonStyle: ApplianceIconButton.styleFrom(shape: const CircleBorder()),
-);</template><template data-recipe="bakelite">&#47;&#47;&#47; Bakelite: polished plastic without a grain, round shoulders, pill lamps,
+ApplianceThemeData calculatorStyle(ApplianceColors colors) =&gt;
+    ApplianceThemeData(
+      colors: colors,
+      texture: const ApplianceTexture(kind: ApplianceTextureKind.satin),
+      moulding: const ApplianceMoulding(seamWidth: 1),
+      lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
+      display: ApplianceDisplayKind.eInk,
+      buttonStyle: ApplianceButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+      filledButtonStyle: ApplianceButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+      iconButtonStyle: ApplianceIconButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+    );</template><template data-recipe="bakelite">&#47;&#47;&#47; Bakelite: polished plastic without a grain, round shoulders, pill lamps,
 &#47;&#47;&#47; smooth knobs with a line and a dial that glows (its colours give it a dark
 &#47;&#47;&#47; glass in light mode too).
 ApplianceThemeData bakeliteStyle(ApplianceColors colors) =&gt; ApplianceThemeData(

@@ -9,14 +9,14 @@
   <meta name="description" content="A bound ledger: feint-ruled buff paper with the red margin rule, the book&#39;s serif over mono figures, totals ruled and underlined twice, square corners on its buttons, segments, fields, tags and links, a step closer, small square choices, a box stamp.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/ledger/accountant" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/ledger/accountant" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -110,11 +110,15 @@ LedgerComponentThemes _cornered(
   );
 }
 
-<span class="hljs-comment">/// <span class="markdown">[style] set in [face], its size, weight and spacing kept. A merge, not a</span></span>
-<span class="hljs-comment">/// <span class="markdown">copyWith: the style already names Ledger's package, and the face names it</span></span>
-<span class="hljs-comment">/// <span class="markdown">again.</span></span>
-TextStyle _setIn(RawTypeface face, TextStyle style) =&gt;
-    style.merge(TextStyle(fontFamily: face.family, package: face.package));
+<span class="hljs-comment">/// <span class="markdown">[style] set in [face], its size, weight and spacing kept. The family is</span></span>
+<span class="hljs-comment">/// <span class="markdown">written as Flutter registers it, package and all: a style that keeps a</span></span>
+<span class="hljs-comment">/// <span class="markdown"><span class="hljs-code">`package`</span> beside it gets the name twice where two styles meet, and then no</span></span>
+<span class="hljs-comment">/// <span class="markdown">font has it.</span></span>
+TextStyle _setIn(RawTypeface face, TextStyle style) =&gt; style.copyWith(
+  fontFamily: face.package == <span class="hljs-keyword">null</span>
+      ? face.family
+      : <span class="hljs-string">'packages/<span class="hljs-subst">${face.package}</span>/<span class="hljs-subst">${face.family}</span>'</span>,
+);
 
 <span class="hljs-comment">/// <span class="markdown">A checkbox's or a radio's box [side] across, its mark [mark]: the</span></span>
 <span class="hljs-comment">/// <span class="markdown">choice's size, while its target keeps the 40 floor.</span></span>

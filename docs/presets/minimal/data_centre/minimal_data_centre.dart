@@ -247,22 +247,20 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   TextStyle head(TextStyle s, double size, double line) => face(
     s,
   ).copyWith(fontWeight: FontWeight.w700, fontSize: size, height: line / size);
-  const pill = WidgetStatePropertyAll<OutlinedBorder>(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(32));
   final drawn = WidgetStatePropertyAll(BorderSide(color: accent, width: 2));
   final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
   final line = WidgetStatePropertyAll(BorderSide(color: colors.borderStrong));
   const button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
   );
-  const eight = WidgetStatePropertyAll<OutlinedBorder>(
-    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
-  );
+  const small = WidgetStatePropertyAll(RawCorners.all(RawCorner.small));
   // At least this tall: a text area grows past it.
   final field = MinimalStyle(
-    shape: eight,
+    corners: small,
     side: line,
     minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
   );
@@ -330,7 +328,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       destructiveButton: button,
       card: panel,
       dialog: panel,
-      menu: MinimalStyle(shape: eight, side: line),
+      menu: MinimalStyle(corners: small, side: line),
       snackBar: panel,
       bottomSheet: panel,
       sheet: panel,
@@ -351,7 +349,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       ),
       chip: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
       filter: MinimalStyle(
-        shape: pill,
+        corners: pill,
         backgroundColor: chosen,
         foregroundColor: onChosen,
       ),

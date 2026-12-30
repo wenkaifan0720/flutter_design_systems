@@ -9,14 +9,14 @@
   <meta name="description" content="The console of a large computer service: a dark bar across the window, white panels with round corners, and pills drawn in blue.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/minimal/data_centre" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/minimal/data_centre" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -301,22 +301,20 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   TextStyle head(TextStyle s, <span class="hljs-built_in">double</span> size, <span class="hljs-built_in">double</span> line) =&gt; face(
     s,
   ).copyWith(fontWeight: FontWeight.w700, fontSize: size, height: line / size);
-  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  <span class="hljs-keyword">const</span> pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   <span class="hljs-keyword">const</span> tall = WidgetStatePropertyAll(Size.fromHeight(<span class="hljs-number">32</span>));
   <span class="hljs-keyword">final</span> drawn = WidgetStatePropertyAll(BorderSide(color: accent, width: <span class="hljs-number">2</span>));
   <span class="hljs-keyword">final</span> edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
   <span class="hljs-keyword">final</span> line = WidgetStatePropertyAll(BorderSide(color: colors.borderStrong));
   <span class="hljs-keyword">const</span> button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: <span class="hljs-number">20</span>)),
   );
-  <span class="hljs-keyword">const</span> eight = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(
-    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(<span class="hljs-number">8</span>))),
-  );
+  <span class="hljs-keyword">const</span> small = WidgetStatePropertyAll(RawCorners.all(RawCorner.small));
   <span class="hljs-comment">// At least this tall: a text area grows past it.</span>
   <span class="hljs-keyword">final</span> field = MinimalStyle(
-    shape: eight,
+    corners: small,
     side: line,
     minimumSize: <span class="hljs-keyword">const</span> WidgetStatePropertyAll(Size(<span class="hljs-number">0</span>, <span class="hljs-number">32</span>)),
   );
@@ -384,7 +382,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       destructiveButton: button,
       card: panel,
       dialog: panel,
-      menu: MinimalStyle(shape: eight, side: line),
+      menu: MinimalStyle(corners: small, side: line),
       snackBar: panel,
       bottomSheet: panel,
       sheet: panel,
@@ -405,7 +403,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       ),
       chip: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
       filter: MinimalStyle(
-        shape: pill,
+        corners: pill,
         backgroundColor: chosen,
         foregroundColor: onChosen,
       ),

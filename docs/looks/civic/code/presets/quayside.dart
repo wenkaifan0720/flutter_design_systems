@@ -20,18 +20,11 @@ const CivicPreset quayside = CivicPreset(
 );
 
 // A check's box with its corners rounded; a radio stays round.
-final _check = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(6)),
-  ),
-);
+final _check = CivicStyle.from(corners: const RawCorners.all(RawCorner.small));
 
-// A field's, a select's and a button's face: as round as Civic's laws allow.
-final _round = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(12)),
-  ),
-);
+// A field's, a select's, a button's and a menu's face: as round as Civic's laws
+// allow.
+final _round = CivicStyle.from(corners: const RawCorners.all(RawCorner.medium));
 
 CivicThemeData _style(CivicThemeData base) => base
     .mapText(
@@ -54,6 +47,7 @@ CivicThemeData _style(CivicThemeData base) => base
       checkboxStyle: _check,
       textFieldStyle: _round,
       selectStyle: _round,
+      menuStyle: _round,
       primaryButtonStyle: _round,
       secondaryButtonStyle: _round,
       startButtonStyle: _round,

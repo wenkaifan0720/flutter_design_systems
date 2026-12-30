@@ -37,7 +37,7 @@ void main() => runApp(
 /// Arcade: a gaming board. Round-topped caps alike on every side, a gloss,
 /// roomy controls; the light through every legend, and in dark mode in the seam
 /// under every key, the accent key brightest. Big buttons: a 28 checkbox
-/// rounded as an arcade button is, a 28 radio and a 64 by 32 switch.
+/// and radio and a 64 by 32 switch.
 KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
   final night = brightness == Brightness.dark;
   return KeycapThemeData(
@@ -52,11 +52,6 @@ KeycapThemeData arcadeStyle(KeycapColors colors, Brightness brightness) {
     ),
     checkboxStyle: const KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(28)),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(10)),
-        ),
-      ),
     ),
     radioStyle: const KeycapStyle(
       fixedSize: WidgetStatePropertyAll(Size.square(28)),

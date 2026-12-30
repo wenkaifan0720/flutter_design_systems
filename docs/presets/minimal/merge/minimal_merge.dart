@@ -3,6 +3,7 @@
 // Add the package first: flutter pub add minimal_ui
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData colorsFor(Brightness brightness) => mergeColors(brightness);
 
@@ -308,7 +309,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
         iconColor: delete,
       ),
       tag: MinimalStyle(
-        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        corners: const WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.background),
       ),

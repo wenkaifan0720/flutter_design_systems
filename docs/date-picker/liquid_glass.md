@@ -35,9 +35,12 @@ class _SetDueDateState extends State<SetDueDate> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
+          // The date goes under its name where large text needs the width.
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 12,
+            runSpacing: 8,
             children: [
               const Text('Due date'),
               GlassDatePicker(

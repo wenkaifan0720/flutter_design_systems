@@ -36,14 +36,15 @@ const fluent2Presets = <Fluent2Preset>[
 Fluent2ThemeData fluent2Theme(Brightness brightness) =>
     Fluent2ThemeData.lapis(brightness);
 
-/// Fluent's own corners times [factor], in [style].
+/// Fluent's own corners times [factor], in [style]; at 0 the round ends of
+/// segments and badges are square too.
 RawShapeScheme _corners(
   double factor, {
   RawCornerStyle style = RawCornerStyle.round,
 }) => Fluent2ThemeData.defaultShapeScheme.copyWith(
   corners: Fluent2ThemeData.defaultShapeScheme.corners
       .scaled(factor)
-      .copyWith(style: style),
+      .copyWith(style: style, fullMaxRadius: factor == 0 ? 0 : null),
 );
 
 /// The chosen row in the brand's tint, its title in the brand's ink, so it

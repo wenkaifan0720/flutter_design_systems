@@ -1,6 +1,7 @@
 // Flip phone, a preset of Minimal after Astryx’s Y2K theme (MIT).
 // Add the package first: flutter pub add minimal_ui
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core/ui_core.dart';
 
 MinimalThemeData themeFor(Brightness brightness) =>
     flipPhoneStyle(flipPhoneColors(brightness));
@@ -222,7 +223,9 @@ MinimalThemeData flipPhoneStyle(MinimalThemeData palette) {
       stat: MinimalStyle(
         side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
-      tag: const MinimalStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+      tag: const MinimalStyle(
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+      ),
     ),
   );
 }

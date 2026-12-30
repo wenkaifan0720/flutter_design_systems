@@ -34,8 +34,8 @@ void main() => runApp(
 );
 
 /// Low profile: a laptop's flat keys, a gloss, rounder corners and every
-/// legend lit through. A 22 checkbox in a laptop key's smooth squircle, a 22
-/// radio and a 50 by 26 switch.
+/// legend lit through. A 22 checkbox and radio and a 50 by 26
+/// switch.
 KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
     KeycapThemeData(
       colors: colors,
@@ -47,11 +47,6 @@ KeycapThemeData lowProfileStyle(KeycapColors colors, Brightness brightness) =>
       ),
       checkboxStyle: const KeycapStyle(
         fixedSize: WidgetStatePropertyAll(Size.square(22)),
-        shape: WidgetStatePropertyAll(
-          RoundedSuperellipseBorder(
-            borderRadius: BorderRadius.all(Radius.circular(7)),
-          ),
-        ),
       ),
       radioStyle: const KeycapStyle(
         fixedSize: WidgetStatePropertyAll(Size.square(22)),

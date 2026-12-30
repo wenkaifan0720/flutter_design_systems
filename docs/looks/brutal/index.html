@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Brutalism.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/brutal" data-default-look="ant" data-fixed-look="brutal" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/brutal" data-default-look="ant" data-fixed-look="brutal" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -895,7 +895,9 @@ BrutalThemeData newsprintStyle(BrutalColors colors) =&gt; BrutalThemeData(
 );</template><template data-recipe="sticker">&#47;&#47;&#47; Pop sticker: 16 px corners and pill buttons and chips, a heavy hatched
 &#47;&#47;&#47; shadow, controls that lift as they are pressed, words as written.
 BrutalThemeData stickerStyle(BrutalColors colors) {
-  const pill = BrutalStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  const pill = BrutalStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  );
   return BrutalThemeData(
     colors: colors,
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),

@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Civic.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/civic" data-default-look="ant" data-fixed-look="civic" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/civic" data-default-look="ant" data-fixed-look="civic" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -962,18 +962,11 @@ const CivicPreset quayside = CivicPreset(
 );
 
 &#47;&#47; A check&#39;s box with its corners rounded; a radio stays round.
-final _check = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(6)),
-  ),
-);
+final _check = CivicStyle.from(corners: const RawCorners.all(RawCorner.small));
 
-&#47;&#47; A field&#39;s, a select&#39;s and a button&#39;s face: as round as Civic&#39;s laws allow.
-final _round = CivicStyle.from(
-  shape: const RoundedRectangleBorder(
-    borderRadius: BorderRadius.all(Radius.circular(12)),
-  ),
-);
+&#47;&#47; A field&#39;s, a select&#39;s, a button&#39;s and a menu&#39;s face: as round as Civic&#39;s laws
+&#47;&#47; allow.
+final _round = CivicStyle.from(corners: const RawCorners.all(RawCorner.medium));
 
 CivicThemeData _style(CivicThemeData base) =&gt; base
     .mapText(
@@ -996,6 +989,7 @@ CivicThemeData _style(CivicThemeData base) =&gt; base
       checkboxStyle: _check,
       textFieldStyle: _round,
       selectStyle: _round,
+      menuStyle: _round,
       primaryButtonStyle: _round,
       secondaryButtonStyle: _round,
       startButtonStyle: _round,
@@ -1215,7 +1209,7 @@ const CivicPreset portal = CivicPreset(
 &#47;&#47; A check&#39;s or a radio&#39;s box: 20 points, its row still the target.
 final _box = CivicStyle.from(fixedSize: const Size.square(20));
 
-&#47;&#47; Its fields and its checks stay square beside its rounder buttons.
+&#47;&#47; Its fields, its checks and its switch stay square beside its rounder buttons.
 final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));
 
 CivicThemeData _style(CivicThemeData base) =&gt; base
@@ -1233,6 +1227,7 @@ CivicThemeData _style(CivicThemeData base) =&gt; base
       density: RawDensity.compact,
       controlHeight: 40,
       checkboxStyle: _box.merge(_square),
+      switchStyle: _square,
       textFieldStyle: _square,
       selectStyle: _square,
       radioStyle: _box,
@@ -1272,7 +1267,7 @@ const CivicPreset kiosk = CivicPreset(
 &#47;&#47; A check&#39;s or a radio&#39;s box: 48 points.
 final _box = CivicStyle.from(fixedSize: const Size.square(48));
 
-&#47;&#47; Its fields and its checks stay square beside its rounder buttons.
+&#47;&#47; Its fields, its checks and its switch stay square beside its rounder buttons.
 final _square = CivicStyle.from(corners: const RawCorners.all(RawCorner.none));
 
 CivicThemeData _style(CivicThemeData base) =&gt; base
@@ -1290,6 +1285,7 @@ CivicThemeData _style(CivicThemeData base) =&gt; base
       density: const RawDensity(horizontal: 2, vertical: 2),
       controlHeight: 56,
       checkboxStyle: _box.merge(_square),
+      switchStyle: _square,
       textFieldStyle: _square,
       selectStyle: _square,
       radioStyle: _box,

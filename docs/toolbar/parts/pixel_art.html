@@ -44,14 +44,15 @@
       PixelToolbar(
         semanticLabel: <span class="hljs-string">'Text formatting'</span>,
         children: [
+          <span class="hljs-comment">// Letters for icons: they keep an icon's size at every text size.</span>
           PixelIconButton(
-            icon: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'B'</span>),
+            icon: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'B'</span>, textScaler: TextScaler.noScaling),
             semanticLabel: <span class="hljs-string">'Bold'</span>,
             isSelected: bold,
             onPressed: () =&gt; setState(() =&gt; bold = !bold),
           ),
           PixelIconButton(
-            icon: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'I'</span>),
+            icon: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'I'</span>, textScaler: TextScaler.noScaling),
             semanticLabel: <span class="hljs-string">'Italic'</span>,
             isSelected: italic,
             onPressed: () =&gt; setState(() =&gt; italic = !italic),
@@ -60,6 +61,7 @@
             icon: <span class="hljs-keyword">const</span> Text(
               <span class="hljs-string">'U'</span>,
               style: TextStyle(decoration: TextDecoration.underline),
+              textScaler: TextScaler.noScaling,
             ),
             semanticLabel: <span class="hljs-string">'Underline'</span>,
             isSelected: underline,

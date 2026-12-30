@@ -9,14 +9,14 @@
   <meta name="description" content="Its colours are the point: black and white only, every edge in ink. Its style: square corners on a checkered desk, solid title bars, heavy rings, 12-point checks and radios and a dotted focus rectangle inside the part. An app with a pixel typeface of its own puts it in RetroDesktopTypeface.chrome.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/retro_desktop/one-bit" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/retro_desktop/one-bit" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -205,7 +205,12 @@ RetroDesktopThemeData presetTheme(
         mono: RetroDesktopTypeface.atkinsonNext,
       ),
       textStyles: <span class="hljs-keyword">const</span> RetroDesktopTextStyles(
-        chrome: TextStyle(fontWeight: FontWeight.w600),
+        chrome: TextStyle(fontSize: <span class="hljs-number">16</span>, fontWeight: FontWeight.w600),
+        small: TextStyle(fontSize: <span class="hljs-number">17</span>, fontWeight: FontWeight.w600),
+        sub: TextStyle(fontSize: <span class="hljs-number">20</span>, fontWeight: FontWeight.w600),
+        head: TextStyle(fontSize: <span class="hljs-number">26</span>, fontWeight: FontWeight.w600),
+        big: TextStyle(fontSize: <span class="hljs-number">26</span>, fontWeight: FontWeight.w600),
+        title: TextStyle(fontSize: <span class="hljs-number">36</span>, fontWeight: FontWeight.w600),
       ),
       density: RetroDesktopDensity.comfortable,
       checkboxTheme: box,
@@ -218,11 +223,14 @@ RetroDesktopThemeData presetTheme(
   },
   colors: (brightness) {
     <span class="hljs-keyword">final</span> dark = brightness == Brightness.dark;
-    <span class="hljs-keyword">return</span> RetroDesktopColors.from(
+    <span class="hljs-keyword">final</span> colors = RetroDesktopColors.from(
       primary: dark ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFE08A62</span>) : <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFB5542D</span>),
       brightness: brightness,
       surface: dark ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF2B2520</span>) : <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFF4EBDD</span>),
-    ).copyWith(
+    );
+    <span class="hljs-keyword">return</span> colors.copyWith(
+      <span class="hljs-comment">// Shadows in its own ink, not the default's indigo.</span>
+      shade: dark ? <span class="hljs-keyword">null</span> : colors.text,
       desktop: dark ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF3A2F26</span>) : <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFE3D3BC</span>),
       desktopThreadDark: dark
           ? <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFF4A3D31</span>)

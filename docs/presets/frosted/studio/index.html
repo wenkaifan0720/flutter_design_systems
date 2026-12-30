@@ -9,14 +9,14 @@
   <meta name="description" content="A work tool: a plain ground, faint light, compact controls 36 tall, small square checks, tighter corners, one typeface, quick motion, tinted chosen rows.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/frosted/studio" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/frosted/studio" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -75,14 +75,16 @@ FrostedThemeData quartzPalette(Brightness brightness) =&gt; FrostedThemeData.fro
   id: <span class="hljs-string">'quartz'</span>,
 );
 
-<span class="hljs-comment">/// <span class="markdown">Frosted's corners times [factor], in [style].</span></span>
+<span class="hljs-comment">/// <span class="markdown">Frosted's corners times [factor], in [style]; the smallest, a checkbox's,</span></span>
+<span class="hljs-comment">/// <span class="markdown">[extraSmall] where given.</span></span>
 RawShapeScheme _corners(
   <span class="hljs-built_in">double</span> factor, {
+  <span class="hljs-built_in">double</span>? extraSmall,
   RawCornerStyle style = RawCornerStyle.round,
 }) =&gt; FrostedThemeData.defaultShapeScheme.copyWith(
   corners: FrostedThemeData.defaultShapeScheme.corners
       .scaled(factor)
-      .copyWith(style: style),
+      .copyWith(extraSmall: extraSmall, style: style),
 );
 
 <span class="hljs-comment">/// <span class="markdown">[base]'s component themes with the chosen row in the accent's subtle tint,</span></span>
@@ -109,8 +111,8 @@ FrostedComponentThemes _chosenTint(FrostedThemeData base) {
 }
 
 <span class="hljs-comment">/// <span class="markdown">[components] with the choices at [mark] (a checkbox and a radio [mark]</span></span>
-<span class="hljs-comment">/// <span class="markdown">square, the checkbox cut to [check] where given), the switch's track at</span></span>
-<span class="hljs-comment">/// <span class="markdown">[track] (cut to [toggle] where given), the buttons and fields [height]</span></span>
+<span class="hljs-comment">/// <span class="markdown">square, the checkbox's corners at the step [check] where given), the</span></span>
+<span class="hljs-comment">/// <span class="markdown">switch's track at [track] (its corners at [toggle] where given), the buttons and fields [height]</span></span>
 <span class="hljs-comment">/// <span class="markdown">tall and the chips 12 shorter, the chips and fields edged by [edge] and</span></span>
 <span class="hljs-comment">/// <span class="markdown">the buttons and chips at [depth] where given. Every target keeps the floor</span></span>
 <span class="hljs-comment">/// <span class="markdown">of 40.</span></span>
@@ -118,8 +120,8 @@ FrostedComponentThemes _parts(
   FrostedComponentThemes components, {
   required <span class="hljs-built_in">double</span> mark,
   required Size track,
-  OutlinedBorder? check,
-  OutlinedBorder? toggle,
+  RawCorner? check,
+  RawCorner? toggle,
   <span class="hljs-built_in">double</span>? height,
   BorderSide? edge,
   <span class="hljs-built_in">double</span>? depth,
@@ -127,9 +129,15 @@ FrostedComponentThemes _parts(
   <span class="hljs-keyword">final</span> tall = height == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : Size(<span class="hljs-number">0</span>, height);
   <span class="hljs-keyword">final</span> chip = height == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : Size(<span class="hljs-number">0</span>, height - <span class="hljs-number">12</span>);
   <span class="hljs-keyword">return</span> components.copyWith(
-    checkbox: FrostedStyle.from(fixedSize: Size.square(mark), shape: check),
+    checkbox: FrostedStyle.from(
+      fixedSize: Size.square(mark),
+      corners: check == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : RawCorners.all(check),
+    ),
     radio: FrostedStyle.from(fixedSize: Size.square(mark)),
-    switchTheme: FrostedStyle.from(fixedSize: track, shape: toggle),
+    switchTheme: FrostedStyle.from(
+      fixedSize: track,
+      corners: toggle == <span class="hljs-keyword">null</span> ? <span class="hljs-keyword">null</span> : RawCorners.all(toggle),
+    ),
     button: FrostedStyle.from(minimumSize: tall, depth: depth),
     chip: components.chip.merge(
       FrostedStyle.from(minimumSize: chip, side: edge, depth: depth),
@@ -148,16 +156,14 @@ FrostedThemeData studioStyle(FrostedThemeData base) =&gt; base.copyWith(
     _chosenTint(base),
     mark: <span class="hljs-number">18</span>,
     track: <span class="hljs-keyword">const</span> Size(<span class="hljs-number">36</span>, <span class="hljs-number">20</span>),
-    check: <span class="hljs-keyword">const</span> RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(<span class="hljs-number">4</span>)),
-    ),
+    check: RawCorner.extraSmall,
     height: <span class="hljs-number">36</span>,
   ),
   backdrop: <span class="hljs-keyword">const</span> FrostedBackdrop.plain(),
   lights: base.lights.copyWith(strength: <span class="hljs-number">0.4</span>),
   thickness: FrostedGlassThickness.thin,
   density: FrostedDensity.compact,
-  shapeScheme: _corners(<span class="hljs-number">0.75</span>),
+  shapeScheme: _corners(<span class="hljs-number">0.75</span>, extraSmall: <span class="hljs-number">4</span>),
   displayTypeface: FrostedThemeData.defaultTypeface,
   motion: <span class="hljs-keyword">const</span> FrostedMotion(
     fast: <span class="hljs-built_in">Duration</span>(milliseconds: <span class="hljs-number">90</span>),

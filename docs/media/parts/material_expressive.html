@@ -121,7 +121,9 @@
           child: AspectRatio(
             aspectRatio: <span class="hljs-number">2</span>,
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(<span class="hljs-number">28</span>),
+              borderRadius: BorderRadius.circular(
+                ExpressiveTheme.of(context).shapeScheme.corners.extraLarge,
+              ),
               child: LayoutBuilder(
                 builder: (context, room) =&gt; GestureDetector(
                   onHorizontalDragUpdate: (drag) =&gt;

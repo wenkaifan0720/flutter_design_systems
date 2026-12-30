@@ -87,7 +87,12 @@ final RetroDesktopPreset paper = (
         mono: RetroDesktopTypeface.atkinsonNext,
       ),
       textStyles: const RetroDesktopTextStyles(
-        chrome: TextStyle(fontWeight: FontWeight.w600),
+        chrome: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        small: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        sub: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+        head: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+        big: TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+        title: TextStyle(fontSize: 36, fontWeight: FontWeight.w600),
       ),
       density: RetroDesktopDensity.comfortable,
       checkboxTheme: box,
@@ -100,11 +105,14 @@ final RetroDesktopPreset paper = (
   },
   colors: (brightness) {
     final dark = brightness == Brightness.dark;
-    return RetroDesktopColors.from(
+    final colors = RetroDesktopColors.from(
       primary: dark ? const Color(0xFFE08A62) : const Color(0xFFB5542D),
       brightness: brightness,
       surface: dark ? const Color(0xFF2B2520) : const Color(0xFFF4EBDD),
-    ).copyWith(
+    );
+    return colors.copyWith(
+      // Shadows in its own ink, not the default's indigo.
+      shade: dark ? null : colors.text,
       desktop: dark ? const Color(0xFF3A2F26) : const Color(0xFFE3D3BC),
       desktopThreadDark: dark
           ? const Color(0xFF4A3D31)

@@ -42,6 +42,13 @@ final siteSettings = LookSettings<BrutalThemeData>([
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(value),
             ),
+            // Under the boxes' own corner a style's pills go along with them,
+            // as `cornersAt` has it.
+            cornerScale: theme.cornerScale.copyWith(
+              fullMaxRadius: value < _corner(theme)
+                  ? 24 * value / _corner(theme)
+                  : null,
+            ),
           ),
   ),
 ]);

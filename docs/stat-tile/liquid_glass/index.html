@@ -9,11 +9,11 @@
   <meta name="description" content="A stat tile shows one figure with its name, and often its change.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="stat-tile" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="stat-tile" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -81,45 +81,48 @@
       <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:flutter/widgets.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'</span>;
 
-<span class="hljs-comment">// Three tiles on one baseline: a row lines the figures up even where a name wraps.</span>
 <span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadWeeklyFigures</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
   <span class="hljs-keyword">const</span> ReadWeeklyFigures({<span class="hljs-keyword">super</span>.key});
 
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> _tiles = [
+    GlassStat(
+      label: <span class="hljs-string">'Revenue'</span>,
+      value: <span class="hljs-string">r'$12,400'</span>,
+      change: <span class="hljs-string">'12%'</span>,
+      trend: RawStatTrend.up,
+      comparison: <span class="hljs-string">'vs last month'</span>,
+    ),
+    GlassStat(
+      label: <span class="hljs-string">'Refunds'</span>,
+      value: <span class="hljs-string">r'$310'</span>,
+      change: <span class="hljs-string">'25%'</span>,
+      trend: RawStatTrend.down,
+      increaseIsPositive: <span class="hljs-keyword">false</span>,
+      comparison: <span class="hljs-string">'vs last month'</span>,
+    ),
+    GlassStat(label: <span class="hljs-string">'Focus time'</span>, value: <span class="hljs-string">'15h 45m'</span>, footnote: <span class="hljs-string">'this week'</span>),
+  ];
+
   <span class="hljs-meta">@override</span>
-  Widget build(BuildContext context) =&gt; ConstrainedBox(
-    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">640</span>),
-    child: <span class="hljs-keyword">const</span> Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: <span class="hljs-number">16</span>,
-      children: [
-        Expanded(
-          child: GlassStat(
-            label: <span class="hljs-string">'Revenue'</span>,
-            value: <span class="hljs-string">r'$12,400'</span>,
-            change: <span class="hljs-string">'12%'</span>,
-            trend: RawStatTrend.up,
-            comparison: <span class="hljs-string">'vs last month'</span>,
-          ),
-        ),
-        Expanded(
-          child: GlassStat(
-            label: <span class="hljs-string">'Refunds'</span>,
-            value: <span class="hljs-string">r'$310'</span>,
-            change: <span class="hljs-string">'25%'</span>,
-            trend: RawStatTrend.down,
-            increaseIsPositive: <span class="hljs-keyword">false</span>,
-            comparison: <span class="hljs-string">'vs last month'</span>,
-          ),
-        ),
-        Expanded(
-          child: GlassStat(
-            label: <span class="hljs-string">'Focus time'</span>,
-            value: <span class="hljs-string">'15h 45m'</span>,
-            footnote: <span class="hljs-string">'this week'</span>,
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) =&gt; SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">640</span>),
+      child: LayoutBuilder(
+        <span class="hljs-comment">// Side by side where the figures fit, on one baseline even where a name wraps; else one under another.</span>
+        builder: (context, box) =&gt; box.maxWidth &lt; <span class="hljs-number">520</span>
+            ? <span class="hljs-keyword">const</span> Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: <span class="hljs-number">16</span>,
+                children: _tiles,
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: <span class="hljs-number">16</span>,
+                children: [<span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> tile <span class="hljs-keyword">in</span> _tiles) Expanded(child: tile)],
+              ),
+      ),
     ),
   );
 }

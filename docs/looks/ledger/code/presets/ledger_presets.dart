@@ -187,11 +187,15 @@ LedgerComponentThemes _cornered(
   );
 }
 
-/// [style] set in [face], its size, weight and spacing kept. A merge, not a
-/// copyWith: the style already names Ledger's package, and the face names it
-/// again.
-TextStyle _setIn(RawTypeface face, TextStyle style) =>
-    style.merge(TextStyle(fontFamily: face.family, package: face.package));
+/// [style] set in [face], its size, weight and spacing kept. The family is
+/// written as Flutter registers it, package and all: a style that keeps a
+/// `package` beside it gets the name twice where two styles meet, and then no
+/// font has it.
+TextStyle _setIn(RawTypeface face, TextStyle style) => style.copyWith(
+  fontFamily: face.package == null
+      ? face.family
+      : 'packages/${face.package}/${face.family}',
+);
 
 /// A checkbox's or a radio's box [side] across, its mark [mark]: the
 /// choice's size, while its target keeps the 40 floor.

@@ -138,7 +138,9 @@ LacquerThemeData oceanDrive(
       night ? colors.surface : hotel.awning,
     ),
   );
-  const round = LacquerStyle(shape: WidgetStatePropertyAll(StadiumBorder()));
+  const round = LacquerStyle(
+    corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+  );
   // Poiret One has one thin weight, which reads from a size of 24 on. What is
   // smaller, a panel's heading, is set in Jost like the words.
   final signs = LacquerTextTheme.from(

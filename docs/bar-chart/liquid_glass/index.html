@@ -9,11 +9,11 @@
   <meta name="description" content="A bar chart compares amounts by the length of their bars.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <script defer src="../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="bar-chart" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="bar-chart" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -106,8 +106,18 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
+          ),
+          <span class="hljs-comment">// Room for the callout over a picked value, 10 above the plot.</span>
+          <span class="hljs-keyword">const</span> Padding(
+            padding: EdgeInsets.only(top: <span class="hljs-number">4</span>, bottom: <span class="hljs-number">10</span>),
+            child: Opacity(
+              opacity: <span class="hljs-number">0</span>,
+              child: GlassChartCallout(title: <span class="hljs-string">''</span>, value: <span class="hljs-string">''</span>),
+            ),
+          ),
           SizedBox(
             height: <span class="hljs-number">160</span>,
             child: GlassBarChart(

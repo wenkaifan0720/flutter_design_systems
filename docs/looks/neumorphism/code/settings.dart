@@ -2,6 +2,8 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart'
     show LookSettings, LookSlider, cornersAt;
 
+import 'presets/neumorphic_presets.dart';
+
 /// What the documentation lets a reader change in Neumorphism. A share of the
 /// look's own reads in per cent: 100 % is Neumorphism as it ships.
 final siteSettings = LookSettings<NeumorphicThemeData>([
@@ -13,8 +15,12 @@ final siteSettings = LookSettings<NeumorphicThemeData>([
     step: 1,
     unit: ' px',
     read: (theme) => theme.shapeScheme.corners.medium,
-    set: (theme, value) => theme.copyWith(
-      shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
+    set: (theme, value) => shapedKeys(
+      theme.copyWith(
+        shapeScheme: theme.shapeScheme.copyWith(
+          corners: _corners(theme, value),
+        ),
+      ),
     ),
   ),
   LookSlider(

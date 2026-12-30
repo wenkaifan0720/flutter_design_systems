@@ -9,12 +9,12 @@
   <meta name="description" content="Explore Flutter components and examples in Minimal.">
   <link rel="icon" href="../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../site.css?v=416a36e83302a">
-  <script defer src="../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../phone.css?v=28a631b4ac247">
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/minimal" data-default-look="ant" data-fixed-look="minimal" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../" data-page="looks/minimal" data-default-look="ant" data-fixed-look="minimal" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1856,12 +1856,12 @@ MinimalThemeData paperStyle(MinimalThemeData palette) {
 MinimalThemeData bentoStyle(MinimalThemeData palette) {
   final colors = palette.colors;
   const none = WidgetStatePropertyAll(BorderSide.none);
-  const pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(36));
   const wide = WidgetStatePropertyAll&lt;EdgeInsetsGeometry&gt;(
     EdgeInsets.symmetric(horizontal: 16),
   );
-  const button = MinimalStyle(shape: pill, fixedSize: tall, padding: wide);
+  const button = MinimalStyle(corners: pill, fixedSize: tall, padding: wide);
   final quiet = WidgetStatePropertyAll(colors.muted);
   &#47;&#47; At least this tall: a text area grows past it.
   final well = MinimalStyle(
@@ -1870,7 +1870,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
     backgroundColor: WidgetStatePropertyAll(colors.sunken),
   );
   final small = MinimalStyle(
-    shape: pill,
+    corners: pill,
     &#47;&#47; The chosen one alone has a line.
     side: WidgetStateProperty.resolveWith(
       (states) =&gt; states.contains(WidgetState.selected)
@@ -1897,7 +1897,7 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: none, backgroundColor: quiet),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: const MinimalStyle(shape: pill),
+      iconButton: const MinimalStyle(corners: pill),
       textField: well,
       numberField: small,
       &#47;&#47; A search stands on the tray, not in a box.
@@ -1907,12 +1907,12 @@ MinimalThemeData bentoStyle(MinimalThemeData palette) {
       chip: small,
       filter: small,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         side: none,
         backgroundColor: WidgetStatePropertyAll(colors.card),
       ),
-      tag: const MinimalStyle(shape: pill, side: none),
+      tag: const MinimalStyle(corners: pill, side: none),
     ),
   );
 }</template><template data-recipe="magazine">&#47;&#47;&#47; Magazine, a printed page: large headings in Bodoni Moda, square corners,
@@ -2015,7 +2015,9 @@ MinimalThemeData flipPhoneStyle(MinimalThemeData palette) {
       stat: MinimalStyle(
         side: WidgetStatePropertyAll(BorderSide(color: colors.border)),
       ),
-      tag: const MinimalStyle(shape: WidgetStatePropertyAll(StadiumBorder())),
+      tag: const MinimalStyle(
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
+      ),
     ),
   );
 }</template><template data-recipe="dairy">&#47;&#47;&#47; Dairy, a milk carton: one ink prints every heading, label and button.
@@ -2153,7 +2155,7 @@ MinimalThemeData mergeStyle(MinimalThemeData palette) {
         iconColor: delete,
       ),
       tag: MinimalStyle(
-        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        corners: const WidgetStatePropertyAll(RawCorners.all(RawCorner.full)),
         side: edge,
         backgroundColor: WidgetStatePropertyAll(colors.background),
       ),
@@ -2321,7 +2323,7 @@ MinimalThemeData swissPosterStyle(
       radio: MinimalStyle(side: line),
       datePicker: MinimalStyle(side: line),
       avatar: const MinimalStyle(
-        shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
+        corners: WidgetStatePropertyAll(RawCorners.all(RawCorner.none)),
       ),
       board: MinimalStyle(
         shape: const WidgetStatePropertyAll(PosterRule()),
@@ -2358,10 +2360,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   ).copyWith(fontWeight: FontWeight.w600, fontSize: size, height: line &#47; size);
   WidgetStatePropertyAll&lt;BorderSide&gt; line(double width) =&gt;
       WidgetStatePropertyAll(BorderSide(color: colors.primary, width: width));
-  const pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(40));
   const button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
   );
@@ -2388,7 +2390,6 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
   &#47;&#47; A stop on the line: a white ring, filled where the train stands.
   final stop = MinimalStyle(
     fixedSize: const WidgetStatePropertyAll(Size.square(20)),
-    shape: const WidgetStatePropertyAll(CircleBorder()),
     side: WidgetStatePropertyAll(
       BorderSide(color: colors.foreground, width: 3),
     ),
@@ -2437,7 +2438,7 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       secondaryButton: button.copyWith(side: line(2)),
       ghostButton: button,
       destructiveButton: button,
-      iconButton: const MinimalStyle(shape: pill),
+      iconButton: const MinimalStyle(corners: pill),
       card: box,
       dialog: box,
       menu: box,
@@ -2448,10 +2449,10 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
       textField: field,
       searchField: field,
       select: field,
-      checkbox: stop,
+      checkbox: stop.copyWith(corners: pill),
       radio: stop,
       segmentedButton: MinimalStyle(
-        shape: pill,
+        corners: pill,
         fixedSize: tall,
         &#47;&#47; The chosen half is one piece with the frame: its line, in the same
         &#47;&#47; colour, covers the seam between the two.
@@ -2467,9 +2468,8 @@ MinimalThemeData metroMapStyle(MinimalThemeData palette) {
         backgroundColor: plate,
         foregroundColor: onPlate,
       ),
-      chip: const MinimalStyle(shape: pill),
-      filter: const MinimalStyle(shape: pill),
-      tag: const MinimalStyle(shape: pill),
+      filter: const MinimalStyle(corners: pill),
+      tag: const MinimalStyle(corners: pill),
       &#47;&#47; The lettering&#39;s figures are of unequal width, the boxes are not.
       datePicker: field.copyWith(
         minimumSize: const WidgetStatePropertyAll(Size(72, 40)),
@@ -2516,21 +2516,15 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
   const none = WidgetStatePropertyAll(BorderSide.none);
   WidgetStatePropertyAll&lt;Color&gt; fill(Color color) =&gt;
       WidgetStatePropertyAll(color);
-  WidgetStatePropertyAll&lt;OutlinedBorder&gt; corner(double radius) =&gt;
-      WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(radius)),
-        ),
-      );
-  final button = MinimalStyle(
-    shape: corner(16),
+  const small = WidgetStatePropertyAll(RawCorners.all(RawCorner.small));
+  const button = MinimalStyle(
     side: none,
-    fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
+    fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
+    padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 16)),
   );
   &#47;&#47; At least this tall: a text area grows past it.
   final field = MinimalStyle(
-    shape: corner(16),
+    corners: small,
     side: none,
     minimumSize: const WidgetStatePropertyAll(Size(0, 40)),
     backgroundColor: fill(colors.muted),
@@ -2545,7 +2539,7 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
         states.contains(WidgetState.selected) ? colors.background : null,
   );
   final chosen = MinimalStyle(
-    shape: corner(16),
+    corners: small,
     side: none,
     backgroundColor: WidgetStateProperty.resolveWith(
       (states) =&gt; states.contains(WidgetState.selected)
@@ -2615,15 +2609,15 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
         foregroundColor: WidgetStatePropertyAll(colors.destructiveText),
         iconColor: WidgetStatePropertyAll(colors.destructiveText),
       ),
-      iconButton: MinimalStyle(shape: corner(16)),
       card: MinimalStyle(side: none, backgroundColor: fill(colors.sunken)),
       textField: field,
       searchField: field,
       select: field,
       datePicker: field,
-      composer: field.copyWith(shape: corner(20)),
+      composer: field.copyWith(
+        corners: const WidgetStatePropertyAll(RawCorners.all(RawCorner.medium)),
+      ),
       segmentedButton: MinimalStyle(
-        shape: corner(16),
         side: none,
         fixedSize: const WidgetStatePropertyAll(Size.fromHeight(40)),
         backgroundColor: plate,
@@ -2631,7 +2625,7 @@ MinimalThemeData pinboardStyle(MinimalThemeData palette) {
       ),
       chip: chosen,
       filter: chosen,
-      checkbox: ticked.copyWith(shape: corner(6)),
+      checkbox: ticked,
       radio: ticked,
       switchTheme: MinimalStyle(
         backgroundColor: plate,
@@ -2784,22 +2778,20 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
   TextStyle head(TextStyle s, double size, double line) =&gt; face(
     s,
   ).copyWith(fontWeight: FontWeight.w700, fontSize: size, height: line &#47; size);
-  const pill = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(StadiumBorder());
+  const pill = WidgetStatePropertyAll(RawCorners.all(RawCorner.full));
   const tall = WidgetStatePropertyAll(Size.fromHeight(32));
   final drawn = WidgetStatePropertyAll(BorderSide(color: accent, width: 2));
   final edge = WidgetStatePropertyAll(BorderSide(color: colors.border));
   final line = WidgetStatePropertyAll(BorderSide(color: colors.borderStrong));
   const button = MinimalStyle(
-    shape: pill,
+    corners: pill,
     fixedSize: tall,
     padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
   );
-  const eight = WidgetStatePropertyAll&lt;OutlinedBorder&gt;(
-    RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(8))),
-  );
+  const small = WidgetStatePropertyAll(RawCorners.all(RawCorner.small));
   &#47;&#47; At least this tall: a text area grows past it.
   final field = MinimalStyle(
-    shape: eight,
+    corners: small,
     side: line,
     minimumSize: const WidgetStatePropertyAll(Size(0, 32)),
   );
@@ -2867,7 +2859,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       destructiveButton: button,
       card: panel,
       dialog: panel,
-      menu: MinimalStyle(shape: eight, side: line),
+      menu: MinimalStyle(corners: small, side: line),
       snackBar: panel,
       bottomSheet: panel,
       sheet: panel,
@@ -2888,7 +2880,7 @@ MinimalThemeData dataCentreStyle(MinimalThemeData palette) {
       ),
       chip: MinimalStyle(backgroundColor: chosen, foregroundColor: onChosen),
       filter: MinimalStyle(
-        shape: pill,
+        corners: pill,
         backgroundColor: chosen,
         foregroundColor: onChosen,
       ),

@@ -50,8 +50,18 @@
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
-          <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(<span class="hljs-string">'<span class="hljs-subst">$period</span> · monthly orders'</span>),
+          ),
+          <span class="hljs-comment">// Room for the callout over a picked value, 10 above the plot.</span>
+          <span class="hljs-keyword">const</span> Padding(
+            padding: EdgeInsets.only(top: <span class="hljs-number">4</span>, bottom: <span class="hljs-number">10</span>),
+            child: Opacity(
+              opacity: <span class="hljs-number">0</span>,
+              child: GlassChartCallout(title: <span class="hljs-string">''</span>, value: <span class="hljs-string">''</span>),
+            ),
+          ),
           SizedBox(
             height: <span class="hljs-number">160</span>,
             child: GlassBarChart(

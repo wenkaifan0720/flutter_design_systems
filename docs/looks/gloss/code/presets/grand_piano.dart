@@ -2,6 +2,7 @@
 // mode they are ivory on black lacquer; the light on them is a high narrow line, their corners are all but square, and
 // brass marks a link, a count and the place one is in. Red is the felt's, and only for what is late or deletes.
 import 'package:gloss_ui/gloss_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 
 /// Grand piano in light or dark mode.
 ///
@@ -23,7 +24,7 @@ GlossThemeData grandPiano(Brightness brightness) => GlossThemeData(
   filledButtonStyle: _key,
   iconButtonStyle: _key,
   searchFieldStyle: _key,
-  segmentedButtonStyle: GlossSegmentedButton.styleFrom(shape: _square),
+  segmentedButtonStyle: GlossSegmentedButton.styleFrom(corners: _square),
   // A count is brass, so that red is left to what is late or deletes.
   badgeStyle: GlossBadge.styleFrom(
     fill: const Color(0xFFD6AE58),
@@ -35,10 +36,8 @@ GlossThemeData grandPiano(Brightness brightness) => GlossThemeData(
 GlossThemeData grandPianoCase(GlossThemeData page) =>
     grandPiano(Brightness.dark).copyWith(density: page.density);
 
-const _square = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(4)),
-);
-final _key = GlossButton.styleFrom(shape: _square);
+const _square = RawCorners.all(RawCorner.medium);
+final _key = GlossButton.styleFrom(corners: _square);
 
 /// Its colours. Gloss calls the material of the main key jade and that of the
 /// others pearl: here they are lacquer and ivory, in dark mode the other way

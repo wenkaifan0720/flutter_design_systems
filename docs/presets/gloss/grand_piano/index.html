@@ -9,14 +9,14 @@
   <meta name="description" content="A concert grand: black lacquer and ivory keys, a narrow light on tight corners, brass, and red felt for what deletes.">
   <link rel="icon" href="../../../assets/favicon.svg?v=33bad0da38ac3" type="image/svg+xml">
   <link rel="stylesheet" href="../../../site.css?v=416a36e83302a">
-  <script defer src="../../../navigation.js?v=4f23beb0cc50a"></script>
+  <script defer src="../../../navigation.js?v=b5486eb6c7248"></script>
   <link rel="stylesheet" href="../../../phone.css?v=28a631b4ac247">
   <script defer src="../../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../../keyboard.js?v=289e4eca14f48"></script>
   <script defer src="../../../adjust.js?v=ee8de3212dc8e"></script>
   <script defer src="../../../presets.js?v=d484db6f6aa18"></script>
 </head>
-<body tabindex="-1" data-root="../../../" data-page="presets/gloss/grand_piano" data-default-look="ant" data-fixed-look="" data-build="62038d21f567">
+<body tabindex="-1" data-root="../../../" data-page="presets/gloss/grand_piano" data-default-look="ant" data-fixed-look="" data-build="384ca84fc08c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,6 +56,7 @@
 <span class="hljs-comment">// Add the package first: flutter pub add gloss_ui</span>
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/gloss_ui.dart'</span>;
 <span class="hljs-keyword">import</span> <span class="hljs-string">'package:lucide_icons_flutter/lucide_icons.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span> <span class="hljs-keyword">show</span> RawCorner, RawCorners;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
   GlossApp(
@@ -127,7 +128,7 @@ GlossThemeData grandPiano(Brightness brightness) =&gt; GlossThemeData(
   filledButtonStyle: _key,
   iconButtonStyle: _key,
   searchFieldStyle: _key,
-  segmentedButtonStyle: GlossSegmentedButton.styleFrom(shape: _square),
+  segmentedButtonStyle: GlossSegmentedButton.styleFrom(corners: _square),
   <span class="hljs-comment">// A count is brass, so that red is left to what is late or deletes.</span>
   badgeStyle: GlossBadge.styleFrom(
     fill: <span class="hljs-keyword">const</span> Color(<span class="hljs-number">0xFFD6AE58</span>),
@@ -139,11 +140,9 @@ GlossThemeData grandPiano(Brightness brightness) =&gt; GlossThemeData(
 GlossThemeData grandPianoCase(GlossThemeData page) =&gt;
     grandPiano(Brightness.dark).copyWith(density: page.density);
 
-<span class="hljs-keyword">const</span> _square = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(<span class="hljs-number">4</span>)),
-);
+<span class="hljs-keyword">const</span> _square = RawCorners.all(RawCorner.medium);
 
-<span class="hljs-keyword">final</span> _key = GlossButton.styleFrom(shape: _square);
+<span class="hljs-keyword">final</span> _key = GlossButton.styleFrom(corners: _square);
 
 <span class="hljs-comment">/// <span class="markdown">Its colours. Gloss calls the material of the main key jade and that of the</span></span>
 <span class="hljs-comment">/// <span class="markdown">others pearl: here they are lacquer and ivory, in dark mode the other way</span></span>

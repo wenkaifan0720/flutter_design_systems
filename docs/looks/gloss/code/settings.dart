@@ -24,7 +24,6 @@ final siteSettings = LookSettings<GlossThemeData>([
   LookSlider(
     id: 'corner',
     name: 'Corner radius',
-    note: 'Buttons stay round',
     from: 3,
     to: 24,
     step: 1,

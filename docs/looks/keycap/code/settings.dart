@@ -4,6 +4,8 @@ import 'package:stint_core/stint_core.dart'
 import 'package:ui_core/ui_core.dart'
     show RawBand, RawCorner, RawCornerScale, RawShapeRanges;
 
+import 'presets/keycap_presets.dart' show TypewriterKeyBorder, typewriterKeys;
+
 /// What the documentation lets a reader change in Keycap.
 final siteSettings = LookSettings<KeycapThemeData>([
   LookChoice(
@@ -28,9 +30,16 @@ final siteSettings = LookSettings<KeycapThemeData>([
     step: 1,
     unit: ' px',
     read: (theme) => theme.shapeScheme.corners.small,
-    set: (theme, value) => theme.copyWith(
-      shapeScheme: theme.shapeScheme.copyWith(corners: _corners(theme, value)),
-    ),
+    set: (theme, value) {
+      final cut = theme.copyWith(
+        shapeScheme: theme.shapeScheme.copyWith(
+          corners: _corners(theme, value),
+        ),
+      );
+      return theme.buttonStyle?.shape?.resolve(const {}) is TypewriterKeyBorder
+          ? typewriterKeys(cut)
+          : cut;
+    },
   ),
   LookSlider(
     id: 'well',

@@ -223,18 +223,23 @@ ApplianceColors deskColors(Brightness brightness) => ApplianceColors.from(
 
 /// Pocket calculator: satin plastic, round keys, fine parting lines, square
 /// lamps, an e-ink readout.
-ApplianceThemeData calculatorStyle(
-  ApplianceColors colors,
-) => ApplianceThemeData(
-  colors: colors,
-  texture: const ApplianceTexture(kind: ApplianceTextureKind.satin),
-  moulding: const ApplianceMoulding(seamWidth: 1),
-  lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
-  display: ApplianceDisplayKind.eInk,
-  buttonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
-  filledButtonStyle: ApplianceButton.styleFrom(shape: const StadiumBorder()),
-  iconButtonStyle: ApplianceIconButton.styleFrom(shape: const CircleBorder()),
-);
+ApplianceThemeData calculatorStyle(ApplianceColors colors) =>
+    ApplianceThemeData(
+      colors: colors,
+      texture: const ApplianceTexture(kind: ApplianceTextureKind.satin),
+      moulding: const ApplianceMoulding(seamWidth: 1),
+      lamp: const ApplianceLampStyle(form: ApplianceLampForm.square),
+      display: ApplianceDisplayKind.eInk,
+      buttonStyle: ApplianceButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+      filledButtonStyle: ApplianceButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+      iconButtonStyle: ApplianceIconButton.styleFrom(
+        corners: const RawCorners.all(RawCorner.full),
+      ),
+    );
 
 /// Pocket calculator's colours: putty plastic and a teal signal.
 ApplianceColors calculatorColors(Brightness brightness) => ApplianceColors.from(
