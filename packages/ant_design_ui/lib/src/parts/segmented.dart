@@ -91,10 +91,10 @@ class AntSegmented<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [AntThemeData.segmentedStyle]. For [WidgetState.selected],
-  /// the background, the `side`, the corners and the shadows are those of the
+  /// the background, the border, the corners and the shadows are those of the
   /// selected option, else of the whole control.
   ///
-  /// Doesn't use `sideColor`, `padding` and `minimumSize`.
+  /// Doesn't use `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -135,6 +135,7 @@ class AntSegmented<T> extends StatelessWidget {
             fill:
                 part.look.backgroundColor ??
                 (part.isMobile ? c.fillTertiary : c.layout),
+            line: part.look.sideColor,
             radius: radius,
             corners: part.look.borderRadius?.resolve(part.direction),
           ),
@@ -154,6 +155,7 @@ class AntSegmented<T> extends StatelessWidget {
                           : c.isDark
                           ? c.fillSecondary
                           : c.elevated),
+                  line: chosen.look.sideColor,
                   radius: antThumbRadius(part),
                   corners: chosen.look.borderRadius?.resolve(part.direction),
                   shadows:

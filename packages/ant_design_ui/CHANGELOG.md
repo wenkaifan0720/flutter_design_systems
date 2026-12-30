@@ -1,3 +1,12 @@
+## 1.4.0
+
+### Fixed
+
+- The `backgroundColor` in an `AntActionSheet`'s style colours its actions and Cancel too. It coloured only the space
+  behind `extra`.
+- A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
+- The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
+
 ## 1.3.0
 
 ### Added
