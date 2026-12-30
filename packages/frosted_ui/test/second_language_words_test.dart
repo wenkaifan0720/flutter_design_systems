@@ -245,10 +245,14 @@ void main() {
     expect(words.resize, de.splitViewHandleLabel);
     expect(words.hue, de.colorChannelLabel(RawColorChannel.hue));
     expect(words.opacity, de.colorChannelLabel(RawColorChannel.alpha));
-    // ui_core has no word for these: English.
+    expect(words.send, de.sendButtonLabel);
+    expect(words.pullToRefresh, de.pullToRefreshLabel);
+    // ui_core doesn't have this one: Frosted's own German.
+    expect(words.quickActions, 'Schnellaktionen');
+    await _show(tester, read(), locale: const Locale('en'));
     expect(words.send, 'Send');
     expect(words.pullToRefresh, 'Pull to refresh');
-    await _show(tester, read(), locale: const Locale('en'));
+    expect(words.quickActions, 'Quick actions');
     expect(words.done, 'Done');
     expect(words.tryAgain, 'Try again');
     expect(words.notifications, 'Notifications');

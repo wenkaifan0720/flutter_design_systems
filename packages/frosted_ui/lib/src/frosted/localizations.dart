@@ -7,13 +7,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/texts.dart';
+
 /// The texts of Frosted's components, as Material's `MaterialLocalizations`.
-/// The package has them in English. For another language make a subclass, and a
-/// delegate that loads it.
 ///
-/// Texts that ui_core has too, such as Done, Back or the name of a month, come
-/// from `RawWidgetsLocalizations` in the reader's language, even without texts
-/// of your own. The others stay English.
+/// They are in the 30 languages of `RawWidgetsLocalizations`, which has the
+/// common ones, such as Done, Back or the name of a month. For another text or
+/// another language make a subclass, and a delegate that loads it.
 ///
 /// ```dart
 /// MaterialApp(
@@ -28,8 +28,8 @@ abstract class FrostedLocalizations {
   /// For subclasses.
   const FrostedLocalizations();
 
-  /// The texts at [context]: those of your app, or else the English ones, with
-  /// ui_core's in another language where it has them.
+  /// The texts at [context]: those of your app, or else Frosted's own in the
+  /// reader's language.
   static FrostedLocalizations of(BuildContext context) {
     final words = Localizations.of<FrostedLocalizations>(
       context,
@@ -38,14 +38,14 @@ abstract class FrostedLocalizations {
     if (words != null && !identical(words, const FrostedLocalizationsEn())) {
       return words;
     }
-    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    final own = RawTranslations.of(context, frostedTexts);
+    return own.isEnglish
         ? const FrostedLocalizationsEn()
-        : _FrostedLocalizationsShared(RawWidgetsLocalizations.of(context));
+        : _FrostedLocalizationsShared(RawWidgetsLocalizations.of(context), own);
   }
 
-  /// Loads the English texts for every language. Install it beside
-  /// `RawWidgetsLocalizations.delegate`, from which the texts that both have
-  /// come in the reader's language.
+  /// Loads Frosted's texts for every language. Install it beside
+  /// `RawWidgetsLocalizations.delegate`, which says which language it is.
   static const LocalizationsDelegate<FrostedLocalizations> delegate =
       _FrostedLocalizationsDelegate();
 
@@ -166,6 +166,9 @@ abstract class FrostedLocalizations {
 
   /// The button that removes a chip.
   String get remove;
+
+  /// The button that removes the file called [name].
+  String removeFile(String name) => '$remove $name';
 
   /// The value of a rating.
   String rating(num value, int max);
@@ -535,11 +538,142 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
 }
 
 /// The texts for another language when your app gives none: ui_core's where it
-/// has them, or else the English ones.
+/// has them, or else Frosted's own.
 class _FrostedLocalizationsShared extends FrostedLocalizationsEn {
-  const _FrostedLocalizationsShared(this._shared);
+  const _FrostedLocalizationsShared(this._shared, this._own);
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
+
+  @override
+  String get sections => _shared.tabBarLabel;
+
+  @override
+  String get profileAndSettings => _shared.profileAndSettingsLabel;
+
+  @override
+  String get send => _shared.sendButtonLabel;
+
+  @override
+  String get stop => _shared.stopButtonLabel;
+
+  @override
+  String get dictate => _shared.dictateButtonLabel;
+
+  @override
+  String get attach => _shared.attachFileButtonLabel;
+
+  @override
+  String get message => _shared.messageFieldLabel;
+
+  @override
+  String get filters => _shared.filtersButtonLabel;
+
+  @override
+  String get icon => _shared.iconLabel;
+
+  @override
+  String get unread => _shared.unreadLabel;
+
+  @override
+  String get dayMissed => _shared.missedLabel;
+
+  @override
+  String get dayUpcoming => _shared.upcomingStepLabel;
+
+  @override
+  String get chooseFile => _shared.chooseFileButtonLabel;
+
+  @override
+  String get select => _shared.chooseOptionHint;
+
+  @override
+  String get noData => _shared.noDataLabel;
+
+  @override
+  String get searchCommands => _shared.commandPaletteHint;
+
+  @override
+  String get play => _shared.playButtonLabel;
+
+  @override
+  String get pause => _shared.pauseButtonLabel;
+
+  @override
+  String get reorder => _shared.dragHandleLabel;
+
+  @override
+  String get hex => _shared.hexColorLabel;
+
+  @override
+  String get selectRow => _shared.selectRowLabel;
+
+  @override
+  String get pullToRefresh => _shared.pullToRefreshLabel;
+
+  @override
+  String get releaseToRefresh => _shared.releaseToRefreshLabel;
+
+  @override
+  String get dayComplete => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get askAnything => _own.text('askAnything', super.askAnything);
+
+  @override
+  String get quickActions => _own.text('quickActions', super.quickActions);
+
+  @override
+  String get balance => _own.text('balance', super.balance);
+
+  @override
+  String get name => _own.text('name', super.name);
+
+  @override
+  String get moneyIn => _own.text('moneyIn', super.moneyIn);
+
+  @override
+  String get spent => _own.text('spent', super.spent);
+
+  @override
+  String get kept => _own.text('kept', super.kept);
+
+  @override
+  String get overBudget => _own.text('overBudget', super.overBudget);
+
+  @override
+  String get dropFile => _own.text('dropFile', super.dropFile);
+
+  @override
+  String get moveUp => _own.text('moveUp', super.moveUp);
+
+  @override
+  String get moveDown => _own.text('moveDown', super.moveDown);
+
+  @override
+  String partOf(String part, String whole) => _own.text(
+    'partOf',
+    super.partOf(part, whole),
+    {'part': part, 'whole': whole},
+  );
+
+  @override
+  String lower(String what) => _shared.decreaseForLabel(what);
+
+  @override
+  String raise(String what) => _shared.increaseForLabel(what);
+
+  @override
+  String removeFile(String name) => _shared.removeForLabel(name);
+
+  @override
+  String monthName(int month) => _shared.formatMonth(DateTime(2000, month));
+
+  @override
+  String time(int hour, int minute) => _shared.formatTimeOfDay(
+    RawTimeOfDay(hour: hour, minute: minute),
+    alwaysUse24HourFormat: alwaysUse24HourFormat,
+  );
 
   @override
   String get done => _shared.doneButtonLabel;
