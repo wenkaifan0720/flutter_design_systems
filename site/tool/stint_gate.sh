@@ -48,7 +48,7 @@ fi
 
 # This share's work: the lines of stint_times.txt, the longest first, each to the share with the least so far.
 analysis=false
-examples=false
+examples=
 suites=()
 looks=
 for edition in $(printf '%s\n' "$@" study/*_ui); do
@@ -82,13 +82,18 @@ while read -r name look; do
   case "$name" in
     "") ;;
     analysis) analysis=true ;;
-    examples) examples=true ;;
+    # All of it, or its pieces: "1:5 3:5".
+    examples) examples=1:1 ;;
+    examples:*) examples="$examples${examples:+ }${name#*:}" ;;
     *)
       suites+=("$name")
       [[ "$look" == - ]] || looks="$looks${looks:+,}$look"
       ;;
   esac
 done <<<"$share"
+# With every piece of the examples here, all of them at once.
+read -r -a pieces <<<"$examples"
+if [[ ${#pieces[@]} -gt 0 && ${#pieces[@]} == "${pieces[0]#*:}" ]]; then examples=1:1; fi
 
 docs=$(mktemp -d)
 wrote_overrides=false
@@ -120,30 +125,38 @@ if $analysis; then
   dart tool/check_site_looks.dart
 fi
 
+# The tests of a folder, or a piece of them: 2:3 is the second of three.
+run() {
+  local dir=$1 piece=$2 shard=()
+  shift 2
+  [[ "$piece" == 1:1 ]] || shard=(--shard-index $((${piece%:*} - 1)) --total-shards "${piece#*:}")
+  (cd "$dir" && flutter test --no-pub --concurrency=2 ${shard[@]+"${shard[@]}"} "$@")
+}
+
 # Runs one suite's tests, and says how they went once they are through.
 suite() {
-  local name=$1 status=0 dir=study/${1%%:*} tests=() piece
-  if [[ "$name" == *:* ]]; then
-    IFS=: read -r -a piece <<<"$name"
-    tests+=(--shard-index $((piece[1] - 1)) --total-shards "${piece[2]}")
-  fi
+  local name=$1 log="$docs/$1.txt" file files=() piece status=0
   if [[ "$name" == examples ]]; then
-    dir=examples
-    if [[ -n "$looks" ]]; then tests+=(--dart-define="LOOKS=$looks" test/stint_test.dart); fi
-    if $examples; then
-      for file in examples/test/*_test.dart; do
-        [[ "$file" == */stint_test.dart ]] || tests+=("${file#examples/}")
-      done
+    echo "== Tests: examples${examples:+ $examples}${looks:+, Stint in $looks}" >"$log"
+    if [[ -n "$looks" ]]; then
+      run examples 1:1 --dart-define="LOOKS=$looks" test/stint_test.dart >>"$log" 2>&1 || status=1
     fi
+    for file in examples/test/*_test.dart; do
+      [[ "$file" == */stint_test.dart ]] || files+=("${file#examples/}")
+    done
+    for piece in $examples; do run examples "$piece" "${files[@]}" >>"$log" 2>&1 || status=1; done
+  else
+    piece=${name#*:}
+    [[ "$name" == *:* ]] || piece=1:1
+    echo "== Tests: $name" >"$log"
+    run "study/${name%%:*}" "$piece" >>"$log" 2>&1 || status=1
   fi
-  echo "== Tests: $name$([[ "$name" != examples || -z "$looks" ]] || echo ", Stint in $looks")" >"$docs/$name.txt"
-  (cd "$dir" && flutter test --no-pub --concurrency=2 ${tests[@]+"${tests[@]}"}) >>"$docs/$name.txt" 2>&1 || status=$?
-  cat "$docs/$name.txt"
+  cat "$log"
   ((status == 0)) || touch "$docs/$name.failed"
 }
-export -f suite
+export -f run suite
 export docs looks examples
-if [[ -n "$looks" ]] || $examples; then suites=(examples ${suites[@]+"${suites[@]}"}); fi
+if [[ -n "$looks$examples" ]]; then suites=(examples ${suites[@]+"${suites[@]}"}); fi
 failed=()
 if [[ ${#suites[@]} -gt 0 ]]; then printf '%s\n' "${suites[@]}" | xargs -P 2 -I{} bash -c 'suite "$1"' _ {}; fi
 for name in ${suites[@]+"${suites[@]}"}; do

@@ -1,11 +1,13 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'screen.dart';
 
-// Names that stay as they are.
+// Names that stay as they are, an agent's also as the two letters of its face.
 final _names = RegExp(
-  r'\b(Stint|Quill|Tally|Pin|ST-\d+|ID|English|Español|Control|Command|'
+  r'\b(Stint|Quill|Tally|Pin|Qu|Ta|Pi|ST-\d+|ID|AI|English|Español|Control|Command|'
   r'Ctrl|Cmd|Alt|Esc|PDF|HEIC|KB|MB|Pasarela, 200 m|'
   r'Ranunculus ficaria|Ficaria verna|Epilobium angustifolium|'
   r'Chamaenerion angustifolium|Polygonum amphibium|Persicaria amphibia)\b'
@@ -23,12 +25,28 @@ final _inSpanish = RegExp(
 final _latin = RegExp('.*[A-Za-z]{2,}.*');
 
 /// What the page now says in English, seen or heard, while the app speaks
-/// [language].
+/// [language]: in the words drawn on it, and in the names, the tips and the
+/// actions a screen reader has.
 Iterable<String> saidInEnglish(WidgetTester tester, StintLanguage language) {
   if (language == StintLanguage.en) return const [];
   final english = language == StintLanguage.es ? _inSpanish : _latin;
-  return [
-    for (final line in english.allMatches(words(tester).replaceAll(_names, '')))
+  final said = {
+    for (final node in heard(tester))
+      if (node.getSemanticsData() case final data) ...[
+        data.label,
+        data.value,
+        data.hint,
+        data.tooltip,
+        for (final id in data.customSemanticsActionIds ?? const <int>[])
+          ?CustomSemanticsAction.getAction(id)?.label,
+      ],
+    for (final text in tester.widgetList<RichText>(find.byType(RichText)))
+      text.text.toPlainText(includePlaceholders: false),
+  };
+  return {
+    for (final line in english.allMatches(
+      said.join('\n').replaceAll(_names, ''),
+    ))
       'in English: ${line[0]}',
-  ];
+  };
 }

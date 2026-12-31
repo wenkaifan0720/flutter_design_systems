@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
@@ -13,7 +12,6 @@ import 'design/theme.dart';
 part 'src/files.dart';
 part 'src/find.dart';
 part 'src/kit.dart';
-part 'src/localizations.dart';
 part 'src/parts.dart';
 part 'src/projects.dart';
 part 'src/talk.dart';
@@ -106,11 +104,6 @@ class _AppState extends State<StintFluent2Design> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _StintControls(),
-          Fluent2Localizations.delegate,
-        ],
-
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
         builder: (ctx, child) => StintTapTargets(

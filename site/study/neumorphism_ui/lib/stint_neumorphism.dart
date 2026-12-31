@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
-import 'package:intl/date_symbol_data_local.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -19,7 +18,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Loads Neumorphism's typeface before a host app mounts its study.
 Future<Widget> openStintNeumorphism(StintLaunch launch) async {
@@ -94,7 +92,6 @@ class _AppState extends State<StintNeumorphism> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_PlasterWordsDelegate()],
         onGenerateInitialRoutes: (_) => [_root(home)],
         onGenerateRoute: (_) => _root(home),
         builder: (context, child) => StintTapTargets(

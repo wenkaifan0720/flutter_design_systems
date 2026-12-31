@@ -56,7 +56,7 @@ LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'p
 EXAMPLES = 8
 
 # In how many parts Stint's tests run, those of every edition.
-STINT = 13
+STINT = 15
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')

@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture, listEquals;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:ledger_ui/ledger_parts.dart'
     show
@@ -29,7 +29,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Loads Ledger's bundled typefaces before a host app mounts its study.
 Future<Widget> openStintLedger(StintLaunch launch) async {
@@ -97,7 +96,6 @@ class _AppState extends State<StintLedger> {
         debugShowCheckedModeBanner: false,
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_StintControlsDelegate()],
         home: _Workspace(key: workspace, model: model),
         builder: (ctx, child) => StintTapTargets(
           settings: prefs,
