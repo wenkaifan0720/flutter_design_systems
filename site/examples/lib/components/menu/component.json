@@ -5,6 +5,12 @@
   "opens": "click",
   "previewHeight": 288,
   "examples": {
-    "sort-files": "Choose a sort order"
+    "sort-files": "Choose a sort order",
+    "choose-view": "Choose what to show"
+  },
+  "examplesIn": {
+    "choose-view": [
+      "liquid_glass"
+    ]
   }
 }

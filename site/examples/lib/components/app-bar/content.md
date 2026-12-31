@@ -14,6 +14,10 @@ An app bar names the current page and holds its main actions.
 
 Use Save in the Notes bar. The status changes from Unsaved to Saved.
 
+## Rename from the title
+
+Press the title to open its menu and choose Rename. Type a name and press Enter to keep it, or Escape to leave it as it was.
+
 ## Shared behaviour
 
 - **Keyboard and focus.** The bar takes no focus of its own. Its actions are Tab stops, in reading order.

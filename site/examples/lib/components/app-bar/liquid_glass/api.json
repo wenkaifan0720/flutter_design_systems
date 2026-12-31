@@ -16,6 +16,17 @@
     "controller",
     {
       "scrollEdge": "Whether the content that scrolls under the bar is blurred, so that the bar stays easy to read, as on iOS."
+    },
+    "titleMenu",
+    "rename"
+  ],
+  "also": [
+    {
+      "widget": "GlassRename",
+      "parameters": [
+        "name",
+        "onRenamed"
+      ]
     }
   ]
 }

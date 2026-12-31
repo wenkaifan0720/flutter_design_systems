@@ -3,6 +3,12 @@
   "group": "Navigation",
   "title": "Bottom navigation bar",
   "examples": {
-    "switch-destination": "Switch destinations"
+    "switch-destination": "Switch destinations",
+    "open-more": "Open more places"
+  },
+  "examplesIn": {
+    "open-more": [
+      "liquid_glass"
+    ]
   }
 }

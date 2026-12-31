@@ -11,6 +11,15 @@
   ],
   "also": [
     {
+      "widget": "GlassMenuItem",
+      "parameters": [
+        "GlassMenuItem.icons",
+        "GlassMenuItem.heading",
+        "checked",
+        "closeOnActivate"
+      ]
+    },
+    {
       "widget": "GlassContextMenu",
       "parameters": [
         "items",

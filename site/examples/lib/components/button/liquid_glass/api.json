@@ -3,6 +3,7 @@
   "parameters": [
     "onPressed",
     "onLongPress",
+    "repeats",
     "child",
     "icon",
     "tint",
