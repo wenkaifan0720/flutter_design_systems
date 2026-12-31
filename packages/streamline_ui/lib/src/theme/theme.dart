@@ -60,6 +60,7 @@ class StreamlineTextTheme with Diagnosticable {
       fontSize: size,
       fontWeight: weight,
       height: height,
+      leadingDistribution: TextLeadingDistribution.even,
       letterSpacing: tracking,
       color: color,
     );

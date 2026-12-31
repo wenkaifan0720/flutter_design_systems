@@ -1632,7 +1632,11 @@ class _Toast extends StatelessWidget {
                             ),
                             // The size of the words it answers.
                             textStyle: const WidgetStatePropertyAll(
-                              TextStyle(fontSize: 15, height: 20 / 15),
+                              TextStyle(
+                                fontSize: 15,
+                                height: 20 / 15,
+                                leadingDistribution: TextLeadingDistribution.even,
+                              ),
                             ),
                           ),
                           child: t.actionWidget ?? Text(t.actionLabel!),

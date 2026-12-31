@@ -127,6 +127,7 @@ class HologramCodeBlock extends StatelessWidget {
         fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
         fontSize: 13.5,
         height: 22 / 13.5,
+        leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w400,
         letterSpacing: 0,
         color: layered.foregroundColor ?? c.ink,

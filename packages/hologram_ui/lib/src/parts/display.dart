@@ -1095,6 +1095,7 @@ class HologramChatBubble extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: small.fontSize,
                                 height: small.height,
+                                leadingDistribution: TextLeadingDistribution.even,
                                 fontWeight: FontWeight.w600,
                                 decoration: TextDecoration.underline,
                               ),

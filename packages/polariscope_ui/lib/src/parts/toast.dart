@@ -107,6 +107,7 @@ class _Toast extends StatelessWidget {
                           TextStyle(
                             fontSize: said.fontSize,
                             height: said.height,
+                            leadingDistribution: TextLeadingDistribution.even,
                           ),
                         ),
                       ),

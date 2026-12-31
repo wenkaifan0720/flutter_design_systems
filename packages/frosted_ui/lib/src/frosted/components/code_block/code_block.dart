@@ -117,6 +117,7 @@ class FrostedCodeBlock extends StatelessWidget {
         fontFamilyFallback: t.textTheme.mono.fontFamilyFallback,
         fontSize: 13,
         height: 20 / 13,
+        leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w400,
         color: colors.textPrimary,
       ).merge(own.textStyle),

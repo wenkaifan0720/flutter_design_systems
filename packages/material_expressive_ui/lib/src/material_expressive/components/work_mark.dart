@@ -305,6 +305,7 @@ class _WorkMarkPainter extends CustomPainter {
               fontVariations: sign.fontVariations,
               fontSize: r * 1.3,
               height: 1,
+              leadingDistribution: TextLeadingDistribution.even,
               foreground: Paint()..blendMode = BlendMode.dstOut,
             ),
           ),

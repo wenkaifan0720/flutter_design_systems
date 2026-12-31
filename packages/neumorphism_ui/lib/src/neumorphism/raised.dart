@@ -2246,6 +2246,7 @@ class NeumorphicSnackBar extends StatelessWidget {
                                         TextStyle(
                                           fontSize: messageStyle.fontSize,
                                           height: messageStyle.height,
+                                          leadingDistribution: TextLeadingDistribution.even,
                                         ),
                                       ),
                                     ),
