@@ -162,6 +162,11 @@ class TestsFor(unittest.TestCase):
         # Which of the icons can't be read from the code.
         self.assertEqual(self.asked('packages/ui_core/icons/star.svg'), {'icons_test.dart'})
 
+    def test_a_path_that_only_the_test_puts_together(self):
+        self.write(A + 'up_test.dart', "const up = '..';\n\nvoid main() => File('$up/ui_core/thin.ttf');\n")
+        self.git('add', '.')
+        self.assertEqual(self.asked('packages/ui_core/thin.ttf'), {'up_test.dart'})
+
     def test_what_every_test_runs_in(self):
         everything = {file.removeprefix(A) for file in FILES if file.startswith(A) and file.endswith('_test.dart')}
         config = 'packages/ui_core_test/lib/config.dart'

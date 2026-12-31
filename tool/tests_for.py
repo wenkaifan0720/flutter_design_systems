@@ -45,7 +45,7 @@ _COMMENT_OR_STRING = re.compile(
     r"//[^\n]*|/\*.*?\*/|r?'''.*?'''|r?\"\"\".*?\"\"\"|r'[^'\n]*'|r\"[^\"\n]*\"|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"",
     flags=re.S)
 # What a test reads by its path from the folder it runs in: its own files, its changelog, another package's files.
-_PATH = re.compile(r"'((?:example/)?test(?:/[\w./-]*)?|CHANGELOG\.md|(?:\.\./)+[\w./-]*)([$'])")
+_PATH = re.compile(r"'((?:example/)?test(?:/[\w./-]*)?|CHANGELOG\.md|\.\.(?:/[\w./-]*)?)([$'])")
 _DIRECTIVE = re.compile(r'^(import|export|part)\s+(?!of\b)([^;]*);', flags=re.M)
 _TYPE = re.compile(r'(?:(?:abstract|base|final|sealed|interface|mixin|macro|augment)\s+)*'
                    r'(?:class|mixin|enum|typedef|extension\s+type(?:\s+const)?)\s+(\w+)')
