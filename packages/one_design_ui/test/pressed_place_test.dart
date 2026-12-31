@@ -1,4 +1,5 @@
-// Where something opens is asked while the widget with the focus leaves the app: it has no place any more.
+// Where something opens is asked while the widget with the focus leaves the app, and once an app is gone: neither has a
+// place any more.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/src/parts/common.dart';
@@ -36,6 +37,33 @@ void main() {
     await tester.pumpWidget(page(null));
     expect(tester.takeException(), isNull);
     expect(place, isNull);
+  });
+
+  testWidgets('an app that is gone has no pressed place', (tester) async {
+    Widget app(Widget home) => WidgetsApp(
+      key: UniqueKey(),
+      color: const Color(0xFF000000),
+      pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+        settings: settings,
+        pageBuilder: (context, _, _) => builder(context),
+      ),
+      home: Center(child: home),
+    );
+    final button = find.byType(OnePressable);
+    await tester.pumpWidget(
+      app(
+        const OnePressable(
+          child: ColoredBox(
+            color: Color(0xFF000000),
+            child: SizedBox.square(dimension: 60),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(button);
+    expect(OnePressedPlace.now, tester.getRect(button));
+    await tester.pumpWidget(app(const SizedBox()));
+    expect(OnePressedPlace.now, isNull);
   });
 }
 

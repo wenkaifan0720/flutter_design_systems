@@ -34,6 +34,8 @@
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says on the text field of a `OneCombobox` or a `OneTagInput` whether its list is open.
 - A screen reader says whether a `OneMenu` or a `OnePopover` is open, on the button that opens it.
+- `showOneDialog` forgets the last press once the app it was in is gone. In widget tests a dialog could open beside a
+  button of the test before.
 
 ## 1.1.0
 
