@@ -106,6 +106,8 @@ void main() {
       LogicalKeyboardKey.keyE,
       LogicalKeyboardKey.keyU,
     ]) {
+      // Letters typed one soon after the other would spell one word.
+      await t.pump(const Duration(seconds: 1));
       await _key(t, k);
       moves.add(_onOption(t));
     }

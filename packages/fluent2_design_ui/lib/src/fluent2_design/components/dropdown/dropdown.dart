@@ -274,7 +274,12 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
     if (value != widget.value) widget.onChanged?.call(value);
   }
 
+  // Whether the list shows in a sheet.
+  bool _inSheet = false;
+
   Future<void> _sheet() async {
+    if (_inSheet) return;
+    setState(() => _inSheet = true);
     _focusFirst();
     // From a control in a popover (a select in a filter popover), the popover
     // stays open under it.
@@ -309,7 +314,9 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         ],
       ),
     );
-    if (!mounted || picked == null) return;
+    if (!mounted) return;
+    setState(() => _inSheet = false);
+    if (picked == null) return;
     if (picked.value != widget.value) widget.onChanged?.call(picked.value);
   }
 
@@ -413,73 +420,77 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         ),
         child: RawTapTargetPadding(
           minSize: fluent2TapArea(Fluent2Layout.minTapTargetOf(context), look),
-          child: Fluent2FieldButton(
-            autofocus: widget.autofocus,
+          child: RawSelectKeys(
+            isOpen: open || _inSheet,
             onOpen: live ? _open : null,
-            // The prompt names an empty select; with a value chosen the
-            // value is read, never the prompt beside it.
-            semanticLabel: _name ?? (selected == null ? _prompt : ''),
-            value: selected?.label,
-            hint: Fluent2Localizations.of(context).opensList,
-            expanded: open,
-            focusNode: _focus,
-            isError:
-                widget.invalid ||
-                (Fluent2FieldScope.maybeOf(context)?.invalid ?? false),
-            builder: (context, focused, pressed) => Fluent2FieldFrame(
-              appearance: widget.appearance,
-              style: widget.style,
-              focused: focused || open,
-              enabled: live,
-              invalid:
+            child: Fluent2FieldButton(
+              autofocus: widget.autofocus,
+              onOpen: live ? _open : null,
+              // The prompt names an empty select; with a value chosen the
+              // value is read, never the prompt beside it.
+              semanticLabel: _name ?? (selected == null ? _prompt : ''),
+              value: selected?.label,
+              hint: Fluent2Localizations.of(context).opensList,
+              expanded: open,
+              focusNode: _focus,
+              isError:
                   widget.invalid ||
                   (Fluent2FieldScope.maybeOf(context)?.invalid ?? false),
-              pressed: pressed,
-              cursor: SystemMouseCursors.click,
-              minHeight: m.height,
-              padding: EdgeInsetsDirectional.only(start: start, end: end),
-              child: Row(
-                children: [
-                  if (glyphs) ...[
-                    SizedBox(
-                      width: _optionGlyph,
-                      child: selected?.icon == null
-                          ? null
-                          : fluent2IconSlot(
-                              selected!.icon!,
-                              size: _optionGlyph,
-                              color: live
-                                  ? c.neutralForeground1
-                                  : c.neutralForegroundDisabled,
-                            ),
-                    ),
-                    SizedBox(width: t.spacing.xs),
-                  ],
-                  Expanded(
-                    child: fluent2CapCentred(
-                      Text(
-                        selected?.label ?? _prompt,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.c(
-                          !live
-                              ? c.neutralForegroundDisabled
-                              : selected == null
-                              ? fluent2PlaceholderColor(t, widget.appearance)
-                              : c.neutralForeground1,
+              builder: (context, focused, pressed) => Fluent2FieldFrame(
+                appearance: widget.appearance,
+                style: widget.style,
+                focused: focused || open,
+                enabled: live,
+                invalid:
+                    widget.invalid ||
+                    (Fluent2FieldScope.maybeOf(context)?.invalid ?? false),
+                pressed: pressed,
+                cursor: SystemMouseCursors.click,
+                minHeight: m.height,
+                padding: EdgeInsetsDirectional.only(start: start, end: end),
+                child: Row(
+                  children: [
+                    if (glyphs) ...[
+                      SizedBox(
+                        width: _optionGlyph,
+                        child: selected?.icon == null
+                            ? null
+                            : fluent2IconSlot(
+                                selected!.icon!,
+                                size: _optionGlyph,
+                                color: live
+                                    ? c.neutralForeground1
+                                    : c.neutralForegroundDisabled,
+                              ),
+                      ),
+                      SizedBox(width: t.spacing.xs),
+                    ],
+                    Expanded(
+                      child: fluent2CapCentred(
+                        Text(
+                          selected?.label ?? _prompt,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: type.c(
+                            !live
+                                ? c.neutralForegroundDisabled
+                                : selected == null
+                                ? fluent2PlaceholderColor(t, widget.appearance)
+                                : c.neutralForeground1,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  SizedBox(width: glyphGap),
-                  Icon(
-                    glyph,
-                    size: glyphSize,
-                    color: live
-                        ? c.neutralStrokeAccessible
-                        : c.neutralForegroundDisabled,
-                  ),
-                ],
+                    SizedBox(width: glyphGap),
+                    Icon(
+                      glyph,
+                      size: glyphSize,
+                      color: live
+                          ? c.neutralStrokeAccessible
+                          : c.neutralForegroundDisabled,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -537,6 +537,18 @@ final Map<String, DocExample> _examples = {
     ),
     optionBuilder: (context, option, states) => Text(option),
   ),
+  'RawSelectKeys': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawSelectKeys(
+      isOpen: anchor.isOpen,
+      onOpen: anchor.open,
+      child: RawButton(
+        onPressed: anchor.toggle,
+        builder: (context, states, _) => const Text('Size'),
+      ),
+    ),
+    overlayBuilder: (context, info) => const Text('Small'),
+  ),
   'RawSelect': (context) => RawSelect<String>(
     options: const ['Small', 'Medium', 'Large'],
     value: 'Medium',

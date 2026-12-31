@@ -1,5 +1,10 @@
 ## 1.3.0
 
+### Changed
+
+- On a closed `SpectrumPicker` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,

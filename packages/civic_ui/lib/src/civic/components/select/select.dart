@@ -217,17 +217,9 @@ class _CivicSelectState<T> extends State<CivicSelect<T>> {
             gap: CivicSpacing.s8,
             preferredExtent: 240,
           ),
-          // Down or Up on the field opens the list, as Enter and Space do.
-          anchorBuilder: (context, anchor) => CallbackShortcuts(
-            bindings: {
-              for (final key in [
-                LogicalKeyboardKey.arrowDown,
-                LogicalKeyboardKey.arrowUp,
-              ])
-                SingleActivator(key): () {
-                  if (enabled && !anchor.isOpen) anchor.open();
-                },
-            },
+          anchorBuilder: (context, anchor) => RawSelectKeys(
+            isOpen: anchor.isOpen,
+            onOpen: enabled ? anchor.open : null,
             child: RawButton(
               onPressed: enabled ? anchor.toggle : null,
               focusNode: _focus,

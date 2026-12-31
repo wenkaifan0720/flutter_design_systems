@@ -4,6 +4,8 @@
 
 - An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
   only for a menu that differs from its sider.
+- On a closed `AntSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts with
+  it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 
 ### Fixed
 

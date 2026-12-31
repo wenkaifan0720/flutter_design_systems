@@ -251,8 +251,11 @@ class ClaySelect<T> extends StatelessWidget {
               gap: ClaySpacing.small,
               margin: ClaySpacing.small,
             ),
-            anchorBuilder: (context, anchor) =>
-                anchorKey(anchor.toggle, anchor.isOpen),
+            anchorBuilder: (context, anchor) => RawSelectKeys(
+              isOpen: anchor.isOpen,
+              onOpen: anchor.open,
+              child: anchorKey(anchor.toggle, anchor.isOpen),
+            ),
             overlayBuilder: (context, info) => ClayMenuReveal(
               info: info,
               child: ClayMenuList<T>(

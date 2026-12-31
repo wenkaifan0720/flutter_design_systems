@@ -9,6 +9,8 @@
 
 - Escape in a `SketchSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
   dialog for instance. It needs ui_core 3.24.0.
+- On a closed `SketchSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 
 ### Fixed
 

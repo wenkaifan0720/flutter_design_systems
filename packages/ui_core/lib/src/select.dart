@@ -17,6 +17,7 @@ import 'menu_row.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
+import 'select_keys.dart';
 import 'type_to_find.dart' show RawTypedLetters;
 
 /// What [RawSelect.fieldBuilder] gets to draw the field.
@@ -290,6 +291,10 @@ final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
 /// [WidgetState.disabled], and [WidgetState.focused] or [WidgetState.hovered]
 /// for the highlighted one. [presentation] says where the list opens.
 ///
+/// On the closed select Down, Up, Alt with Down and a letter open the list
+/// ([RawSelectKeys]), and in the open one Alt with Up takes the highlighted
+/// option.
+///
 /// In a form, wrap it in a [RawFormField] and give both the same [focusNode].
 ///
 /// ```dart
@@ -530,30 +535,16 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
         ),
   );
 
-  // The look's field; with [arrowsOpen], Down and Up on it open the list.
+  // The look's field, with the keys that open the list.
   Widget _field(
     BuildContext context, {
     required bool isOpen,
     required VoidCallback? toggle,
-    bool arrowsOpen = false,
   }) {
     final value = widget.value;
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (node, event) {
-        if (!arrowsOpen || toggle == null || isOpen || event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        final key = event.logicalKey;
-        if (key != LogicalKeyboardKey.arrowDown &&
-            key != LogicalKeyboardKey.arrowUp) {
-          return KeyEventResult.ignored;
-        }
-        toggle();
-        return KeyEventResult.handled;
-      },
+    return RawSelectKeys(
+      isOpen: isOpen,
+      onOpen: toggle,
       child: widget.fieldBuilder(
         context,
         RawSelectField<T>(
@@ -579,7 +570,6 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     onOpenChangeRequested: widget.onOpenChangeRequested,
     anchorBuilder: (context, anchor) => _field(
       context,
-      arrowsOpen: true,
       isOpen: anchor.isOpen,
       toggle: !_enabled
           ? null

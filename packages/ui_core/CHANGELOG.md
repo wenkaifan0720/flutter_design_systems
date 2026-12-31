@@ -18,6 +18,8 @@
 - `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
   the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
   close a dialog.
+- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
+  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 
 ### Changed
 
@@ -27,6 +29,8 @@
   is a button, or has a handle, they were on an element without a name.
 - The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
   in a `Stack` or a `Row`.
+- On a closed `RawSelect` Down, Up, Alt with Down and a letter open the list, and in the open list Alt with Up chooses
+  the option that has the focus.
 
 ### Fixed
 

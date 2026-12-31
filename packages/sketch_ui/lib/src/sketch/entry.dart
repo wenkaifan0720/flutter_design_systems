@@ -1024,20 +1024,9 @@ class SketchSelect<T> extends StatelessWidget {
             margin: SketchSpacing.small,
             maxWidth: 480,
           ),
-          anchorBuilder: (context, anchor) => Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            includeSemantics: false,
-            onKeyEvent: (node, event) {
-              if (event is! KeyDownEvent ||
-                  event.logicalKey != LogicalKeyboardKey.arrowDown ||
-                  anchor.isOpen ||
-                  change == null) {
-                return KeyEventResult.ignored;
-              }
-              anchor.open();
-              return KeyEventResult.handled;
-            },
+          anchorBuilder: (context, anchor) => RawSelectKeys(
+            isOpen: anchor.isOpen,
+            onOpen: change == null ? null : anchor.open,
             child: SketchPickerBox(
               styles: [style, theme.selectStyle, theme.textFieldStyle],
               onPressed: change == null ? null : anchor.toggle,

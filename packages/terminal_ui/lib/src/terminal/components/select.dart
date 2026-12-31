@@ -4,7 +4,6 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -283,24 +282,24 @@ class _TermSelectState<T> extends State<TermSelect<T>> {
           // alone: the label is the line's words.
           Widget press(Widget Function(Set<WidgetState> states) face) =>
               MergeSemantics(
-                child: RawButton(
-                  onPressed: termOpener(_focus, anchor),
-                  focusNode: _focus,
-                  autofocus: widget.autofocus,
-                  // An off select opens nothing, so it says nothing of
-                  // opening.
-                  expanded: anchor?.isOpen,
-                  isError: parts.isError,
-                  semanticValue: chosen?.label,
-                  shortcuts: const {
-                    SingleActivator(LogicalKeyboardKey.arrowDown):
-                        ActivateIntent(),
-                  },
-                  mouseCursor: termMouseCursor([
-                    widget.style,
-                    TermTheme.of(context).components.select,
-                  ], enabled: enabled),
-                  builder: (context, states, _) => face(states),
+                child: RawSelectKeys(
+                  isOpen: anchor?.isOpen ?? false,
+                  onOpen: anchor?.open,
+                  child: RawButton(
+                    onPressed: termOpener(_focus, anchor),
+                    focusNode: _focus,
+                    autofocus: widget.autofocus,
+                    // An off select opens nothing, so it says nothing of
+                    // opening.
+                    expanded: anchor?.isOpen,
+                    isError: parts.isError,
+                    semanticValue: chosen?.label,
+                    mouseCursor: termMouseCursor([
+                      widget.style,
+                      TermTheme.of(context).components.select,
+                    ], enabled: enabled),
+                    builder: (context, states, _) => face(states),
+                  ),
                 ),
               );
           bool active(Set<WidgetState> states) =>

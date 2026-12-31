@@ -94,6 +94,7 @@ export 'src/roving_focus_intent.dart';
 export 'src/ruler_picker.dart';
 export 'src/scroll_area.dart';
 export 'src/select.dart';
+export 'src/select_keys.dart';
 export 'src/shapes.dart';
 export 'src/shell_insets.dart';
 export 'src/shortcut_label.dart';

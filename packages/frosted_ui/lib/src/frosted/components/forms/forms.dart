@@ -2712,25 +2712,10 @@ class _FrostedSelectState<T> extends State<FrostedSelect<T>> {
     }
 
     final field = Builder(
-      // Enter and Space open the list through the press; an arrow opens it
-      // too, as a select's field does (FrostedMenu.show: by a key, the
-      // chosen item takes the focus).
-      builder: (anchor) => Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        onKeyEvent: (node, event) {
-          if (change == null || _open || event is! KeyDownEvent) {
-            return KeyEventResult.ignored;
-          }
-          final key = event.logicalKey;
-          if (key != LogicalKeyboardKey.arrowDown &&
-              key != LogicalKeyboardKey.arrowUp) {
-            return KeyEventResult.ignored;
-          }
-          open(anchor, change);
-          return KeyEventResult.handled;
-        },
+      // By a key, the chosen item takes the focus (FrostedMenu.show).
+      builder: (anchor) => RawSelectKeys(
+        isOpen: _open,
+        onOpen: change == null ? null : () => open(anchor, change),
         child: FrostedPressable(
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,

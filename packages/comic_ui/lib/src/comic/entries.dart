@@ -34,6 +34,7 @@ import 'parts/corners.dart';
 import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
+import 'parts/menu_open.dart';
 
 /// A field for several lines of text, which grows from [minLines] as they are
 /// typed.
@@ -480,13 +481,17 @@ class ComicSelect<T> extends StatelessWidget {
             // In error, the field's rim in the danger tone, as a text field's.
             builder: (context, open) => comicFieldTrouble(
               error: errorText != null || comicFieldInError(context),
-              child: ComicSelectField(
-                focusNode: focusNode,
-                autofocus: autofocus,
-                style: style,
-                labelText: labelText,
-                value: text,
-                onPressed: onChanged == null ? null : open,
+              child: RawSelectKeys(
+                isOpen: ComicMenuOpen.of(context) ?? false,
+                onOpen: onChanged == null ? null : open,
+                child: ComicSelectField(
+                  focusNode: focusNode,
+                  autofocus: autofocus,
+                  style: style,
+                  labelText: labelText,
+                  value: text,
+                  onPressed: onChanged == null ? null : open,
+                ),
               ),
             ),
           ),

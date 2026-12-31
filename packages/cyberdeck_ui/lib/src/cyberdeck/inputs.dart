@@ -1155,137 +1155,147 @@ class CyberdeckSelect<T> extends StatelessWidget {
         matchAnchorWidth: true,
         maxWidth: 480,
       ),
-      anchorBuilder: (context, anchor) => RawButton(
-        mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
-        onPressed: enabled ? anchor.toggle : null,
-        semanticLabel: named,
-        semanticValue: chosen?.effectiveSemanticLabel ?? hintWords,
-        // The field's words are its value: heard once, from the value.
-        excludeSemantics: true,
-        isError: isError,
-        builder: (context, states, _) {
-          final focused = states.contains(WidgetState.focused);
-          final layered = RawStyleOf(
-            [style, theme.selectStyle],
-            {...states, if (isError) WidgetState.error},
-          );
-          final (:border, :defaultCut) = cyberdeckCut(
-            theme,
-            RawCorner.medium,
-            corners: layered.corners,
-            shape: layered.shape,
-            borderRadius: layered.borderRadius,
-          );
-          final edge = !enabled
-              ? c.rule
-              : isError
-              ? c.danger
-              : (anchor.isOpen || focused || cyberdeckTouched(states))
-              ? c.line
-              : c.edge;
-          return RawTapTargetPadding(
-            child: CyberdeckPips(
-              shown: focused,
-              // The pips keep the focus colour in error (see the input group).
-              color: c.focus,
-              border: border,
-              isField: true,
-              isError: isError,
-              spec: CyberdeckPipSpec.cut(defaultCut),
-              child: CyberdeckSurface(
-                style: layered,
-                fill:
-                    layered.backgroundColor ??
-                    (enabled
-                        ? cyberdeckStateFill(
-                            layered,
-                            states,
-                            rest: c.well,
-                            stated: cyberdeckTouchedFill(c, states, c.well),
-                          )
-                        : c.disabled),
-                edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
-                width:
-                    layered.side?.width ??
-                    theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
-                foreground: !enabled || chosen == null
-                    ? c.textFaint
-                    : layered.foregroundColor ?? c.text,
+      anchorBuilder: (context, anchor) => RawSelectKeys(
+        isOpen: anchor.isOpen,
+        onOpen: enabled ? anchor.open : null,
+        child: RawButton(
+          mouseCursor: cyberdeckCursor([style, theme.selectStyle]),
+          onPressed: enabled ? anchor.toggle : null,
+          semanticLabel: named,
+          semanticValue: chosen?.effectiveSemanticLabel ?? hintWords,
+          // The field's words are its value: heard once, from the value.
+          excludeSemantics: true,
+          isError: isError,
+          builder: (context, states, _) {
+            final focused = states.contains(WidgetState.focused);
+            final layered = RawStyleOf(
+              [style, theme.selectStyle],
+              {...states, if (isError) WidgetState.error},
+            );
+            final (:border, :defaultCut) = cyberdeckCut(
+              theme,
+              RawCorner.medium,
+              corners: layered.corners,
+              shape: layered.shape,
+              borderRadius: layered.borderRadius,
+            );
+            final edge = !enabled
+                ? c.rule
+                : isError
+                ? c.danger
+                : (anchor.isOpen || focused || cyberdeckTouched(states))
+                ? c.line
+                : c.edge;
+            return RawTapTargetPadding(
+              child: CyberdeckPips(
+                shown: focused,
+                // The pips keep the focus colour in error (see the input group).
+                color: c.focus,
                 border: border,
-                builder: (context, fg) => CustomPaint(
-                  foregroundPainter: cyberdeckFieldClamps(
-                    theme,
-                    states,
-                    border: border,
-                    direction: Directionality.of(context),
-                    isError: isError,
-                    enabled: enabled,
-                  ),
-                  child: cyberdeckSized(
-                    layered,
-                    RawControlBox(
-                      minHeight: cyberdeckGrownHeight(
-                        context,
-                        layered.minimumSize?.height ?? theme.controlHeight,
-                      ),
-                      child: Stack(
-                        fit: StackFit.passthrough,
-                        children: [
-                          if (isError) cyberdeckErrorCap(context, border),
-                          Padding(
-                            padding:
-                                layered.padding(dir) ??
-                                EdgeInsets.symmetric(
-                                  horizontal: cyberdeckFieldInset(theme),
-                                ),
-                            child: Row(
-                              children: [
-                                if (chosen?.leading case final lead?) ...[
-                                  IconTheme.merge(
-                                    data: IconThemeData(
-                                      size: layered.iconSize ?? 16,
-                                      color: layered.iconColor ?? fg,
+                isField: true,
+                isError: isError,
+                spec: CyberdeckPipSpec.cut(defaultCut),
+                child: CyberdeckSurface(
+                  style: layered,
+                  fill:
+                      layered.backgroundColor ??
+                      (enabled
+                          ? cyberdeckStateFill(
+                              layered,
+                              states,
+                              rest: c.well,
+                              stated: cyberdeckTouchedFill(c, states, c.well),
+                            )
+                          : c.disabled),
+                  edge: cyberdeckStateEdge(layered, edge, errorColor: c.danger),
+                  width:
+                      layered.side?.width ??
+                      theme.stroke * (anchor.isOpen || focused ? 1.5 : 1),
+                  foreground: !enabled || chosen == null
+                      ? c.textFaint
+                      : layered.foregroundColor ?? c.text,
+                  border: border,
+                  builder: (context, fg) => CustomPaint(
+                    foregroundPainter: cyberdeckFieldClamps(
+                      theme,
+                      states,
+                      border: border,
+                      direction: Directionality.of(context),
+                      isError: isError,
+                      enabled: enabled,
+                    ),
+                    child: cyberdeckSized(
+                      layered,
+                      RawControlBox(
+                        minHeight: cyberdeckGrownHeight(
+                          context,
+                          layered.minimumSize?.height ?? theme.controlHeight,
+                        ),
+                        child: Stack(
+                          fit: StackFit.passthrough,
+                          children: [
+                            if (isError) cyberdeckErrorCap(context, border),
+                            Padding(
+                              padding:
+                                  layered.padding(dir) ??
+                                  EdgeInsets.symmetric(
+                                    horizontal: cyberdeckFieldInset(theme),
+                                  ),
+                              child: Row(
+                                children: [
+                                  if (chosen?.leading case final lead?) ...[
+                                    IconTheme.merge(
+                                      data: IconThemeData(
+                                        size: layered.iconSize ?? 16,
+                                        color: layered.iconColor ?? fg,
+                                      ),
+                                      child: lead,
                                     ),
-                                    child: lead,
+                                    const SizedBox(
+                                      width: CyberdeckSpacing.small,
+                                    ),
+                                  ],
+                                  Expanded(
+                                    child: cyberdeckText(
+                                      context,
+                                      chosen?.label ??
+                                          shownHint ??
+                                          const Text(''),
+                                      overflow: TextOverflow.ellipsis,
+                                      style: cyberdeckTextOf(
+                                        theme.textTheme.body.copyWith(
+                                          color: fg,
+                                        ),
+                                        layered.textStyle,
+                                      ),
+                                    ),
                                   ),
                                   const SizedBox(width: CyberdeckSpacing.small),
-                                ],
-                                Expanded(
-                                  child: cyberdeckText(
+                                  cyberdeckGlyph(
                                     context,
-                                    chosen?.label ??
-                                        shownHint ??
-                                        const Text(''),
-                                    overflow: TextOverflow.ellipsis,
-                                    style: cyberdeckTextOf(
-                                      theme.textTheme.body.copyWith(color: fg),
-                                      layered.textStyle,
-                                    ),
+                                    anchor.isOpen
+                                        ? RawGlyph.collapse
+                                        : RawGlyph.dropdown,
+                                    size: layered.iconSize ?? 16,
+                                    color: enabled ? c.textMuted : c.textFaint,
                                   ),
-                                ),
-                                const SizedBox(width: CyberdeckSpacing.small),
-                                cyberdeckGlyph(
-                                  context,
-                                  anchor.isOpen
-                                      ? RawGlyph.collapse
-                                      : RawGlyph.dropdown,
-                                  size: layered.iconSize ?? 16,
-                                  color: enabled ? c.textMuted : c.textFaint,
-                                ),
-                                if (isError)
-                                  const SizedBox(width: cyberdeckErrorCapWidth),
-                              ],
+                                  if (isError)
+                                    const SizedBox(
+                                      width: cyberdeckErrorCapWidth,
+                                    ),
+                                ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
       overlayBuilder: (context, info) {
         final panel = RawStyleOf([menuStyle, theme.menuStyle], const {});

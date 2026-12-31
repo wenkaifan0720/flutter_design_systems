@@ -362,6 +362,7 @@ const List<Type> rawTypes = [
   RawSelect,
   RawSelectField,
   RawSelectFieldBuilder,
+  RawSelectKeys,
   RawSelectMenu,
   RawSelectOpenPlace,
   RawSelectPopover,

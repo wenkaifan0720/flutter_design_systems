@@ -881,116 +881,111 @@ class _LacquerSelectState<T> extends State<LacquerSelect<T>> {
       final open = anchor?.isOpen ?? false;
       return Listener(
         onPointerDown: (_) => _byPointer = true,
-        child: RawButton(
-          onPressed: anchor == null
-              ? null
-              : () {
-                  if (anchor.isOpen || _focus.hasPrimaryFocus) {
-                    anchor.toggle();
-                    return;
-                  }
-                  _focus.requestFocus();
-                  scheduleMicrotask(anchor.open);
-                },
-          onKeyEvent: anchor == null
-              ? null
-              : (node, event) {
-                  if (event is KeyDownEvent) _byPointer = false;
-                  final arrow =
-                      event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                      event.logicalKey == LogicalKeyboardKey.arrowUp;
-                  if (event is! KeyDownEvent || !arrow || anchor.isOpen) {
-                    return KeyEventResult.ignored;
-                  }
-                  anchor.open();
-                  return KeyEventResult.handled;
-                },
-          focusNode: _focus,
-          expanded: anchor?.isOpen,
-          semanticLabel: widget.semanticLabel,
-          semanticValue: lacquerTextOf(chosen?.label),
-          excludeSemantics: true,
-          isError: wrong,
-          builder: (context, states, _) {
-            final focus = states.contains(WidgetState.focused) || open;
-            // Held, it shows the brass wash a pointer brings, as a button
-            // does on a touch screen.
-            final hover =
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed);
-            final now = look.at({...states, if (wrong) WidgetState.error});
-            final words = chosen != null && now.foregroundColor != null
-                ? now.foregroundColor
-                : !enabled
-                ? c.textDisabled
-                : chosen == null
-                ? c.textMuted
-                : c.text;
-            return RawTapTargetPadding(
-              child: LacquerSpringValue(
-                value: focus ? 1 : 0,
-                spring: LacquerMotion.of(context).focusSpring,
-                spatial: false,
-                builder: (context, f, _) => LacquerSpringValue(
-                  value: hover && !focus ? 1 : 0,
-                  spring: LacquerMotion.of(context).hoverSpring,
+        child: RawSelectKeys(
+          isOpen: open,
+          onOpen: anchor?.open,
+          child: RawButton(
+            onPressed: anchor == null
+                ? null
+                : () {
+                    if (anchor.isOpen || _focus.hasPrimaryFocus) {
+                      anchor.toggle();
+                      return;
+                    }
+                    _focus.requestFocus();
+                    scheduleMicrotask(anchor.open);
+                  },
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) _byPointer = false;
+              return KeyEventResult.ignored;
+            },
+            focusNode: _focus,
+            expanded: anchor?.isOpen,
+            semanticLabel: widget.semanticLabel,
+            semanticValue: lacquerTextOf(chosen?.label),
+            excludeSemantics: true,
+            isError: wrong,
+            builder: (context, states, _) {
+              final focus = states.contains(WidgetState.focused) || open;
+              // Held, it shows the brass wash a pointer brings, as a button
+              // does on a touch screen.
+              final hover =
+                  states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.pressed);
+              final now = look.at({...states, if (wrong) WidgetState.error});
+              final words = chosen != null && now.foregroundColor != null
+                  ? now.foregroundColor
+                  : !enabled
+                  ? c.textDisabled
+                  : chosen == null
+                  ? c.textMuted
+                  : c.text;
+              return RawTapTargetPadding(
+                child: LacquerSpringValue(
+                  value: focus ? 1 : 0,
+                  spring: LacquerMotion.of(context).focusSpring,
                   spatial: false,
-                  builder: (context, h, _) => lacquerSized(
-                    look,
-                    LacquerWell(
-                      focus: f,
-                      hover: h,
-                      error: wrong,
-                      enabled: enabled,
-                      fill: now.backgroundColor,
-                      minHeight: height,
-                      corners: look.corners,
-                      shape: look.shape,
-                      borderRadius: look.borderRadius,
-                      side: lacquerStateSide(now, theme),
-                      child: Padding(
-                        padding:
-                            look.padding(Directionality.of(context)) ??
-                            EdgeInsetsDirectional.only(
-                              start: 14 + theme.density.paddingDelta / 2,
-                              end: 12,
-                            ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: RawCapCenter(
-                                capHeightFactor: lacquerCapHeightFactor,
-                                child: lacquerText(
-                                  chosen?.label ??
-                                      widget.hint ??
-                                      Text(widget.hintText ?? ''),
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: theme.textTheme.body
-                                      .copyWith(color: words)
-                                      .merge(look.textStyle),
+                  builder: (context, f, _) => LacquerSpringValue(
+                    value: hover && !focus ? 1 : 0,
+                    spring: LacquerMotion.of(context).hoverSpring,
+                    spatial: false,
+                    builder: (context, h, _) => lacquerSized(
+                      look,
+                      LacquerWell(
+                        focus: f,
+                        hover: h,
+                        error: wrong,
+                        enabled: enabled,
+                        fill: now.backgroundColor,
+                        minHeight: height,
+                        corners: look.corners,
+                        shape: look.shape,
+                        borderRadius: look.borderRadius,
+                        side: lacquerStateSide(now, theme),
+                        child: Padding(
+                          padding:
+                              look.padding(Directionality.of(context)) ??
+                              EdgeInsetsDirectional.only(
+                                start: 14 + theme.density.paddingDelta / 2,
+                                end: 12,
+                              ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: RawCapCenter(
+                                  capHeightFactor: lacquerCapHeightFactor,
+                                  child: lacquerText(
+                                    chosen?.label ??
+                                        widget.hint ??
+                                        Text(widget.hintText ?? ''),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.body
+                                        .copyWith(color: words)
+                                        .merge(look.textStyle),
+                                  ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(width: LacquerSpacing.small),
-                            LacquerListArrow(
-                              open: open,
-                              child: lacquerGlyph(
-                                context,
-                                RawGlyph.dropdown,
-                                size: look.iconSize ?? 18,
-                                color: enabled ? c.textMuted : c.textDisabled,
+                              const SizedBox(width: LacquerSpacing.small),
+                              LacquerListArrow(
+                                open: open,
+                                child: lacquerGlyph(
+                                  context,
+                                  RawGlyph.dropdown,
+                                  size: look.iconSize ?? 18,
+                                  color: enabled ? c.textMuted : c.textDisabled,
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       );
     }

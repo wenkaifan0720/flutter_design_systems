@@ -261,8 +261,11 @@ class GlossSelect<T> extends StatelessWidget {
             arrowKeyNavigation: true,
             semanticLabel: labelText,
             placement: const RawPopoverPlacement(margin: GlossSpacing.small),
-            anchorBuilder: (context, anchor) =>
-                anchorField(anchor.toggle, anchor.isOpen),
+            anchorBuilder: (context, anchor) => RawSelectKeys(
+              isOpen: anchor.isOpen,
+              onOpen: anchor.open,
+              child: anchorField(anchor.toggle, anchor.isOpen),
+            ),
             overlayBuilder: (context, info) {
               final shown = info.animation.drive(
                 Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),

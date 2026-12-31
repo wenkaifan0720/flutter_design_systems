@@ -5,6 +5,8 @@
 - All texts of Terminal are now in the 30 languages of ui_core, such as the names of the pages, steps and colours. They
   were in English, Arabic and German only. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you
   give yourself still come first. It needs ui_core 3.24.0.
+- On a closed `TermSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 
 ### Fixed
 

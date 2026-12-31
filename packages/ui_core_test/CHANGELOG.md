@@ -32,6 +32,8 @@
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.
+- `testSelectKeys` also checks the closed select: Down, Up and Alt with Down open it at its value, a typed letter at the
+  option that starts with it, and Alt with Up takes the option in the open list. It needs ui_core 3.24.0.
 
 ### Fixed
 
