@@ -132,6 +132,48 @@ class _WordsOther extends WordsEn {
     );
   });
 
+  test('the texts that an app gets in English', () {
+    const source = r'''
+class WordsEn {
+  const WordsEn() : _translated = null;
+  final Words? _translated;
+  String get send => _translated?.send ?? 'Send';
+  String get again => 'Again';
+  String day(int day) {
+    if (_translated case final words?) return words.day(day);
+    return '$day days';
+  }
+  String get format => 'M/d/y';
+}
+
+class _WordsOther extends WordsEn {
+  String get send => 'Senden';
+  String get again => 'Noch einmal';
+  String day(int day) => '$day Tage';
+}
+''';
+    expect(
+      textsKeptEnglish(
+        source,
+        english: {'WordsEn'},
+        translated: {'_WordsOther'},
+      ),
+      {'again'},
+    );
+  });
+
+  testOneTextChanged<RawWidgetsLocalizations>(
+    app: _AppTexts.new,
+    of: RawWidgetsLocalizations.of,
+    texts: {
+      'searchFieldLabel': (t) => t.searchFieldLabel,
+      'cancelButtonLabel': (t) => t.cancelButtonLabel,
+      'positionLabel': (t) => t.positionLabel(2, 5),
+      'formatFullDate': (t) => t.formatFullDate(DateTime(2026, 11, 9)),
+      'formatDecimal': (t) => t.formatDecimal(1234.5),
+    },
+  );
+
   testWidgets('names what is shown, read out, added to a label or opened', (
     tester,
   ) async {
@@ -163,4 +205,12 @@ class _WordsOther extends WordsEn {
       ],
     );
   });
+}
+
+/// An app's own search text.
+class _AppTexts extends DefaultRawWidgetsLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get searchFieldLabel => 'Find it';
 }

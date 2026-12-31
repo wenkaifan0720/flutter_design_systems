@@ -68,6 +68,8 @@
   an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
   shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
   your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
+- `testOneTextChanged` in `no_english_left.dart`: an app can change one text of a design system and keeps all others in
+  the user's language. It needs ui_core 3.24.0.
 
 ### Changed
 
