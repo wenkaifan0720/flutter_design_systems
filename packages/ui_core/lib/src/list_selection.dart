@@ -1,6 +1,8 @@
 /// Choosing the rows of a list with the arrow keys, letters and clicks.
 library;
 
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
@@ -18,13 +20,15 @@ import 'type_to_find.dart' show RawTypedLetters;
 /// Put each row in a [RawListSelectionItem]. Tab reaches the list once, at the
 /// row that is chosen. Up and Down choose the row above or below and bring it
 /// into view, also in a list that builds its rows as they come into view. A
-/// typed letter goes to a row that starts with it ([labelOf]).
+/// typed letter goes to a row that starts with it ([labelOf]). With
+/// [arrowsSelect] off these keys, Home and End only move, and Space or Enter
+/// chooses.
 ///
 /// With [multiple], Shift and an arrow or a click chooses all rows from the
 /// first one to there; Cmd and a click, on Windows and Linux Ctrl, adds a row
 /// or takes it away; Cmd+A or Ctrl+A chooses all.
 ///
-/// On macOS and iOS Option with an arrow chooses the first or the last row, and
+/// On macOS and iOS Option with an arrow goes to the first or the last row, and
 /// Home and End scroll without choosing.
 ///
 /// ```dart
@@ -58,6 +62,7 @@ class RawListSelection<T extends Object> extends StatefulWidget {
     required this.selected,
     required this.onChanged,
     this.multiple = false,
+    this.arrowsSelect = true,
     this.labelOf,
     this.onActivate,
     required this.child,
@@ -76,6 +81,13 @@ class RawListSelection<T extends Object> extends StatefulWidget {
 
   /// Whether several rows can be chosen.
   final bool multiple;
+
+  /// Whether the arrow keys and letters choose the row that they go to. When
+  /// false they only move the focus there, and Space or Enter chooses the row.
+  /// With [multiple] Space then adds the row or takes it away.
+  ///
+  /// Turn it off when it takes time or can't be undone to choose a row.
+  final bool arrowsSelect;
 
   /// The text by which a typed letter finds a row; null when letters do
   /// nothing.
@@ -97,6 +109,13 @@ class RawListSelection<T extends Object> extends StatefulWidget {
       ..add(IterableProperty<T>('values', values))
       ..add(IterableProperty<T>('selected', selected))
       ..add(FlagProperty('multiple', value: multiple, ifTrue: 'multiple'))
+      ..add(
+        FlagProperty(
+          'arrowsSelect',
+          value: arrowsSelect,
+          ifFalse: 'the arrow keys only move',
+        ),
+      )
       ..add(
         FlagProperty(
           'onChanged',
@@ -155,6 +174,17 @@ class _RawListSelectionState<T extends Object>
     return null;
   }
 
+  // The row that a key goes on from.
+  T? get _at {
+    if (widget.arrowsSelect) return _current;
+    if (_wanted case final wanted?) return wanted;
+    final focused = FocusManager.instance.primaryFocus;
+    for (final MapEntry(key: value, value: row) in _rows.entries) {
+      if (row._node == focused) return value;
+    }
+    return _current;
+  }
+
   void _add(_RawListSelectionItemState<T> row) {
     _rows[row.widget.value] = row;
     if (row.widget.value == _wanted) {
@@ -207,11 +237,11 @@ class _RawListSelectionState<T extends Object>
         .requestFocus();
   }
 
-  // Chooses the row [to], or all from the anchor to it with [extend], and goes
-  // there.
+  // Goes to the row [to], and chooses it, or all from the anchor to it with
+  // [extend].
   void _moveTo(T to, {bool extend = false}) {
     if (widget.multiple && extend) {
-      final from = _anchor ?? _current ?? to;
+      final from = _anchor ?? _at ?? to;
       _choose(
         extendRange(
               widget.values,
@@ -224,7 +254,7 @@ class _RawListSelectionState<T extends Object>
         lead: to,
         anchor: from,
       );
-    } else {
+    } else if (widget.arrowsSelect) {
       _choose({to}, lead: to);
     }
     _reveal(to);
@@ -314,7 +344,8 @@ class _RawListSelectionState<T extends Object>
     final mouse = by == PointerDeviceKind.mouse;
     final change = widget.onChanged;
     if (change == null) return;
-    if (widget.multiple && _commandPressed) {
+    final adds = _commandPressed || by == null && !widget.arrowsSelect;
+    if (widget.multiple && adds) {
       _clicks.cancel();
       final selected = {...widget.selected};
       if (!selected.remove(value)) selected.add(value);
@@ -371,7 +402,7 @@ class _RawListSelectionState<T extends Object>
       }
       final down = key == LogicalKeyboardKey.arrowDown,
           last = widget.values.length - 1;
-      final current = _current,
+      final current = _at,
           at = current == null ? -1 : widget.values.indexOf(current);
       final to = alt
           ? (down ? last : 0)
@@ -392,7 +423,7 @@ class _RawListSelectionState<T extends Object>
     if (command || alt) return KeyEventResult.ignored;
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
-      final open = widget.onActivate, current = _current;
+      final open = widget.onActivate, current = _at;
       if (open == null || current == null || shift) {
         return KeyEventResult.ignored;
       }
@@ -402,16 +433,18 @@ class _RawListSelectionState<T extends Object>
       }
       return KeyEventResult.handled;
     }
-    if (_apple &&
-        (key == LogicalKeyboardKey.home || key == LogicalKeyboardKey.end)) {
+    final home = key == LogicalKeyboardKey.home;
+    if ((home || key == LogicalKeyboardKey.end) && !widget.arrowsSelect) {
+      _moveTo(home ? widget.values.first : widget.values.last, extend: shift);
+      return KeyEventResult.handled;
+    }
+    if (_apple && (home || key == LogicalKeyboardKey.end)) {
       final position = Scrollable.maybeOf(
         FocusManager.instance.primaryFocus!.context!,
       )?.position;
       if (position == null) return KeyEventResult.ignored;
       position.jumpTo(
-        key == LogicalKeyboardKey.home
-            ? position.minScrollExtent
-            : position.maxScrollExtent,
+        home ? position.minScrollExtent : position.maxScrollExtent,
       );
       return KeyEventResult.handled;
     }
@@ -420,7 +453,7 @@ class _RawListSelectionState<T extends Object>
             ? null
             : RawTypedLetters.letterOf(event);
     if (letter == null) return KeyEventResult.ignored;
-    final current = _current;
+    final current = _at;
     final to = _letters.next(letter, [
       for (final value in widget.values) label!(value),
     ], current == null ? -1 : widget.values.indexOf(current));
@@ -608,6 +641,8 @@ class _RawListSelectionItemState<T extends Object>
         .dependOnInheritedWidgetOfExactType<_SelectionScope<T>>();
     return Listener(
       onPointerDown: (down) => _by = down.kind,
+      // The press comes right after this, or not at all after a scroll.
+      onPointerUp: (_) => scheduleMicrotask(() => _by = null),
       onPointerCancel: (_) => _by = null,
       child: RawRovingFocusItem(
         focusNode: _node,

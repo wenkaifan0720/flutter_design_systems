@@ -32,7 +32,8 @@
 - `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
   typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
-  its own, unless something in that page asks for the focus.
+  its own, unless something in that page asks for the focus. With `arrowsSelect` off the arrow keys only move, and Space
+  or Enter chooses.
 - A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 - `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
   frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or

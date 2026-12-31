@@ -13,7 +13,8 @@
   the arrow keys move between its destinations, that Enter opens one, and that a screen reader hears tabs. It needs ui_core
   3.24.0.
 - `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
-  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it.
+  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it. Set `arrowsSelect` to false
+  for a list in which these keys only move.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
 - `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
   text field or a slider. It needs ui_core 3.24.0.
