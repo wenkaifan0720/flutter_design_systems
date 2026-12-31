@@ -22,7 +22,7 @@ Used with it: [`AuroraDestination`](page.md), [`AuroraIcon`](light.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

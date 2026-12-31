@@ -21,7 +21,7 @@ Used with it: [`ClayButton`](button.md).
 
 ## Sync a folder
 
-Start the folder sync. The example keeps it running until you choose Finish sync, so you can inspect the spinner at either text size.
+Start the sync. It runs until you choose Finish sync.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

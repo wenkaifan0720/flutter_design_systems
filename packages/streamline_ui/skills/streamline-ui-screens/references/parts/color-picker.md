@@ -26,7 +26,7 @@ A colour picker takes a colour and shows its hex code.
 
 ## Choose a colour
 
-Change the hue and then adjust the colour. The hexadecimal readout shows the red, green and blue channels of the new colour.
+Change the hue, then the shade. The code below is the new colour in hexadecimal.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';

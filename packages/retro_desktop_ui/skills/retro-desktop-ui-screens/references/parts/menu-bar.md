@@ -22,7 +22,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Run an editing command
 
-Open Edit and choose Mark reviewed. Reopen Edit and choose Clear review to restore the draft.
+Open Edit and choose Mark reviewed. Open Edit again and choose Clear review to make it a draft again.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

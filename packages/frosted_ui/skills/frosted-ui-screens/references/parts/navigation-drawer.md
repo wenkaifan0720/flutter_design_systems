@@ -36,7 +36,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Choose from a sidebar
 
-Choose Home or Search from the open panel. The current page is printed below it.
+Choose Home or Search in the open drawer. The page below names the place that is open.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

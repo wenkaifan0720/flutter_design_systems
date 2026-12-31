@@ -32,7 +32,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set the volume
 
-Move the thumb and watch the volume readout change in five-point steps.
+Move the handle, and the volume changes in steps of five.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

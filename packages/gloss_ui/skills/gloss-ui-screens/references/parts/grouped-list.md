@@ -49,10 +49,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               GlossListTile(
                 title: Text('Email'),
+                selected: channel == 'Email',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Email'),
               ),
               GlossListTile(
                 title: Text('Post'),
+                selected: channel == 'Post',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

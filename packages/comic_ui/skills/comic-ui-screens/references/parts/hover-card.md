@@ -25,7 +25,7 @@ Used with it: [`ComicLink`](link.md).
 
 ## Preview a file owner
 
-Rest the pointer on Mara Chen to preview her role. Activate her name to read the same detail in the page.
+Rest the pointer on Mara Chen to preview her role. Press her name to read the same on the page.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

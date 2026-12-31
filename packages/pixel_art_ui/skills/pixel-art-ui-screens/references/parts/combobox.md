@@ -31,7 +31,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Find a city
 
-Type “Li” and choose Lisbon or Lima. The destination below the field changes when you accept a suggestion.
+Type “Li” and choose Lisbon or Lima. The city below the field changes when you choose one.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

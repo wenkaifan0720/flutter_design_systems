@@ -38,7 +38,7 @@ A multi-select is a field that holds several answers from a list.
 
 ## Tag a draft
 
-Add Home or Travel to the draft, then remove a label and read the updated list below.
+Add Home or Travel to the draft, then remove one again. The list below shows what is left.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

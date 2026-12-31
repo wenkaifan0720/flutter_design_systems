@@ -22,7 +22,7 @@ A tree view shows items within items, which open and close in place.
 
 ## Browse folders
 
-Expand Files to reveal Notes and Maps. Move to Maps, then return to Files and close the branch.
+Open Files to see Notes and Maps. Go to Maps, then back to Files, and close it.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';

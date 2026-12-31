@@ -34,7 +34,7 @@ Used with it: [`AntButton`](icon-button.md).
 
 ## Compare costs
 
-Compare the two costs. Switch between one and two orders and check how both amounts change.
+Compare the two costs. Switch between one order and two, and both change.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

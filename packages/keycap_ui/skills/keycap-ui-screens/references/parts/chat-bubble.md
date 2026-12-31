@@ -27,7 +27,7 @@ Used with it: [`KeycapButton`](button.md), [`KeycapIconButton`](icon-button.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';
@@ -46,40 +46,42 @@ class _ReadConversationState extends State<ReadConversation> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 4,
-      children: [
-        KeycapMessageBubble(
-          text: 'Are we still on for tonight?',
-          position: RawChatRunPosition.first,
-          sender: 'Ana',
-          time: DateTime(2026, 11, 12, 18, 1),
-        ),
-        KeycapMessageBubble(
-          text: 'I booked the table for six.',
-          position: RawChatRunPosition.last,
-          sender: 'Ana',
-          time: DateTime(2026, 11, 12, 18, 2),
-        ),
-        const SizedBox(height: 8),
-        KeycapMessageBubble(
-          text: 'Yes, see you at six',
-          outgoing: true,
-          position: RawChatRunPosition.first,
-          time: DateTime(2026, 11, 12, 18, 4),
-          status: RawChatStatus.read,
-        ),
-        KeycapMessageBubble(
-          text: "I'll bring the tickets",
-          outgoing: true,
-          position: RawChatRunPosition.last,
-          time: DateTime(2026, 11, 12, 18, 5),
-          status: sent ? RawChatStatus.sent : RawChatStatus.failed,
-          onRetry: () => setState(() => sent = true),
-        ),
-      ],
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 4,
+        children: [
+          KeycapMessageBubble(
+            text: 'Are we still on for tonight?',
+            position: RawChatRunPosition.first,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 1),
+          ),
+          KeycapMessageBubble(
+            text: 'I booked the table for six.',
+            position: RawChatRunPosition.last,
+            sender: 'Ana',
+            time: DateTime(2026, 11, 12, 18, 2),
+          ),
+          const SizedBox(height: 8),
+          KeycapMessageBubble(
+            text: 'Yes, see you at six',
+            outgoing: true,
+            position: RawChatRunPosition.first,
+            time: DateTime(2026, 11, 12, 18, 4),
+            status: RawChatStatus.read,
+          ),
+          KeycapMessageBubble(
+            text: "I'll bring the tickets",
+            outgoing: true,
+            position: RawChatRunPosition.last,
+            time: DateTime(2026, 11, 12, 18, 5),
+            status: sent ? RawChatStatus.sent : RawChatStatus.failed,
+            onRetry: () => setState(() => sent = true),
+          ),
+        ],
+      ),
     ),
   );
 }

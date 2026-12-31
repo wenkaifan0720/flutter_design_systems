@@ -34,7 +34,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Run an editing command
 
-Open Edit and choose Mark reviewed. Reopen Edit and choose Clear review to restore the draft.
+Open Edit and choose Mark reviewed. Open Edit again and choose Clear review to make it a draft again.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

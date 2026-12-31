@@ -21,7 +21,7 @@ Used with it: [`ApplianceIconButton`](icon-button.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';

@@ -26,7 +26,7 @@ Used with it: [`LacquerButton`](button.md).
 
 ## Label a draft
 
-The item starts as Draft. Publish it to change its tag, then return it to Draft.
+The tag says Draft. Publish the item, and the tag changes with it.
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';

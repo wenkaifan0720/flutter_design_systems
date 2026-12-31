@@ -43,7 +43,7 @@ Used with it: [`Fluent2FormField`](form-field.md).
 
 ## Check your typing
 
-Type a sample word, reveal it, then conceal it again. The message below confirms that the field contains text.
+Type a word, show it, then hide it again. The text below says whether something is entered.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

@@ -19,7 +19,6 @@ A stat tile shows one figure with its name, and often its change.
 - `List<RawStatValuePart>? valueParts`: The number in pieces, to make a unit smaller; null writes `value`.
 - `String? delta`: How much it changed, such as "12%".
 - `bool deltaUp = true`: Whether it went up.
-- `bool? deltaGood`: Whether the change is a good one; null takes `deltaUp`.
 - `String? detail`: What the change is compared with, such as "vs last month".
 - `String? footnote`: A small text at the bottom, such as "Updated 5 min ago".
 - `List<double>? history`: Earlier values, the oldest first, for a small line chart.
@@ -49,7 +48,6 @@ class ReadWeeklyFigures extends StatelessWidget {
       value: r'$310',
       delta: '25%',
       deltaUp: false,
-      deltaGood: true,
       detail: 'vs last month',
     ),
     RetroDesktopStat(

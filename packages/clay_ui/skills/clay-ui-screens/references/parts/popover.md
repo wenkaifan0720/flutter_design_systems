@@ -25,7 +25,7 @@ Used with it: [`ClayButton`](button.md).
 
 ## Read sharing details
 
-Open Sharing details to see who can read the file. Dismiss the note and open it once more with the keyboard.
+Open Sharing details to see who can read the file. Close it, then open it again with the keyboard.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

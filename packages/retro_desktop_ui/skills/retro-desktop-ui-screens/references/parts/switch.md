@@ -23,7 +23,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set reminders
 
-Turn reminders on, then off. The message below the switch shows the current setting.
+Turn reminders on, then off. The text below says which it is.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

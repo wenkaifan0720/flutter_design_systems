@@ -22,7 +22,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Browse three pages
 
-Choose a dot to move between Cover, Notes and Credits. The selected mark follows the page title.
+Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

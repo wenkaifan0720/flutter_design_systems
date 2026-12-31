@@ -56,10 +56,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               CyberdeckListTile(
                 title: const Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               CyberdeckListTile(
                 title: const Text('Post'),
+                selected: channel == 'Post',
                 showRule: false,
                 onTap: () => setState(() => channel = 'Post'),
               ),

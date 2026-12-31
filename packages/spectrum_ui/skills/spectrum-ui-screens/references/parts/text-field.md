@@ -54,7 +54,7 @@ Used with it: [`SpectrumActionButton`](tools-and-work.md).
 
 ## Name a draft
 
-Type a title, then edit or erase it. The draft heading below follows your changes and returns to Untitled when the field is empty.
+Type a title, then edit or erase it. The heading below changes with it, and is Untitled while the field is empty.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

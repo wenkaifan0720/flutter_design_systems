@@ -29,7 +29,7 @@ Used with it: [`WeButton`](button.md).
 
 ## Inspect a file
 
-Open File details, read the owner and last edit, then close the panel. Switch to right-to-left text and open it again to see which edge it uses.
+Open File details to see who owns the file and when it was changed, then close the panel. Switch to right-to-left text and open it again: it comes from the other side.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

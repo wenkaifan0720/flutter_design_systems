@@ -38,7 +38,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Choose a paper size
 
-Open Paper size and choose A5 or Letter. The print summary reflects the committed choice.
+Open Paper size and choose A5 or Letter. The line below names the paper that is chosen.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

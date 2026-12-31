@@ -24,7 +24,7 @@ Used with it: [`BrutalListTile`](list-row.md).
 
 ## Order the stops
 
-Move Park below Market, then move it back. A row labelled Make first can also be activated to bring that stop to the top.
+Move Park below Market, then move it back. Where a row says Make first, a press on it brings that stop to the top.
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';

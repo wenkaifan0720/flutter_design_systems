@@ -70,6 +70,7 @@ Something of your own that moves in whole frames.
 - `required int frames`: The number of steps.
 - `required Widget Function(BuildContext, int) builder`: Builds the content for a step, from 0 to `frames`.
 - `PixelMotion motion = PixelMotion.standard`: The timing.
+- `double? heldAt`: Where a finger or a mouse holds it, from 0 to 1.
 
 ## `PixelReveal`
 

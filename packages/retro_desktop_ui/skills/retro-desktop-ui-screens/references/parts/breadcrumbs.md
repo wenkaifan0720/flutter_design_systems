@@ -27,7 +27,7 @@ Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md
 
 ## Go up to a parent folder
 
-From Drafts, choose Files to return to its parent folder. Open Drafts again to restore the trail.
+You are in Drafts. Choose Files to go up to that folder, then open Drafts again.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

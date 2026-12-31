@@ -53,12 +53,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
           ExpressiveListSection(
             header: Text('Delivery'),
             children: [
-              ExpressiveListTile(
+              ExpressiveListTile.selectable(
                 title: Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
-              ExpressiveListTile(
+              ExpressiveListTile.selectable(
                 title: Text('Post'),
+                selected: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

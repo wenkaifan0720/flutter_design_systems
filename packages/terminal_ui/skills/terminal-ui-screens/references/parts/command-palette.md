@@ -28,7 +28,7 @@ Used with it: [`TermButton`](button.md).
 
 ## Find a note command
 
-Open Commands and search for Review. Run Review note to change the note’s status. The Reset note command restores the draft.
+Open Commands and type Review. Run Review note, and the note is marked as reviewed. Reset note makes it a draft again.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

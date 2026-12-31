@@ -33,7 +33,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Check your typing
 
-Type a sample word, reveal it, then conceal it again. The message below confirms that the field contains text.
+Type a word, show it, then hide it again. The text below says whether something is entered.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

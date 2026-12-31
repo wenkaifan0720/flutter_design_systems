@@ -19,7 +19,7 @@ Used with it: [`KeycapButton`](button.md), [`KeycapListTile`](list-row.md).
 
 ## Update the board
 
-Pull down from the top of the board, or press Refresh. A completed update advances the issue number.
+Pull down from the top of the board, or press Refresh. After each update the number of the issue is one higher.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';

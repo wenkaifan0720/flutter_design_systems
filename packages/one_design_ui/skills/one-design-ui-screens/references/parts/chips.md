@@ -17,6 +17,9 @@ Chips are small labels that each turn a filter on or off.
 - `required Widget label`: The label.
 - `bool selected = false`: Whether it is on.
 - `ValueChanged<bool>? onSelected`: Called with the new value.
+- `VoidCallback? onPressed`: Called when pressed, for a chip that is a button.
+- `VoidCallback? onDeleted`: Called by its remove button; null shows none.
+- `String? deleteLabel`: The name of the remove button for a screen reader; null is "Delete" in the app's language with the label.
 - `Widget? icon`: What is before the label: an icon, or a round picture 20 wide.
 - `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The focus node; null creates one.

@@ -35,7 +35,7 @@ Used with it: [`PixelGapY`](page.md).
 
 ## Choose a layout
 
-Switch between List and Grid. The caption names the active layout.
+Switch between List and Grid. The line below names the one that is on.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

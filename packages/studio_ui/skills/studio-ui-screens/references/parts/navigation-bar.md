@@ -22,7 +22,7 @@ Used with it: [`StudioDestination`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';

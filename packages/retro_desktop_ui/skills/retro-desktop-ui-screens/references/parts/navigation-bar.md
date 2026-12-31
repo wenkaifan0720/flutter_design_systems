@@ -32,7 +32,7 @@ Used with it: [`RetroDesktopNavItem`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

@@ -78,7 +78,6 @@ The main action of an app, in its LedgerAppShell.
 - `required Widget icon`: Its icon.
 - `required void Function(BuildContext) onPressed`: Called when pressed, with a context below the app's navigator.
 - `String? label`: Its name for a screen reader, and its label in the sidebar.
-- `bool accent = true`: Has no effect: the action is always in the accent colour.
 
 ## `LedgerFigure`
 

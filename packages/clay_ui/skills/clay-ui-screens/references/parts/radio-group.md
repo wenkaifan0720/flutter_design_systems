@@ -37,7 +37,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Choose a delivery method
 
-Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.
+Choose Pickup or Courier. The line below names the one that is chosen.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

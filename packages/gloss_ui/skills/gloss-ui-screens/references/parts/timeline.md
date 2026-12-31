@@ -29,7 +29,7 @@ Used with it: [`GlossButton`](button.md).
 
 ## Track a parcel
 
-Read the packing event, then record delivery. A second dated entry appears. Reset the example to return to the first event.
+The parcel is packed. Record the delivery, and a second entry comes below the first.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

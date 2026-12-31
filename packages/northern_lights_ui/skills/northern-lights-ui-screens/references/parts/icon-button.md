@@ -30,7 +30,7 @@ Used with it: [`AuroraIcon`](light.md).
 
 ## Add a day
 
-Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+Press the plus to make a loan one day longer. The number below shows for how many days it is now.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

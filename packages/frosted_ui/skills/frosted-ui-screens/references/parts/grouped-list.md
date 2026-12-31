@@ -31,6 +31,7 @@ Choose Email or Post under Delivery. The line beneath the group shows which chan
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class ChooseChannel extends StatefulWidget {
   const ChooseChannel({super.key});
@@ -54,6 +55,10 @@ class _ChooseChannelState extends State<ChooseChannel> {
               for (final name in ['Email', 'Post'])
                 FrostedListTile(
                   title: Text(name),
+                  selected: channel == name,
+                  trailing: channel == name
+                      ? const Icon(LucideIcons.check)
+                      : null,
                   onPressed: () => setState(() => channel = name),
                 ),
             ],

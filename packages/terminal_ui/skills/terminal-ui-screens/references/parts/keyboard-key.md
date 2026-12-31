@@ -16,7 +16,7 @@ Used with it: [`TermButton`](button.md).
 
 ## Reset a counter
 
-Activate Count one a few times. With focus still in the example, press Escape to reset the count.
+Press Count one a few times, then press Escape to set the count back to zero.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

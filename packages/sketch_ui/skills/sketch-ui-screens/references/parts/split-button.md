@@ -24,7 +24,7 @@ A split button joins an action with a menu of its variants.
 
 ## Choose how to save
 
-Choose Save for the current draft. Open the adjacent menu and choose Save a copy to see a different confirmation.
+Press Save to save the draft. Open the menu beside it and choose Save a copy instead.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

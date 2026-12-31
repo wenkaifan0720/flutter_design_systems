@@ -27,7 +27,7 @@ Used with it: [`PolariscopeButton`](button.md), [`PolariscopeIcon`](plastic.md).
 
 ## Start a reading list
 
-Add the first book. It replaces the empty state. Remove it to see the original invitation again.
+Add the first book, and it takes the place of the empty state. Remove it, and the empty state is back.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

@@ -43,7 +43,6 @@ A text field takes an answer of a few words on one line.
 - `VoidCallback? onEditingComplete`: Called on Enter in place of leaving the field.
 - `Widget Function(Widget)? decorate`: Wraps the text input, to give a screen reader your own name and hint with a `Semantics`; the field's own are then left out.
 - `Widget Function(Widget)? failureLine`: Wraps the error text, to change how a screen reader reads it.
-- `bool nameOnly = false`: Has no effect.
 - `bool showLabel = true`: Whether the label is shown.
 - `bool required = false`: Whether it must be filled in.
 - `FormFieldValidator<String>? validator`: Checks the text in a `RawForm` or a `Form`: it returns the error text, or null when all is well.
@@ -54,7 +53,7 @@ Used with it: [`ComicButton`](button.md).
 
 ## Name a draft
 
-Type a title, then edit or erase it. The draft heading below follows your changes and returns to Untitled when the field is empty.
+Type a title, then edit or erase it. The heading below changes with it, and is Untitled while the field is empty.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

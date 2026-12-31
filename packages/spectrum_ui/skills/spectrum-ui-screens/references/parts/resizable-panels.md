@@ -25,7 +25,7 @@ Resizable panels are two panes with an edge between them that people can move.
 
 ## Resize the panes
 
-Drag the divider between Files and Notes, or focus it and use the horizontal arrow keys. Watch the two panes exchange space.
+Drag the divider between Files and Notes, or move the focus to it and use the arrow keys. What one pane loses, the other gets.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

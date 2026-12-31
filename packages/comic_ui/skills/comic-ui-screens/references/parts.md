@@ -53,7 +53,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Inputs
 
-- [Text field](parts/text-field.md), `ComicTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `controller`, `initialValue`, `hintText`, `suggestion`, `onChanged`, `onSubmitted`, `trailing`, `leading` and 25 more.
+- [Text field](parts/text-field.md), `ComicTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `controller`, `initialValue`, `hintText`, `suggestion`, `onChanged`, `onSubmitted`, `trailing`, `leading` and 24 more.
 - [Text area](parts/text-area.md), `ComicTextArea`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `labelText`, `hintText`, `helperText`, `errorText`, `controller`, `initialValue`, `onChanged`, `enabled` and 2 more.
 - [Mentions](parts/mentions.md), `ComicMentions`: Mentions let people name someone, or run a command, by typing a sign such as @ or / in a text field. Use them in comments, messages and notes that should link to people, dates or files. Needs `triggers`, `child`. Takes `colorOf`.
 - [Search field](parts/search-field.md), `ComicSearchField`: A search field narrows a list to what matches the words typed into it. Use it for a list too long to look through. Needs `hintText`. Takes `controller`, `onChanged`, `onSubmitted`, `clearLabel`, `name`, `enabled`, `onEditingComplete`, `decorate`.

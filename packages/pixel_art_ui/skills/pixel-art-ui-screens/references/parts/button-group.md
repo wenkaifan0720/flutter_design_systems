@@ -31,7 +31,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

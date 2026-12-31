@@ -30,7 +30,7 @@ Used with it: [`ClayButton`](button.md), [`ClayListTile`](list-row.md).
 
 ## Archive a note
 
-Reveal Archive from the trailing side of the Route note row. Archive it and use Restore note to bring it back.
+Swipe the row Route note to the left, or in right-to-left text to the right, and Archive shows. Archive the note, then bring it back with Restore note.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

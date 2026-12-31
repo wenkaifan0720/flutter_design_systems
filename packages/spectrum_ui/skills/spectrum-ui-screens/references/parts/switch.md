@@ -29,7 +29,7 @@ A switch turns one setting on or off, at once.
 
 ## Set reminders
 
-Turn reminders on, then off. The message below the switch shows the current setting.
+Turn reminders on, then off. The text below says which it is.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

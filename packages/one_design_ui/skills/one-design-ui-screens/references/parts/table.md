@@ -31,7 +31,7 @@ Used with it: [`OneButton`](button.md).
 
 ## Compare costs
 
-Compare the two costs. Switch between one and two orders and check how both amounts change.
+Compare the two costs. Switch between one order and two, and both change.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

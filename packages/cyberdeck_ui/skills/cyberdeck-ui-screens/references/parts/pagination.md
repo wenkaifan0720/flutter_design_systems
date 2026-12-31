@@ -19,7 +19,7 @@ Pagination divides a long list into numbered pages.
 
 ## Browse result pages
 
-Move between three pages of notes. Each page contains a different title, shown with its page number.
+Move between three pages of notes. Each has a title of its own, shown with the number of the page.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

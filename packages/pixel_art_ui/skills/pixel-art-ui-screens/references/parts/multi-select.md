@@ -34,7 +34,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Tag a draft
 
-Add Home or Travel to the draft, then remove a label and read the updated list below.
+Add Home or Travel to the draft, then remove one again. The list below shows what is left.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

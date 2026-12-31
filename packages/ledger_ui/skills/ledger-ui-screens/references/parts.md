@@ -9,7 +9,7 @@ All in [page.md](parts/page.md).
 - `LedgerApp`: The app itself: currency, light and dark theme, toasts, page transitions. Needs `currency`. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers` and 22 more.
 - `LedgerScreen`: Every page: its top bar, its scrolling body, its footer. Needs `body`. Takes `topBar`, `footer`, `scrollable`, `padding`, `backdrop`.
 - `LedgerPageRoute`: Pushes a page. Needs `builder`. Takes `settings`, `requestFocus`, `maintainState`, `fullscreenDialog`, `allowSnapshotting`, `barrierDismissible`.
-- `LedgerShellAction`: The main action of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`, `accent`.
+- `LedgerShellAction`: The main action of an app, in its LedgerAppShell. Needs `icon`, `onPressed`. Takes `label`.
 - `LedgerFigure`: The large amount of a page. First `amount`, without its name. Takes `size`, `tone`, `showSign`, `showCents`.
 - `LedgerAmount`: An amount in a row. First `amount`, without its name. Takes `tone`, `showSign`, `size`, `textAlign`.
 - `LedgerDateTab`: A day as a small calendar page, before a row. First `date`, without its name.
@@ -92,7 +92,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 ## Containers
 
 - [Card](parts/card.md), `LedgerSlip`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `padding`.
-- [List row](parts/list-row.md), `LedgerRow`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `value`, `subtitle`, `trailingSubtitle`, `subtitleMonospace`, `subtitleTone`, `trailingSubtitleTone`, `tag` and 3 more.
+- [List row](parts/list-row.md), `LedgerRow`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `value`, `subtitle`, `trailingSubtitle`, `subtitleMonospace`, `subtitleTone`, `trailingSubtitleTone`, `tag` and 4 more.
 - [Grouped list](parts/grouped-list.md), `LedgerSection`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `head`, `child`.
 - [Section header](parts/section-header.md), `LedgerHead`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. First `label`, without its name. Takes `note`, `onTap`, `linkLabel`, `footnote`, `trailing`, `faintRule`, `linkKey`.
 - [Disclosure](parts/disclosure.md), `LedgerDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `note`, `initiallyOpen`, `open`, `onChanged`, `value`, `headingLevel`.

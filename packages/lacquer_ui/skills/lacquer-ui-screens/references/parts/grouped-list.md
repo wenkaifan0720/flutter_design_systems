@@ -47,10 +47,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               LacquerListTile(
                 title: Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               LacquerListTile(
                 title: Text('Post'),
+                selected: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

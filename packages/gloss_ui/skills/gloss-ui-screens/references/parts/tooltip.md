@@ -21,7 +21,7 @@ Used with it: [`GlossButton`](button.md).
 
 ## Explain a bookmark
 
-Hover over Bookmark to reveal what saving the bookmark does. Try focusing it from the keyboard too. Activate the button to add the file, then activate it again to remove it.
+Rest the pointer on Bookmark, or go to it with Tab, to read what it does. Press it to add the file, and again to remove it.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

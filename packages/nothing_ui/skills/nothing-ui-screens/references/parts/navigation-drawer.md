@@ -24,7 +24,7 @@ Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-picture
 
 ## Choose from a sidebar
 
-Choose Home or Search from the open panel. The current page is printed below it.
+Choose Home or Search in the open drawer. The page below names the place that is open.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';
