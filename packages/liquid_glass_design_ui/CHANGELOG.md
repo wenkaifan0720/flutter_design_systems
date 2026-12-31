@@ -21,6 +21,19 @@
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 - **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
   it left the toolbar.
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
+- **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
+  spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
+- **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to
+  where the button had been. A `GlassPopover` that comes out of the glass of a bar does the same.
+- **What `showGlassMenu` opens from becomes the menu on an iPhone and an iPad**, as the button of a `GlassMenu` does. It stayed on the page
+  under the menu. Now it isn't there while the menu is out, and is back as the menu folds in, also where the page has scrolled meanwhile. This
+  goes for buttons with and without glass, and for whatever you put in a `GlassSource`. A Mac's menu leaves its button where it is.
+- **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
+  reliably computed because of RenderFollowerLayer(s)".
+- **A page opened while a bar's menu still folds up turns the bar's buttons into its own**, as any other does. They stood still, with an error in
+  the console.
 
 ## 1.2.0
 

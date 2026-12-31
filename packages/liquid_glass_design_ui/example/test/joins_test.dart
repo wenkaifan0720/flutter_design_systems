@@ -146,7 +146,7 @@ void main() {
   ) async {
     final reader = t.ensureSemantics();
     await open(t);
-    t.semantics.tap(find.semantics.byLabel('Half way'));
+    t.semantics.tap(find.semantics.byLabel('Turn back'));
     await t.pump(const Duration(milliseconds: 100));
     expect(find.semantics.byLabel('Reminder set'), findsOne);
     expect(find.semantics.byLabel('Like'), findsOne);
