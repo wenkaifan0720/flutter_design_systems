@@ -99,9 +99,7 @@ void checkLandings(StudioTester studio) {
     await enter(tester, starting(w.nameOf(Place.time)), beside: true);
     await landed(tester, Place.time, 'a place from a task');
 
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await shortcut(tester, LogicalKeyboardKey.keyK);
     await settle(tester);
     await tester.enterText(find.byType(EditableText).last, 'Field guide');
     await settle(tester);

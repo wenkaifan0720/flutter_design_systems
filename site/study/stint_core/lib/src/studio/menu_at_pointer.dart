@@ -79,7 +79,8 @@ class _MenuAtPointerState extends State<MenuAtPointer> {
     },
     onKeyEvent: _key,
     child: MouseRegion(
-      opaque: false,
+      // What is round it hears a press on it, too.
+      hitTestBehavior: HitTestBehavior.deferToChild,
       onEnter: (_) {
         _hovered = true;
         _hold();
