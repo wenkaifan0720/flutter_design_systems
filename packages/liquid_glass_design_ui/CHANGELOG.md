@@ -20,6 +20,9 @@
   and with a Mac's sizes there is none, as on a Mac.
 - **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
   another, as in SwiftUI's MultiDatePicker.
+- **New: `GlassTabBar.more`, for an app with more than five places.** With a `GlassMoreTab` a phone's bar shows the first four tabs and More, or with a
+  search the first three, search and More, as an iPhone's. The page More opens is your app's own: a list of the other tabs, which begin at
+  `GlassTabBar.shownOf`. The same list of tabs serves a `GlassTabBar.strip`. Without `more` every tab is in the bar, as before.
 - **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's
   `buttonRepeatBehavior(.enabled)`: after half a second, and quicker the longer it is held. A tap still does it once.
 - **A held `GlassStepper` gets quicker once more**, as Apple's: after the twentieth step it takes twenty a second. It stayed at ten.
@@ -65,6 +68,7 @@
 - **A button whose words change with what was chosen in its `GlassMenu` or `GlassUnfold`, as a filter's, has room for them at once.** Where the
   app set the new words only while the menu went back, they were laid out in the old button's width: longer ones didn't fit, and the glass was
   as wide as before until the menu had closed.
+- **A search opened in the tab bar before any other tab was chosen goes back to the tab the app started on.** It went back to the first.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.

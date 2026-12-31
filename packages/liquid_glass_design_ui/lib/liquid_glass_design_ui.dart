@@ -236,7 +236,12 @@ export 'src/text_styles.dart' show GlassTextStyles;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
 export 'src/tab_bar.dart'
-    show GlassAccessoryPlace, GlassSearchTab, GlassTab, GlassTabBar;
+    show
+        GlassAccessoryPlace,
+        GlassMoreTab,
+        GlassSearchTab,
+        GlassTab,
+        GlassTabBar;
 export 'src/tag.dart' show GlassTag;
 export 'src/tag_input.dart' show GlassTagInput;
 export 'src/toolbar_search.dart' show GlassToolbarSearch;

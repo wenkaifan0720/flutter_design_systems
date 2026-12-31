@@ -27,6 +27,8 @@ Stack(
 )
 ```
 
+A phone has room for five places at most, a search counted. With more, give the bar a `GlassMoreTab` as its `more`: it shows the first four and More, and your app shows the page with the others.
+
 In a wide window use `GlassTabBar.strip` at the top or `GlassTabBar.rail` at the side. `Symbols` in these examples is from the package `material_symbols_icons`; any other icons work too.
 
 ## On the web

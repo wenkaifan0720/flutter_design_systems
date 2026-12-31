@@ -39,6 +39,7 @@ class BuiltInWords {
     required String resultOf,
     required this.replaceAll,
     required String noResultsFor,
+    required String tabs,
     this.noResults,
     this.clearText,
     this.control,
@@ -46,7 +47,8 @@ class BuiltInWords {
     this.forwardDelete,
     this.enter,
   }) : _noResultsFor = noResultsFor,
-       _resultOf = resultOf;
+       _resultOf = resultOf,
+       _tabs = tabs;
 
   /// The words in the language [RawWidgetsLocalizations] has at [context]: the app's, or English where the app hasn't its delegate or it
   /// doesn't speak the app's.
@@ -137,6 +139,11 @@ class BuiltInWords {
   String resultOf(String at, String all) =>
       _resultOf.replaceFirst('{}', at).replaceFirst('{}', all);
 
+  final String _tabs;
+
+  /// How many tabs are behind a tab bar's More, two at least; [count] is written out in the app's digits.
+  String tabs(String count) => _tabs.replaceFirst('{}', count);
+
   /// English in this package's own wording; null in the others, where [RawWidgetsLocalizations] has the word.
   final String? noResults, clearText, control, delete, forwardDelete, enter;
 }
@@ -184,6 +191,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Next Result',
     resultOf: '{} of {}',
     replaceAll: 'Replace All',
+    tabs: '{} tabs',
   ),
   'ar': BuiltInWords._(
     rename: 'إعادة التسمية',
@@ -221,6 +229,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'النتيجة التالية',
     resultOf: '{} من {}',
     replaceAll: 'استبدال الكل',
+    tabs: 'علامات التبويب: {}',
   ),
   'bn': BuiltInWords._(
     rename: 'নাম পরিবর্তন করুন',
@@ -258,6 +267,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'পরের ফলাফল',
     resultOf: '{}/{}',
     replaceAll: 'সব প্রতিস্থাপন করুন',
+    tabs: '{}টি ট্যাব',
   ),
   'cs': BuiltInWords._(
     rename: 'Přejmenovat',
@@ -295,6 +305,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Další výsledek',
     resultOf: '{} z {}',
     replaceAll: 'Nahradit vše',
+    tabs: 'Panely: {}',
   ),
   'de': BuiltInWords._(
     rename: 'Umbenennen',
@@ -332,6 +343,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Nächstes Ergebnis',
     resultOf: '{} von {}',
     replaceAll: 'Alle ersetzen',
+    tabs: '{} Tabs',
   ),
   'el': BuiltInWords._(
     rename: 'Μετονομασία',
@@ -369,6 +381,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Επόμενο αποτέλεσμα',
     resultOf: '{} από {}',
     replaceAll: 'Αντικατάσταση όλων',
+    tabs: '{} καρτέλες',
   ),
   'es': BuiltInWords._(
     rename: 'Cambiar nombre',
@@ -406,6 +419,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Resultado siguiente',
     resultOf: '{} de {}',
     replaceAll: 'Reemplazar todo',
+    tabs: '{} pestañas',
   ),
   'fa': BuiltInWords._(
     rename: 'تغییر نام',
@@ -443,6 +457,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'نتیجهٔ بعدی',
     resultOf: '{} از {}',
     replaceAll: 'جایگزینی همه',
+    tabs: '{} زبانه',
   ),
   'fil': BuiltInWords._(
     rename: 'Palitan ang pangalan',
@@ -480,6 +495,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Susunod na Resulta',
     resultOf: '{} ng {}',
     replaceAll: 'Palitan Lahat',
+    tabs: '{} tab',
   ),
   'fr': BuiltInWords._(
     rename: 'Renommer',
@@ -517,6 +533,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Résultat suivant',
     resultOf: '{} sur {}',
     replaceAll: 'Tout remplacer',
+    tabs: '{} onglets',
   ),
   'he': BuiltInWords._(
     rename: 'שינוי שם',
@@ -554,6 +571,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'התוצאה הבאה',
     resultOf: '{} מתוך {}',
     replaceAll: 'החלפת הכול',
+    tabs: '{} כרטיסיות',
   ),
   'hi': BuiltInWords._(
     rename: 'नाम बदलें',
@@ -591,6 +609,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'अगला परिणाम',
     resultOf: '{}/{}',
     replaceAll: 'सभी बदलें',
+    tabs: '{} टैब',
   ),
   'id': BuiltInWords._(
     rename: 'Ganti nama',
@@ -628,6 +647,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Hasil Berikutnya',
     resultOf: '{} dari {}',
     replaceAll: 'Ganti Semua',
+    tabs: '{} tab',
   ),
   'it': BuiltInWords._(
     rename: 'Rinomina',
@@ -665,6 +685,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Risultato successivo',
     resultOf: '{} di {}',
     replaceAll: 'Sostituisci tutto',
+    tabs: '{} schede',
   ),
   'ja': BuiltInWords._(
     rename: '名前を変更',
@@ -702,6 +723,7 @@ const _all = <String, BuiltInWords>{
     nextResult: '次の結果',
     resultOf: '{}/{}',
     replaceAll: 'すべて置換',
+    tabs: '{}個のタブ',
   ),
   'ko': BuiltInWords._(
     rename: '이름 변경',
@@ -739,6 +761,7 @@ const _all = <String, BuiltInWords>{
     nextResult: '다음 결과',
     resultOf: '{}/{}',
     replaceAll: '모두 대치',
+    tabs: '탭 {}개',
   ),
   'ms': BuiltInWords._(
     rename: 'Namakan semula',
@@ -776,6 +799,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Hasil Seterusnya',
     resultOf: '{} daripada {}',
     replaceAll: 'Ganti Semua',
+    tabs: '{} tab',
   ),
   'nl': BuiltInWords._(
     rename: 'Naam wijzigen',
@@ -813,6 +837,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Volgend resultaat',
     resultOf: '{} van {}',
     replaceAll: 'Vervang alles',
+    tabs: '{} tabbladen',
   ),
   'pl': BuiltInWords._(
     rename: 'Zmień nazwę',
@@ -850,6 +875,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Następny wynik',
     resultOf: '{} z {}',
     replaceAll: 'Zastąp wszystkie',
+    tabs: 'Karty: {}',
   ),
   'pt': BuiltInWords._(
     rename: 'Renomear',
@@ -887,6 +913,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Próximo resultado',
     resultOf: '{} de {}',
     replaceAll: 'Substituir tudo',
+    tabs: '{} abas',
   ),
   'ro': BuiltInWords._(
     rename: 'Redenumește',
@@ -924,6 +951,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Rezultatul următor',
     resultOf: '{} din {}',
     replaceAll: 'Înlocuiește tot',
+    tabs: 'File: {}',
   ),
   'ru': BuiltInWords._(
     rename: 'Переименовать',
@@ -961,6 +989,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Следующий результат',
     resultOf: '{} из {}',
     replaceAll: 'Заменить все',
+    tabs: 'Вкладки: {}',
   ),
   'sv': BuiltInWords._(
     rename: 'Byt namn',
@@ -998,6 +1027,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Nästa resultat',
     resultOf: '{} av {}',
     replaceAll: 'Ersätt alla',
+    tabs: '{} flikar',
   ),
   'th': BuiltInWords._(
     rename: 'เปลี่ยนชื่อ',
@@ -1035,6 +1065,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'ผลลัพธ์ถัดไป',
     resultOf: '{} จาก {}',
     replaceAll: 'แทนที่ทั้งหมด',
+    tabs: '{} แท็บ',
   ),
   'tr': BuiltInWords._(
     rename: 'Yeniden adlandır',
@@ -1072,6 +1103,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Sonraki Sonuç',
     resultOf: '{}/{}',
     replaceAll: 'Tümünü Değiştir',
+    tabs: '{} sekme',
   ),
   'uk': BuiltInWords._(
     rename: 'Перейменувати',
@@ -1109,6 +1141,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Наступний результат',
     resultOf: '{} із {}',
     replaceAll: 'Замінити всі',
+    tabs: 'Вкладки: {}',
   ),
   'ur': BuiltInWords._(
     rename: 'نام تبدیل کریں',
@@ -1146,6 +1179,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'اگلا نتیجہ',
     resultOf: '{}/{}',
     replaceAll: 'سب بدلیں',
+    tabs: '{} ٹیبز',
   ),
   'vi': BuiltInWords._(
     rename: 'Đổi tên',
@@ -1183,6 +1217,7 @@ const _all = <String, BuiltInWords>{
     nextResult: 'Kết quả tiếp theo',
     resultOf: '{}/{}',
     replaceAll: 'Thay thế tất cả',
+    tabs: '{} tab',
   ),
   'zh': BuiltInWords._(
     rename: '重命名',
@@ -1220,6 +1255,7 @@ const _all = <String, BuiltInWords>{
     nextResult: '下一个结果',
     resultOf: '第 {} 个，共 {} 个',
     replaceAll: '全部替换',
+    tabs: '{} 个标签页',
   ),
   'zh_TW': BuiltInWords._(
     rename: '重新命名',
@@ -1257,5 +1293,6 @@ const _all = <String, BuiltInWords>{
     nextResult: '下一個結果',
     resultOf: '第 {} 個，共 {} 個',
     replaceAll: '全部取代',
+    tabs: '{} 個標籤頁',
   ),
 };

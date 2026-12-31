@@ -637,6 +637,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | --- | --- |
 | `GlassTabBar._tab` | r7tint, phone_l_alert, phone_d_alert |
 | `GlassTabBar.build` | ts_0, ts_11, th_3, th_4, th_5 |
+| `GlassTabBar._most`, `shownOf`, `GlassMoreTab`, `_Dots` | more_tabs: eight (six and eight tabs, and eight with a search, 402 wide, in an app of our own with SwiftUI's TabView and one with UIKit's, iOS 27.2 simulator, 31 December 2026): five places at most, search counted; the first four and More, or three, search and More; three dots 4.2 across and 8.3 apart, their middle 6.9 over the bar's; More without a badge; eight and a search, shrunk: the circle alone, no search apart from it (t_min). That a screen reader hears how many tabs are behind it is ours |
 | `GlassTabBar._least`, `_beside`, `_ends` | p_tabs2_l, p_tabs3_l, p_tabs4_l (402 wide); promax_tabs_2, _3, _4, _5, _2long, _2short, _3long, _4short (440 wide) |
 | `_ShowSidebar` | s2_hid_l, s4_hid_d, s4_rtl_hid_l |
 

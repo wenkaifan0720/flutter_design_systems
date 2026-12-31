@@ -20,6 +20,7 @@ import 'search.dart';
 import 'styles.dart';
 import 'joins.dart';
 import 'merging.dart';
+import 'more.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -90,7 +91,8 @@ class _DemoState extends State<Demo> {
       _members = MembersPage.addressed,
       _previews = PreviewsPage.addressed,
       _joins = JoinsPage.addressed,
-      _merging = MergingPage.addressed;
+      _merging = MergingPage.addressed,
+      _eight = MorePage.addressed;
   bool _people = false;
 
   // The style of the gallery's glass: the link's `glass`, or Apple's.
@@ -260,6 +262,11 @@ class _DemoState extends State<Demo> {
         onPressed: () => setState(() => _people = true),
       ),
       GlassMenuItem(
+        label: 'Eight tabs',
+        icon: const MoreIcon(),
+        onPressed: () => setState(() => _eight = true),
+      ),
+      GlassMenuItem(
         label: 'All parts',
         icon: const _MenuIcon(_Mark.grid),
         onPressed: () => setState(() => _parts = true),
@@ -354,6 +361,12 @@ class _DemoState extends State<Demo> {
           brightness: _brightness,
           style: _style,
           onClose: () => setState(() => _merging = false),
+        );
+      }
+      if (_eight) {
+        return MorePage(
+          brightness: _brightness,
+          onClose: () => setState(() => _eight = false),
         );
       }
       if (_joins) {

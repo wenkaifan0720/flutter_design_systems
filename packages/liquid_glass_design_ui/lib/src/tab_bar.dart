@@ -52,6 +52,82 @@ class GlassTab {
   final Widget? icon;
 }
 
+/// The More tab of a [GlassTabBar] along the bottom, where an app has more places than a phone's bar has room for: five, search counted.
+///
+/// As an iPhone's, the bar then shows the first four tabs and More, or with a search the first three, search and More. What More opens is a page
+/// of the app's own: a list of the tabs that aren't in the bar, which are those from [GlassTabBar.shownOf] on. The bar stays over that page
+/// and over what it opens.
+///
+/// ```dart
+/// GlassTabBar(
+///   tabs: eight,
+///   index: tab,
+///   onChanged: (i) => setState(() {
+///     tab = i;
+///     more = false;
+///   }),
+///   more: GlassMoreTab(open: more, onPressed: () => setState(() => more = true)),
+/// )
+/// ```
+@immutable
+class GlassMoreTab {
+  /// A More tab, chosen while [open] or while the bar's [GlassTabBar.index] is a tab that isn't in the bar.
+  const GlassMoreTab({required this.open, required this.onPressed});
+
+  /// Whether the page behind More shows. [GlassTabBar.index] may stay what it was meanwhile; a press on that tab still calls
+  /// [GlassTabBar.onChanged].
+  final bool open;
+
+  /// Called when More is pressed, chosen or not, and when a search opened from it closes.
+  ///
+  /// On an iPhone it shows again what was open there, the list or a page opened from it, and pressed once more goes from that page back to
+  /// the list.
+  final VoidCallback onPressed;
+}
+
+// More as it stands in the bar: a screen reader says how many tabs are behind it, too.
+class _More extends GlassTab {
+  const _More({required super.label, required this.spoken})
+    : super(icon: const _Dots());
+
+  final String spoken;
+}
+
+// Three dots. Apple's, measured: 4.2 across, 8.3 apart.
+class _Dots extends StatelessWidget {
+  const _Dots();
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = IconTheme.of(context);
+    return CustomPaint(
+      size: Size.square(theme.size ?? 24),
+      painter: _DotsPainter(theme.color ?? const Color(0xFF000000)),
+    );
+  }
+}
+
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final scale = size.shortestSide / 24, paint = Paint()..color = color;
+    for (final i in const [-1, 0, 1]) {
+      canvas.drawCircle(
+        size.center(Offset(i * 8.3 * scale, 0)),
+        2.1 * scale,
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DotsPainter old) => old.color != color;
+}
+
 /// The tabs of an app, on glass: along the bottom of a phone, along the top of a wide screen ([GlassTabBar.strip]), or upright at the side of a
 /// tablet's or a desktop's window ([GlassTabBar.rail]).
 ///
@@ -97,6 +173,8 @@ class GlassTabBar extends StatelessWidget {
   /// A bar along the bottom of a phone: an icon above each name, 62 points high. With four tabs or more it is as wide as it may be; with
   /// two or three it is as wide as its tabs, in the middle of its room: each tab 86 points wide, or as wide as the longest name and 16
   /// points on each side of it. An iPhone's stands 21 points from the sides and the foot of the screen.
+  ///
+  /// A phone has room for five at most, [search] counted; for an app with more there is [more].
   const GlassTabBar({
     super.key,
     required this.tabs,
@@ -113,10 +191,37 @@ class GlassTabBar extends StatelessWidget {
     this.backOnScrollUp = false,
     this.accessory,
     this.search,
+    this.more,
   }) : assert(
          !shrinksOnScroll || controller != null,
          'A bar that shrinks on scroll needs the controller of its page.',
        ),
+       _strip = false,
+       _rail = false,
+       onShowSidebar = null,
+       showSidebarLabel = null,
+       leading = null,
+       trailing = null,
+       shape = null;
+
+  // [bar] with the tabs that have room and More after them, all numbered by their places among those.
+  GlassTabBar._folded(
+    GlassTabBar bar, {
+    required this.tabs,
+    required this.index,
+    required this.onChanged,
+    required this.onChosenAgain,
+    required this.search,
+  }) : kind = bar.kind,
+       brightness = bar.brightness,
+       color = bar.color,
+       tint = bar.tint,
+       semanticLabel = bar.semanticLabel,
+       controller = bar.controller,
+       shrinksOnScroll = bar.shrinksOnScroll,
+       backOnScrollUp = bar.backOnScrollUp,
+       accessory = bar.accessory,
+       more = null,
        _strip = false,
        _rail = false,
        onShowSidebar = null,
@@ -161,6 +266,7 @@ class GlassTabBar extends StatelessWidget {
     this.search,
   }) : _strip = true,
        _rail = false,
+       more = null,
        leading = null,
        trailing = null,
        shape = null,
@@ -212,6 +318,7 @@ class GlassTabBar extends StatelessWidget {
     this.shape,
   }) : _strip = false,
        _rail = true,
+       more = null,
        onShowSidebar = null,
        showSidebarLabel = null,
        controller = null,
@@ -304,6 +411,69 @@ class GlassTabBar extends StatelessWidget {
 
   /// A search tab at the end of a bar along the bottom. [index] is [tabs]' length while it is chosen.
   final GlassSearchTab? search;
+
+  /// The last tab of a bar along the bottom that has more than five places, [search] counted: the bar shows the first four tabs and More, or the
+  /// first three, search and More. [index] stays the place in [tabs]. Null, as by default: every tab is in the bar. With five places or fewer,
+  /// or with a Mac's sizes ([GlassSizes]), it changes nothing.
+  ///
+  /// Beside More a search doesn't stand apart when the bar shrinks, as on an iPhone: it is there again with the whole bar.
+  ///
+  /// So one list of tabs serves the phone's bar and a [GlassTabBar.strip], which has pages.
+  final GlassMoreTab? more;
+
+  /// How many of [tabs], from the first, a bar along the bottom with a [more] shows, [search] or not: the rest are for the page behind More.
+  static int shownOf(List<GlassTab> tabs, {bool search = false}) {
+    final own = search ? 1 : 0;
+    return tabs.length + own > _most ? _most - 1 - own : tabs.length;
+  }
+
+  // As many places as a phone's bar has.
+  static const _most = 5;
+
+  // The bar as it is where [more] takes the tabs without room.
+  GlassTabBar _fold(BuildContext context, GlassMoreTab more) {
+    final search = this.search,
+        all = tabs.length,
+        shown = shownOf(tabs, search: search != null);
+    if (shown == all) return this;
+    final words = RawWidgetsLocalizations.of(context),
+        label = words.moreButtonTooltip,
+        choose = onChanged;
+    // Search in the bar is a tab before More, which stays in the bar as it shrinks, as Apple's; one that opens a field is apart from the bar.
+    final own = search != null && !search.opensField,
+        last = shown + (own ? 1 : 0);
+    final at = more.open || (index >= shown && index < all)
+        ? last
+        : index == all
+        ? (own ? shown : last + 1)
+        : index;
+    return GlassTabBar._folded(
+      this,
+      tabs: [
+        ...tabs.take(shown),
+        if (own) _searchTab(context, search),
+        _More(
+          label: label,
+          spoken:
+              '$label, ${BuiltInWords.of(context).tabs(words.formatDecimal(all - shown))}',
+        ),
+      ],
+      index: at,
+      onChanged: choose == null
+          ? null
+          : (i) => i == last ? more.onPressed() : choose(i < shown ? i : all),
+      onChosenAgain: at == last ? more.onPressed : onChosenAgain,
+      search: own ? null : search,
+    );
+  }
+
+  static GlassTab _searchTab(
+    BuildContext context,
+    GlassSearchTab search,
+  ) => GlassTab(
+    label: search.label ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
+    icon: const _LensIcon(),
+  );
 
   /// Where the [accessory] of the tab bar that [context] lies in stands: over the bar, or in the row of a bar that has shrunk. It changes
   /// halfway down and halfway back up.
@@ -523,6 +693,7 @@ class GlassTabBar extends StatelessWidget {
         WholeWords(
           child: Text(
             tab.label,
+            semanticsLabel: tab is _More ? tab.spoken : null,
             maxLines: 1,
             style: _name.copyWith(color: ink),
           ),
@@ -549,6 +720,11 @@ class GlassTabBar extends StatelessWidget {
       index >= 0 && index < tabs.length + (search == null ? 0 : 1),
       'The index must be one of a tab.',
     );
+    final more = this.more;
+    if (more != null && !GlassSizes.isDesktopOf(context)) {
+      final folded = _fold(context, more);
+      if (folded != this) return folded.build(context);
+    }
     final choose = onChanged;
     // Where clear glass is dark, so are the lens and the names on it.
     final shade = clearTurnsDark(context, kind);
@@ -1807,7 +1983,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   LensMotion? _lens;
 
   // The tab chosen before search.
-  late int _last = _bar.index < _bar.tabs.length ? _bar.index : 0;
+  int _last = 0;
   bool _small = false;
 
   // The page followed.
@@ -1829,6 +2005,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    if (_bar.index < _bar.tabs.length) _last = _bar.index;
     _shrunk.addStatusListener(_settled);
     _open.addStatusListener(_settled);
     _into.addListener(_halfway);
@@ -2020,7 +2197,8 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
   ) {
     final bar = _bar,
         whole = _whole && _open.isDismissed,
-        icon = bar.tabs[shown].icon,
+        tab = bar.tabs[shown],
+        icon = tab.icon,
         folding = _Folding(_fold, width, centre);
     return Glass(
       kind: bar.kind,
@@ -2051,7 +2229,10 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                             bar.index,
                             choose,
                             widget.dark,
-                            all: [...bar.tabs, _searchTab(context)],
+                            all: [
+                              ...bar.tabs,
+                              GlassTabBar._searchTab(context, bar.search!),
+                            ],
                           )
                         : bar._body(context, shown, choose, widget.dark),
                   ),
@@ -2070,7 +2251,7 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
                     : _searching
                     ? () => choose(_last)
                     : _grow,
-                semanticLabel: bar.tabs[shown].label,
+                semanticLabel: tab is _More ? tab.spoken : tab.label,
                 builder: (context, states, _) => Ring(
                   shown: states.contains(WidgetState.focused),
                   shape: const GlassShape.capsule(),
@@ -2183,17 +2364,10 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     );
   }
 
-  GlassTab _searchTab(BuildContext context) => GlassTab(
-    label:
-        _bar.search!.label ??
-        RawWidgetsLocalizations.of(context).searchFieldLabel,
-    icon: const _LensIcon(),
-  );
-
   // Search as the bar's last tab: shrunk, it stands apart as a circle at the bar's end, its lens in the chosen tab's colour while it is
   // chosen. Whole, the circle is the end of the bar, empty, and the bar's own search tab takes the touch.
   Widget _searchCircle(BuildContext context, ValueChanged<int>? choose) {
-    final bar = _bar, tab = _searchTab(context);
+    final bar = _bar, tab = GlassTabBar._searchTab(context, bar.search!);
     return _reached(
       _onSearch,
       when: !_whole,
