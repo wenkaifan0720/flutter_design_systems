@@ -469,15 +469,33 @@ for (const look of looks) {
   }
 }
 
+// As a popup goes, the browser can give the app the focus back in the same frame. Flutter then throws while it looks for the
+// first control (flutter/flutter#194056), once in some hundred examples. A fault of ours throws every time.
+const FOCUS_LOST = /^console error: (Null check operator used on a null value|\s+at )/;
+let twice = 0;
+
 const report = [];
 await each(items, async (item, at) => {
   const where = `${item.look} ${item.page}/${item.example} ${item.width}${item.js ? ', in JavaScript' : ''}`;
   const began = Date.now();
-  const {found, wrong} = await check(at, item).catch(error => {
+  const checked = async item => {
+    const {found, wrong} = await check(at, item).catch(error => {
+      at.build = null;
+      return {found: {}, wrong: [String(error.message ?? error).split('\n')[0]]};
+    });
+    return {found, wrong: [...wrong, ...at.logged.splice(0)]};
+  };
+  let {found, wrong} = await checked(item);
+  if (wrong.length && wrong.every(what => FOCUS_LOST.test(what))) {
+    twice++;
+    console.log(`AGAIN ${where}: ${wrong[0]}`);
+    // It may come from the example before, as that one is left: both once more, in a fresh page.
     at.build = null;
-    return {found: {}, wrong: [String(error.message ?? error).split('\n')[0]]};
-  });
-  wrong.push(...at.logged.splice(0));
+    const before = at.before ? (await checked(at.before)).wrong : [];
+    ({found, wrong} = await checked(item));
+    wrong.unshift(...before);
+  }
+  at.before = item;
   report.push({...item, ...found, ms: Date.now() - began});
   for (const what of wrong) fault(where, what);
 }, async () => {
@@ -498,4 +516,4 @@ await each(items, async (item, at) => {
   return {tab, loading, logged: errorsOf(tab), decoder: await browser.newPage()};
 });
 if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 1));
-await end(`${items.length} examples`);
+await end(`${items.length} examples, ${twice || 'none'} opened a second time for Flutter's focus error`);
