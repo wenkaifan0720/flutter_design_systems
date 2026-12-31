@@ -2,6 +2,8 @@
   "order": 92,
   "group": "Overlays",
   "title": "Tour",
+  "opens": "click",
+  "opener": "tour",
   "previewHeight": 560,
   "examples": {
     "take-tour": "Take a quick tour"

@@ -245,11 +245,7 @@ final OracleGroup appBarsScenes = OracleGroup(
         theme: theme,
         darkTheme: theme,
         brightness: theme.brightness,
-        child: Overlay(
-          initialEntries: <OverlayEntry>[
-            OverlayEntry(builder: (context) => scene),
-          ],
-        ),
+        child: Overlay.wrap(child: scene),
       ),
     );
   },

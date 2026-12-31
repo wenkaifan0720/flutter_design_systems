@@ -13,6 +13,5 @@
     "semanticLabel",
     "minSmallItemWidth",
     "maxSmallItemWidth"
-  ],
-  "keyboardNote": "Use the Previous and Next buttons to move the ExpressiveCarouselController by one slide."
+  ]
 }

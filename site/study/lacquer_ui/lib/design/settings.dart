@@ -15,14 +15,17 @@ final siteSettings = LookSettings<LacquerThemeData>([
       'chevron': 'Chevron',
       'pearl': 'Pearl',
       'stepped': 'Stepped',
+      'strips': 'Three strips',
       'plain': 'Plain',
     },
+    // Ocean Drive's own.
+    styleOnly: const {'strips'},
     read: (theme) =>
         _frames.entries
             .where((entry) => entry.value == theme.ornament.frame)
             .firstOrNull
             ?.key ??
-        'plain',
+        'strips',
     set: (theme, value) => theme.copyWith(
       ornament: theme.ornament.copyWith(frame: _frames[value]),
     ),

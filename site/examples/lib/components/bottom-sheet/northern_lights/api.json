@@ -8,6 +8,5 @@
     "barrierDismissible",
     "maxWidth",
     "actions"
-  ],
-  "keyboardNote": "Drag the sheet down, press Escape or tap outside it to close it."
+  ]
 }

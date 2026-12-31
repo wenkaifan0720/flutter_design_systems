@@ -1,4 +1,7 @@
 // The small parts as Polariscope draws them, and how they move.
+@Tags(['alone'])
+library;
+
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/src/material/program.dart';

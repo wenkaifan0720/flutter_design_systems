@@ -3,6 +3,5 @@
   "parameters": [
     "onRefresh",
     "child"
-  ],
-  "keyboardNote": "Pull down until the fetch prompt appears, or activate Refresh to update the issue."
+  ]
 }

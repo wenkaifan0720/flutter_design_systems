@@ -80,6 +80,7 @@ final _cases = <String, List<_Case>>{
       (style, onTap) {
         // A field's tap is its focus.
         final focus = FocusNode();
+        addTearDown(focus.dispose);
         if (onTap != null) {
           focus.addListener(() {
             if (focus.hasFocus) onTap();

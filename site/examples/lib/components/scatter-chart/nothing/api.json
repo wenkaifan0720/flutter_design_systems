@@ -8,6 +8,5 @@
     "height",
     "onActivePointChanged",
     "yIncludesZero"
-  ],
-  "keyboardNote": "Point at the chart to pick the nearest point and read its values. Each group has its own marker shape."
+  ]
 }

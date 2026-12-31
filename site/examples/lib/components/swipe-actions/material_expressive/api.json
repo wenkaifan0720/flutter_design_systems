@@ -6,5 +6,5 @@
     "trailing",
     "allowsFullSwipe"
   ],
-  "keyboardNote": "Tab to Archive note to archive the row. Activate Restore note to bring it back."
+  "keyboardNote": "The actions are also behind a button on the row."
 }

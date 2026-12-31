@@ -8,6 +8,5 @@
     "formatValue",
     "semanticSummary",
     "onActiveSliceChanged"
-  ],
-  "keyboardNote": "Picking a slice lights the lamp behind it and prints its share in the middle. The arrow keys move the pick."
+  ]
 }

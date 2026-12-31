@@ -6,31 +6,18 @@
 // setting changed, and Stint's settings. The pages that repeat are opened in three design systems, Adjust in all of them.
 // The apps in the pages are left out. page_layout_test.mjs has what is particular to one row.
 //
-//   npm --prefix site/tool install
-//   npx --prefix site/tool playwright-core install chromium-headless-shell
-//   python3 site/tool/serve.py &
-//   node site/tool/neighbours_test.mjs [--base URL] [--widths 360,1440] [--looks gloss] [--pages stint,home]
-//                                      [--browser path/to/chrome] [--css site/tool/site.css] [--shots dir]
-//
-// --css tries a style sheet on a site that was built before it.
-//
-// It exits with 1 when it finds something, and names each pair once with the pages and widths where it stands.
+// How to run it is in browser_check.mjs; --looks gloss opens the pages of that design system alone. It has three options
+// more: --widths 360,1440; --shots dir saves each page; --css site/tool/site.css tries a style sheet on a site that was built
+// before it. It exits with 1 when it finds something, and names each pair once with the pages and widths where it stands.
 import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium} from 'playwright-core';
+import {lookData as data, start} from './browser_check.mjs';
 
-const {values: args} = parseArgs({options: {
-  base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
+const {args, asked, base, browser, each} = await start({
   widths: {type: 'string', default: '360,402,834,1024,1280,1440,1920,2560'},
-  looks: {type: 'string'},
-  pages: {type: 'string'},
-  browser: {type: 'string'},
   css: {type: 'string'},
   shots: {type: 'string'},
-}});
-const base = args.base.endsWith('/') ? args.base : args.base + '/';
+});
 const WIDTHS = args.widths.split(',').map(Number);
-const data = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
 const LOOKS = args.looks?.split(',') ?? ['gloss', 'liquid_glass', 'terminal'];
 const ALL = args.looks?.split(',') ?? Object.keys(data);
 
@@ -178,7 +165,6 @@ function readNeighbours() {
   return found;
 }
 
-const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
 const faults = new Map();
 let read = 0;
 const settled = tab => tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 30))))
@@ -218,9 +204,11 @@ async function changeAdjust(tab) {
 }
 
 const JOBS = [
-  ['home', '', null], ['looks', 'looks/', null], ['presets', 'presets/', null],
-  ['missing', 'no/such/page/', null], ['menu', 'button/', (tab, width) => width < 1100 && click(tab, '.menu-button[aria-expanded=false]')],
-  ['search', 'button/', openSearch],
+  ...(args.looks ? [] : [
+    ['home', '', null], ['looks', 'looks/', null], ['presets', 'presets/', null],
+    ['missing', 'no/such/page/', null], ['menu', 'button/', (tab, width) => width < 1100 && click(tab, '.menu-button[aria-expanded=false]')],
+    ['search', 'button/', openSearch],
+  ]),
   ...LOOKS.flatMap(id => [
     ['look ' + id, `looks/${id}/`, null], ['component ' + id, `button/${id}/`, null], ['long ' + id, `date-range-picker/${id}/`, null],
     ['code ' + id, `button/${id}/`, tab => click(tab, '.example-tabs [aria-selected=false]').then(() => {})],
@@ -231,31 +219,27 @@ const JOBS = [
   ...ALL.flatMap(id => [
     ['adjust ' + id, `button/${id}/`, changeAdjust], ['settings ' + id, `stint/?look=${id}`, changeAdjust],
   ]),
-].filter(([name]) => !args.pages || args.pages.split(',').includes(name.split(' ')[0]));
+].filter(([name]) => asked(name.split(' ')[0]));
 
-const queue = [...JOBS];
-await Promise.all(Array.from({length: 4}, async () => {
-  for (let job = queue.shift(); job; job = queue.shift()) {
-    const [name, path, act] = job;
-    const tab = await browser.newPage({viewport: {width: WIDTHS[0], height: 900}});
-    await tab.route(/\/examples(-wasm)?\//, route => route.abort());
-    if (args.css) await tab.route(/\/site\.css/, route => route.fulfill({contentType: 'text/css', body: fs.readFileSync(args.css, 'utf8')}));
-    try {
-      for (const width of WIDTHS) {
-        // What opens over a page is opened anew in each window.
-        if (act || width === WIDTHS[0]) {
-          await tab.setViewportSize({width, height: 900});
-          await tab.goto(base + path, {waitUntil: 'load'});
-          await tab.evaluate(() => document.fonts.ready);
-        }
-        await look(tab, name, width, act);
+await each(JOBS, async ([name, path, act]) => {
+  const tab = await browser.newPage({viewport: {width: WIDTHS[0], height: 900}});
+  await tab.route(/\/examples(-wasm)?\//, route => route.abort());
+  if (args.css) await tab.route(/\/site\.css/, route => route.fulfill({contentType: 'text/css', body: fs.readFileSync(args.css, 'utf8')}));
+  try {
+    for (const width of WIDTHS) {
+      // What opens over a page is opened anew in each window.
+      if (act || width === WIDTHS[0]) {
+        await tab.setViewportSize({width, height: 900});
+        await tab.goto(base + path, {waitUntil: 'load'});
+        await tab.evaluate(() => document.fonts.ready);
       }
-    } catch (error) {
-      faults.set('error: ' + name, new Map([[error.message.split('\n')[0], [name]]]));
+      await look(tab, name, width, act);
     }
-    await tab.close();
+  } catch (error) {
+    faults.set('error: ' + name, new Map([[error.message.split('\n')[0], [name]]]));
   }
-}));
+  await tab.close();
+});
 await browser.close();
 for (const [key, ways] of [...faults].sort()) {
   console.log(key);

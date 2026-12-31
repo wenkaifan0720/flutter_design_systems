@@ -6,6 +6,5 @@
     "onChanged",
     "labelText",
     "helperText"
-  ],
-  "keyboardNote": "Tab reaches the chosen answer; the arrow keys move to the next and choose it."
+  ]
 }

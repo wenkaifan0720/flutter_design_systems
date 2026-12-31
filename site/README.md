@@ -34,6 +34,15 @@ and says which it built on: check a release's previews on that build, before it 
 
 ## Put it live
 
+First, on the build that goes live, open every page as a reader does, some 3,700. GitHub's run opens each component's
+page in one design system and listens to the examples of the others, so this alone sees an error of a page in one of them:
+
+```sh
+node site/tool/preview_errors_test.mjs --every
+```
+
+It takes about 40 minutes; `--share 1/4` does a quarter.
+
 The live site is the `gh-pages` branch. `bash site/tool/pages.sh <commit message file>` makes its next commit from
 `build/site/` and prints the push. It replaces `docs/` and keeps the live build's scripts and drawing engine beside the
 new ones, for readers whose browser still has a page from before the push; the next build takes them away. A browser

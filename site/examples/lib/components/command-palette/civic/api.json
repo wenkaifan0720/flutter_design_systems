@@ -7,6 +7,5 @@
       "labelText": "The label of the search field."
     },
     "hintText"
-  ],
-  "keyboardNote": "Type to narrow the list; the up and down arrows move through it, Enter runs the command and Escape closes the palette."
+  ]
 }

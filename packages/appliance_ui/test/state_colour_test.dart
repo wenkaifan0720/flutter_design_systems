@@ -459,12 +459,14 @@ final _parts = <_Part>[
     'Calendar.day',
     {WidgetState.disabled},
     (disabled, error) => ApplianceCalendar(
-      controller: RawCalendarController(
-        firstDate: DateTime(2026, 6),
-        lastDate: DateTime(2026, 6, 30),
-        initialMonth: DateTime(2026, 6),
-        currentDate: DateTime(2026, 6, 8),
-        selectable: (v) => !disabled || v.day != 17,
+      controller: _forThisTest(
+        RawCalendarController(
+          firstDate: DateTime(2026, 6),
+          lastDate: DateTime(2026, 6, 30),
+          initialMonth: DateTime(2026, 6),
+          currentDate: DateTime(2026, 6, 8),
+          selectable: (v) => !disabled || v.day != 17,
+        ),
       ),
     ),
   ),
@@ -532,6 +534,12 @@ Future<Uint8List> _draw(
       image.dispose();
     }
   }))!;
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {

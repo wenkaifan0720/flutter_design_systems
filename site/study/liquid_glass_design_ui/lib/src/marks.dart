@@ -184,6 +184,12 @@ class _SignKey extends StatelessWidget implements _OnBar {
   Widget build(BuildContext context) {
     if (_InBar.of(context)) return GlassButtonGroup(items: [item(context)]);
     final desk = GlassSizes.isDesktopOf(context), quiet = sign == StudioSign.more || sign == StudioSign.close || sign == StudioSign.talks;
+    // Beside the search it is glass as the field and the field's cross are, and as high.
+    if (sign == StudioSign.filters && !desk) {
+      final (count, said) = badge ?? (0, label);
+      final key = GlassButton.round(diameter: 48, onPressed: onPressed, semanticLabel: count > 0 ? said : label, icon: Icon(_icon, size: 20));
+      return GlassBadge(count: count, semanticLabel: '', child: key);
+    }
     final key = _PlainKey(
       _icon,
       label: switch (badge) {
@@ -214,6 +220,20 @@ class _SignKey extends StatelessWidget implements _OnBar {
 
   /// How much of its size a sign leaves free at its end.
   static const _bearings = {StudioSign.talks: .06, StudioSign.edit: .16};
+}
+
+/// The dots of a page's bar: their menu comes out of the key's own glass.
+class _MoreKey extends StatelessWidget implements _OnBar {
+  const _MoreKey(this.label, {required this.items});
+
+  final String label;
+  final List<GlassMenuItem> items;
+
+  @override
+  GlassBarItem item(BuildContext context) => GlassBarItem.menu(icon: Icon(_signs[StudioSign.more]), semanticLabel: label, menu: items);
+
+  @override
+  Widget build(BuildContext context) => GlassButtonGroup(items: [item(context)]);
 }
 
 /// A sign in the accent, or in grey, with no glass under it, for a key inside the page: paler while it is held.

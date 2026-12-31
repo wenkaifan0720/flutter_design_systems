@@ -16,6 +16,6 @@ Use Out or In to change the zoom by ten percentage points. The current value app
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the group. In some design systems the arrow keys then go from button to button, in others Tab does. Enter or Space presses the one with the focus.
+- **Keyboard and focus.** In most design systems Tab goes from button to button. In the others the group is one Tab stop, and the arrow keys do. Enter or Space presses the one with the focus.
 - **Screen readers.** Each button is read with a name of its own. Give one that only shows a sign, such as a plus, a name too.
-- **Direction and type.** The first button stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The first button is at the reading start, on the right in right-to-left text.

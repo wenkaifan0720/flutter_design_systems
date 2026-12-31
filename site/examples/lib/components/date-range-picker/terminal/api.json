@@ -6,8 +6,5 @@
     "lastDate",
     "onChanged",
     "namedRanges"
-  ],
-  "keyboardNote": {
-    "book-dates": "Open Stay with Enter. Use the arrows and Enter to choose the arrival date, then the departure date."
-  }
+  ]
 }

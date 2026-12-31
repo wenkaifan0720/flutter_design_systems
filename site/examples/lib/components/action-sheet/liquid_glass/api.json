@@ -1,6 +1,6 @@
 {
   "widget": "GlassConfirmationDialog",
-  "keyboardNote": "As on iOS, it comes out of the button and shows no Cancel: a tap beside it, Escape or the system's back put it away.",
+  "keyboardNote": "As on iOS, it opens from the button and has no Cancel: a tap outside, Escape or the system’s back closes it.",
   "parameters": [
     "open",
     "onOpenChanged",

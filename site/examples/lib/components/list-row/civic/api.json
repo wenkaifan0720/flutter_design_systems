@@ -14,5 +14,5 @@
     "style",
     "focusNode"
   ],
-  "keyboardNote": "{civic} exposes the whole row as a link. Press Enter to change the message’s read status."
+  "keyboardNote": "Civic makes the whole row a link."
 }

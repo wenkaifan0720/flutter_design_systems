@@ -10,10 +10,11 @@ NothingFace _faceOf(WidgetTester tester, Finder part) => tester
     .face;
 
 void main() {
-  Widget field() => NothingTextField(
-    labelText: 'Name',
-    controller: TextEditingController(text: 'Field guide'),
-  );
+  Widget field() {
+    final words = TextEditingController(text: 'Field guide');
+    addTearDown(words.dispose);
+    return NothingTextField(labelText: 'Name', controller: words);
+  }
 
   testWidgets('a dialog has its title at the start and its buttons at the '
       'end', (tester) async {

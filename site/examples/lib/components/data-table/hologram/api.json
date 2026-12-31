@@ -8,6 +8,5 @@
     "sortedHint",
     "style",
     "detailBuilder"
-  ],
-  "keyboardNote": "A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last."
+  ]
 }

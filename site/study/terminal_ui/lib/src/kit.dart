@@ -844,17 +844,18 @@ class _TerminalKit extends StudioKit {
     required ValueChanged<T> onChanged,
   }) {
     if (open) {
-      return TermFieldset(
-        labelText: label,
-        children: [
-          for (final (option, name) in options)
-            TermRadio<T>(
-              value: option,
-              groupValue: value,
-              label: Text(name),
-              onChanged: (v) => onChanged(v!),
-            ),
-        ],
+      return RadioGroup<T>(
+        groupValue: value,
+        onChanged: (v) => onChanged(v!),
+        child: RawRadioGroupTraversal<T>(
+          child: TermFieldset(
+            labelText: label,
+            children: [
+              for (final (option, name) in options)
+                TermRadio<T>(value: option, label: Text(name)),
+            ],
+          ),
+        ),
       );
     }
     final names = {for (final (value, name) in options) value: name};

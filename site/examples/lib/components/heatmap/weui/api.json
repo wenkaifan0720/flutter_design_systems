@@ -14,6 +14,5 @@
     "interaction",
     "onActiveCellChanged",
     "onShowTable"
-  ],
-  "keyboardNote": "The higher the value, the stronger the green. A cell without a value is an empty outline."
+  ]
 }

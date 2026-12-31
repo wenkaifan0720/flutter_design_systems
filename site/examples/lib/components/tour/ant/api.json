@@ -7,6 +7,5 @@
     "onFinish",
     "onSkip",
     "child"
-  ],
-  "keyboardNote": "The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour."
+  ]
 }
