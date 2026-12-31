@@ -138,11 +138,11 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
   const url = exampleUrl(item, top), build = url.split('#')[0];
   const move = to => tab.evaluate(hash => { location.hash = hash; }, to);
   const specimen = `[flt-semantics-identifier="specimen-${look}-${page}/${example}"]`;
-  await tab.setViewportSize({width, height});
   // A toast is the app's, not its example's, and would stand over the next one.
   if (at.opened === 'toast') at.build = null;
   if (at.build !== build) {
     await tab.goto('about:blank');
+    await tab.setViewportSize({width, height});
     await tab.goto(url);
     at.build = build;
     at.opened = null;
@@ -159,6 +159,8 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
       await tab.waitForFunction(() => document.querySelector('flutter-view').textContent.includes('Example not found') ||
         document.querySelector('flutter-view [aria-label*="Example not found"]'));
     }
+    // Only now, as a menu that stands open closes when its window changes.
+    await tab.setViewportSize({width, height});
     await move(url.split('#')[1]);
   }
   await tab.waitForSelector(specimen, {state: 'attached'});
