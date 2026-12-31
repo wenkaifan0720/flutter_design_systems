@@ -10,6 +10,5 @@
     "semanticSummary",
     "onActivePointChanged",
     "emptyLabel"
-  ],
-  "keyboardNote": "The point nearest the pointer lights up and a tag reads it. The arrow keys move the pick."
+  ]
 }

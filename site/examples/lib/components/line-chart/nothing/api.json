@@ -10,6 +10,5 @@
     "xAxis",
     "formatX",
     "yIncludesZero"
-  ],
-  "keyboardNote": "Point at the chart to pick a point: it gets a dot in the accent and its value shows beside it. The arrow keys move from point to point."
+  ]
 }

@@ -13,6 +13,5 @@
     "semanticSummary",
     "interaction",
     "onShowTable"
-  ],
-  "keyboardNote": "Point at the chart to pick the nearest point and read its values."
+  ]
 }

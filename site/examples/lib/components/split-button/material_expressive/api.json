@@ -5,6 +5,5 @@
     "onPressed",
     "menu",
     "menuLabel"
-  ],
-  "keyboardNote": "Open Save options to choose a format. Escape closes the menu and returns focus to Save options."
+  ]
 }

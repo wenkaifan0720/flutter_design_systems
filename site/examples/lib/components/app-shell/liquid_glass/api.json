@@ -1,6 +1,6 @@
 {
   "widget": "GlassTabBar",
-  "keyboardNote": "Liquid Glass has no scaffold: a page under a tab bar of glass, as an iPhone app is laid out.",
+  "keyboardNote": "Liquid Glass has no app shell. The example is a page with a glass tab bar over its lower end, as in an iPhone app.",
   "parameters": [
     "tabs",
     "index",

@@ -12,6 +12,5 @@
     "onChangeStart",
     "onChangeEnd",
     "style"
-  ],
-  "keyboardNote": "The arrow keys step it (Right and Up raise it; Left raises it right to left), Page Up and Page Down move a long tick, Home and End go to its ends."
+  ]
 }

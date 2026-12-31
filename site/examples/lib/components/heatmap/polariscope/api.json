@@ -8,6 +8,5 @@
     "min",
     "max",
     "formatValue"
-  ],
-  "keyboardNote": "Cells are printed in five steps of the key ink; the picked cell presses the plate. A missing value is an empty outline."
+  ]
 }

@@ -10,5 +10,5 @@
     "helperText",
     "required"
   ],
-  "keyboardNote": "`NothingSelect.pill` is a button instead of a field, for what a list shows or how it is sorted. The chosen item is a pill with a tick before its words."
+  "keyboardNote": "`NothingSelect.pill` is a button in place of a field, for what a list shows or how it is sorted."
 }

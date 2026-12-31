@@ -5,5 +5,5 @@
     "semanticLabel",
     "style"
   ],
-  "keyboardNote": "`HologramKbd.shortcut` sets a whole shortcut's keys in a row, said as one shortcut."
+  "keyboardNote": "`HologramKbd.shortcut` shows all keys of a shortcut in a row, and a screen reader reads them as one."
 }

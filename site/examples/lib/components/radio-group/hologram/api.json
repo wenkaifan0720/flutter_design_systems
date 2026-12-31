@@ -7,6 +7,5 @@
     "semanticLabel",
     "direction",
     "isError"
-  ],
-  "keyboardNote": "The group is one tab stop: the arrow keys move the choice, wrapping at the ends."
+  ]
 }

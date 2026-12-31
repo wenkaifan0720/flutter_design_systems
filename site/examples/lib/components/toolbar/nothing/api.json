@@ -7,5 +7,5 @@
     "overflowBuilder",
     "framed"
   ],
-  "keyboardNote": "Each toggle is a `NothingIconButton` with `isSelected`. One that is on is filled."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `isSelected`."
 }

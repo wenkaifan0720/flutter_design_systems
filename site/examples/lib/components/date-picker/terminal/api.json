@@ -5,6 +5,5 @@
     "firstDate",
     "lastDate",
     "onChanged"
-  ],
-  "keyboardNote": "Open the field with Enter. The arrows move through dates, Enter chooses the focused day, and Escape closes the calendar."
+  ]
 }

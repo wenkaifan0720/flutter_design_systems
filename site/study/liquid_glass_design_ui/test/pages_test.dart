@@ -5,6 +5,7 @@ void main() => checkPages(
   app: stint,
   sleeps: true,
   loadFonts: loadFaces,
+  filterStopsUnless: 'the options are rows with a checkmark, each a button',
   fieldInset: const {402: (12, 'Messages\' own stands 28 from an iPhone\'s sides, its cards and its talk 16')},
   roles: (width) => width < 1024 ? _touch : _mac,
   // `look_test.dart` holds what stands under the bar to the middle of its page.

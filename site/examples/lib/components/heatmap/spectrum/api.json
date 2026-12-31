@@ -8,6 +8,5 @@
     "min",
     "max",
     "valueFormat"
-  ],
-  "keyboardNote": "Point at a cell to read its value."
+  ]
 }

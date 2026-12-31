@@ -752,15 +752,20 @@ class _ExpressiveKit extends StudioKit {
   }) => open
       ? _Labelled(
           label,
-          run([
-            for (final (option, name) in options)
-              ExpressiveChip.filter(
-                Text(name),
-                morph: true,
-                selected: option == value,
-                onPressed: () => onChanged(option),
-              ),
-          ]),
+          StintOneChoice<T>(
+            value: value,
+            options: options,
+            onChanged: onChanged,
+            button: (option, name, focusNode) => ExpressiveChip.filter(
+              Text(name),
+              morph: true,
+              selected: option == value,
+              focusNode: focusNode,
+              onPressed: () => onChanged(option),
+            ),
+            layout: run,
+          ),
+          role: SemanticsRole.radioGroup,
         )
       : type
       ? _Seeks<T>(

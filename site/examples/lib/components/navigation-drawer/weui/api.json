@@ -8,5 +8,5 @@
     "header",
     "footer"
   ],
-  "keyboardNote": "WeUI has no part of its own for this: a `WeNavigationRail` stands in a `WeSideSheet`."
+  "keyboardNote": "WeUI has no drawer. The example is a `WeNavigationRail` in a `WeSideSheet`."
 }

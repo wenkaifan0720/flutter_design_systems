@@ -11,7 +11,7 @@
     "thickness",
     "semanticLabel"
   ],
-  "keyboardNote": "Use `AntMeter` for the parts of one whole and `AntProgress` for a single share.",
+  "keyboardNote": "Use `AntMeter` for the shares of one whole and `AntProgress` for a single share.",
   "also": [
     {
       "widget": "AntProgress",

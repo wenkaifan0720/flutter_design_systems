@@ -5,5 +5,5 @@
     "onChanged",
     "mode"
   ],
-  "keyboardNote": "Choose Done to apply the time or Escape to dismiss."
+  "keyboardNote": "Done applies the time, and Escape leaves it as it was."
 }

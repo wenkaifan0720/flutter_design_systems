@@ -10,6 +10,5 @@
     "alwaysUse24HourFormat",
     "semanticLabel",
     "style"
-  ],
-  "keyboardNote": "Up and Down step the segment the keys are on, Left and Right move to the segment beside it, and typing figures fills it and moves on."
+  ]
 }

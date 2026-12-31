@@ -6,6 +6,5 @@
     "barrierDismissible",
     "isAlert",
     "semanticLabel"
-  ],
-  "keyboardNote": "Its buttons are the cells at its foot. Escape closes it, and the focus returns to the button that opened it."
+  ]
 }

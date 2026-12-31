@@ -3,6 +3,5 @@
   "parameters": [
     "menus",
     "semanticLabel"
-  ],
-  "keyboardNote": "Arrows move along the bar and through an open menu; each item is a `StreamlineMenuEntry` with `onPressed`, an optional `shortcut` and `isDestructiveAction`."
+  ]
 }

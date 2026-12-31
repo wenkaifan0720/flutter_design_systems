@@ -8,5 +8,5 @@
     "onAction",
     "title"
   ],
-  "keyboardNote": "Retro Desktop shows one notice window at a time. Saving again replaces the previous confirmation."
+  "keyboardNote": "Retro Desktop shows one toast at a time: a new one takes the place of the one before."
 }
