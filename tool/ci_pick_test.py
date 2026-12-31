@@ -19,7 +19,7 @@ class Pick(unittest.TestCase):
         jobs = self.everything.jobs()
         self.all = {job['label']: True for job in jobs['packages']} | {
             'API docs': True, 'Archives': True,
-            'Shaders ahead in WebKit (3.47.0)': True, 'Shaders ahead in WebKit (latest stable)': True} | {
+            ci_pick.IN_WEBKIT: True} | {
             begin + job['name']: True for matrix, begin in ci_pick.DOCS.items() for job in jobs[matrix]}
 
     def pick(self, runs, changed, calls=None):
@@ -130,9 +130,8 @@ class Pick(unittest.TestCase):
         self.assertEqual(self.jobs['published'], 'liquid_glass_design_ui')
 
     def test_a_check_in_webkit_comes_back_when_it_was_red_or_its_files_changed(self):
-        latest = 'Shaders ahead in WebKit (latest stable)'
-        self.pick([(NEW, {**self.all, latest: False}), (OLD, self.all)], {})
-        self.assertEqual(self.jobs['webkit'], [''])
+        self.pick([(NEW, {**self.all, ci_pick.IN_WEBKIT: False}), (OLD, self.all)], {})
+        self.assertEqual(self.jobs['webkit'], ['3.47.0'])
         self.pick([(NEW, self.all)], {NEW: ['packages/liquid_glass_design_ui/lib/a.dart']})
         self.assertEqual(self.jobs['webkit'], ['3.47.0'])
 
@@ -160,6 +159,15 @@ class Pick(unittest.TestCase):
         for file in ['packages/gloss_ui/test/a_test.dart', 'packages/gloss_ui/CHANGELOG.md', 'packages/gloss_ui/README.md']:
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((self.docs, self.stint), ([], []), file)
+
+    def test_the_site_is_built_with_the_previews_of_what_runs(self):
+        changed = {NEW: ['packages/gloss_ui/lib/src/a.dart', 'packages/clay_ui/lib/src/a.dart']}
+        self.pick([(NEW, self.all)], changed)
+        self.assertEqual(self.jobs['apps'], '--looks clay,gloss')
+        self.pick([(NEW, {**self.all, f'Docs examples fit their frames and log no errors (1/{ci_pick.EXAMPLES})': False})], changed)
+        self.assertEqual((len(self.docs), self.jobs['apps']), (2, ''))
+        self.pick([(NEW, self.all)], {NEW: ['site/tool/generate.dart']})
+        self.assertEqual(self.jobs['apps'], '')
 
     def test_its_pages_run_until_they_are_green(self):
         changed = {OLD: ['packages/gloss_ui/lib/src/a.dart']}
@@ -200,7 +208,7 @@ class Pick(unittest.TestCase):
         self.assertFalse([job['label'] for job in jobs['packages'] if job['tests'] or job['files'] or ', ' in job['label']])
         self.assertEqual(jobs['published'].split(), sorted(self.repository.published))
         self.assertEqual([len(jobs['previews']), len(jobs['stint']), len(jobs['webkit'])],
-                         [ci_pick.EXAMPLES + 2, ci_pick.STINT, 2])
+                         [ci_pick.EXAMPLES + 2, ci_pick.STINT, 1])
 
 
 def of_core(label):

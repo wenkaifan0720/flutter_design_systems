@@ -5,7 +5,8 @@
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
                                 "packages" is every package without them, "site" the whole documentation and every
                                 edition: the two halves of a run of everything, but for the tests named below.
-                                "published" is only what pub.dev makes of every package, its API docs and its archive.
+                                "published" is only what pub.dev makes of every package, its API docs and its archive, and
+                                Liquid Glass's shaders in WebKit on the latest Flutter.
   By hand with packages=untested  what has not passed yet with the code it has now, and what was red the last time. A
                                 package runs again if its own folder has changed. If only ui_core or ui_core_test has, they,
                                 the skill's samples and three design systems run, every package is analyzed, and in the
@@ -17,7 +18,7 @@
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
-                                the latest Flutter; otherwise that runs before a release and when its files change.
+                                the latest Flutter; otherwise that runs before a release alone, with "published".
 
 Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
 value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
@@ -81,6 +82,9 @@ LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'p
 # In how many parts the browser checks of the documentation's examples run.
 EXAMPLES = 8
 
+# Up to so many design systems, the documentation is built with their previews alone.
+FEW = 8
+
 # In how many parts Stint's tests run, those of every edition.
 STINT = 15
 
@@ -94,8 +98,6 @@ PICTURES = ':(exclude,glob)packages/*/screenshots/**'
 # What the documentation and Stint are built from.
 SITE = ['site', 'packages', 'pubspec.yaml', PICTURES, ':(exclude,glob)packages/*/test/**',
         ':(exclude,glob)packages/*/CHANGELOG.md', ':(exclude,glob)packages/*/lib/fix_data/**']
-# What Liquid Glass sets between Flutter's engine and WebGL, and the shaders it does that for.
-AHEAD = re.compile(r'packages/liquid_glass_design_ui/(assets/programs_ahead\.js$|lib/src/ahead\w*\.dart$|shaders/)')
 CORE = re.compile(r'(packages/ui_core(_test)?|tool/ui_core_review)/')
 
 # For packages=untested: what of ui_core and ui_core_test no other package reads, what no tool and no API docs read of a
@@ -104,11 +106,12 @@ CORE_ALONE = re.compile(r'packages/ui_core(_test)?/((test|example|doc)/|[^/]+\.m
 UNREAD = re.compile(r'packages/[^/]+/(screenshots/|CHANGELOG\.md$)|\.github/workflows/ci\.yaml$|tool/ci_pick\.py$')
 TESTS = re.compile(r'packages/[^/]+/(example/)?test/')
 CORE_LIB = 'packages/ui_core/lib/'
-IN_WEBKIT = 'Shaders ahead in WebKit ({})'
+IN_WEBKIT = 'Shaders ahead in WebKit (3.47.0)'
 ON_THIS_CORE = 'Every package on this ui_core'
 
 # What the names of the jobs of the documentation and of Stint begin with, by their matrices.
 DOCS = {'previews': 'Docs ', 'stint': 'Stint, '}
+PAGES = 'pages of '
 # The tests of the documentation's examples are a group of Stint's, and take two jobs.
 THE_EXAMPLES = 'the examples'
 OF_EXAMPLES = re.compile(r'site/examples/test/(?!stint_)\w+_test\.dart$|packages/ui_core_test/lib/')
@@ -164,7 +167,7 @@ class Pick:
 
     def everything(self):
         self.packages.update(self.repository.folders)
-        self.site = self.newest = True
+        self.site = True
 
     def named(self, names):
         for name in names:
@@ -174,6 +177,7 @@ class Pick:
                 self.packages.update(self.repository.folders)
             elif name == 'published':
                 self.published.update(self.repository.published)
+                self.newest = True
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.whole.add(name)
@@ -205,7 +209,6 @@ class Pick:
                     self.site = True
             elif member and member[2] in folders:
                 self.packages.add(member[2])
-                self.newest = self.newest or bool(AHEAD.match(file))
             elif member and os.path.exists(os.path.join(ROOT, member[0], 'pubspec.yaml')):
                 sys.exit(f'{member[0]} is not in the workspace, so nothing here would test it. Add it to pubspec.yaml.')
             if CORE.match(file):
@@ -241,7 +244,7 @@ class Pick:
                              'files': '--only ' + ','.join(file for name in names for file in sorted(self.some[name])),
                              'tests': '--exclude-tags sweep'})
         systems = self.repository.systems
-        previews, stint = [], []
+        previews, stint, apps = [], [], ''
         if self.site:
             # The browser checks share the design systems themselves, by how long each takes.
             previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
@@ -251,6 +254,8 @@ class Pick:
             stint = [{'name': f'every look ({part}/{STINT})', 'run': f'--part {part}/{STINT}'} for part in range(1, STINT + 1)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
+            # The site is built with the previews and the Stint of these alone.
+            apps = '--looks ' + ','.join(chosen) if len(chosen) <= FEW else ''
             for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4)):
                 # Frosted's examples take as long as those of twelve others (site/tool/browser_check.mjs).
                 parts = 3 if 'frosted' in some else 1
@@ -264,12 +269,14 @@ class Pick:
             parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
             stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
                       'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
-        # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
-        webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
+        # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only weekly and before a release.
+        weekly = self.newest and self.site
+        webkit = ['3.47.0'] * (weekly or 'liquid_glass_design_ui' in self.packages) + [''] * self.newest
         webkit = webkit if self.webkit is None else self.webkit
         published = sorted((self.packages | self.published if self.docs is None else self.docs) & self.repository.published)
-        return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'stint': stint, 'webkit': webkit,
-                'analysis': self.analysis and not self.packages >= set(self.repository.folders), **self.of_site}
+        return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'apps': apps, 'stint': stint,
+                'webkit': webkit, 'analysis': self.analysis and not self.packages >= set(self.repository.folders),
+                **self.of_site}
 
 
 def together(some, folders):
@@ -433,12 +440,18 @@ class Untested:
         pick.analysis = other_core and self.asked(ON_THIS_CORE, reads_core)
         pick.docs = self.published()
         shaders = 'packages/liquid_glass_design_ui/'
-        pick.webkit = [version for version, reads in [
-            ('3.47.0', lambda file: file.startswith(shaders) and not UNREAD.match(file) and not TESTS.match(file)),
-            ('', AHEAD.match)] if self.asked(IN_WEBKIT.format(version or 'latest stable'), reads)]
+        # The latest Flutter tells nothing of this code; "published" has it, before a release.
+        pick.webkit = ['3.47.0'] * self.asked(
+            IN_WEBKIT, lambda file: file.startswith(shaders) and not UNREAD.match(file) and not TESTS.match(file))
         whole = Pick(self.repository)
         whole.site = True
         pick.of_site = {matrix: self.site_jobs(matrix, whole.jobs()[matrix]) for matrix in DOCS}
+        # With the previews of a few design systems alone, if every job is for the pages of some.
+        some = Pick(self.repository)
+        some.systems = {system for job in pick.of_site['previews'] if job['name'].startswith(PAGES)
+                        for system in job['name'].removeprefix(PAGES).split(' (')[0].split(', ')}
+        some = some.jobs()
+        pick.of_site['apps'] = some['apps'] if some['previews'] == pick.of_site['previews'] else ''
 
     def site_jobs(self, matrix, jobs):
         """Those of [jobs], which are all of a [matrix] of the documentation or Stint, that no run has passed or the last one
@@ -479,7 +492,7 @@ class Untested:
             if whole <= set(jobs):
                 return False
             here = [green for job, green in jobs.items() if job.startswith(DOCS[matrix]) and
-                    name in job.removeprefix(DOCS[matrix]).removeprefix('pages of ').split(' (')[0].split(', ')]
+                    name in job.removeprefix(DOCS[matrix]).removeprefix(PAGES).split(' (')[0].split(', ')]
             if here:
                 return not all(here)
         return True
@@ -643,7 +656,6 @@ def main():
         pick.everything() if files is None else pick.changed(files)
         pick.packages = untested(pick.repository, pick.packages, short=True)
         pick.analysis = pick.analysis and 'ui_core' in pick.packages
-        pick.newest = pick.newest and 'liquid_glass_design_ui' in pick.packages
         pick.site = pick.site and not site_tested(pick.repository)
 
     jobs = pick.jobs()
