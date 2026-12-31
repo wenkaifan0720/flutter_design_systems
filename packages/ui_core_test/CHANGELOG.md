@@ -1,3 +1,16 @@
+## 2.14.0
+
+### Added
+
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
+- `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them.
+
+### Changed
+
+- `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
+
 ## 2.13.0
 
 ### Added

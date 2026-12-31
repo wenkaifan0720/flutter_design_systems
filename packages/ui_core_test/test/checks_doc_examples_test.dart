@@ -25,10 +25,12 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
+import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/select_keys.dart';
 import 'package:ui_core_test/shader_pixels.dart';
 import 'package:ui_core_test/sheet.dart';
+import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
@@ -36,6 +38,7 @@ import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/tooltip.dart';
+import 'package:ui_core_test/typed_letters.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core_test/whole_numbers.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1107,6 +1110,101 @@ void _selectKeys() {
   );
 }
 
+/// A button with a menu.
+class PlannerMenu extends StatelessWidget {
+  /// A menu.
+  const PlannerMenu({super.key, required this.label, required this.items});
+
+  /// The button's name.
+  final String label;
+
+  /// The items, each with what it does.
+  final List<(String, VoidCallback)> items;
+
+  @override
+  Widget build(BuildContext context) => Text(label);
+}
+
+/// The typed_letters library's example.
+void _typedLetters() {
+  testTypedLetters(
+    app: (home) => PlannerApp(home: home),
+    menu: (items, onChosen) => PlannerMenu(
+      label: 'Sort',
+      items: [for (final item in items) (item, () => onChosen(item))],
+    ),
+  );
+}
+
+/// A slider.
+class PlannerSlider extends StatelessWidget {
+  /// A slider.
+  const PlannerSlider({
+    super.key,
+    required this.value,
+    required this.max,
+    required this.divisions,
+    required this.onChanged,
+  });
+
+  /// The value.
+  final double value;
+
+  /// The largest value.
+  final double max;
+
+  /// How many steps it has.
+  final int divisions;
+
+  /// Told of a new value.
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text('$value of $max');
+}
+
+/// The slider_keys library's example.
+void _sliderKeys() {
+  testSliderKeys(
+    app: (home) => PlannerApp(home: home),
+    slider: (value, onChanged) => PlannerSlider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      onChanged: onChanged,
+    ),
+  );
+}
+
+/// A list whose rows can be moved.
+class PlannerReorderableList extends StatelessWidget {
+  /// A list.
+  const PlannerReorderableList({
+    super.key,
+    required this.items,
+    required this.onReorder,
+  });
+
+  /// The rows.
+  final List<String> items;
+
+  /// Told of a moved row.
+  final void Function(int from, int to) onReorder;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(children: [for (final item in items) Text(item)]);
+}
+
+/// The row_actions library's example.
+void _rowMoves() {
+  testRowMoves(
+    app: (home) => PlannerApp(home: home),
+    list: (items, onReorder) =>
+        PlannerReorderableList(items: items, onReorder: onReorder),
+  );
+}
+
 /// A step of a [PlannerBreadcrumb].
 class PlannerCrumb {
   /// A step.
@@ -1663,6 +1761,9 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_typedLetters, isNotNull);
+    expect(_sliderKeys, isNotNull);
+    expect(_rowMoves, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);
