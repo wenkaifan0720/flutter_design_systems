@@ -159,6 +159,61 @@ void main() {
     }
   });
 
+  // A title that grows by lines but ends at Return, as Reminders' and Stint's.
+  testWidgets('from a field of several lines that Return ends', (t) async {
+    final title = FocusNode();
+    addTearDown(title.dispose);
+    await t.pumpWidget(
+      stage(
+        GlassSizes.desktop(
+          child: Overlay.wrap(
+            child: GlassSheet(
+              open: true,
+              onOpenChanged: (_) {},
+              content: (context) => Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GlassTextField(
+                    focusNode: title,
+                    maxLines: null,
+                    textInputAction: TextInputAction.done,
+                  ),
+                  GlassButton(
+                    isDefaultAction: true,
+                    onPressed: () => done.add('create'),
+                    child: const Text('Create'),
+                  ),
+                ],
+              ),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    title.requestFocus();
+    await t.pumpAndSettle();
+    await key(t, enter);
+    expect(done, ['create']);
+  });
+
+  testWidgets('not with Command, Control or Option', (t) async {
+    await t.pumpWidget(sheet());
+    await t.pumpAndSettle();
+    await on(t, 'title');
+    for (final held in [
+      LogicalKeyboardKey.metaLeft,
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.altLeft,
+    ]) {
+      await t.sendKeyDownEvent(held);
+      await key(t, enter);
+      await t.sendKeyUpEvent(held);
+      expect(done, isEmpty, reason: held.debugName);
+    }
+  });
+
   testWidgets('not while a word is composed', (t) async {
     final title = TextEditingController();
     addTearDown(title.dispose);

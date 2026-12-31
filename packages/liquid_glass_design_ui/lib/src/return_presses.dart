@@ -6,8 +6,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Lets Return press one button of a sheet, a popover or an alert wherever the keyboard is in it, as the default button on a Mac and on an
-/// iPad with a keyboard: on another button too, which Space presses, and in a field of one line ([ReturnField]). In a field of several lines
-/// Return starts a line, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
+/// iPad with a keyboard: on another button too, which Space presses, and in a field ([ReturnField]). In one where Return starts
+/// a line it does that, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
 /// there the return key of the keyboard on the screen is told as a real one.
 ///
 /// The button is the last [ReturnButton] in [child]. In an alert Return does [press], as Apple's always presses the answer it suggests: also from
@@ -99,6 +99,11 @@ class _ReturnPressesState extends State<ReturnPresses> {
     }
     if (event is! KeyRepeatEvent) _answered = false;
     if (event is KeyUpEvent) return KeyEventResult.ignored;
+    // With another key it isn't the default button's.
+    final keys = HardwareKeyboard.instance;
+    if (keys.isMetaPressed || keys.isControlPressed || keys.isAltPressed) {
+      return KeyEventResult.ignored;
+    }
     final press = _press, at = FocusManager.instance.primaryFocus?.context;
     // Return in a popover that lies over a sheet is the popover's.
     if (press == null ||
@@ -109,7 +114,7 @@ class _ReturnPressesState extends State<ReturnPresses> {
         when !text.widget.readOnly) {
       final field = at.getInheritedWidgetOfExactType<ReturnField>(),
           composing = text.textEditingValue.composing;
-      if (text.widget.maxLines != 1 ||
+      if (_startsLine(text.widget) ||
           composing.isValid && !composing.isCollapsed ||
           (field?.keeps ?? false) ||
           widget.press == null &&
@@ -131,6 +136,14 @@ class _ReturnPressesState extends State<ReturnPresses> {
     }
     return KeyEventResult.handled;
   }
+
+  // Whether Return starts a line in [field], as [EditableText] has it: not in a title that grows and yet ends at Return.
+  static bool _startsLine(EditableText field) =>
+      (field.textInputAction ??
+          (field.keyboardType == TextInputType.multiline
+              ? TextInputAction.newline
+              : TextInputAction.done)) ==
+      TextInputAction.newline;
 
   @override
   Widget build(BuildContext context) => _Presses(

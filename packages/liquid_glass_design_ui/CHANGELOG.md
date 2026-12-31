@@ -11,8 +11,8 @@
   that button. It only closed the popover.
 - **With a Mac's sizes a click beside a `GlassSheet` leaves the sheet open**, as on a Mac, so give it a button that closes it. Escape and
   Command-Period still close it, and with `dismissible: true` a click beside it does as well.
-- **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field of one
-  line, as the default button on a Mac and on an iPad with a keyboard. A field with an `onSubmitted` of its own keeps Return, and in a browser on a
+- **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field, as
+  the default button on a Mac and on an iPad with a keyboard. Where Return starts a line in the field it does that. A field with an `onSubmitted` of its own keeps Return, and in a browser on a
   phone or a tablet every field does, where the return key of the keyboard on the screen can't be told from a real one.
 - **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
   number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
