@@ -31,9 +31,8 @@ import 'src/internal/opened.dart';
 /// [oneWidth] returns whether all toasts have the same width in a window, such
 /// as `(window) => window < 600` for a bar across a phone.
 ///
-/// [showWithoutAction] shows a toast with a message alone. With it, the test
-/// also checks that such a toast has as much room after its text as before its
-/// first part, an icon for instance.
+/// With [showWithoutAction], for a toast with a message alone, it also checks
+/// that the room after the text is that before the first part, such as an icon.
 void testToast({
   required Widget Function(Widget home) app,
   required void Function(BuildContext context, String message, String action)
