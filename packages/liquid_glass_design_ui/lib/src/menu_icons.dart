@@ -9,7 +9,7 @@ import 'menu_item.dart';
 import 'menu_panels.dart' show largeWords;
 import 'row_picture.dart';
 import 'rows.dart';
-import 'tone.dart' show ColourOnGlass;
+import 'tone.dart' show ColourOnGlass, Toned;
 
 /// Gives what a menu's row shows its ink: the menu's own [ink], or red where it destroys something, whose shade follows the glass; fainter
 /// while the row is [off].
@@ -299,15 +299,18 @@ class MenuHeading extends StatelessWidget {
           top: math.max(0, (wide ? 5.16 : .75) + more),
           bottom: math.max(0, (wide ? 5.34 : 9.55) + more),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: wide ? 12 : 13,
-            height: wide ? 16 / 12 : 18 / 13,
-            leadingDistribution: TextLeadingDistribution.even,
-            fontWeight: FontWeight.w500,
-            decoration: TextDecoration.none,
-          ).merge(grey),
+        child: Toned(
+          on: true,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: wide ? 12 : 13,
+              height: wide ? 16 / 12 : 18 / 13,
+              leadingDistribution: TextLeadingDistribution.even,
+              fontWeight: FontWeight.w500,
+              decoration: TextDecoration.none,
+            ).merge(grey),
+          ),
         ),
       ),
     );

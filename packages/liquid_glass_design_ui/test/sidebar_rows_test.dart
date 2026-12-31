@@ -98,6 +98,73 @@ void main() {
     return (t.getRect(box), (shape.borderRadius as BorderRadius).topLeft.x);
   }
 
+  testWidgets('the chosen place on a Mac is flat, in the blue of a Mac', (
+    t,
+  ) async {
+    Future<Color?> fill({
+      Brightness brightness = Brightness.light,
+      GlassAccent? accent,
+      bool mac = true,
+    }) async {
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: MediaQueryData(size: size, platformBrightness: brightness),
+            child: GlassScope(
+              accent: accent,
+              child: _sized(
+                mac,
+                const GlassSidebar<int>(
+                  value: 0,
+                  sections: [
+                    GlassSidebarSection(
+                      items: [
+                        GlassSidebarItem(
+                          value: 0,
+                          icon: _Glyph(),
+                          label: Text('Today'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final box = find
+          .ancestor(
+            of: find.text('Today'),
+            matching: find.byWidgetPredicate(
+              (w) =>
+                  w is DecoratedBox &&
+                  w.decoration is ShapeDecoration &&
+                  (w.decoration as ShapeDecoration).shape
+                      is RoundedRectangleBorder,
+            ),
+          )
+          .first;
+      return (t.widget<DecoratedBox>(box).decoration as ShapeDecoration).color;
+    }
+
+    expect(await fill(), const Color(0xFF0070F5));
+    expect(await fill(brightness: Brightness.dark), const Color(0xFF007AFF));
+    // An app's own accent as it is, in the dark too.
+    const pink = GlassAccent(
+      light: Color(0xFFE0383E),
+      dark: Color(0xFFFF5257),
+      highContrastLight: Color(0xFFC00010),
+      highContrastDark: Color(0xFFFF8088),
+    );
+    expect(await fill(accent: pink), pink.light);
+    expect(await fill(brightness: Brightness.dark, accent: pink), pink.dark);
+    // On an iPad a colour of the column behind it.
+    expect(await fill(mac: false), isNull);
+  });
+
   // The size and weight [text] is set in.
   (double, FontWeight) words(WidgetTester t, String text) {
     final style = t

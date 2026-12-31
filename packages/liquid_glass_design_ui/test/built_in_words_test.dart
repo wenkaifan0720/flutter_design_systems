@@ -71,6 +71,7 @@ void main() {
     w.nextResult,
     w.replaceAll,
     w.resultOf('3', '14'),
+    w.tabs('4'),
   ];
 
   testWidgets('every language of ui_core has words of its own', (t) async {

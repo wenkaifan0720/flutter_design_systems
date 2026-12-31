@@ -12,6 +12,10 @@
 - `RawPressAction` is the action for a control that you build with a `FocusableActionDetector` of your own: Space or
   Enter presses it once, however long the key is held.
 - `RawStepButtons` round the plus and the minus of a stepper lets them go on while the key is held.
+- `RawListIndex`: an index of letters at a list's side, as in a phone's contacts. A touch on a letter shows its section at once, and a finger
+  that slides along the letters goes from section to section. A screen reader finds one control that goes to the next section or back.
+- `RawSliverList`: rows of any height in a `CustomScrollView` that can be left and entered anywhere without the rows in between being built,
+  and the sections for a `RawListIndex`. A design system's own list extends `RenderRawSliverList`.
 
 ### Fixed
 

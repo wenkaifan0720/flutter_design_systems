@@ -75,6 +75,22 @@
   end, as Apple's.
 - **New: the skill has a page on forms and one on components of your own**, each with a whole example. The second says how a control the package
   doesn't have is made of its glass and answers a finger, a mouse and the keys as the others do.
+- **The second line of a menu's row has its grey from the first moment.** It was too dark while the menu opened, in the dark too dim, and jumped to
+  its right grey as the menu came to rest.
+- **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
+  a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
+  away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
+  and with a Mac's sizes there is none, as on a Mac.
+- **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
+  sooner on a phone. A page that came to rest there kept the large title over the Back button. The two titles also fade as Apple's do, the large
+  one twice as fast as before.
+- **New: `GlassTabBar.more`, for an app with more than five places.** With a `GlassMoreTab` a phone's bar shows the first four tabs and More, or with a
+  search the first three, search and More, as an iPhone's. The page More opens is your app's own: a list of the other tabs, which begin at
+  `GlassTabBar.shownOf`. The same list of tabs serves a `GlassTabBar.strip`. Without `more` every tab is in the bar, as before.
+- **With a Mac's sizes the chosen place of a sidebar is in a Mac's blue**, in the dark above all, where it was an iPad's much brighter one and white
+  words were hard to read on it. An app's own accent is as you give it. The chosen row of a `GlassTable`, a list and a `GlassTree` has the deeper blue
+  of a Mac's lists; it was reckoned from the iPhone's.
+- **A search opened in the tab bar before any other tab was chosen goes back to the tab the app started on.** It went back to the first.
 
 ## 1.3.0
 

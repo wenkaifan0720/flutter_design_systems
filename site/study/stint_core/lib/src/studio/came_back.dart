@@ -57,11 +57,19 @@ class _CameBackState extends State<CameBack> {
     if (!context.host.takesFocus(widget.row)) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      (widget.inCard
-              ? Focus.maybeOf(context, createDependency: false)
-              : _first(_round))
-          ?.requestFocus();
+      (widget.inCard ? _above(context) : _first(_round))?.requestFocus();
     });
+  }
+
+  // The control round the row. A card's menu may lie between, with parts of its
+  // own that hear keys and take no focus.
+  static FocusNode? _above(BuildContext context) {
+    var node = Focus.maybeOf(context, createDependency: false);
+    while (node != null && node is! FocusScopeNode) {
+      if (node.canRequestFocus && !node.skipTraversal) return node;
+      node = node.parent;
+    }
+    return null;
   }
 
   // The outermost control: the row itself, and not a button in it.

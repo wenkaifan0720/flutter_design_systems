@@ -961,6 +961,9 @@ abstract class RawWidgetsLocalizations {
   /// The label of the button for the account ("Profile and settings").
   String get profileAndSettingsLabel => 'Profile and settings';
 
+  /// The name of the index of letters at a list's side ("Section index").
+  String get sectionIndexLabel => 'Section index';
+
   /// Says that pulling further refreshes the list ("Pull to refresh").
   String get pullToRefreshLabel => 'Pull to refresh';
 
@@ -1632,6 +1635,10 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   @override
   String get profileAndSettingsLabel =>
       _translated?.profileAndSettingsLabel ?? 'Profile and settings';
+
+  @override
+  String get sectionIndexLabel =>
+      _translated?.sectionIndexLabel ?? 'Section index';
 
   @override
   String get pullToRefreshLabel =>
@@ -3562,6 +3569,10 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get profileAndSettingsLabel =>
       _word('profileAndSettingsLabel', super.profileAndSettingsLabel);
+
+  @override
+  String get sectionIndexLabel =>
+      _word('sectionIndexLabel', super.sectionIndexLabel);
 
   @override
   String get pullToRefreshLabel =>

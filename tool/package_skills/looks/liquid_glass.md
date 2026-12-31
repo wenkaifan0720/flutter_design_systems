@@ -302,6 +302,7 @@ class _WalksPageState extends State<WalksPage> {
 | Two or more sections of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
 | The app's 2 to 5 main places | `GlassTabBar` at a phone's foot, `GlassSidebar` in a wide window | `GlassSegmentedControl` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
+| More than five main places on a phone | `GlassTabBar` with `more: GlassMoreTab(…)`: it shows four tabs and More, which opens a page of yours that lists the tabs from `GlassTabBar.shownOf` on | six tabs or more in the bar |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
@@ -330,7 +331,8 @@ Each rule has a way to check it.
 7. **Panes of one bar have one height.** *Check: they stand on one middle line, and no fine control lies on a large pane of
    its own.*
 8. **Rows are plain in a long list.** Glass over a page costs a little each frame; hundreds of rows are a
-   `GlassSliverListSection`. *Check: the only button in the row of a list is a
+   `GlassSliverListSection`. Sorted by name and longer than a few screens, its groups have an `indexLabel` and their rows
+   no chevron. *Check: the only button in the row of a list is a
    `GlassButton.plain`.*
 9. **A width for reading.** A page of several parts is at most 1200 wide, a form or one list 760, in the middle of the room
    the sidebar leaves. *Check at 1440 and 2560.*
@@ -396,6 +398,7 @@ textStyle: const TextStyle(fontFamily: 'Roboto'),
 ### Rows and forms
 - GlassRowAccessory: The arrow or the tick at the end of a row.
 - GlassSliverListSection: A group for hundreds of rows.
+- GlassListIndex: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel.
 - GlassStepper: A count to step up and down.
 - GlassHoldToConfirm: A button that fills while it is held, for what can't be undone.
 

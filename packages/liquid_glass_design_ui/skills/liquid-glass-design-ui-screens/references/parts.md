@@ -9,7 +9,7 @@ All in [app-and-page.md](parts/app-and-page.md).
 - `GlassApp`: The app itself: the page's colour under the glass, page motion, toasts. Takes `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification` and 22 more.
 - `GlassPageRoute`: Pushes a page. Needs `builder`. Takes `from`, `pageColor`, `settings`, `maintainState`, `fullscreenDialog`, `requestFocus`.
 - `GlassBarRoom`: A page under a bar, told how far down it starts. Needs `bar`, `builder`.
-- `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
+- `GlassTabBar`: The app's places at a phone's foot. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 - `GlassSplitView`: A sidebar, a list and a page beside each other, for a wide window. Needs `sidebar`, `detail`. Takes `content`, `columns`, `onColumnsChanged`, `showSidebarLabel`, `hideSidebarLabel`, `backLabel`, `sidebarWidth`, `minSidebarWidth` and 2 more.
 - `GlassSidebar`: The app's places down the side of a wide window. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
 - `GlassList`: Groups one under another, scrolling, on the grouped page colour. Needs `children`. Takes `background`, `controller`, `padding`, `shrinkWrap`, `brightness`.
@@ -53,7 +53,8 @@ All in [bars.md](parts/bars.md).
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 - `GlassRowAccessory`: The arrow or the tick at the end of a row.
-- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `margin`, `brightness`.
+- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `margin`, `brightness`.
+- `GlassListIndex`: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel. Needs `child`. Takes `padding`, `brightness`.
 - `GlassStepper`: A count to step up and down. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `semanticFormatterCallback`, `brightness`.
 - `GlassHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `size`, `isDestructiveAction`, `onError`, `brightness`.
 
@@ -121,7 +122,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 ## Navigation
 
 - [App bar](parts/app-bar.md), `GlassNavigationBar`: An app bar names the current page and holds its main actions. Use it at the top of a page, for its title and one or two actions, such as Save. Takes `title`, `subtitle`, `titleMenu`, `rename`, `leading`, `trailing`, `large`, `titleInRow` and 12 more.
-- [Bottom navigation bar](parts/navigation-bar.md), `GlassTabBar`: A bottom navigation bar keeps the main places of an app within reach of the thumb. Use it on a phone, for three to five places. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
+- [Bottom navigation bar](parts/navigation-bar.md), `GlassTabBar`: A bottom navigation bar keeps the main places of an app within reach of the thumb. Use it on a phone, for three to five places. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 - [Navigation rail](parts/navigation-rail.md), `GlassTabBar.rail`: A navigation rail keeps the main places of an app in a narrow column at the side. Use it on a wide window, for three to seven places with short names. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `leading`, `trailing`, `shape`.
 - [Navigation drawer](parts/navigation-drawer.md), `GlassSidebar`: A navigation drawer lists the places of an app at the side, with room for full names. Use it for many places, or places in groups. Needs `sections`, `value`. Takes `title`, `onChanged`, `actions`, `brightness`.
 - [Tabs](parts/tabs.md), `GlassSegmentedControl`: Tabs switch between the sections of one page. Use them for sections people look at one at a time, each with content of its own. Needs `value`, `onChanged`, `children`. Takes `color`, `trackColor`, `brightness`, `tabs`, `disabledChildren`.
@@ -131,14 +132,14 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Page indicator dots](parts/page-dots.md), `GlassPageDots`: Page dots show how many pages a short series has, and which is in view. Use them below a few pages people swipe through. Needs `count`, `index`. Takes `onChanged`, `background`, `color`, `currentColor`, `brightness`.
 - [Menu bar](parts/menu-bar.md), `GlassMenuBar`: A menu bar holds all the commands of an app in a row of named menus. Use it on a desktop, for an app with many commands, such as an editor. Needs `menus`, `child`. Takes `appName`, `brightness`.
 - [Command palette](parts/command-palette.md), `showGlassCommandPalette`: A command palette finds a command by its name and runs it. Use it for people who use an app every day and keep their hands on the keyboard. First `context`, without its name. Needs `commands`. Takes `hintText`, `emptyText`, `brightness`.
-- [App shell](parts/app-shell.md), `GlassTabBar`: An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one. Use it around the whole app, so that each place keeps its page while people move between them. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 2 more.
+- [App shell](parts/app-shell.md), `GlassTabBar`: An app shell holds the main places of an app and shows the navigation that fits the window: a bar on a phone, a rail or a sidebar on a wider one. Use it around the whole app, so that each place keeps its page while people move between them. Needs `tabs`, `index`, `onChanged`. Takes `onChosenAgain`, `kind`, `brightness`, `color`, `tint`, `controller`, `shrinksOnScroll`, `backOnScrollUp` and 3 more.
 
 ## Containers
 
 - [Card](parts/card.md), `GlassCard`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `onPressed`, `enabled`, `padding`, `shape`, `shadow`, `brightness`.
 - [List row](parts/list-row.md), `GlassListRow`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `subtitle`, `additionalInfo`, `badge`, `trailing`, `accessory`, `role`, `onTap` and 3 more.
-- [Grouped list](parts/grouped-list.md), `GlassListSection`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `margin`, `brightness`.
-- [Section header](parts/section-header.md), `GlassListSection`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `margin`, `brightness`.
+- [Grouped list](parts/grouped-list.md), `GlassListSection`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `indexLabel`, `margin`, `brightness`.
+- [Section header](parts/section-header.md), `GlassListSection`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `indexLabel`, `margin`, `brightness`.
 - [Disclosure](parts/disclosure.md), `GlassDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Accordion](parts/accordion.md), `GlassDisclosure`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `enabled`, `background`, `controller` and 1 more.

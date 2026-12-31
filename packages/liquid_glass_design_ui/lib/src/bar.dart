@@ -2707,13 +2707,26 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     });
   }
 
-  // How far the small title has come in place of the large one. It comes in .33 s once the large title has gone under the buttons, and goes
-  // back as quickly (from 10 to 98 % of its ink in .33 s, the page at 65 points; gone in .15 to .4 s). In the row of the buttons the one
-  // fades into the other in .25 s, quickly at first (half way after .08 s, nine tenths after .18 s, both ways).
+  // How far the small title has come in place of the large one. In the row of the buttons the one fades into the other in .25 s, quickly at
+  // first (half way after .08 s, nine tenths after .18 s, both ways).
   late final _small = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 330),
     value: widget.large ? 0 : 1,
+  );
+
+  // Measured on Apple's, under a slow finger: under the buttons the large title is gone in .16 s and back in .17, evenly. The small one comes on
+  // a spring, half after .11 s and nine tenths after .25, and goes more slowly, half after .2 s and nine tenths after .45.
+  static const _comes = Duration(milliseconds: 400),
+      _goes = Duration(milliseconds: 700);
+  late final _smallUnder = CurvedAnimation(
+    parent: _small,
+    curve: const _Settles(),
+    reverseCurve: const _Settles().flipped,
+  );
+  late final _largeUnder = CurvedAnimation(
+    parent: _small,
+    curve: const Interval(0, .16 / .4, curve: Curves.easeInOut),
+    reverseCurve: const Interval(0, .17 / .7, curve: Curves.easeInOut).flipped,
   );
   late final _smallInRow = CurvedAnimation(
     parent: _small,
@@ -2721,8 +2734,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     reverseCurve: Curves.easeIn,
   );
 
-  // How much of the small title there is to see.
-  Animation<double> get _smallSeen => _inRow ? _smallInRow : _small;
+  // How much of the small title there is to see, and how much of the large one there isn't.
+  Animation<double> get _smallSeen => _inRow ? _smallInRow : _smallUnder;
+  Animation<double> get _largeGone => _inRow ? _smallInRow : _largeUnder;
 
   // How far a bar that hides on scroll has gone, from 0 there to 1 away. Under a finger it goes with the page; otherwise, and once let go of, it
   // goes in .18 s and comes back in .25 s (Apple's: gone 11 frames after it starts, back in 15). Whether it is away, as the page's
@@ -2796,7 +2810,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   bool get _isSmall =>
       !widget.large ||
-      (_inRow ? !widget.hidesOnScroll && _at > _stays : _at >= _largeHigh);
+      (_inRow ? !widget.hidesOnScroll && _at > _stays : _at > _largeRoom - .5);
+
+  // How far a page goes until it stands under the bar without the large title. Apple's is small there, as after a touch on the first letter of a
+  // list's index.
+  double _largeRoom = GlassNavigationBar.largeHeight - 10;
 
   // Whether the large title stands in the row of the buttons.
   bool get _inRow => widget.large && widget.titleInRow;
@@ -2954,6 +2972,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     _within.dispose();
     _titleKeys.dispose();
     _smallInRow.dispose();
+    _smallUnder.dispose();
+    _largeUnder.dispose();
     _small.dispose();
     _folding.dispose();
     super.dispose();
@@ -2975,7 +2995,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             _small.status == AnimationStatus.completed)) {
       return;
     }
-    _small.duration = Duration(milliseconds: _inRow ? 250 : 330);
+    const inRow = Duration(milliseconds: 250);
+    _small
+      ..duration = _inRow ? inRow : _comes
+      ..reverseDuration = _inRow ? inRow : _goes;
     if (!mounted || Moves.of(context) == Moves.none) {
       _small.value = small ? 1 : 0;
     } else {
@@ -3095,6 +3118,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
               (widget.subtitle != null
                   ? GlassNavigationBar._largeSubOf(context)
                   : 0);
+    _largeRoom = _inRow ? 0 : _largeHigh - (pad ? 0 : 10);
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     _page
       ?..down = _high
@@ -3711,7 +3735,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             ),
           ),
           child: FadeTransition(
-            opacity: ReverseAnimation(_smallSeen),
+            opacity: ReverseAnimation(_largeGone),
             child: words,
           ),
         ),
@@ -4334,6 +4358,15 @@ class _RenderEnds extends RenderProxyBox {
   }
 }
 
+// A spring without a swing, from 0 to 1.
+class _Settles extends Curve {
+  const _Settles();
+
+  @override
+  double transformInternal(double t) =>
+      (1 - (1 + 6 * t) * math.exp(-6 * t)) / (1 - 7 * math.exp(-6));
+}
+
 // Measured on Apple's, in the light and with Reduce Motion alike: a list goes up the bar's 54 points on this spring, .7 past them, and comes back
 // down from one picture to the next. It keeps its place in the page, scrolled or not.
 class _Rises extends Curve {
@@ -4382,12 +4415,16 @@ class GlassBarRoom extends StatefulWidget {
 class UnderBar extends InheritedWidget {
   const UnderBar._({
     required this.covers,
+    required this.reaches,
     required State room,
     required super.child,
   }) : _room = room as _GlassBarRoomState;
 
   /// How far down the bar reaches over a page that has scrolled.
   final double covers;
+
+  /// The same with what stays under the bar there: a search field, its scopes, a find bar.
+  final double reaches;
 
   final _GlassBarRoomState _room;
 
@@ -4406,7 +4443,8 @@ class UnderBar extends InheritedWidget {
   void ask(double room) => _room._strip(room);
 
   @override
-  bool updateShouldNotify(UnderBar old) => old.covers != covers;
+  bool updateShouldNotify(UnderBar old) =>
+      old.covers != covers || old.reaches != reaches;
 }
 
 class _GlassBarRoomState extends State<GlassBarRoom>
@@ -4440,7 +4478,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     if (_nothing != _found!.none) setState(() {});
   }
 
-  Widget _page(BuildContext context, double top) {
+  // [under]: what stays under the bar's buttons once the page has scrolled.
+  Widget _page(BuildContext context, double top, {double under = 0}) {
     _pageAt = context as Element;
     _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
     return NotificationListener<ScrollMetricsNotification>(
@@ -4451,6 +4490,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       child: UnderBar._(
         room: this,
         covers: _covers,
+        reaches: math.min(top, _covers + under) + _stripped,
         child: widget.builder(context, top + _stripped),
       ),
     );
@@ -4613,8 +4653,11 @@ class _GlassBarRoomState extends State<GlassBarRoom>
         children: [
           _there(
             bar,
-            (context, there) =>
-                _page(context, gone + (high - gone) * there + scopes),
+            (context, there) => _page(
+              context,
+              gone + (high - gone) * there + scopes,
+              under: scopes,
+            ),
           ),
           Positioned(
             left: 0,
@@ -4688,7 +4731,15 @@ class _GlassBarRoomState extends State<GlassBarRoom>
                 }
                 final rest = gone + (high + field.out - gone) * there,
                     top = used + field.whole + field.scopes;
-                return _page(context, rest + (top - rest) * field.rise);
+                return _page(
+                  context,
+                  rest + (top - rest) * field.rise,
+                  under: field.searching
+                      ? double.infinity
+                      : field.stays
+                      ? field.whole
+                      : 0,
+                );
               },
             ),
           ),

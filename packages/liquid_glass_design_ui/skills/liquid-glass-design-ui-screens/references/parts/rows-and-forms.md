@@ -17,8 +17,19 @@ A group for hundreds of rows.
 - `required List<T> items`: The items, in order.
 - `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row, mostly a `GlassListRow`.
 - `Object Function(T)? keyOf`: Tells items apart as they come and go; the item itself when null.
+- `String? indexLabel`: Its letter in the `GlassListIndex` around the scroll view, as a `GlassListSection.indexLabel`.
 - `EdgeInsetsGeometry? margin`: The room beside the rows, as a `GlassListSection`'s.
 - `Brightness? brightness`: Light or dark; null follows the platform.
+
+## `GlassListIndex`
+
+The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel.
+
+`GlassListIndex(…)`
+
+- `EdgeInsetsGeometry? padding`: The room at the top and the bottom of `child` that bars take, which the letters keep clear of: what the list itself leaves there, such as the `top` of a `GlassBarRoom`.
+- `Brightness? brightness`: Light or dark; null follows the platform.
+- `required Widget child`: The scroll view.
 
 ## `GlassStepper`
 

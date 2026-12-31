@@ -136,6 +136,7 @@ export 'src/key_cap.dart' show GlassKeyCap, GlassShortcut;
 export 'src/keyboard_toolbar.dart' show GlassKeyboardToolbar;
 export 'src/laws.dart' show GlassKind;
 export 'src/link.dart' show GlassLink, GlassLinkSpan;
+export 'src/list_index.dart' show GlassListIndex;
 export 'src/lists.dart'
     show
         GlassBadge,
@@ -235,7 +236,12 @@ export 'src/text_styles.dart' show GlassTextStyles;
 export 'src/tone.dart' show DefaultGlassTextTone, GlassTextTone;
 export 'src/tones.dart' show GlassAccent;
 export 'src/tab_bar.dart'
-    show GlassAccessoryPlace, GlassSearchTab, GlassTab, GlassTabBar;
+    show
+        GlassAccessoryPlace,
+        GlassMoreTab,
+        GlassSearchTab,
+        GlassTab,
+        GlassTabBar;
 export 'src/tag.dart' show GlassTag;
 export 'src/tag_input.dart' show GlassTagInput;
 export 'src/toolbar_search.dart' show GlassToolbarSearch;

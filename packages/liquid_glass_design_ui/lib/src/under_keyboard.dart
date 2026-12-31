@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawSliverList;
 
 /// Where what lies on a sheet ends at an on-screen keyboard, and how far the sheet itself goes on under that.
 abstract interface class KeyboardRoom implements RenderBox {
@@ -21,6 +22,7 @@ class KeyboardList extends ListView {
     super.shrinkWrap,
     super.children,
     this.ground,
+    this.indexLabels = const {},
   });
 
   /// Of the rows that [itemBuilder] makes.
@@ -34,10 +36,19 @@ class KeyboardList extends ListView {
     super.itemCount,
     required super.itemBuilder,
   }) : ground = null,
+       indexLabels = const {},
        super.builder();
 
   /// What it lies on, drawn on with it.
   final Color? ground;
+
+  /// The letters of its children in the index around it, by their place. With one of them a child far away is gone to without those between.
+  final Map<int, String> indexLabels;
+
+  @override
+  Widget buildChildLayout(BuildContext context) => indexLabels.isEmpty
+      ? super.buildChildLayout(context)
+      : RawSliverList(delegate: childrenDelegate, indexLabels: indexLabels);
 
   @override
   Widget buildViewport(

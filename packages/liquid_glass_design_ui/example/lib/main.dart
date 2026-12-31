@@ -13,12 +13,14 @@ import 'bars.dart';
 import 'fields.dart';
 import 'find.dart';
 import 'charts.dart';
+import 'members.dart';
 import 'people.dart';
 import 'previews.dart';
 import 'search.dart';
 import 'styles.dart';
 import 'joins.dart';
 import 'merging.dart';
+import 'more.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -86,9 +88,11 @@ class _DemoState extends State<Demo> {
       _styles = StylesPage.addressed,
       _search = SearchPage.addressed,
       _find = FindPage.addressed,
+      _members = MembersPage.addressed,
       _previews = PreviewsPage.addressed,
       _joins = JoinsPage.addressed,
-      _merging = MergingPage.addressed;
+      _merging = MergingPage.addressed,
+      _eight = MorePage.addressed;
   bool _people = false;
 
   // The style of the gallery's glass: the link's `glass`, or Apple's.
@@ -238,6 +242,11 @@ class _DemoState extends State<Demo> {
         onPressed: () => setState(() => _find = true),
       ),
       GlassMenuItem(
+        label: 'Members, by letter',
+        icon: const MembersIcon(),
+        onPressed: () => setState(() => _members = true),
+      ),
+      GlassMenuItem(
         label: 'Hold something',
         icon: const PreviewsIcon(),
         onPressed: () => setState(() => _previews = true),
@@ -251,6 +260,11 @@ class _DemoState extends State<Demo> {
         label: 'People and messages',
         icon: const PeopleIcon(),
         onPressed: () => setState(() => _people = true),
+      ),
+      GlassMenuItem(
+        label: 'Eight tabs',
+        icon: const MoreIcon(),
+        onPressed: () => setState(() => _eight = true),
       ),
       GlassMenuItem(
         label: 'All parts',
@@ -330,6 +344,12 @@ class _DemoState extends State<Demo> {
           onClose: () => setState(() => _find = false),
         );
       }
+      if (_members) {
+        return MembersPage(
+          brightness: _brightness,
+          onClose: () => setState(() => _members = false),
+        );
+      }
       if (_previews) {
         return PreviewsPage(
           brightness: _brightness,
@@ -341,6 +361,12 @@ class _DemoState extends State<Demo> {
           brightness: _brightness,
           style: _style,
           onClose: () => setState(() => _merging = false),
+        );
+      }
+      if (_eight) {
+        return MorePage(
+          brightness: _brightness,
+          onClose: () => setState(() => _eight = false),
         );
       }
       if (_joins) {
