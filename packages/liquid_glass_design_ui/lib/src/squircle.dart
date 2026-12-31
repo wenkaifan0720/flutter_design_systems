@@ -66,7 +66,9 @@ abstract final class Squircle {
   ///
   /// That is [box] itself, but for one that is rounder at one side than at the other, as a sheet on a phone is. For that Skia has no shader. It
   /// is cut in two steps instead, to one box for each side, which goes on past the other side.
-  static List<ui.RRect> parts(ui.RRect box) {
+  static List<ui.RRect> parts(ui.RRect of) {
+    // Corners too large for the box shrink by its own sides. Those of the boxes made here are longer.
+    final box = of.scaleRadii();
     final ui.RRect(tlRadius: a, trRadius: b, blRadius: c, brRadius: d) = box;
     ui.RRect past(
       ui.Radius r,
@@ -614,7 +616,8 @@ class _ToCircle extends OutlinedBorder {
 ///
 /// A browser paints whatever is cut along Flutter's own on the processor, in every frame. Here it cuts to plain round corners of the same radius,
 /// which the graphics chip does by itself. What is cut comes past the corner by a sixtieth of the radius at most, less than half a point on a
-/// card. In an app for a phone or a desktop it is Flutter's own.
+/// card. A side without a round corner is cut at a whole pixel there, unless [clipBehavior] asks for a layer. In an app for a phone or a desktop
+/// it is Flutter's own.
 ///
 /// ```dart
 /// GlassClipRSuperellipse(
@@ -680,6 +683,9 @@ class _Rounded extends CustomClipper<RRect> {
   @override
   bool shouldReclip(_Rounded old) =>
       old.of.runtimeType != of.runtimeType || of.shouldReclip(old.of);
+
+  /// The box round what it leaves, in one of [size].
+  Rect around(Size size) => of.getClip(size).outerRect;
 }
 
 /// A [ClipRRect] that a browser draws in the steps of [Squircle.parts].
@@ -718,6 +724,20 @@ class _RenderRoundClip extends RenderClipRRect {
   void dispose() {
     _cut.clear();
     super.dispose();
+  }
+
+  // A ClipRSuperellipse with a clipper takes a touch in the whole box round what that leaves, a ClipRRect only within its corners.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    final own = clipper;
+    if (own is! _Rounded) return super.hitTest(result, position: position);
+    if (!size.contains(position) ||
+        !own.around(size).contains(position) ||
+        !hitTestChildren(result, position: position)) {
+      return false;
+    }
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 
   @override
@@ -763,6 +783,9 @@ class RoundCut {
     void step(int i, PaintingContext context, Offset offset) {
       if (i == parts.length) return painter(context, offset);
       final part = parts[i], had = _layers[i].layer;
+      // A layer that is asked for holds what is painted, so the last step makes it. A square one is cut hard all the same.
+      final layered = clipBehavior == Clip.antiAliasWithSaveLayer,
+          how = layered && i < parts.length - 1 ? Clip.antiAlias : clipBehavior;
       void inner(PaintingContext context, Offset offset) =>
           step(i + 1, context, offset);
       _layers[i].layer = part.isRect
@@ -771,6 +794,7 @@ class RoundCut {
               offset,
               part.outerRect,
               inner,
+              clipBehavior: how == Clip.antiAlias ? Clip.hardEdge : how,
               oldLayer: had is ClipRectLayer ? had : null,
             )
           : context.pushClipRRect(
@@ -779,7 +803,7 @@ class RoundCut {
               part.outerRect,
               part,
               inner,
-              clipBehavior: clipBehavior,
+              clipBehavior: how,
               oldLayer: had is ClipRRectLayer ? had : null,
             );
     }

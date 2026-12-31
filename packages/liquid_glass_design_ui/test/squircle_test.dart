@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' show PictureRecorder;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/src/squircle.dart';
@@ -93,6 +94,36 @@ class _Boxes implements Canvas {
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+// A round box well inside.
+class _Inset extends CustomClipper<RSuperellipse> {
+  const _Inset();
+
+  @override
+  RSuperellipse getClip(Size size) => RSuperellipse.fromRectAndRadius(
+    (Offset.zero & size).deflate(12),
+    const Radius.circular(30),
+  );
+
+  @override
+  bool shouldReclip(_Inset old) => false;
+}
+
+// Blue, with a hole in the middle through all that it is painted on.
+class _Clears extends CustomPainter {
+  const _Clears();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas
+    ..drawRect(Offset.zero & size, Paint()..color = const Color(0xFF0000FF))
+    ..drawRect(
+      (Offset.zero & size).deflate(36),
+      Paint()..blendMode = BlendMode.clear,
+    );
+
+  @override
+  bool shouldRepaint(_Clears old) => false;
 }
 
 RSuperellipse _box(double wide, double high, double corner) =>
@@ -316,6 +347,145 @@ void main() {
     );
     expect(further, lessThan(130));
     expect(more, lessThan(8 * 26));
+  });
+
+  // What a widget shows on a red ground, 200 by 120.
+  Future<Uint8List> shown(WidgetTester t, Widget it) async {
+    final ground = GlobalKey();
+    t.view
+      ..physicalSize = const Size(200, 120)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(
+      RepaintBoundary(
+        key: ground,
+        child: ColoredBox(
+          color: const Color(0xFFFF0000),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Align(alignment: Alignment.topLeft, child: it),
+          ),
+        ),
+      ),
+    );
+    final of =
+        ground.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    return (await t.runAsync(() async {
+      final image = await of.toImage(), data = await image.toByteData();
+      image.dispose();
+      return data!.buffer.asUint8List();
+    }))!;
+  }
+
+  // Corners too large for their box, on every side, on one alone, and one beside none.
+  const large = {
+    'all round': BorderRadius.all(Radius.circular(80)),
+    'at the top': BorderRadius.vertical(top: Radius.circular(80)),
+    'at the foot': BorderRadius.vertical(bottom: Radius.circular(80)),
+    'most at the top': BorderRadius.vertical(
+      top: Radius.circular(80),
+      bottom: Radius.circular(20),
+    ),
+    'at the left': BorderRadius.horizontal(left: Radius.circular(150)),
+  };
+  for (final MapEntry(key: name, value: corners) in large.entries) {
+    testWidgets('squircle: corners too large $name shrink as Flutter\'s do', (
+      t,
+    ) async {
+      browser();
+      const card = SizedBox(
+        width: 200,
+        height: 40,
+        child: ColoredBox(color: Color(0xFF0000FF)),
+      );
+      final mine = await shown(
+        t,
+        GlassClipRSuperellipse(borderRadius: corners, child: card),
+      );
+      final flutters = await shown(
+        t,
+        ClipRRect(borderRadius: corners, child: card),
+      );
+      var most = 0;
+      for (var i = 0; i < mine.length; i++) {
+        most = math.max(most, (mine[i] - flutters[i]).abs());
+      }
+      // Of 255: it is cut in two steps, each of which smooths the edge.
+      expect(most, lessThan(32));
+    });
+  }
+
+  testWidgets('squircle: with a clipper of its own it takes a tap where '
+      'Flutter\'s does', (t) async {
+    browser();
+    final taken = <List<Offset>>[];
+    for (final make in [GlassClipRSuperellipse.new, ClipRSuperellipse.new]) {
+      final got = <Offset>[];
+      await t.pumpWidget(
+        Align(
+          alignment: Alignment.topLeft,
+          child: make(
+            clipper: const _Inset(),
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: (e) => got.add(e.position),
+              child: const SizedBox(width: 100, height: 100),
+            ),
+          ),
+        ),
+      );
+      for (var x = 2.0; x < 100; x += 6) {
+        for (var y = 2.0; y < 100; y += 6) {
+          await t.tapAt(Offset(x, y));
+        }
+      }
+      taken.add(got);
+    }
+    expect(taken.first, taken.last);
+    expect(taken.last, contains(const Offset(14, 14)));
+    expect(taken.last, isNot(contains(const Offset(8, 8))));
+  });
+
+  // A child that clears what is under it clears its own layer alone, if it has one.
+  testWidgets('squircle: what is cut has a layer of its own where one asks', (
+    t,
+  ) async {
+    browser();
+    for (final corners in [
+      BorderRadius.zero,
+      BorderRadius.circular(20),
+      const BorderRadius.vertical(top: Radius.circular(20)),
+      const BorderRadius.vertical(bottom: Radius.circular(20)),
+      const BorderRadius.horizontal(right: Radius.circular(20)),
+    ]) {
+      for (final how in Clip.values) {
+        const child = CustomPaint(painter: _Clears(), size: Size(120, 100));
+        final mine = await shown(
+          t,
+          GlassClipRSuperellipse(
+            borderRadius: corners,
+            clipBehavior: how,
+            child: child,
+          ),
+        );
+        final flutters = await shown(
+          t,
+          ClipRSuperellipse(
+            borderRadius: corners,
+            clipBehavior: how,
+            child: child,
+          ),
+        );
+        for (final (x, y) in [(60, 50), (60, 20), (30, 50), (160, 60)]) {
+          final i = (y * 200 + x) * 4;
+          expect(
+            mine.sublist(i, i + 4),
+            flutters.sublist(i, i + 4),
+            reason: '$corners, $how, at $x, $y',
+          );
+        }
+      }
+    }
   });
 
   // Skia has a shader for the blur of a box with round corners.
