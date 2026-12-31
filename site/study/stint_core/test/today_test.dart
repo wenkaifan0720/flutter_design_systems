@@ -72,6 +72,28 @@ void main() {
     },
   );
 
+  test('Undo of a deletion lets the timer on the task go on', () {
+    final before = c.data;
+    now = now.add(const Duration(minutes: 5));
+    final gone = c.deleteTasks(['ST-101', 'ST-102']);
+    expect(c.data.timer, isNull);
+    expect(c.data.entries.length, before.entries.length + 1);
+    now = now.add(const Duration(seconds: 4));
+    c.undoDelete(gone);
+    expect(c.data.timer, before.timer);
+    expect(c.data.entries, before.entries);
+    expect(c.data.tracked, before.tracked);
+    expect(c.data.activity.first, before.activity.first);
+
+    // The one that runs now goes on, and the time before stays logged.
+    final again = c.deleteTasks(['ST-101']);
+    c.track('ST-102');
+    c.undoDelete(again);
+    expect(c.data.timer?.taskId, 'ST-102');
+    expect(c.data.entries.length, before.entries.length + 1);
+    expect(c.data.tasks.map((t) => t.id), contains('ST-101'));
+  });
+
   test('plan, task filters, draft, roster and timesheet follow the same completion', () async {
     expect(c.todayTasks.any((t) => t.done), isTrue);
     expect(c.todayTasks.every((t) => t.due == studyToday), isTrue);
