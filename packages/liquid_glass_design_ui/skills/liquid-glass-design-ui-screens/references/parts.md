@@ -49,7 +49,8 @@ All in [bars.md](parts/bars.md).
 All in [rows-and-forms.md](parts/rows-and-forms.md).
 
 - `GlassRowAccessory`: The arrow or the tick at the end of a row.
-- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `margin`, `brightness`.
+- `GlassSliverListSection`: A group for hundreds of rows. Needs `items`, `itemBuilder`. Takes `header`, `footer`, `keyOf`, `indexLabel`, `margin`, `brightness`.
+- `GlassListIndex`: The letters at the side of a long list, which go to its groups. A GlassList has them by itself once its groups have an indexLabel. Needs `child`. Takes `padding`, `brightness`.
 - `GlassStepper`: A count to step up and down. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `semanticFormatterCallback`, `brightness`.
 - `GlassHoldToConfirm`: A button that fills while it is held, for what can't be undone. Needs `label`, `onConfirm`. Takes `duration`, `workingLabel`, `doneLabel`, `icon`, `size`, `isDestructiveAction`, `onError`, `brightness`.
 
@@ -133,8 +134,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 - [Card](parts/card.md), `GlassCard`: A card holds one subject and its actions, apart from the rest of the page. Use it for a subject that makes sense by itself, such as a note. Needs `child`. Takes `onPressed`, `enabled`, `padding`, `shape`, `shadow`, `brightness`.
 - [List row](parts/list-row.md), `GlassListRow`: A list row shows one item of a list: its name, and a second line where needed. Use it for items of the same kind, one below the other, such as messages. Needs `title`. Takes `leading`, `subtitle`, `additionalInfo`, `badge`, `trailing`, `accessory`, `role`, `onTap` and 3 more.
-- [Grouped list](parts/grouped-list.md), `GlassListSection`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `margin`, `brightness`.
-- [Section header](parts/section-header.md), `GlassListSection`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `margin`, `brightness`.
+- [Grouped list](parts/grouped-list.md), `GlassListSection`: A grouped list puts rows that belong together under one name. Use it for settings and other short lists. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `indexLabel`, `margin`, `brightness`.
+- [Section header](parts/section-header.md), `GlassListSection`: A section header names the part of the page below it. Use it where a page has several parts, such as the days of an agenda. Needs `children`. Takes `header`, `footer`, `expanded`, `onExpansionChanged`, `indexLabel`, `margin`, `brightness`.
 - [Disclosure](parts/disclosure.md), `GlassDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Accordion](parts/accordion.md), `GlassDisclosure`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `title`, `children`. Takes `initiallyExpanded`, `onExpansionChanged`, `controller`, `enabled`, `brightness`.
 - [Table](parts/table.md), `GlassTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `sortColumnIndex`, `sortAscending`, `selected`, `onSelectionChanged`, `multipleSelection`, `enabled`, `background`, `controller` and 1 more.
