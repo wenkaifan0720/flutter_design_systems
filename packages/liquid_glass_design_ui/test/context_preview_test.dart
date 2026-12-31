@@ -178,11 +178,11 @@ void main() {
     }))!;
     final finger = await t.startGesture(t.getCenter(held()));
     await t.pump();
-    // From half a second on it would open.
-    await t.pump(const Duration(milliseconds: 490));
+    // From .42 s on it would open.
+    await t.pump(const Duration(milliseconds: 410));
     await t.pump();
     expect(t.getRect(find.byType(GlassContextMenu)), place);
-    expect(t.getRect(held()).height, greaterThan(105));
+    expect(t.getRect(held()).height, greaterThan(104));
     expect(await under(), green);
     await finger.cancel();
     await t.pumpAndSettle();
@@ -753,12 +753,12 @@ void main() {
   }
 
   group('held', () {
-    testWidgets('opens when the finger goes after half a second', (t) async {
+    testWidgets('opens when the finger goes after .43 s', (t) async {
       await card(t);
       final finger = await t.startGesture(t.getCenter(held()));
-      await t.pump(const Duration(milliseconds: 600));
+      await t.pump(const Duration(milliseconds: 430));
       await finger.up();
-      await t.pump(const Duration(milliseconds: 100));
+      await t.pump(const Duration(milliseconds: 270));
       expect(find.text('Copy'), findsNothing);
       await t.pump(const Duration(milliseconds: 100));
       await t.pumpAndSettle();
@@ -769,7 +769,7 @@ void main() {
     testWidgets('does not when it goes before', (t) async {
       await card(t);
       final finger = await t.startGesture(t.getCenter(held()));
-      await t.pump(const Duration(milliseconds: 350));
+      await t.pump(const Duration(milliseconds: 400));
       await finger.up();
       await t.pump(const Duration(seconds: 1));
       await t.pumpAndSettle();

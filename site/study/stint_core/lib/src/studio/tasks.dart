@@ -367,7 +367,7 @@ class _BoardPage extends StatelessWidget {
                 ),
                 child: KeptList(
                   #board,
-                  child: kit.board(
+                  child: kit.boardWithMenus(
                     context,
                     label: w.tasks,
                     onOpen: host.open,
@@ -392,6 +392,7 @@ class _BoardPage extends StatelessWidget {
                         shown: crew.inStage(stage),
                       );
                     },
+                    choices: (task) => taskChoices(host, task),
                     card: TaskCard.new,
                   ),
                 ),
@@ -453,7 +454,18 @@ class _ListPage extends StatelessWidget {
                     context,
                     title: due?.name(w),
                     aside: due == null ? null : w.number(tasks.length),
-                    rows: [for (final task in tasks) TaskRow(host, task)],
+                    rows: [
+                      for (final task in tasks)
+                        if (c.selecting)
+                          TaskRow(host, task)
+                        else
+                          kit.heldInList(
+                            context,
+                            label: w.text(task.title),
+                            choices: taskChoices(host, task),
+                            child: TaskRow(host, task),
+                          ),
+                    ],
                   ),
                 ),
           ],

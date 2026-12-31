@@ -721,4 +721,37 @@ void main() {
       );
     }
   });
+
+  group('a page', () {
+    // 250 points at 600 a second, then still for so long, then gone: how far it went on.
+    Future<double> thrown(WidgetTester t, int still) async {
+      await pump(t, (_) => const SizedBox());
+      const from = Offset(200, 650);
+      final finger = await t.startGesture(from);
+      var now = Duration.zero;
+      for (var i = 1; i <= 25; i++) {
+        now += const Duration(milliseconds: 16);
+        await finger.moveTo(from - Offset(0, 10.0 * i), timeStamp: now);
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      final there = page.offset;
+      await t.pump(Duration(milliseconds: still));
+      await finger.up(timeStamp: now + Duration(milliseconds: still));
+      await t.pumpAndSettle();
+      return page.offset - there;
+    }
+
+    testWidgets(
+      'goes on when the finger stood still for a moment before it went',
+      (t) async {
+        final far = await thrown(t, 10);
+        expect(far, greaterThan(150));
+        page.jumpTo(0);
+        expect(await thrown(t, 100), closeTo(far, 5));
+        page.jumpTo(0);
+        expect(await thrown(t, 200), 0);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+  });
 }

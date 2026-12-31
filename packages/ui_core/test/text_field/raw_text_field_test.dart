@@ -43,6 +43,17 @@ TextEditingController _controller(String text) {
   return controller;
 }
 
+// Marks the word at [at]. On iOS a hold in a field that hasn't the focus only
+// puts the caret there.
+Future<void> _markWord(WidgetTester tester, Offset at) async {
+  if (defaultTargetPlatform != TargetPlatform.iOS) {
+    return tester.longPressAt(at);
+  }
+  await tester.tapAt(at);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tapAt(at);
+}
+
 void main() {
   final clipboard = MockClipboard();
 
@@ -532,9 +543,7 @@ void main() {
         ),
       );
       final field = find.byType(EditableText);
-      await tester.longPressAt(
-        tester.getTopRight(field) + const Offset(-30, 5),
-      );
+      await _markWord(tester, tester.getTopRight(field) + const Offset(-30, 5));
       await tester.pumpAndSettle();
       final words = RawWidgetsLocalizations.forLocale(const Locale('he'));
       // Cut comes first, at the start of the line: the right.
@@ -554,7 +563,8 @@ void main() {
           locale: const Locale('de'),
         ),
       );
-      await tester.longPressAt(
+      await _markWord(
+        tester,
         tester.getTopLeft(find.byType(EditableText)) + const Offset(10, 5),
       );
       await tester.pumpAndSettle();

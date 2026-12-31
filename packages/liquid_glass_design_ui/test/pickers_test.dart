@@ -2154,6 +2154,72 @@ void main() {
       },
     );
 
+    // A browser's window has no safe area at its foot. 667 is an iPhone SE, 722 an iPhone Air with Chrome's bars.
+    for (final window in const [
+      Size(320, 568),
+      Size(360, 568),
+      Size(375, 667),
+      Size(390, 680),
+      Size(420, 722),
+      // As a window on a desktop, higher than any phone.
+      Size(390, 1400),
+    ]) {
+      testWidgets(
+        'its sheet leaves room under the swatch, at ${window.width.round()} by ${window.height.round()}',
+        (t) async {
+          await ready(t, size: window);
+          await t.pumpWidget(
+            _on(
+              Overlay.wrap(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: GlassColorWell(
+                    value: const Color(0xFF339966),
+                    onChanged: (_) {},
+                    title: 'Accent',
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.tap(find.byType(GlassColorWell));
+          await t.pumpAndSettle();
+          final sheet = find
+                  .ancestor(
+                    of: find.byType(GlassColorPicker),
+                    matching: find.byType(SingleChildScrollView),
+                  )
+                  .first,
+              swatch = find.byWidgetPredicate(
+                (w) =>
+                    w is CustomPaint &&
+                    '${w.painter.runtimeType}' == '_ChosenPainter',
+              ),
+              position = t
+                  .state<ScrollableState>(
+                    find
+                        .descendant(
+                          of: sheet,
+                          matching: find.byType(Scrollable),
+                        )
+                        .first,
+                  )
+                  .position;
+          expect(t.getRect(sheet).top, greaterThanOrEqualTo(0));
+          expect(t.getRect(sheet).bottom, lessThanOrEqualTo(window.height));
+          // Higher where there is room, and only then does it scroll.
+          expect(position.maxScrollExtent > 0, window.height < 600);
+          await t.drag(find.text('OPACITY'), const Offset(0, -200));
+          await t.pumpAndSettle();
+          expect(
+            t.getRect(sheet).bottom - t.getRect(swatch).bottom,
+            // The sheet is drawn a little smaller than the screen is wide.
+            greaterThan(27),
+          );
+        },
+      );
+    }
+
     testWidgets(
       'a well that can\'t be used looks the same, opens nothing and is heard as not enabled',
       (t) async {

@@ -52,7 +52,7 @@ import 'squircle.dart';
 // Measured on Apple's context menus: where the menu comes, at the accessibility sizes, and beside the middle.
 /// Lifts [child] out of the page under a finger that rests on it, and shows a menu of [items] with it, as iOS shows a context menu.
 ///
-/// Under the finger [child] grows a little, with a shadow round it. Held for half a second it opens, also when the finger goes then: the page
+/// Under the finger [child] grows a little, with a shadow round it. Held for .42 s it opens, also when the finger goes after that: the page
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
@@ -147,11 +147,11 @@ class GlassContextMenu extends StatefulWidget {
 
 // Apple's, frame by frame (three holds): the tile starts to grow about .16 s after the finger comes down and is 1.075 of its size .65 s
 // after it (181 at 183 ms, 185 at 316, 189 at 450, 193 at 650), and lifts about .78 s after it (767, 781, 863 ms), also when the finger goes
-// at .6 s; when it goes at .35 s nothing opens. The page dims as under
+// before, from .43 s on; when it goes at .40 s it was a tap. The page dims as under
 // an alert, in about .2 s; the tile goes from the hold's size to 1.144 (206 of 180) in about .17 s. Closing, the tile goes all the way back
 // to its own size in about .18 s, a point short of it and back by .37 s, and the dim is gone in about .28 s.
-const _holds = Duration(milliseconds: 500),
-    _opens = Duration(milliseconds: 280),
+const _holds = Duration(milliseconds: 420),
+    _opens = Duration(milliseconds: 360),
     _press = 1.075;
 
 // The hold's growth: nothing for the first .16 s of the .65, then 1 - (1 - x)^1.3 of the rest, within half a point of Apple's.
@@ -392,7 +392,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           (widget.preview == null || Moves.of(context) == Moves.all);
       if (_away && _over.isShowing) _over.hide();
     });
-    if (_point == null) _left ??= Afterimage(overlay);
+    if (_point == null) _left ??= Afterimage(overlay, context);
     _run(1);
     _enter();
   }
@@ -558,17 +558,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (!_enabled || event is! KeyDownEvent) return KeyEventResult.ignored;
-    final keys = HardwareKeyboard.instance, key = event.logicalKey;
-    final shiftF10 =
-        key == LogicalKeyboardKey.f10 &&
-        keys.isShiftPressed &&
-        !keys.isControlPressed &&
-        !keys.isAltPressed &&
-        !keys.isMetaPressed;
-    if (key != LogicalKeyboardKey.contextMenu && !shiftF10) {
-      return KeyEventResult.ignored;
-    }
+    if (!_enabled || !_asksForMenu(event)) return KeyEventResult.ignored;
     _openFromKeys();
     return KeyEventResult.handled;
   }
@@ -827,6 +817,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           onKeyEvent: _key,
           child: region,
         );
+        if (MenuToldOutside._isRound(context)) return region;
         // What is held is one thing to a screen reader, in its own words, with its tap if it has one, and what its menu does.
         return RawControlActions(
           onLongPress: enabled ? _openFromKeys : null,
@@ -843,6 +834,72 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       },
     );
   }
+}
+
+// Shift+F10 or the menu key.
+bool _asksForMenu(KeyEvent event) {
+  if (event is! KeyDownEvent) return false;
+  final keys = HardwareKeyboard.instance, key = event.logicalKey;
+  return key == LogicalKeyboardKey.contextMenu ||
+      key == LogicalKeyboardKey.f10 &&
+          keys.isShiftPressed &&
+          !keys.isControlPressed &&
+          !keys.isAltPressed &&
+          !keys.isMetaPressed;
+}
+
+/// Round a control with a [GlassContextMenu] in it, not round it: the control has the focus, and tells a screen reader what the menu does.
+class MenuToldOutside extends StatelessWidget {
+  /// Creates it.
+  const MenuToldOutside({super.key, required this.child});
+
+  /// What has such controls in it.
+  final Widget child;
+
+  static bool _isRound(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Told>() != null;
+
+  // The menu lies below what has the focus.
+  static KeyEventResult _key(FocusNode _, KeyEvent event) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused is! Element || !_asksForMenu(event)) {
+      return KeyEventResult.ignored;
+    }
+    _GlassContextMenuState? menu;
+    void find(Element e) {
+      if (menu != null) return;
+      if (e case StatefulElement(:final _GlassContextMenuState state)) {
+        menu = state;
+      } else {
+        e.visitChildElements(find);
+      }
+    }
+
+    find(focused);
+    if (menu == null || !menu!._enabled) return KeyEventResult.ignored;
+    menu!._openFromKeys();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => _Told(
+    child: Afterimages(
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _Told extends InheritedWidget {
+  const _Told({required super.child});
+
+  @override
+  bool updateShouldNotify(_Told old) => false;
 }
 
 // Measured on Apple's.

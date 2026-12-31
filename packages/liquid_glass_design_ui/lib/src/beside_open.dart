@@ -1,8 +1,10 @@
 import 'dart:async' show scheduleMicrotask;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 /// All of the screen beside an open menu or popover. A tap there closes it and goes no further. A finger that pulls there closes it too, and what
 /// scrolls under that finger goes with the same pull, as on an iPhone.
@@ -18,6 +20,50 @@ class BesideOpen extends StatefulWidget {
 
   @override
   State<BesideOpen> createState() => _BesideOpenState();
+}
+
+/// An open popover or sheet with what closes it for a screen reader: all of the screen, the last thing that is read. Only Apple's screen
+/// readers have it, as with Flutter's [ModalBarrier]; the others close by the system's back.
+class LeaveTold extends StatelessWidget {
+  /// Calls [onLeave]; null where nothing beside [child] closes it.
+  const LeaveTold({super.key, required this.onLeave, required this.child});
+
+  /// Asks to close it.
+  final VoidCallback? onLeave;
+
+  /// The popover or sheet.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final leave = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => onLeave,
+      _ => null,
+    };
+    return Stack(
+      fit: StackFit.expand,
+      clipBehavior: Clip.none,
+      children: [
+        leave == null
+            ? const SizedBox.shrink()
+            : Semantics(
+                container: true,
+                sortKey: const OrdinalSortKey(1),
+                label: RawWidgetsLocalizations.of(context)
+                    .modalBarrierDismissLabel,
+                onTap: leave,
+                onDismiss: leave,
+                child: const SizedBox.expand(),
+              ),
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          sortKey: const OrdinalSortKey(0),
+          child: child,
+        ),
+      ],
+    );
+  }
 }
 
 class _BesideOpenState extends State<BesideOpen> {

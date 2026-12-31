@@ -87,8 +87,27 @@
   It stood still unless it was given `AlwaysScrollableScrollPhysics`.
 - **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
   where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
-  closes and the thing goes along. A mouse carries it off at once.
+  closes and the thing goes along. A mouse carries it off at once. Near the edge of a list the list moves on under it, as fast as on an iPhone.
+- **New: `GlassBoard.menuOf`** gives the cards of a board a menu. A held card opens it, and as the finger goes on, the menu closes and the card
+  goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **The colour picker's sheet leaves room under its swatch in a browser too.** Without a safe area the sheet's round corner cut it.
+- **New: `GlassSegmentedControl.disabledChildren`**, the segments nobody can choose now. They are grey, and a finger slides past them.
+- **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
+  after .04 s, which a browser on a busy phone often takes between the last move and the lift.
+- **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.
+- **A short pull takes a page back only when it is a throw**, of 750 points a second as on an iPhone and an iPad. At 300 a page went back that
+  one had only touched sideways.
+- **Something carried over a list that moves on is taken by what comes under the finger.** It had to be moved once more there.
+- **A screen reader outlines a heading where its words are**: a page's title, those of a list, a board and a sidebar. The outline went round the
+  whole page or section.
+- **VoiceOver finds a last thing beside an open popover or sheet that closes it**, as on an iPhone. Only the two-finger scrub did.
+- **In a bar a menu opens under a finger that rests .18 s on its button**, as on an iPhone, where only what scrolls waits longer to see whether
+  the touch is a scroll. It took .33 s there too.
+- **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter
+  replaced it.
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
 - **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
   without a menu, and beside it something without a name that had one.
 - **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen

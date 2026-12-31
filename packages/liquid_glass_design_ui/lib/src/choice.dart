@@ -64,6 +64,7 @@ class GlassChoice extends StatefulWidget {
     this.semanticLabel,
     double overlap = GlassChoice.overlap,
   }) : line = null,
+       off = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -92,6 +93,7 @@ class GlassChoice extends StatefulWidget {
     this.brightness,
     this.semanticLabel,
   }) : line = null,
+       off = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -125,6 +127,7 @@ class GlassChoice extends StatefulWidget {
     double ends = 3,
     double overlap = 0,
   }) : line = null,
+       off = const {},
        _tabbed = true,
        _asTabs = true,
        _atOnce = true,
@@ -142,7 +145,7 @@ class GlassChoice extends StatefulWidget {
   /// The places of a segmented control: the lens can be pulled from where it is, and goes to another place once that is let go. At rest it
   /// stays [inset] inside its place. With [atOnce] it goes to a pressed place at once, as in a tab bar; in a Mac's bar ([macBar]) it does so
   /// too, and grows and gives less. With [asTabs] a screen reader and the keys take them for tabs. In [line]'s colour a hairline stands
-  /// between two places that are both not chosen.
+  /// between two places that are both not chosen. Those that are [off] can't be chosen, and the lens goes past them.
   const GlassChoice.segments({
     super.key,
     required this.count,
@@ -157,6 +160,7 @@ class GlassChoice extends StatefulWidget {
     bool macBar = false,
     bool asTabs = false,
     this.line,
+    this.off = const {},
   }) : onChosenAgain = null,
        tinted = false,
        _tabbed = false,
@@ -312,6 +316,9 @@ class GlassChoice extends StatefulWidget {
   /// Called when another one is chosen; the row doesn't answer when null.
   final ValueChanged<int>? onChosen;
 
+  /// The places nobody can choose now. One of them may still be the chosen one.
+  final Set<int> off;
+
   /// Called when the chosen one is pressed, by a finger, a key or a screen reader; not when the lens was pulled away and back.
   final VoidCallback? onChosenAgain;
 
@@ -420,7 +427,11 @@ class _GlassChoiceState extends State<GlassChoice>
     if (_ring.value case final place? when place >= count) _ring.value = null;
     // A press on a place that is taken away is over. Nobody pressed the one that is under it now.
     final held = _held;
-    if (widget.onChosen == null || held != null && held >= count) _cancel();
+    if (widget.onChosen == null ||
+        held != null && held >= count ||
+        widget.off.contains(_pressed)) {
+      _cancel();
+    }
     if (widget.chosen != _going && _base == null) _go(widget.chosen);
   }
 
@@ -521,6 +532,7 @@ class _GlassChoiceState extends State<GlassChoice>
     _clicked = null;
     _clicking?.cancel();
     final room = _motion.room!, place = room.nearest(room.along(at));
+    if (widget.off.contains(place)) return;
     if (!widget._atOnce && place != _going) {
       return setState(() => _pressed = place);
     }
@@ -545,7 +557,12 @@ class _GlassChoiceState extends State<GlassChoice>
       // Pressed on one that isn't chosen, the press goes along to whichever it is over, and that one is chosen as it is let go; on the chosen
       // one, none is. A finger is never let go of, however far off the row it is; a Mac's mouse is, beside the row.
       final near = room.nearest(room.along(at));
-      final pressed = near != _going && (!_byMouse || _onRow(at)) ? near : null;
+      final pressed =
+          near != _going &&
+              !widget.off.contains(near) &&
+              (!_byMouse || _onRow(at))
+          ? near
+          : null;
       if (pressed != _pressed) setState(() => _pressed = pressed);
       return;
     }
@@ -559,7 +576,8 @@ class _GlassChoiceState extends State<GlassChoice>
     final finger = room.along(at);
     if ((finger - room.middle(_going)).abs() >
         room.lengthOf(room.restAt(room.middle(_going))) / 2) {
-      _turn(room.nearest(finger));
+      final near = room.nearest(finger);
+      if (!widget.off.contains(near)) _turn(near);
     }
     // Past the ends it gives way a little.
     _motion.follow(
@@ -573,6 +591,7 @@ class _GlassChoiceState extends State<GlassChoice>
       final place = room.nearest(room.along(down));
       _clicked = null;
       _clicking?.cancel();
+      if (widget.off.contains(place)) return;
       _turn(place);
       _motion.glide(room.middle(place));
       _choose(place);
@@ -626,6 +645,7 @@ class _GlassChoiceState extends State<GlassChoice>
             _Tab(
               place: i,
               ring: _ring,
+              enabled: !widget.off.contains(i),
               child: _face(i, still: still),
             ),
         ], measures: true),
@@ -633,6 +653,7 @@ class _GlassChoiceState extends State<GlassChoice>
     }
     return RawSegmentedButton<int>(
       options: [for (var i = 0; i < widget.count; i++) i],
+      isEnabled: (i) => !widget.off.contains(i),
       selected: {widget.chosen},
       onSelectionChanged: choose == null
           ? null
@@ -1050,9 +1071,15 @@ class _Lines extends CustomPainter {
 
 /// One tab of the row, which tells the [ring] that the keyboard is on it.
 class _Tab extends StatefulWidget {
-  const _Tab({required this.place, required this.ring, required this.child});
+  const _Tab({
+    required this.place,
+    required this.ring,
+    this.enabled = true,
+    required this.child,
+  });
   final int place;
   final ValueNotifier<int?> ring;
+  final bool enabled;
   final Widget child;
 
   @override
@@ -1085,6 +1112,7 @@ class _TabState extends State<_Tab> {
     child: RawTabGroupTab<int>(
       value: widget.place,
       order: widget.place,
+      enabled: widget.enabled,
       builder: (context, _, child) => child!,
       child: widget.child,
     ),

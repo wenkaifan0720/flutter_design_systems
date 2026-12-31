@@ -104,6 +104,7 @@ simulator.
 | `GlassBouncingScrollPhysics._quick` | b4_m, b5_rfphone, b5_frpad, b5_rfL |
 | `GlassPageRoute` | k_swipe |
 | `GlassPageRoute._swipeable` | k_swipe; its `maxFlingVelocity` lets through the thrown page, which leaves at about 9,300 points a second there |
+| `GlassPageRoute._dragEnd` | iOS 27.2 simulator, the touch probe's backs4, backs5, backspeed, backspeed2 and padquick, 45 pulls on 31 December 2026: let go at rest a page goes from 200 points on; pulled by 100 points it comes back at 400 to 700 points a second and goes at 850 and 1,000, on an iPhone and an iPad alike |
 | `GlassHost.build`, the system bars' style | native_ios_phone/00_today_light, 01_today_dark (the phone in the page's own mode; in the other one iOS draws the signs as the app says, so it is told); native_android_phone/00_today_light (Android's white icons on a light page without one) |
 
 ### background_extension.dart
@@ -909,7 +910,9 @@ part Apple doesn't make, from our own sketches.
 | find_bar.dart | the page shorter at its end by the bar and 8 | Ours: the last lines come out from under it. Apple's text view leaves them behind the bar until the search ends |  |
 | float.dart | `menuPad` | Apple's: a glass menu's side room | b_ctx, b_edit |
 | float.dart | `menuUp` | Apple's: a submenu's heading 3.6 over a row 52 down the menu, 4.8 over one 94 down (iPhone, iOS 27.2) | c6_sub, p_top_sub, label_sub |
-| float.dart | `_holds`, `_opens` | Apple's (iPhone, iOS 27.2): held things grow from .26 to .77 s and open at .79; a finger that goes at .6 s still opens them, one at .35 s doesn't. The half second between is ours | p4phone, p4warm |
+| float.dart | `_holds`, `_opens` | Apple's (iPhone, iOS 27.2): held things grow from .26 to .77 s and open at .79; a finger that goes after .43 s still opens them, one after .40 s has tapped | p4phone, p4warm; the touch probe's hold2, six holds from .25 to .48 s, 31 December 2026 |
+| edge_scroll.dart | `_reach`, `_more`, `_most` | Apple's: a carried thing scrolls a list from 49 points from its bars on, by 19.3 points a second for each point nearer, at most 1200 | iOS 27.2 simulator, the touch probe's edge2 and edge3, ten places, 31 December 2026 |
+| app.dart | `_Flick` | Apple's: a finger that sends no move for .03 to .22 s before it goes still throws a page, and as far (404 to 436 points on, from 600 a second). Ours: up to .13 s, since a finger that rests in a browser sends none either | iOS 27.2 simulator, the touch probe's flick and flick2, eight rests, 31 December 2026 |
 | float.dart | `_flies`, 504 and .82 | Apple's: a card of 180 by 120 turns into 300 by 380 with a response of .28 and a damping of .82, within a point | p4third |
 | float.dart | `_Place.mostOf`, 600, 170, 343 by 480 | Apple's: the largest preview over a menu on 420 by 912 and beside one on 834 by 1210. Larger ones: Apple's shrink in proportion, ours are laid out in that room | p4warm, p4warmpad |
 | float.dart | `_Place.performLayout`, the side | Apple's: without a preview the menu is under what is held in the upper half of the room and over it in the lower one (iPhone: middle at 443 under, 482 over; iPad: 480, 760); with one always under it on a phone | p4third, p4warm, p4warmpad |
@@ -1189,6 +1192,7 @@ part Apple doesn't make, from our own sketches.
 | type.dart | `systemLetterSpacing` between and past them | Ours: a straight line between two printed sizes, and from 54 points to the table's 0 at 80, within .05 of the values it prints there |  |
 | type.dart | 17 and 28 in `SystemTextStyle.getTextStyle` | Ours, measured: with Flutter's public `FontVariation.opticalSize` the same words come out within .6 points of Apple's width at 13 sizes from 11 to 34 points, regular and bold; the letters don't change under 17 points or over 28. That the letterforms follow the size is on the same page ("dynamic optical sizes") | typ_reg, typ_bold |
 | type.dart | `SystemTextStyle.nameFor` | Ours, measured on iOS 27.2 and macOS 27.3 at 11 to 34 points, regular and bold, against `NSAttributedString.size`: with the font named, Hebrew is within .1 % of Apple's width (12.5 % narrower to 5.6 % wider without) and Arabic within 1 % (1 to 10 % narrower). Chinese is 0.5 to 9 % wider without the name, Japanese 1.8 to 8 %, large words most: Apple sets their letters closer together the larger they are, and Flutter gives one spacing to all letters of a style, Latin ones too, so they stay as they are | type_rtl |
+| unfold.dart | `_rests` | Apple's: a finger on a menu's button that goes after .15 s opens nothing in a bar and after .16 s does; in what scrolls nothing at .30 and it opens at .32. Ours waits .18 and .33 | iOS 27.2 simulator, the touch probe's menuwait, menuwait2 and menuwait3, 37 holds, 31 December 2026 |
 | unfold.dart | `_long` | Code: a time long past, for a menu that has not moved yet |  |
 | unfold.dart | `_lag`, `_lagBack`, `_small`, `_wait`, `_back` | Apple's: a menu opens 35 ms after it is asked, from .77 x .92 of its button (a fit) | k_menu2 |
 | unfold.dart | the foot of a menu over a button that is nearer to it than 16 | Apple's: the find field's menu goes down to 1.3 under the field, 13 over the keyboard, where a menu elsewhere keeps 16 from it | fedit_menu |

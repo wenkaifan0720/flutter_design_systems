@@ -23,6 +23,7 @@ import 'package:ui_core/ui_core.dart'
         rawFocusInView;
 
 import 'bar.dart' show GlassNavigationBar;
+import 'beside_open.dart' show LeaveTold;
 import 'change.dart';
 import 'concentric.dart';
 import 'dim.dart';
@@ -1641,6 +1642,16 @@ class _GlassSheetState extends State<GlassSheet>
     widget.onOpenChanged?.call(false);
   }
 
+  // Whether a tap beside it closes it. A Mac's stays, unless the app has asked for it.
+  bool _closesBeside(BuildContext context) =>
+      widget.dismissible &&
+      (!GlassSizes.isDesktopOf(context) || widget._asked == true);
+
+  void _leave() {
+    _motion.dismiss();
+    _dismiss();
+  }
+
   // A keyboard raises a sheet, and takes one of several heights to its highest as it comes, and back as it goes: from the frame it is lower
   // (Apple's sets off with the keyboard, both ways).
   // One that is [there] already as it becomes the sheet's own finds it where it is.
@@ -1907,7 +1918,8 @@ class _GlassSheetState extends State<GlassSheet>
             ? const SizedBox.shrink()
             : IgnorePointer(
                 ignoring: !widget.open,
-                child: SizedBox.expand(
+                child: LeaveTold(
+                  onLeave: _clear || !_closesBeside(context) ? null : _leave,
                   child: Stack(
                     children: [
                       Positioned.fill(
@@ -1916,13 +1928,7 @@ class _GlassSheetState extends State<GlassSheet>
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
-                              // A Mac's stays, unless the app has asked for it.
-                              if (GlassSizes.isDesktopOf(context) &&
-                                  widget._asked != true) {
-                                return;
-                              }
-                              if (widget.dismissible) _motion.dismiss();
-                              _dismiss();
+                              if (_closesBeside(context)) _leave();
                             },
                             excludeFromSemantics: true,
                             child: CustomPaint(

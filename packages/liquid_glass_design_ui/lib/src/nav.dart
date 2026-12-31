@@ -2684,6 +2684,7 @@ class GlassSidebar<T> extends StatelessWidget {
                     horizontal: shape.headingStart,
                   ),
                   child: Semantics(
+                    container: true,
                     header: true,
                     child: DefaultTextStyle.merge(
                       style: TextStyle(
@@ -2715,6 +2716,7 @@ class GlassSidebar<T> extends StatelessWidget {
                         bottom: shape.headingFoot + grown * shape.headingUnder,
                       ),
                       child: Semantics(
+                        container: true,
                         header: true,
                         child: DefaultTextStyle.merge(
                           // In a tab view's sidebar and on a Mac the secondary tone, a step from the column's glass under it; in an iPad's
@@ -2964,6 +2966,7 @@ class GlassSidebar<T> extends StatelessWidget {
                                           ),
                                           // The title grows no more than a bar's (21 points for 17).
                                           child: Semantics(
+                                            container: true,
                                             header: true,
                                             child: BesideGlass(
                                               child: glassBarText(

@@ -835,6 +835,7 @@ class _GlassKit extends StudioKit {
     required bool Function(RawBoardMove<Task> move) canMove,
     required ValueChanged<RawBoardMove<Task>> onMove,
     required ValueChanged<Task> onOpen,
+    List<StudioChoice<VoidCallback>> Function(Task task)? choices,
     required Widget Function(Task task) card,
   }) => LayoutBuilder(
     builder: (context, box) => Stack(
@@ -851,6 +852,7 @@ class _GlassKit extends StudioKit {
             canMove: canMove,
             onMove: onMove,
             onActivate: onOpen,
+            menuOf: choices == null ? null : (task) => _menuItems(choices(task), (act) => act()),
             itemBuilder: (_, task) => card(task),
           ),
         ),
@@ -877,6 +879,18 @@ class _GlassKit extends StudioKit {
   );
 
   @override
+  Widget boardWithMenus(
+    BuildContext context, {
+    required String label,
+    required List<RawBoardColumn<Task>> columns,
+    required bool Function(RawBoardMove<Task> move) canMove,
+    required ValueChanged<RawBoardMove<Task>> onMove,
+    required ValueChanged<Task> onOpen,
+    required List<StudioChoice<VoidCallback>> Function(Task task) choices,
+    required Widget Function(Task task) card,
+  }) => board(context, label: label, columns: columns, canMove: canMove, onMove: onMove, onOpen: onOpen, choices: choices, card: card);
+
+  @override
   Widget lifted(BuildContext context, Widget child) => GlassCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
 
   @override
@@ -893,6 +907,14 @@ class _GlassKit extends StudioKit {
     items: _menuItems(choices, (act) => act()),
     child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
   );
+
+  @override
+  Widget heldInList(
+    BuildContext context, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required Widget child,
+  }) => GlassContextMenu(semanticLabel: label, items: _menuItems(choices, (act) => act()), child: child);
 
   @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);

@@ -603,7 +603,10 @@ class SelectionGestureBuilder {
     switch (platform) {
       case TargetPlatform.iOS:
       case TargetPlatform.macOS:
-        if (!renderEditable.hasFocus) {
+        // An iPhone's field puts the caret where the finger is, also when it
+        // had no focus before (iOS 27.2). A Mac's marks the word then.
+        if (!renderEditable.hasFocus &&
+            (platform == TargetPlatform.macOS || renderEditable.readOnly)) {
           _longPressStartedWithoutFocus = true;
           renderEditable.selectWord(cause: SelectionChangedCause.longPress);
         } else if (renderEditable.readOnly) {

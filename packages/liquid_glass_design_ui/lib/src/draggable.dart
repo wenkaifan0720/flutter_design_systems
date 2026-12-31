@@ -1,19 +1,24 @@
 import 'dart:async' show Timer;
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
 
+import 'edge_scroll.dart';
+import 'faint.dart' show Strength;
 import 'lifted.dart' show HoldShadow;
 import 'lists.dart' show RowGround, RowGroundPainter;
 import 'run.dart' show Moves;
+import 'source.dart' show boxIn;
 import 'squircle.dart';
 
 /// Something a finger can hold and carry off, to a Flutter [DragTarget].
 ///
-/// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Let go where
-/// nothing takes it, it goes back there. A mouse carries it off at once, as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look
-/// and way back, and its parameters mean the same.
+/// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Near the
+/// edge of a list the list moves on, the faster the nearer. Let go where nothing takes it, [child] goes back, or fades if its place has gone out of sight. A mouse carries it off at once,
+/// as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look and way back, and its parameters mean the same.
 ///
 /// Inside a [GlassContextMenu] the hold opens the menu, and as the same finger goes on, the menu closes and [child] goes along.
 ///
@@ -97,14 +102,34 @@ final _back = SpringDescription.withDampingRatio(
   ratio: 1,
 );
 
+// Let go where its place is out of sight, Apple's goes where it is: half as large again on a spring of half a second, its strength 1.35 times
+// what is left of that (iOS 27.2, 50 ms apart: .83 .62 .43 .29 .2 .13 left, and 1 .81 .6 .42 .28 .18 of its words' ink).
+final _off = SpringDescription.withDampingRatio(
+  mass: 1,
+  stiffness: 158,
+  ratio: 1,
+);
+
 class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final _home = AnimationController.unbounded(vsync: this)
     ..addStatusListener(_there);
   OverlayEntry? _flying;
+  // Let go while its place was out of sight.
+  bool _fades = false;
   Size _size = Size.zero;
   CapturedThemes? _themes;
   Color? _ground;
+  bool _away = false;
+
+  // A list that moves on under the finger doesn't throw away what is carried out of it.
+  @override
+  bool get wantKeepAlive => _away || _flying != null;
+
+  void _setAway(bool away) {
+    _away = away;
+    if (mounted) updateKeepAlive();
+  }
 
   @override
   void dispose() {
@@ -123,10 +148,12 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
   void _there(AnimationStatus status) {
     if (status != AnimationStatus.completed || _flying == null) return;
     setState(_drop);
+    updateKeepAlive();
   }
 
   Offset _taken(Draggable<Object> it, BuildContext context, Offset at) {
     setState(_drop);
+    _setAway(true);
     _size = (context.findRenderObject()! as RenderBox).size;
     _ground = RowGround.of(this.context) ?? _ground;
     _themes = InheritedTheme.capture(
@@ -138,23 +165,36 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
 
   // Let go where nothing takes it, at [from] on the screen.
   void _return(Velocity velocity, Offset from) {
+    if (!mounted) return;
     widget.onDraggableCanceled?.call(velocity, from);
     if (Moves.of(context) != Moves.all) return;
     final overlay = Overlay.of(context, rootOverlay: true),
         layer = overlay.context.findRenderObject()! as RenderBox,
         start = layer.globalToLocal(from);
+    var home = _place(layer);
+    _fades = home == null;
     setState(() {
       _flying = OverlayEntry(
         builder: (context) => AnimatedBuilder(
           animation: _home,
           builder: (context, child) {
-            final box = this.context.findRenderObject();
-            if (box is! RenderBox || !box.hasSize) return const SizedBox();
-            final at = Offset.lerp(
-              start,
-              box.localToGlobal(Offset.zero, ancestor: layer),
-              _home.value,
-            )!;
+            final share = _home.value;
+            if (_fades) {
+              return Positioned(
+                left: start.dx,
+                top: start.dy,
+                child: Transform.scale(
+                  scale: 1 + share / 2,
+                  child: Strength(
+                    strength: math.min((1 - share) * 1.35, 1),
+                    child: child,
+                  ),
+                ),
+              );
+            }
+            // Its place goes along with the page, and may leave it meanwhile.
+            home = _place(layer) ?? home;
+            final at = Offset.lerp(start, home, share)!;
             return Positioned(left: at.dx, top: at.dy, child: child!);
           },
           child: IgnorePointer(child: ExcludeSemantics(child: _carried)),
@@ -164,7 +204,29 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
     overlay.insert(_flying!);
     _home
       ..value = 0
-      ..animateWith(SpringSimulation(_back, 0, 1, 0, snapToEnd: true));
+      ..animateWith(
+        SpringSimulation(_fades ? _off : _back, 0, 1, 0, snapToEnd: true),
+      );
+  }
+
+  // Where its place is on [layer]; null while that is out of sight, as in a list that has moved on.
+  Offset? _place(RenderBox layer) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    // A list has no place for a row it only keeps.
+    if (box.getTransformTo(layer).determinant() == 0) return null;
+    final own = boxIn(box, layer);
+    for (
+      RenderObject? round = box.parent;
+      round != null && round != layer;
+      round = round.parent
+    ) {
+      if (round case final RenderBox view
+          when round is RenderAbstractViewport) {
+        if (!own.overlaps(boxIn(view, layer))) return null;
+      }
+    }
+    return own.topLeft;
   }
 
   Widget get _carried => Builder(
@@ -186,12 +248,15 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final empty =
         widget.childWhenDragging ??
         // It keeps its place, and its state.
         Visibility.maintain(visible: false, child: widget.child);
     return _Carried<T>(
       by: CarryScope._of(context),
+      follow: (drag, at) =>
+          EdgeScroll(drag, at, this.context, axis: widget.axis),
       data: widget.data,
       axis: widget.axis,
       feedbackOffset: widget.feedbackOffset,
@@ -200,7 +265,10 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
       dragAnchorStrategy: _taken,
       onDragStarted: widget.onDragStarted,
       onDragUpdate: widget.onDragUpdate,
-      onDragEnd: widget.onDragEnd,
+      onDragEnd: (details) {
+        _setAway(false);
+        widget.onDragEnd?.call(details);
+      },
       onDragCompleted: widget.onDragCompleted,
       onDraggableCanceled: _return,
       child: _flying == null ? widget.child : empty,
@@ -262,9 +330,59 @@ class CarryScope extends InheritedWidget {
   bool updateShouldNotify(CarryScope old) => old.carry != carry;
 }
 
+/// What a [GlassContextMenu] carries off where something else follows the finger from there, as a board follows it with a card.
+class CarriedOff extends StatefulWidget {
+  /// Creates it.
+  const CarriedOff({super.key, required this.onStart, required this.child});
+
+  /// Called as the finger that opened the menu goes on.
+  final VoidCallback onStart;
+
+  /// What is carried off.
+  final Widget child;
+
+  @override
+  State<CarriedOff> createState() => _CarriedOffState();
+}
+
+class _CarriedOffState extends State<CarriedOff> {
+  Carry? _by;
+
+  Drag _start(Offset at) {
+    widget.onStart();
+    return _Followed();
+  }
+
+  void _leave() {
+    if (_by?._start == _start) _by!._start = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final by = CarryScope._of(context);
+    if (by == _by) return;
+    _leave();
+    _by = by?.._start = _start;
+  }
+
+  @override
+  void dispose() {
+    _leave();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+// Something else follows the finger.
+class _Followed extends Drag {}
+
 class _Carried<T extends Object> extends Draggable<T> {
   const _Carried({
     required this.by,
+    required this.follow,
     required super.data,
     super.axis,
     super.feedbackOffset,
@@ -280,11 +398,16 @@ class _Carried<T extends Object> extends Draggable<T> {
   }) : super(maxSimultaneousDrags: 1, rootOverlay: true);
 
   final Carry? by;
+  final Drag Function(Drag drag, Offset at) follow;
 
   @override
   MultiDragGestureRecognizer createRecognizer(
     GestureMultiDragStartCallback onStart,
-  ) => _Hands(by)..onStart = onStart;
+  ) => _Hands(by)
+    ..onStart = (at) => switch (onStart(at)) {
+      final drag? => follow(drag, at),
+      null => null,
+    };
 }
 
 // A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse at once.

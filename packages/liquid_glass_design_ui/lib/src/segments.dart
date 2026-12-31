@@ -54,6 +54,7 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
     this.brightness,
     this.semanticLabel,
     this.tabs = false,
+    this.disabledChildren = const {},
   });
 
   /// The chosen one, a key of [children].
@@ -86,6 +87,10 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
   /// darker grey up to its edge, with hairlines between the others.
   final bool tabs;
 
+  /// The keys of the [children] nobody can choose now. They are grey, and a finger slides past them to the next. The [value] can still be one of
+  /// them.
+  final Set<T> disabledChildren;
+
   @override
   State<GlassSegmentedControl<T>> createState() =>
       _GlassSegmentedControlState<T>();
@@ -101,7 +106,14 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
       ..add(IterableProperty('children', children.keys))
       ..add(ColorProperty('color', color, defaultValue: null))
       ..add(ColorProperty('trackColor', trackColor, defaultValue: null))
-      ..add(FlagProperty('tabs', value: tabs, ifTrue: 'tabs'));
+      ..add(FlagProperty('tabs', value: tabs, ifTrue: 'tabs'))
+      ..add(
+        IterableProperty<T>(
+          'disabledChildren',
+          disabledChildren,
+          ifEmpty: null,
+        ),
+      );
   }
 }
 
@@ -110,6 +122,9 @@ class _GlassSegmentedControlState<T extends Object>
   final _words = WordGroup();
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
+
+  // One that can't be chosen: Apple's words of 187 on a trough of 236, its tertiary label.
+  static const _offShare = .25;
 
   // With more contrast the dark's stays as it is: any lighter and its white words read badly.
   static const _fill = Tones(
@@ -160,24 +175,34 @@ class _GlassSegmentedControlState<T extends Object>
       style: TextStyle(fontWeight: chosen ? kind.chosen : kind.others),
       child: SystemLine(child: widget.children.values.elementAt(i)),
     );
+    final off = widget.disabledChildren.contains(
+      widget.children.keys.elementAt(i),
+    );
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: kind.beside, vertical: 6),
       child: Center(
-        child: WholeWords(
-          group: _words,
-          // Chosen, the words may be wider; there is room for that on every place.
-          child: chosen || kind.chosen == kind.others
-              ? look(chosen: chosen)
-              : Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Visibility.maintain(
-                      visible: false,
-                      child: ExcludeSemantics(child: look(chosen: true)),
-                    ),
-                    look(chosen: false),
-                  ],
-                ),
+        child: Strength(
+          strength: !off
+              ? 1
+              : MediaQuery.highContrastOf(context)
+              ? .5
+              : _offShare,
+          child: WholeWords(
+            group: _words,
+            // Chosen, the words may be wider; there is room for that on every place.
+            child: chosen || kind.chosen == kind.others
+                ? look(chosen: chosen)
+                : Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Visibility.maintain(
+                        visible: false,
+                        child: ExcludeSemantics(child: look(chosen: true)),
+                      ),
+                      look(chosen: false),
+                    ],
+                  ),
+          ),
         ),
       ),
     );
@@ -240,6 +265,10 @@ class _GlassSegmentedControlState<T extends Object>
                     _Look.mac => _macFill,
                     _Look.macBar => _macBarFill,
                   }?.at(dark, strong),
+              off: {
+                for (final (i, value) in values.indexed)
+                  if (widget.disabledChildren.contains(value)) i,
+              },
               line: mac ? macLine.at(dark, strong) : null,
               brightness: widget.brightness,
               semanticLabel: widget.semanticLabel,

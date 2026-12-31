@@ -4297,10 +4297,12 @@ class _GlassColorWellState extends State<GlassColorWell> {
         brightness: widget.brightness,
         semanticLabel: widget.title ?? widget.semanticLabel,
         // Along the bottom of a phone the sheet stands 8 above the screen's foot, so its foot keeps clear of what is left of the safe area.
+        // Where there is none, as in a browser, it leaves the room a phone's 34 points leave, or its round corner would cut the swatch. Apple's
+        // leaves it on an iPhone SE too, where it opens at the full height.
         content: (context) => MediaQuery(
           data: MediaQuery.of(context).copyWith(
             padding: MediaQuery.paddingOf(context).copyWith(
-              bottom: math.max(0.0, MediaQuery.paddingOf(context).bottom - 8),
+              bottom: math.max(34, MediaQuery.paddingOf(context).bottom) - 8,
             ),
           ),
           child: SingleChildScrollView(

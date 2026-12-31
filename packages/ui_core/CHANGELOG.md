@@ -2,6 +2,12 @@
 
 ### Added
 
+- `RawBoardItemDetails.pickUp` picks up a card of a `RawBoard` from a gesture of your own, such as a hold that opens the
+  card's menu first. `touchDrags: false` leaves a held finger to that gesture. A mouse and the keyboard move cards as
+  before.
+- `RawBoard.useRootOverlay` shows a dragged card in the root overlay, such as over a menu that opens there.
+- `RawBoard.actionsOf` gives a screen reader more actions for a card, such as the choices of its menu, beside the moves
+  to another column.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
@@ -68,6 +74,8 @@
 
 ### Fixed
 
+- On iOS a hold in a `RawTextField` that hasn't the focus puts the cursor where the finger is, inside the word, as Apple's
+  text fields do. It selected the word, and the next letter replaced it.
 - **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
   `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
   or an iPad they moved it as a finger that drags it does.
