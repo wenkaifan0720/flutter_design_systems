@@ -129,8 +129,10 @@ const PROGRAMS = {
   weui: [3, 4],
 };
 const LOAD_MS = 90000;
-// How long a step of the wheel or a letter may take to be drawn. None is, at the page's end.
+// How long a step of the wheel or a letter may take to be drawn, and how long with the page's clocks running, which is the
+// second try, on a machine that may be busy. None is, at the page's end.
 const STEP_MS = 3000;
+const LAST_STEP_MS = 20000;
 
 const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
 
@@ -283,9 +285,10 @@ const letClocksRun = tab => tab.evaluate(() => {
 
 // Does [act], and waits until it is drawn: false when nothing is.
 async function drawn(tab, act) {
-  const before = await tab.evaluate(() => window.drawing.frames);
+  const {frames, still} = await tab.evaluate(() => window.drawing);
   await act();
-  return tab.waitForFunction(n => window.drawing.frames > n, before, {timeout: STEP_MS}).then(() => true, () => false);
+  return tab.waitForFunction(n => window.drawing.frames > n, frames, {timeout: still ? STEP_MS : LAST_STEP_MS})
+    .then(() => true, () => false);
 }
 
 // The counts from now on start at none.
@@ -313,27 +316,69 @@ async function change(tab, preset, theme) {
 let sweeps = 0;
 const nextSweep = () => 11.6 + 0.0713 * (sweeps++ % 13);
 
+// Puts a finger on Today, or the mouse over it: [by] takes it a step further, [up] lifts it.
+async function reach(tab, size) {
+  const {width, height} = WINDOWS[size].viewport;
+  const x = width * 0.6;
+  if (size !== 'phone') {
+    await tab.mouse.move(x, height * 0.6);
+    return {by: step => tab.mouse.wheel(0, step), up: async () => {}};
+  }
+  // The finger comes down over every bar at the foot, which wouldn't scroll. It stays down, and first leaves the place
+  // where it may still mean a tap.
+  let y = height * 0.65;
+  const finger = await tab.context().newCDPSession(tab);
+  const touch = (type, touchPoints) => finger.send('Input.dispatchTouchEvent', {type, touchPoints});
+  await touch('touchStart', [{x, y}]);
+  const by = step => touch('touchMove', [{x, y: y -= step}]);
+  await by(20);
+  await by(5);
+  return {by, up: async () => {
+    // Lifted at rest: no swing follows.
+    await tab.waitForTimeout(100);
+    await by(0);
+    await touch('touchEnd', []);
+    await finger.detach();
+  }};
+}
+
+// The presets of [look] in which that moves nothing on Today, by where a screen reader finds the page's parts: frames
+// alone don't tell, as a clock on the page draws some too. In a visit of its own, as the frames of a plain one count.
+async function unmoved(look, size, presets) {
+  const tab = await browser.newPage({...WINDOWS[size], deviceScaleFactor: 1});
+  const places = () => tab.evaluate(() => Object.fromEntries([...document.querySelectorAll('flt-semantics')]
+    .map(part => [part.id, part.getBoundingClientRect().top])));
+  const found = [];
+  try {
+    await tab.goto(address(look, 'today') + '&a11y=1');
+    await tab.locator('flt-semantics').nth(5).waitFor({state: 'attached', timeout: LOAD_MS});
+    await tab.waitForTimeout(3000);
+    for (const preset of presets) {
+      if (preset !== 'default') {
+        await tab.evaluate(preset => postMessage({type: 'stint-options', params: {preset}}, location.origin), preset);
+        await tab.waitForTimeout(1500);
+      }
+      const {by, up} = await reach(tab, size);
+      const before = await places();
+      for (let i = 0; i < 10; i++) await by(20);
+      await tab.waitForTimeout(500);
+      const after = await places();
+      for (let i = 0; i < 10; i++) await by(-20);
+      await up();
+      const moved = Object.keys(before).filter(part => part in after && Math.abs(after[part] - before[part]) > 100);
+      if (moved.length < 3) found.push(preset);
+    }
+  } finally {
+    await tab.close();
+  }
+  return found;
+}
+
 // Scrolls Today with a finger on the phone and a wheel on the desktop, the page's clocks held or [running]: as [deep]
 // and as fast as a finger goes in one sweep, for what a frame takes, or a few times down and back in steps no two of
 // which end at the same place, for the pictures.
 async function scroll(tab, size, deep, running, sweep = nextSweep()) {
-  const {width, height} = WINDOWS[size].viewport;
-  const x = width * 0.6;
-  let by;
-  let finger;
-  if (size === 'phone') {
-    // The finger stays down, and first leaves the place where it may still mean a tap.
-    let y = height * 0.88;
-    finger = await tab.context().newCDPSession(tab);
-    const touch = (type, touchPoints) => finger.send('Input.dispatchTouchEvent', {type, touchPoints});
-    await touch('touchStart', [{x, y}]);
-    by = step => touch('touchMove', [{x, y: y -= step}]);
-    await by(20);
-    await by(5);
-  } else {
-    await tab.mouse.move(x, height * 0.6);
-    by = step => tab.mouse.wheel(0, step);
-  }
+  const {by, up} = await reach(tab, size);
   const go = async (steps, step) => {
     let gone = 0;
     while (gone < steps && await drawn(tab, () => by(step))) gone++;
@@ -347,19 +392,13 @@ async function scroll(tab, size, deep, running, sweep = nextSweep()) {
   try {
     if (!deep) await thereAndBack(12, 23.4);
     await restart(tab);
-    const turned = await (deep ? go(50, sweep) : thereAndBack(16, 17.3));
+    const turned = await (deep ? go(36, sweep) : thereAndBack(16, 17.3));
     if (turned < 10) throw new Error(`only ${turned} steps were drawn: Today didn't scroll`);
     const found = await perFrame(tab, size);
     if (deep) await by(-sweep * turned);
     return {...found, pictures: found.pictures / turned};
   } finally {
-    // Lifted at rest: no swing follows.
-    if (finger) {
-      await tab.waitForTimeout(100);
-      await by(0);
-      await finger.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
-      await finger.detach();
-    }
+    await up();
   }
 }
 
@@ -413,9 +452,10 @@ function tell(look, size, preset, doing, found, limits, notes) {
   console.log(`${over.length ? 'FAIL' : 'ok  '} ${name} ${size}, ${doing}: ${counts.join('; ')}${words}`);
   all.push({look, preset, size, doing, ...found, notes: [...notes]});
 }
-function lost(look, size, doing, error) {
+function lost(look, size, doing, error, preset = 'default') {
   failed++;
-  console.log(`FAIL ${look} ${size}, ${doing}: ${error.message.split('\n')[0]}`);
+  const name = preset === 'default' ? look : `${look}/${preset}`;
+  console.log(`FAIL ${name} ${size}, ${doing}: ${error.message.split('\n')[0]}`);
 }
 
 // Now and then a page, which isn't really drawn here, takes a step or a letter and draws no more until a clock ticks.
@@ -438,7 +478,7 @@ async function steadily(tab, count) {
 // rested.
 async function onPhone(tab, look, doing, limits, count) {
   const presets = args.presets ? Object.keys(lookData[look].styles ?? {}) : [];
-  for (const preset of new Set(['default', ...presets])) {
+  const inPreset = async preset => {
     const most = {...limits, ...COSTLY[look]?.[doing], ...COSTLY[`${look}/${preset}`]?.[doing]};
     const over = counts => Object.keys(most).some(what => counts[what] > most[what]);
     const found = {passes: 0, screens: 0};
@@ -456,6 +496,9 @@ async function onPhone(tab, look, doing, limits, count) {
       for (const what of Object.keys(found)) found[what] = Math.max(found[what], counts[what]);
     }
     tell(look, 'phone', preset, doing, found, most, notes);
+  };
+  for (const preset of new Set(['default', ...presets])) {
+    await inPreset(preset).catch(error => lost(look, 'phone', doing, error, preset));
   }
 }
 
@@ -485,6 +528,10 @@ async function programs(tab, look) {
 }
 
 async function today(look, size) {
+  const presets = size === 'phone' && args.presets ? Object.keys(lookData[look].styles ?? {}) : [];
+  for (const preset of await unmoved(look, size, new Set(['default', ...presets]))) {
+    lost(look, size, 'scrolled', new Error("nothing on Today moved, so what follows doesn't count"), preset);
+  }
   const tab = await open(look, size, 'today', size === 'phone');
   try {
     if (size === 'phone') await programs(tab, look);
