@@ -34,4 +34,20 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
   });
+
+  testWidgets('what it returns closes the toast', (tester) async {
+    const page = ValueKey('page');
+    await tester.pumpWidget(
+      const LedgerApp(
+        currency: 'USD',
+        home: SizedBox.expand(key: page),
+      ),
+    );
+    final toast = LedgerToast.show(tester.element(find.byKey(page)), 'Saved')!;
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

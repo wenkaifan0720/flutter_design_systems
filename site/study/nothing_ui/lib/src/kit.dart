@@ -1522,7 +1522,7 @@ class _NothingKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1546,7 +1546,7 @@ class _NothingKit extends StudioKit {
       label: label,
       menu: (context, builder) => NothingMenu(
         // As what opens it does, at the end of a row or a page.
-        align: RawPopoverAlign.end,
+        align: menuAlign(anchor),
         semanticLabel: label,
         entries: [
           for (final choice in choices)

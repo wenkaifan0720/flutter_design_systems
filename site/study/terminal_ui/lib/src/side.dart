@@ -41,15 +41,7 @@ class _SidePanes extends StatelessWidget {
                         Text('/', style: context.termTheme.dimStyle),
                   ),
                   end: termKeysShown(context)
-                      ? Text(
-                          termKeyLabel(
-                            SingleActivator(
-                              LogicalKeyboardKey.keyK,
-                              meta: stintCommandKey,
-                              control: !stintCommandKey,
-                            ),
-                          ),
-                        )
+                      ? Text(termKeyLabel(stintKey(LogicalKeyboardKey.keyK)))
                       : null,
                   onPressed: context.terminal.openSearch,
                 ),

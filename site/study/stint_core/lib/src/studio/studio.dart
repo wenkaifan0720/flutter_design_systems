@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawMentionsController;
+import 'package:ui_core/ui_core.dart'
+    show RawMentionsController, RawToastController;
 
 import '../../stint_core.dart';
 import '../page_turn.dart' show PageTurn, PlaceOfPage;
@@ -85,7 +86,53 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       title: w.addEntry,
       builder: (_) => [EntryForm(c)],
     );
-    if (mounted && saved == true) kit.notice(context, w.entrySaved);
+    if (mounted && saved == true) say(context, w.entrySaved);
+  }
+
+  // The notices on the screen with a way back, the newest last.
+  final _waysBack = <(StudioNotice, VoidCallback)>[];
+
+  /// Says what was done. [undo] takes it back, by the notice's button or, while the
+  /// notice is there, by the key for it.
+  void say(BuildContext context, String text, {VoidCallback? undo}) {
+    StudioNotice? notice;
+    void forget() => _waysBack.removeWhere((way) => way.$1 == notice);
+    final shown = kit.notice(
+      context,
+      text,
+      act: undo == null
+          ? null
+          : (
+              w.undo,
+              () {
+                forget();
+                undo();
+              },
+            ),
+    );
+    notice = switch (shown) {
+      RawToastController(:final id, :final closed, :final dismiss) =>
+        StudioNotice(closed, dismiss, id: id),
+      StudioNotice() => shown,
+      _ => null,
+    };
+    if (notice == null) return;
+    if (notice.id case final id?) {
+      _waysBack.removeWhere((way) => way.$1.id == id);
+    }
+    if (undo == null) return;
+    _waysBack.add((notice, undo));
+    notice.closed.whenComplete(forget);
+  }
+
+  /// Does what the button on the newest notice with a way back does. Whether there
+  /// was one.
+  bool takeBack() {
+    if (_waysBack.isEmpty) return false;
+    final (notice, undo) = _waysBack.removeLast();
+    notice.dismiss();
+    undo();
+    return true;
   }
 
   /// The look's own lines among those of Display in Settings.
@@ -290,11 +337,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// Takes a chat out of the list, with a notice that puts it back.
   void deleteChat(Talk talk) {
     final title = crew.titleOf(talk), at = crew.removeChat(talk);
-    kit.notice(
-      context,
-      w.chatDeleted(title),
-      act: (w.undo, () => crew.restoreChat(talk, at)),
-    );
+    say(context, w.chatDeleted(title), undo: () => crew.restoreChat(talk, at));
   }
 
   Future<void> newProject() async {
@@ -304,7 +347,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       builder: (_) => [ProjectForm(crew)],
     );
     if (mounted && id != null) {
-      kit.notice(context, w.projectReady(c.projectName(id)));
+      say(context, w.projectReady(c.projectName(id)));
     }
   }
 
@@ -317,16 +360,13 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
       builder: (_) => [ProjectForm(crew, project: project)],
     );
     if (!mounted || saved == null) return;
-    kit.notice(
+    say(
       context,
       w.saved,
-      act: (
-        w.undo,
-        () {
-          crew.roomOf(project).members = members;
-          c.setPlan(plan);
-        },
-      ),
+      undo: () {
+        crew.roomOf(project).members = members;
+        c.setPlan(plan);
+      },
     );
   }
 
@@ -470,17 +510,14 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     final was = crew.stageOf(task);
     if (was == stage) return;
     crew.move(task, stage, 0, shown: crew.inStage(stage));
-    kit.notice(
+    say(
       context,
       w.movedTo(w.text(task.title), stage),
-      act: (
-        w.undo,
-        () => crew.move(
-          c.data.tasks.firstWhere((t) => t.id == task.id),
-          was,
-          0,
-          shown: crew.inStage(was),
-        ),
+      undo: () => crew.move(
+        c.data.tasks.firstWhere((t) => t.id == task.id),
+        was,
+        0,
+        shown: crew.inStage(was),
       ),
     );
   }
@@ -493,7 +530,7 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   void save() {
     if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
       releaseSaveFocus();
-      kit.notice(context, w.saved);
+      say(context, w.saved);
     }
   }
 

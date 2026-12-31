@@ -57,10 +57,13 @@ enum ExpressiveSnackBarDuration {
 /// [withDismissAction] one to close it. Without a [duration] it stays for 4
 /// seconds, or until it is closed when it has an action.
 ///
+/// It returns the message: `dismiss()` closes it, and `closed` completes when it
+/// is gone.
+///
 /// ```dart
 /// showExpressiveSnackBar(context, 'Message archived', actionLabel: 'Undo', onAction: undo);
 /// ```
-void showExpressiveSnackBar(
+RawToastController showExpressiveSnackBar(
   BuildContext context,
   String message, {
   String? actionLabel,
@@ -107,6 +110,7 @@ void showExpressiveSnackBar(
   final open = expressiveSnackBars[toaster] ??= <RawToastController>[];
   open.add(controller);
   unawaited(controller.closed.then((_) => open.remove(controller)));
+  return controller;
 }
 
 void _noAction() {}

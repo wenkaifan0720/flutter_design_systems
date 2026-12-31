@@ -49,4 +49,15 @@ void main() {
     expect(newest.bottom, lessThanOrEqualTo(390));
     await tester.pump(const Duration(seconds: 10));
   });
+
+  testWidgets('what it returns closes the toast', (tester) async {
+    const page = ValueKey('page');
+    await tester.pumpWidget(const CivicApp(home: SizedBox.expand(key: page)));
+    final toast = CivicToast.show(tester.element(find.byKey(page)), 'Saved')!;
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    toast.dismiss();
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+  });
 }

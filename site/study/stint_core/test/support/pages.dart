@@ -12,6 +12,7 @@ import 'columns.dart';
 import 'entries.dart';
 import 'field_edges.dart';
 import 'landings.dart';
+import 'menus.dart';
 import 'rows.dart';
 import 'screen.dart';
 import 'shares.dart';
@@ -97,6 +98,7 @@ void checkPages({
   checkEscape(studio);
   checkEntries(studio);
   checkLandings(studio);
+  checkMenus(studio);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -109,9 +111,7 @@ void checkPages({
   }
 
   Future<void> command(WidgetTester tester, LogicalKeyboardKey key) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(key);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await shortcut(tester, key);
     await settle(tester);
   }
 

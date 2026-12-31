@@ -1392,7 +1392,7 @@ class _SketchKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1430,7 +1430,7 @@ class _SketchKit extends StudioKit {
               onPressed: () => chosen = choice.value,
             ),
         ],
-        alignEnd: true,
+        alignEnd: menuAlign(anchor) == RawPopoverAlign.end,
         builder: (context, toggle, open) => builder(
           context,
           RawOverlayAnchor(

@@ -108,7 +108,7 @@ Future<T?> showFrostedMenu<T>(
 /// ```dart
 /// showFrostedSnackBar(context, Text('Saved to Drafts'), actionLabel: Text('Undo'), onAction: undo);
 /// ```
-void showFrostedSnackBar(
+RawToastController? showFrostedSnackBar(
   BuildContext context,
   Widget message, {
   Widget? title,

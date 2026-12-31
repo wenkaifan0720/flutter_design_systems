@@ -367,7 +367,7 @@ class _BoardPage extends StatelessWidget {
                 ),
                 child: KeptList(
                   #board,
-                  child: kit.board(
+                  child: kit.boardWithMenus(
                     context,
                     label: w.tasks,
                     onOpen: host.open,
@@ -392,6 +392,7 @@ class _BoardPage extends StatelessWidget {
                         shown: crew.inStage(stage),
                       );
                     },
+                    choices: (task) => taskChoices(host, task),
                     card: TaskCard.new,
                   ),
                 ),
@@ -402,6 +403,30 @@ class _BoardPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The task on the board in [board] whose card is [at] this point of the window, or
+/// null. The look frames its cards itself: its frame is up to 20 round what
+/// [TaskCard] draws.
+Task? taskAt(BuildContext board, Offset at) {
+  Task? found;
+  var nearest = 20.0;
+  void look(Element element) {
+    if (element.widget case TaskCard(:final task, still: false)) {
+      final box = element.renderObject! as RenderBox;
+      final place = box.localToGlobal(Offset.zero) & box.size;
+      final away = math.max(
+        math.max(place.left - at.dx, at.dx - place.right),
+        math.max(place.top - at.dy, at.dy - place.bottom),
+      );
+      if (away <= nearest) (found, nearest) = (task, away);
+      return;
+    }
+    element.visitChildElements(look);
+  }
+
+  board.visitChildElements(look);
+  return found;
 }
 
 /// The open tasks by when they are due.
@@ -497,17 +522,27 @@ enum Due {
 /// A task in a list: what it is, where it belongs, what goes on or when it is
 /// due, and who does it.
 class TaskRow extends StatelessWidget {
-  const TaskRow(this.host, this.task, {super.key, this.onHold});
+  const TaskRow(
+    this.host,
+    this.task, {
+    super.key,
+    this.onHold,
+    this.hasMenu = true,
+  });
 
   final StudioHost host;
   final Task task;
   final VoidCallback? onHold;
 
+  /// Whether a right click opens its menu, too. Not where what is round it has
+  /// one ([StudioKit.held]).
+  final bool hasMenu;
+
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, c = host.c, w = host.w;
     final picked = c.selected.contains(task.id);
-    return SaysHowFar(
+    final row = SaysHowFar(
       task.id,
       // The row's own context: a kit may ask it what the row is of.
       builder: (_) => kit.row(
@@ -555,6 +590,14 @@ class TaskRow extends StatelessWidget {
               ),
       ),
     );
+    return hasMenu
+        ? kit.heldInList(
+            context,
+            label: w.text(task.title),
+            choices: c.selecting ? const [] : taskChoices(host, task),
+            child: row,
+          )
+        : row;
   }
 }
 
@@ -659,10 +702,10 @@ List<({String name, StudioSign sign, VoidCallback run})> _actsOn(
       sign: StudioSign.delete,
       run: () => act(() {
         final removed = c.deleteTasks(ids);
-        kit.notice(
+        host.say(
           host.context,
           w.deleted(removed.length),
-          act: (w.undo, () => c.undoDelete(removed)),
+          undo: () => c.undoDelete(removed),
         );
       }),
     ),
@@ -675,14 +718,7 @@ Future<void> openTaskMenu(
   BuildContext anchor,
   Task task,
   String name,
-) async {
-  final chosen = await host.kit.menu<VoidCallback>(
-    anchor,
-    label: name,
-    choices: taskChoices(host, task),
-  );
-  if (host.mounted) chosen?.call();
-}
+) => host.kit.offer(anchor, label: name, choices: taskChoices(host, task));
 
 /// The menu of [task]'s row, and what each choice does. A phone has no board
 /// beside it: its menu moves the task from stage to stage.

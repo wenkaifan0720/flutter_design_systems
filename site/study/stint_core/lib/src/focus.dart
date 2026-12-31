@@ -18,13 +18,16 @@ void releaseSaveFocus() {
   final focus = FocusManager.instance.primaryFocus;
   final keys = HardwareKeyboard.instance;
   if (focus == null || keys.isControlPressed || keys.isMetaPressed) return;
-  final at = focus.context;
-  if (at != null &&
-      (at.widget is EditableText ||
-          at.findAncestorWidgetOfExactType<EditableText>() != null)) {
-    return;
-  }
+  if (stintTypes) return;
   focus.unfocus();
+}
+
+/// Whether a text field has the keyboard.
+bool get stintTypes {
+  final at = FocusManager.instance.primaryFocus?.context;
+  return at != null &&
+      (at.widget is EditableText ||
+          at.findAncestorWidgetOfExactType<EditableText>() != null);
 }
 
 /// One node for a pressable row that a look reads in words of its own

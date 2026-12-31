@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`CivicToast.show(context, message, …)` gives `void`: Shows `message` for 6 seconds, or for 10 with a button (`actionLabel`).
+`CivicToast.show(context, message, …)` gives `RawToastController?`: Shows `message` for 6 seconds, or for 10 with a button (`actionLabel`).
 
 - `BuildContext context`: A context inside the app.
 - `String message`: The text of the toast.
@@ -30,7 +30,7 @@ Used with it: [`CivicButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each confirmation includes its revision number, so you can see whether this design system stacks, queues or replaces a message.
+Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';

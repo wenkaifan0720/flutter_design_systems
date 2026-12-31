@@ -1511,7 +1511,7 @@ class _FrostedKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1530,6 +1530,7 @@ class _FrostedKit extends StudioKit {
   }) => FrostedMenu.show<T>(
     anchor,
     semanticLabel: label,
+    fitAnchor: menuAlign(anchor) == RawPopoverAlign.start,
     items: [
       for (final choice in choices)
         FrostedMenuItem(

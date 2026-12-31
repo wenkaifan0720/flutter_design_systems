@@ -4,6 +4,7 @@
 
 - A finger or a mouse can push the knob of a `CivicSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
+- `CivicToast.show` returns the toast: `dismiss()` closes it, and `closed` completes when it is gone.
 
 ### Changed
 

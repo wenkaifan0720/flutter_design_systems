@@ -1566,7 +1566,7 @@ class _ClayKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1584,7 +1584,7 @@ class _ClayKit extends StudioKit {
       label: label,
       menu: (context, builder) => ClayMenu(
         semanticLabel: label,
-        alignEnd: true,
+        alignEnd: menuAlign(anchor) == RawPopoverAlign.end,
         items: [
           for (final choice in choices)
             ClayMenuItem(

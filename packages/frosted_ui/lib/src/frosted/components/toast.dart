@@ -32,7 +32,10 @@ abstract final class FrostedToast {
   ///
   /// The time stops while the pointer is over the toast or it has the focus. A swipe or Escape closes it, and F6 moves
   /// the focus to it. It stays clear of the bar at the bottom and the footer of the page.
-  static void show(
+  ///
+  /// It returns the toast: `dismiss()` closes it, and `closed` completes when it is gone. It returns null when there is
+  /// no [FrostedHost] above [context].
+  static RawToastController? show(
     BuildContext context,
     Widget message, {
     Widget? title,
@@ -43,8 +46,7 @@ abstract final class FrostedToast {
   }) {
     final toaster = RawToaster.maybeOf(context);
     assert(toaster != null, 'FrostedToast.show needs a FrostedHost above it');
-    if (toaster == null) return;
-    toaster.show(
+    return toaster?.show(
       RawToast(
         id: _id,
         // The toaster's live region reads the words; the slab shows the

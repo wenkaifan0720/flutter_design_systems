@@ -7,6 +7,8 @@
 - A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
 - `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
+- `FrostedToast.show` and `showFrostedSnackBar` return the toast: `dismiss()` closes it, and `closed` completes when it is
+  gone.
 
 ### Changed
 

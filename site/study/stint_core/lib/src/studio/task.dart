@@ -64,7 +64,7 @@ class _TaskPageState extends State<TaskPage> {
   void _create() {
     final task = c.draft?.task;
     if (task == null || !c.createTask()) return;
-    kit.notice(context, w.taskCreated(w.text(task.title)));
+    host.say(context, w.taskCreated(w.text(task.title)));
     host.leaveTask();
   }
 
@@ -73,10 +73,10 @@ class _TaskPageState extends State<TaskPage> {
     final done = !d.task.done;
     c.changeTasks([d.task.id], done: done);
     if (!done) return;
-    kit.notice(
+    host.say(
       context,
       w.taskDone(w.text(d.task.title)),
-      act: (w.undo, () => c.changeTasks([d.task.id], done: false)),
+      undo: () => c.changeTasks([d.task.id], done: false),
     );
   }
 
@@ -96,10 +96,10 @@ class _TaskPageState extends State<TaskPage> {
   void _remove(Attachment file) {
     final removed = c.removeAttachment(file.id);
     if (removed == null || !mounted) return;
-    kit.notice(
+    host.say(
       context,
       w.fileRemoved(w.text(file.name)),
-      act: (w.undo, () => c.restoreAttachment(removed)),
+      undo: () => c.restoreAttachment(removed),
     );
   }
 

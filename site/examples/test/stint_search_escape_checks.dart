@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../study/stint_core/test/support/screen.dart' show shortcut;
 import 'looks.dart';
 
 Future<void> _rest(WidgetTester tester) async {
@@ -33,9 +34,7 @@ void main() {
         await _rest(tester);
         final field = find.byType(EditableText);
         final before = field.evaluate().length;
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await shortcut(tester, LogicalKeyboardKey.keyK);
         await _rest(tester);
         expect(field.evaluate().length, greaterThan(before));
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);

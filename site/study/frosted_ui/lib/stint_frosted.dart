@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:frosted_ui/frosted_parts.dart'
@@ -128,24 +127,10 @@ class _StintFrostedState extends State<StintFrosted> {
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(s.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.openSearch(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
-                },
-                child: StudioScope(
-                  crew: c.crew,
-                  host: workspace,
-                  child: child!,
-                ),
-              ),
+            child: StudioKeys(
+              host: workspace,
+              onSearch: () => workspace.currentState?.openSearch(),
+              child: StudioScope(crew: c.crew, host: workspace, child: child!),
             ),
           ),
         ),

@@ -145,6 +145,7 @@ export 'package:ui_core/ui_core.dart'
         RawTapTargets,
         RawTextField,
         RawTimeOfDay,
+        RawToastController,
         RawTypeface,
         RawWidgetsLocalizations,
         RawWorkState;

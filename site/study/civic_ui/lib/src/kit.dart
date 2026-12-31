@@ -1458,7 +1458,7 @@ class _CivicKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1481,7 +1481,7 @@ class _CivicKit extends StudioKit {
       label: label,
       menu: (context, builder) => CivicMenu<int>(
         semanticLabel: label,
-        align: RawPopoverAlign.end,
+        align: menuAlign(anchor),
         onSelected: (i) => chosen = choices[i].value,
         items: [
           for (final (i, choice) in choices.indexed)

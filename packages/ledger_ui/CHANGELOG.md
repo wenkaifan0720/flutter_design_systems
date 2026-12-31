@@ -6,6 +6,7 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the knob of a `LedgerSwitch` to the other side, also in a `LedgerToggleRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LedgerToast.show` returns the toast: `dismiss()` closes it, and `closed` completes when it is gone.
 
 ### Changed
 

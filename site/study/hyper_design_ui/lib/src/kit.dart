@@ -1619,7 +1619,7 @@ class _HyperKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1643,6 +1643,7 @@ class _HyperKit extends StudioKit {
       label: label,
       menu: (context, builder) => HyperMenu(
         semanticLabel: label,
+        align: menuAlign(anchor),
         entries: [
           for (final choice in choices)
             HyperMenuEntry(

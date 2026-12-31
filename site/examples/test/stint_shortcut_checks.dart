@@ -1,6 +1,6 @@
-// Every edition writes its shortcuts as Material's menus do: with Command
-// (⌘) on macOS and iOS, with Ctrl elsewhere. Both keys work everywhere; the
-// words follow the platform.
+// Every edition takes its shortcuts, and writes them, with the platform's key:
+// Command (⌘) on macOS and iOS, Ctrl elsewhere. The other one opens nothing: on a
+// Mac Control with a letter belongs to the text fields.
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/foundation.dart';
@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../study/stint_core/test/support/screen.dart' show shortcut;
 import '../../study/stint_core/test/support/shares.dart';
 import 'looks.dart';
 
@@ -26,6 +27,9 @@ const noKeysOnTouch = {'terminal'};
 /// Liquid Glass writes none on a page, as Apple's apps don't: there they
 /// stand in the menu bar.
 const noKeys = {'liquid_glass'};
+
+/// Liquid Glass still takes both keys.
+const bothKeys = {'liquid_glass'};
 
 final apple = RegExp(r'⌘|\bCmd\b|\bCommand[+ ][A-Z]\b');
 
@@ -50,10 +54,14 @@ void main() {
         );
         await tester.pumpWidget(app!);
         await settle(tester);
+        final focus = FocusManager.instance.primaryFocus;
+        await shortcut(tester, LogicalKeyboardKey.keyK, other: true);
+        await settle(tester);
+        if (!bothKeys.contains(look)) {
+          expect(FocusManager.instance.primaryFocus, same(focus));
+        }
         // The command palette, where a draft's Save shows its keys.
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await shortcut(tester, LogicalKeyboardKey.keyK);
         await settle(tester);
         final shown = words(tester);
         final commandKey = switch (defaultTargetPlatform) {

@@ -1426,16 +1426,19 @@ class _DeskKit extends StudioKit {
   );
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
-  }) => showRetroDesktopSnackBar(
-    context,
-    text,
-    actionLabel: act?.$1,
-    onAction: act?.$2,
-  );
+  }) {
+    final shown = showRetroDesktopSnackBar(
+      context,
+      text,
+      actionLabel: act?.$1,
+      onAction: act?.$2,
+    );
+    return StudioNotice(shown.closed, shown.dismiss);
+  }
 
   @override
   Future<T?> menu<T>(
@@ -1448,7 +1451,7 @@ class _DeskKit extends StudioKit {
       anchor,
       anchor: box.localToGlobal(Offset.zero) & box.size,
       // What opens one stands at the end of its line.
-      align: RawPopoverAlign.end,
+      align: menuAlign(anchor),
       items: [
         for (final choice in choices)
           RetroDesktopMenuItem(

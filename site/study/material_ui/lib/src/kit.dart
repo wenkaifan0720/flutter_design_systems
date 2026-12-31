@@ -1625,7 +1625,7 @@ class _MaterialKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1642,25 +1642,25 @@ class _MaterialKit extends StudioKit {
     final rail = context.isPhone ? 0.0 : _WorkspaceState.railWidth;
     final room = MediaQuery.sizeOf(context).width - rail;
     final side = math.max(16.0, (room - need) / 2);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          margin: EdgeInsetsDirectional.fromSTEB(
-            rail + side,
-            5,
-            side,
-            _Foot.reachOf(context) + (context.isPhone ? 10 : 16),
-          ).resolve(Directionality.of(context)),
-          // The act goes under the words only where there is no room beside.
-          actionOverflowThreshold: need + 32 <= room ? 1 : null,
-          persist: false,
-          content: Text(text),
-          action: act == null
-              ? null
-              : SnackBarAction(label: act.$1, onPressed: act.$2),
-        ),
-      );
+    final shown = (ScaffoldMessenger.of(context)..hideCurrentSnackBar())
+        .showSnackBar(
+          SnackBar(
+            margin: EdgeInsetsDirectional.fromSTEB(
+              rail + side,
+              5,
+              side,
+              _Foot.reachOf(context) + (context.isPhone ? 10 : 16),
+            ).resolve(Directionality.of(context)),
+            // The act goes under the words only where there is no room beside.
+            actionOverflowThreshold: need + 32 <= room ? 1 : null,
+            persist: false,
+            content: Text(text),
+            action: act == null
+                ? null
+                : SnackBarAction(label: act.$1, onPressed: act.$2),
+          ),
+        );
+    return StudioNotice(shown.closed, shown.close);
   }
 
   @override
@@ -1681,17 +1681,23 @@ class _MaterialKit extends StudioKit {
         16 +
         choices.length *
             math.max(48, MediaQuery.textScalerOf(anchor).scale(24) + 16);
+    // Under what opened it, or over it at the foot of the window.
+    final top =
+        at.top +
+        (at.bottom + high > over.size.height ? -high - 4 : at.height + 4);
+    // It grows to the side that is farther off.
+    final left = at.left, right = over.size.width - at.right;
+    final begins = menuAlign(anchor) == RawPopoverAlign.start;
+    final rtl = Directionality.of(anchor) == TextDirection.rtl;
     return showMenu<T>(
       context: anchor,
       useRootNavigator: true,
       semanticLabel: label,
-      position: RelativeRect.fromRect(
-        // Under what opened it, or over it at the foot of the window.
-        at.translate(
-          0,
-          at.bottom + high > over.size.height ? -high - 4 : at.height + 4,
-        ),
-        Offset.zero & over.size,
+      position: RelativeRect.fromLTRB(
+        begins && rtl ? right + 1 : left,
+        top,
+        begins && !rtl ? left + 1 : right,
+        over.size.height - top - at.height,
       ),
       items: [
         for (final choice in choices)

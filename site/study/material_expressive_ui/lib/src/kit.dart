@@ -1506,7 +1506,7 @@ class _ExpressiveKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1518,7 +1518,7 @@ class _ExpressiveKit extends StudioKit {
         ? 0.0
         : math.max(58.0, wide(act.$1, context.type.labelLarge) + 24);
     final need = wide(text, context.type.bodyMedium) + after + 34;
-    showExpressiveSnackBar(
+    return showExpressiveSnackBar(
       context,
       text,
       actionLabel: act?.$1,

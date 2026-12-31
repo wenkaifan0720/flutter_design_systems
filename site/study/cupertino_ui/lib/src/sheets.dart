@@ -230,7 +230,15 @@ Future<T?> _openMenu<T>(
   final overlay = Overlay.of(anchor, rootOverlay: true);
   final box = anchor.findRenderObject()! as RenderBox;
   final over = overlay.context.findRenderObject()! as RenderBox;
-  final at = box.localToGlobal(Offset.zero, ancestor: over) & box.size;
+  var at = box.localToGlobal(Offset.zero, ancestor: over) & box.size;
+  if (box.size.isEmpty) {
+    // It stands over the middle of its anchor: one as wide as itself has it begin
+    // or end at the pointer.
+    const width = 262.0;
+    final rtl = Directionality.of(anchor) == TextDirection.rtl;
+    final before = standsAtEnd(anchor) != rtl;
+    at = Rect.fromLTWH(before ? at.left - width : at.left, at.top, width, 1);
+  }
   final focused = FocusManager.instance.primaryFocus;
   final done = Completer<T?>();
   final menu = MenuController();

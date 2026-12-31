@@ -106,28 +106,20 @@ class _AppState extends State<StintTerminal> {
                   ? MediaQuery.textScalerOf(context)
                   : TextScaler.linear(prefs.scale!),
             ),
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.openSearch(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
-                  for (final MapEntry(key: place, value: key)
-                      in _placeKeys.entries)
-                    key: () => workspace.currentState?.goByKey(place),
-                  _timerKey: () => workspace.currentState?.timerKey(),
-                  _switchKey: () => workspace.currentState?.switchKey(),
-                },
-                child: StudioScope(
-                  crew: model.crew,
-                  host: workspace,
-                  child: child!,
-                ),
+            child: StudioKeys(
+              host: workspace,
+              onSearch: () => workspace.currentState?.openSearch(),
+              own: {
+                for (final MapEntry(key: place, value: key)
+                    in _placeKeys.entries)
+                  key: () => workspace.currentState?.goByKey(place),
+                _timerKey: () => workspace.currentState?.timerKey(),
+                _switchKey: () => workspace.currentState?.switchKey(),
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
               ),
             ),
           ),

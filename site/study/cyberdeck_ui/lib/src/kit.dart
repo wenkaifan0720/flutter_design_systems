@@ -1629,7 +1629,7 @@ class _CyberKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
@@ -1654,8 +1654,8 @@ class _CyberKit extends StudioKit {
       label: label,
       menu: (context, builder) => CyberdeckMenu(
         // As what opens it does, at the end of a row or a page.
-        placement: const RawPopoverPlacement(
-          align: RawPopoverAlign.end,
+        placement: RawPopoverPlacement(
+          align: menuAlign(anchor),
           matchAnchorWidth: false,
         ),
         semanticLabel: label,

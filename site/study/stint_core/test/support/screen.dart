@@ -1,8 +1,8 @@
-import 'dart:typed_data' show ByteData;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -77,11 +77,12 @@ TestVariant<Object?> deviceAt(double width) => width < 1000
     ? const DefaultTestVariant()
     : TargetPlatformVariant.only(TargetPlatform.macOS);
 
-/// Gives a window [width] wide the mouse of a computer, at rest in the corner.
+/// Gives a window [width] wide the mouse of a computer, at rest beside the window:
+/// in its corner a key may stand, whose tip then lies over the page.
 Future<void> mouseOn(WidgetTester tester, double width) async {
   if (width < 1000) return;
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-  await mouse.addPointer(location: Offset.zero);
+  await mouse.addPointer(location: const Offset(-1, -1));
   addTearDown(mouse.removePointer);
 }
 
@@ -105,6 +106,21 @@ Future<void> letWork(WidgetTester tester) async {
     await tester.pump(const Duration(seconds: 1));
   }
   await settle(tester);
+}
+
+/// Presses [key] with the platform's shortcut key held, or with the [other] one:
+/// Command and Control.
+Future<void> shortcut(
+  WidgetTester tester,
+  LogicalKeyboardKey key, {
+  bool other = false,
+}) async {
+  final held = stintCommandKey != other
+      ? LogicalKeyboardKey.metaLeft
+      : LogicalKeyboardKey.controlLeft;
+  await tester.sendKeyDownEvent(held);
+  await tester.sendKeyEvent(key);
+  await tester.sendKeyUpEvent(held);
 }
 
 /// Whether the button [label] is there and can't be pressed.

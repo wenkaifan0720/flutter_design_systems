@@ -25,16 +25,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       planSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  String shortcut(LogicalKeyboardKey key) {
-    final platform = defaultTargetPlatform;
-    final apple =
-        platform == TargetPlatform.macOS || platform == TargetPlatform.iOS;
-    return rawShortcutLabel(
-      context,
-      SingleActivator(key, meta: apple, control: !apple),
-      appleSymbols: false,
-    );
-  }
+  String shortcut(LogicalKeyboardKey key) =>
+      rawShortcutLabel(context, stintKey(key), appleSymbols: false);
 
   @override
   List<Widget> get ownDisplay => [
@@ -60,7 +52,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       title: w.addEntry,
       builder: (_) => [_Entry(c)],
     );
-    if (mounted && saved == true) kit.notice(context, w.entrySaved);
+    if (mounted && saved == true) say(context, w.entrySaved);
   }
 
   /// Search, over any page.
