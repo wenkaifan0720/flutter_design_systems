@@ -11,6 +11,8 @@
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 - **With a Mac's sizes and on an iPad the one chosen row of a `GlassTable` has no ring on its accent**, as in a sidebar: the accent says where the
   keyboard is. Where several rows are chosen the ring shows which one the keys go on from.
+- **A screen reader reads a `GlassNavigationBar` before its page**, Back first, then the title, then the buttons at the end. On an iPad and a Mac it
+  read the page first, and on a phone the title last. In a browser the keyboard also stays in a list as a page opens beside it.
 - **New: `GlassListRow.focusNode`**, so that the rows of a list of your own can stand in ui_core's `RawListSelection`, where the arrow keys choose.
 - **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
   Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
