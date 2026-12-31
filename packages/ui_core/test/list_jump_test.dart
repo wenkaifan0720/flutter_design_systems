@@ -1,10 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/src/list_index.dart';
-import 'package:ui_core/src/sliver_list.dart';
+import 'package:ui_core/ui_core.dart';
 
 // 5,000 people in 26 sections, no two rows next to each other of one height: a jump puts a section's head in its place in the very frame, and
 // builds only what shows.
@@ -18,7 +16,7 @@ void main() {
         ? 2
         : i == 22
         ? 1
-        : 120 + r.nextInt(140),
+        : 130 + r.nextInt(150),
   );
   final all = sizes.fold(0, (a, b) => a + b);
   final heights = List.generate(all + 26, (_) => 40.0 + r.nextInt(90));
@@ -36,6 +34,7 @@ void main() {
   List<RawSliverList> lists({required bool one}) => one
       ? [
           RawSliverList(
+            indexLabels: {for (var s = 0; s < 26; s++) startOf(s): letters[s]},
             delegate: SliverChildBuilderDelegate((context, i) {
               var s = 25;
               while (startOf(s) > i) {
@@ -49,6 +48,7 @@ void main() {
       : [
           for (var s = 0; s < 26; s++)
             RawSliverList(
+              indexLabels: {0: letters[s]},
               delegate: SliverChildBuilderDelegate(
                 (context, n) => row(
                   startOf(s) + n,
@@ -72,53 +72,42 @@ void main() {
           ..physicalSize = const Size(402, 874);
         addTearDown(t.view.reset);
         built = 0;
-        final known = ListIndexLists(), control = ScrollController();
+        final control = ScrollController(),
+            names = find.descendant(
+              of: find.byType(CustomScrollView),
+              matching: find.byType(Text),
+            );
         addTearDown(control.dispose);
         await t.pumpWidget(
           Directionality(
             textDirection: TextDirection.ltr,
             child: MediaQuery(
               data: const MediaQueryData(size: Size(402, 874)),
-              child: Builder(
-                builder: (context) => ScrollConfiguration(
-                  behavior: ScrollConfiguration.of(context).copyWith(
-                    physics: ListIndexPhysics(
-                      known,
-                      parent: ScrollConfiguration.of(context)
-                          .getScrollPhysics(context),
-                    ),
-                  ),
-                  child: CustomScrollView(
-                    controller: control,
-                    slivers: [
-                      const SliverToBoxAdapter(child: SizedBox(height: bar)),
-                      ...lists(one: one),
-                    ],
-                  ),
+              child: RawListIndex(
+                markExtent: 14,
+                padding: const EdgeInsets.only(top: bar),
+                markBuilder: (context, mark) => Text('[${mark.label}]'),
+                child: CustomScrollView(
+                  controller: control,
+                  slivers: [
+                    const SliverToBoxAdapter(child: SizedBox(height: bar)),
+                    ...lists(one: one),
+                  ],
                 ),
               ),
             ),
           ),
         );
-        expect(all, greaterThan(people - 1200));
+        expect(all, greaterThan(people - 600));
         expect(built, lessThan(40), reason: 'opened');
-        final renders = t
-            .renderObjectList<RenderRawSliverList>(
-              find.byType(RawSliverList, skipOffstage: false),
-            )
-            .toList();
-        known.lists.addAll(renders);
 
         Future<void> to(String letter) async {
-          final s = letters.indexOf(letter);
           built = 0;
-          known.jump(
-            control.position,
-            one ? renders.single : renders[s],
-            one ? startOf(s) : 0,
-            bar,
+          final finger = await t.startGesture(
+            t.getCenter(find.text('[$letter]')),
           );
           await t.pump();
+          await finger.up();
           final head = t.getTopLeft(find.text(letter)).dy;
           final end = control.position.extentAfter;
           if (end > .01) {
@@ -151,6 +140,7 @@ void main() {
           expect(t.binding.hasScheduledFrame, isFalse, reason: letter);
         }
 
+        // To W from the top and back to C, first.
         for (final letter in 'WCWZXYBAVMLKWVZ'.split('')) {
           await to(letter);
         }
@@ -164,7 +154,7 @@ void main() {
         var steps = 0;
         while (control.position.pixels > 400 && steps < 3000) {
           final seen = {
-            for (final e in find.byType(Text).evaluate())
+            for (final e in names.evaluate())
               (e.widget as Text).data!: t
                   .getTopLeft(find.byWidget(e.widget))
                   .dy,
@@ -172,7 +162,7 @@ void main() {
           await finger.moveBy(const Offset(0, 90));
           await t.pump();
           var same = 0;
-          for (final e in find.byType(Text).evaluate()) {
+          for (final e in names.evaluate()) {
             final was = seen[(e.widget as Text).data!];
             if (was == null) continue;
             same++;

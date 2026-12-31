@@ -1,8 +1,12 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show precisionErrorTolerance;
+import 'package:flutter/foundation.dart'
+    show mapEquals, precisionErrorTolerance;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+
+import 'internal/list_index_lists.dart';
+import 'list_index.dart' show RawListIndex;
 
 /// A list of rows of any height in a [CustomScrollView] that can be left and
 /// entered anywhere without the rows in between being built.
@@ -17,16 +21,31 @@ import 'package:flutter/widgets.dart';
 /// CustomScrollView(
 ///   slivers: [
 ///     RawSliverList(
-///       delegate: SliverChildBuilderDelegate((context, i) => row(i), childCount: 5000),
+///       delegate: SliverChildBuilderDelegate(
+///         (context, i) => Text('Row $i'),
+///         childCount: 5000,
+///       ),
 ///     ),
 ///   ],
 /// )
 /// ```
 ///
-/// It only goes down, in the direction of [AxisDirection.down].
+/// It only goes down, in the direction of [AxisDirection.down]. The delegate
+/// has to know how many rows there are.
+///
+/// {@category Data display}
 class RawSliverList extends SliverMultiBoxAdaptorWidget {
   /// Creates it.
-  const RawSliverList({super.key, required super.delegate});
+  const RawSliverList({
+    super.key,
+    required super.delegate,
+    this.indexLabels = const {},
+  });
+
+  /// The label of each section in the [RawListIndex] around, by the row it
+  /// begins with: `{0: 'A', 12: 'B'}`, or `{0: 'A'}` for a list that is one
+  /// section.
+  final Map<int, String> indexLabels;
 
   @override
   SliverMultiBoxAdaptorElement createElement() =>
@@ -34,9 +53,14 @@ class RawSliverList extends SliverMultiBoxAdaptorWidget {
 
   @override
   RenderRawSliverList createRenderObject(BuildContext context) =>
-      RenderRawSliverList(
-        childManager: context as SliverMultiBoxAdaptorElement,
-      );
+      RenderRawSliverList(childManager: context as SliverMultiBoxAdaptorElement)
+        ..join(context, indexLabels);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    RenderRawSliverList renderObject,
+  ) => renderObject.join(context, indexLabels);
 }
 
 /// Where a [RenderRawSliverList] begins when it is laid out anew.
@@ -44,12 +68,51 @@ enum _Begin { start, end }
 
 /// The render object of a [RawSliverList], for a list that draws something of
 /// its own round the rows.
+///
+/// {@category Data display}
 class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
   /// Creates it.
-  RenderRawSliverList({required super.childManager, this.labels = const {}});
+  RenderRawSliverList({required super.childManager});
 
-  /// The rows at which a section begins, with its letter.
-  Map<int, String> labels;
+  ListIndexLists? _index;
+
+  /// See [RawSliverList.indexLabels].
+  Map<int, String> get indexLabels => _labels;
+  Map<int, String> _labels = const {};
+
+  /// Has the [RawListIndex] around [context] show the sections of this list,
+  /// [labels] as in [RawSliverList.indexLabels]. The widget calls it whenever
+  /// it creates or updates this object.
+  void join(BuildContext context, Map<int, String> labels) {
+    final index = context
+        .dependOnInheritedWidgetOfExactType<ListIndexScope>()
+        ?.lists;
+    final others = !mapEquals(labels, _labels);
+    _labels = labels;
+    // With none of its rows built nothing else tells that there are more.
+    if (geometry != null && childManager.childCount != _count) {
+      markNeedsLayout();
+    }
+    if (!identical(index, _index)) {
+      if (attached) _index?.remove(this);
+      _index = index;
+      if (attached) index?.add(this);
+    } else if (others) {
+      index?.changed();
+    }
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _index?.add(this);
+  }
+
+  @override
+  void detach() {
+    _index?.remove(this);
+    super.detach();
+  }
 
   // The height it last had or was guessed to have, and for how many rows.
   double? _extent;
@@ -74,10 +137,10 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     return index * _each;
   }
 
-  /// Begins anew at the next layout, for a jump of the scroll view: with the row
-  /// [index] where [offsetOf] says; else with its last row at the end it has
-  /// now, as one that lies before the place that is jumped to; or, with [after],
-  /// with its first.
+  /// Begins anew at the next layout, for a jump of the scroll view: with the
+  /// row [index] where [offsetOf] says; or, as a list that lies before the place
+  /// that is jumped to, with its last row at the end it has now; or, with
+  /// [after], with its first.
   void land({int? index, bool after = false}) {
     _anew = true;
     _held = index == null ? null : (index, offsetOf(index));
@@ -136,7 +199,7 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     var extent = _extent ?? count * _each;
     if (_extent != null && count != _count) {
       final more = (count - _count) * _each;
-      final passed = from >= extent;
+      final passed = constraints.scrollOffset >= extent;
       extent = math.max(0, extent + more);
       if (passed) {
         // Rows that came or went above the screen move nothing on it.
@@ -210,8 +273,9 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
       _data(row).layoutOffset = under - paintExtentOf(row);
     }
 
-    // The rows before the first were guessed: now that it is seen, or that there is no room for them, all of them move to their place, and the
-    // scroll offset with them.
+    // The rows before the first were guessed. Now that it is seen, or that
+    // there is no room for them, all rows move to their place, and the scroll
+    // offset with them.
     final first = indexOf(firstChild!), at = childScrollOffset(firstChild!)!;
     final off = first == 0
         ? -at
@@ -246,7 +310,16 @@ class RenderRawSliverList extends RenderSliverMultiBoxAdaptor {
     }
     collectGarbage(math.min(before, childCount - after - 1), after);
 
-    _extent = extent = end + left * _each;
+    final now = end + left * _each;
+    _extent = now;
+    if (constraints.scrollOffset >= extent &&
+        (now - extent).abs() > precisionErrorTolerance) {
+      // It is above the screen as a whole and higher or lower than it was:
+      // what follows stays where it is.
+      geometry = SliverGeometry(scrollOffsetCorrection: now - extent);
+      return;
+    }
+    extent = now;
     final start = childScrollOffset(firstChild!)!,
         shown = calculatePaintOffset(constraints, from: start, to: end);
     geometry = SliverGeometry(

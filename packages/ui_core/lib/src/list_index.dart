@@ -1,103 +1,410 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show clampDouble;
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/semantics.dart' show SemanticsBinding;
 import 'package:flutter/widgets.dart';
 
+import 'haptics.dart';
+import 'internal/list_index_lists.dart';
+import 'localizations.dart';
 import 'sliver_list.dart';
 
-/// The lists beside which an index stands, for the jump.
-class ListIndexLists {
-  /// The lists, in the order they came.
-  final lists = <RenderRawSliverList>{};
+/// One mark of a [RawListIndex], for its [RawListIndex.markBuilder].
+///
+/// {@category Data display}
+@immutable
+class RawListIndexMark {
+  /// Creates it.
+  const RawListIndexMark({required this.label, this.touched = false});
 
-  /// Whether the scroll view is on its way to a section.
-  bool jumping = false;
+  /// The section's label. Null for a mark that stands for the sections there is
+  /// no room for, mostly drawn as a dot.
+  final String? label;
 
-  /// Every section with a label, from the top: its list and its row there.
-  List<(String, RenderRawSliverList, int)> sections() {
-    final there = [
-      for (final list in lists)
-        if (list.attached && list.geometry != null) (_topOf(list), list),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    return [
-      for (final (_, list) in there)
-        for (final row in list.labels.keys.toList()..sort())
-          (list.labels[row]!, list, row),
-    ];
-  }
+  /// Whether a finger or a mouse holds the index at this section.
+  final bool touched;
 
-  static double _topOf(RenderRawSliverList list) =>
-      RenderAbstractViewport.of(list).getOffsetToReveal(list, 0).offset;
+  @override
+  bool operator ==(Object other) =>
+      other is RawListIndexMark &&
+      other.label == label &&
+      other.touched == touched;
 
-  /// Where the row [row] of [list] begins in the scroll view.
-  static double offsetOf(RenderRawSliverList list, int row) =>
-      _topOf(list) + list.offsetOf(row);
-
-  /// Scrolls [position] at once so that the row [row] of [list] begins [under] its top.
-  void jump(
-    ScrollPosition position,
-    RenderRawSliverList list,
-    int row,
-    double under,
-  ) {
-    final to = math.max(position.minScrollExtent, offsetOf(list, row) - under),
-        here = _topOf(list);
-    for (final other in lists) {
-      if (!other.attached || other.geometry == null) continue;
-      if (identical(other, list)) {
-        other.land(index: row);
-      } else {
-        other.land(after: _topOf(other) > here);
-      }
-    }
-    jumping = true;
-    position
-      ..jumpTo(
-        clampDouble(to, position.minScrollExtent, position.maxScrollExtent),
-      )
-      // The end of the list may be known only once the rows are there: how far it can go is asked again then.
-      ..correctBy(to - position.pixels);
-    SchedulerBinding.instance
-      ..addPostFrameCallback((_) {
-        jumping = false;
-        for (final list in lists) {
-          list.landed();
-        }
-      })
-      ..ensureVisualUpdate();
-  }
+  @override
+  int get hashCode => Object.hash(label, touched);
 }
 
-/// Keeps a scroll view in its bounds as it lands at a section, in the same frame.
-class ListIndexPhysics extends ScrollPhysics {
+/// An index of letters at the end side of a list, as in a phone's contacts: a
+/// touch on a letter shows its section at once, and a finger that slides along
+/// the letters goes from section to section.
+///
+/// [child] is the scroll view, a [CustomScrollView] with a [RawSliverList] for
+/// each section or one for all of them; their [RawSliverList.indexLabels] are
+/// the letters. Rows that lie between here and there are not built, however far
+/// it goes.
+///
+/// The letters stand in the middle of the room that [padding] leaves. Where
+/// there is too little for all of them, every other one gives way to a mark
+/// without a label, and a finger still finds each section. The index takes the
+/// whole height: over the first letter is the first section, under the last the
+/// last. While it is there the scroll view shows no scrollbar.
+///
+/// A screen reader finds one control, named [semanticLabel], whose value is the
+/// section at the top and which goes to the next or the one before.
+///
+/// ```dart
+/// RawListIndex(
+///   markExtent: 14,
+///   markBuilder: (context, mark) => Text(mark.label ?? '•'),
+///   child: CustomScrollView(
+///     slivers: [
+///       for (final (letter, names) in people)
+///         RawSliverList(
+///           indexLabels: {0: letter},
+///           delegate: SliverChildListDelegate([
+///             Text(letter),
+///             for (final name in names) Text(name),
+///           ]),
+///         ),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data display}
+class RawListIndex extends StatefulWidget {
   /// Creates it.
-  const ListIndexPhysics(this.lists, {super.parent});
+  const RawListIndex({
+    super.key,
+    required this.markBuilder,
+    required this.markExtent,
+    this.dotExtent,
+    this.minWidth = 0,
+    this.padding = EdgeInsets.zero,
+    this.landing,
+    this.enabled = true,
+    this.semanticLabel,
+    required this.child,
+  });
 
-  /// The lists that are scrolled.
+  /// Draws a mark. It stands in the middle of its height, and the widest one
+  /// makes the index as wide.
+  final Widget Function(BuildContext context, RawListIndexMark mark)
+  markBuilder;
+
+  /// How high a mark with a label is, with the room to the next.
+  final double markExtent;
+
+  /// How high a mark without one is; [markExtent] when null.
+  final double? dotExtent;
+
+  /// How wide the index is at least, from the side: where a finger finds it.
+  final double minWidth;
+
+  /// The room at the top and the bottom that bars and the keyboard take of the
+  /// scroll view.
+  final EdgeInsetsGeometry padding;
+
+  /// How far under the top of the scroll view a section begins that was jumped
+  /// to; the top of [padding] when null. Less than that where a bar over the
+  /// list is lower once the list is scrolled.
+  final double? landing;
+
+  /// Whether it is there. Without it the scroll view keeps its scrollbar.
+  final bool enabled;
+
+  /// What a screen reader calls it;
+  /// [RawWidgetsLocalizations.sectionIndexLabel] when null.
+  final String? semanticLabel;
+
+  /// The scroll view.
+  final Widget child;
+
+  @override
+  State<RawListIndex> createState() => _RawListIndexState();
+}
+
+class _RawListIndexState extends State<RawListIndex> {
+  final _lists = ListIndexLists();
+
+  @override
+  void dispose() {
+    _lists.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    children: [
+      ScrollConfiguration(
+        behavior: ListIndexScrolling(
+          ScrollConfiguration.of(context),
+          _lists,
+          bar: !widget.enabled,
+        ),
+        child: ListIndexScope(lists: _lists, child: widget.child),
+      ),
+      if (widget.enabled)
+        PositionedDirectional(
+          top: 0,
+          end: 0,
+          bottom: 0,
+          child: _Marks(index: widget, lists: _lists),
+        ),
+    ],
+  );
+}
+
+class _Marks extends StatefulWidget {
+  const _Marks({required this.index, required this.lists});
+
+  final RawListIndex index;
   final ListIndexLists lists;
 
   @override
-  ListIndexPhysics applyTo(ScrollPhysics? ancestor) =>
-      ListIndexPhysics(lists, parent: buildParent(ancestor));
+  State<_Marks> createState() => _MarksState();
+}
+
+class _MarksState extends State<_Marks> {
+  // The finger or mouse on it, and the section it is at.
+  int? _pointer, _touched;
+  Drag? _swipe;
+  ScrollPosition? _heard;
+  int _current = 0;
+
+  // As laid out: the sections, where the marks begin and how high they are.
+  List<ListIndexSection> _sections = const [];
+  double _top = 0, _height = 0;
+
+  double get _landing =>
+      widget.index.landing ??
+      widget.index.padding.resolve(Directionality.of(context)).top;
 
   @override
-  double adjustPositionForNewDimensions({
-    required ScrollMetrics oldPosition,
-    required ScrollMetrics newPosition,
-    required bool isScrolling,
-    required double velocity,
-  }) => lists.jumping
-      ? clampDouble(
-          newPosition.pixels,
-          newPosition.minScrollExtent,
-          newPosition.maxScrollExtent,
-        )
-      : super.adjustPositionForNewDimensions(
-          oldPosition: oldPosition,
-          newPosition: newPosition,
-          isScrolling: isScrolling,
-          velocity: velocity,
+  void initState() {
+    super.initState();
+    widget.lists.addListener(_changed);
+  }
+
+  @override
+  void didUpdateWidget(_Marks old) {
+    super.didUpdateWidget(old);
+    if (identical(old.lists, widget.lists)) return;
+    old.lists.removeListener(_changed);
+    widget.lists.addListener(_changed);
+  }
+
+  @override
+  void dispose() {
+    widget.lists.removeListener(_changed);
+    _heard?.removeListener(_scrolled);
+    super.dispose();
+  }
+
+  // The lists say so as they are built or taken down, when nothing else can be.
+  void _changed() {
+    if (SchedulerBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      setState(() {});
+      return;
+    }
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  void _hear(ScrollPosition? position) {
+    if (identical(position, _heard)) return;
+    _heard?.removeListener(_scrolled);
+    _heard = position?..addListener(_scrolled);
+  }
+
+  // A screen reader's value is the section at the top.
+  void _scrolled() {
+    if (!SemanticsBinding.instance.semanticsEnabled) return;
+    final phase = SchedulerBinding.instance.schedulerPhase;
+    if (phase == SchedulerPhase.persistentCallbacks) return;
+    final now = ListIndexLists.current(_sections, _landing);
+    if (now != _current) setState(() => _current = now);
+  }
+
+  void _go(int to) {
+    if (to < 0 || to >= _sections.length) return;
+    RawHaptics.of(context).selectionChanged?.call();
+    widget.lists.jump(_sections[to], _landing);
+  }
+
+  void _at(Offset place, {bool down = false}) {
+    if (_sections.isEmpty) return;
+    final to = _height == 0
+        ? 0
+        : ((place.dy - _top) / _height * _sections.length).floor().clamp(
+            0,
+            _sections.length - 1,
+          );
+    if (!down && to == _touched) return;
+    _go(to);
+    setState(() => _touched = to);
+  }
+
+  void _down(PointerDownEvent event) {
+    if (_pointer != null || event.buttons & kPrimaryButton == 0) return;
+    _pointer = event.pointer;
+    _at(event.localPosition, down: true);
+  }
+
+  void _move(PointerMoveEvent event) {
+    if (event.pointer == _pointer) _at(event.localPosition);
+  }
+
+  void _up(PointerEvent event) {
+    if (event.pointer != _pointer) return;
+    _pointer = null;
+    setState(() => _touched = null);
+  }
+
+  // A wheel, or two fingers on a trackpad, scroll the list from here too.
+  void _wheel(PointerSignalEvent event) {
+    if (event is! PointerScrollEvent) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => _heard?.pointerScroll(event.scrollDelta.dy),
+    );
+  }
+
+  // The marks for [count] sections in [room]: the section each stands for, or
+  // null for a dot. As a phone's: a letter and a dot by turns, the letters as
+  // evenly as they go, and the last two always.
+  List<int?> _fit(int count, double room) {
+    final most = (room / widget.index.markExtent + .001).floor();
+    if (count <= most) return [for (var i = 0; i < count; i++) i];
+    final dots = most ~/ 2 - 1;
+    if (dots < 1) return const [];
+    return [
+      0,
+      for (var i = 1; i <= dots; i++) ...[
+        null,
+        (i * (count - 2) / dots + .001).round(),
+      ],
+      count - 1,
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final index = widget.index,
+        words =
+            index.semanticLabel ??
+            RawWidgetsLocalizations.of(context).sectionIndexLabel;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final sections = _sections = widget.lists.sections();
+        _hear(
+          sections.isEmpty ? null : ListIndexLists.positionOf(sections.first),
         );
+        if (sections.isEmpty) return const SizedBox.shrink();
+        final padding = index.padding.resolve(Directionality.of(context)),
+            room = math.max(0.0, box.maxHeight - padding.vertical),
+            marks = _fit(sections.length, room),
+            dot = index.dotExtent ?? index.markExtent;
+        _height = marks.fold(
+          0,
+          (sum, mark) => sum + (mark == null ? dot : index.markExtent),
+        );
+        _top = padding.top + (room - _height) / 2;
+        final current = _current = ListIndexLists.current(sections, _landing);
+        final next = current + 1 < sections.length ? current + 1 : null,
+            before = current > 0 ? current - 1 : null;
+        return Semantics(
+          container: true,
+          slider: true,
+          label: words,
+          value: sections[current].label,
+          increasedValue: next == null ? null : sections[next].label,
+          decreasedValue: before == null ? null : sections[before].label,
+          onIncrease: next == null ? null : () => _go(next),
+          onDecrease: before == null ? null : () => _go(before),
+          excludeSemantics: true,
+          child: RawGestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            gestures: {
+              // Nothing else has the finger from the moment it lies here.
+              EagerGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<EagerGestureRecognizer>(
+                    () => EagerGestureRecognizer(
+                      allowedButtonsFilter: (buttons) =>
+                          buttons == kPrimaryButton,
+                    ),
+                    (_) {},
+                  ),
+              VerticalDragGestureRecognizer:
+                  GestureRecognizerFactoryWithHandlers<
+                    VerticalDragGestureRecognizer
+                  >(
+                    () => VerticalDragGestureRecognizer(
+                      supportedDevices: const {PointerDeviceKind.trackpad},
+                    ),
+                    (swipe) => swipe
+                      ..onStart = (details) {
+                        _swipe = _heard?.drag(details, () => _swipe = null);
+                      }
+                      ..onUpdate = (details) {
+                        _swipe?.update(details);
+                      }
+                      ..onEnd = (details) {
+                        _swipe?.end(details);
+                      }
+                      ..onCancel = () {
+                        _swipe?.cancel();
+                      },
+                  ),
+            },
+            child: Listener(
+              behavior: HitTestBehavior.opaque,
+              onPointerDown: _down,
+              onPointerMove: _move,
+              onPointerUp: _up,
+              onPointerCancel: _up,
+              onPointerSignal: _wheel,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(minWidth: index.minWidth),
+                child: Padding(
+                  padding: EdgeInsets.only(top: math.max(0, _top)),
+                  child: Column(
+                    children: [
+                      for (final mark in marks)
+                        SizedBox(
+                          height: mark == null ? dot : index.markExtent,
+                          child: Center(
+                            widthFactor: 1,
+                            child: index.markBuilder(
+                              context,
+                              RawListIndexMark(
+                                label: mark == null
+                                    ? null
+                                    : sections[mark].label,
+                                touched: mark != null && mark == _touched,
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('touched', _touched, defaultValue: null));
+  }
 }
