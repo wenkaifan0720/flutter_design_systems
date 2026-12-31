@@ -90,7 +90,7 @@ void main() {
           mode = dark ? 'dark' : 'light';
       testWidgets('on ${name} a switch is drawn as there, ${mode}', (t) async {
         final on = mac
-            ? (dark ? GlassAccent.blue.dark : GlassAccent.blue.light)
+            ? const Color(0xFF007AFF)
             : (dark ? const Color(0xff30d158) : const Color(0xff34c759));
         var seen = await show(
           t,
@@ -137,7 +137,11 @@ void main() {
           mac: mac,
           brightness: brightness,
         );
-        final accent = dark ? GlassAccent.blue.dark : GlassAccent.blue.light;
+        final accent = mac
+            ? const Color(0xFF007AFF)
+            : dark
+            ? GlassAccent.blue.dark
+            : GlassAccent.blue.light;
         final knob = box(seen, white),
             line = box(seen, (c) => near(c, accent, 4));
         expect(knob.size.width, about(mac ? 20 : 37), reason: 'knob ${knob}');
@@ -202,7 +206,14 @@ void main() {
         );
         final pane = t.getRect(find.byType(LensPane).first),
             knob = mac ? 20.0 : 37.0,
-            line = box(seen, (c) => near(c, GlassAccent.blue.light, 4));
+            line = box(
+              seen,
+              (c) => near(
+                c,
+                mac ? const Color(0xFF007AFF) : GlassAccent.blue.light,
+                4,
+              ),
+            );
         final first = at(
           seen,
           Offset(pane.left + knob / 2, line.center.dy + 7),

@@ -1,3 +1,9 @@
+## Unreleased
+
+- **With a Mac's sizes the system's blue is a Mac's own, #007AFF in light and dark mode**, for every part and for `GlassScope.accentOf`: a switch, a
+  slider, a checkbox, a menu's marked row, buttons, links and progress. It was an iPhone's lighter blue in most of them and a paler one in menus and
+  checkboxes. White words read better on it. An accent of your own stays as you give it, and a phone and an iPad look as before.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and

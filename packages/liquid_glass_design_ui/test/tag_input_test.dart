@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
+import 'package:liquid_glass_design_ui/src/tones.dart'
+    show AccentTones, macBlue;
 
 import 'scene.dart';
 
@@ -144,7 +145,7 @@ void main() {
               expect(words, const Color(0xFFFFFFFF), reason: why);
             }
             if (name == 'Photos' && desk) {
-              final row = GlassAccent.blue.chosenRow;
+              final row = macBlue.chosenRow;
               expect(box.color, dark ? row.dark : row.light, reason: why);
               expect(words, const Color(0xFFFFFFFF), reason: why);
             }

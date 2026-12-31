@@ -1304,7 +1304,7 @@ void main() {
         expect(
           box,
           paints
-            ..rrect(color: const Color(0xFF3375F0))
+            ..rrect(color: const Color(0xFF007AFF))
             ..path(color: const Color(0xFFFFFFFF), style: PaintingStyle.stroke),
         );
         final held = await t.startGesture(t.getCenter(box));
@@ -1312,7 +1312,7 @@ void main() {
         expect(
           box,
           paints
-            ..rrect(color: const Color(0xFF3375F0))
+            ..rrect(color: const Color(0xFF007AFF))
             ..rrect(color: const Color(0x1A000000))
             ..path(),
         );
@@ -1333,7 +1333,7 @@ void main() {
         expect(
           box,
           paints
-            ..rrect(color: const Color(0xFF397BF7))
+            ..rrect(color: const Color(0xFF007AFF))
             ..rrect(color: const Color(0xFFFFFFFF)),
         );
         await t.pumpWidget(
@@ -1650,7 +1650,7 @@ void main() {
         expect(
           box.at(1),
           paints
-            ..rrect(color: const Color(0xFF3375F0))
+            ..rrect(color: const Color(0xFF007AFF))
             ..circle(color: const Color(0xFFFFFFFF), radius: 2.5),
         );
         expect(box.at(0), paints..rrect(color: const Color(0x1A000000)));

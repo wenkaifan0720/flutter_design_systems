@@ -463,7 +463,7 @@ void main() {
         final knob = seen.colour(
           Offset(box.left + 10 + .4 * (wide - 20), box.center.dy),
         );
-        expect(line, enabled ? [0, 136, 255] : [234, 234, 234]);
+        expect(line, enabled ? [0, 122, 255] : [234, 234, 234]);
         expect(empty[0], closeTo(230, 1));
         expect(knob[0], 255);
       }

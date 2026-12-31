@@ -73,6 +73,7 @@ void main() {
   testWidgets('a switch, a slider, a box and a progress bar are in it', (
     t,
   ) async {
+    await ready(t, size: const Size(800, 600));
     for (final dark in [false, true]) {
       await t.pumpWidget(
         page(
@@ -96,18 +97,24 @@ void main() {
       );
       await t.pumpAndSettle();
       final seen = await see(t);
-      for (final (part, off) in [
-        (GlassSwitch, const Offset(8, 0)),
-        (GlassSlider, const Offset(20, 0)),
-        (GlassCheckbox, const Offset(2.5, 4)),
-        (GlassProgressBar, const Offset(20, 0)),
+      for (final part in [
+        GlassSwitch,
+        GlassSlider,
+        GlassCheckbox,
+        GlassProgressBar,
       ]) {
         final box = t.getRect(find.byType(part));
-        expect(seen.colour(box.centerLeft + off), [
-          0,
-          122,
-          255,
-        ], reason: '$part, dark $dark');
+        final found = {
+          for (var x = box.left + .5; x < box.right; x++)
+            for (var y = box.top + .5; y < box.bottom; y++)
+              seen.colour(Offset(x, y)).join(', '),
+        };
+        expect(found, contains('0, 122, 255'), reason: '$part, dark $dark');
+        expect(
+          found.intersection({'0, 136, 255', '0, 145, 255'}),
+          isEmpty,
+          reason: '$part, dark $dark',
+        );
       }
     }
   });
@@ -115,29 +122,28 @@ void main() {
   testWidgets('a blue read where the sizes are others is the accent as well', (
     t,
   ) async {
-    // As an app does that reads it over a part with a Mac's sizes: it greys with the page under an alert.
-    for (final read in const [Color(0xFF0088FF), mac]) {
+    // As an app does that reads it over a part with a Mac's sizes. Off, the page's accent leaves a button its plain grey, and any other
+    // colour a grey as dark as itself.
+    await ready(t, size: const Size(800, 600));
+    Future<List<int>> off(Color tint) async {
       await t.pumpWidget(
         page(
           Center(
             child: GlassButton(
               onPressed: null,
-              tint: read,
+              tint: tint,
               child: const Text('Send'),
             ),
           ),
         ),
       );
       await t.pumpAndSettle();
-      final box = t.getRect(find.byType(GlassButton)),
-          got = (await see(t)).colour(box.centerLeft + const Offset(8, 0));
-      // Off, the page's accent leaves a plain grey, and another colour a tinted one.
-      expect(
-        got.reduce((a, b) => a > b ? a : b) -
-            got.reduce((a, b) => a < b ? a : b),
-        lessThan(3),
-        reason: '$read $got',
-      );
+      final box = t.getRect(find.byType(GlassButton));
+      return (await see(t)).colour(box.centerLeft + const Offset(8, 0));
     }
+
+    final accent = await off(mac);
+    expect(await off(const Color(0xFF0088FF)), accent);
+    expect(await off(const Color(0xFF103060)), isNot(accent));
   });
 }
