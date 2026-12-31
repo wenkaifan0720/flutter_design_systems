@@ -487,7 +487,7 @@ async function visit(name, path, width) {
       const follows = await tab.waitForFunction(look => {
         const picture = document.querySelector('.study-card img');
         return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
-      }, other, {timeout: 15000}).then(() => true, () => false);
+      }, other).then(() => true, () => false);
       const skill = await tab.evaluate(look => {
         const step = document.querySelector('#start-skill');
         const {skill} = document.querySelector(`[data-look="${look}"]`).dataset;
@@ -504,7 +504,7 @@ async function visit(name, path, width) {
     for (const command of await tab.locator('.pub-add:visible').all()) {
       const line = await command.locator('code').textContent();
       await command.locator('.copy').click();
-      const copied = await tab.waitForFunction(text => window.copiedText === text, line, {timeout: 5000}).then(() => true, () => false);
+      const copied = await tab.waitForFunction(text => window.copiedText === text, line).then(() => true, () => false);
       const inside = await command.evaluate(box => {
         const [frame, copy] = [box, box.querySelector('.copy')].map(e => e.getBoundingClientRect());
         return copy.left >= frame.left && copy.right <= frame.right && frame.right <= innerWidth;
@@ -548,7 +548,7 @@ async function visit(name, path, width) {
     if (await tab.locator('.copy-page').count()) {
       if (kind === 'component') {
         await tab.selectOption('#look', 'frosted');
-        await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md'), null, {timeout: 15000}).catch(() => {});
+        await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md')).catch(() => {});
       }
       const address = await tab.locator('#page-text').evaluate(link => link.href);
       const text = await (await tab.request.get(address)).text();
@@ -561,7 +561,7 @@ async function visit(name, path, width) {
         }).observe(area, {attributes: true, childList: true, characterData: true, subtree: true});
       });
       await tab.click('.copy-page');
-      const copied = await tab.waitForFunction(() => window.copiedShown, null, {timeout: 15000}).then(() => true, () => false);
+      const copied = await tab.waitForFunction(() => window.copiedShown).then(() => true, () => false);
       const same = await tab.evaluate(() => window.copiedText) === text;
       check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
         ...(kind === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
@@ -725,7 +725,7 @@ async function oldName(look, old, now) {
   const tab = await openTab({viewport: {width: 1440, height: 900}});
   const problems = [];
   await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
-  await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
+  await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`)
     .catch(() => problems.push('its old page stays at ' + tab.url()));
   for (const path of [`stint/?look=${look}&preset=${old}`, `looks/${look}/?preset=${old}`, `button/?look=${look}&preset=${old}`]) {
     await tab.goto(base + path);

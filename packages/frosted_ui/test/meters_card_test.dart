@@ -80,7 +80,9 @@ double _textWidth(WidgetTester t, Finder finder) {
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(element),
   )..layout();
-  return painter.width;
+  final width = painter.width;
+  painter.dispose();
+  return width;
 }
 
 /// The page's content width: the phone's 390 less the 20 gutters.

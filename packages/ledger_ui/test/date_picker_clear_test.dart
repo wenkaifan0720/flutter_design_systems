@@ -29,6 +29,12 @@ Future<void> _pump(WidgetTester t, Widget picker) async {
   await t.pumpAndSettle();
 }
 
+/// Closes the sheet, which then disposes of what it holds.
+Future<void> _close(WidgetTester t) async {
+  Navigator.of(t.element(find.text('November 2026'))).pop();
+  await t.pumpAndSettle();
+}
+
 final _today = DateTime(2026, 11, 27);
 
 void main() {
@@ -68,6 +74,7 @@ void main() {
     await t.tap(find.text('Nov 3, 2026'));
     await t.pumpAndSettle();
     expect(find.text('Clear'), findsNothing);
+    await _close(t);
   });
 
   testWidgets('no Clear with no date chosen', (t) async {
@@ -84,6 +91,7 @@ void main() {
     await t.tap(find.text('Select date'));
     await t.pumpAndSettle();
     expect(find.text('Clear'), findsNothing);
+    await _close(t);
   });
 
   testWidgets('Clear is a button a screen reader reaches', (t) async {
@@ -103,5 +111,6 @@ void main() {
     final node = t.getSemantics(find.text('Clear'));
     expect(node.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
     handle.dispose();
+    await _close(t);
   });
 }

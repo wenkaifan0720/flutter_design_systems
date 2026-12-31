@@ -24,7 +24,7 @@ Finder _private(String type) =>
 final Finder _line = _private('_Editable');
 
 TextEditingController _text(bool typed, String text) =>
-    TextEditingController(text: typed ? text : '');
+    _made(TextEditingController(text: typed ? text : ''));
 
 /// The controllers the parts were built with, disposed after each test.
 final List<ChangeNotifier> _controllers = [];

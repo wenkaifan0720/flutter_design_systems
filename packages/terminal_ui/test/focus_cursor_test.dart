@@ -445,6 +445,7 @@ Future<(ui.Image, Uint8List)> _picture(WidgetTester t) async {
   final box = t.renderObject<RenderRepaintBoundary>(find.byKey(_shot));
   return (await t.runAsync(() async {
     final image = await box.toImage();
+    addTearDown(image.dispose);
     final bytes = await image.toByteData();
     return (image, bytes!.buffer.asUint8List());
   }))!;

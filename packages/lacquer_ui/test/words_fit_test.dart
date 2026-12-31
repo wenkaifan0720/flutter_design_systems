@@ -357,6 +357,7 @@ Future<Uint8List> _pixels(WidgetTester tester) async {
   await tester.runAsync(() async {
     final image = await layer.toImage(Offset.zero & tester.view.physicalSize);
     bytes = (await image.toByteData())!;
+    image.dispose();
   });
   return bytes.buffer.asUint8List();
 }
