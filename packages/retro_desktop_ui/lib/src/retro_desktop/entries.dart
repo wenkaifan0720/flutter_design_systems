@@ -2698,20 +2698,17 @@ class _RadioOptionState<T> extends State<_RadioOption<T>> {
     // One node for the option: RawRadio's (checked, one of a group, its focus
     // and its tap), with the words and the note.
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: option.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _focusNode,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: widget.enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           final chosen = radio.value ?? widget.chosen;
           // RawRadio's states (hovered, focused, selected, disabled), pressed
           // while a press is down on it, and the group's error.
           final states = {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
             if (widget.error) WidgetState.error,
           };

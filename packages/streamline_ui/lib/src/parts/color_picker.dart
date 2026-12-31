@@ -408,47 +408,30 @@ class _Shown extends CustomPainter {
 }
 
 /// The button of a swatch. It stays down when chosen, with a light on it.
-class _SwatchKey extends StatefulWidget {
+class _SwatchKey extends StatelessWidget {
   const _SwatchKey(this.swatch);
 
   final StreamlineSwatch swatch;
 
   @override
-  State<_SwatchKey> createState() => _SwatchKeyState();
-}
-
-class _SwatchKeyState extends State<_SwatchKey> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineColorPicker);
-    final color = widget.swatch.color;
+    final color = swatch.color;
     return MergeSemantics(
-      child: RawRadio<StreamlineSwatch>(
-        value: widget.swatch,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
+      child: RawRadioButton<StreamlineSwatch>(
+        value: swatch,
         groupRegistry: RadioGroup.maybeOf<StreamlineSwatch>(context),
         enabled: true,
-        builder: (context, radio) => Semantics(
-          label: widget.swatch.label,
+        builder: (context, radio, radioStates) => Semantics(
+          label: swatch.label,
           child: Listener(
             behavior: HitTestBehavior.opaque,
             child: SizedBox.square(
               dimension: 40,
               child: MetalPart(
                 states: {
-                  ...radio.states,
+                  ...radioStates,
                   if (radio.downPosition != null) WidgetState.pressed,
                 },
                 on: (radio.value ?? false) ? 1 : 0,

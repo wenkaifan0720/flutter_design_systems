@@ -869,18 +869,15 @@ class _StudioRadioRow<T> extends StatelessWidget {
     // The group's error, or a field's round it.
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: focusNode,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           // The radio's states, and pressed while a press is down on it.
           final states = {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
           };
           final off = states.contains(WidgetState.disabled);
@@ -1722,15 +1719,12 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
     // A radio of the bank's group: checked when latched, not a button.
     final child = Builder(
       builder: (context) => MergeSemantics(
-        child: RawRadio<int>(
+        child: RawRadioButton<int>(
           value: i,
-          mouseCursor: WidgetStateMouseCursor.clickable,
-          toggleable: false,
           focusNode: _nodes[i],
-          autofocus: false,
           groupRegistry: RadioGroup.maybeOf<int>(context),
           enabled: widget.onChanged != null,
-          builder: (context, radio) => Semantics(
+          builder: (context, radio, radioStates) => Semantics(
             label: label,
             child: ExcludeSemantics(
               // All of the key takes a press, as the face's box: RawRadio's
@@ -1738,7 +1732,7 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
               child: Listener(
                 behavior: HitTestBehavior.opaque,
                 child: drawKey(context, {
-                  ...radio.states,
+                  ...radioStates,
                   if (radio.downPosition != null) WidgetState.pressed,
                 }),
               ),

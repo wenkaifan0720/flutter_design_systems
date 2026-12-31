@@ -623,7 +623,7 @@ class OneRadioGroup<T> extends StatelessWidget {
 
 // One radio of the RadioGroup above it: the group moves the focus and the
 // choice with the arrow keys.
-class _GroupRadio<T> extends StatefulWidget {
+class _GroupRadio<T> extends StatelessWidget {
   const _GroupRadio({
     required this.option,
     required this.chosen,
@@ -639,43 +639,25 @@ class _GroupRadio<T> extends StatefulWidget {
   final OneStyle? style;
 
   @override
-  State<_GroupRadio<T>> createState() => _GroupRadioState<T>();
-}
-
-class _GroupRadioState<T> extends State<_GroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final layers = [widget.style, OneTheme.of(context).radioStyle];
+    final layers = [style, OneTheme.of(context).radioStyle];
     final group = RadioGroup.maybeOf<T>(context);
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
-        value: widget.option,
+      child: RawRadioButton<T>(
+        value: option,
         mouseCursor: WidgetStateMouseCursor.resolveWith(
           (_) =>
-              OnePart.cursor(layers, enabled: widget.enabled) ??
-              (widget.enabled
-                  ? SystemMouseCursors.click
-                  : SystemMouseCursors.basic),
+              OnePart.cursor(layers, enabled: enabled) ??
+              (enabled ? SystemMouseCursors.click : SystemMouseCursors.basic),
         ),
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
         groupRegistry: group,
-        enabled: widget.enabled && group != null,
-        builder: (context, radio) {
+        enabled: enabled && group != null,
+        builder: (context, radio, radioStates) {
           final part = OnePart(context, layers, {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
-            if (widget.chosen) WidgetState.selected,
+            if (chosen) WidgetState.selected,
             if (wrong) WidgetState.error,
           });
           return Semantics(
@@ -685,11 +667,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
             // The mark, its words and the room between them take the press.
             child: MetaData(
               behavior: HitTestBehavior.opaque,
-              child: _labelled(
-                part,
-                widget.label,
-                _ring(part, on: widget.chosen),
-              ),
+              child: _labelled(part, label, _ring(part, on: chosen)),
             ),
           );
         },
