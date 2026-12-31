@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -271,6 +272,7 @@ class _RawSplitViewState extends State<RawSplitView> {
         );
 
         final grip = GestureDetector(
+          supportedDevices: controlDragDevices,
           behavior: HitTestBehavior.opaque,
           onHorizontalDragDown: horizontal ? down : null,
           onHorizontalDragStart: horizontal ? start : null,

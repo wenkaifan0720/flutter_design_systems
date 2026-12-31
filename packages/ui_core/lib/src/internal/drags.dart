@@ -1,7 +1,17 @@
-// Drags that know when they are the picker's and not the page's.
+// Drags that know when they are the control's and not the page's.
 import 'dart:ui' show Size;
 
 import 'package:flutter/gestures.dart';
+
+/// What drags a control: a finger, a pen or a mouse. Two fingers on a trackpad
+/// scroll the page, and a control they pass over keeps its value.
+const Set<PointerDeviceKind> controlDragDevices = {
+  PointerDeviceKind.touch,
+  PointerDeviceKind.stylus,
+  PointerDeviceKind.invertedStylus,
+  PointerDeviceKind.mouse,
+  PointerDeviceKind.unknown,
+};
 
 /// A drag in any direction that starts at once, also in a page that scrolls.
 class PressPanRecognizer extends PanGestureRecognizer {

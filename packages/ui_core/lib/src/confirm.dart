@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'haptics.dart';
 import 'internal/announce.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'internal/taken_pointer.dart';
 import 'localizations.dart';
@@ -712,6 +713,7 @@ class _RawSlideToConfirmState extends State<RawSlideToConfirm>
                   _hold(false);
                 },
                 child: GestureDetector(
+                  supportedDevices: controlDragDevices,
                   behavior: HitTestBehavior.opaque,
                   excludeFromSemantics: true,
                   dragStartBehavior: DragStartBehavior.down,
