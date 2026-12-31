@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- In a `HologramToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
+
 ## 5.9.0
 
 ### Added

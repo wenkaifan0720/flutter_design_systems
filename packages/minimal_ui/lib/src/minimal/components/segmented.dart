@@ -390,19 +390,22 @@ class _MinimalSegmentedButtonState<T> extends State<MinimalSegmentedButton<T>> {
       role: SemanticsRole.radioGroup,
       label: widget.semanticLabel,
       explicitChildNodes: true,
-      child: FocusableActionDetector(
-        enabled: enabled,
-        onFocusChange: _shown.onFocusChange,
-        shortcuts: minimalSeekShortcuts,
-        actions: <Type, Action<Intent>>{
-          MinimalSeekIntent: CallbackAction<MinimalSeekIntent>(
-            onInvoke: (intent) {
-              _move(intent.seek, rtl);
-              return null;
-            },
-          ),
-        },
-        child: track,
+      child: RawArrowKeyControl(
+        axis: Axis.horizontal,
+        child: FocusableActionDetector(
+          enabled: enabled,
+          onFocusChange: _shown.onFocusChange,
+          shortcuts: minimalSeekShortcuts,
+          actions: <Type, Action<Intent>>{
+            MinimalSeekIntent: CallbackAction<MinimalSeekIntent>(
+              onInvoke: (intent) {
+                _move(intent.seek, rtl);
+                return null;
+              },
+            ),
+          },
+          child: track,
+        ),
       ),
     );
   }

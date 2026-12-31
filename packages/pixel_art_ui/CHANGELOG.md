@@ -1,3 +1,10 @@
+## 5.9.0
+
+### Fixed
+
+- In a `PixelToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
+  left the toolbar.
+
 ## 5.8.0
 
 ### Added

@@ -633,6 +633,17 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawArrowKeyControl': (context) {
+    KeyEventResult turnDial(FocusNode node, KeyEvent event) =>
+        KeyEventResult.ignored;
+    final Widget dial = SizedBox(key: UniqueKey());
+    return RawArrowKeyControl(
+      child: Focus(
+        onKeyEvent: turnDial,
+        child: SizedBox.square(dimension: 48, child: dial),
+      ),
+    );
+  },
   'RawToolbarOverflow': (context) => RawToolbar(
     semanticLabel: 'Editing',
     child: RawToolbarOverflow(

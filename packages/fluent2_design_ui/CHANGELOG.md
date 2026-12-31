@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `Fluent2Slider` or a `Fluent2SegmentedButton`:
+  Tab goes on to it. Before, it left the toolbar.
+
 ## 5.10.0
 
 ### Added

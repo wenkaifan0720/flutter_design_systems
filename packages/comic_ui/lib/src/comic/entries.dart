@@ -1555,7 +1555,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
         container: true,
         explicitChildNodes: true,
         role: SemanticsRole.radioGroup,
-        child: trough,
+        child: RawArrowKeyControl(child: trough),
       ),
     );
   }

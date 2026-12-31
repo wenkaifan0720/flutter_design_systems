@@ -35,6 +35,7 @@ import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
+import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core_test/whole_numbers.dart';
@@ -1107,6 +1108,57 @@ void _selectKeys() {
   );
 }
 
+/// The toolbar_keys library's example.
+void _toolbarKeys() {
+  testToolbarKeys(
+    app: (home) => PlannerApp(home: home),
+    toolbar: (children) => PlannerToolbar(children: children),
+    button: (label, onPressed) =>
+        PlannerButton(onPressed: onPressed, child: Text(label)),
+    controls: const {'a search field': PlannerSearchField()},
+  );
+}
+
+/// A row of controls.
+class PlannerToolbar extends StatelessWidget {
+  /// A toolbar.
+  const PlannerToolbar({super.key, required this.children});
+
+  /// Its controls.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Row(children: children);
+}
+
+/// A button.
+class PlannerButton extends StatelessWidget {
+  /// A button.
+  const PlannerButton({
+    super.key,
+    required this.onPressed,
+    required this.child,
+  });
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  /// Its label.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// A field for a search.
+class PlannerSearchField extends StatelessWidget {
+  /// A search field.
+  const PlannerSearchField({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A step of a [PlannerBreadcrumb].
 class PlannerCrumb {
   /// A step.
@@ -1663,6 +1715,7 @@ void main() {
     expect(_menuSheet, isNotNull);
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
+    expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);

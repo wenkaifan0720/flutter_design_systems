@@ -4658,8 +4658,9 @@ class _RenderToolbarRow extends RenderBox
 /// them apart; without one they stand together in the middle.
 ///
 /// Its glass is 48 points high and lies 28 points from the sides and from the foot of the screen where there is a home indicator, as on an iPhone.
-/// On an iPad it is 44 high, 10 from the sides and on the edge of the safe area. The keyboard reaches it once with Tab and moves along it with
-/// the arrows. A [GlassToolbarSearch] among its children is a search that opens over the keyboard. Needs a [GlassScope] above it.
+/// On an iPad it is 44 high, 10 from the sides and on the edge of the safe area. The keyboard reaches it once with Tab and moves along it with the
+/// arrows. From a search field or a slider in it, Tab goes on to the next control. A [GlassToolbarSearch] among its children is a search that
+/// opens over the keyboard. Needs a [GlassScope] above it.
 ///
 /// ```dart
 /// GlassToolbar(

@@ -1,3 +1,16 @@
+## 3.24.0
+
+### Added
+
+- `RawArrowKeyControl` marks a control of your own that uses the arrow keys itself, such as a dial. In a `RawToolbar`
+  Tab then goes on from it to the next control.
+
+### Fixed
+
+- In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
+  Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
+  field.
+
 ## 3.23.0
 
 ### Fixed

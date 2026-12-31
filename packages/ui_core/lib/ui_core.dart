@@ -14,6 +14,7 @@ export 'src/adaptive_shell.dart';
 export 'src/anchored_overlay.dart';
 export 'src/animated_rows.dart';
 export 'src/arriving_text.dart';
+export 'src/arrow_key_control.dart';
 export 'src/avatar_group_step.dart';
 export 'src/backdrop_blur.dart';
 export 'src/barrier.dart';

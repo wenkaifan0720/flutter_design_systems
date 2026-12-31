@@ -1,3 +1,10 @@
+## 5.12.0
+
+### Fixed
+
+- In a `LacquerToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
+
 ## 5.11.0
 
 ### Added

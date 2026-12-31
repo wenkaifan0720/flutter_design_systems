@@ -36,7 +36,8 @@ double _keyInStrip(ApplianceThemeData theme) =>
 /// second row when they don't fit in one.
 ///
 /// It is one Tab stop. The arrow keys move between the buttons, Home and End go
-/// to the first and the last, and disabled ones are skipped. A screen reader
+/// to the first and the last, and disabled ones are skipped. From a search
+/// field or a slider in it, Tab goes on to the next control. A screen reader
 /// reads it as a toolbar with [semanticLabel].
 ///
 /// ```dart

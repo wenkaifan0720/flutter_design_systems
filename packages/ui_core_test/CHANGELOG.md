@@ -1,3 +1,10 @@
+## 2.14.0
+
+### Added
+
+- `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
+  text field or a slider. It needs ui_core 3.24.0.
+
 ## 2.13.0
 
 ### Added

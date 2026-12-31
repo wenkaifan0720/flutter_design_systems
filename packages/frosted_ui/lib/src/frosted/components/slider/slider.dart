@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart'
+    show RawArrowKeyControl, RawWidgetsLocalizations;
 
 import '../../chrome_metrics.dart';
 import '../../parts/dim.dart';
@@ -299,23 +300,25 @@ class FrostedSlider extends StatelessWidget {
     );
     // The knob answers a pointer and the keyboard in its size (_Knob); the
     // keyboard's light and lift fall on it too, nothing on the tube.
-    slider = FrostedKeyFocus(
-      focusNode: node,
-      autofocus: autofocus,
-      enabled: live,
-      radius: FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
-      ringInsets: EdgeInsets.symmetric(vertical: (height - knob) / 2),
-      keys: {
-        if (toward != null) ...{
-          LogicalKeyboardKey.arrowRight: toward,
-          LogicalKeyboardKey.arrowUp: toward,
+    slider = RawArrowKeyControl(
+      child: FrostedKeyFocus(
+        focusNode: node,
+        autofocus: autofocus,
+        enabled: live,
+        radius: FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
+        ringInsets: EdgeInsets.symmetric(vertical: (height - knob) / 2),
+        keys: {
+          if (toward != null) ...{
+            LogicalKeyboardKey.arrowRight: toward,
+            LogicalKeyboardKey.arrowUp: toward,
+          },
+          if (away != null) ...{
+            LogicalKeyboardKey.arrowLeft: away,
+            LogicalKeyboardKey.arrowDown: away,
+          },
         },
-        if (away != null) ...{
-          LogicalKeyboardKey.arrowLeft: away,
-          LogicalKeyboardKey.arrowDown: away,
-        },
-      },
-      child: slider,
+        child: slider,
+      ),
     );
     // A style's room round the track and its knob, as Flutter's slider pads.
     if (s.paddingIn(Directionality.of(context)) case final room?) {

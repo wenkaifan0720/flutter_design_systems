@@ -12,7 +12,8 @@ import '../theme.dart';
 /// A row of buttons that work on the same thing, such as the format of a text.
 /// Between two groups put a [MinimalDivider.vertical].
 ///
-/// It is one Tab stop; the arrow keys move between the buttons.
+/// It is one Tab stop; the arrow keys move between the buttons. From a search
+/// field or a slider in it, Tab goes on to the next control.
 ///
 /// ```dart
 /// MinimalToolbar(semanticLabel: 'Text formatting', children: [MinimalIconButton(const MinimalGlyph(RawGlyph.check), semanticLabel: 'Bold', onPressed: bold)])

@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
+  left the toolbar.
+
 ## 5.12.0
 
 ### Added

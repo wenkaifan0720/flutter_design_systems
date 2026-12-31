@@ -18,6 +18,7 @@ sizes for a finger and for a mouse.
 | `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child. |
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
+| `toolbar_keys.dart` | `testToolbarKeys` | The keyboard reaches every control in a toolbar, also beside a text field or a slider. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |

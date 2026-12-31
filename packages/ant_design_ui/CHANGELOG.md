@@ -1,3 +1,10 @@
+## 1.4.0
+
+### Fixed
+
+- In an `AntToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
+  left the toolbar.
+
 ## 1.3.0
 
 ### Added

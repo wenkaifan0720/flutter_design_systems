@@ -337,124 +337,130 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
         decreasedValue: live ? _say(down) : null,
         onIncrease: live ? () => _set(up) : null,
         onDecrease: live ? () => _set(down) : null,
-        child: Fluent2KeyFocus(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          enabled: live,
-          keys: live ? keys : const {},
-          radius: t.radiusMedium,
-          ringInsets: EdgeInsets.symmetric(
-            horizontal: t.spacing.xs,
-            vertical: t.spacing.xxs,
-          ),
-          child: MouseRegion(
-            cursor: _cursor(thumb: false),
-            onEnter: live ? (_) => setState(() => _over = true) : null,
-            onExit: live ? (_) => setState(() => _over = false) : null,
-            child: LayoutBuilder(
-              builder: (context, box) {
-                // A style's sizes, as a Material button's, on the whole
-                // slider; its padding stands round the rail.
-                final face = fluent2IndicatorSize(
-                  look,
-                  Size(box.maxWidth.isFinite ? box.maxWidth : 240.0, ownHeight),
-                );
-                final width = face.width;
-                final inner = room == null ? width : width - room.horizontal;
-                void at(Offset local) => _at(
-                  room == null ? local : local - Offset(room.left, 0),
-                  inner,
-                );
-                final rail = fluent2OnWindows(t)
-                    ? _winRail(context, t, look, p, marks, live)
-                    : CustomPaint(
-                        painter: _SliderPainter(
-                          progress: p,
-                          thumb: _thumb,
-                          inner: _inner,
-                          rail: small ? 2 : 4,
-                          marks: marks,
-                          rtl: Directionality.of(context) == TextDirection.rtl,
-                          // The slider theme's colours over Fluent's, in its
-                          // states: `fill` (the filled rail and the thumb's
-                          // core), `foreground` (the rest of the rail),
-                          // `edge` (the thumb's rim).
-                          railInk:
-                              look.foregroundColor ??
-                              (live
-                                  ? t.colors.neutralStrokeAccessible
-                                  // Fluent's disabled rail, as a step over
-                                  // the ground.
-                                  : fluent2Step(
-                                      t,
-                                      t.colors.neutralStrokeDisabled,
-                                    )),
-                          fill:
-                              look.backgroundColor ??
-                              (!live
-                                  ? t.colors.neutralForegroundDisabled
-                                  : _down
-                                  ? t.colors.compoundBrandBackgroundPressed
-                                  : _over
-                                  ? t.colors.compoundBrandBackgroundHover
-                                  : t.colors.compoundBrandBackground),
-                          ground: t.colors.neutralBackground1,
-                          edge:
-                              look.sideColor ??
-                              (live
-                                  ? t.colors.neutralStroke1
-                                  : t.colors.neutralForegroundDisabled),
-                        ),
-                      );
-                // The thumb grabs: a region over it, where the painter puts
-                // it.
-                Widget withThumb(Widget rail) => Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    rail,
-                    Positioned(
-                      left: _thumbLeft(inner, p),
-                      width: _thumb,
-                      top: 0,
-                      bottom: 0,
-                      child: MouseRegion(cursor: _cursor(thumb: true)),
+        child: RawArrowKeyControl(
+          child: Fluent2KeyFocus(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            enabled: live,
+            keys: live ? keys : const {},
+            radius: t.radiusMedium,
+            ringInsets: EdgeInsets.symmetric(
+              horizontal: t.spacing.xs,
+              vertical: t.spacing.xxs,
+            ),
+            child: MouseRegion(
+              cursor: _cursor(thumb: false),
+              onEnter: live ? (_) => setState(() => _over = true) : null,
+              onExit: live ? (_) => setState(() => _over = false) : null,
+              child: LayoutBuilder(
+                builder: (context, box) {
+                  // A style's sizes, as a Material button's, on the whole
+                  // slider; its padding stands round the rail.
+                  final face = fluent2IndicatorSize(
+                    look,
+                    Size(
+                      box.maxWidth.isFinite ? box.maxWidth : 240.0,
+                      ownHeight,
                     ),
-                  ],
-                );
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTapDown: live
-                      ? (d) {
-                          setState(() => _down = true);
-                          at(d.localPosition);
-                        }
-                      : null,
-                  onTapUp: live ? (_) => _end() : null,
-                  onTapCancel: live
-                      ? () => setState(() => _down = false)
-                      : null,
-                  onHorizontalDragStart: live
-                      ? (d) {
-                          setState(() => _down = true);
-                          at(d.localPosition);
-                        }
-                      : null,
-                  onHorizontalDragUpdate: live
-                      ? (d) => at(d.localPosition)
-                      : null,
-                  onHorizontalDragEnd: live ? (_) => _end() : null,
-                  dragStartBehavior: DragStartBehavior.down,
-                  // The rail stands in its whole target (the floor where an
-                  // app raises it past the slider).
-                  child: SizedBox(
-                    width: width,
-                    height: face.height,
-                    child: room == null
-                        ? withThumb(rail)
-                        : Padding(padding: room, child: withThumb(rail)),
-                  ),
-                );
-              },
+                  );
+                  final width = face.width;
+                  final inner = room == null ? width : width - room.horizontal;
+                  void at(Offset local) => _at(
+                    room == null ? local : local - Offset(room.left, 0),
+                    inner,
+                  );
+                  final rail = fluent2OnWindows(t)
+                      ? _winRail(context, t, look, p, marks, live)
+                      : CustomPaint(
+                          painter: _SliderPainter(
+                            progress: p,
+                            thumb: _thumb,
+                            inner: _inner,
+                            rail: small ? 2 : 4,
+                            marks: marks,
+                            rtl:
+                                Directionality.of(context) == TextDirection.rtl,
+                            // The slider theme's colours over Fluent's, in its
+                            // states: `fill` (the filled rail and the thumb's
+                            // core), `foreground` (the rest of the rail),
+                            // `edge` (the thumb's rim).
+                            railInk:
+                                look.foregroundColor ??
+                                (live
+                                    ? t.colors.neutralStrokeAccessible
+                                    // Fluent's disabled rail, as a step over
+                                    // the ground.
+                                    : fluent2Step(
+                                        t,
+                                        t.colors.neutralStrokeDisabled,
+                                      )),
+                            fill:
+                                look.backgroundColor ??
+                                (!live
+                                    ? t.colors.neutralForegroundDisabled
+                                    : _down
+                                    ? t.colors.compoundBrandBackgroundPressed
+                                    : _over
+                                    ? t.colors.compoundBrandBackgroundHover
+                                    : t.colors.compoundBrandBackground),
+                            ground: t.colors.neutralBackground1,
+                            edge:
+                                look.sideColor ??
+                                (live
+                                    ? t.colors.neutralStroke1
+                                    : t.colors.neutralForegroundDisabled),
+                          ),
+                        );
+                  // The thumb grabs: a region over it, where the painter puts
+                  // it.
+                  Widget withThumb(Widget rail) => Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      rail,
+                      Positioned(
+                        left: _thumbLeft(inner, p),
+                        width: _thumb,
+                        top: 0,
+                        bottom: 0,
+                        child: MouseRegion(cursor: _cursor(thumb: true)),
+                      ),
+                    ],
+                  );
+                  return GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTapDown: live
+                        ? (d) {
+                            setState(() => _down = true);
+                            at(d.localPosition);
+                          }
+                        : null,
+                    onTapUp: live ? (_) => _end() : null,
+                    onTapCancel: live
+                        ? () => setState(() => _down = false)
+                        : null,
+                    onHorizontalDragStart: live
+                        ? (d) {
+                            setState(() => _down = true);
+                            at(d.localPosition);
+                          }
+                        : null,
+                    onHorizontalDragUpdate: live
+                        ? (d) => at(d.localPosition)
+                        : null,
+                    onHorizontalDragEnd: live ? (_) => _end() : null,
+                    dragStartBehavior: DragStartBehavior.down,
+                    // The rail stands in its whole target (the floor where an
+                    // app raises it past the slider).
+                    child: SizedBox(
+                      width: width,
+                      height: face.height,
+                      child: room == null
+                          ? withThumb(rail)
+                          : Padding(padding: room, child: withThumb(rail)),
+                    ),
+                  );
+                },
+              ),
             ),
           ),
         ),

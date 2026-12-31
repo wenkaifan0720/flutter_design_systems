@@ -1,3 +1,10 @@
+## 5.8.0
+
+### Fixed
+
+- In an `ExpressiveFloatingToolbar` the keyboard reaches the button after a search field, a slider or a segmented
+  control: Tab goes on to it. Before, it left the toolbar.
+
 ## 5.7.0
 
 ### Added

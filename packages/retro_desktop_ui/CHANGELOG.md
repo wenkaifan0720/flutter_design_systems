@@ -1,3 +1,10 @@
+## 5.12.0
+
+### Fixed
+
+- In a `RetroDesktopToolbar` the keyboard reaches the button after a search field, a slider or a segmented control:
+  Tab goes on to it. Before, it left the toolbar.
+
 ## 5.11.0
 
 ### Added

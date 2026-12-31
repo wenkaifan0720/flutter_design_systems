@@ -1,3 +1,10 @@
+## 1.2.0
+
+### Fixed
+
+- In a `HyperToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
+  left the toolbar.
+
 ## 1.1.0
 
 ### Added

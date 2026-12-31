@@ -1,3 +1,10 @@
+## 5.11.0
+
+### Fixed
+
+- In a `CivicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
+
 ## 5.10.0
 
 ### Added

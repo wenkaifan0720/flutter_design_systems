@@ -1,3 +1,8 @@
+## 1.3.0
+
+- **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
+  it left the toolbar.
+
 ## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
