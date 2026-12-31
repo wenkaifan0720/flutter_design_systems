@@ -59,6 +59,12 @@ abstract final class GlassPrograms {
   /// Whether the app's first frame waits for the shaders it is drawn with, three seconds at most: under a [GlassHost], and after [loadGlass].
   static bool awaited = false;
 
+  /// How long an app waits for them at most before it shows its first frame without.
+  static const patience = Duration(seconds: 3);
+
+  /// Whether [loadGlass] has waited that long. Then no host waits once more.
+  static var late = false;
+
   /// Where they are. In the tests of this package itself they have another path.
   static String folder = 'packages/liquid_glass_design_ui/shaders';
 
@@ -408,15 +414,24 @@ class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
 /// Loads the glass shaders and has the app's first frame wait for those it is drawn with, as a [GlassHost] does by itself. For an app that has
 /// a [GlassScope] alone, before `runApp`.
 ///
-/// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
-/// a later try brings them.
+/// It never throws, and in a browser it waits for three seconds at most. If the shaders can't be loaded, that is reported through
+/// [FlutterError.onError], and glass is drawn as a plain fill until a later try brings them.
 ///
 /// In a web build without WebAssembly it waits for nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();
   GlassPrograms.awaited = true;
-  return GlassPrograms.load(anyway: glassWithoutWasm);
+  final loaded = GlassPrograms.load(anyway: glassWithoutWasm);
+  // Elsewhere they come with the app, and no connection can hold them up.
+  if (!kIsWeb) return loaded;
+  // Not in a test's own time, which stops when the test ends.
+  return Zone.root.run(
+    () => loaded.timeout(
+      GlassPrograms.patience,
+      onTimeout: () => GlassPrograms.late = true,
+    ),
+  );
 }
 
 class _News extends ChangeNotifier {
