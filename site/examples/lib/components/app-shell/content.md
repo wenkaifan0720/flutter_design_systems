@@ -16,6 +16,6 @@ Choose Search, then switch between phone and desktop. See where the design syste
 
 ## Shared behaviour
 
-- **Keyboard and focus.** In most design systems the places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. F6 moves the focus between the navigation and the page.
+- **Keyboard and focus.** In most design systems the places are one Tab stop, on the one that is open. The arrow keys go along them, Home and End to the ends, and Enter or Space opens one. In most design systems F6 moves the focus between the navigation and the page.
 - **Screen readers.** Each place is read with its label and whether it is open, in most design systems as a tab, such as "Tab 1 of 3". Give each a label, also where only its icon shows.
 - **Direction and type.** A rail or a sidebar is at the reading start. The width of the window decides between it and a bar.

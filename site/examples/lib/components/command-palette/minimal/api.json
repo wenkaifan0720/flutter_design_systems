@@ -3,6 +3,5 @@
   "parameters": [
     "actions",
     "hintText"
-  ],
-  "keyboardNote": "With an empty query, the first Escape leaves the search field. A second Escape closes the palette and returns focus to Commands."
+  ]
 }
