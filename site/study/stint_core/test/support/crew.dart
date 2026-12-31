@@ -771,7 +771,7 @@ void checkCrew({
 
     Future<TestGesture> lift(WidgetTester tester) async {
       final finger = await tester.startGesture(tester.getCenter(drawn(title)));
-      await tester.pump(const Duration(milliseconds: 450));
+      await tester.pump(const Duration(milliseconds: 550));
       return finger;
     }
 

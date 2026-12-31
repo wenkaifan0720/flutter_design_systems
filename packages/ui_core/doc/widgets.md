@@ -43,7 +43,6 @@ value that is dragged or changed with the keyboard.
 | Split button | `RawSplitButton` | |
 | Split view | `RawSplitView` | |
 | Swipe actions | `RawSwipeActions`; `RawSwipeActionsSemantics` inside a row's own semantics node | `Dismissible` |
-| A row's actions for a screen reader, for a swipe of your own | `RawRowActions` | `Semantics.customSemanticsActions` |
 | Tag input | `RawTagInput` | `InputChip` |
 | Toasts | `RawToaster` | `ScaffoldMessenger` |
 | A bar toasts keep clear of | `RawToasterKeepClear` | `Scaffold.bottomNavigationBar` |
@@ -73,6 +72,8 @@ value that is dragged or changed with the keyboard.
 | A panel whose top stays as its list gets shorter | `RawSteadyAlign` | `Align` |
 | A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
 | Swipe actions, from outside | `RawSwipeActionsController` | |
+| More for a screen reader to do with a control, such as its menu or a swipe of your own | `RawControlActions` | `Semantics.customSemanticsActions` |
+| Something that goes on while a button is held, such as a recording | `RawHoldRegion` | `GestureDetector`'s long press |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
 | A control of your own in a toolbar that uses the arrow keys itself, such as a dial | `RawArrowKeyControl` | (none) |

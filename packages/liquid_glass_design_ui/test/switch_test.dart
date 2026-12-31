@@ -157,6 +157,24 @@ void main() {
     expect(told, [true, false]);
   });
 
+  testWidgets("with an iPad's sizes a mouse turns it too, let go far off", (
+    t,
+  ) async {
+    final told = <bool>[];
+    await t.pumpWidget(stage(GlassSizes.touch(child: one(told: told.add))));
+    final knob = t.getRect(it).centerLeft + const Offset(14, 0);
+    // UIKit's under a mouse, measured on iPadOS 27.2: let go 100 and 280 below, it turns.
+    for (final below in [100.0, 280.0]) {
+      final hold = await t.startGesture(knob, kind: PointerDeviceKind.mouse);
+      await t.pump(const Duration(milliseconds: 100));
+      await hold.moveTo(knob + Offset(0, below));
+      await t.pump(const Duration(milliseconds: 100));
+      await hold.up();
+      await t.pumpAndSettle();
+    }
+    expect(told, [true, false]);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('disabled, it is seen at half its strength and stays as it is', (
     t,
   ) async {

@@ -45,6 +45,12 @@
   Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
   opens and closes at once, as before.
 - `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held, or the
+  actions of a swipe of your own. The control stays one thing to hear, with its name and its tap. What a
+  `RawSwipeActions` does joins it there.
+- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
+  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
+  Escape cancels too. A short press is still the button's own.
 
 ### Changed
 
@@ -65,6 +71,8 @@
   opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
   already, the ring stays.
 - The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
+- The actions of a `RawSwipeActions` are on the row's button when it fills more than half of the row or is all there is in
+  it, also when it is in a `Stack` or a `Row`.
 
 ### Fixed
 
@@ -101,6 +109,8 @@
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field. Under several lines
   of tags it reaches it over as much as in a field with one line. It was only as high as its line of text, or as the
   smallest tap target inside a `RawInputDecorator`.
+- A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
+  screen, but the reader never found it.
 
 ## 3.23.0
 

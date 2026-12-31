@@ -351,13 +351,6 @@ class _GlassKit extends StudioKit {
       _SignKey(sign, label: label, onPressed: onPressed, badge: badge, small: small);
 
   @override
-  Widget moreButton<T>(BuildContext context, String label, {required List<StudioChoice<T>> choices, required ValueChanged<T> onChosen}) =>
-      // On a Mac a menu lies beside its button and opens at once.
-      desk
-      ? super.moreButton<T>(context, label, choices: choices, onChosen: onChosen)
-      : _MoreKey(label, items: _menuItems(choices, onChosen));
-
-  @override
   Widget rowMenu(BuildContext context, String label, {required Future<void> Function(BuildContext anchor) open}) =>
       Builder(builder: (anchor) => _SignKey(StudioSign.more, label: label, small: true, onPressed: () => open(anchor)));
 
@@ -383,13 +376,14 @@ class _GlassKit extends StudioKit {
       excludeSemantics: true,
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: GlassFocusRing(
-          shown: states.contains(WidgetState.focused),
-          shape: const GlassShape.capsule(),
-          child: _Paler(
-            states.contains(WidgetState.pressed) ? .5 : 1,
-            duration: const Duration(milliseconds: 100),
-            child: child,
+        child: _Paler(
+          states.contains(WidgetState.pressed) ? .5 : 1,
+          duration: const Duration(milliseconds: 100),
+          // On a phone and an iPad it turns into the menu that it opens, and the keyboard's ring with it.
+          child: GlassSource(
+            key: ValueKey(label),
+            shape: const GlassShape.capsule(),
+            child: GlassFocusRing(shown: states.contains(WidgetState.focused), child: child),
           ),
         ),
       ),
@@ -595,7 +589,22 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget panel(BuildContext context, {required String label, required String button, required StudioSign sign, required WidgetBuilder builder}) =>
-      _Panel(label: label, button: button, sign: sign, builder: builder);
+      _Panel(
+        label: label,
+        // As high as the search and the views it stands beside: a Mac's are 28.
+        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign]), tall: GlassSizes.isDesktopOf(context)),
+        builder: builder,
+      );
+
+  /// On an iPad what a key opens comes out of the key, as in Apple's apps there; on a phone it is a sheet.
+  @override
+  Widget? signPanel(BuildContext context, StudioSign sign, String label, {(int, String)? badge, required WidgetBuilder builder}) => context.isPhone
+      ? null
+      : _Panel(
+          label: label,
+          button: (onPressed) => _SignKey(sign, label: label, onPressed: onPressed, badge: badge, small: false),
+          builder: builder,
+        );
 
   // A talk.
 
@@ -687,6 +696,7 @@ class _GlassKit extends StudioKit {
       sender: own ? null : sender,
       time: time,
       status: status,
+      menu: _copies(context, text),
     );
     final begins = position == RawChatRunPosition.single || position == RawChatRunPosition.first;
     if (own || sender == null || !begins) return said;
@@ -719,6 +729,7 @@ class _GlassKit extends StudioKit {
         position: run.position,
         sender: context.crew.c.personName(run.message.who),
         time: run.message.at,
+        menu: _copies(context, text),
         child: words,
       );
     },
@@ -869,6 +880,21 @@ class _GlassKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) => GlassCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
 
   @override
+  Widget held<T extends Object>(
+    BuildContext context, {
+    required T data,
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required VoidCallback onLifted,
+    required VoidCallback onLetGo,
+    required Widget child,
+  }) => GlassContextMenu(
+    semanticLabel: label,
+    items: _menuItems(choices, (act) => act()),
+    child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
+  );
+
+  @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);
 
   @override
@@ -959,13 +985,13 @@ class _Need extends StatelessWidget {
 
 /// A button in words. Over the page it is glass; on a card it is Apple's plain one, grey, or in the accent what an agent would press.
 class _Button extends StatelessWidget implements _OnBar {
-  const _Button(this.label, this.onPressed, {this.act = StudioAct.plain, this.sign, this.small = false, this.wide = false});
+  const _Button(this.label, this.onPressed, {this.act = StudioAct.plain, this.sign, this.small = false, this.tall = false, this.wide = false});
 
   final String label;
   final VoidCallback? onPressed;
   final StudioAct act;
   final Widget? sign;
-  final bool small, wide;
+  final bool small, tall, wide;
 
   /// On a bar its sign says it, where it has one.
   @override
@@ -987,7 +1013,9 @@ class _Button extends StatelessWidget implements _OnBar {
     if (act == StudioAct.quiet || inside) return GlassLink(onPressed: onPressed, style: small ? context.kit.text(context).quiet : null, child: Text(label));
     final button = GlassButton(
       onPressed: onPressed,
-      size: wide
+      // The main way out of a sheet answers Return.
+      isDefaultAction: act == StudioAct.main && _SheetBar.maybeOf(context) != null,
+      size: wide || tall
           ? GlassButtonSize.large
           : small
           ? GlassButtonSize.small
@@ -1022,20 +1050,14 @@ class _Search extends StatelessWidget {
         onChanged('');
       }
 
-      // In a Mac's window a field as those of its forms.
-      if (GlassSizes.isDesktopOf(context)) {
-        return GlassTextField(
-          fieldStyle: GlassTextFieldStyle.bordered,
-          controller: controller,
-          hintText: hint,
-          semanticLabel: hint,
-          textInputAction: TextInputAction.search,
-          leading: Icon(CupertinoIcons.search, size: 14, color: _Ink.secondary.at(context)),
-          trailing: controller.text.isEmpty ? null : _PlainKey(CupertinoIcons.xmark_circle_fill, label: clear, side: 20, quiet: true, onPressed: close),
-          onChanged: onChanged,
-        );
-      }
-      return GlassSearchField(controller: controller, hintText: hint, clearLabel: clear, onChanged: onChanged, onClose: close);
+      // A Mac's has no button beside it that ends the search.
+      return GlassSearchField(
+        controller: controller,
+        hintText: hint,
+        clearLabel: clear,
+        onChanged: onChanged,
+        onClose: GlassSizes.isDesktopOf(context) ? null : close,
+      );
     },
   );
 }
@@ -1107,10 +1129,10 @@ class _Several<T extends Object> extends StatelessWidget implements _Bleeds {
 
 /// A button that opens a panel of glass under itself.
 class _Panel extends StatefulWidget {
-  const _Panel({required this.label, required this.button, required this.sign, required this.builder});
+  const _Panel({required this.label, required this.button, required this.builder});
 
-  final String label, button;
-  final StudioSign sign;
+  final String label;
+  final Widget Function(VoidCallback onPressed) button;
   final WidgetBuilder builder;
 
   @override
@@ -1129,7 +1151,7 @@ class _PanelState extends State<_Panel> {
       width: 440,
       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: widget.builder(context)),
     ),
-    child: _Button(widget.button, () => setState(() => open = !open), sign: Icon(_signs[widget.sign])),
+    child: widget.button(() => setState(() => open = !open)),
   );
 }
 

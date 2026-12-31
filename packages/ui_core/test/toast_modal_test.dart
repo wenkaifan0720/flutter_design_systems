@@ -527,4 +527,32 @@ void main() {
       semantics.dispose();
     });
   }
+
+  // A menu that a hold opens is no route and has no focus: the toaster doesn't
+  // hear of it, and the page behind it is as silent.
+  testWidgets('in a page, a toast shown while something without the focus '
+      'silences the page is heard after it, a later one too', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(inPage());
+    for (final message in ['Saved', 'Moved']) {
+      final silent = OverlayEntry(
+        builder: (_) => const BlockSemantics(
+          child: IgnorePointer(child: SizedBox.expand()),
+        ),
+      );
+      Navigator.of(_page).overlay!.insert(silent);
+      await tester.pumpAndSettle();
+      final shown = _toaster.show(RawToast(message: message, duration: null));
+      await tester.pumpAndSettle();
+      silent
+        ..remove()
+        ..dispose();
+      await tester.pumpAndSettle();
+      expectHeardWhereItIs(tester, message);
+      shown.dismiss();
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel(message), findsNothing);
+    }
+    semantics.dispose();
+  });
 }

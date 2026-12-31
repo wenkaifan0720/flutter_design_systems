@@ -35,6 +35,51 @@
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
   move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
   whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
+- **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
+  that button. It only closed the popover.
+- **With a Mac's sizes a click beside a `GlassSheet` leaves the sheet open**, as on a Mac, so give it a button that closes it. Escape and
+  Command-Period still close it, and with `dismissible: true` a click beside it does as well.
+- **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field, as
+  the default button on a Mac and on an iPad with a keyboard. Where Return starts a line in the field it does that. A field with an
+  `onSubmitted` of its own keeps Return, and in a browser on a phone or a tablet every field does, where the return key of the keyboard on the
+  screen can't be told from a real one.
+- **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
+  number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
+- **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
+- **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
+  a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
+  the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
+- **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
+  It stood still unless it was given `AlwaysScrollableScrollPhysics`.
+- **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
+  where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
+  closes and the thing goes along. A mouse carries it off at once.
+- **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
+  without a menu, and beside it something without a name that had one.
+- **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
+  (`selected`), and with a `diameter` the main one of several can be larger.
+- **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
+  `GlassButton` could: a round button opens into a row of tools.
+- **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
+  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe, and has a popover's corners.
+- **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
+- **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
+- **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
+- **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
+- **A `GlassTooltip` stays while the mouse is on it or on the short way to it**, so that someone who magnifies the screen can read it to its end.
+  It went as the mouse left the control. A press, a wheel and a hover still reach what lies under it, and over another control with a tooltip
+  that one's shows instead.
+- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
+  `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
+- **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
+  "Matrix4 entries must be finite".
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
+- **The keyboard's ring goes into a menu with the button that the menu grows out of, and comes home with it.** It stood alone in the empty
+  place as the menu folded back.
+- **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
+  before. It was nowhere.
 
 ## 1.2.0
 

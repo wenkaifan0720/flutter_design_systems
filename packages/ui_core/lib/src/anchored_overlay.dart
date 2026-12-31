@@ -2144,7 +2144,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
               ),
             );
             final hover = _intent;
-            if (hover != null && !RowActionsScope.isIn(context)) {
+            if (hover != null) {
               // A screen reader has no pointer to rest there, and no long press on
               // iOS: an action on the anchor's own node opens it.
               final words = RawWidgetsLocalizations.of(context);
@@ -2153,7 +2153,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
                   CustomSemanticsAction(label: words.showMoreLabel):
                       hover.openNow,
                 },
-                child: RowActionsScope(child: anchor),
+                child: anchor,
               );
             }
             anchor = Listener(

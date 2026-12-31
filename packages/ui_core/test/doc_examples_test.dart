@@ -227,6 +227,36 @@ final Map<String, DocExample> _examples = {
     builder: (context, states, picture) =>
         SizedBox.square(dimension: 80, child: picture),
   ),
+  'RawControlActions': (context) => RawControlActions(
+    onLongPress: () => debugPrint('the menu opens'),
+    onLongPressHint: 'Show menu',
+    actions: {
+      const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
+    },
+    child: RawButton(
+      onPressed: () => debugPrint('opened'),
+      builder: (context, states, child) => child!,
+      child: const Text('Canal path'),
+    ),
+  ),
+  'RawHoldRegion': (context) {
+    void record() {}
+    void send() {}
+    void discard() {}
+    void toggleRecording() {}
+    Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
+        const SizedBox.square(dimension: 48);
+    return RawHoldRegion(
+      onHoldStart: record,
+      onHoldEnd: send,
+      onHoldCancel: discard,
+      child: RawButton(
+        semanticLabel: 'Record',
+        onPressed: toggleRecording,
+        builder: face,
+      ),
+    );
+  },
   'RawImageViewerRoute': (context) => RawImageViewerRoute(
     images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
     layoutBuilder: (context, details, pictures) => Stack(
@@ -1093,10 +1123,6 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
-  'RawRowActions': (context) {
-    final actions = {const CustomSemanticsAction(label: 'Delete'): () {}};
-    return RawRowActions(actions: actions, child: const Text('Message'));
-  },
   'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),

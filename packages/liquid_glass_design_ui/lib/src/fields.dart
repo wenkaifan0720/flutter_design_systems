@@ -30,6 +30,7 @@ import 'mac_bezel.dart';
 import 'menu_panels.dart' show wideMenus;
 import 'motion.dart';
 import 'over_all.dart' show navigatorOver;
+import 'return_presses.dart';
 import 'ring.dart';
 import 'row_picture.dart';
 import 'run.dart';
@@ -762,7 +763,21 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             _inWords = true;
           }
         },
-        child: FieldKeys(child: field),
+        child: FieldKeys(
+          child: ReturnField.maybeOf(context) != null
+              ? field
+              : ReturnField(
+                  submit:
+                      widget.onSubmitted == null &&
+                          widget.onEditingComplete == null
+                      ? null
+                      : () {
+                          widget.onEditingComplete?.call();
+                          widget.onSubmitted?.call(_words.text);
+                        },
+                  child: field,
+                ),
+        ),
       ),
     );
   }
@@ -1471,6 +1486,12 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
     _changed('');
   }
 
+  // With a Mac's sizes a second Escape leaves the field: there no tap beside it does.
+  void _escape() =>
+      GlassSizes.isDesktopOf(context) && widget.controller.text.isEmpty
+      ? widget.focusNode.unfocus()
+      : _clear();
+
   // What was typed, without the letters that stand for tokens.
   String _said(String text) => switch (widget.controller) {
     TokenText(:final words) => words.text,
@@ -1487,7 +1508,18 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
   }
 
   @override
-  Widget build(BuildContext context) => FieldKeys(child: _pill(context));
+  Widget build(BuildContext context) => FieldKeys(
+    child: ReturnField(
+      keeps: widget.finds,
+      submit: widget.onSubmitted == null && widget.onEditingComplete == null
+          ? null
+          : () {
+              widget.onEditingComplete?.call();
+              widget.onSubmitted?.call(_said(widget.controller.text));
+            },
+      child: _pill(context),
+    ),
+  );
 
   Widget _pill(BuildContext context) => TonesChange(
     brightness: widget.brightness,
@@ -1554,7 +1586,7 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
               child: CallbackShortcuts(
                 bindings: {
                   const SingleActivator(LogicalKeyboardKey.escape):
-                      widget.onEscape ?? _clear,
+                      widget.onEscape ?? _escape,
                 },
                 child: Ring(
                   shown: desk ? _focused : ringed,
@@ -2202,17 +2234,20 @@ class GlassNumberField extends StatelessWidget {
         // A click beside it that leaves it the keyboard tells the number typed too: a button there reads the app's.
         child: FieldKeys(
           beside: field.onEditingComplete,
-          child: GlassTextField(
-            controller: field.controller,
-            focusNode: field.focusNode,
-            keyboardType: field.keyboardType,
-            inputFormatters: field.inputFormatters,
-            onEditingComplete: field.onEditingComplete,
-            hintText: hintText,
-            enabled: on,
-            fieldStyle: style,
-            textAlign: TextAlign.end,
-            brightness: brightness,
+          child: ReturnField(
+            tell: field.onEditingComplete,
+            child: GlassTextField(
+              controller: field.controller,
+              focusNode: field.focusNode,
+              keyboardType: field.keyboardType,
+              inputFormatters: field.inputFormatters,
+              onEditingComplete: field.onEditingComplete,
+              hintText: hintText,
+              enabled: on,
+              fieldStyle: style,
+              textAlign: TextAlign.end,
+              brightness: brightness,
+            ),
           ),
         ),
       ),
@@ -4266,7 +4301,8 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  FieldKeys(child: field),
+                  // Return chooses the command.
+                  FieldKeys(child: ReturnField(keeps: true, child: field)),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: side),
                     child: SizedBox(

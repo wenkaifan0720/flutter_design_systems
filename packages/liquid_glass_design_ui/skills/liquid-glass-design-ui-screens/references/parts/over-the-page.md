@@ -39,7 +39,7 @@ Brings a sheet up from code and hands back its answer.
 - `Size cardSize = const Size(580, 660)`
 - `double margin = 8`
 - `Color? barrierColor`
-- `bool dismissible = true`
+- `bool? dismissible`
 - `bool? grabber`
 - `bool grouped = false`
 - `String? semanticLabel`
@@ -66,7 +66,7 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `double? height`: The one of `heights` it is at.
 - `ValueChanged<double>? onHeightChanged`: Asks for another of `heights`, after a finger has let the sheet go near that, or its grabber was pressed.
 - `double? undimmedUpTo`: Up to which of `heights` the page keeps its light and answers: it can be scrolled and pressed beside the sheet, the keyboard and a screen reader reach it, and only a pull or the app closes the sheet, not a tap beside it.
-- `bool dismissible = true`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
+- `bool? dismissible`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
 - `bool? grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
 - `bool grouped = false`: Whether what lies on it is an inset grouped list, `GlassListSection`s as a SwiftUI Form's: at the full height of the room, where it is opaque, it is then the grouped page colour under the cards rather than white, as Apple's sheet is under a Form.
 - `required WidgetBuilder content`: What lies on it.
@@ -110,6 +110,26 @@ Commands on a right click or a long press.
 `GlassContextMenu.showBelow(context)` gives `void`: Shows the menu of the `GlassContextMenu` around `context` alone, hanging from the foot of `context`'s box at its leading side, as a pull-down menu does: for a button inside `child` that opens the menu with a tap.
 
 - `BuildContext context`
+
+## `GlassDraggable`
+
+A thing a finger holds and carries off, by itself or out of its GlassContextMenu.
+
+`GlassDraggable<T>(…)`
+
+- `required T data`: What a `DragTarget` gets.
+- `Axis? axis`: The way it can go, as `Draggable.axis`; any when null.
+- `Widget? feedback`: What goes with the finger; `child` in its own size, with a shadow round `shape`, when null.
+- `Widget? childWhenDragging`: What stands in the place of `child` meanwhile; nothing, and the place stays as large as it is, when null.
+- `Offset feedbackOffset = Offset.zero`: Where a target finds it, from the finger, as `Draggable.feedbackOffset`.
+- `ShapeBorder shape`: The outline of the shadow under `child` on its way.
+- `DragAnchorStrategy dragAnchorStrategy = childDragAnchorStrategy`: Where the finger has it, as `Draggable.dragAnchorStrategy`.
+- `VoidCallback? onDragStarted`: Called as it comes off the page.
+- `DragUpdateCallback? onDragUpdate`: Called as it moves.
+- `DragEndCallback? onDragEnd`: Called as it is let go.
+- `VoidCallback? onDragCompleted`: Called when a target has taken it.
+- `DraggableCanceledCallback? onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `required Widget child`: What can be carried off.
 
 ## Its pieces
 

@@ -36,6 +36,7 @@ import 'on_glass.dart';
 import 'over_all.dart';
 import 'passage.dart';
 import 'resize.dart';
+import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -1023,12 +1024,14 @@ class GlassSheet extends StatefulWidget {
     this.height,
     this.onHeightChanged,
     this.undimmedUpTo,
-    this.dismissible = true,
+    bool? dismissible,
     this.grabber,
     this.grouped = false,
     required this.content,
     required this.child,
-  }) : assert(
+  }) : dismissible = dismissible ?? true,
+       _asked = dismissible,
+       assert(
          undimmedUpTo == null || heights != null,
          'undimmedUpTo is one of heights',
        ),
@@ -1095,7 +1098,10 @@ class GlassSheet extends StatefulWidget {
 
   /// Whether a tap beside it, a pull, Escape and the system's back ask to close it. When false only the app closes it: a pull gives a little
   /// and it goes back, and one of a single height has no grabber.
+  ///
+  /// With a Mac's sizes a click beside it does nothing, as on a Mac, unless this is given as true: put a button on it that closes it.
   final bool dismissible;
+  final bool? _asked;
 
   /// Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of
   /// a single height. With the keyboard Up and Down take it a height up or down, and a screen reader can make it larger or smaller. When
@@ -1668,7 +1674,7 @@ class _GlassSheetState extends State<GlassSheet>
     Widget content, {
     required bool shown,
   }) {
-    content = PageOrder(child: content);
+    content = ReturnPresses(child: PageOrder(child: content));
     if (heights == null) return content;
     return FocusTraversalGroup(
       policy: OrderedTraversalPolicy(requestFocusCallback: rawFocusInView),
@@ -1903,6 +1909,11 @@ class _GlassSheetState extends State<GlassSheet>
                           child: GestureDetector(
                             behavior: HitTestBehavior.opaque,
                             onTap: () {
+                              // A Mac's stays, unless the app has asked for it.
+                              if (GlassSizes.isDesktopOf(context) &&
+                                  widget._asked != true) {
+                                return;
+                              }
                               if (widget.dismissible) _motion.dismiss();
                               _dismiss();
                             },

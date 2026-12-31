@@ -18,6 +18,7 @@ import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
+import 'pull.dart' show keptFinger;
 import 'ramp.dart';
 import 'run.dart';
 import 'scroll_owner.dart';
@@ -839,7 +840,12 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+      _Pull.of(_scroll) != null ||
+      // iOS's page gives however short it is.
+      position.axis == Axis.vertical &&
+          _scroll != null &&
+          _pages[_scroll] != null ||
+      super.shouldAcceptUserOffset(position);
 
   @override
   Simulation? createBallisticSimulation(
@@ -1050,20 +1056,29 @@ class _PullPhysics extends ScrollPhysics {
   );
 }
 
-// The controllers a large title rides on, each with how many bars mark it. Not exported.
-final _largeTitles = Expando<int>('large titles');
+// The controllers of what scrolls as a page, and of those a large title rides on, each with how many parts mark it.
+final _pages = Expando<int>('pages'),
+    _largeTitles = Expando<int>('large titles');
 
-/// Marks [controller] as what scrolls under a large title ([on]), or takes such a mark away, for the give of its list. Not exported.
-void markLargeTitle(ScrollController controller, bool on) {
-  final n = (_largeTitles[controller] ?? 0) + (on ? 1 : -1);
-  _largeTitles[controller] = n > 0 ? n : null;
+void _count(Expando<int> marks, ScrollController controller, bool on) {
+  final n = (marks[controller] ?? 0) + (on ? 1 : -1);
+  marks[controller] = n > 0 ? n : null;
 }
 
+/// Marks [controller] as what scrolls as a page ([on]), which gives under a finger also where all of it is in sight, or takes such a mark away.
+/// Not exported.
+void markPage(ScrollController controller, bool on) =>
+    _count(_pages, controller, on);
+
+/// Marks [controller] as what scrolls under a large title ([on]), or takes such a mark away, for the give of its list. Not exported.
+void markLargeTitle(ScrollController controller, bool on) =>
+    _count(_largeTitles, controller, on);
+
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
-/// does the reverse, and a finger can take it back from the leading edge. As Apple's push and back swipe measure: the page comes on a
-/// critically damped spring of 21.7 a second; under a finger it follows one to one, and when the finger lets go it finishes past
-/// half way or when thrown (300 points a second), else it goes back, on a spring of 23 a second at .88 of critical damping that carries
-/// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
+/// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing
+/// under the finger wants to go that way. As Apple's push and back swipe measure: the page comes on a critically damped spring of 21.7 a
+/// second; under a finger it follows one to one, and when the finger lets go it finishes from 200 points on (half of a phone) or when thrown (300 points a second),
+/// else it goes back, on a spring of 23 a second at .88 of critical damping that carries the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
 /// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
 /// comes and goes the same way, as an iPhone's does, and the buttons of the bars only fade; without animations it is there at once.
@@ -1272,12 +1287,19 @@ class GlassPageRoute<T> extends PageRoute<T> {
   Offset _finger = Offset.zero;
 
   // With nothing else after the finger the drag is won as it comes down, by a tap or a scroll too, so the page is taken once it goes back.
-  void _dragUpdate(DragUpdateDetails drag, double side, double width) {
+  // [late] is what the finger goes before the page follows it.
+  void _dragUpdate(
+    DragUpdateDetails drag,
+    double side,
+    double width, {
+    double late = 0,
+  }) {
     var by = drag.primaryDelta! * side;
     if (!_held) {
       final gone = drag.globalPosition - _down;
       by = gone.dx * side;
-      if (by < 4 || by < gone.dy.abs()) return;
+      if (by < math.max(4, late) || by < gone.dy.abs()) return;
+      by -= late;
       _take();
     }
     if (_shrinks) {
@@ -1338,11 +1360,13 @@ class GlassPageRoute<T> extends PageRoute<T> {
     super.dispose();
   }
 
-  void _dragEnd(double speed, double width) {
+  void _dragEnd(double speed, double width, {required bool lost}) {
     if (!_held) return;
     final c = controller!;
-    // Past half way, or thrown, it goes; else it comes back.
-    final go = speed > 300 || (speed > -300 && c.value < .5),
+    // Far enough, or thrown, it goes; else it comes back. On an iPhone 402 wide, Apple's page came back from 188 points, went or came back
+    // from 208 and went from 248 on; on an iPad 834 wide it came back from 137 and went from 191 on. So 200 points, half of a phone.
+    final far = (1 - c.value) * width > math.min(width / 2, 200),
+        go = !lost && (speed > 300 || (speed > -300 && far)),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
     _letGo(go: go);
     if (go) {
@@ -1390,15 +1414,23 @@ class GlassPageRoute<T> extends PageRoute<T> {
   static bool _goesDown(double way, double speed) =>
       way + speed * _downwardsAhead > _downwards;
 
-  void _asideEnd(DragEndDetails drag, double side, double width) {
+  // A finger that is [lost], as where a browser takes it for its own way back, leaves the page where it was.
+  void _asideEnd(
+    DragEndDetails drag,
+    double side,
+    double width, {
+    required bool lost,
+  }) {
     final speed = drag.velocity.pixelsPerSecond;
-    if (!_shrinks) return _dragEnd(speed.dx * side, width);
+    if (!_shrinks) return _dragEnd(speed.dx * side, width, lost: lost);
     final way = _finger.dx - _down.dx + speed.dx * _asideAhead;
-    _shrunkEnd(speed, go: way * side > _aside);
+    _shrunkEnd(speed, go: !lost && way * side > _aside);
   }
 
-  void _pullEnd(Offset speed) =>
-      _shrunkEnd(speed, go: _goesDown(_finger.dy - _down.dy, speed.dy));
+  void _pullEnd(Offset speed, {required bool lost}) => _shrunkEnd(
+    speed,
+    go: !lost && _goesDown(_finger.dy - _down.dy, speed.dy),
+  );
 
   // The page that lies over this one, or lay over it and is leaving.
   Route<dynamic>? _over;
@@ -1495,7 +1527,7 @@ class GlassPageRoute<T> extends PageRoute<T> {
                 ..dragStartBehavior = DragStartBehavior.down
                 ..gestureSettings = settings
                 ..onUpdate = ((d) => _dragUpdate(d, side, width))
-                ..onEnd = ((d) => _asideEnd(d, side, width)),
+                ..onEnd = ((d) => _asideEnd(d, side, width, lost: drag.lost)),
             ),
             _PullDown: GestureRecognizerFactoryWithHandlers<_PullDown>(
               () => _PullDown(
@@ -1507,7 +1539,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
                 ..dragStartBehavior = DragStartBehavior.down
                 ..gestureSettings = settings
                 ..onUpdate = _pullUpdate
-                ..onEnd = ((d) => _pullEnd(d.velocity.pixelsPerSecond)),
+                ..onEnd = ((d) =>
+                    _pullEnd(d.velocity.pixelsPerSecond, lost: drag.lost)),
             ),
           },
           child: page,
@@ -1516,10 +1549,46 @@ class GlassPageRoute<T> extends PageRoute<T> {
     },
   );
 
-  // The leading edge, 20 points wide, takes a finger that goes back.
+  // A pushed page goes back under a finger from anywhere on it too, where nothing under the finger wants to go that way (iOS 26 on). It lies 12
+  // points behind the finger then, which is how far that goes before the page sets off.
+  Widget _pulledBack(Widget page, double side) => Builder(
+    builder: (context) {
+      final width = MediaQuery.sizeOf(context).width;
+      return Listener(
+        onPointerDown: (e) {
+          if (!_held) _finger = _down = e.position;
+        },
+        child: RawGestureDetector(
+          gestures: {
+            _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
+              () => _BackSwipe(
+                () => _canSwipe,
+                supportedDevices: ScrollConfiguration.of(context).dragDevices,
+                debugOwner: this,
+              ),
+              (drag) => drag
+                ..side = side
+                ..dragStartBehavior = DragStartBehavior.down
+                ..maxFlingVelocity = 10000
+                ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+                ..onUpdate = ((d) {
+                  _finger = d.globalPosition;
+                  _dragUpdate(d, side, width, late: 12);
+                })
+                ..onEnd = ((d) => _asideEnd(d, side, width, lost: drag.lost)),
+            ),
+          },
+          child: page,
+        ),
+      );
+    },
+  );
+
+  // The leading edge, 20 points wide, takes a finger that goes back, over whatever lies there.
   Widget _swipeable(Widget page, double side) {
     if (from != null) page = _anywhere(page, side);
     if (fullscreenDialog) return page;
+    if (from == null) page = _pulledBack(page, side);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -1556,7 +1625,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
                         _finger = d.globalPosition;
                         _dragUpdate(d, side, width);
                       })
-                      ..onEnd = ((d) => _asideEnd(d, side, width)),
+                      ..onEnd = ((d) =>
+                          _asideEnd(d, side, width, lost: drag.lost)),
                   ),
                 },
               );
@@ -1906,17 +1976,44 @@ class _ScreenCorners extends CustomClipper<RRect> {
 }
 
 // A drag that starts only where the page may go.
-class _BackSwipe extends HorizontalDragGestureRecognizer {
+// Knows a finger that was taken away from one that was lifted.
+mixin _Losable on OneSequenceGestureRecognizer {
+  bool lost = false;
+
+  @override
+  void handleEvent(PointerEvent event) {
+    lost = event is PointerCancelEvent;
+    super.handleEvent(event);
+  }
+}
+
+class _BackSwipe extends HorizontalDragGestureRecognizer with _Losable {
   _BackSwipe(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;
 
+  /// The way back, 1 to the right and -1 to the left, where a finger that goes the other way is for something else; either when null.
+  double? side;
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) =>
+      globalDistanceMoved * (side ?? globalDistanceMoved.sign) > 0 &&
+      super.hasSufficientGlobalDistanceToAccept(
+        pointerDeviceKind,
+        deviceTouchSlop,
+      );
+
   @override
   bool isPointerAllowed(PointerEvent event) =>
-      _allowed() && super.isPointerAllowed(event);
+      _allowed() &&
+      event.pointer != keptFinger &&
+      super.isPointerAllowed(event);
 }
 
-class _PullDown extends VerticalDragGestureRecognizer {
+class _PullDown extends VerticalDragGestureRecognizer with _Losable {
   _PullDown(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;
