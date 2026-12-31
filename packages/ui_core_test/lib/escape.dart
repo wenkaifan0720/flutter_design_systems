@@ -117,7 +117,7 @@ void testEscapeCloses({
 ///
 /// [app] puts a home page in the design system's app. [fields] are those to type in that open a list, such as a combobox
 /// and a tag input, with their names. The press is in the middle of the first text field that a screen reader finds in
-/// each, which can reach further than its words.
+/// each, which can reach further than its text.
 void testFieldOpensAgain({
   required Widget Function(Widget home) app,
   required Map<String, ValueGetter<Widget>> fields,

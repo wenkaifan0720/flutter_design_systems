@@ -1,5 +1,7 @@
 // A press on a field opens its list again after Escape, in every look: a combobox
 // and a field for tags, with a finger and with a mouse. Material's is Flutter's own.
+// The tags of Hologram and Streamline have no text field, and Liquid Glass's list
+// opens as words are typed.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/escape.dart';
@@ -97,8 +99,6 @@ import 'package:design_system_examples/components/multi-select/frosted/tag_draft
     as frosted_multi_select;
 import 'package:design_system_examples/components/multi-select/gloss/tag_draft.dart'
     as gloss_multi_select;
-import 'package:design_system_examples/components/multi-select/hologram/tag_draft.dart'
-    as hologram_multi_select;
 import 'package:design_system_examples/components/multi-select/hyper/tag_draft.dart'
     as hyper_multi_select;
 import 'package:design_system_examples/components/multi-select/keycap/tag_draft.dart'
@@ -107,8 +107,6 @@ import 'package:design_system_examples/components/multi-select/lacquer/tag_draft
     as lacquer_multi_select;
 import 'package:design_system_examples/components/multi-select/ledger/tag_draft.dart'
     as ledger_multi_select;
-import 'package:design_system_examples/components/multi-select/liquid_glass/tag_draft.dart'
-    as liquid_glass_multi_select;
 import 'package:design_system_examples/components/multi-select/material_expressive/tag_draft.dart'
     as material_expressive_multi_select;
 import 'package:design_system_examples/components/multi-select/minimal/tag_draft.dart'
@@ -129,8 +127,6 @@ import 'package:design_system_examples/components/multi-select/sketch/tag_draft.
     as sketch_multi_select;
 import 'package:design_system_examples/components/multi-select/spectrum/tag_draft.dart'
     as spectrum_multi_select;
-import 'package:design_system_examples/components/multi-select/streamline/tag_draft.dart'
-    as streamline_multi_select;
 import 'package:design_system_examples/components/multi-select/studio/tag_draft.dart'
     as studio_multi_select;
 import 'package:design_system_examples/components/multi-select/terminal/tag_draft.dart'
@@ -255,10 +251,7 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
   ),
   'hologram': (
     hologram.wrapLook,
-    {
-      'a combobox': hologram_combobox.FindCity.new,
-      'a field for tags': hologram_multi_select.TagDraft.new,
-    },
+    {'a combobox': hologram_combobox.FindCity.new},
   ),
   'hyper': (
     hyper.wrapLook,
@@ -290,10 +283,7 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
   ),
   'liquid_glass': (
     liquid_glass.wrapLook,
-    {
-      'a combobox': liquid_glass_combobox.FindCity.new,
-      'a field for tags': liquid_glass_multi_select.TagDraft.new,
-    },
+    {'a combobox': liquid_glass_combobox.FindCity.new},
   ),
   'material_expressive': (
     material_expressive.wrapLook,
@@ -371,10 +361,7 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
   ),
   'streamline': (
     streamline.wrapLook,
-    {
-      'a combobox': streamline_combobox.FindCity.new,
-      'a field for tags': streamline_multi_select.TagDraft.new,
-    },
+    {'a combobox': streamline_combobox.FindCity.new},
   ),
   'studio': (
     studio.wrapLook,
