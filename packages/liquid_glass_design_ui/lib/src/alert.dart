@@ -3,8 +3,6 @@ import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
-import 'package:flutter/services.dart'
-    show KeyDownEvent, KeyEvent, LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -27,6 +25,7 @@ import 'over_all.dart' show navigatorOver;
 import 'own_keyboard.dart';
 import 'popover.dart';
 import 'press_reach.dart';
+import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
@@ -947,58 +946,9 @@ class GlassAlert extends StatelessWidget {
         .where((a) => a.isDefaultAction)
         .firstOrNull
         ?.onPressed;
-    return choose == null ? alert : _Suggests(choose: choose, child: alert);
+    // Space presses the answer the keyboard is on.
+    return choose == null ? alert : ReturnPresses(press: choose, child: alert);
   }
-}
-
-// Return chooses the answer an alert suggests wherever the keyboard is in it, as on a Mac and an iPad with a keyboard; Space presses the
-// answer the keyboard is on. Where nothing in the alert takes the keyboard as it opens (it holds no field), the keyboard rests here, on no
-// answer, so that Return reaches it; Tab goes on to the first answer.
-class _Suggests extends StatefulWidget {
-  const _Suggests({required this.choose, required this.child});
-
-  final VoidCallback choose;
-  final Widget child;
-
-  @override
-  State<_Suggests> createState() => _SuggestsState();
-}
-
-class _SuggestsState extends State<_Suggests> {
-  final _node = FocusNode(debugLabel: 'GlassAlert', skipTraversal: true);
-
-  @override
-  void initState() {
-    super.initState();
-    // After a field's own autofocus has had its turn.
-    WidgetsBinding.instance.addPostFrameCallback(
-      (_) => Future(() {
-        if (mounted && FocusScope.of(context).focusedChild == null) {
-          _node.requestFocus();
-        }
-      }),
-    );
-  }
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        (event.logicalKey != LogicalKeyboardKey.enter &&
-            event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
-      return KeyEventResult.ignored;
-    }
-    widget.choose();
-    return KeyEventResult.handled;
-  }
-
-  @override
-  Widget build(BuildContext context) =>
-      Focus(focusNode: _node, onKeyEvent: _key, child: widget.child);
 }
 
 // Measured on Apple's.

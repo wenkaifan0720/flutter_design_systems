@@ -8,6 +8,7 @@ import 'field_keys.dart';
 import 'fields.dart' show GlassTextField, GlassTextFieldStyle, fieldStyleOf;
 import 'float.dart' show MenuChevron;
 import 'hover.dart' show presentsAsDesktop;
+import 'return_presses.dart';
 import 'sizes.dart';
 import 'suggestions.dart';
 import 'tones.dart';
@@ -217,21 +218,25 @@ class _Field extends StatelessWidget {
                 Actions.maybeInvoke<Intent>(context, const DismissIntent());
               }
             },
-            child: GlassTextField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              onEditingComplete: field.submit,
-              hintText: hintText,
-              enabled: enabled,
-              fieldStyle: fieldStyle,
-              semanticLabel: semanticLabel,
-              brightness: brightness,
-              trailing: ExcludeSemantics(
-                child: _Chevron(
-                  open: field.isOpen,
-                  enabled: enabled,
-                  brightness: brightness,
-                  onTap: _toggle,
+            // With its list open Return takes the line that is marked.
+            child: ReturnField(
+              keeps: field.isOpen,
+              child: GlassTextField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                onEditingComplete: field.submit,
+                hintText: hintText,
+                enabled: enabled,
+                fieldStyle: fieldStyle,
+                semanticLabel: semanticLabel,
+                brightness: brightness,
+                trailing: ExcludeSemantics(
+                  child: _Chevron(
+                    open: field.isOpen,
+                    enabled: enabled,
+                    brightness: brightness,
+                    onTap: _toggle,
+                  ),
                 ),
               ),
             ),

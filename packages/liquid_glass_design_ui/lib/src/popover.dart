@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
@@ -28,6 +29,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'passage.dart' show GoesWith;
 import 'resize.dart';
+import 'return_presses.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'source.dart';
@@ -365,6 +367,16 @@ class _GlassPopoverState extends State<GlassPopover>
     return KeyEventResult.handled;
   }
 
+  // A click beside it with a Mac's sizes is heard twice, by [RawPopover] and by what lies over the page, and told once.
+  bool _left = false;
+
+  void _leave() {
+    if (_left || !widget.open) return;
+    _left = true;
+    scheduleMicrotask(() => _left = false);
+    widget.onOpenChanged?.call(false);
+  }
+
   @override
   BuildContext? get openPlace => widget.open ? _inside.context : null;
 
@@ -464,8 +476,15 @@ class _GlassPopoverState extends State<GlassPopover>
   }
 
   void _giveBack() {
-    final back = _back;
-    if (!mounted ||
+    final back = _back, now = FocusManager.instance.primaryFocus;
+    // With a Mac's sizes the click that closed it may have given the keyboard to what it landed on.
+    final taken =
+        now != null &&
+        now is! FocusScopeNode &&
+        now != _inside &&
+        !now.ancestors.contains(_inside);
+    if (taken ||
+        !mounted ||
         widget.open ||
         back == null ||
         back.hasFocus ||
@@ -529,7 +548,9 @@ class _GlassPopoverState extends State<GlassPopover>
     focusOnOpen: !_stays,
     blockSemantics: true,
     // A tap beside it only closes it, wherever it lands, as on an iPad: a place in the sidebar is not chosen. On its way back one counts again.
-    consumeOutsideTaps: widget.open && !covered,
+    // With a Mac's sizes a click closes it and does what it does there, as on a Mac.
+    consumeOutsideTaps:
+        widget.open && !covered && !GlassSizes.isDesktopOf(context),
     semanticLabel: widget.semanticLabel,
     placement: const RawPopoverPlacement(
       matchAnchorWidth: false,
@@ -540,7 +561,11 @@ class _GlassPopoverState extends State<GlassPopover>
     positionDelegate: (c) => c.bounds.topLeft,
     // Escape, a press beside it, the system's back: the app decides.
     onOpenChangeRequested: (request) {
-      if (request.open != widget.open) widget.onOpenChanged?.call(request.open);
+      if (!request.open) {
+        _leave();
+      } else if (!widget.open) {
+        widget.onOpenChanged?.call(true);
+      }
       return false;
     },
     // Closed by the popover itself: the glass is gone with it.
@@ -571,9 +596,30 @@ class _GlassPopoverState extends State<GlassPopover>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: BesideOpen(onLeave: () => widget.onOpenChanged?.call(false)),
-          ),
+          // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's as well. On a page that lies in
+          // a [GlassSheet], as an app's does, [RawPopover] doesn't hear of that one: all of the page counts as the sheet's.
+          if (GlassSizes.isDesktopOf(context)) ...[
+            if (!covered)
+              Positioned.fill(
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (_) => _leave(),
+                ),
+              ),
+            Positioned.fromRect(
+              rect: info.anchorRect.shift(-overlayOrigin(context)),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: _leave,
+              ),
+            ),
+          ] else
+            Positioned.fill(
+              child: BesideOpen(
+                onLeave: () => widget.onOpenChanged?.call(false),
+              ),
+            ),
           // The glass is laid out where the safe area of what it points at starts.
           Positioned.fromRect(
             rect: (_inset - overlayOrigin(context)) & info.maxSize,
@@ -644,7 +690,9 @@ class _GlassPopoverState extends State<GlassPopover>
                                 child: Center(
                                   widthFactor: 1,
                                   heightFactor: 1,
-                                  child: Builder(builder: widget.content),
+                                  child: ReturnPresses(
+                                    child: Builder(builder: widget.content),
+                                  ),
                                 ),
                               ),
                             ),

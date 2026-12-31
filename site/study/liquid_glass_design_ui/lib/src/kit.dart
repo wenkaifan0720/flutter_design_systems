@@ -1012,6 +1012,8 @@ class _Button extends StatelessWidget implements _OnBar {
     if (act == StudioAct.quiet || inside) return GlassLink(onPressed: onPressed, style: small ? context.kit.text(context).quiet : null, child: Text(label));
     final button = GlassButton(
       onPressed: onPressed,
+      // The main way out of a sheet answers Return.
+      isDefaultAction: act == StudioAct.main && _SheetBar.maybeOf(context) != null,
       size: wide
           ? GlassButtonSize.large
           : small
@@ -1047,20 +1049,14 @@ class _Search extends StatelessWidget {
         onChanged('');
       }
 
-      // In a Mac's window a field as those of its forms.
-      if (GlassSizes.isDesktopOf(context)) {
-        return GlassTextField(
-          fieldStyle: GlassTextFieldStyle.bordered,
-          controller: controller,
-          hintText: hint,
-          semanticLabel: hint,
-          textInputAction: TextInputAction.search,
-          leading: Icon(CupertinoIcons.search, size: 14, color: _Ink.secondary.at(context)),
-          trailing: controller.text.isEmpty ? null : _PlainKey(CupertinoIcons.xmark_circle_fill, label: clear, side: 20, quiet: true, onPressed: close),
-          onChanged: onChanged,
-        );
-      }
-      return GlassSearchField(controller: controller, hintText: hint, clearLabel: clear, onChanged: onChanged, onClose: close);
+      // A Mac's has no button beside it that ends the search.
+      return GlassSearchField(
+        controller: controller,
+        hintText: hint,
+        clearLabel: clear,
+        onChanged: onChanged,
+        onClose: GlassSizes.isDesktopOf(context) ? null : close,
+      );
     },
   );
 }

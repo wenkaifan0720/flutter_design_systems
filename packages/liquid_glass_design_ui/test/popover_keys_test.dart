@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,41 +16,45 @@ void main() {
   });
   final title = find.byKey(const Key('title'));
 
-  Widget page({bool buttons = false}) => Overlay.wrap(
-    child: Padding(
-      padding: const EdgeInsets.only(top: 40),
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: StatefulBuilder(
-          builder: (context, set) => GlassPopover(
-            open: open,
-            semanticLabel: 'About',
-            onOpenChanged: (on) => set(() => open = on),
-            content: (context) => Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('Three walks, twelve photographs'),
-                  if (buttons)
-                    for (final name in ['Share', 'Save'])
-                      GlassButton(
-                        onPressed: () => pressed.add(name),
-                        child: Text(name),
-                      ),
-                ],
+  Widget page({bool buttons = false, List<Widget> foot = const []}) =>
+      Overlay.wrap(
+        child: Padding(
+          padding: const EdgeInsets.only(top: 40),
+          child: Column(
+            children: [
+              StatefulBuilder(
+                builder: (context, set) => GlassPopover(
+                  open: open,
+                  semanticLabel: 'About',
+                  onOpenChanged: (on) => set(() => open = on),
+                  content: (context) => Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('Three walks, twelve photographs'),
+                        if (buttons)
+                          for (final name in ['Share', 'Save'])
+                            GlassButton(
+                              onPressed: () => pressed.add(name),
+                              child: Text(name),
+                            ),
+                      ],
+                    ),
+                  ),
+                  child: GlassButton(
+                    key: const Key('title'),
+                    onPressed: () => set(() => open = !open),
+                    child: const Text('Field notes'),
+                  ),
+                ),
               ),
-            ),
-            child: GlassButton(
-              key: const Key('title'),
-              onPressed: () => set(() => open = !open),
-              child: const Text('Field notes'),
-            ),
+              const Spacer(),
+              ...foot,
+            ],
           ),
         ),
-      ),
-    ),
-  );
+      );
   bool on(Finder part) {
     final node = FocusManager.instance.primaryFocus;
     return node?.context != null &&
@@ -79,6 +84,64 @@ void main() {
       expect(on(title), isTrue);
     },
   );
+
+  // AppKit's popover, measured: a click elsewhere closes it and is the page's; on its own button it closes it and doesn't open it again. An
+  // iPhone's only closes at a tap, filmed.
+  for (final mac in [true, false]) {
+    testWidgets(
+      mac
+          ? 'on a Mac a click on another button closes it and presses that button'
+          : 'a tap on another button only closes it',
+      (t) async {
+        final field = FocusNode();
+        addTearDown(field.dispose);
+        final all = page(
+          foot: [
+            GlassTextField(key: const Key('field'), focusNode: field),
+            GlassButton(
+              onPressed: () => pressed.add('Other'),
+              child: const Text('Other'),
+            ),
+          ],
+        );
+        // WidgetsApp puts this round every app: a click beside a popover is heard there.
+        await t.pumpWidget(
+          TapRegionSurface(
+            child: stage(
+              mac
+                  ? GlassSizes.desktop(child: all)
+                  : GlassSizes.touch(child: all),
+            ),
+          ),
+        );
+        Future<void> click(Finder part) async {
+          await t.tapAt(
+            t.getCenter(part),
+            kind: mac ? PointerDeviceKind.mouse : PointerDeviceKind.touch,
+          );
+          await t.pumpAndSettle();
+        }
+
+        await click(title);
+        expect(open, isTrue);
+        await click(find.text('Other'));
+        expect(open, isFalse);
+        expect(pressed, mac ? ['Other'] : isEmpty);
+        await click(title);
+        expect(open, isTrue);
+        await click(title);
+        expect(open, isFalse, reason: 'its own button');
+        await click(title);
+        await click(find.byKey(const Key('field')));
+        expect(open, isFalse);
+        expect(
+          field.hasFocus,
+          mac,
+          reason: 'the keyboard is where the click was',
+        );
+      },
+    );
+  }
 
   testWidgets('the keyboard stays in it: Tab goes round its buttons', (
     t,
@@ -306,4 +369,66 @@ void main() {
       expect(typing.hasFocus, isFalse);
     });
   });
+
+  // A menu over a popover is on its own: a click beside it, or on a row, leaves the popover open.
+  testWidgets(
+    'on a Mac a click beside a menu opened in it closes the menu alone',
+    (t) async {
+      final chosen = <String>[], asked = <bool>[];
+      var shown = true;
+      await t.pumpWidget(
+        GlassApp(
+          home: Align(
+            alignment: Alignment.topCenter,
+            child: StatefulBuilder(
+              builder: (context, set) => GlassPopover(
+                open: shown,
+                onOpenChanged: (to) {
+                  asked.add(to);
+                  set(() => shown = to);
+                },
+                content: (context) => Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: GlassMenu(
+                    items: [
+                      GlassMenuItem(
+                        label: 'Copy',
+                        onPressed: () => chosen.add('Copy'),
+                      ),
+                    ],
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Text('More'),
+                    ),
+                  ),
+                ),
+                child: const Text('Filters'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> click(Offset at) async {
+        await t.tapAt(at, kind: PointerDeviceKind.mouse);
+        await t.pumpAndSettle();
+      }
+
+      final more = t.getCenter(find.text('More'));
+      const beside = Offset(40, 560);
+      await click(more);
+      expect(find.text('Copy'), findsOneWidget);
+      await click(beside);
+      expect(find.text('Copy'), findsNothing);
+      expect(asked, isEmpty, reason: 'beside the menu');
+      await click(more);
+      await click(t.getCenter(find.text('Copy')));
+      expect(chosen, ['Copy']);
+      expect(asked, isEmpty, reason: 'a row of the menu');
+      await click(beside);
+      expect(asked, [false]);
+      expect(find.text('More'), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }

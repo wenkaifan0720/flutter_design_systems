@@ -17,6 +17,7 @@ import 'hover.dart';
 import 'laws.dart';
 import 'line.dart';
 import 'motion.dart';
+import 'return_presses.dart';
 import 'ring.dart';
 import 'run.dart';
 import 'shade.dart';
@@ -167,6 +168,7 @@ class GlassButton extends StatefulWidget {
     this.union,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     this.semanticLabel,
     this.expanded,
     this.icon,
@@ -192,6 +194,7 @@ class GlassButton extends StatefulWidget {
     this.union,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     required this.semanticLabel,
     this.expanded,
     required Widget this.icon,
@@ -222,6 +225,7 @@ class GlassButton extends StatefulWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
     this.semanticLabel,
     this.expanded,
     this.icon,
@@ -267,6 +271,7 @@ class GlassButton extends StatefulWidget {
     this.color,
     this.focusNode,
     this.autofocus = false,
+    this.isDefaultAction = false,
   }) : assert(icon != null || child != null),
        assert(
          diameter == null || child == null,
@@ -340,6 +345,14 @@ class GlassButton extends StatefulWidget {
 
   /// {@macro design.autofocus}
   final bool autofocus;
+
+  /// Whether Return presses it wherever the keyboard is in the [GlassSheet] or [GlassPopover] it lies in, as the default button on a Mac and on
+  /// an iPad with a keyboard. Space presses the button the keyboard is on.
+  ///
+  /// Return stays with a field where it starts a line, and with one that has a use for it: an `onSubmitted`, a `textInputAction` that goes to the next
+  /// field, or an open list of suggestions. In a browser on a phone or a tablet it stays with every field, as the return key of the keyboard on
+  /// the screen can't be told from a real one there. One button of a sheet at most; it doesn't look different, so mostly give it a [tint].
+  final bool isDefaultAction;
 
   /// What a screen reader calls it; the words on it when null.
   final String? semanticLabel;
@@ -969,7 +982,7 @@ class _GlassButtonState extends State<GlassButton>
       excluding: !widget.shown,
       child: IgnorePointer(
         ignoring: !widget.shown,
-        child: RawTapTargetPadding(
+        child: _returns(
           child: RawButton(
             onPressed: widget.onPressed,
             onLongPress: widget.onLongPress,
@@ -989,6 +1002,16 @@ class _GlassButtonState extends State<GlassButton>
       ),
     ),
   );
+
+  Widget _returns({required Widget child}) {
+    child = RawTapTargetPadding(child: child);
+    return widget.isDefaultAction
+        ? ReturnButton(
+            onPressed: widget.shown ? widget.onPressed : null,
+            child: child,
+          )
+        : child;
+  }
 }
 
 // How a plain button comes back: a spring without a swing.
