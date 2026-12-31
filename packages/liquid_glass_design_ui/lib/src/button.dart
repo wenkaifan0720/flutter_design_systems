@@ -278,7 +278,8 @@ class GlassButton extends StatefulWidget {
   /// an iPad with a keyboard. Space presses the button the keyboard is on.
   ///
   /// Return stays with a field of several lines, and with one that has a use for it: an `onSubmitted`, a `textInputAction` that goes to the next
-  /// field, or an open list of suggestions. One button of a sheet at most; it doesn't look different, so mostly give it a [tint].
+  /// field, or an open list of suggestions. In a browser on a phone or a tablet it stays with every field, as the return key of the keyboard on
+  /// the screen can't be told from a real one there. One button of a sheet at most; it doesn't look different, so mostly give it a [tint].
   final bool isDefaultAction;
 
   /// What a screen reader calls it; the words on it when null.

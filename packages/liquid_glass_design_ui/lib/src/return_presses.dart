@@ -1,11 +1,14 @@
 import 'dart:async' show scheduleMicrotask;
 
+import 'package:flutter/foundation.dart'
+    show defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 /// Lets Return press one button of a sheet, a popover or an alert wherever the keyboard is in it, as the default button on a Mac and on an
 /// iPad with a keyboard: on another button too, which Space presses, and in a field of one line ([ReturnField]). In a field of several lines
-/// Return starts a line, and while a word is composed it ends that word.
+/// Return starts a line, and while a word is composed it ends that word. In a browser on a phone or a tablet Return in a field is the field's:
+/// there the return key of the keyboard on the screen is told as a real one.
 ///
 /// The button is the last [ReturnButton] in [child]. In an alert Return does [press], as Apple's always presses the answer it suggests: also from
 /// a field with an `onSubmitted` of its own, which is called first.
@@ -24,6 +27,19 @@ class ReturnPresses extends StatefulWidget {
       (context.getInheritedWidgetOfExactType<_Presses>()?.state._answered ??
           false) &&
       HardwareKeyboard.instance.logicalKeysPressed.any(_returns.contains);
+
+  /// Whether the app runs in a browser. A test can set it.
+  @visibleForTesting
+  static var web = kIsWeb;
+
+  // Whether Return may come from a keyboard on the screen. In a browser on a phone or a tablet its return key is told as a real one, and
+  // the two can't be told apart.
+  static bool get _mayBeOnScreen =>
+      web &&
+      switch (defaultTargetPlatform) {
+        TargetPlatform.iOS || TargetPlatform.android => true,
+        _ => false,
+      };
 
   static final _returns = {
     LogicalKeyboardKey.enter,
@@ -97,7 +113,8 @@ class _ReturnPressesState extends State<ReturnPresses> {
           composing.isValid && !composing.isCollapsed ||
           (field?.keeps ?? false) ||
           widget.press == null &&
-              (field?.submit != null ||
+              (ReturnPresses._mayBeOnScreen ||
+                  field?.submit != null ||
                   text.widget.textInputAction == TextInputAction.next ||
                   text.widget.textInputAction == TextInputAction.previous)) {
         return KeyEventResult.ignored;
