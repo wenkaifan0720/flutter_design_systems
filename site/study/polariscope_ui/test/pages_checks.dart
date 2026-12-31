@@ -9,6 +9,7 @@ void main() => checkPages(
       StintPolariscope(launch: launch, repository: repository),
   loadFonts: polariscopeLoadFonts,
   soft: true,
+  film: true,
   columnsUnless: {
     'the talk under "Field guide" stands from': 'the sign before the name of a project is drawn, not a letter of a font of signs, so the check begins the head at the name',
   },
@@ -16,15 +17,6 @@ void main() => checkPages(
     '"The new names stay" stands -20': 'the notice itself stands in the middle; the key that closes it comes after its words',
     '("Attachments")':
         'the place to drop files is a field, and its words stand inside it',
-    '("Day") and': 'the parts of a date have no edge in their field: the check finds the colours of its film',
-    for (final at in [
-      '35.5 ("All',
-      '38 ("Tally',
-      '36 ("Time',
-      '39.5 ("Quill',
-      '42 ("Today"), 44 ("Tally"), 46.5',
-    ])
-      'marks have their middle at $at':
-          'the bands of the row that is open are measured as part of its mark',
+    for (final at in ['32 ("Close")', '34 ("Undo")']) at: 'the keys of a notice have no face: the check finds the colours of the film under them',
   },
 );

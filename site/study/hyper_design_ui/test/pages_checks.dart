@@ -8,6 +8,7 @@ void main() => checkPages(
   app: (launch, repository) =>
       StintHyperDesign(launch: launch, repository: repository),
   loadFonts: hyperLoadFonts,
+  film: true,
   // The system's own sizes.
   roles: (width) => {
     'the timer': (width < 600 ? 92 : 124, const {300}),

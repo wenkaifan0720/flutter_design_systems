@@ -144,14 +144,15 @@ class _Picture {
     return false;
   }
 
-  /// Whether the pixels at [a] and [b] on the line [y] have one colour.
-  bool alike(int a, int b, double y) {
+  /// Whether the pixels at [a] and [b] on the line [y] have one colour, or two
+  /// that are [within] so much of each other.
+  bool alike(int a, int b, double y, {int within = 6}) {
     if (a < 0 || b < 0 || a >= width || b >= width) return false;
     final line = y.round() * width;
     return [
       for (var i = 0; i < 3; i++)
         (pixels[(line + a) * 4 + i] - pixels[(line + b) * 4 + i]).abs(),
-    ].every((step) => step < 6);
+    ].every((step) => step < within);
   }
 
   /// The changes on the way from [from] to [to], across the line [y].
@@ -238,8 +239,12 @@ class DrawnPage {
   final List<DrawnWords> middles;
 
   /// With [soft] faces nothing is drawn where they end: a key is as high as its
-  /// place.
-  static Future<DrawnPage> of(WidgetTester tester, {bool soft = false}) async {
+  /// place. On [film] the ground of a row changes its colour.
+  static Future<DrawnPage> of(
+    WidgetTester tester, {
+    bool soft = false,
+    bool film = false,
+  }) async {
     final view = tester.binding.renderViews.first;
     final window = Offset.zero & view.size;
     // A file's own picture is its row's sign: it is there before the page is
@@ -410,13 +415,20 @@ class DrawnPage {
         final start = names
             .map((said) => said.box.left)
             .reduce((a, b) => a < b ? a : b);
+        // A chosen row has all the film's colours at once. It is measured on the
+        // pages where it isn't chosen.
+        if (film && data.flagsCollection.isSelected == Tristate.isTrue) {
+          continue;
+        }
         final y = box.center.dy;
         rows.add(
           DrawnRow(
             label,
             box,
             start,
-            _mark(picture, box, start),
+            film
+                ? _markOnFilm(picture, box, start)
+                : _mark(picture, box, start),
             // A card may reach a little further than its row, though not to what
             // stands beside it.
             (
@@ -487,6 +499,48 @@ bool _onBoard(Element element) {
     to = to == null || drawn.$2 > to ? drawn.$2 : to;
   }
   return from == null ? null : (from, to!);
+}
+
+// The same on glass or film, whose colours change along the row: what changes
+// little by little from the words on is the ground.
+(double, double)? _markOnFilm(_Picture picture, Rect box, double words) {
+  final first = box.left.round() - 1, last = words.round() - 3;
+  int? from, to;
+  for (var y = box.center.dy - 12; y <= box.center.dy + 12; y += 3) {
+    if (y < box.top + 2 || y > box.bottom - 2) continue;
+    var ground = last;
+    // What is no ground, from the words to the start of the row.
+    final parts = <(int, int)>[];
+    for (var x = last; x >= first; x--) {
+      if (picture.alike(x, ground, y, within: 12) ||
+          picture.alike(x, last, y)) {
+        ground = x;
+      } else if (parts.lastOrNull case (final start, final end)
+          when start == x + 1) {
+        parts.last = (x, end);
+      } else {
+        parts.add((x, x));
+      }
+    }
+    // What the row stands on, and the line round its card.
+    parts.removeWhere((part) => part.$1 == first || part.$2 <= first + 2);
+    if (parts.isEmpty) continue;
+    // The parts of one mark stand close together, and it begins with a clear step:
+    // the ground may be of another colour there than where it ends.
+    var start = parts.first.$1;
+    for (final part in parts) {
+      if (start - part.$2 > 24) break;
+      start = part.$1;
+    }
+    final end = parts.first.$2 + 1;
+    while (start < end && picture.alike(start, start - 1, y, within: 12)) {
+      start++;
+    }
+    if (start == end) continue;
+    from = from == null ? start : math.min(from, start);
+    to = to == null ? end : math.max(to, end);
+  }
+  return from == null ? null : (from.toDouble(), to!.toDouble());
 }
 
 // A teammate's initials in their picture, which a look may letter as [MR] or Qu,
@@ -705,7 +759,8 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 /// [unless] holds what a look does otherwise on purpose: a piece of the line
 /// that says it, and the reason.
 ///
-/// [soft] is for a look whose keys are shaded without an edge, as clay is.
+/// [soft] is for a look whose keys are shaded without an edge, as clay is, and
+/// [film] for one on glass or film whose colours change along a row.
 ///
 /// With [roles], a look's own table of sizes at a width, every word on a page
 /// has the size and the weight of one of them.
@@ -716,6 +771,7 @@ List<(String name, String query, List<Pattern> presses)> statesOf(
 void checkSizes(
   StudioTester studio, {
   bool soft = false,
+  bool film = false,
   Map<String, String> unless = const {},
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -769,7 +825,7 @@ void checkSizes(
           if (!there) continue;
           // A task's page turns once it has its words.
           await settle(tester, 300, 100);
-          final page = await DrawnPage.of(tester, soft: soft);
+          final page = await DrawnPage.of(tester, soft: soft, film: film);
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
             ..._lines(page),
