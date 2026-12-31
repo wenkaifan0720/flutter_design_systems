@@ -14,6 +14,7 @@ library;
 
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,6 +27,9 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// [footerPage] builds a page that scrolls, with a footer; null if there is
 /// none. The field and the footer can be up to [clearance] above the keyboard.
+///
+/// Tab must go through a long page to its end before it goes to what is below
+/// it. An app does this with a `RawReadingOrderTraversalPolicy`.
 void testPageKeyboard({
   required Widget Function(Widget home) app,
   required Widget Function(Widget body) page,
@@ -95,6 +99,82 @@ void testPageKeyboard({
       await _raise(tester, 0);
       await tester.pumpAndSettle();
       expect(tester.getRect(find.byKey(_field)), rest);
+    });
+  }
+
+  final longPage =
+      footerPage ??
+      (body, footer) => page(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(child: SingleChildScrollView(child: body)),
+            footer,
+          ],
+        ),
+      );
+  for (final (name, window) in [
+    ('on a phone', _window),
+    ('on a computer', const Size(1440, 900)),
+  ]) {
+    testWidgets('Tab goes through a long page before its footer, $name', (
+      tester,
+    ) async {
+      final places = [for (var i = 0; i < 16; i++) 'line $i', 'footer'];
+      final nodes = {
+        for (final place in places) place: FocusNode(debugLabel: place),
+      };
+      addTearDown(() {
+        for (final node in nodes.values) {
+          node.dispose();
+        }
+      });
+      Widget stop(String place) => Focus(
+        focusNode: nodes[place],
+        child: SizedBox(height: 80, child: Text(place)),
+      );
+      await _show(
+        tester,
+        app(
+          longPage(
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final place in places)
+                  if (place != 'footer') ...[
+                    stop(place),
+                    // As much text as fills the window, after one of them.
+                    SizedBox(height: place == 'line 7' ? 1000 : 24),
+                  ],
+              ],
+            ),
+            stop('footer'),
+          ),
+        ),
+        window: window,
+      );
+      nodes[places.first]!.requestFocus();
+      await tester.pumpAndSettle();
+      String? here() => nodes.entries
+          .where((entry) => entry.value.hasPrimaryFocus)
+          .firstOrNull
+          ?.key;
+      final way = [here()];
+      for (var i = 1; i < places.length; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        way.add(here());
+      }
+      expect(way, places);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      final back = [here()];
+      for (var i = 1; i < places.length; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        back.add(here());
+      }
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(back, places.reversed);
     });
   }
 
@@ -237,10 +317,14 @@ const double _slack = .5;
 // The keyboard on its way up, as an iPhone tells it.
 const List<double> _rise = [20, 90, 200, 300, _keyboard];
 
-Future<void> _show(WidgetTester tester, Widget app) async {
+Future<void> _show(
+  WidgetTester tester,
+  Widget app, {
+  Size window = _window,
+}) async {
   tester.view
     ..devicePixelRatio = 1
-    ..physicalSize = _window
+    ..physicalSize = window
     ..padding = const FakeViewPadding(top: _top, bottom: _home)
     ..viewPadding = const FakeViewPadding(top: _top, bottom: _home);
   addTearDown(tester.view.reset);

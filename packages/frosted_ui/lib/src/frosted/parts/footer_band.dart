@@ -73,8 +73,8 @@ class FrostedFootGlass extends StatelessWidget {
   }
 }
 
-/// Tells a page whether there is a navigation bar below it or a sidebar beside
-/// it. For Frosted's own components.
+/// Tells a page whether there is a navigation bar below it. For Frosted's own
+/// components.
 class FrostedShellFoot extends InheritedWidget {
   /// Marks the pages of an app with a navigation bar and a sidebar.
   const FrostedShellFoot({
@@ -95,12 +95,6 @@ class FrostedShellFoot extends InheritedWidget {
         !FrostedBreakpoints.isWide(context) &&
         (root || !shell.hideBarOnPush);
   }
-
-  /// Whether there is a sidebar beside the page at [context], as in a wide
-  /// window.
-  static bool sidebarBeside(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<FrostedShellFoot>() != null &&
-      FrostedBreakpoints.isWide(context);
 
   @override
   bool updateShouldNotify(FrostedShellFoot oldWidget) =>
