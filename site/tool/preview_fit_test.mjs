@@ -25,7 +25,7 @@
 import fs from 'node:fs';
 import {buildOf, errorsOf, examplesOf, lookData, manifests, PATIENCE_MS, start} from './browser_check.mjs';
 
-const {args, asked, base, browser, each, end, fault, looks} = await start({
+const {args, asked, base, browser, each, end, fault, takes} = await start({
   widths: {type: 'string', default: 'one'},
   out: {type: 'string'},
   slow: {type: 'string'},
@@ -107,7 +107,7 @@ const frames = {};
 await each(pages, async page => {
   const {lookPreviewHeights = {}, examplePreviewHeights = {}} = manifests[page];
   const named = [...Object.keys(lookPreviewHeights), ...Object.keys(examplePreviewHeights).filter(name => name.includes('/')).map(name => name.split('/')[0])];
-  const here = looks.filter(look => examplesOf(page, look).length);
+  const here = Object.keys(lookData).filter(look => takes(look, page));
   const own = here.filter(look => named.includes(look));
   const shared = here.find(look => !own.includes(look));
   frames[page] = {};
@@ -482,8 +482,8 @@ async function check(at, item) {
 
 // Each example in its windows, one look after another: a tab loads each look's code once.
 const items = [];
-for (const look of looks) {
-  for (const page of pages) {
+for (const look of Object.keys(lookData)) {
+  for (const page of pages.filter(page => takes(look, page))) {
     const at = frames[page][look] ?? frames[page][''];
     for (const example of examplesOf(page, look)) {
       const tightest = (a, b) => at[a][example][1] - at[b][example][1] || at[a][example][0] - at[b][example][0];

@@ -7,7 +7,8 @@
 //   python3 site/tool/serve.py &
 //   node site/tool/<check>.mjs [--base URL] [--looks a,b] [--share 1/4] [--pages p,q] [--jobs 4] [--browser path/to/chrome]
 //
-// --looks takes these design systems alone, --share the first of four parts of them. A check prints a line for each fault,
+// --looks takes these design systems alone, --share the first of four parts of them; one that takes longer than a part is
+// split by its components, for the checks that ask for it (takes). A check prints a line for each fault,
 // FAIL <where>: <what>, and then exits with 1.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
@@ -44,18 +45,24 @@ export function errorsOf(tab) {
 }
 
 // How many times as long as the others these looks take on GitHub's computers, which draw without a graphics card.
-const TIMES = {frosted: 6, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
+const TIMES = {frosted: 12, polariscope: 3, liquid_glass: 2, cupertino: 0.5, material: 0.5};
 
-// The looks in the [part]th of [parts] that take about as long.
+// The [part]th of [parts] that take about as long: looks, each with the piece of it that is here, the first of one or more. A
+// look that takes longer than a part is in several pieces.
 function share(part, parts) {
-  const dealt = Array.from({length: parts}, () => ({looks: [], time: 0}));
-  const timed = Object.keys(lookData).map(look => [look, TIMES[look] ?? 1]).sort(([, a], [, b]) => b - a);
-  for (const [look, time] of timed) {
+  const timed = Object.keys(lookData).map(look => [look, TIMES[look] ?? 1]);
+  const most = timed.reduce((sum, [, time]) => sum + time, 0) / parts;
+  const pieces = timed.flatMap(([look, time]) => {
+    const all = Math.ceil(time / most);
+    return Array.from({length: all}, (_, i) => ({look, piece: i + 1, all, time: time / all}));
+  });
+  const dealt = Array.from({length: parts}, () => ({pieces: [], time: 0}));
+  for (const one of pieces.sort((a, b) => b.time - a.time)) {
     const least = dealt.reduce((a, b) => b.time < a.time ? b : a);
-    least.looks.push(look);
-    least.time += time;
+    least.pieces.push(one);
+    least.time += one.time;
   }
-  return Object.keys(lookData).filter(look => dealt[part - 1].looks.includes(look));
+  return dealt[part - 1].pieces;
 }
 
 // Reads the options, a check's [own] among them, and starts the browser.
@@ -79,12 +86,19 @@ export async function start(own = {}) {
       return one;
     };
   }
+  const dealt = args.looks ? args.looks.split(',').map(look => ({look, piece: 1, all: 1})) : share(...args.share.split('/').map(Number));
   let faults = 0;
   return {
     args,
     base: args.base.endsWith('/') ? args.base : args.base + '/',
     browser,
-    looks: args.looks ? Object.keys(lookData).filter(look => args.looks.split(',').includes(look)) : share(...args.share.split('/').map(Number)),
+    // The looks to check. One in several pieces is where its first is.
+    looks: Object.keys(lookData).filter(look => dealt.some(one => one.look === look && one.piece === 1)),
+    // Whether [look] is to be checked on [page] here, for a check that takes a look in pieces: each has every so many of its pages.
+    takes(look, page) {
+      const at = Object.keys(manifests).filter(page => examplesOf(page, look).length).indexOf(page);
+      return at >= 0 && dealt.some(one => one.look === look && at % one.all === one.piece - 1);
+    },
     // Whether --pages asks for [page], or for none by name.
     asked: page => !args.pages || args.pages.split(',').includes(page),
 
