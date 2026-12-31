@@ -81,7 +81,6 @@
 - `testTooltip` also checks that a tooltip stays while the mouse is on it, that Escape closes it, and that a button
   under it gets its click and shows its own tooltip. If that fails, set `ignorePointer` on the `RawTooltip` in a
   `RawTooltipPlacement`. It needs ui_core 3.24.0.
-- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 

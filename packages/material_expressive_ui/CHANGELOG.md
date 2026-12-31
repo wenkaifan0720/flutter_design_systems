@@ -62,8 +62,6 @@
   they would be.
 - TalkBack says whether a button that opens something is open, and can open and close it.
 - A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
-- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
-  it wherever the focus is.
 
 ## 5.7.0
 

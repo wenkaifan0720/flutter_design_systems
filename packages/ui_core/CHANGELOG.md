@@ -92,14 +92,6 @@
   your own.
 - `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
   design system that has no parameter for it.
-- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
-  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
-  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
-  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
-  moving now.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
-- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
-  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 
 ### Changed
 
