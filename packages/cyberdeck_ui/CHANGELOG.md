@@ -21,6 +21,10 @@
 - Escape while you drag a `CyberdeckSlider` or `CyberdeckRangeSlider` puts it back where the drag began. It needs
   ui_core 3.24.0.
 
+### Deprecated
+
+- `CyberdeckMetrics.sliderThumb` and `readingWidth`. No component uses them. They go in 6.0.
+
 ### Fixed
 
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as

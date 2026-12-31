@@ -852,6 +852,10 @@ abstract final class CyberdeckMetrics {
   static const Size switchThumb = Size(24, 20);
 
   /// The size of a slider's handle. No component uses it.
+  @Deprecated(
+    'The handle of a slider has a size of its own. '
+    'This was deprecated in cyberdeck_ui 5.13.0 and goes in 6.0.',
+  )
   static const Size sliderThumb = Size(10, 26);
 
   /// The height of a progress bar.
@@ -868,6 +872,10 @@ abstract final class CyberdeckMetrics {
 
   /// The largest width of a text or a form. No component uses it: give it to
   /// [CyberdeckScreen.maxWidth].
+  @Deprecated(
+    'No component uses it. Give a width to CyberdeckScreen.maxWidth. '
+    'This was deprecated in cyberdeck_ui 5.13.0 and goes in 6.0.',
+  )
   static const double readingWidth = 720;
 
   /// The width from which a page is laid out for a tablet.
