@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -697,6 +698,127 @@ void main() {
         await t.pumpAndSettle();
         expect(ghost, findsNothing);
       },
+    );
+
+    for (final (name, act) in <(String, Future<void> Function(TestGesture))>[
+      ('lifted before the next frame', (finger) => finger.up()),
+      (
+        'that scrolls',
+        (finger) async {
+          await finger.moveBy(const Offset(0, -12));
+          await finger.moveBy(const Offset(0, -12));
+        },
+      ),
+      ('the system takes away', (finger) => finger.cancel()),
+    ]) {
+      testWidgets('its glass does not stay for a finger $name', (t) async {
+        final shown = ValueNotifier(true);
+        addTearDown(shown.dispose);
+        await show(
+          t,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: shown,
+            builder: (context, on, _) => on
+                ? GlassEditMenu.buttonItems(
+                    anchors: line(171),
+                    buttonItems: word(),
+                  )
+                : const SizedBox.expand(),
+          ),
+        );
+        final finger = await t.startGesture(const Offset(220, 800));
+        shown.value = false;
+        // The menu goes in this frame; its glass comes in the next.
+        await t.pump();
+        await act(finger);
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 400));
+        await t.pump();
+        expect(find.byType(GlassPane), findsNothing);
+      });
+    }
+
+    testWidgets('no finger is followed for glass that is never built', (
+      t,
+    ) async {
+      int routes() => t.binding.pointerRouter.debugGlobalRouteCount;
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await show(t, child: const SizedBox.expand());
+      final before = routes();
+      await show(
+        t,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (context, on, _) => on
+              ? GlassEditMenu.buttonItems(
+                  anchors: line(171),
+                  buttonItems: word(),
+                )
+              : const SizedBox.expand(),
+        ),
+      );
+      final finger = await t.startGesture(const Offset(220, 800));
+      shown.value = false;
+      // The menu goes in this frame, and all of the app in the next.
+      await t.pump();
+      await t.pumpWidget(const SizedBox());
+      await finger.up();
+      await show(t, child: const SizedBox.expand());
+      expect(routes(), before);
+    });
+
+    // A field on a page, with its own menu.
+    testWidgets(
+      'a finger that scrolls the page puts it away for good, a menu of a field and its glass',
+      (t) async {
+        t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async =>
+              call.method == 'Clipboard.hasStrings' ? {'value': true} : null,
+        );
+        addTearDown(
+          () => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            null,
+          ),
+        );
+        final focus = FocusNode();
+        addTearDown(focus.dispose);
+        await t.pumpWidget(
+          GlassApp(
+            home: ListView(
+              children: [
+                const SizedBox(height: 200),
+                GlassTextField(focusNode: focus, semanticLabel: 'Notes'),
+                const SizedBox(height: 2000),
+              ],
+            ),
+          ),
+        );
+        for (final leaves in [false, true]) {
+          await t.longPress(find.byType(EditableText));
+          await t.pumpAndSettle();
+          expect(find.text('Paste'), findsOneWidget);
+          final finger = await t.startGesture(const Offset(200, 400));
+          // As in a browser, where a finger beside the field takes its focus.
+          if (leaves) focus.unfocus();
+          await finger.moveBy(const Offset(0, -40));
+          await finger.moveBy(const Offset(0, -40));
+          await t.pump();
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 400));
+          await t.pump();
+          // With the finger still down.
+          expect(find.text('Paste'), findsNothing);
+          expect(find.byType(EditableText), findsOneWidget);
+          await finger.up();
+          await t.pumpAndSettle();
+          expect(find.text('Paste'), findsNothing);
+          expect(focus.hasFocus, !leaves);
+        }
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );
 
     testWidgets('closing with animations off, nothing is left', (t) async {

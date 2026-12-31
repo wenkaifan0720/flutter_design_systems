@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' show digitValue;
+import 'internal/page_scrolls.dart';
 import 'localizations.dart';
 
 /// Holds the code of a [RawOtpField]. You create it and dispose it.
@@ -465,7 +466,14 @@ class _RawOtpFieldState extends State<RawOtpField> {
   // The whole code the app was last told of; null once it is no longer whole.
   String? _completed;
   bool _hovered = false;
-  final ContextMenuController _menu = ContextMenuController();
+  // It stands where the finger was, so it goes as soon as the page moves.
+  late final ContextMenuController _menu = ContextMenuController(
+    onRemove: () {
+      _moves?.removeListener(_menu.remove);
+      _moves = null;
+    },
+  );
+  Listenable? _moves;
   final GlobalKey<EditableTextState> _editable = GlobalKey<EditableTextState>();
 
   RawOtpController get _controller =>
@@ -535,7 +543,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
     final builder = widget.contextMenuBuilder;
     if (builder == null || !widget.enabled) return;
     _focus.requestFocus();
-    if (!await Clipboard.hasStrings() || !mounted) return;
+    if (!await Clipboard.hasStrings() || !mounted || !_focus.hasFocus) return;
     final items = <ContextMenuButtonItem>[
       ContextMenuButtonItem(
         type: ContextMenuButtonType.paste,
@@ -545,6 +553,10 @@ class _RawOtpFieldState extends State<RawOtpField> {
         },
       ),
     ];
+    _moves?.removeListener(_menu.remove);
+    _moves = Listenable.merge([
+      for (final s in scrollablesRound(context)) s.position,
+    ])..addListener(_menu.remove);
     _menu.show(
       context: context,
       // A press on it is a press in the field, as on Flutter's own menu: it

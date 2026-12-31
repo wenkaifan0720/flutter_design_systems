@@ -1,8 +1,19 @@
+## 3.24.0
+
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+
 ## 3.23.0
 
+### Fixed
+
+- On a phone the menu of a `RawTextField` (Paste, Copy) goes as the page scrolls, also in an app without a `Scaffold`,
+  where it stayed open. On iOS a finger that scrolls puts it away for good, as Apple's text fields do. On Android it is
+  there again when the page rests.
+- The menu of a `RawTextField` no longer stays open if the field loses the focus in the moment the menu opens.
+- The Paste button of a `RawOtpField` goes as the page scrolls, and it no longer opens after the field has lost the
+  focus.
 - In a browser the processor painted a part of a `RawArrivingText` anew in every frame while its words arrived, which is
   slow on a phone. Now the graphics chip draws all of it.
-- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
 
 ## 3.22.0
 

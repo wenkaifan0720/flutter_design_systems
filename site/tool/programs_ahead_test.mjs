@@ -547,7 +547,9 @@ async function open(how) {
     window.rests = () => window.shown && performance.now() - last > 4000 && !window.programsAhead?.on;
   }, how === 'without it');
   if (how === 'where its script is refused') await page.route('**/programs_ahead.js', route => route.abort());
-  if (how === 'whose gradients never come') await page.route('**/ramp.frag', () => {});
+  const kept = {'whose gradients never come': 'ramp', 'one of whose shaders never comes': 'words'}[how];
+  if (kept) await page.route(`**/${kept}.frag`, () => {});
+  if (how === 'one of whose shaders is missing') await page.route('**/words.frag', route => route.abort());
   if (how === 'under Trusted Types') {
     await page.route(url => url.href.split(/[?#]/)[0] === args.app.split(/[?#]/)[0], async route => {
       const reply = await route.fetch();
@@ -556,9 +558,11 @@ async function open(how) {
   }
   try {
     await page.goto(args.app, {waitUntil: 'commit'});
-    if (how === 'whose gradients never come') {
-      await page.waitForFunction(() => window.shown, null, {timeout: 30000});
-      return {errors};
+    if (kept) {
+      // Without its gradients the app starts. Without one of the glass's own it waits for that one, and never shows a page.
+      const until = kept === 'ramp' ? () => window.shown : () => window.seen.ahead && !window.programsAhead.on;
+      await page.waitForFunction(until, null, {timeout: 60000, polling: 250});
+      return {seen: await page.evaluate(() => window.seen), errors};
     }
     await page.waitForFunction(() => window.rests(), null, {timeout: 90000, polling: 250});
     const {taken, seen} = await page.evaluate(() => ({taken: typeof window.programsAhead === 'object', seen: window.seen}));
@@ -606,6 +610,10 @@ if (args.app) {
       || (plain.picture && await apart(plain.picture, got.picture) > 2 && 'it looks other than without it'));
   }
   tell('the app whose gradients never come starts', (await open('whose gradients never come')).errors.join('; '));
+  // Its warm-up never begins, which would end the layer.
+  for (const how of ['one of whose shaders is missing', 'one of whose shaders never comes']) {
+    tell(`the layer goes in the app ${how}`, !(await open(how)).seen?.ahead && 'it never came, or it is still there');
+  }
 }
 await browser.close();
 server.close();
