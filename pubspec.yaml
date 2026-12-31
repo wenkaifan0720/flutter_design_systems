@@ -87,4 +87,6 @@ workspace:
   - tool/skill_evals/samples
 
 dev_dependencies:
+  # For tool/public_api.dart.
+  analyzer: ^14.7.0
   flutter_lints: ^6.0.0

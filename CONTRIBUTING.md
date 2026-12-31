@@ -39,6 +39,10 @@ the workspace fails: add it to the members in the root `pubspec.yaml`. CI also r
   none (`--list packages/gloss_ui` lists them);
 - `dart tool/readmes.dart`, which keeps every README in one short form of at most 450 words, and its opening and its
   table of components the same as on the documentation site (`--write` writes those two);
+- `dart tool/public_api.dart`, which compares each package's public API with its last version on pub.dev and names each
+  place that can break an app, such as a name that is gone or a parameter that has to be given now
+  (`dart tool/public_api.dart gloss_ui` for one package). An intended break needs a new major version in the package's
+  `pubspec.yaml`;
 - `bash tool/readme_counts.sh`, which holds the README's numbers against `packages/`: the looks and ui_core's version;
 - `ui_core_test` resolved outside the workspace at the lowest versions its ranges allow (`flutter pub downgrade`),
   then analyzed;
