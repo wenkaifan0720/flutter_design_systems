@@ -27,11 +27,13 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`BrutalDestination(…)`
+`BrutalDestination(…)`: A main page of the app, for the navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon while the page is selected; null uses `icon`.
 - `required Widget label`: The name.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`BrutalScreen`](page.md), [`BrutalShellAction`](page.md).
 

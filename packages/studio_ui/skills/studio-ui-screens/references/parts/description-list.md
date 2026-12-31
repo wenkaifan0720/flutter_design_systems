@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`StudioDescription(term, detail)`
+`StudioDescription(term, detail)`: A term with its value in a `StudioDescriptionList`.
 
 - `Widget term`: The term.
 - `Widget detail`: Its value.

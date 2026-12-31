@@ -37,7 +37,7 @@ class FrostedMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs with what each offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention; null uses a blue.

@@ -434,14 +434,8 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
   // it (RawRadio's own hover shows in the traditional mode only).
   T? _pointerOver;
 
-  // Whether the focused cell shows its focus: after a key, not after a press.
-  late final RawFocusShown _focusShown = RawFocusShown((_) {
-    if (mounted) setState(() {});
-  });
-
   @override
   void dispose() {
-    _focusShown.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
@@ -508,7 +502,6 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
             skipTraversal: true,
             includeSemantics: false,
             onKeyEvent: _ends,
-            onFocusChange: _focusShown.onFocusChange,
             child: Builder(
               builder: (context) {
                 final registry = RadioGroup.maybeOf<T>(context);
@@ -518,18 +511,16 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
                     // its focus and its tap) with the words.
                     MergeSemantics(
                       key: ObjectKey(value),
-                      child: RawRadio<T>(
+                      child: RawRadioButton<T>(
                         value: value,
                         mouseCursor: termMouseCursorByState([
                           widget.group.style,
                           TermTheme.of(context).components.toggleGroup,
                         ]),
-                        toggleable: false,
                         focusNode: _nodes[value] ??= FocusNode(),
-                        autofocus: false,
                         groupRegistry: registry,
                         enabled: group._enabled(value),
-                        builder: (context, radio) => Semantics(
+                        builder: (context, radio, radioStates) => Semantics(
                           label: group.labelOf(value),
                           child: ExcludeSemantics(
                             child: MouseRegion(
@@ -548,12 +539,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
                                     widthFactor: 1,
                                     heightFactor: 1,
                                     child: widget.face(context, value, {
-                                      // The cursor after a key only, as a
-                                      // pressable's.
-                                      for (final s in radio.states)
-                                        if (s != WidgetState.focused ||
-                                            _focusShown.value)
-                                          s,
+                                      ...radioStates,
                                       if (_pointerOver == value &&
                                           group._enabled(value))
                                         WidgetState.hovered,

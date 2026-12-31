@@ -22,7 +22,7 @@ A banner is a message in the page that stays while it matters.
 
 ## Its pieces
 
-`ExpressiveBannerAction(label, …)`
+`ExpressiveBannerAction(label, …)`: A button of an `ExpressiveBanner`.
 
 - `Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

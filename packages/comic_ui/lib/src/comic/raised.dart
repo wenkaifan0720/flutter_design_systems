@@ -279,6 +279,9 @@ Future<T?> showComicNavigationDrawer<T>(
 /// With [barrierDismissible] false, a press beside it doesn't close it; Escape
 /// and back still do.
 ///
+/// [closeLabel] is what a screen reader calls the place beside it, where a
+/// press closes it; null takes a text in the app's language.
+///
 /// ```dart
 /// showComicDialog<void>(context, builder: (_) => ComicDialog(title: Text('Keep this issue?')))
 /// ```
@@ -2195,6 +2198,10 @@ class ComicSnackBar extends StatelessWidget {
 ///
 /// [style] is over [ComicComponentThemes.snackBarStyle].
 ///
+/// [tone] is its state, which adds an icon; null for none. [dismissLabel] is
+/// the name of the close button for a screen reader; null takes a text in the
+/// app's language.
+///
 /// ```dart
 /// showComicSnackBar(context, 'Saved', actionLabel: 'Undo', onAction: undo)
 /// ```
@@ -3411,6 +3418,7 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
       // The list starts on the field's face, which the focus lifts toward the start.
       // Two panels, a gutter of paper between them, as a select's, and never less than clears the focused field's print:
       // the two prints touching would double at the end and notch the corner.
+      motion: comicListMotion,
       surfaceBuilder: (_, list) => comicListOnLiftedField(
         context,
         Padding(
@@ -3420,7 +3428,9 @@ class _ComicComboboxState<T extends Object> extends State<ComicCombobox<T>> {
             // Opened above: the list's own print, then the paper.
             bottom: _menuGap + comicRaisedPlate * ComicTheme.of(context).depth,
           ),
-          child: ComicRaisedFrame(style: widget.style, child: list),
+          child: ComicListPop(
+            child: ComicRaisedFrame(style: widget.style, child: list),
+          ),
         ),
       ),
       emptyBuilder: (context) => comicSearchNote(

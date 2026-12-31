@@ -168,19 +168,10 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
           // Each page moves clear of the keyboard itself.
           resizeToAvoidBottomInset: false,
           child: phone
-              ? Column(
-                  children: [
-                    Expanded(
-                      child: opened
-                          ? page
-                          : MediaQuery.removePadding(
-                              context: context,
-                              removeBottom: true,
-                              child: page,
-                            ),
-                    ),
-                    if (!opened) RawToasterKeepClear(child: _TabBar(this)),
-                  ],
+              ? PageWithBar(
+                  shown: !opened,
+                  bar: RawToasterKeepClear(child: _TabBar(this)),
+                  child: page,
                 )
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,

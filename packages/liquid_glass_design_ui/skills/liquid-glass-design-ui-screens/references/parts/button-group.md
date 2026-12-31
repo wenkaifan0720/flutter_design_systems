@@ -28,7 +28,7 @@ A button group joins a few buttons that act on the same thing.
 
 `GlassBarPlace`: `top`, `bottom`
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 Used with it: [`GlassBarItem`](bars.md), [`GlassMenuItem`](over-the-page.md).
 

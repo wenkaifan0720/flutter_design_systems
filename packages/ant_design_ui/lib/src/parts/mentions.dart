@@ -44,7 +44,7 @@ class AntMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs that open a list, each with its options.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The style of the list, over [AntThemeData.dropdownStyle].

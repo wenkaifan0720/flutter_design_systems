@@ -19,6 +19,8 @@ Circular progress shows in a small space that a task is running.
 - `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 - `Color? color`: The colour; that of the style or of the theme when null.
 
+Has to be true: `value == null || value >= 0 && value <= 1`; `size > 0`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Sync a folder

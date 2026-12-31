@@ -23,7 +23,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`LedgerNavItem(icon, label, …)`
+`LedgerNavItem(icon, label, …)`: A destination of a `LedgerNavBar`, a `LedgerSideBar` or a `LedgerAppShell`.
 
 - `Widget icon`: Its icon, usually an `Icon`.
 - `String label`: Its label.

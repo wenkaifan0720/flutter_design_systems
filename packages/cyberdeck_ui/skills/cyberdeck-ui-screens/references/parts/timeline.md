@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`CyberdeckTimelineItem(…)`
+`CyberdeckTimelineItem(…)`: An event of a `CyberdeckTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: When it happened.

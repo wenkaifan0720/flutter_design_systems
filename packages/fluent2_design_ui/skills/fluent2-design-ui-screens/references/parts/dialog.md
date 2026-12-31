@@ -19,17 +19,13 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `Widget? content`: Any other content, under `message`.
 - `List<Widget> actions = const []`: The buttons, the main one last.
 
-`Fluent2Dialog.show<T>(context, dialog, …)` gives `Future<T?>`: Opens `dialog` over the whole app and returns the value it was closed with; null when the user taps outside or presses Escape.
+`Fluent2Dialog.show<T>(context, dialog, …)` gives `Future<T?>`: Opens a dialog over the whole app and returns the value it was closed with; null when the user taps outside or presses Escape.
 
 - `BuildContext context`: A context inside the app, below its navigator.
-- `Widget Function(BuildContext) dialog`
+- `Widget Function(BuildContext) dialog`: `dialog` builds it, usually as a `Fluent2Dialog`.
 - `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Read draft details
 

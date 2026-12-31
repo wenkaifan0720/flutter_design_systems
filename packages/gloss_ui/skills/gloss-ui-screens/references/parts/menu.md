@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`GlossMenuItem(…)`
+`GlossMenuItem(…)`: One row of a `GlossMenu`.
 
 - `required Widget label`: What the row says.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

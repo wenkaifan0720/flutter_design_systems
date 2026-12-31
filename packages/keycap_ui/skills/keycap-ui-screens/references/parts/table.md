@@ -19,7 +19,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`KeycapTableColumn(label, …)`
+`KeycapTableColumn(label, …)`: A column of a `KeycapTable`.
 
 - `Widget label`: The label above the column.
 - `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.

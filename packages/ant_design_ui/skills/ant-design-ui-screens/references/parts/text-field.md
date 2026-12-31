@@ -51,13 +51,11 @@ A text field takes an answer of a few words on one line.
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
 `AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Name a draft
 

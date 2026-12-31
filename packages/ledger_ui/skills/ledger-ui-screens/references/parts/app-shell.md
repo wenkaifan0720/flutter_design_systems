@@ -26,13 +26,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`LedgerNavItem(icon, label, …)`
+`LedgerNavItem(icon, label, …)`: A destination of a `LedgerNavBar`, a `LedgerSideBar` or a `LedgerAppShell`.
 
 - `Widget icon`: Its icon, usually an `Icon`.
 - `String label`: Its label.
 - `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
 `LedgerNavItem.action(…)`: The main action among the destinations, shown as a round button in the tab bar and as a button called `actionLabel` in the sidebar. Also takes `required String actionLabel`. Without `selectedIcon`.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`LedgerScreen`](page.md), [`LedgerShellAction`](page.md), [`LedgerTopBar`](app-bar.md).
 

@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`FrostedTableColumn(label, …)`
+`FrostedTableColumn(label, …)`: A column of a `FrostedTable`.
 
 - `Widget label`: The header.
 - `bool numeric = false`: Whether it has numbers, which are at the end of the column.

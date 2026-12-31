@@ -36,7 +36,7 @@ The app: themes, page background, toasts, page transitions.
 - `String? restorationScopeId`: The restoration scope's id, as `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior? scrollBehavior`: How scroll views scroll.
 
-`GlossApp.router(…)`: An app with a `Router`, as `WidgetsApp.router`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`GlossApp.router(…)`: An app with a `Router`, as `WidgetsApp.router`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `GlossScreen`
 

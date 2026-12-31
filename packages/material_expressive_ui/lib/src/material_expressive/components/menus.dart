@@ -4032,9 +4032,14 @@ class _ExpressiveMultiSelectState<T extends Object>
         // 4dp from the field on whichever side the list opens: below it,
         // or above it when the screen has no room under the field. The
         // other 4dp is clear and takes no taps.
+        motion: _listMotion,
         surfaceBuilder: (context, list) => Padding(
           padding: const EdgeInsets.symmetric(vertical: ExpressiveSpacing.s4),
-          child: _panel(list),
+          child: expressiveEntering(
+            RawCombobox.animationOf(context),
+            _panel(list),
+            above: RawCombobox.sideOf(context) == RawPopoverSide.above,
+          ),
         ),
       ),
     );
@@ -4355,3 +4360,9 @@ class _RenderTagFieldChips extends RenderTapTargetPadding {
     return true;
   }
 }
+
+// As a menu of an ExpressiveMenuBar.
+const RawMotion _listMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);

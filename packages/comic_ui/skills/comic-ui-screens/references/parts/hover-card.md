@@ -21,6 +21,12 @@ A hover card previews what is behind a name while someone points at it.
 - `String? semanticLabel`: The name of the card for a screen reader.
 - `MenuController? controller`: Opens and closes it from outside, as for a tap on a phone; null creates one.
 
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`ComicLink`](link.md).
 
 ## Preview a file owner

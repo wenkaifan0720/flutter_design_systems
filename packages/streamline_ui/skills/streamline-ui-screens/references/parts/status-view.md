@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`StreamlineStatusView(…)`
-
-- `required Widget title`: What happened, in short.
-- `Widget? message`: More about it, and what to do.
-- `Widget? icon`: The icon; null uses the one of `tone`, or none without a `tone`.
-- `StreamlineTone? tone`: What the status means, which gives the icon its colour; null uses the soft text colour.
-- `List<Widget> actions = const []`: Buttons below the text.
-- `bool compact = false`: Whether it is smaller, for a card or a list.
-
-## Its pieces
-
-`StreamlineTone`: `neutral`, `info`, `success`, `warning`, `danger`
-
-Used with it: [`StreamlineButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

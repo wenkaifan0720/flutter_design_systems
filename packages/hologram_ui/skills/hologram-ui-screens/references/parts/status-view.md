@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`HologramStatusView(…)`
-
-- `required Widget title`: What happened, as a short title.
-- `Widget? message`: What the user can do.
-- `Widget? icon`: The icon; null uses that of `tone`, or none without one.
-- `HologramTone? tone`: The status whose colour the ring and the icon have; null uses the accent colour.
-- `List<Widget> actions = const []`: Buttons below the text.
-- `bool compact = false`: Whether it is smaller, for a card or a list.
-
-## Its pieces
-
-`HologramTone`: `info`, `success`, `warning`, `danger`
-
-Used with it: [`HologramButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

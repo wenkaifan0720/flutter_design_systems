@@ -6,11 +6,11 @@ Opens a dialog and waits for its answer.
 
 `showNeumorphicDialog<T>(context, …)` gives `Future<T?>`: Shows a dialog over the page and completes with the value it is closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
-- `bool useRootNavigator = true`
-- `String? closeLabel`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: `builder` usually returns a `NeumorphicDialog`.
+- `bool barrierDismissible = true`: Escape and going back close it, and a press outside does too, unless `barrierDismissible` is false.
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.
 
 ## `NeumorphicActionSheet`
 
@@ -52,10 +52,24 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`NeumorphicActionSheetAction<T>(value, …)`
+`NeumorphicActionSheetAction<T>(value, …)`: An action of a `NeumorphicActionSheet`.
 
 - `T value`: The value that `showNeumorphicActionSheet` returns for it.
 - `required Widget label`: The label.
 - `Widget? icon`: An icon before the label.
 - `bool destructive = false`: Whether it destroys something, such as deleting.
 - `bool enabled = true`: Whether it can be chosen.
+
+`RawMenuEntry(…)`: An item of a menu: a command, a submenu with `children`, or a line between items.
+
+- `required String label`: The item's text, also its name for a screen reader and for typed letters.
+- `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
+- `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
+- `String? shortcut`: Its keyboard shortcut as text, such as "Ctrl+S".
+- `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
+- `Object? data`: Anything else your builder needs to draw it.
+- `bool isDestructiveAction = false`: Whether it deletes or removes something, for a warning colour.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
+`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`.

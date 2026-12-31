@@ -27,6 +27,8 @@ A pencil frame round something of your own.
 - `({double dampingRatio, double stiffness})? spring`: The spring of a change; null uses `SketchMotion.state`.
 - `double extendBelow = 0`: How far it is drawn on below its box, 0 by default.
 
+Has to be true: `child == null || builder == null`; `(foreground == null) == (builder == null)`; `extendBelow >= 0`.
+
 ## `SketchDecoration`
 
 What a SketchFrame draws: its paper, its line, its hatching.
@@ -76,7 +78,7 @@ One pencil line along a side.
 
 `SketchHatchPattern`: `hachure`, `crossHatch`, `zigzag`, `dots`, `dashed`, `solid`
 
-`SketchShadow(…)`
+`SketchShadow(…)`: The shadow of cards, dialogs, sheets, menus and toasts: their outline again, moved by `offset` and filled with `color` or with the lines of `hatch`.
 
 - `Offset offset = const Offset(4, 4)`: How far the shadow is moved: `Offset.dx` towards the end, and `Offset.dy` down.
 - `SketchHatch? hatch`: The lines that fill it; null fills it with a plain colour.

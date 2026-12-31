@@ -24,7 +24,7 @@ A range slider sets a lowest and a highest value on one track.
 
 ## Its pieces
 
-`StudioRangeValues(start, end)`
+`StudioRangeValues(start, end)`: The two values of a `StudioRangeFader`.
 
 - `double start`: The lower value.
 - `double end`: The upper value.

@@ -22,9 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
-`SpectrumTourStep(…)`
+`SpectrumTourStep(…)`: A step of a `SpectrumTour`, about one widget of the page.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
 - `required Widget title`: The title.
@@ -33,7 +31,7 @@ A tour leads people through a screen, one part at a time.
 - `SpectrumPlacement placement = SpectrumPlacement.bottom`: The side of the widget where the card is, when there is space.
 - `bool targetInteractive = false`: Whether the user can use the widget during the step.
 
-Used with it: [`SpectrumButton`](button.md).
+Used with it: [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md).
 
 ## Take a quick tour
 

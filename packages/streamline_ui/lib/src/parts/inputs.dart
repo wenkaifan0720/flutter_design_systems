@@ -284,20 +284,19 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
     }
     final words = _words;
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.value,
         mouseCursor: cursor ?? WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: _node,
         autofocus: widget.autofocus,
         groupRegistry: group,
         enabled: widget.enabled ?? true,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           Widget face = Listener(
             // Hit all over, between the key and its label too.
             behavior: HitTestBehavior.opaque,
             child: _face(context, {
-              ...radio.states,
+              ...radioStates,
               if (radio.downPosition != null) WidgetState.pressed,
             }, radio.value ?? false),
           );

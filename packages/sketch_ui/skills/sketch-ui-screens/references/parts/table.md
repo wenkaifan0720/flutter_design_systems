@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`SketchTableColumn(label, …)`
+`SketchTableColumn(label, …)`: A column of a `SketchTable`.
 
 - `String label`: Its heading.
 - `int flex = 1`: Its share of the width.

@@ -2,6 +2,7 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 /// A radio button that [builder] draws, for a component of your own that
 /// chooses one of several options. It needs a [RadioGroup] above it.
@@ -9,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// ```dart
 /// ClayGroupRadio<String>(value: 'week', label: 'Week', builder: (context, states) => Text(states.contains(WidgetState.selected) ? 'Week, chosen' : 'Week'))
 /// ```
-class ClayGroupRadio<T> extends StatefulWidget {
+class ClayGroupRadio<T> extends StatelessWidget {
   /// A radio button for [value].
   const ClayGroupRadio({
     super.key,
@@ -36,37 +37,21 @@ class ClayGroupRadio<T> extends StatefulWidget {
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override
-  State<ClayGroupRadio<T>> createState() => _ClayGroupRadioState<T>();
-}
-
-class _ClayGroupRadioState<T> extends State<ClayGroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: RawRadio<T>(
-      value: widget.value,
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      toggleable: widget.toggleable,
-      focusNode: _node,
-      autofocus: false,
+    child: RawRadioButton<T>(
+      value: value,
+      toggleable: toggleable,
       groupRegistry: RadioGroup.maybeOf<T>(context),
-      enabled: widget.enabled,
+      enabled: enabled,
       // Hit all over, between the face's painted parts too: RawRadio takes a
       // press only where its face is hit.
-      builder: (context, radio) => Semantics(
-        label: widget.label,
+      builder: (context, radio, radioStates) => Semantics(
+        label: label,
         child: ExcludeSemantics(
           child: Listener(
             behavior: HitTestBehavior.opaque,
-            child: widget.builder(context, {
-              ...radio.states,
+            child: builder(context, {
+              ...radioStates,
               if (radio.downPosition != null) WidgetState.pressed,
             }),
           ),

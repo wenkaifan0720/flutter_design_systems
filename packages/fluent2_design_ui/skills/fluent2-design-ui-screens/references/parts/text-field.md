@@ -41,13 +41,11 @@ A text field takes an answer of a few words on one line.
 
 ## Its pieces
 
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
 `Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`
 
 `Fluent2InputSize`: `small`, `medium`, `large`
 
-Used with it: [`Fluent2Button`](button.md), [`Fluent2FormField`](form-field.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md), [`Fluent2FormField`](form-field.md).
 
 ## Name a draft
 

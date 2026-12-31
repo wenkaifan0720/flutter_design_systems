@@ -26,14 +26,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`CivicNavigationDestination(…)`
+`CivicNavigationDestination(…)`: An item of a `CivicNavigationBar`, a `CivicSideNavigation` or a `CivicAppShell`.
 
 - `required Widget icon`: The icon.
 - `required String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 - `Widget? selectedIcon`: The icon while it is the current page; `icon` when null.
 
-`CivicScreen(…)`
+`CivicScreen(…)`: A page: a `topBar` and the `body` with margins, at most `CivicThemeData.measure` wide.
 
 - `required Widget body`: The page's content.
 - `Widget? topBar`: The bar at the top, usually a `CivicTopBar`; null shows none.
@@ -41,12 +41,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool fullBleed = false`: Whether `body` fills the page without margins, such as a map.
 - `String? skipLinkLabel`: The label of a link that jumps over the navigation to the content, for the keyboard and screen readers.
 
-`CivicShellAction(…)`
+`CivicShellAction(…)`: A button in the navigation of a `CivicAppShell`, for the most common action of the app.
 
 - `required Widget icon`: The icon.
 - `required void Function(BuildContext) onPressed`: Called when pressed.
 - `String? label`: The label, which also names the button for a screen reader.
 - `bool accent = false`: Whether it has the action colour, to stand out.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`CivicTopBar`](page.md).
 

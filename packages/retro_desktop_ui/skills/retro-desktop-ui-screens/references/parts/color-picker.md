@@ -18,6 +18,14 @@ A colour picker takes a colour and shows its hex code.
 - `bool showAlpha = false`: Whether there is a slider for the opacity.
 - `double areaHeight = 160`: The height of the area for the colour.
 
+Has to be true: `controller == null || value == null`.
+
+## Its pieces
+
+`RawColorController(initial)`: Holds the colour of a picker, and keeps the hue when the colour is a grey.
+
+- `Color initial = const Color(0xFF000000)`: A controller that starts with `initial`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a colour

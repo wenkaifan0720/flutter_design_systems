@@ -19,11 +19,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - `Object? Function(T)? keyOf`: What tells the items apart, such as an id; null uses the item itself.
 - `double spacing = 0`: The gap between two rows.
 
-## Its pieces
-
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-Used with it: [`MinimalButton`](button.md), [`MinimalListTile`](list-row.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md), [`MinimalListTile`](list-row.md).
 
 ## Pack a bag
 

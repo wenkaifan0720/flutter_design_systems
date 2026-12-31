@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`StudioSwipeAction(…)`
+`StudioSwipeAction(…)`: An action behind a `StudioSwipeRow`.
 
 - `required Widget label`: Its label.
 - `required VoidCallback onPressed`: Called when it is chosen.

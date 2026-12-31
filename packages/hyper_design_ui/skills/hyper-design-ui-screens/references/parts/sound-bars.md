@@ -23,7 +23,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 ## Its pieces
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

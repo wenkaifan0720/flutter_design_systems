@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`ClayTableColumn(label, …)`
+`ClayTableColumn(label, …)`: A column of a `ClayTable`.
 
 - `String label`: The label.
 - `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.

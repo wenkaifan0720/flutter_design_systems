@@ -21,6 +21,18 @@ A popover is a small panel beside the thing that opened it.
 - `double width = 320`: Its greatest width.
 - `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
 
+Has to be true: `width > 0`.
+
+## Its pieces
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Read sharing details

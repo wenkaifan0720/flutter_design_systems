@@ -24,7 +24,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`ClayRadioGroup<T>(…)`
+`ClayRadioGroup<T>(…)`: Radio buttons with labels, of which one can be chosen.
 
 - `required List<T> options`: The options, in order.
 - `required T? groupValue`: The chosen option; null for none.

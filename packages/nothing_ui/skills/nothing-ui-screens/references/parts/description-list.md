@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`NothingDescription(…)`
+`NothingDescription(…)`: A name and what belongs to it, in a `NothingDescriptionList`.
 
 - `required Widget term`: The name, such as "Seat".
 - `required Widget details`: What belongs to it, such as "14A".

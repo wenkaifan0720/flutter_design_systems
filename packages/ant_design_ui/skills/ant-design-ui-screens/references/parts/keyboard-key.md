@@ -11,7 +11,7 @@ A keyboard key label shows which key runs a command.
 - `String label`: The name of the key.
 - `String? semanticLabel`: The name for a screen reader, such as "Command" for "⌘".
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Reset a counter
 

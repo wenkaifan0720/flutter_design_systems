@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`FrostedKeyValue(…)`
+`FrostedKeyValue(…)`: A `label` with its `value` in a `FrostedDescriptionList`, and perhaps a `subtitle` below the value.
 
 - `required Widget label`: The label.
 - `Widget? value`: The value, at the end or below the label.
@@ -29,6 +29,8 @@ A description list sets labels and their values in pairs.
 - `Widget? trailing`: What is after the value.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `value != null || valueWidget != null`.
 
 Used with it: [`FrostedButton`](button.md).
 

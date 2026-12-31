@@ -25,7 +25,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 ## Its pieces
 
-`CivicHoldToConfirm(…)`
+`CivicHoldToConfirm(…)`: A button that confirms an action when it is held down for a moment, such as deleting.
 
 - `required String label`: The label, which says what holding does.
 - `required RawConfirmCallback? onConfirm`: Called when it was held long enough; null disables it.

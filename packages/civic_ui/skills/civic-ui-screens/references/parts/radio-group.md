@@ -25,7 +25,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`CivicRadio<T>(…)`
+`CivicRadio<T>(…)`: A radio button with a label, for a `CivicRadioGroup`.
 
 - `required T value`: The value it stands for, different for each button of a group.
 - `required String labelText`: The label.

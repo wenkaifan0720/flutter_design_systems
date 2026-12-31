@@ -26,6 +26,17 @@ A one-time code field takes a code of a known length, with a place for each char
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader, when there is no `labelText`; "One-time code" in the app's language when null.
 
+## Its pieces
+
+`RawOtpController(…)`: Holds the code of a `RawOtpField`.
+
+- `required int length`: The number of characters.
+- `String initialValue = ''`: The value at first.
+- `RegExp? allowed`: Which characters it takes; digits by default.
+- `TextEditingController? text`: The text controller behind the boxes.
+
+Has to be true: `length > 0`.
+
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Enter a code

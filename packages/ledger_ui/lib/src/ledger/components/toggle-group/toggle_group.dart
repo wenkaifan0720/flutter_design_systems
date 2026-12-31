@@ -317,15 +317,12 @@ class _PillRadiosState<T> extends State<_PillRadios<T>> {
         Builder(
           key: ObjectKey(value),
           builder: (context) => MergeSemantics(
-            child: RawRadio<T>(
+            child: RawRadioButton<T>(
               value: value,
-              mouseCursor: WidgetStateMouseCursor.clickable,
-              toggleable: false,
               focusNode: _nodeFor(value),
-              autofocus: false,
               groupRegistry: RadioGroup.maybeOf<T>(context),
               enabled: group._enabled(value),
-              builder: (context, radio) => Semantics(
+              builder: (context, radio, radioStates) => Semantics(
                 label: group.labelOf(value),
                 child: ExcludeSemantics(
                   // All of its box takes a press, its gaps too:
@@ -342,7 +339,7 @@ class _PillRadiosState<T> extends State<_PillRadios<T>> {
                         widthFactor: 1,
                         heightFactor: 1,
                         child: widget.pill(context, value, {
-                          ...radio.states,
+                          ...radioStates,
                           if (radio.downPosition != null) WidgetState.pressed,
                         }),
                       ),

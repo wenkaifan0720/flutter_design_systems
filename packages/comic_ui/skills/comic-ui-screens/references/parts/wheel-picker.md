@@ -24,9 +24,11 @@ A wheel picker turns through a list of values, one step at a time.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `visible > 0 && visible % 2 == 1`.
+
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

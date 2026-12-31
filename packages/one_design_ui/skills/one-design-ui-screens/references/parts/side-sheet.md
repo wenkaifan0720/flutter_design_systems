@@ -21,9 +21,13 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `String? semanticLabel`: The name of the sheet for a screen reader.
 - `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `double width = 321`: The width of the sheet.
-- `Color? barrierColor`
+- `Color? barrierColor`: The page behind it is only dimmed with a `barrierColor`.
 - `bool barrierDismissible = true`: Whether a press outside closes the sheet.
 - `bool showCloseButton = false`: Whether the sheet has a close button.
+
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
 
 Used with it: [`OneButton`](button.md).
 

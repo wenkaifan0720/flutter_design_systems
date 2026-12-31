@@ -25,7 +25,7 @@ A toast says that something is done, and goes away by itself.
 
 ## Its pieces
 
-`CyberdeckToaster(…)`
+`CyberdeckToaster(…)`: Shows the messages of `showCyberdeckToast`.
 
 - `required Widget child`: The app.
 
@@ -33,7 +33,7 @@ Used with it: [`CyberdeckButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

@@ -35,7 +35,7 @@ class HologramMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, each with its options.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a name in the text; null uses the accent colour.

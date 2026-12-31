@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`BrutalCrumb(label, …)`
+`BrutalCrumb(label, …)`: A page in a `BrutalBreadcrumb`.
 
 - `Widget label`: The name.
 - `VoidCallback? onPressed`: Called on a tap; null for the current page.

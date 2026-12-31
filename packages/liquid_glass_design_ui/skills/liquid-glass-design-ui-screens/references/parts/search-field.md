@@ -27,11 +27,9 @@ A search field narrows a list to what matches the words typed into it.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-`GlassSearchField.internal(…)`: The same, with what only this package's own parts set. Also takes `bool opened = false`, `double apart = 12`.
-
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 ## Find a title
 

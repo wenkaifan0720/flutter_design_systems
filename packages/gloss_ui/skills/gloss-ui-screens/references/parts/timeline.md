@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`GlossTimelineEntry(…)`
+`GlossTimelineEntry(…)`: One event of a `GlossTimeline`.
 
 - `required Widget title`: What happened or will.
 - `Widget? time`: When it happened, as text.

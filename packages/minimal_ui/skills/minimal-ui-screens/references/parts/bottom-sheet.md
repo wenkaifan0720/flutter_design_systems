@@ -16,17 +16,17 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `Widget? title`: The title of the sheet.
-- `Widget? subtitle`
+- `Widget? subtitle`: `subtitle` is a text before the title, such as the name of a project.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
-- `bool floating = true`
-- `MinimalSheetAction? leading`
-- `MinimalSheetAction? trailing`
-- `Widget? accessory`
+- `bool floating = true`: With `floating` false it reaches the edges of the screen.
+- `MinimalSheetAction? leading`: `leading` is the second button, such as one to cancel.
+- `MinimalSheetAction? trailing`: `trailing` is the main button.
+- `Widget? accessory`: `accessory` is before the buttons, such as a switch.
 - `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`MinimalSheetAction(label, …)`
+`MinimalSheetAction(label, …)`: A button at the bottom of a sheet.
 
 - `Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

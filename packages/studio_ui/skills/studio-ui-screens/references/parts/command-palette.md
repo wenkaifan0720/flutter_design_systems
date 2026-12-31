@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`StudioCommand(…)`
+`StudioCommand(…)`: A command of a `StudioCommandPalette`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

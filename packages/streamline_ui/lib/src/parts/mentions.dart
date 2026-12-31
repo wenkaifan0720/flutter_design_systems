@@ -48,7 +48,7 @@ class StreamlineMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The characters that open a list, and what each offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a piece; null uses the accent.

@@ -18,8 +18,8 @@ A toast says that something is done, and goes away by itself.
 - `String message`: The text of the toast.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
-- `bool withDismissAction = false`
-- `bool actionOnNewLine = false`
+- `bool withDismissAction = false`: `withDismissAction` adds one to close it.
+- `bool actionOnNewLine = false`: `actionOnNewLine` is whether the button is below the message.
 - `ExpressiveSnackBarDuration? duration`: How long the message stays: by default 4 seconds, or with a button until it is closed.
 
 ## Its pieces
@@ -30,7 +30,7 @@ Used with it: [`ExpressiveFilledButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

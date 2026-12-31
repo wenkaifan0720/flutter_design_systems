@@ -20,7 +20,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`CivicTab(…)`
+`CivicTab(…)`: A tab of a `CivicTabBar`.
 
 - `required Widget label`: The label.
 - `Widget? icon`: An icon before `label`.

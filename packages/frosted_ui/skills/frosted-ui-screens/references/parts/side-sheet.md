@@ -21,6 +21,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `RawSheetEdge edge = RawSheetEdge.end`: The edge of the window: at the end, or at the start.
 - `double width = FrostedChromeMetrics.sideSheetWidth`: The width of the sheet.
 
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Inspect a file

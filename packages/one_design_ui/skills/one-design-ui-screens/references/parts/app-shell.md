@@ -15,8 +15,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 `OneScaffold(…)`
 
 - `required List<OneDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen destination.
 - `required Widget body`: The open page.
 - `Widget? floatingAction`: The main button of the app beside the bar of a phone, a `OneFloatingActionButton`.
 - `List<Widget> sideActions = const []`: Buttons at the top of the sidebar, while it shows its labels.
@@ -31,7 +31,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `OneBarPlace`: `floating`, `fixed`
 
-`OneGlow(…)`
+`OneGlow(…)`: A soft colour behind a page that is about a person, such as their day or their health.
 
 - `Color? color`: The colour where it is strongest; null makes it from the accent colour.
 - `Color? page`: The colour of the page behind it; null takes the theme's.

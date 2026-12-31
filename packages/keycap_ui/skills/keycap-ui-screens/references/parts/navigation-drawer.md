@@ -23,7 +23,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`KeycapDestination(…)`
+`KeycapDestination(…)`: A destination of an app, for a `KeycapNavigationBar`, a `KeycapNavigationRail`, a `KeycapSideNavigation` or a `KeycapScaffold`.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label, usually a `Text`.

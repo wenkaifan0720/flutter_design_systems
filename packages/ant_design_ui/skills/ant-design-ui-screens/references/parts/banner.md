@@ -27,7 +27,7 @@ A banner is a message in the page that stays while it matters.
 
 `AntStatus`: `neutral`, `processing`, `success`, `warning`, `error`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Show a connection change
 

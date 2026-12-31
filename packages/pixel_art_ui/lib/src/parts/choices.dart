@@ -898,7 +898,7 @@ class PixelRadioGroup<T> extends StatelessWidget {
 // group), named [label], drawn by [builder] from its states, the whole row
 // its target. Inside a field in error it draws the error and is heard as
 // invalid.
-class _GroupRadio<T> extends StatefulWidget {
+class _GroupRadio<T> extends StatelessWidget {
   const _GroupRadio({
     super.key,
     required this.value,
@@ -915,33 +915,17 @@ class _GroupRadio<T> extends StatefulWidget {
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override
-  State<_GroupRadio<T>> createState() => _GroupRadioState<T>();
-}
-
-class _GroupRadioState<T> extends State<_GroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
-        value: widget.value,
-        mouseCursor: widget.cursor,
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
+      child: RawRadioButton<T>(
+        value: value,
+        mouseCursor: cursor,
         groupRegistry: registry,
-        enabled: widget.enabled && registry != null,
-        builder: (context, radio) => Semantics(
-          label: widget.label,
+        enabled: enabled && registry != null,
+        builder: (context, radio, radioStates) => Semantics(
+          label: label,
           validationResult: wrong
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
@@ -949,8 +933,8 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
             // The gem, its words and the room between them take the press.
             child: MetaData(
               behavior: HitTestBehavior.opaque,
-              child: widget.builder(context, {
-                ...radio.states,
+              child: builder(context, {
+                ...radioStates,
                 if (radio.downPosition != null) WidgetState.pressed,
                 if (wrong) WidgetState.error,
               }),

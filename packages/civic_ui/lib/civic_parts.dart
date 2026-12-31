@@ -29,7 +29,8 @@ export 'src/civic/parts/key_focus.dart';
 export 'src/civic/parts/link_face.dart';
 export 'src/civic/parts/link_target.dart';
 export 'src/civic/parts/list_open.dart';
-export 'src/civic/parts/list_option.dart';
+export 'src/civic/parts/list_option.dart'
+    hide civicOptionsFade, civicOptionsMotion;
 export 'src/civic/parts/menu_row.dart';
 export 'src/civic/parts/option.dart';
 export 'src/civic/parts/overhang.dart';

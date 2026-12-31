@@ -19,7 +19,7 @@ export 'src/clay/shared/corners.dart';
 export 'src/clay/shared/entry_parts.dart';
 export 'src/clay/shared/glyph_slot.dart';
 export 'src/clay/shared/keys_shown.dart';
-export 'src/clay/shared/menu.dart';
+export 'src/clay/shared/menu.dart' hide clayGrownList;
 export 'src/clay/shared/page_column.dart';
 export 'src/clay/shared/platform_words.dart';
 export 'src/clay/shared/radio.dart';

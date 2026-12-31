@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which it is in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`ApplianceSheetAction(label, …)`
+`ApplianceSheetAction(label, …)`: An action of an `ApplianceActionSheet`.
 
 - `Widget label`: The label: a `Text` or any widget.
 - `required VoidCallback onPressed`: Called when it is pressed; `showApplianceActionSheet` closes the sheet first.

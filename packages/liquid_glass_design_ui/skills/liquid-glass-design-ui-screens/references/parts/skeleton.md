@@ -19,7 +19,7 @@ A skeleton shows the shape of content that is still loading.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The content.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Load file details
 

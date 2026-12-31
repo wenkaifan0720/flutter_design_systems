@@ -407,6 +407,9 @@ class _ModalFixed extends InheritedWidget {
 ///
 /// It is a sheet on a window less than 600 wide, unless you set [sheet].
 ///
+/// [typedConfirmation] is a text that must be typed before yes can be chosen;
+/// null for none.
+///
 /// ```dart
 /// final sure = await showTermConfirmDialog(
 ///   context: context,

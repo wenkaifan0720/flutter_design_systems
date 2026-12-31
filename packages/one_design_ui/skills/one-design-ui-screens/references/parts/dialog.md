@@ -19,11 +19,11 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `bool? barrierDismissible`: Whether a press outside closes the dialog. By default it does, unless `isAlert` is true.
 - `bool isAlert = false`: Whether the dialog needs an answer before the user can go on.
 - `String? semanticLabel`: The name of the dialog for a screen reader.
-- `Rect? from`
+- `Rect? from`: On a wide window it opens beside `from`; null takes what was just pressed, or the middle of the window.
 
 ## Its pieces
 
-`OneDialog(…)`
+`OneDialog(…)`: A dialog, for a question or a short form.
 
 - `required Widget title`: The title.
 - `Widget? content`: The text or the form below the title.

@@ -32,7 +32,8 @@ class OneWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final OneWorkState state;
 
   /// Its size with the normal text size. It grows with the text.

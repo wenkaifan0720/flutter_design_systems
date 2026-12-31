@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 ## Choose a paper size
 

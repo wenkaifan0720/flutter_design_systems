@@ -25,7 +25,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 `GlassSoundBars.recording(…)`: Sound coming in now, at `level`: a red bar comes in at the end ten times a second and the others move over. Also takes `required double level`. Without `levels`, `position`, `duration`, `onSeek`, `aheadColor`.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassSwap`](swap.md).
+Used with it: [`GlassButton`](button.md), [`GlassSwap`](swap.md).
 
 ## Play a voice message
 

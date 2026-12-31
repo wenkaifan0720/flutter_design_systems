@@ -18,6 +18,22 @@ A menu bar holds all the commands of an app in a row of named menus.
 - `Widget? leading`: What is before the menus, such as the app's logo.
 - `Widget? trailing`: What is at the end, such as a button.
 
+## Its pieces
+
+`RawMenuEntry(…)`: An item of a menu: a command, a submenu with `children`, or a line between items.
+
+- `required String label`: The item's text, also its name for a screen reader and for typed letters.
+- `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
+- `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
+- `String? shortcut`: Its keyboard shortcut as text, such as "Ctrl+S".
+- `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
+- `Object? data`: Anything else your builder needs to draw it.
+- `bool isDestructiveAction = false`: Whether it deletes or removes something, for a warning colour.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
+`RawMenuEntry.divider(…)`: A line between items. Without `label`, `onPressed`, `children`, `shortcut`, `checked`, `data`, `isDestructiveAction`, `labelWidget`, `leading`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Run an editing command

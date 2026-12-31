@@ -21,7 +21,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`HologramDescription(term, details)`
+`HologramDescription(term, details)`: A name and its value, for a `HologramDescriptionList`.
 
 - `String term`: The name, such as "Status".
 - `Widget details`: The value.

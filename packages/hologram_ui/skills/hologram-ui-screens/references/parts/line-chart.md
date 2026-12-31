@@ -28,7 +28,7 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`HologramChartSeries(label, values, …)`
+`HologramChartSeries(label, values, …)`: A series of values in a chart, with a name.
 
 - `String label`: The name.
 - `List<double?> values`: The values, one for each label; null leaves a gap.

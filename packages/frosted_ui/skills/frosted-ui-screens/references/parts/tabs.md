@@ -21,6 +21,8 @@ Tabs switch between the sections of one page.
 - `bool expand = false`: Whether the tabs share the width.
 - `Map<int, Widget> badges = const {}`: What is after the label of a tab, by its index, usually a `FrostedBadge`.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Switch sections
 
 Select Overview or Activity to change the content below the tab bar.

@@ -27,7 +27,7 @@ A carousel shows a short series of items that people move through sideways.
 - `bool showArrows = false`: Whether arrows are shown at the sides, on a desktop.
 - `double? height`: The height of a page; when null, the available height, or 220 where that has no limit.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Browse the rooms
 

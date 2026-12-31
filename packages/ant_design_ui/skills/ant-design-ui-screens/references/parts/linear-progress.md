@@ -34,7 +34,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Track four uploads
 

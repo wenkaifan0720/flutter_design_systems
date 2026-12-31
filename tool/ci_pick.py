@@ -260,12 +260,13 @@ class Pick:
             # The site is built with the previews and the Stint of these alone.
             apps = '--looks ' + ','.join(chosen) if len(chosen) <= FEW else ''
             for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4)):
-                # Frosted's examples take as long as those of twelve others (site/tool/browser_check.mjs).
+                # Frosted's blurs take long without a graphics card. Its Stint is counted in the first part, so the pages have the second.
                 parts = 3 if 'frosted' in some else 1
                 name, looks = 'pages of ' + ', '.join(some), '--looks ' + ','.join(some)
+                dealt = {'pages': min(2, parts), 'presets': parts, 'neighbours': parts}
                 previews += [{'name': f'{name} ({part}/{parts})' if parts > 1 else name,
                               'examples': f'{looks} --share {part}/{parts}',
-                              **(dict.fromkeys(['pages', 'presets', 'neighbours'], looks) if part == 1 else {})}
+                              **{check: looks for check, its in dealt.items() if its == part}}
                              for part in range(1, parts + 1)]
             # A job for two editions; Liquid Glass alone takes two.
             editions = [systems[system] for system in chosen]

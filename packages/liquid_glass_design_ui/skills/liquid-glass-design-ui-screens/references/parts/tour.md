@@ -28,9 +28,9 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
-`GlassPopoverFeel(…)`
+`GlassPopoverFeel(…)`: How a `GlassPopover` comes and goes: how long after it is asked it sets off, and the spring it moves by then, given by its duration and its bounce.
 
 - `Duration delay = const Duration(milliseconds: 18)`: How long after it is asked to open it sets off.
 - `Duration duration = const Duration(milliseconds: 345)`: How long it takes to open, as a spring's duration.
@@ -39,21 +39,23 @@ A tour leads people through a screen, one part at a time.
 - `Duration closeDuration = const Duration(milliseconds: 380)`: How long it takes to close, as a spring's duration.
 - `double closeBounce = .157`: How much it bounces as it closes.
 
-`GlassScope(…)`
+`GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 
 - `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
 - `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
 - `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
 - `Widget? child`: What is on it.
 
-`GlassTourStep(…)`
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
+
+`GlassTourStep(…)`: One step of a `GlassTour`: the part it points at, and what it says about it.
 
 - `required GlobalKey<State<StatefulWidget>> target`: The key of the part.
 - `required String title`: What the step is about, in bold; a screen reader hears it with "Step 2 of 3".
 - `String? message`: More about it, in the secondary tone.
 - `EdgeInsets padding = EdgeInsets.zero`: The room between the part and the tip of the arrow; none, as on iPhone.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Take a quick tour
 

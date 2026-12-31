@@ -17,7 +17,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required WidgetBuilder builder`: Builds the content of the sheet.
 - `Widget? title`: The title of the sheet.
-- `WidgetBuilder? footerBuilder`
+- `WidgetBuilder? footerBuilder`: Builds what stays below the content.
 - `double? dialogFrom = 600`: The width of the window from which the sheet is a dialog in the middle; null keeps it at the bottom.
 
 Used with it: [`GlossButton`](button.md).

@@ -27,6 +27,8 @@ A text area takes an answer of several lines.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `maxLines > 0`; `minLines == null || (minLines > 0 && minLines <= maxLines)`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

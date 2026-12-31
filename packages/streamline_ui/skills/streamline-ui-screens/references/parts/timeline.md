@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`StreamlineTimelineEntry(…)`
+`StreamlineTimelineEntry(…)`: One entry of a `StreamlineTimeline`.
 
 - `required String title`: What happens.
 - `String? subtitle`: A line under the title.

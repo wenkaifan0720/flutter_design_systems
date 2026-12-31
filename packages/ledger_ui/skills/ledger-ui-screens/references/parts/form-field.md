@@ -11,35 +11,7 @@ A form field puts a label, a hint and an error message around one input.
 
 ## How it is made
 
-`LedgerTextField(…)`
-
-- `TextEditingController? controller`: The text controller; null creates one.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label above it.
-- `String? hintText`: Shown while it is empty.
-- `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text under it, in place of `helperText`.
-- `String? prefix`: The sign of a currency before the text.
-- `Widget? trailing`: A small button at the end, such as one to clear the text.
-- `bool isRequired = false`: Whether something must be typed.
-- `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can only be read and copied.
-- `bool obscureText = false`: Whether the text is hidden, as for a password.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `TextInputType? keyboardType`: The kind of keyboard.
-- `TextInputAction? textInputAction`: The keyboard's action button.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard begins with a capital letter.
-- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
-- `Iterable<String>? autofillHints`: What autofill can offer.
-- `int? maxLines = 1`: The number of lines it grows to; null for no limit.
-- `int? minLines`: The least number of lines.
-- `ValueChanged<String>? onChanged`: Called with the new text.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's action button is pressed.
-- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed.
-- `FormFieldValidator<String>? validator`: Checks the text in a form and returns an error text, or null when it is right.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
-- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
+With the constructors and parameters on the page [Text field](text-field.md): it is the same component.
 
 ## Name a project
 

@@ -26,7 +26,7 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`MinimalChartSeries(name, values, …)`
+`MinimalChartSeries(name, values, …)`: A named series of values for a `MinimalLineChart` or a `MinimalAreaChart`.
 
 - `String name`: Its name in the legend.
 - `List<double> values`: Its values, one for each label.

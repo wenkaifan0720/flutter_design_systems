@@ -6,38 +6,23 @@ The app itself: theme, dark theme, paper, toasts, the page's turn.
 
 `ComicApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
+- `Widget? home`: An app that starts with `home`.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by their name.
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Builds something around every page, inside the theme.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The app's colour for the system; the accent colour in light mode when null.
 - `ComicThemeData? theme`: The theme in light mode; the one of `palette` when null.
 - `ComicThemeData? darkTheme`: The theme in dark mode; the one of `palette` when null.
 - `RawNamedPalette? palette`: The colours for a theme that is null; Comic's own when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `ComicDensity? density`: The density in both modes; null keeps each theme's own.
-- `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core and `ComicLocalizations`.
-- `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app, only American English by default.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How the scroll views in the app scroll; `ComicScrollBehavior` when null.
+- As in `WidgetsApp`: `navigatorKey`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`ComicApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`ComicApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `ComicScaffold`
 
@@ -80,7 +65,14 @@ A place of the app in its shell.
 
 ## Its pieces
 
-`ComicDensity(…)`
+`ComicDensity(…)`: How high the controls are, as with Flutter's `VisualDensity`: `standard`, `comfortable` or `compact`.
 
 - `double horizontal = 0`: The step for the padding at the sides, from -4 to 4.
 - `double vertical = 0`: The step for the height, from -4 to 4.
+
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.

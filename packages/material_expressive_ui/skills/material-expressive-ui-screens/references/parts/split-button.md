@@ -26,12 +26,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`ExpressiveMenuGroup(entries, …)`
-
-- `List<ExpressiveMenuEntry> entries`: The rows, in order.
-- `Widget? label`: The label above the rows.
-
-`ExpressiveMenuItem(label, …)`
+`ExpressiveMenuItem(label, …)`: An action in a menu.
 
 - `Widget label`: The label.
 - `VoidCallback? onPressed`: Called when it is chosen; null disables it.
@@ -41,7 +36,7 @@ A split button joins an action with a menu of its variants.
 - `Widget? trailingIcon`: An icon at the end, when there is no `trailingText`.
 - `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
-`ExpressiveMenuSurface(…)`
+`ExpressiveMenuSurface(…)`: The surface of an open menu with its rows, for a place on a page.
 
 - `required List<ExpressiveMenuGroup> groups`: The groups, from top to bottom.
 - `bool vibrant = false`: Whether it has stronger colours.
@@ -49,6 +44,8 @@ A split button joins an action with a menu of its variants.
 `ExpressiveSplitButtonKind`: `filled`, `tonal`, `outlined`, `elevated`
 
 `ExpressiveSplitButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
+
+Used with it: [`ExpressiveMenuGroup`](menu.md).
 
 ## Choose how to save
 

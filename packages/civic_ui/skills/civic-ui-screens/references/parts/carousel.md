@@ -25,6 +25,14 @@ A carousel shows a short series of items that people move through sideways.
 - `String? previousLabel`: The label of the button back; "Previous" in the app's language when null.
 - `String? nextLabel`: The label of the button forward; "Next" in the app's language when null.
 
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`CivicButton`](button.md).
 
 ## Browse the rooms

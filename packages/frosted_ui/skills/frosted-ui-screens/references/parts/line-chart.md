@@ -26,7 +26,7 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`FrostedChartSeries(label, values, …)`
+`FrostedChartSeries(label, values, …)`: A series for a `FrostedLineChart`, a `FrostedAreaChart` or a `FrostedBarChart`.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values.

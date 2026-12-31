@@ -16,7 +16,7 @@ A carousel shows a short series of items that people move through sideways.
 
 - `required int itemCount`: How many items there are.
 - `required IndexedWidgetBuilder itemBuilder`: Builds the content of the item with this index.
-- `double? preferredItemWidth`
+- `double? preferredItemWidth`: A large one is about `preferredItemWidth` wide, or half the carousel when null.
 - `double? height`: The height; when null, that of the place it is in, or else the width of a large item.
 - `double itemSpacing = 0`: The space between two items.
 - `EdgeInsetsGeometry padding = EdgeInsets.zero`: The space around the items.
@@ -35,7 +35,7 @@ A carousel shows a short series of items that people move through sideways.
 
 ## Its pieces
 
-`ExpressiveCarouselController(…)`
+`ExpressiveCarouselController(…)`: Scrolls an `ExpressiveCarouselView` and tells you its current item.
 
 - `int initialItem = 0`: The index of the item at first.
 

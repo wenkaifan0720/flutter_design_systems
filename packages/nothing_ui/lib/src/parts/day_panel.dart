@@ -15,6 +15,9 @@ import 'opening.dart';
 /// Opens a dialog with a calendar, and returns the chosen day, or null. For a
 /// field, use a [NothingDatePicker].
 ///
+/// [calendarStyle] is the style of the calendar, over
+/// [NothingThemeData.calendarStyle].
+///
 /// ```dart
 /// final day = await showNothingDatePicker(
 ///   context: context,

@@ -19,7 +19,7 @@ A multi-select is a field that holds several answers from a list.
 - `Iterable<T> options = const []`: The options, in order.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
 - `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
-- `String Function(T) displayStringForOption = _words`: The label of an option.
+- `String Function(T) displayStringForOption`: The label of an option.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be selected; all can when null.
 - `T? Function(String)? onCreate`: Makes a value from the typed text; null when the text isn't good.
 - `int? maxCount`: How many values it can have; null for no limit.

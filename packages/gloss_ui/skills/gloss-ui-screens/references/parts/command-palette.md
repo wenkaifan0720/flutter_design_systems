@@ -16,12 +16,12 @@ A command palette finds a command by its name and runs it.
 - `required List<GlossCommand> commands`: The commands.
 - `ValueChanged<GlossCommand>? onSelected`: Called with the command chosen, in place of its own onPressed.
 - `String? hintText`: Shown while the field is empty; the platform's word for search when null.
-- `String? emptyText`: The text when nothing matches; ui_core's when null.
+- `String? emptyText`: The text when nothing matches; "No results" in the app's language when null.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
-`GlossCommand(…)`
+`GlossCommand(…)`: One command of a `GlossCommandPalette`.
 
 - `required Widget label`: What it says.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

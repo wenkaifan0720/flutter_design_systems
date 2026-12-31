@@ -14,10 +14,22 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `AntMentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs that open a list, each with its options.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `required Widget child`: The widget with the text field.
 
-Used with it: [`AntInput`](form-field.md).
+## Its pieces
+
+`RawMentionTrigger(sign, …)`: A sign that opens a list when it is typed at the start of a word, such as "@" for people.
+
+- `String sign`: The sign.
+- `String? label`: The name of the list, such as "People"; null for none.
+- `List<RawMentionOption> options = const []`: The items, when there is no `search`.
+- `RawOptionSearch<RawMentionOption>? search`: Finds the items for the text after the sign; null uses `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before the search runs; null searches at every change.
+
+Has to be true: `sign != ''`.
+
+Used with it: [`AntInput`](text-field.md).
 
 ## Mention a teammate
 

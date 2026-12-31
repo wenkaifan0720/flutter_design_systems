@@ -56,7 +56,7 @@ class OneFileUpload extends StatelessWidget {
   /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the number of the file whose remove button is pressed; null
+  /// Called with the index of the file whose remove button is pressed; null
   /// shows no such buttons.
   final ValueChanged<int>? onRemoved;
 

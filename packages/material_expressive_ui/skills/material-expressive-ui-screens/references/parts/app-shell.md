@@ -25,7 +25,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`ExpressiveScaffold(…)`
+`ExpressiveScaffold(…)`: A page: the bar at its top, its content, which scrolls by itself, and what is at its bottom.
 
 - `required Widget body`: The page's content.
 - `Widget? title`: The title of the bar that the page gets without a `topBar`.
@@ -36,6 +36,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool scroll = true`: Whether `body` scrolls.
 - `EdgeInsetsGeometry? padding`: The space around the content when it scrolls; `defaultPadding` when null.
 - `bool fullBleed = false`: Whether `body` begins behind the status bar and the bar, as for a picture.
+
+Has to be true: `footer == null || floating == null`.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`ExpressiveAppBar`](app-bar.md), [`ExpressiveNavItem`](page.md).
 

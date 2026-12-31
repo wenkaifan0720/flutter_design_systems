@@ -26,7 +26,7 @@ A search field narrows a list to what matches the words typed into it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Key? clearKey`: The key of the clear button.
 
-Used with it: [`LedgerTextField`](form-field.md).
+Used with it: [`LedgerTextField`](text-field.md).
 
 ## Find a title
 

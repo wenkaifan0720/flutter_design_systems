@@ -23,7 +23,7 @@ A data table is a table whose rows people can sort.
 
 ## Its pieces
 
-`SketchDataColumn<R>(…)`
+`SketchDataColumn<R>(…)`: A column of a `SketchDataTable`.
 
 - `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
 - `required String label`: The heading.
@@ -31,11 +31,11 @@ A data table is a table whose rows people can sort.
 - `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
 - `int flex = 1`: Its share of the width.
 
-`SketchTableController<R>(…)`
+`SketchTableController<R>(…)`: The rows of a `SketchDataTable`, with their sorting, filter, selection and page.
 
 - `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<SketchDataColumn<R>> columns`: The columns, in order.
-- `Object Function(R)? rowKey`
+- `Object Function(R)? rowKey`: What tells a row from the others; null takes the row itself.
 - `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 

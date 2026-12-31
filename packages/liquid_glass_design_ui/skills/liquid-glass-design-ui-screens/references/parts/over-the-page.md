@@ -6,12 +6,12 @@ Asks a question in the middle of the screen.
 
 `showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
-- `BuildContext context`
-- `required String title`
-- `String? message`
-- `Widget? content`
-- `required List<GlassAlertAction> actions`
-- `Brightness? brightness`
+- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go, with that answer's `GlassAlertAction.value`.
+- `required String title`: A screen reader hears an alert called by `title`.
+- `String? message`: The text below the title.
+- `Widget? content`: `content` lies under the message, such as a field to type a name in.
+- `required List<GlassAlertAction> actions`: The actions.
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## `GlassAlertAction`
 
@@ -32,18 +32,18 @@ Brings a sheet up from code and hands back its answer.
 
 `showGlassSheet<T>(context, …)` gives `Future<T?>`: Brings a `GlassSheet` up over the page, with what `builder` makes on it, and hands back what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `Key? from`
-- `List<double>? heights`
-- `Size cardSize = const Size(580, 660)`
-- `double margin = 8`
-- `Color? barrierColor`
-- `bool? dismissible`
-- `bool? grabber`
-- `bool grouped = false`
-- `String? semanticLabel`
-- `Brightness? brightness`
+- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `Key? from`: `from` is the key of what it grows out of: a `GlassButton`, a `GlassButtonGroup` or a `GlassSource`.
+- `List<double>? heights`: `heights` are the heights it can rest at, counted as in `GlassSheet.heights`; null makes it as high as what lies on it.
+- `Size cardSize = const Size(580, 660)`: `cardSize` is its size in the middle of a wide screen.
+- `double margin = 8`: `margin` is how far it stays away from the sides.
+- `Color? barrierColor`: `barrierColor` lies over the page under it; null takes a black.
+- `bool? dismissible`: A tap beside it, a pull, Escape and the system's back close it with null, unless `dismissible` is false: then only a pop does.
+- `bool? grabber`: `grabber` is whether a grabber shows at its top; null shows one when it has several heights.
+- `bool grouped = false`: `grouped` is whether what lies on it is an inset grouped list.
+- `String? semanticLabel`: The name for a screen reader.
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## `GlassSheet`
 
@@ -72,7 +72,7 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `required WidgetBuilder content`: What lies on it.
 - `required Widget child`: What is there before.
 
-`GlassSheet.internal(…)`: The same, as high as `content` wants to be, with what only this package's own parts set. Also takes `required double? sideWidth`. Without `from`, `shape`, `touch`, `margin`, `cardSize`, `barrierColor`, `heights`, `height`, `onHeightChanged`, `undimmedUpTo`, `dismissible`, `grabber`, `grouped`.
+Has to be true: `undimmedUpTo == null || heights != null`; `height == null || heights != null`.
 
 ## `showGlassMenu`
 
@@ -80,12 +80,14 @@ Opens a menu out of the widget that asks, as from a row's own key.
 
 `showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items`, or of what `itemBuilder` gives, out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
 
-- `BuildContext context`
-- `List<GlassMenuItem>? items`
-- `List<GlassMenuItem> Function(BuildContext)? itemBuilder`
-- `bool fixedOrder = false`
-- `String? semanticLabel`
-- `Brightness? brightness`
+- `BuildContext context`: That is so where the widget at `context` is a button of glass, a `GlassButton.plain` or a `GlassSource`, with nothing beside it.
+- `List<GlassMenuItem>? items`: With `items` they stay as they are.
+- `List<GlassMenuItem> Function(BuildContext)? itemBuilder`: With `itemBuilder` the menu asks for its rows again after one of them was chosen that leaves it open (`GlassMenuItem.closeOnActivate`), and shows what they are now, as which of them is checked.
+- `bool fixedOrder = false`: With `fixedOrder` the rows keep their order from the top down, also where the menu opens upwards.
+- `String? semanticLabel`: `semanticLabel` is what a screen reader calls it.
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
+
+Has to be true: `(items == null) != (itemBuilder == null)`.
 
 ## `GlassMenuItem`
 
@@ -135,7 +137,7 @@ Commands on a right click or a long press.
 
 `GlassContextMenu.showBelow(context)` gives `void`: Shows the menu of the `GlassContextMenu` around `context` alone, hanging from the foot of `context`'s box at its leading side, as a pull-down menu does: for a button inside `child` that opens the menu with a tap.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 
 ## `GlassDraggable`
 
@@ -159,15 +161,15 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 
 ## Its pieces
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-`GlassTouch(…)`
+`GlassTouch(…)`: How glass answers a finger.
 
 - `double growth = 1`: How much the glass, with what is on it, grows under a finger.
 - `double stretch = 1`: How far it stretches after a finger that pulls at it.

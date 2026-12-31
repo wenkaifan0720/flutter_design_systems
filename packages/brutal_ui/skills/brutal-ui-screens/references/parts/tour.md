@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`BrutalTourStep(…)`
+`BrutalTourStep(…)`: A step of a `BrutalTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of what the step is about; null for none.
 - `required String title`: The title, which a screen reader reads with the number of the step.

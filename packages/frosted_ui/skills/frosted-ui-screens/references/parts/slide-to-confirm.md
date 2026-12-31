@@ -25,7 +25,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 
 ## Its pieces
 
-`FrostedHoldToConfirm(…)`
+`FrostedHoldToConfirm(…)`: A button that has to be held until it is full, for what must not happen by accident, such as deleting.
 
 - `required String label`: The label.
 - `required RawConfirmCallback? onConfirm`: Called when it is full; null disables it.

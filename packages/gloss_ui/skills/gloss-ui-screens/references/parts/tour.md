@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`GlossTourStep(…)`
+`GlossTourStep(…)`: One step of a `GlossTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null for none.
 - `required String title`: The step's title.

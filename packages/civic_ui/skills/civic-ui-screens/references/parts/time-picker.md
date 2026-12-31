@@ -21,9 +21,21 @@ A time picker takes a time of day.
 - `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device or the language does when null.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+## Its pieces
+
+`RawTimeOfDay(…)`: A time of day without a date, such as 14:30.
+
+- `required int hour`: The hour, from 0 to 23.
+- `required int minute`: The minute, from 0 to 59.
+- `int second = 0`: The second, from 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`; `second >= 0 && second < 60`.
+
+`RawTimeOfDay.fromDateTime(…)`: The time of day of `time`. Also takes `DateTime time`. Without `hour`, `minute`, `second`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';

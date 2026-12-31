@@ -22,7 +22,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`KeycapDestination(…)`
+`KeycapDestination(…)`: A destination of an app, for a `KeycapNavigationBar`, a `KeycapNavigationRail`, a `KeycapSideNavigation` or a `KeycapScaffold`.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label, usually a `Text`.

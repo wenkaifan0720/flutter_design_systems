@@ -26,7 +26,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`GlassSidebarItem<T>(…)`
+`GlassSidebarItem<T>(…)`: One place in a `GlassSidebar`: its icon and its name.
 
 - `required T value`: What choosing it chooses.
 - `required Widget icon`: Its icon, in the accent, white while it is chosen.
@@ -35,12 +35,14 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool enabled = true`: Whether it can be chosen; faint where not.
 - `String? semanticLabel`: What a screen reader calls it; its name when null.
 
-`GlassSidebarSection<T>(…)`
+`GlassSidebarSection<T>(…)`: Places of a `GlassSidebar` that belong together, under a heading.
 
 - `Widget? title`: Its heading; none when null.
 - `required List<GlassSidebarItem<T>> items`: Its places, in reading order.
 - `bool expanded = true`: Whether its places show, where `onExpansionChanged` lets a person fold them.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when a person folds the section or opens it: by a press anywhere on its heading, by the arrow keys on it or by a screen reader.
+
+Has to be true: `expanded || onExpansionChanged != null`; `onExpansionChanged == null || title != null`.
 
 Used with it: [`GlassBarItem`](bars.md), [`GlassNavigationBar`](app-bar.md), [`GlassSplitView`](app-and-page.md).
 

@@ -81,7 +81,7 @@ class NothingDonutChart extends StatelessWidget {
   /// keys always do.
   final NothingChartInteraction interaction;
 
-  /// Called with the number of the chosen slice, or null when none is chosen
+  /// Called with the index of the chosen slice, or null when none is chosen
   /// any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 

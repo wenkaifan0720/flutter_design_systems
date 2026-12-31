@@ -21,6 +21,10 @@ A bar chart compares amounts by the length of their bars.
 - `String? labelHeader`: The heading of the first column of that table; null shows none.
 - `RawChartInteraction interaction = RawChartInteraction.tapOnly`: Whether a finger picks a bar by a tap only, or by dragging too.
 
+## Its pieces
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
 Used with it: [`TermButton`](button.md).
 
 ## Compare monthly orders

@@ -37,14 +37,14 @@ An app bar names the current page and holds its main actions.
 
 ## Its pieces
 
-`GlassRename(…)`
+`GlassRename(…)`: Lets the title of a `GlassNavigationBar` be renamed where it stands, as a document's on iOS.
 
 - `required String name`: What the field starts with: the title in words, as the bar's own title can be any widget.
 - `required ValueChanged<String> onRenamed`: Called once with the new name as the field goes, but not where the name is the same or empty.
 
 `GlassScrollEdgeStyle`: `hard`, `soft`
 
-`GlassToolbarSearch(…)`
+`GlassToolbarSearch(…)`: The search among the buttons of a `GlassToolbar`, as Apple's in the bar at the foot of a screen: a field in the room its neighbours leave, or with `GlassToolbarSearch.button` a round button until it is used.
 
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.

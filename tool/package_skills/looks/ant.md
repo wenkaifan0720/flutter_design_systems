@@ -266,7 +266,7 @@ class _OrdersPageState extends State<OrdersPage> {
 | Filters over a table | `AntSearch`, `AntSelect` and `AntDateRangePicker` in one `Wrap` over the table, in its card | a panel of filters beside it |
 | An answer that is needed before going on (delete, discard) | `showAntConfirm`, with `danger: true` where something is lost | `showAntModal` built by hand, `showAntMessage` |
 | A short task or form that leaves the page in place | `showAntModal` with an `AntModal`: in the middle of a computer, from the foot of a phone | `showAntPopup` on a computer |
-| Details of an item beside the page, on a desktop | `showAntDrawer` with an `AntDrawer` | `showAntModal` |
+| A short look at an item, over the page | `showAntDrawer` with an `AntDrawer` | `showAntModal` |
 | Fields of a form | `AntForm`: one size and one gap for all; a control without a `labelText:` stands in an `AntField` in it | a `Column` of fields with gaps of your own |
 | A setting with its switch | `AntListItem` with an `AntSwitch` as `extra:`, in an `AntList(inset: true)` or an `AntCard` | `AntSwitch` set beside a text by hand |
 | How something stands (paid, late, failed) | `AntTag` with a `status:` and a word | coloured text |

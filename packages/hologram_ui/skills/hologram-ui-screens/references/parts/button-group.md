@@ -20,7 +20,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`HologramButtonGroupItem(…)`
+`HologramButtonGroupItem(…)`: A button of a `HologramButtonGroup`.
 
 - `required String label`: The label, or the name for a screen reader when the group shows only icons.
 - `required VoidCallback? onPressed`: Called on a tap; null disables the button.

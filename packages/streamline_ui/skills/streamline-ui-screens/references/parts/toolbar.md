@@ -22,31 +22,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`StreamlineMenuEntry(…)`
-
-- `required String label`: Its text.
-- `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.
-- `VoidCallback? onPressed`: Called when chosen; null disables it.
-- `Widget? icon`: An icon before the text.
-- `bool? checked`: Whether it is the option in use, shown by a check mark and told by a screen reader.
-- `String? shortcut`: A keyboard shortcut after the text.
-- `bool isDestructiveAction = false`: Whether the action destroys something; the text is then in the error colour.
-- `List<StreamlineMenuEntry>? children`: The entries of a submenu, in a `StreamlineMenuBar` or a `StreamlineContextMenu`.
-
-`StreamlineMenuEntry.divider(…)`: A line between groups of entries. Without `label`, `labelWidget`, `onPressed`, `icon`, `checked`, `shortcut`, `isDestructiveAction`, `children`.
-
-`StreamlineToggleOption<T>(…)`
-
-- `required T value`: The value.
-- `required String label`: The label.
-- `Widget? icon`: An icon before the label.
-- `bool enabled = true`: Whether it can be chosen.
-
-`StreamlineToolbarDivider(…)`
+`StreamlineToolbarDivider(…)`: A line between groups of buttons in a `StreamlineToolbar`.
 
 - `Axis direction = Axis.horizontal`: The toolbar's direction.
 
-Used with it: [`StreamlineButton`](button.md), [`StreamlineIcon`](instruments.md), [`StreamlineIconButton`](icon-button.md), [`StreamlineMenu`](menu.md), [`StreamlineToggleGroup`](toggle-group.md).
+Used with it: [`StreamlineButton`](button.md), [`StreamlineIcon`](instruments.md), [`StreamlineIconButton`](icon-button.md), [`StreamlineMenu`](menu.md), [`StreamlineMenuEntry`](menu-bar.md), [`StreamlineToggleGroup`](toggle-group.md), [`StreamlineToggleOption`](toggle-group.md).
 
 ## Format a note
 

@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`PolariscopeTableColumn(label, …)`
+`PolariscopeTableColumn(label, …)`: A column of a `PolariscopeTable`: its heading, its share of the width, and whether it has numbers.
 
 - `String label`: The heading.
 - `int flex = 1`: Its share of the width.

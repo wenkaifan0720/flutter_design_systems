@@ -22,9 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
-`AntTourStep(…)`
+`AntTourStep(…)`: A step of an `AntTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null for the middle of the window.
 - `required Widget title`: The title.
@@ -34,7 +32,7 @@ A tour leads people through a screen, one part at a time.
 - `AntPlacement placement = AntPlacement.bottom`: Where the card is, beside the `target`.
 - `bool targetInteractive = false`: Whether the `target` can be used during this step.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Take a quick tour
 

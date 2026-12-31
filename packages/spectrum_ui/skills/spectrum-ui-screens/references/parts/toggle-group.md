@@ -37,7 +37,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `SpectrumStaticColor`: `white`, `black`
 
-`SpectrumToggleOption<T>(…)`
+`SpectrumToggleOption<T>(…)`: An option of a `SpectrumToggleButtonGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

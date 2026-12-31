@@ -26,6 +26,8 @@ A slider sets a value by moving a handle along a track.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
+Has to be true: `min < max`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

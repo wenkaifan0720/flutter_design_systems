@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`Fluent2TimelineEntry(…)`
+`Fluent2TimelineEntry(…)`: An event of a `Fluent2Timeline`.
 
 - `Widget? titleWidget`: Shown instead of `title`.
 - `required String title`: What happened.

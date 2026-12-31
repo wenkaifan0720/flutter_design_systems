@@ -13,7 +13,6 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 - `RouteFactory? onGenerateRoute`: Builds a route that isn't in `routes`.
 - `InitialRouteListFactory? onGenerateInitialRoutes`: Builds the first routes from `initialRoute`.
 - `RouteFactory? onUnknownRoute`: Builds the route for a name that nothing else knows.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: What is told about every change of page.
 - `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String? title`: The name of the app for the task switcher and the browser's tab.
@@ -26,18 +25,15 @@ The app itself: theme, dark theme, ground, toasts, page motion.
 - `LacquerOrnament ornament = LacquerOrnament.full`: The decoration of a theme that is made from `palette`.
 - `Locale? locale`: The language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app; the first is used when the device's isn't among them.
 - `bool showPerformanceOverlay = false`: Whether to show Flutter's performance overlay.
 - `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads.
 - `bool debugShowCheckedModeBanner = true`: Whether to show the banner of a debug build.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
 - `String? restorationScopeId`: The id under which the state of the app is restored; null restores nothing.
 - `ScrollBehavior? scrollBehavior`: How the scroll views in the app scroll; null uses Art Deco's own behaviour.
+- As in `WidgetsApp`: `onNavigationNotification`, `localeListResolutionCallback`, `localeResolutionCallback`, `shortcuts`, `actions`.
 
-`LacquerApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`LacquerApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `LacquerScreen`
 
@@ -86,7 +82,7 @@ A brass fan over an empty page.
 
 ## Its pieces
 
-`LacquerOrnament(…)`
+`LacquerOrnament(…)`: How much decoration the theme has: `full`, `quiet` or `plain`, or each kind set by itself.
 
 - `LacquerFrame frame = LacquerFrame.ribbed`: The frame of cards, dialogs and sheets, and the one below an app bar.
 - `LacquerTrim trim = LacquerTrim.restrained`: The details on the border of small components.
@@ -98,3 +94,10 @@ A brass fan over an empty page.
 - `LacquerPitch pitch = LacquerPitch.open`: How close together the pattern of `frame` is.
 - `LacquerMount mount = LacquerMount.none`: The metal piece at each corner of a card, a dialog or a sheet.
 - `LacquerStructure structure = LacquerStructure.standard`: Whether the inner line of a frame is whole or open in the middle.
+
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.

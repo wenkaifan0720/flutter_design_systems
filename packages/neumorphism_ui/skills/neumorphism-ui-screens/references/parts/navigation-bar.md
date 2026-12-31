@@ -20,9 +20,11 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `NeumorphicShellAction? action`: The main action of the app, as a button in the middle of the bar.
 - `Widget? header`: A widget above the destinations in the same bar, such as the total of a cart with its button.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Its pieces
 
-`NeumorphicNavItem(…)`
+`NeumorphicNavItem(…)`: A destination in a navigation bar or a sidebar.
 
 - `required Widget label`: The label.
 - `required Widget icon`: The icon.
@@ -32,7 +34,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `String? badgeLabel`: What a screen reader reads for the `badge`, such as "3 new".
 - `VoidCallback? onPressed`: Called when pressed; null disables it.
 
-`NeumorphicShellAction(…)`
+`NeumorphicShellAction(…)`: The main action of an app, such as to add something: a round button in the bar of a phone, or a wide one in the sidebar.
 
 - `required IconData icon`: The icon.
 - `required void Function(BuildContext) onPressed`: Called when it is pressed, with a context below the app's navigator.

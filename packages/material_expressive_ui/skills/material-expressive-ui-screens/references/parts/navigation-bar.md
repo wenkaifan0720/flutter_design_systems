@@ -20,6 +20,8 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `ExpressiveNavItemPosition itemPosition = ExpressiveNavItemPosition.top`: Whether the icons are above or before the labels.
 - `ExpressiveNavigationBarArrangement arrangement = ExpressiveNavigationBarArrangement.equalWeight`: How the destinations share the width.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Its pieces
 
 `ExpressiveNavItemPosition`: `top`, `start`

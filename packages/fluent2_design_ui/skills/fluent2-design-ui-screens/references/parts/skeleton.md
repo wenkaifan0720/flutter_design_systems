@@ -25,11 +25,13 @@ A skeleton shows the shape of content that is still loading.
 
 `Fluent2SkeletonAppearance`: `opaque`, `translucent`
 
-`Fluent2SkeletonItem(…)`
+`Fluent2SkeletonItem(…)`: A shape in a `Fluent2Skeleton`.
 
 - `Fluent2SkeletonShape shape = Fluent2SkeletonShape.rectangle`: The shape.
 - `double size = 16`: The height of a rectangle, or the width and height of a circle or square.
 - `double? width`: The width of a rectangle; when null it fills the parent, or is 160 in a `Row`.
+
+Has to be true: `size > 0`; `width == null || width >= 0`.
 
 Used with it: [`Fluent2Button`](button.md).
 

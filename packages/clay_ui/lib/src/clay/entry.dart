@@ -1186,10 +1186,26 @@ class ClayNumberField extends StatelessWidget {
 Widget _optionPanel(BuildContext context, Widget list) {
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: ClaySpacing.small),
-    child: ClaySurface(
-      decoration: clayMenuDecoration(ClayTheme.of(context)),
-      child: Padding(padding: const EdgeInsets.all(clayMenuInset), child: list),
+    child: clayGrownList(
+      RawCombobox.animationOf(context),
+      RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+      ClaySurface(
+        decoration: clayMenuDecoration(ClayTheme.of(context)),
+        child: Padding(
+          padding: const EdgeInsets.all(clayMenuInset),
+          child: list,
+        ),
+      ),
     ),
+  );
+}
+
+// As the list of a ClaySelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = ClayTheme.of(context).motion.panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
   );
 }
 
@@ -1412,6 +1428,7 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
           chosen: states.contains(WidgetState.selected),
           height: clayGrownHeight(context, theme.controlHeight),
         ),
+        motion: _listMotion(context),
         surfaceBuilder: _optionPanel,
         emptyBuilder: _nothing,
         debounceDuration: debounceDuration,
@@ -1617,6 +1634,7 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
         enabled: enabled,
         textStyle: type,
       ),
+      motion: _listMotion(context),
       surfaceBuilder: _optionPanel,
       debounceDuration: debounceDuration,
       loadingBuilder: claySearching,

@@ -20,7 +20,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`HologramCommand(…)`
+`HologramCommand(…)`: A command in a `HologramCommandPalette`.
 
 - `required String label`: The name.
 - `VoidCallback? onPressed`: Called when it is chosen; null disables it.

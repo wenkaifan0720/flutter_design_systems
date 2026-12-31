@@ -19,6 +19,8 @@ A tag is a word or two that says what state or kind an item is.
 - `bool active = false`: Whether it is lit, for something that is going on now.
 - `AuroraTone tone = AuroraTone.neutral`: What it means.
 
+a tone is not lit.
+
 ## Its pieces
 
 `AuroraTone`: `neutral`, `success`, `warning`, `danger`

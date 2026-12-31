@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`ClayButtonGroupItem(…)`
+`ClayButtonGroupItem(…)`: One button in a `ClayButtonGroup`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when it is pressed; null disables it.

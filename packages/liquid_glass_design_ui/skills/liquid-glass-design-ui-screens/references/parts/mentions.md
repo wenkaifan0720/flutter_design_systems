@@ -20,9 +20,17 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 ## Its pieces
 
-`GlassTextFieldStyle`: `filled`, `bordered`, `glass`, `plain`
+`RawMentionTrigger(sign, …)`: A sign that opens a list when it is typed at the start of a word, such as "@" for people.
 
-Used with it: [`GlassTextField`](form-field.md).
+- `String sign`: The sign.
+- `String? label`: The name of the list, such as "People"; null for none.
+- `List<RawMentionOption> options = const []`: The items, when there is no `search`.
+- `RawOptionSearch<RawMentionOption>? search`: Finds the items for the text after the sign; null uses `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before the search runs; null searches at every change.
+
+Has to be true: `sign != ''`.
+
+Used with it: [`GlassTextField`](text-field.md), [`GlassTextFieldStyle`](text-field.md).
 
 ## Mention a teammate
 

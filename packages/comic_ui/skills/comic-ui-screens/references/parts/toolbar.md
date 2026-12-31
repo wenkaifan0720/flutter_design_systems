@@ -11,21 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`ComicButtonGroup(…)`
-
-- `required List<ComicButtonGroupItem> items`: The buttons.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`ComicButtonGroupItem(label, …)`
-
-- `String label`: The label.
-- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
-- `Widget? icon`: An icon before the label.
-- `VoidCallback? onPressed`: Called when pressed; null disables this button.
-- `bool iconOnly = false`: Whether only the `icon` shows.
-- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

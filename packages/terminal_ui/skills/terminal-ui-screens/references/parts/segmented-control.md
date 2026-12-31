@@ -11,17 +11,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## How it is made
 
-`TermToggleGroup<T>(…)`
-
-- `required List<T> options`: The options.
-- `required Set<T> selected`: The chosen options.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the new choice; null disables them.
-- `required String Function(T) labelOf`: The label of an option; a screen reader reads it too.
-- `Widget Function(T)? labelBuilder`: Builds what is shown for an option in place of its label, such as an icon.
-- `bool multiSelectionEnabled = false`: Whether several can be chosen.
-- `bool emptySelectionAllowed = false`: Whether pressing the only chosen one clears it.
-- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
-- `String? semanticLabel`: The name for a screen reader.
+With the constructors and parameters on the page [Toggle group](toggle-group.md): it is the same component.
 
 ## Choose a reporting period
 

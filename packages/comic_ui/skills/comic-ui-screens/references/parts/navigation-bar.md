@@ -21,7 +21,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`ComicAppAction(…)`
+`ComicAppAction(…)`: The main action of an app, such as to add something.
 
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.
 - `required Widget icon`: The icon.

@@ -33,6 +33,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `Iterable<String> autofillHints = const <String>[AutofillHints.oneTimeCode]`: What autofill can offer.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `length > 0`.
+
 ## Its pieces
 
 `ExpressiveTextFieldKind`: `filled`, `outlined`

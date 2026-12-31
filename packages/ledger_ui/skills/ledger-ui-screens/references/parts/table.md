@@ -24,7 +24,7 @@ A table sets the same facts of several items side by side.
 
 `LedgerRegisterColumns`: `full`, `oneAccount`, `noCategory`, `noCategoryOneAccount`
 
-`LedgerTransactionRow(…)`
+`LedgerTransactionRow(…)`: A payment in a row of a `LedgerRegister`.
 
 - `required Widget title`: The shop or the person.
 - `required Widget category`: The category.

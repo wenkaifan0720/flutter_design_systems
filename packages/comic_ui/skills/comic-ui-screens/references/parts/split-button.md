@@ -20,7 +20,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`ComicSplitAction(label, …)`
+`ComicSplitAction(label, …)`: An action in the menu of a `ComicSplitButton`.
 
 - `String label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

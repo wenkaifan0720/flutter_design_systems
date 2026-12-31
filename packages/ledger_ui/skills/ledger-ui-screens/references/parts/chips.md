@@ -21,6 +21,8 @@ Chips are small labels that each turn a filter on or off.
 - `int? count`: A number after the label.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `count == null || count >= 0`.
+
 ## Filter saved items
 
 Turn Saved on to see the saved item, then turn it off to restore both items.

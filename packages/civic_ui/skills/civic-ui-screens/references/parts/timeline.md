@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`CivicTimelineEntry(…)`
+`CivicTimelineEntry(…)`: An event in a `CivicTimeline`.
 
 - `required String title`: The title, such as "Application received".
 - `required String date`: The date as text, such as "3 November 2026, 10:42am".

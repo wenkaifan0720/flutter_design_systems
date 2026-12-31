@@ -25,21 +25,17 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 ## Its pieces
 
-`BrutalMenuItem(…)`
+`RawChatRunPosition`: `single`, `first`, `middle`, `last`
 
-- `required Widget label`: The label.
-- `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? checked`: Whether the item is the current choice; its text is then bold, with a mark at the end.
-- `String? shortcut`: The shortcut shown at the end, as a text such as `⌘S`.
-- `MenuSerializableShortcut? activator`: The shortcut shown at the end when there is no `shortcut`, as the platform writes it: `⌘S` on a Mac and `Ctrl+S` elsewhere.
-- `bool isDestructiveAction = false`: Whether the item destroys something.
+`RawChatSide`: `incoming`, `outgoing`
 
-Used with it: [`BrutalButton`](button.md), [`BrutalContextMenu`](over-the-page.md), [`BrutalIconButton`](icon-button.md).
+`RawChatStatus`: `sending`, `sent`, `delivered`, `read`, `failed`
+
+Used with it: [`BrutalButton`](button.md), [`BrutalContextMenu`](over-the-page.md), [`BrutalIconButton`](icon-button.md), [`BrutalMenuItem`](split-button.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:flutter/services.dart';

@@ -21,7 +21,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`FrostedActionSheetAction<T>(label, …)`
+`FrostedActionSheetAction<T>(label, …)`: An action of a `FrostedActionSheet`.
 
 - `Widget label`: The label.
 - `T? value`: The result of the sheet when it is pressed.

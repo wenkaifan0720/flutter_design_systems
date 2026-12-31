@@ -28,7 +28,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`LedgerFieldset(…)`
+`LedgerFieldset(…)`: Controls that answer one question, with one label, help text and error text.
 
 - `required List<Widget> children`: The controls.
 - `String? labelText`: The label above it.

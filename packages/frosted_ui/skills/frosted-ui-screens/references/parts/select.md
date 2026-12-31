@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`FrostedSelectOption<T>(value, label, …)`
+`FrostedSelectOption<T>(value, label, …)`: An option of a `FrostedSelect`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.

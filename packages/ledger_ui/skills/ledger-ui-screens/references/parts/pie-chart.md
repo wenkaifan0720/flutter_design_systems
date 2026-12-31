@@ -22,10 +22,12 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`LedgerShare(label, value)`
+`LedgerShare(label, value)`: A share of a `LedgerPieChart`.
 
 - `String label`: Its name.
 - `double value`: Its value.
+
+Has to be true: `value >= 0`.
 
 Used with it: [`LedgerButton`](button.md).
 

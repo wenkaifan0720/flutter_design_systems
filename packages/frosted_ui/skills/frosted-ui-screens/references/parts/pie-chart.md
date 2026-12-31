@@ -24,11 +24,13 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`FrostedPieSlice(label, value, …)`
+`FrostedPieSlice(label, value, …)`: A slice of a `FrostedPieChart`.
 
 - `String label`: Its name.
 - `double value`: Its value, in any unit.
 - `Color? color`: Its colour; null uses one of the chart's.
+
+Has to be true: `value >= 0`.
 
 Used with it: [`FrostedButton`](button.md).
 

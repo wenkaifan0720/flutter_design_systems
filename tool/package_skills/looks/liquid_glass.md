@@ -15,6 +15,7 @@ imports:
   - package:flutter/widgets.dart
 lists:
   GlassKind: GlassKind.regular
+  GlassTextStyles: GlassTextStyles.of(context).body
   GlassStyle: GlassStyle.standard
 texts: false
 ---
@@ -51,7 +52,9 @@ words of every part. Put no other app widget around it. A brand's colour is `acc
 
 In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
 
-Icons are `Icon(LucideIcons.map)`, from the import above; any icon package will do.
+Icons are `Icon(LucideIcons.map)`, from the import above, by their names on lucide.dev written as one word (`trash2`,
+`wifiOff`); any icon package will do. The examples of the parts take theirs from `cupertino_ui`: put a Lucide icon in
+their place.
 
 ## A page
 
@@ -134,7 +137,6 @@ class WalksPage extends StatefulWidget {
 }
 
 class _WalksPageState extends State<WalksPage> {
-  final scroll = ScrollController();
   final walks = [
     ('Ridge path', 'Sunday, two hours', '7.2 km'),
     ('Round the lake', 'Thursday, before work', '4.1 km'),
@@ -143,12 +145,6 @@ class _WalksPageState extends State<WalksPage> {
 
   bool wake = true;
   bool share = false;
-
-  @override
-  void dispose() {
-    scroll.dispose();
-    super.dispose();
-  }
 
   void _delete(int i) {
     final walk = walks[i];
@@ -191,7 +187,6 @@ class _WalksPageState extends State<WalksPage> {
           // the page.
           large: side == 0,
           titleInRow: side == 0,
-          controller: scroll,
           trailing: [
             GlassButtonGroup(
               items: [
@@ -205,7 +200,6 @@ class _WalksPageState extends State<WalksPage> {
           ],
         ),
         builder: (context, top) => GlassList(
-          controller: scroll,
           padding:
               safe.copyWith(top: top, bottom: room) +
               EdgeInsets.symmetric(horizontal: side),
@@ -227,6 +221,7 @@ class _WalksPageState extends State<WalksPage> {
               children: [
                 for (final (i, (name, note, length)) in walks.indexed)
                   GlassSwipeRow(
+                    key: ValueKey(name),
                     endActions: [
                       GlassSwipeAction(
                         label: 'Delete',
@@ -274,13 +269,22 @@ class _WalksPageState extends State<WalksPage> {
 }
 ```
 
-- The page scrolls under its bar: `GlassBarRoom` tells it how far down to start, and the `controller:` of the
-  `GlassNavigationBar` is the one of what scrolls. At the foot it leaves room for the `GlassTabBar`.
+- The page scrolls under its bar: `GlassBarRoom` tells it how far down to start, and the bar follows its list by itself. At
+  the bottom it leaves room for the `GlassTabBar`.
 - On a phone the page's name stands large in the row of the bar's buttons: `large: true` and `titleInRow: true` on
   `GlassNavigationBar`. No empty row over it.
 - In a wide window it is a computer's app: `GlassSplitView` with a `GlassSidebar`, and the parts take a computer's sizes by
   themselves. It is not a stretched phone.
-- The act of a page is a button at the end of its `GlassNavigationBar`, in `trailing:`. In a form it is there too, as a word: “Save”.
+- The act of a page is a button at the end of its `GlassNavigationBar`, in `trailing:`: “Save” in a form, “Lend out” on the
+  details of a thing. A button as wide as the page under its rows looks like a stretched phone in a wide window.
+- A list and the details of one item stand side by side from 600 wide: a `GlassSplitView`, its `content:` the list and its
+  `detail:` the page. The rows are then in a `GlassListSection.column`, the open `GlassListRow` has `selected: true`, and none
+  has a chevron. Narrower, the list is the page, and a row opens another.
+- The `GlassSidebar` beside them has the app's places. An app with only one list has there what narrows the list: “All”, “Lent out”,
+  each kind. That takes the place of the filter in the bar. A sidebar with a single row says nothing.
+- Rows that are filtered or can go have a `key:` each, a `ValueKey` of what they show, as the rows of the walks above.
+  Without it a `GlassSwipeRow` that is pulled open leaves the next one open in its place.
+- A count over a list is right for one, too: “1 tool”.
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
   `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar. The app's page colour is under
   it; one in another colour, as the grey under grouped lists, has the `pageColor:` of its `GlassPageRoute`.
@@ -288,21 +292,26 @@ class _WalksPageState extends State<WalksPage> {
   acts it is opened for most, side by side in `GlassMenuItem.icons`, each with an `icon:` and a `label:`. A check that one may want to
   try out, or one of several to set at once, has `closeOnActivate: false`: the menu stays open and shows the new `checked:`. A menu
   from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`.
-- A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
-  there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
+- A `GlassBarItem` is no widget and takes no key: a test finds its button with `find.bySemanticsLabel`.
 
 ## Choices
 
 | Rows (settings, a list, facts) | `GlassListSection` with `GlassListRow`, plain cards | `Glass` behind text |
 | A row that opens a page | `GlassListRow` with `accessory: GlassRowAccessory.chevron` | a button in the row |
-| Two or three views of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
+| One of 2 to 5 short values that change what is shown (week, month, year) | `GlassSegmentedControl` | a row of `GlassButton` |
+| Two or more sections of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
+| The app's 2 to 5 main places | `GlassTabBar` at a phone's foot, `GlassSidebar` in a wide window | `GlassSegmentedControl` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
 | More than five main places on a phone | `GlassTabBar` with `more: GlassMoreTab(…)`: it shows four tabs and More, which opens a page of yours that lists the tabs from `GlassTabBar.shownOf` on | six tabs or more in the bar |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
 | Commands on one thing | `GlassContextMenu`, a `GlassMenu` on its button, or `showGlassMenu` from a row's own key | a row of buttons |
-| A control of your own over a photograph or a map | `Glass` with `touch:` | a half-clear `Container` |
+| A filter or an order for a list | `GlassBarItem.menu` in the `GlassButtonGroup` of the bar, the chosen `GlassMenuItem` with `checked: true`, and its name in the header of the list | a `GlassMenu` in the bar whose words change with the choice |
+| A search or a filter that finds nothing | `GlassEmptyState.search` | a blank space |
+| Something this person may not see or change | `GlassEmptyState` that says who can, with the next step as its action; a single setting stays in its row, disabled, with the reason in the `footer:` of its `GlassListSection` | the words of an error: nothing is broken |
+| A list and the details of one item, from 600 wide | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
+| A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 
 ## Rules
 
@@ -338,11 +347,17 @@ Each rule has a way to check it.
 ## Check
 
 - [ ] The nine rules above, each by its own check.
+- [ ] The second search finds no `TextStyle` and only a title's `fontWeight:`. In a part, words have the part's own size and
+      colour; elsewhere they take one of `GlassTextStyles.of(context)`, a title with
+      `copyWith(fontWeight: FontWeight.w600)`.
 - [ ] Reduce Transparency and Increase Contrast on: every bar and menu can be read.
 
 ## Theme
 
 ## App in the test
+
+// Stands in for Apple's font, which a test can't load.
+textStyle: const TextStyle(fontFamily: 'Roboto'),
 
 ## More parts
 
@@ -355,6 +370,7 @@ Each rule has a way to check it.
 - GlassSidebar: The app's places down the side of a wide window.
 - GlassList: Groups one under another, scrolling, on the grouped page colour.
 - GlassSizes: A finger's sizes or a computer's, for a part of the app.
+- GlassSource: Marks a card, a picture or a row that a page or a sheet grows out of.
 
 ### Glass
 - Glass: One pane, for a control of your own that floats over the page.
@@ -362,7 +378,10 @@ Each rule has a way to check it.
 - GlassStyle: How all glass of an app looks and moves.
 - GlassAccent: The app's own accent, for light and dark.
 - GlassSettings: Another style, or no glass at all, for a part of the app.
-- DefaultGlassTextTone: Words on glass in a first, second or third strength.
+- DefaultGlassTextTone: Words and icons on glass in a first, second or third strength.
+- GlassTextStyles: Sizes, weights and line heights for words, a phone's or a computer's.
+- GlassUnfold: A button that opens into glass with anything on it. `GlassUnfold.pane` is a pill that opens while the page stays in use.
+- RawHoldRegion: What is held, slid and let go, as a button that records.
 
 ### Boxes, pictures and gradients of your own
 - GlassRoundedSuperellipseBorder: The shape of a box of your own. In an iPhone's browser it is faster than Flutter's.

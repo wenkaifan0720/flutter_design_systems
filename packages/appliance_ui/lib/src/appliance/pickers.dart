@@ -48,11 +48,19 @@ ApplianceSurfaceDecoration _wellFace(
 // As far from its field as a select's, over it and under it.
 Widget _plate(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.tight + 2),
-  child: ApplianceMenuPlate(
-    scroll: false,
-    child: ApplianceFieldRows(child: list),
+  child: ApplianceMenuReveal(
+    animation: RawCombobox.animationOf(context),
+    below: RawCombobox.sideOf(context) != RawPopoverSide.above,
+    child: ApplianceMenuPlate(
+      scroll: false,
+      child: ApplianceFieldRows(child: list),
+    ),
   ),
 );
+
+// As a select's list.
+RawMotion _listMotion(BuildContext context) =>
+    ApplianceTheme.of(context).motion.lid;
 
 // An option of a list that opens under a field, as a select's.
 Widget _option(
@@ -262,6 +270,7 @@ class _ApplianceComboboxState<T extends Object>
             widget.semanticLabel ??
             widget.labelText ??
             applianceTextOf(widget.label),
+        motion: _listMotion(context),
         surfaceBuilder: _plate,
         emptyBuilder: (context) => applianceNothing(
           context,
@@ -562,6 +571,7 @@ class _ApplianceTagInputState<T extends Object>
               widget.labelText ??
               applianceTextOf(widget.label),
           deleteLabel: widget.deleteLabel,
+          motion: _listMotion(context),
           surfaceBuilder: _plate,
           optionBuilder: (context, option, states) => _option(
             context,

@@ -19,13 +19,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `Axis direction = Axis.horizontal`: Whether the buttons stand beside or below each other.
 - `RawToolbarOverflowBuilder? overflowBuilder`: Builds a button for those that don't fit, such as one with a menu, from their indexes in `children`.
 
-## Its pieces
-
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-`MinimalIconButtonVariant`: `outline`, `ghost`, `secondary`, `primary`
-
-Used with it: [`MinimalButton`](button.md), [`MinimalIconButton`](icon-button.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md), [`MinimalIconButton`](icon-button.md), [`MinimalIconButtonVariant`](icon-button.md).
 
 ## Format a note
 

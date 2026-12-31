@@ -19,12 +19,14 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`RetroDesktopButtonGroupItem(…)`
+`RetroDesktopButtonGroupItem(…)`: A button in a `RetroDesktopButtonGroup`, with a label, an icon or both.
 
 - `String? label`: The label.
 - `Widget? icon`: The icon.
 - `VoidCallback? onPressed`: Called when pressed; null disables it.
 - `String? tooltip`: The name for a screen reader, for a button with only an icon.
+
+Has to be true: `label != null || icon != null`.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

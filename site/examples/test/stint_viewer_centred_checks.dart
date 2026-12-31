@@ -1,11 +1,14 @@
 // A file's viewer on a desk is a dialog centred in the window in every look,
 // as Minimal's own rule for its task sheets says (a dialog from 600 px);
 // on Minimal's phone it is the sheet at the bottom edge a drag down closes.
+// On a phone in large letters it takes the window's height before its keys go
+// out of sight.
 
 import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'looks.dart';
 
@@ -39,6 +42,54 @@ void main() {
       final viewer = await openViewer(tester, look, const Size(1440, 900));
       // Its middle within a tenth of the window's height of the window's.
       expect((viewer.center.dy - 450).abs(), lessThan(90), reason: '$viewer');
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
+  // Eight kept it to half the window, a key under the fold of its own scrolling.
+  // Liquid Glass's keys are signs in a bar.
+  for (final look in looks.where((l) => l != 'liquid_glass')) {
+    testWidgets('$look: the viewer shows its keys in large letters', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(402, 874)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(loadRoboto);
+      final app = await tester.runAsync(
+        () => studies.openStudy(
+          look,
+          StintLaunch(place: Place.settings, scale: 2),
+        ),
+      );
+      await tester.pumpWidget(app!);
+      await tester.pump(const Duration(seconds: 1));
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      final files = host.c.data.tasks
+          .map((task) => host.c.attachments(task.id))
+          .firstWhere((files) => files.length > 1);
+      host.kit.showFiles(host.context, files, 0, onRemove: (_) {});
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      const words = StintWords();
+      for (final word in [words.removeFile, words.close]) {
+        final key = find.textContaining(
+          RegExp('^\\W*$word\\W*\$', caseSensitive: false),
+          findRichText: true,
+        );
+        expect(key, findsWidgets, reason: word);
+        expect(
+          key.hitTestable(),
+          findsWidgets,
+          reason: '$word is at ${tester.getRect(key.last)}',
+        );
+      }
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 1));
     });

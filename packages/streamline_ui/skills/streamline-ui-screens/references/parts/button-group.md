@@ -21,7 +21,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`StreamlineButtonGroupItem(…)`
+`StreamlineButtonGroupItem(…)`: One button of a `StreamlineButtonGroup`.
 
 - `required String label`: The label, or, when only icons show, the name for a screen reader.
 - `required VoidCallback? onPressed`: Called when pressed; null disables this button.

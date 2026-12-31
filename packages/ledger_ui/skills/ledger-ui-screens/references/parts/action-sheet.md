@@ -22,7 +22,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`LedgerSheetAction<T>(label, …)`
+`LedgerSheetAction<T>(label, …)`: An action of a `LedgerActionSheet`.
 
 - `String label`: Its label.
 - `required T value`: The result when it is chosen.

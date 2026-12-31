@@ -44,7 +44,7 @@ A text field takes an answer of a few words on one line.
 
 `GlassTextFieldStyle`: `filled`, `bordered`, `glass`, `plain`
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Name a draft
 

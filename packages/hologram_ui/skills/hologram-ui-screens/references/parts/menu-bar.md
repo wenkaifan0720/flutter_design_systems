@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`HologramMenuBarItem(…)`
+`HologramMenuBarItem(…)`: A command in a `HologramMenuBarMenu`.
 
 - `required String label`: The name.
 - `VoidCallback? onPressed`: Called when it is chosen; null disables it.
@@ -30,7 +30,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `HologramMenuBarItem.divider(…)`: A line between groups of commands. Without `label`, `onPressed`, `shortcut`, `checked`, `leading`, `isDestructiveAction`.
 
-`HologramMenuBarMenu(…)`
+`HologramMenuBarMenu(…)`: A menu of a `HologramMenuBar`.
 
 - `required String label`: The name in the bar.
 - `required List<HologramMenuBarItem> items`: The commands.

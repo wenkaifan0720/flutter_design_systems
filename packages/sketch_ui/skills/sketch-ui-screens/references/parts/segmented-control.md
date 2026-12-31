@@ -11,25 +11,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## How it is made
 
-`SketchSegmentedButton<T>(…)`
-
-- `required List<SketchSegment<T>> segments`: The options, in order.
-- `required Set<T> selected`: The values of the chosen options.
-- `required ValueChanged<Set<T>>? onSelectionChanged`: Called with the chosen values after a press; null disables it.
-- `bool multiSelectionEnabled = false`: Whether several options can be chosen.
-- `bool emptySelectionAllowed = false`: Whether the last chosen option can be deselected.
-- `bool expand = true`: Whether it fills the available width.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`SketchSegment<T>(…)`
-
-- `required T value`: The value it stands for.
-- `required String label`: Its text.
-- `Widget? icon`: An icon before the label.
-- `Widget? badge`: A small widget after the label, such as a `SketchBadge` with a number.
-- `String? semanticLabel`: The name for a screen reader; null uses `label`.
+With the constructors and parameters on the page [Toggle group](toggle-group.md): it is the same component.
 
 ## Choose a reporting period
 

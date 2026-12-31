@@ -20,9 +20,11 @@ A meter shows how much of a limited amount is in use.
 - `String? unit`: A unit after the value, such as "h".
 - `Widget? valueLabel`: The value as a widget, in place of `value` with its `unit`.
 
+Has to be true: `max > min`.
+
 ## Its pieces
 
-`ComicShare(label, amount, …)`
+`ComicShare(label, amount, …)`: A share of a `ComicShares`.
 
 - `String label`: The label, also the name for a screen reader.
 - `num amount`: The amount.
@@ -30,7 +32,7 @@ A meter shows how much of a limited amount is in use.
 - `String? note`: A quieter text below the label.
 - `ComicShareFill? fill`: The colour and the pattern.
 
-`ComicShares(…)`
+`ComicShares(…)`: A bar of shares that make a whole, such as a budget, with a legend below it.
 
 - `required List<ComicShare> parts`: The shares, in order.
 - `double? total`: The whole; the sum of `parts` when null.

@@ -30,7 +30,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 ## Its pieces
 
-`CivicListGroup(…)`
+`CivicListGroup(…)`: A card with rows and lines between them.
 
 - `required List<Widget> children`: The rows, usually `CivicListRow`s.
 - `Widget? title`: The title above the card.

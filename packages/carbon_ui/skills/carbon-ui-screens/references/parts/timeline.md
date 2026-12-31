@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`CarbonTimelineEntry(…)`
+`CarbonTimelineEntry(…)`: An event in a `CarbonTimeline`.
 
 - `required String title`: What happened.
 - `String? time`: When it happened, as a text.

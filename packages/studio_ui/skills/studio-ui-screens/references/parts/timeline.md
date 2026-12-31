@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`StudioTimelineEntry(…)`
+`StudioTimelineEntry(…)`: One entry of a `StudioTimeline`.
 
 - `required Widget title`: What happens.
 - `Widget? time`: The time.

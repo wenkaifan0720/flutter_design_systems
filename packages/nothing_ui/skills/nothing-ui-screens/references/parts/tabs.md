@@ -15,14 +15,14 @@ Tabs switch between the sections of one page.
 `NothingTabBar(…)`
 
 - `required List<NothingTab> tabs`: The tabs in their order.
-- `required int selectedIndex`: The number of the chosen tab.
-- `required ValueChanged<int>? onChanged`: Called with the number of the new tab; null disables all of them.
+- `required int selectedIndex`: The index of the chosen tab.
+- `required ValueChanged<int>? onChanged`: Called with the index of the new tab; null disables all of them.
 - `bool expand = false`: Whether they fill the width.
 - `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
-`NothingTab(…)`
+`NothingTab(…)`: A tab of a `NothingTabBar`.
 
 - `required String label`: Its label.
 - `Widget? icon`: The icon before the label.

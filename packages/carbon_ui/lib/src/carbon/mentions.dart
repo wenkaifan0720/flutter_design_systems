@@ -38,7 +38,7 @@ class CarbonMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs that open a list, and what each list offers.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colour of a mention; null uses blue. It is changed as far as needed to be easy to read.

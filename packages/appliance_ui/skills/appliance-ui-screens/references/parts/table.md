@@ -20,7 +20,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`ApplianceTableColumn(label, …)`
+`ApplianceTableColumn(label, …)`: A column of an `ApplianceTable`.
 
 - `Widget label`: The heading: a `Text`, shown in capitals, or any widget.
 - `bool numeric = false`: Whether it holds numbers, which stand at the end and line up.

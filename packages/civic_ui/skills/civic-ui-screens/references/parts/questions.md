@@ -67,7 +67,7 @@ Says that it is done.
 
 `CivicDatePart`: `day`, `month`, `year`
 
-`CivicErrorSummaryItem(…)`
+`CivicErrorSummaryItem(…)`: An error in a `CivicErrorSummary`.
 
 - `required String text`: The error, in the same words as at the field.
 - `required VoidCallback onPressed`: Called when pressed.

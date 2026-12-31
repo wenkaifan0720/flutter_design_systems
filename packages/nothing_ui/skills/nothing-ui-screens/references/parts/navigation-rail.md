@@ -14,8 +14,8 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 `NothingNavigationRail(…)`
 
 - `required List<NothingDestination> destinations`: The destinations.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 - `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
 - `Widget? header`: What is above the destinations.
 - `Widget? footer`: What is at the bottom.

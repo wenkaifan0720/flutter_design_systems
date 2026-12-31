@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`CarbonDescription(term, description)`
+`CarbonDescription(term, description)`: A term and its description in a `CarbonDescriptionList`.
 
 - `String term`: The term, such as "Author".
 - `String description`: What it is.

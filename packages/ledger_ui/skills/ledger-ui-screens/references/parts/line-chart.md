@@ -30,15 +30,17 @@ A line chart shows how a value rises and falls over time.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
+Has to be true: `days >= 1`; `height == null || height > 0`.
+
 ## Its pieces
 
-`LedgerChartMark(day, text, …)`
+`LedgerChartMark(day, text, …)`: A day on a chart with a text, such as a payday.
 
 - `int day`: The day of the month; in `LedgerMonthBars`, the index of a bar.
 - `String text`: The text.
 - `bool below = false`: Whether the text is below the point.
 
-`LedgerGridLine(value, label)`
+`LedgerGridLine(value, label)`: A line across a chart with its value.
 
 - `double value`: The value at which the line is.
 - `String label`: The text at the end of the line.

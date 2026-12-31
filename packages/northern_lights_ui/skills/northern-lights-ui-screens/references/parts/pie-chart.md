@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 - `int? highlighted`: The slice that is lit while no other is chosen.
 - `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
 - `AuroraChartInteraction interaction = AuroraChartInteraction.tapAndDrag`: Which touches and clicks choose a slice.
-- `ValueChanged<int?>? onActiveSliceChanged`: Called with the number of the chosen slice, or null when none is chosen any more.
+- `ValueChanged<int?>? onActiveSliceChanged`: Called with the index of the chosen slice, or null when none is chosen any more.
 - `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

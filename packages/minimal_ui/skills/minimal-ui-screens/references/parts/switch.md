@@ -20,6 +20,8 @@ A switch turns one setting on or off, at once.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `!showLabel || label != null`.
+
 ## Set reminders
 
 Turn reminders on, then off. The text below says which it is.

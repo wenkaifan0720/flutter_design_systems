@@ -24,13 +24,13 @@ A table sets the same facts of several items side by side.
 
 `AntSize`: `small`, `middle`, `large`
 
-`AntTableColumn(…)`
+`AntTableColumn(…)`: A column of an `AntTable`.
 
 - `required Widget title`: The title.
 - `bool numeric = false`: Whether it has numbers, which are aligned at the end.
 - `double? width`: The width; when null, it depends on the content.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Compare costs
 

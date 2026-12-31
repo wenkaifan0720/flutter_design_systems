@@ -20,6 +20,8 @@ Circular progress shows in a small space that a task is running.
 - `double strokeWidth = 2`: How thick the ring is.
 - `MinimalTone tone = MinimalTone.primary`: Its colour.
 
+Has to be true: `size == null || size > 0`; `strokeWidth > 0`.
+
 ## Its pieces
 
 `MinimalTone`: `neutral`, `primary`, `success`, `warning`, `destructive`

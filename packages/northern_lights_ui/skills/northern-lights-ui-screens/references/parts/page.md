@@ -6,15 +6,9 @@ The whole app, with light and dark mode, page transitions and toasts.
 
 `AuroraApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by name.
 - `String? initialRoute`: The name of the first page.
-- `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
-- `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
 - `String title = ''`: The app's name for the system, such as in the list of open apps.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
@@ -25,18 +19,11 @@ The whole app, with light and dark mode, page transitions and toasts.
 - `AuroraEffects? effects`: The settings of the light in both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const AuroraScrollBehavior()`: How the app's scroll views scroll.
+- As in `WidgetsApp`: `navigatorKey`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `actions`, `restorationScopeId`.
 
-`AuroraApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`AuroraApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `AuroraPageRoute`
 

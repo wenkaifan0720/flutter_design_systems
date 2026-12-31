@@ -20,7 +20,7 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `AntArrivingText.rich(…)`: The `span` so far, with styles and links. Also takes `InlineSpan span`. Without `text`.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Read live captions
 

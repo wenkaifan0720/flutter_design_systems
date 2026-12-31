@@ -21,7 +21,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`NeumorphicButtonSegment<T>(value, …)`
+`NeumorphicButtonSegment<T>(value, …)`: A button of a `NeumorphicSegmentedButton`.
 
 - `T value`: Its value.
 - `required Widget label`: Its label.

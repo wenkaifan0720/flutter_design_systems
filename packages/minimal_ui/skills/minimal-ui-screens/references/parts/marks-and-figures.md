@@ -48,6 +48,8 @@ A count out of a small whole.
 - `bool showPercent = false`: Whether the percentage stands at the end.
 - `String? semanticLabel`: What a screen reader reads; `MinimalLocalizations.countOf` when null.
 
+Has to be true: `total >= 0 && total <= 24`; `value >= 0`.
+
 ## `MinimalFormat`
 
 Money, days and times, in the format of the app's language.

@@ -1,12 +1,28 @@
 ## 5.12.0
 
+### Added
+
+- The skill `carbon-ui-screens` has a page on forms: how to say what is wrong, what shows while it is sent and when that
+  fails, and a whole form to start from.
+
+### Changed
+
+- `CarbonMotion.page` also sets the duration and the curve of a `CarbonPageRoute` and a `CarbonPage`; with
+  `CarbonMotion.off` a new page is there at once. A page took 300 ms to open and 260 ms to close whatever the theme
+  said. It now takes 240 ms, Carbon's `duration-moderate-02`, unless the theme says otherwise.
+- With Reduce Motion a `CarbonPage` fades within 100 ms, as a `CarbonPageRoute` does.
+- A letter in an open `CarbonMenu` goes to the next item that begins with it, as in a `CarbonContextMenu` and a
+  `CarbonMenuBar`.
+
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times.
 - The focus border in a `CarbonCalendar` goes round the whole day, and in a `CarbonMenuBar` round the whole menu. It was
   drawn on the figures and the letters.
 - The menu of a `CarbonSplitButton` marks the row that has the focus with Carbon's focus border, as a `CarbonMenu` does.
+- The list of a `CarbonCombobox` and of a `CarbonTagInput` opens and closes with a movement, as that of a `CarbonSelect`
+  does. It was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 5.11.0
 

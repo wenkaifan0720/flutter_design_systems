@@ -21,6 +21,13 @@ An area chart is a line chart with the space below the line filled.
 - `bool showTableToggle = false`: Whether a button below opens the values as a table.
 - `String? labelHeader`: The title of the table's first column, such as "Month"; null for none.
 
+## Its pieces
+
+`RawChartSeries(…)`: A line, an area or a set of bars in a chart: a name and its points.
+
+- `required String label`: The name, for a legend and a screen reader.
+- `required List<RawChartPoint> points`: The points, in order of their x values.
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Track cumulative spending

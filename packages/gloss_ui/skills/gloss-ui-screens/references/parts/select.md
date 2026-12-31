@@ -29,7 +29,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`GlossSelectItem<T>(…)`
+`GlossSelectItem<T>(…)`: One choice of a `GlossSelect`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its text.

@@ -18,7 +18,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`NeumorphicTimelineStop(…)`
+`NeumorphicTimelineStop(…)`: An event in a `NeumorphicTimeline`.
 
 - `required Widget title`: The title.
 - `Widget? time`: The time, usually a `Text`.

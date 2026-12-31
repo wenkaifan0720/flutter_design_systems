@@ -29,9 +29,11 @@ A range slider sets a lowest and a highest value on one track.
 - `ValueChanged<AntRangeValues>? onChangeStart`: Called when a drag begins.
 - `ValueChanged<AntRangeValues>? onChangeEnd`: Called when a drag ends.
 
+Has to be true: `min < max`.
+
 ## Its pieces
 
-`AntSliderMark(value, label)`
+`AntSliderMark(value, label)`: A label below a value of an `AntSlider`.
 
 - `double value`: The value.
 - `String label`: The label.

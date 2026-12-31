@@ -23,7 +23,7 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`StudioSeries(label, values, …)`
+`StudioSeries(label, values, …)`: A series of values in a chart, with a name.
 
 - `String label`: The name in the legend.
 - `List<double> values`: A value for each step.

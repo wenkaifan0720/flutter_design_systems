@@ -16,9 +16,11 @@ A question in the middle of the screen, shown by LedgerDialog.show.
 - `VoidCallback? onCancelPressed`: Called by the cancel button; null closes the dialog.
 - `List<LedgerDialogAction>? actions`: Buttons in place of the two of `type`, the main one last.
 
+Has to be true: `actions == null || (confirmLabel == null && cancelLabel == null && onConfirmPressed == null && onCancelPressed == null)`.
+
 `LedgerDialog.show(context, …)` gives `Future<bool?>`: Shows a dialog over the page.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 - `required String title`: The title.
 - `String? body`: The text below the title.
 - `List<Widget> children = const []`: What is below the text, such as a field.
@@ -28,7 +30,7 @@ A question in the middle of the screen, shown by LedgerDialog.show.
 
 `LedgerDialog.showActions<T>(context, …)` gives `Future<T?>`: Shows a dialog with `actions` over the page.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 - `required String title`: The title.
 - `required List<LedgerDialogAction> actions`: Buttons in place of the two of `type`, the main one last.
 - `String? body`: The text below the title.
@@ -36,7 +38,7 @@ A question in the middle of the screen, shown by LedgerDialog.show.
 
 ## Its pieces
 
-`LedgerDialogAction(label, …)`
+`LedgerDialogAction(label, …)`: A button of a `LedgerDialog` that has `LedgerDialog.actions`.
 
 - `String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed.

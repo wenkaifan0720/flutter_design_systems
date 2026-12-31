@@ -17,11 +17,11 @@ A toast says that something is done, and goes away by itself.
 - `BuildContext context`: A context inside the app.
 - `String message`: The text of the toast.
 - `String? title`: A title above the text.
-- `ComicTone? tone`
+- `ComicTone? tone`: `tone` is its state, which adds an icon; null for none.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
-- `String? dismissLabel`
+- `String? dismissLabel`: `dismissLabel` is the name of the close button for a screen reader; null takes a text in the app's language.
 
 ## Its pieces
 
@@ -31,7 +31,7 @@ Used with it: [`ComicButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

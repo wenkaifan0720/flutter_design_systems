@@ -21,7 +21,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`AuroraButtonGroupItem(…)`
+`AuroraButtonGroupItem(…)`: A button of an `AuroraButtonGroup`.
 
 - `required String label`: Its label, which a screen reader reads where only the icon is shown.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

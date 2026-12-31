@@ -14,9 +14,13 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `FrostedWorkMark(…)`
 
-- `required RawWorkState state`: The status.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: The size at the normal text size; it grows with the text.
 - `String? semanticLabel`: What a screen reader reads; null reads the status, and an empty text nothing.
+
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
 
 Used with it: [`FrostedButton`](button.md), [`FrostedListTile`](list-row.md).
 

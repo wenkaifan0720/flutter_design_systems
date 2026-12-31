@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`ClayFile(…)`
+`ClayFile(…)`: A file of a `ClayFileDrop`.
 
 - `required String name`: Its name.
 - `required int bytes`: Its size in bytes.

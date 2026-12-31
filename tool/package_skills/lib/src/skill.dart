@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'comments.dart' show firstSentence;
 import 'library.dart';
 import 'look_page.dart';
 import 'workspace.dart';
@@ -149,21 +150,44 @@ Future<Map<String, String>> buildSkill(
       _fill(
         File(p.join(workspace.tool, 'template', 'screens_test.dart.template'))
             .readAsStringSync(),
-        {...page.fields, 'appArgs': page.section('App in the test')},
+        {
+          ...page.fields,
+          'appArgs': switch (page.section('App in the test')) {
+            '' => '',
+            final own => '\n$own',
+          },
+        },
       ),
     ),
     'references/parts.md': _index(page, library, parts, more),
     'references/drawing.md': _drawing(workspace, page, parts),
+    if (page.component.isNotEmpty)
+      'references/components.md': _own(
+        workspace,
+        page,
+        'component',
+        page.component,
+      ),
+    if (page.form.isNotEmpty)
+      'references/form.md': _own(workspace, page, 'form', page.form),
   };
 
-  final standing = {
-    for (final part in parts) ?part.widget?.split('.').first: part.slug,
+  // Where each class is described: on the first page about it.
+  final standing = <String, String>{
     for (final MapEntry(key: group, value: uses) in more.entries)
       for (final name in uses.keys) name.split('.').first: _slug(group),
   };
+  final described = <String, DocsPart>{};
+  for (final part in parts) {
+    if (part.widget case final widget?) {
+      described.putIfAbsent(widget, () => part);
+      standing.putIfAbsent(widget.split('.').first, () => part.slug);
+    }
+  }
   final except = {
     '${page.prefix}Style',
     '${page.prefix}Theme',
+    'RawStyle',
     page.theme,
     page.app,
   };
@@ -176,21 +200,37 @@ Future<Map<String, String>> buildSkill(
         '- [`$widget`]($slug.md) $why',
   ].join('\n');
 
+  List<String> related(Iterable<String> names, {String code = ''}) =>
+      library.related(names, prefix: page.prefix, code: code, except: except);
+
+  // A piece that only an example uses is described where a part takes it.
+  final taken = <String, String>{};
+  for (final MapEntry(key: widget, value: part) in described.entries) {
+    for (final name in related([widget])) {
+      taken.putIfAbsent(name, () => part.slug);
+    }
+  }
+
+  String piece(String name) => switch (library.handedOut(name, page.theme)) {
+    final way? =>
+      '`$name`: ${firstSentence(library[name])} '
+          'The theme has them: `${page.section('Theme')}.$way`.',
+    null => library.describe(name, introduced: true),
+  };
+
   String pieces(Iterable<String> names, String own, {String code = ''}) {
-    final related = library.related(
-      names,
-      prefix: page.prefix,
-      code: code,
-      except: except,
-    );
+    final needed = related(names).toSet();
+    final all = related(names, code: code);
+    String? place(String name) =>
+        standing[name] ?? (needed.contains(name) ? null : taken[name]);
     final elsewhere = [
-      for (final name in related)
-        if (standing[name] case final slug? when slug != own)
+      for (final name in all)
+        if (place(name) case final slug? when slug != own)
           '[`$name`]($slug.md)',
     ];
     final here = [
-      for (final name in related)
-        if (!standing.containsKey(name)) library.describe(name),
+      for (final name in all)
+        if (place(name) == null) piece(name),
     ].where((text) => text.isNotEmpty);
     return [
       if (here.isNotEmpty) '## Its pieces\n\n${here.join('\n\n')}\n\n',
@@ -203,13 +243,18 @@ Future<Map<String, String>> buildSkill(
     if (widget == null) continue;
     final code = part.examples.map((e) => e.$3).join('\n');
     final others = instead(part);
+    final first = described[widget]!;
+    final made = first == part
+        ? '${library.describe(widget, notes: part.notes)}\n\n'
+              '${pieces([widget], part.slug, code: code)}'
+        : 'With the constructors and parameters on the page '
+              '[${first.title}](${first.slug}.md): it is the same component.\n\n';
     files['references/parts/${part.slug}.md'] = _tidy(
       '# ${part.title}: `$widget`\n\n${part.lead}\n\n'
       '${part.use}\n\n'
       '${others.isEmpty ? '' : '**Use instead:**\n\n$others\n\n'}'
       '## How it is made\n\n'
-      '${library.describe(widget, notes: part.notes)}\n\n'
-      '${pieces([widget], part.slug, code: code)}'
+      '$made'
       '${[for (final (heading, text, code) in part.examples) '## $heading\n\n$text\n\n```dart\n$code\n```\n'].join('\n')}',
     );
   }
@@ -223,7 +268,7 @@ Future<Map<String, String>> buildSkill(
   if (page.lists.isNotEmpty) {
     files['references/theme.md'] = _tidy(
       '# Colours, text styles, distances, icons\n\n'
-      '`theme` is `${page.section('Theme')}`.\n\n'
+      '${page.section('Theme').isEmpty ? '' : '`theme` is `${page.section('Theme')}`.\n\n'}'
       '${[for (final MapEntry(key: name, value: reach) in page.lists.entries) '## `$name`: `$reach`\n\n${_values(library.values(name, reach))}\n'].join('\n')}',
     );
   }
@@ -286,6 +331,14 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
         ),
         null => '',
       },
+      'component': page.component.isEmpty
+          ? ''
+          : 'What is pressed, dragged or opened and is missing there you make as '
+                '[references/components.md](references/components.md) says. ',
+      'form': page.form.isEmpty
+          ? ''
+          : 'Read [references/form.md](references/form.md) before you write a page '
+                'whose answers are sent together.\n\n',
     }),
   );
 }
@@ -339,6 +392,30 @@ String _drawing(Workspace workspace, LookPage page, List<DocsPart> parts) {
   );
 }
 
+/// The page of the template called [name]: what every look shares, round the
+/// look's own sections in [own], the last of which is the whole example.
+String _own(
+  Workspace workspace,
+  LookPage page,
+  String name,
+  Map<String, String> own,
+) {
+  const whole = 'One, whole';
+  return _tidy(
+    _fill(
+      File(p.join(workspace.tool, 'template', '$name.md')).readAsStringSync(),
+      {
+        ...page.fields,
+        name: [
+          for (final MapEntry(key: title, value: text) in own.entries)
+            if (title != whole) '## $title\n\n$text',
+        ].join('\n\n'),
+        'whole': own[whole]!,
+      },
+    ),
+  );
+}
+
 /// A row of the table with the look's own names, or null where the look lacks
 /// what the row says to use.
 String? _row(
@@ -358,13 +435,47 @@ String? _row(
         if (widget == null && use) lacks = true;
         return widget == null ? titles[slug]!.toLowerCase() : '`$widget`';
       });
-  final text = [
-    cells.first,
-    named(cells[1], use: true),
-    named(cells.skip(2).join(' | '), use: false),
-  ].join(' | ');
-  return lacks ? null : text;
+  final use = _once(named(cells[1], use: true));
+  final not = named(
+    cells.skip(2).join(' | ').replaceFirst(RegExp(r' \|$'), ''),
+    use: false,
+  );
+  return lacks ? null : '${cells.first} | $use | ${_other(not, use)} |';
 }
+
+/// [use] with a part named once that serves for two: "`Table`; `Table` to sort"
+/// is "`Table`, also to sort".
+String _once(String use) => use.replaceAllMapped(
+  RegExp(r'(`[^`]+`); \1 (?=\w)'),
+  (match) => '${match[1]}, also ',
+);
+
+/// [not] without what is itself the part to [use], where one part serves for
+/// both, and without a part joined to itself.
+String _other(String not, String use) {
+  final all = not.split(RegExp(r'(?:; |, or |, )(?=(?:an? )?`|an? )'));
+  final others = [
+    for (final other in all)
+      if (!namesWhatToUse(other, use)) other,
+  ];
+  return others.length == all.length
+      ? not
+      : others.isEmpty
+      ? '–'
+      : others.join(', ');
+}
+
+/// Whether [other], one of the things not to use, is nothing but the part to
+/// [use], or one part named twice.
+bool namesWhatToUse(String other, String use) {
+  final parts = [for (final match in _named.allMatches(other)) match[0]!];
+  final bare = other.split(': ').first.replaceFirst(RegExp('^an? '), '');
+  return parts.toSet().length < parts.length ||
+      parts.length == 1 && bare == parts.single && use.contains(bare);
+}
+
+/// A class or a function in a row of the table, not a parameter.
+final _named = RegExp(r'`[A-Za-z][\w.<>]*`');
 
 String _index(
   LookPage page,
@@ -375,7 +486,7 @@ String _index(
   final out = StringBuffer(
     '# The parts of ${page.package}\n\n'
     'Find the part, then read its file: how it is made, what each parameter '
-    'does, code that runs.\n',
+    'does and, for most, code that runs.\n',
   );
   for (final MapEntry(key: group, value: uses) in more.entries) {
     out.writeln(
@@ -448,28 +559,26 @@ String _fill(String template, Map<String, String> fields) =>
 String _tidy(String text) =>
     '${text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim()}\n';
 
-/// Loads a look's own fonts with [loader], and Flutter's Roboto for the device's
-/// typeface.
-String _withRoboto(String loader) =>
-    r'''
-() async {
-    await loadFonts();
-    // The words are in the device's typeface. A test has none: Flutter's Roboto
-    // stands in for it.
-    final flutter = Platform.resolvedExecutable
-        .split(RegExp(r'bin[/\\]cache'))
-        .first;
-    final roboto = FontLoader('Roboto');
+/// Flutter's Roboto, for a look in the device's own typeface.
+const _systemFont = r'''
+
+
+  // The words are in the device's typeface. A test has none: Flutter's Roboto
+  // stands in for it, by the names of a phone's and of a Mac's.
+  final flutter = Platform.resolvedExecutable
+      .split(RegExp(r'bin[/\\]cache'))
+      .first;
+  for (final family in ['Roboto', '.AppleSystemUIFont']) {
+    final font = FontLoader(family);
     for (final weight in ['Regular', 'Medium', 'Bold']) {
-      roboto.addFont(
+      font.addFont(
         File('${flutter}bin/cache/artifacts/material_fonts/Roboto-$weight.ttf')
             .readAsBytes()
             .then(ByteData.sublistView),
       );
     }
-    await roboto.load();
-  }'''
-        .replaceFirst('loadFonts', loader);
+    await font.load();
+  }''';
 
 /// The simple values a template takes from a look's page.
 extension on LookPage {
@@ -479,7 +588,8 @@ extension on LookPage {
     'name': name,
     'app': app,
     'width': width,
-    'fonts': systemTypeface ? _withRoboto(fontLoader) : fontLoader,
+    'load': fontLoader,
+    'systemFont': systemTypeface ? _systemFont : '',
     'widgetsImport': exportsWidgets
         ? ''
         : "\nimport 'package:flutter/widgets.dart';",

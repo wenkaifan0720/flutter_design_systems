@@ -604,7 +604,7 @@ class GlossInputGroup extends StatefulWidget {
   /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
   /// Enter.
@@ -955,14 +955,30 @@ class GlossOtpField extends StatelessWidget {
 // select's, over it and under it.
 Widget _panel(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
-  child: GlossSurface(
-    decoration: glossPanelDecoration(
-      GlossTheme.of(context).colors,
-      radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
+  child: glossArrival(
+    RawCombobox.animationOf(context),
+    RawCombobox.sideOf(context) ?? RawPopoverSide.below,
+    GlossSurface(
+      decoration: glossPanelDecoration(
+        GlossTheme.of(context).colors,
+        radius: glossCorner(GlossTheme.of(context), RawCorner.medium),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(glossPanelInset),
+        child: list,
+      ),
     ),
-    child: Padding(padding: const EdgeInsets.all(glossPanelInset), child: list),
   ),
 );
+
+// As the list of a GlossSelect.
+RawMotion _listMotion(BuildContext context) {
+  final spring = GlossTheme.of(context).motion.panelSpring;
+  return RawMotion.spring(
+    dampingRatio: spring.dampingRatio,
+    stiffness: spring.stiffness,
+  );
+}
 
 Widget _nothing(BuildContext context) {
   final theme = GlossTheme.of(context);
@@ -1066,7 +1082,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
   /// The option taken.
   final T? value;
 
-  /// An option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
   /// An option's text; its `toString` when null.
@@ -1218,6 +1234,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
         ),
         optionBuilder: (context, option, states) =>
             GlossOptionRow(label: Text(words(option)), states: states),
+        motion: _listMotion(context),
         surfaceBuilder: _panel,
         emptyBuilder: _nothing,
         debounceDuration: debounceDuration,
@@ -1401,6 +1418,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
           GlossOptionRow(label: Text(words(option)), states: states),
       tagBuilder: (context, value, tag) =>
           _Tag(label: words(value), tag: tag, enabled: enabled),
+      motion: _listMotion(context),
       surfaceBuilder: _panel,
       debounceDuration: debounceDuration,
       loadingBuilder: glossSearching,

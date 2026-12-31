@@ -13,11 +13,7 @@ A file upload takes a file from someone’s device.
 - `String? replaceMessage`: A text over `child` while files are over it, such as that they replace the old ones.
 - `String? semanticLabel`: The name for a screen reader.
 
-## Its pieces
-
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
-Used with it: [`SpectrumButton`](button.md), [`SpectrumIllustratedMessage`](status-view.md), [`SpectrumIllustration`](page.md).
+Used with it: [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md), [`SpectrumIllustratedMessage`](empty-state.md), [`SpectrumIllustration`](page.md).
 
 ## Attach a file
 

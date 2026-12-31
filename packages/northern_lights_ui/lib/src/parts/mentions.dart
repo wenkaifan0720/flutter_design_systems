@@ -50,7 +50,7 @@ class AuroraMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what is offered after each.
+  /// The characters that open a list, such as @, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
   /// The colours of a mention, such as others for people than for commands; null takes the theme's.

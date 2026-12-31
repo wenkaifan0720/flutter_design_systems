@@ -2,11 +2,15 @@
 
 ### Fixed
 
+- The focus ring of a `MinimalSelect` and of a `MinimalChoiceRow` is whole at the bottom. The line at their foot was
+  drawn over it.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of a `MinimalCombobox` and of a `MinimalMultiSelect` opens and closes with a movement, as that of a
+  `MinimalSelect` does. It was there and gone at once.
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
   `MinimalNumberField` go on while the key is held.
-- The focus ring of a `MinimalSelect` and of a `MinimalChoiceRow` is whole at the bottom. The line at their foot was
-  drawn over it.
 
 ## 5.10.0
 

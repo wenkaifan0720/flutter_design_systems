@@ -37,7 +37,7 @@ The whole app, with light and dark mode and toasts.
 - `String? restorationScopeId`: The id for restoring the state of the app.
 - `ScrollBehavior? scrollBehavior`: How scroll views scroll; null has a thin scroll bar on a desktop, and stretches at the ends on Android.
 
-`CyberdeckApp.router(…)`: An app whose pages come from a router, given as `routerConfig` or as `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`CyberdeckApp.router(…)`: An app whose pages come from a router, given as `routerConfig` or as `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `CyberdeckScreen`
 
@@ -86,7 +86,7 @@ Warning stripes above something dangerous.
 
 ## Its pieces
 
-`CyberdeckEffects(…)`
+`CyberdeckEffects(…)`: The decorations of Cyberpunk: all of them with `full`, fewer with `quiet`, and none with `plain`.
 
 - `CyberdeckGrid grid = CyberdeckGrid.on`: The grid behind a `CyberdeckScreen`.
 - `bool frameBrackets = true`: The brackets at the corners of pages, cards, dialogs, fields and buttons with an outline.
@@ -98,3 +98,10 @@ Warning stripes above something dangerous.
 - `CyberdeckStripes stripes = CyberdeckStripes.standard`: The pattern of the warning stripes.
 
 `CyberdeckTagTone`: `neutral`, `info`, `success`, `warning`, `danger`, `fill`
+
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.

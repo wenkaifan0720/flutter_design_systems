@@ -26,7 +26,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`CyberdeckDestination(…)`
+`CyberdeckDestination(…)`: A main page of the app in a `CyberdeckScaffold`, with its icon and its name.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon while the page is chosen; null takes `icon`.

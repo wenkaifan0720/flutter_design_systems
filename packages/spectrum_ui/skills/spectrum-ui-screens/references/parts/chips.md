@@ -27,6 +27,8 @@ Chips are small labels that each turn a filter on or off.
 - `FocusNode? focusNode`: The focus node of a tag that can be pressed; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `onSelected == null || onPressed == null`.
+
 ## Its pieces
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`

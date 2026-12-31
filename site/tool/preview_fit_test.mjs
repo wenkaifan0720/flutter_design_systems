@@ -15,6 +15,8 @@
 //   components (ALSO_JS) in the JavaScript one as well, which the others get.
 // - Nothing it does logs an error, and none has the browser build more than MOST_PROGRAMS shader programs: a first visit waits
 //   for each. An error that comes late is told of the example after.
+// - The first example of each design system also draws all that it draws ahead of time (RawDrawAhead in ui_core), without an error.
+//   The others are held from it (giveFinger): every app draws the same, for some hundred frames.
 //
 // How to run it is in browser_check.mjs. It has two options more:
 //
@@ -23,7 +25,7 @@
 //   --out report.json               every example with what was measured and how long it took
 //   --slow 6                        a computer six times slower (Chrome's own throttling), to find a wait that is too short
 import fs from 'node:fs';
-import {buildOf, errorsOf, examplesOf, lookData, manifests, PATIENCE_MS, start} from './browser_check.mjs';
+import {buildOf, countFrames, errorsOf, examplesOf, giveFinger, lookData, manifests, PATIENCE_MS, start} from './browser_check.mjs';
 
 const {args, asked, base, browser, each, end, fault, takes} = await start({
   widths: {type: 'string', default: 'one'},
@@ -50,8 +52,8 @@ const STILL_MS = 250;
 const OPEN_MS = 1500;
 // What a resting finger opens takes longer.
 const HOLD_MS = 4000;
-// What still moves after so many frames and so long turns without an end. Frosted alone prepares its shaders for 120 frames as a
-// page opens, and one frame can take a slow computer seconds.
+// What still moves after so many frames and so long turns without an end. Frosted alone draws ahead for 150 frames, and one frame can
+// take a slow computer seconds.
 const TURNS_FRAMES = 240;
 const TURNS_MS = 3000;
 // Room kept below an opened part, past what changed on screen.
@@ -171,6 +173,7 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
     await move(url.split('#')[1]);
   }
   await tab.waitForSelector(specimen, {state: 'attached'});
+  await tab.evaluate(() => restFinger());
   let size;
   for (const until = Date.now() + 6000; Date.now() < until;) {
     size = await tab.evaluate(([s, still]) => new Promise(done => {
@@ -374,7 +377,7 @@ async function open(at, item, width, height, top) {
     return false;
   };
   at.opened = item.page;
-  // The app may have prepared its shaders until now, which is none of what opens.
+  // What has turned without an end until now is none of what opens.
   at.turns = false;
   if (item.opens === 'hover') await tab.mouse.move(trigger.x, trigger.y);
   else await tab.mouse.click(trigger.x, trigger.y);
@@ -464,6 +467,15 @@ async function check(at, item) {
   if (programs > MOST_PROGRAMS) wrong.push(`it has the browser build ${programs} shader programs`);
   const need = Math.ceil(own) + 2 * PADDING;
   const found = {need, programs};
+  if (item.ahead) {
+    await show(at, item, width, height);
+    const from = await at.tab.evaluate(() => {
+      liftFinger();
+      return flutterFrames.drawn;
+    });
+    await atRest(at);
+    found.ahead = await at.tab.evaluate(from => flutterFrames.drawn - from, from);
+  }
   if (own >= TALL - 2 * PADDING - 1) {
     found.cut = await cutAt(at, item, width, height);
     if (found.cut.length) wrong.push(`its ${height} px frame cuts ${found.cut.join(', ')}`);
@@ -483,6 +495,7 @@ async function check(at, item) {
 // Each example in its windows, one look after another: a tab loads each look's code once.
 const items = [];
 for (const look of Object.keys(lookData)) {
+  const ahead = new Set();
   for (const page of pages.filter(page => takes(look, page))) {
     const at = frames[page][look] ?? frames[page][''];
     for (const example of examplesOf(page, look)) {
@@ -494,6 +507,7 @@ for (const look of Object.keys(lookData)) {
       for (const js of lookData[look].wasm && ALSO_JS.includes(page) ? [false, true] : [false]) {
         for (const width of widths) {
           items.push({look, page, example, width, frame: at[width][example], tightest: width === first, scrolls: names(scrollsIn), openText, opener, js,
+            ahead: !ahead.has(js) && !!ahead.add(js),
             opens: (opensIn && !names(opensIn)) || names(opensNotIn) ? null : opens});
         }
       }
@@ -532,20 +546,11 @@ await each(items, async (item, at) => {
   for (const what of wrong) fault(where, what);
 }, async () => {
   const tab = await browser.newPage({viewport: {width: 390, height: TALL}});
+  await countFrames(tab);
+  await giveFinger(tab);
   await tab.addInitScript(() => {
     // Flutter then falls back to the JavaScript build.
     if (new URLSearchParams(location.search).has('js')) WebAssembly.validate = () => false;
-    // Flutter asks for a frame as long as anything moves; the check's own are not counted.
-    window.flutterFrames = {waiting: 0, drawn: 0};
-    window.checkFrame = window.requestAnimationFrame.bind(window);
-    window.requestAnimationFrame = draw => {
-      flutterFrames.waiting++;
-      return checkFrame(now => {
-        flutterFrames.waiting--;
-        flutterFrames.drawn++;
-        draw(now);
-      });
-    };
     window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
     WebGL2RenderingContext.prototype.linkProgram = function (program) {

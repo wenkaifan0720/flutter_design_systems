@@ -16,11 +16,11 @@ A status view says what happened to a part of the page and what people can do ab
 
 - `Widget? title`: The title; only `MinimalStatusView.loading` can leave it out, and then says `MinimalLocalizations.loading`.
 
-`MinimalStatusView.error(…)`: A page that failed. Also takes `Widget? message`, `Widget? actionLabel`, `VoidCallback? onAction`.
+`MinimalStatusView.error(…)`: A page that failed. Also takes `Widget? message`, `Widget? actionLabel`, `VoidCallback? onAction`. Needs `title`.
 
-`MinimalStatusView.success(…)`: A page that says that something is done. Also takes `Widget? message`, `Widget? actionLabel`, `VoidCallback? onAction`.
+`MinimalStatusView.success(…)`: A page that says that something is done. Also takes `Widget? message`, `Widget? actionLabel`, `VoidCallback? onAction`. Needs `title`.
 
-`MinimalStatusView.empty(…)`: A page with nothing in it yet. Also takes `Widget? message`, `Widget? icon`, `Widget? actionLabel`, `VoidCallback? onAction`.
+`MinimalStatusView.empty(…)`: A page with nothing in it yet. Also takes `Widget? message`, `Widget? icon`, `Widget? actionLabel`, `VoidCallback? onAction`. Needs `title`.
 
 Used with it: [`MinimalButton`](button.md).
 

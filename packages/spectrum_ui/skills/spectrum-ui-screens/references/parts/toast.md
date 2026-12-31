@@ -27,7 +27,7 @@ A toast says that something is done, and goes away by itself.
 
 `SpectrumToastVariant`: `neutral`, `informative`, `positive`, `negative`
 
-`SpectrumToaster(…)`
+`SpectrumToaster(…)`: Shows the messages of `showSpectrumToast` over the app.
 
 - `required Widget child`: The app.
 
@@ -35,7 +35,7 @@ Used with it: [`SpectrumButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

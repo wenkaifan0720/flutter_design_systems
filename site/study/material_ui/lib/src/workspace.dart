@@ -160,10 +160,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ),
       );
       return _tour(
-        Scaffold(
-          floatingActionButton: phone ? _begin : null,
-          bottomNavigationBar: phone && !opened
-              ? NavigationBar(
+        phone
+            ? PageWithBar(
+                shown: !opened,
+                clearsKeyboard: true,
+                bar: NavigationBar(
                   selectedIndex: places.indexOf(c.place.inBar),
                   onDestinationSelected: (i) => go(places[i]),
                   destinations: [
@@ -184,11 +185,22 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                         ),
                       ),
                   ],
-                )
-              : null,
-          body: phone
-              ? page
-              : Row(
+                ),
+                child: Builder(
+                  builder: (context) => Scaffold(
+                    floatingActionButton: _begin,
+                    floatingActionButtonLocation: _AboveBar(
+                      PageWithBar.overOf(context),
+                    ),
+                    // It has its place at once, and grows there.
+                    floatingActionButtonAnimator:
+                        FloatingActionButtonAnimator.noAnimation,
+                    body: page,
+                  ),
+                ),
+              )
+            : Scaffold(
+                body: Row(
                   children: [
                     StintSide(
                       child: SafeArea(right: false, child: _rail(places)),
@@ -196,7 +208,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
                     Expanded(child: page),
                   ],
                 ),
-        ),
+              ),
       );
     },
   );
@@ -727,4 +739,23 @@ class _Page extends StatelessWidget {
             ],
           );
   }
+}
+
+/// Where the round button of a phone stands: above the bar, also while that is on
+/// its way.
+class _AboveBar extends FloatingActionButtonLocation {
+  const _AboveBar(this.over);
+
+  final double over;
+
+  @override
+  Offset getOffset(ScaffoldPrelayoutGeometry scaffoldGeometry) =>
+      FloatingActionButtonLocation.endFloat.getOffset(scaffoldGeometry) -
+      Offset(0, over);
+
+  @override
+  bool operator ==(Object other) => other is _AboveBar && other.over == over;
+
+  @override
+  int get hashCode => over.hashCode;
 }

@@ -17,8 +17,8 @@ A toast says that something is done, and goes away by itself.
 - `BuildContext context`: A context inside the app.
 - `Widget message`: The text of the toast.
 - `Widget? title`: A title above the text.
-- `FrostedTone tone = FrostedTone.success`
-- `Widget? icon`
+- `FrostedTone tone = FrostedTone.success`: `tone` is what it means, which gives it its colour and its icon.
+- `Widget? icon`: `icon` is shown in place of that icon.
 - `Widget? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
 
@@ -30,7 +30,7 @@ Used with it: [`FrostedButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

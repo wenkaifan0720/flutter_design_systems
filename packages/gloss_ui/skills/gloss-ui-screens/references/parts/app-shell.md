@@ -25,16 +25,20 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`: Where back goes from a destination's first page.
 - `bool hideBarOnPush = true`: Whether a pushed page hides the bottom bar on a phone.
 
-`GlossAppShell.router(…)`: Navigation around `body`, for a router that keeps the pages itself, such as go_router's `StatefulNavigationShell`. Also takes `required Widget body`, `bool showBar = true`. Without `branches`, `navigatorKeys`, `backBehavior`, `hideBarOnPush`.
+Has to be true: `destinations.length == branches.length`.
+
+`GlossAppShell.router(…)`: Navigation around `body`, for a router that keeps the pages itself, such as go_router's `StatefulNavigationShell`. Also takes `required Widget body`, `bool showBar = true`. Needs `selectedIndex`, `onDestinationSelected`. Without `branches`, `navigatorKeys`, `backBehavior`, `hideBarOnPush`.
 
 ## Its pieces
 
-`GlossDestination(…)`
+`GlossDestination(…)`: One of an app's main pages, for `GlossAppShell`, `GlossNavigationBar`, `GlossNavigationRail` and `GlossSidebar`.
 
 - `required Widget icon`: The icon; an `Icon` takes the bar's size and colour.
 - `required Widget label`: Its name.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.
 - `Widget? selectedIcon`: The icon while it is selected; `icon` when null.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`GlossBrand`](page.md), [`GlossScreen`](page.md), [`GlossTopBar`](app-bar.md).
 

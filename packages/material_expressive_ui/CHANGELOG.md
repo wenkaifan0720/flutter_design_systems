@@ -2,13 +2,17 @@
 
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
-  `ExpressiveNumberField` go on while the key is held.
 - The list of an `ExpressiveSelect` shows which option has the focus when a key opens it after a click. On a page
   without buttons it showed none until the next key.
 - Enter or Escape in the list of an `ExpressiveCombobox` goes back to its field at once, with the caret where it was. The
   field lost its colour for a moment, and then all of its text was selected.
+- A click takes all of the focus away that a control shows. The ring went, but the tint of the focus stayed until the
+  focus moved on.
+- The list of an `ExpressiveMultiSelect` opens and closes with a movement, as that of an `ExpressiveCombobox` does. It
+  was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
+  `ExpressiveNumberField` go on while the key is held.
 
 ## 5.8.0
 

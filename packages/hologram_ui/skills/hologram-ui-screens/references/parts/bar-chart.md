@@ -29,7 +29,7 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`HologramChartSeries(label, values, …)`
+`HologramChartSeries(label, values, …)`: A series of values in a chart, with a name.
 
 - `String label`: The name.
 - `List<double?> values`: The values, one for each label; null leaves a gap.

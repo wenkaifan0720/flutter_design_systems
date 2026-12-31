@@ -32,7 +32,8 @@ class PolariscopeWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// The width and height. It grows with the user's text size.

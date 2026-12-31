@@ -47,10 +47,10 @@ class GlossSoundBars extends StatelessWidget {
   /// How loud it is over its length, each 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How far it has played.
   final Duration position;
 
-  /// The whole length.
+  /// How long the whole message is.
   final Duration duration;
 
   /// Called with the place to play from; null doesn't allow moving through it.
@@ -59,8 +59,8 @@ class GlossSoundBars extends StatelessWidget {
   /// How loud it is now, while recording.
   final double? level;
 
-  /// The name for a screen reader; ui_core's words for a voice message or a
-  /// recording when null.
+  /// The name for a screen reader; "Voice message" or "Recording" in the app's
+  /// language when null.
   final String? semanticLabel;
 
   /// Its style, over [GlossThemeData.soundBarsStyle]: `fill` is the background,

@@ -11,17 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`StreamlineNavigationRail(…)`
-
-- `required List<StreamlineDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the selected destination.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination the user pressed; null disables them.
-- `bool extended = false`: Whether it is a sidebar, with the names beside the icons.
-- `Widget? header`: What stands above the destinations in a sidebar, as the app's name.
-- `Widget? action`: A button above the destinations, as a `StreamlineFloatingActionButton`.
-- `Widget? footer`: What stands at the bottom of a sidebar.
-
-Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

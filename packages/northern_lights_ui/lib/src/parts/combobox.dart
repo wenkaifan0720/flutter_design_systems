@@ -152,9 +152,12 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
         chosen: option == value,
         style: menuStyle,
       ),
+      motion: auroraOpeningMotion,
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: AuroraMenuPanel(
+          animation: RawCombobox.animationOf(context),
+          above: RawCombobox.sideOf(context) == RawPopoverSide.above,
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.all(5),

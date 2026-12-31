@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`ApplianceTourStep(…)`
+`ApplianceTourStep(…)`: A step of an `ApplianceTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; null for none.
 - `required String title`: The title, which a screen reader reads with the place of the step.

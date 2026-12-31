@@ -27,18 +27,20 @@ A menu is a list of commands or choices that opens from a button.
 - `double? textStart`: Where the text of the rows starts, from the edge of the menu, so that it lines up with the text of a field; null keeps the usual place.
 - `bool modal = true`: Whether the menu takes the focus and a press outside only closes it.
 
+Has to be true: `(groups == null) != (entries == null)`; `(child == null) != (builder == null)`.
+
 ## Its pieces
 
-`ExpressiveMenuController()`
+`ExpressiveMenuController()`: Opens and closes an `ExpressiveMenu` or an `ExpressivePopover`.
 
-`ExpressiveMenuGroup(entries, …)`
+`ExpressiveMenuGroup(entries, …)`: Rows of a menu that belong together, with an optional `label` above them.
 
 - `List<ExpressiveMenuEntry> entries`: The rows, in order.
 - `Widget? label`: The label above the rows.
 
 `ExpressiveMenuPosition`: `below`, `above`, `start`, `end`
 
-`ExpressiveMenuRadioItem(label, …)`
+`ExpressiveMenuRadioItem(label, …)`: One of several options, of which one is chosen.
 
 - `Widget label`: The label.
 - `required bool selected`: Whether it is the chosen one.

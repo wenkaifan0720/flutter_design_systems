@@ -28,6 +28,8 @@ A multi-select is a field that holds several answers from a list.
 - `String? errorText`: The error text under it.
 - `String? helperText`: The help text under it.
 
+Has to be true: `(maxTags ?? 1) > 0`.
+
 ## Tag a draft
 
 Add Home or Travel to the draft, then remove one again. The list below shows what is left.

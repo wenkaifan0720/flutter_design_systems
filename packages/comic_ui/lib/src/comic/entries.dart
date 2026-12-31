@@ -1042,37 +1042,16 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
   // The option under the pointer: Flutter's RawRadio shows hover only while the highlight mode is traditional, and a
   // Comic option shows it whatever the mode, as its pressable did.
   T? _over;
-  // Whether the focused option shows its focus: Flutter's RawRadio shows it whenever the highlight mode is
-  // traditional, after a mouse click too; ui_core's word hides it after a pointer's press, as a pressable's.
-  // Made with the group, not at its first focus: it hears which input came last from then on, the key that brings the
-  // focus too. Made at the first focus, it missed that key, and after a pointer's press the first option the keys
-  // reached did not pop.
-  late final RawFocusShown _focus;
-
-  @override
-  void initState() {
-    super.initState();
-    _focus = RawFocusShown((_) {
-      if (mounted) setState(() {});
-    });
-  }
 
   @override
   void dispose() {
-    _focus.dispose();
     for (final node in _nodes.values) {
       node.dispose();
     }
     super.dispose();
   }
 
-  FocusNode _node(T value) {
-    if (_nodes[value] case final node?) return node;
-    return _nodes[value] = FocusNode()..addListener(_focusMoved);
-  }
-
-  void _focusMoved() =>
-      _focus.onFocusChange(_nodes.values.any((node) => node.hasFocus));
+  FocusNode _node(T value) => _nodes[value] ??= FocusNode();
 
   void _choose(T? value) {
     final onChanged = widget.onChanged;
@@ -1164,15 +1143,12 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
     bool enabled,
     WidgetStateProperty<Color?>? overlay,
   ) => MergeSemantics(
-    child: RawRadio<T>(
+    child: RawRadioButton<T>(
       value: o.value,
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      toggleable: false,
       focusNode: _node(o.value),
-      autofocus: false,
       groupRegistry: registry,
       enabled: enabled,
-      builder: (context, radio) => Semantics(
+      builder: (context, radio, radioStates) => Semantics(
         label: o.label,
         hint: o.note ?? comicTextOf(o.noteWidget),
         // An option of a group in error says it is invalid.
@@ -1192,9 +1168,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                 behavior: HitTestBehavior.opaque,
                 child: ComicPressMarks(
                   states: {
-                    // The keys' pop shows after a key only, as a pressable's does.
-                    for (final s in radio.states)
-                      if (s != WidgetState.focused || _focus.value) s,
+                    ...radioStates,
                     if (_over == o.value && enabled) WidgetState.hovered,
                     if (radio.downPosition != null) WidgetState.pressed,
                     if (comicFieldInError(context)) WidgetState.error,

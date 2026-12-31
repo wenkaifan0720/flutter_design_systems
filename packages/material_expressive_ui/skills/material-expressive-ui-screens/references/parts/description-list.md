@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`ExpressiveDescriptionItem(term, value)`
+`ExpressiveDescriptionItem(term, value)`: A term and its value, in an `ExpressiveDescriptionList`.
 
 - `Widget term`: The term.
 - `Widget value`: The value.

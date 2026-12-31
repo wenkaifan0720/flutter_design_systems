@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`LacquerSegment<T>(…)`
+`LacquerSegment<T>(…)`: An option of a `LacquerSegmentedButton` or a `LacquerTabBar`.
 
 - `required T value`: What it stands for.
 - `required Widget label`: Its text.

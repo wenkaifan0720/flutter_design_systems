@@ -25,7 +25,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`AuroraSegment<T>(…)`
+`AuroraSegment<T>(…)`: A segment of an `AuroraSegmentedButton` or an option of an `AuroraToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

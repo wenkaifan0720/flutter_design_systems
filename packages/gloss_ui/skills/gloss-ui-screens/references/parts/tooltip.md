@@ -17,6 +17,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `InlineSpan? richMessage`: Text in several styles, in place of `message`.
 - `required Widget child`: What it explains.
 
+Has to be true: `(message == null) != (richMessage == null)`.
+
 Used with it: [`GlossButton`](button.md).
 
 ## Explain a bookmark

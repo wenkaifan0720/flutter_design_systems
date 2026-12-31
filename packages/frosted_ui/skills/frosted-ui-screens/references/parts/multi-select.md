@@ -22,7 +22,7 @@ A multi-select is a field that holds several answers from a list.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for a query, instead of filtering `options`.
 - `Duration? debounceDuration`: How long to wait after the last key before `search` is called; null calls it at every change.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null for all.
-- `String Function(T) displayStringForOption = _plain`: The label of a value.
+- `String Function(T) displayStringForOption`: The label of a value.
 - `T? Function(String)? onCreate`: Makes a value of a typed text; null allows only `options`.
 - `int? maxTags`: How many values there can be.
 - `String? hintText`: The hint in the empty field.
@@ -34,6 +34,8 @@ A multi-select is a field that holds several answers from a list.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `double maxListHeight = 300`: The greatest height of the list, before it scrolls.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `labelText != null || label != null`.
 
 ## Tag a draft
 

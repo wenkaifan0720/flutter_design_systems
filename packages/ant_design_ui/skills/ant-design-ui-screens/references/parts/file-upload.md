@@ -17,7 +17,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`AntUploadFile(…)`
+`AntUploadFile(…)`: A file of an `AntUploadList` or an `AntUploadPictures`.
 
 - `required String name`: The name.
 - `AntUploadStatus status = AntUploadStatus.done`: The status, which sets the mark.

@@ -22,7 +22,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`ExpressiveChosenFile(name, …)`
+`ExpressiveChosenFile(name, …)`: A file that was chosen.
 
 - `String name`: The name of the file.
 - `Widget? detail`: A second line, such as its size; null for none.

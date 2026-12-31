@@ -20,9 +20,11 @@ A segmented control is a row of short options, one of which is always on.
 - `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `segments.length >= 2`.
+
 ## Its pieces
 
-`ApplianceSegment<T>(…)`
+`ApplianceSegment<T>(…)`: A button of an `ApplianceSegmentedButton`, or a tab of an `ApplianceTabBar`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label: a `Text` or any widget.

@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`StreamlineMenuEntry(…)`
+`StreamlineMenuEntry(…)`: One entry of a `StreamlineMenu`: an action, or a line between groups.
 
 - `required String label`: Its text.
 - `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.

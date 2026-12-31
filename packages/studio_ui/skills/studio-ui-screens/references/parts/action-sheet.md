@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `required List<StudioSheetAction<T>> actions`: The actions to choose from.
 - `String? message`: A text below the title.
 - `String cancelLabel = 'Cancel'`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window that is at least `dialogFrom` wide it stands in the middle.
 
 ## Its pieces
 
-`StudioSheetAction<T>(…)`
+`StudioSheetAction<T>(…)`: An action of `showStudioActionSheet`.
 
 - `required Widget label`: The label.
 - `required T value`: The value that choosing it gives.

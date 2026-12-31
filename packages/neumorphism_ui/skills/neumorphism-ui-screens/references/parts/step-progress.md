@@ -19,6 +19,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required Widget name`: The name of the current step.
 - `Widget? phase`: A second text with the name; null shows the place, such as "Step 2 of 4".
 
+Has to be true: `count > 0`; `currentStep >= 0 && currentStep <= count`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Review an order

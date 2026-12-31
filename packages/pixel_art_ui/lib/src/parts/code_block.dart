@@ -82,10 +82,11 @@ class PixelCodeBlock extends StatelessWidget {
   /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's label; ui_core's when null.
+  /// The label of the copy button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's label just after copying; ui_core's when null.
+  /// The label of the copy button just after copying; "Copied" in the app's
+  /// language when null.
   final String? copiedLabel;
 
   /// Its style, over [PixelThemeData.codeBlockStyle].

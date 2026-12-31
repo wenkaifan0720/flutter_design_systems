@@ -19,25 +19,29 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: Something before the title; when null, the back or close button.
 - `List<Widget> actions = const <Widget>[]`: The buttons at the end.
 - `List<ExpressiveMenuEntry> overflow = const <ExpressiveMenuEntry>[]`: More entries for the menu.
-- `bool large = false`
+- `bool large = false`: With `large` it is an `ExpressiveAppBarSize.large` one.
 - `ExpressiveAppBarSize? size`: The size.
 - `bool centered = false`: Whether the title is in the middle.
 - `bool collapsing = false`: Whether a medium or large bar gets small when the page scrolls.
 - `ExpressiveAppBarScroll? scroll`: How far the page has scrolled; when null, it comes from the `ExpressiveScaffold`.
 
+Has to be true: `!collapsing || large || (size != null && size != .small)`.
+
 `ExpressiveAppBar.search(…)`: A bar with a search bar in place of the title. Also takes `required ExpressiveSearchBar search`. Without `title`, `subtitle`, `large`, `size`, `centered`, `collapsing`.
 
 ## Its pieces
 
-`ExpressiveAppBarScroll(…)`
+`ExpressiveAppBarScroll(…)`: How far a page has scrolled below its app bar.
 
 - `double heightOffset = 0`: How much smaller the bar is: 0, or a negative number.
 - `double contentOffset = 0`: How far the page has scrolled: 0, or a negative number.
 - `bool overlay = false`: Whether the page begins behind the bar, which then has no background until the page scrolls.
 
+Has to be true: `heightOffset <= 0`.
+
 `ExpressiveAppBarSize`: `small`, `medium`, `large`
 
-`ExpressiveSearchBar(…)`
+`ExpressiveSearchBar(…)`: A search bar that opens a search page over the whole screen when it is pressed.
 
 - `TextEditingController? controller`: The controller of the text; null creates one.
 - `String? hintText`: Shown while it is empty; "Search" when null.

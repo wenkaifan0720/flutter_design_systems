@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`LedgerTimelineEntry(…)`
+`LedgerTimelineEntry(…)`: An entry of a `LedgerTimeline`.
 
 - `required String when`: When it was, as text.
 - `required String title`: What happened.

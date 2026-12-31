@@ -23,11 +23,9 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
 `AntStatus`: `neutral`, `processing`, `success`, `warning`, `error`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Retry a file list
 

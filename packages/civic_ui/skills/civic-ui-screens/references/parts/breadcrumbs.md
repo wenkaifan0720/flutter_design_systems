@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`CivicBreadcrumb(…)`
+`CivicBreadcrumb(…)`: A page in a `CivicBreadcrumbs`.
 
 - `required String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`.

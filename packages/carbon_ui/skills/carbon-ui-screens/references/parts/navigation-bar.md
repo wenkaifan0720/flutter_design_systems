@@ -20,7 +20,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`CarbonDestination(…)`
+`CarbonDestination(…)`: One of the main pages in an app's navigation.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its label.

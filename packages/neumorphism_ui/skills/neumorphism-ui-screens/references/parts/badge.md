@@ -18,6 +18,8 @@ A count badge shows a small number beside a name or a symbol.
 - `int max = 99`: The largest number that it shows; a larger one becomes this number with a plus sign.
 - `Widget? child`: What it marks; null shows the badge on its own.
 
+Has to be true: `count >= 0`; `max > 0`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Read messages

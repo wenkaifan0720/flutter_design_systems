@@ -18,6 +18,8 @@ Circular progress shows in a small space that a task is running.
 - `Color? color`: Its colour; null takes `CyberdeckColors.fill` in dark mode and `CyberdeckColors.fillEdge` in light mode.
 - `String? semanticLabel`: The name for a screen reader; null says that it is loading, in the app's language.
 
+Has to be true: `size > 0`.
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Sync a folder

@@ -19,6 +19,8 @@ An avatar group shows several people in little room.
 - `double size = 32`: The size of an avatar.
 - `String? semanticLabel`: The name for a screen reader; null reads the first names.
 
+Has to be true: `max > 0`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Invite a reviewer

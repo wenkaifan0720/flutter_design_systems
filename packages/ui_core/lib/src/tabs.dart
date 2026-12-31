@@ -29,7 +29,9 @@ import 'tap_target.dart';
 ///
 /// {@category Navigation & shell}
 class RawTabController extends ChangeNotifier {
-  /// A controller for [length] tabs, with the tab at [initialIndex] selected.
+  /// A controller for [length] tabs. [initialIndex] is the tab that is selected
+  /// at first. [vsync] is usually `this`, a [State] with a
+  /// [SingleTickerProviderStateMixin].
   RawTabController({
     required this.length,
     int initialIndex = 0,

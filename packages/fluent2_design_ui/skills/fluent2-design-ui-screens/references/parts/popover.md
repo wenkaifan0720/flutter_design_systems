@@ -31,6 +31,10 @@ A popover is a small panel beside the thing that opened it.
 
 `Fluent2FlyoutSize`: `small`, `medium`, `large`
 
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`Fluent2Button`](button.md).
 
 ## Read sharing details

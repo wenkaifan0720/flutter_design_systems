@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`PolariscopeMenuEntry(…)`
+`PolariscopeMenuEntry(…)`: An entry of a `PolariscopeMenuBar`, a `PolariscopeMenu` or a `PolariscopeContextMenu`.
 
 - `required String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which stays its name for a screen reader.
@@ -33,6 +33,16 @@ A menu is a list of commands or choices that opens from a button.
 - `bool isDestructiveAction = false`: Whether the action destroys something, such as deleting.
 
 `PolariscopeMenuEntry.divider(…)`: A line between two groups of entries. Without `label`, `labelWidget`, `onPressed`, `children`, `icon`, `checked`, `shortcut`, `isDestructiveAction`.
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
 
 Used with it: [`PolariscopeButton`](button.md).
 

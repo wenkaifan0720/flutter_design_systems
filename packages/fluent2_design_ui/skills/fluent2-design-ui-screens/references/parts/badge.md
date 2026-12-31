@@ -23,6 +23,8 @@ A count badge shows a small number beside a name or a symbol.
 - `Fluent2BadgeSize size = Fluent2BadgeSize.medium`: The size.
 - `Fluent2BadgeShape shape = Fluent2BadgeShape.circular`: The corners.
 
+Has to be true: `count >= 0`; `overflowCount > 0`.
+
 `Fluent2Badge.dot(…)`: A small dot that says only that there is something new. Without `count`, `overflowCount`, `showZero`, `size`.
 
 ## Its pieces

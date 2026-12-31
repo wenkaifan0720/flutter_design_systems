@@ -18,6 +18,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `ValueChanged<int>? onChanged`: Called with the index of a page the user chooses; null for dots that can't be pressed.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `pageCount >= 0`; `pageCount == 0 || (page >= 0 && page < pageCount)`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

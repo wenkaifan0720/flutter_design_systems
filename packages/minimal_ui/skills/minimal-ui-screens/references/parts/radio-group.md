@@ -25,7 +25,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`MinimalRadioOption<T>(…)`
+`MinimalRadioOption<T>(…)`: An option of a `MinimalRadioGroup`.
 
 - `required T value`: Its value.
 - `required Widget label`: The label.

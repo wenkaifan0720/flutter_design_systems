@@ -19,7 +19,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`CivicNavigationDestination(…)`
+`CivicNavigationDestination(…)`: An item of a `CivicNavigationBar`, a `CivicSideNavigation` or a `CivicAppShell`.
 
 - `required Widget icon`: The icon.
 - `required String label`: The label.

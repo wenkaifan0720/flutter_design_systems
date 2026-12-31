@@ -19,13 +19,15 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`MinimalButtonGroupItem(…)`
+`MinimalButtonGroupItem(…)`: One button of a `MinimalButtonGroup`.
 
 - `Widget? label`: The label.
 - `Widget? icon`: The icon.
 - `VoidCallback? onPressed`: Called when pressed; null disables this button.
 - `String? semanticLabel`: The name for a screen reader, for a button with only an icon.
 - `bool iconTrails = false`: Whether the icon comes after the label, as in "Next".
+
+Has to be true: `label != null || (icon != null && semanticLabel != null)`.
 
 ## Adjust zoom
 

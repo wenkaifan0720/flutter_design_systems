@@ -21,6 +21,14 @@ A popover is a small panel beside the thing that opened it.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The side of the button that the panel keeps to.
 - `double width = 288`: The width.
 
+Has to be true: `width > 0`.
+
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Read sharing details

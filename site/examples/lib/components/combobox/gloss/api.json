@@ -3,8 +3,6 @@
   "parameters": [
     "labelText",
     "options",
-    {
-      "onSelected": "Called with the option the user chose."
-    }
+    "onSelected"
   ]
 }

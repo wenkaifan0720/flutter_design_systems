@@ -20,11 +20,13 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`WeTableColumn(…)`
+`WeTableColumn(…)`: A column of a `WeTable`.
 
 - `required Widget label`: The heading.
 - `bool numeric = false`: Whether it has numbers.
 - `double flex = 1`: The share of the space that is left when every column has the width of its longest cell.
+
+Has to be true: `flex > 0`.
 
 Used with it: [`WeButton`](button.md), [`WeListGroup`](grouped-list.md).
 

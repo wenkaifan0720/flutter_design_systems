@@ -420,6 +420,8 @@ class RetroDesktopSheet extends StatelessWidget {
 }
 
 /// Opens a [RetroDesktopSheet] at the [edge] of the screen, and returns what it was closed with.
+///
+/// [icon] is before the title.
 Future<T?> showRetroDesktopSheet<T>(
   BuildContext context, {
   required String title,

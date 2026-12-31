@@ -18,21 +18,13 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`StudioMenuBarMenu(label, items, …)`
+`StudioMenuBarMenu(label, items, …)`: One menu of a `StudioMenuBar`.
 
 - `Widget label`: The title: a `Text` or any widget.
 - `List<StudioMenuItem> items`: The actions, in order.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
-`StudioMenuItem(…)`
-
-- `required Widget label`: The label: a `Text` or any widget.
-- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `String? semanticLabel`: The name for a screen reader and for finding it by typing; null uses the text of `label`.
-- `bool? checked`: Whether it is the current choice, with a light at its end that is on or off.
-- `String? shortcut`: The keyboard shortcut to show at the end, as `⌘ R`.
-- `bool isDestructiveAction = false`: Whether it destroys something; its label is then in the danger colour.
+Used with it: [`StudioMenuItem`](split-button.md).
 
 ## Run an editing command
 

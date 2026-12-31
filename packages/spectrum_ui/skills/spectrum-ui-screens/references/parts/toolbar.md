@@ -22,7 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`SpectrumToolbarDivider(…)`
+`SpectrumToolbarDivider(…)`: A line between two groups of buttons in a `SpectrumToolbar`.
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar, not that of the line.
 

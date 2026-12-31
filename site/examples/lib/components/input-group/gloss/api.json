@@ -3,9 +3,7 @@
   "parameters": [
     "labelText",
     "suffixText",
-    {
-      "onChanged": "Called with the text when it changes."
-    },
+    "onChanged",
     "keyboardType"
   ]
 }

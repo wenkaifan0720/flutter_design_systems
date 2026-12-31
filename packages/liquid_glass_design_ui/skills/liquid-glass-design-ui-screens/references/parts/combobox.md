@@ -17,7 +17,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `required Iterable<T> options`: What the list offers.
 - `T? value`: The chosen option.
 - `ValueChanged<T>? onSelected`: Called with the option taken; null: it can't be used, and is faint.
-- `String Function(T) labelOf = _words`: An option's words, in the field and in the list.
+- `String Function(T) labelOf`: An option's words, in the field and in the list.
 - `Widget? Function(T)? iconOf`: A small mark before an option's words in the list; null: none.
 - `String? hintText`: Shown while it is empty.
 - `bool requireSelection = false`: Whether only an option can be in the field: another text goes back to the chosen option when the user leaves the field.

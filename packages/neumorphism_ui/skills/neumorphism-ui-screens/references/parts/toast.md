@@ -17,19 +17,21 @@ A toast says that something is done, and goes away by itself.
 - `BuildContext context`: A context inside the app.
 - `required String message`: The text of the toast.
 - `String? title`: A title above the text.
-- `NeumorphicTone tone = NeumorphicTone.info`
+- `NeumorphicTone tone = NeumorphicTone.info`: `tone` is what the message means, which decides its icon.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onAction`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
-- `double bottom = 0`
-- `String? dismissLabel`
+- `double bottom = 0`: `bottom` is how much higher it is than usual, to stay clear of a bar at the bottom.
+- `String? dismissLabel`: `dismissLabel` is the name of the close button for a screen reader; null takes a text in the app's language.
 
 ## Its pieces
 
-`NeumorphicToaster(…)`
+`NeumorphicToaster(…)`: Shows snack bars over `child`: short messages at the bottom of the screen.
 
 - `required Widget child`: The app.
 - `int maxVisible = 3`: How many are visible at once; the others wait.
+
+Has to be true: `maxVisible >= 1`.
 
 `NeumorphicTone`: `info`, `success`, `warning`, `danger`
 
@@ -37,7 +39,7 @@ Used with it: [`NeumorphicButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';

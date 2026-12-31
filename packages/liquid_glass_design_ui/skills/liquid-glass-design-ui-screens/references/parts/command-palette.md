@@ -18,11 +18,11 @@ A command palette finds a command by its name and runs it.
 - `String? hintText`: The hint in the empty search field.
 - `String? emptyText`: The text when nothing is found.
 - `String? semanticLabel`: The name of the palette for a screen reader.
-- `Brightness? brightness`
+- `Brightness? brightness`: `brightness` is light or dark glass; the platform's when null.
 
 ## Its pieces
 
-`GlassCommand(…)`
+`GlassCommand(…)`: One command of a `GlassCommandPalette`.
 
 - `required String label`: What it says, and what a screen reader says.
 - `Widget? icon`: Comes before the `label`.
@@ -32,7 +32,7 @@ A command palette finds a command by its name and runs it.
 - `required VoidCallback? onPressed`: Called when it is chosen.
 - `bool isDestructiveAction = false`: Whether it destroys something: it is red.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Find a note command
 

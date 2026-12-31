@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`AntDropdownItem(…)`
+`AntDropdownItem(…)`: An entry of an `AntDropdown`: an action, a menu of its own, a title or a line.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.
@@ -37,7 +37,15 @@ A menu is a list of commands or choices that opens from a button.
 
 `AntDropdownItem.divider(…)`: A line between two groups of actions. Without `label`, `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
 
-Used with it: [`AntButton`](icon-button.md).
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+Used with it: [`AntButton`](button.md).
 
 ## Choose a sort order
 

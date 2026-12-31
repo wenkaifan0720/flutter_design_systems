@@ -18,7 +18,7 @@ Pull to refresh loads a list again when people pull it down from the top.
 - `String? releaseText`: The text once letting go refreshes the list; `pullText` when null.
 - `String? refreshLabel`: The name of the action for a screen reader; in the app's language when null.
 
-Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
+Used with it: [`AntButton`](button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 
 ## Update the board
 

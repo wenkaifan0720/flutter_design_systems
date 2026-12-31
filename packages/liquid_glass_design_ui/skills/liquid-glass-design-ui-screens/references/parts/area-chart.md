@@ -10,37 +10,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## How it is made
 
-`GlassLineChart(…)`
-
-- `required String semanticLabel`: What the chart shows ("Sales by month"), said first by a screen reader.
-- `required List<GlassChartSeries> series`: The values.
-- `List<String>? categories`: The categories along x, one value each; null: the series' x, numbers.
-- `bool showArea = false`: Whether the area under the line is filled, as AreaMark fills it.
-- `bool showSymbols = false`: Whether each value is marked, each series with its own symbol.
-- `bool includesZero = true`: Whether the value axis reaches 0.
-- `RawChartValueFormat? valueFormat`: How the values are written; null: as the user's language writes numbers.
-- `RawChartFormat? formatX`: How x's numbers are written; null: the reader's numbers, or the categories.
-- `ValueChanged<int?>? onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
-- `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
-- `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a value.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-
-## Its pieces
-
-`GlassChartCallout(…)`
-
-- `required String title`: What was picked ("Wed").
-- `required String value`: Its value ("6,100 steps").
-- `Brightness? brightness`: Light or dark; null follows the platform.
-
-`GlassChartSeries(…)`
-
-- `required String label`: Its name ("Steps"), in the legend and said by a screen reader.
-- `required List<double?> values`: Its values in order; null leaves a gap.
-- `List<double>? x`: Where each value stands along x, for a chart of numbers; null: on the chart's categories, or 0, 1, 2 … in order.
-- `Color? color`: Its colour; null: the next of the system's (blue, green, orange, purple, red).
-
-Used with it: [`GlassButton`](icon-button.md).
+With the constructors and parameters on the page [Line chart](line-chart.md): it is the same component.
 
 ## Track cumulative spending
 

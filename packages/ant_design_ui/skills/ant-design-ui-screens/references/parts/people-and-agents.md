@@ -22,6 +22,8 @@ The field where someone writes to a person or an agent.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; `hintText` when null.
 
+Has to be true: `onStop == null || stopLabel != null`.
+
 ## `AntContextMenu`
 
 Commands on a right click or a long press.
@@ -34,7 +36,7 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`AntDropdownItem(…)`
+`AntDropdownItem(…)`: An entry of an `AntDropdown`: an action, a menu of its own, a title or a line.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.

@@ -2,10 +2,13 @@
 
 ### Added
 
-- `held_keys.dart` with `testHeldKeys` checks that a button, a switch or a row acts once however long Space or Enter is
-  held, and that a number field, a slider or a button that repeats on purpose goes on. It needs ui_core 3.25.0.
 - `enter_in_field.dart` with `testEnterKeepsField` checks that a combobox or a tag input keeps the focus and the
   keyboard after Enter.
+- `click_focus.dart` with `testClickHidesFocus` checks that Tab shows the focus on a control and that a click takes all
+  of it away.
+- `testClosing` has `moves`: with it each part has to open with a movement too, for a design system whose menus move.
+- `held_keys.dart` with `testHeldKeys` checks that a button, a switch or a row acts once however long Space or Enter is
+  held, and that a number field, a slider or a button that repeats on purpose goes on. It needs ui_core 3.25.0.
 
 ## 2.14.0
 

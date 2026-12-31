@@ -8,8 +8,8 @@
 // graphics card no time to start any.
 //
 // The window is 1440 × 900. The previews load as they come into sight, so each is scrolled to and waited for until its app is
-// there, and then watched for a while: the errors looked for come as an app starts, takes the focus and builds its first
-// frames. A page also fails
+// there, and then watched until all of them are at rest, or for a while where one moves on: the errors looked for come as an
+// app starts, takes the focus and builds its first frames. A page also fails
 //
 // - with a preview that has the browser build more than MOST_PROGRAMS shader programs as it starts: a first visit waits for
 //   each, with the page held, up to a tenth of a second at a time;
@@ -17,24 +17,26 @@
 //   for too many.
 //
 // How to run it is in browser_check.mjs. The page called stint is Stint.
-import {errorsOf, examplesOf, lookData, manifests, start} from './browser_check.mjs';
+import {countFrames, errorsOf, examplesOf, giveFinger, lookData, manifests, start} from './browser_check.mjs';
 
-const {args, asked, base, browser, each, end, fault, looks} = await start({
+const {args, asked, base, browser, each, end, fault, looks, takes, wanted} = await start({
   every: {type: 'boolean', default: false},
   presets: {type: 'boolean', default: false},
 });
 const LOAD_MS = 60000;
-// How long a started preview is watched: its first frames, and the focus it asks for as it starts.
+// How long a started preview that doesn't come to rest is watched: its first frames, and the focus it asks for as it starts. One is at
+// rest that has drawn nothing for so many of the browser's frames, with no file on its way: the longest that any on 113 pages of Frosted
+// drew nothing and then went on was 18, as it waited for the preview before it to load the design system.
 const SETTLE_MS = args.every ? 700 : 2500;
+const REST_FRAMES = 30;
 const MOST_PROGRAMS = 60;
 const MOST_FILES = 60;
 
 // The page of each component moves on by a look whatever --share takes of them.
-const all = args.looks ? looks : Object.keys(lookData);
 const work = Object.keys(manifests).filter(asked).flatMap((page, i) => {
-  const here = [...all.slice(i % all.length), ...all.slice(0, i % all.length)].filter(look => examplesOf(page, look).length);
+  const here = [...wanted.slice(i % wanted.length), ...wanted.slice(0, i % wanted.length)].filter(look => examplesOf(page, look).length);
   return (args.every ? here : here.slice(0, 1)).map(look => ({look, page}));
-}).filter(({look}) => looks.includes(look));
+}).filter(({look, page}) => takes(look, page));
 if (asked('stint')) work.push(...looks.map(look => ({look, page: 'stint'})));
 if (asked('stint') && args.presets) {
   // One preset of every design system after the other.
@@ -49,13 +51,17 @@ await each(work, async ({look, page, preset}) => {
   const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
   const logged = errorsOf(tab);
   const files = new Set();
+  const loading = new Set();
   tab.on('request', request => {
+    loading.add(request);
     const {origin, pathname} = new URL(request.url());
     if (origin === new URL(base).origin) files.add(pathname);
   });
-  // From its first frame on a finger stirs in the app's corner, and while one does RawDrawAhead builds none of the
-  // programs a reader's first touch would wait for. It does so one at a time while nothing moves, and how many it has
-  // got to by the end depends on the machine.
+  for (const over of ['requestfinished', 'requestfailed']) tab.on(over, request => loading.delete(request));
+  await countFrames(tab);
+  // How many programs are drawn ahead by the end depends on the machine: a finger holds them off. The design system comes after
+  // the first frame, and knows of the fingers alone that come down after it.
+  await giveFinger(tab);
   await tab.addInitScript(() => {
     window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
@@ -63,21 +69,16 @@ await each(work, async ({look, page, preset}) => {
       window.programsBuilt++;
       return link.call(this, program);
     };
+    window.firstFrame = new Promise(done => addEventListener('flutter-first-frame', () => done()));
     addEventListener('flutter-first-frame', () => {
-      let y = 1;
-      const touch = type => (document.elementFromPoint(1, y) ?? document.body).dispatchEvent(new PointerEvent(type, {
-        bubbles: true, cancelable: true, composed: true, clientX: 1, clientY: y,
-        pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointerdown' ? 0 : -1, buttons: 1,
-      }));
-      touch('pointerdown');
-      // Every twentieth frame: it waits for forty after the last touch.
-      let frames = 0;
+      // Another one after every fourth frame: each has the app draw one more, and then it can rest.
+      let touched = -4;
       const next = () => {
-        if (++frames % 20 === 0) {
-          y = 3 - y;
-          touch('pointermove');
+        if (flutterFrames.drawn - touched >= 4) {
+          touched = flutterFrames.drawn;
+          restFinger();
         }
-        requestAnimationFrame(next);
+        checkFrame(next);
       };
       next();
     });
@@ -94,7 +95,24 @@ await each(work, async ({look, page, preset}) => {
       await preview.evaluate(frame => frame.scrollIntoView({block: 'center'}));
       await preview.contentFrame().locator('flutter-view').waitFor({state: 'attached', timeout: LOAD_MS});
     }
-    await tab.waitForTimeout(SETTLE_MS);
+    const inEach = (ask, value) => Promise.all(previews.map(preview => preview.contentFrame().locator('html').evaluate(ask, value)));
+    await inEach(async (_, ms) => {
+      const late = new Promise((_, fail) => setTimeout(() => fail(new Error('no first frame')), ms));
+      await Promise.race([firstFrame, late]);
+    }, LOAD_MS);
+    // Whether none draws anything for REST_FRAMES of the browser's frames.
+    const rest = async () => (await inEach((_, left) => new Promise(done => {
+      const {drawn} = flutterFrames;
+      const next = () => {
+        if (flutterFrames.drawn !== drawn) done(false);
+        else if (left--) checkFrame(next);
+        else done(!flutterFrames.waiting);
+      };
+      next();
+    }), REST_FRAMES)).every(Boolean);
+    for (const until = Date.now() + SETTLE_MS; Date.now() < until;) {
+      if (await rest() && !loading.size) break;
+    }
     for (const [i, preview] of previews.entries()) {
       const built = await preview.contentFrame().locator('html').evaluate(() => window.programsBuilt);
       if (built > MOST_PROGRAMS) logged.push(`preview ${i + 1} built ${built} shader programs as it started`);

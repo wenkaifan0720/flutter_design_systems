@@ -4775,6 +4775,8 @@ const _paletteGoes = RawMotion.spring(dampingRatio: 1, stiffness: 730);
 /// commands scroll. A screen reader hears a dialog named [semanticLabel] ("Commands", in the app's language, when null); the keyboard goes back to
 /// where it was as it closes.
 ///
+/// [brightness] is light or dark glass; the platform's when null.
+///
 /// ```dart
 /// CallbackShortcuts(
 ///   bindings: {const SingleActivator(LogicalKeyboardKey.keyK, meta: true): () => showGlassCommandPalette(context, commands: commands)},

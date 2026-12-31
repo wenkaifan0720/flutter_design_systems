@@ -18,6 +18,8 @@ Pagination divides a long list into numbered pages.
 - `ValueChanged<int>? onPageChanged`: Called with the page that is pressed, counted from 0; null disables it.
 - `int siblings = 1`: How many numbers show on each side of the current one.
 
+Has to be true: `pageCount > 0`; `page >= 0 && page < pageCount`; `siblings >= 0`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

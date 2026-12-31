@@ -15,8 +15,8 @@ An app shell holds the main places of an app and shows the navigation that fits 
 `HyperScaffold(…)`
 
 - `required List<HyperDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int> onDestinationSelected`: Called with the number of the chosen one.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen destination.
 - `required Widget body`: The open page.
 - `Widget? floatingAction`: The main button of the app beside the bar of a phone, a `HyperFloatingActionButton`.
 - `List<Widget> sideActions = const []`: Buttons at the top of the sidebar.
@@ -31,14 +31,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `HyperBarPlace`: `floating`, `fixed`
 
-`HyperDestination(…)`
+`HyperDestination(…)`: A destination of a `HyperScaffold`, such as "Today".
 
 - `required Widget icon`: The icon, a filled one.
 - `required String label`: The label.
 - `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
 - `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

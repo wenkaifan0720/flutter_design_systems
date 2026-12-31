@@ -20,7 +20,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`TermColumn(…)`
+`TermColumn(…)`: A column of a `TermTable`.
 
 - `required String label`: Its heading.
 - `int? cols`: Its width in cells; null shares what is left.

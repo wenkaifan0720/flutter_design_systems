@@ -20,6 +20,8 @@ An avatar group shows several people in little room.
 - `double size = 32`: The width and height of an avatar.
 - `String Function(List<String>, int)? othersLabel`: The name for a screen reader, from the shown names and the number of others; when null, such as "Ana Ruiz, Ben Okafor and 3 others".
 
+Has to be true: `max > 0 && size > 0`.
+
 Used with it: [`CivicButton`](button.md).
 
 ## Invite a reviewer

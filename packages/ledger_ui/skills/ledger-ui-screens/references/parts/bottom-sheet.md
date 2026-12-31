@@ -19,7 +19,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `required List<Widget> Function(BuildContext) builder`: Builds the content of the sheet.
 - `List<Widget> Function(BuildContext)? foot`: Builds the buttons at the bottom of the sheet.
 - `bool close = true`: Whether the sheet has a close button.
-- `bool confirm = false`
+- `bool confirm = false`: `confirm` is for a question: its dialog is narrower.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -13,13 +13,13 @@ A tool: words, an icon or both in a square box.
 - `bool? quiet`: Whether it has a background only on hover; when null, as in its group, or false without one.
 - `SpectrumSize? size`: The size; when null, that of its group, or medium without one.
 - `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
-- `bool pending = false`: Whether its action is running.
+- `bool pending = false`: Whether the action is still running; presses are then ignored.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: The name for a screen reader; the label when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumActionButton.icon(…)`: A button with only an icon. Without `child`.
+`SpectrumActionButton.icon(…)`: A button with only an icon. Needs `icon`, `semanticLabel`. Without `child`.
 
 ## `SpectrumToggleButton`
 
@@ -40,7 +40,7 @@ A tool that is on or off.
 - `String? semanticLabel`: The name for a screen reader; the label when null.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumToggleButton.icon(…)`: A button with only an icon. Without `child`.
+`SpectrumToggleButton.icon(…)`: A button with only an icon. Needs `icon`, `semanticLabel`. Without `child`.
 
 ## `SpectrumActionBar`
 
@@ -112,7 +112,7 @@ A small sign beside a name, with a few words about it.
 
 `SpectrumHue`: `blue`, `brown`, `celery`, `chartreuse`, `cinnamon`, `cyan`, `fuchsia`, `green`, `indigo`, `magenta`, `orange`, `pink`, `purple`, `red`, `seafoam`, `silver`, `turquoise`, `yellow`
 
-`SpectrumSelectBox<T>(…)`
+`SpectrumSelectBox<T>(…)`: An option of a `SpectrumSelectBoxes`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

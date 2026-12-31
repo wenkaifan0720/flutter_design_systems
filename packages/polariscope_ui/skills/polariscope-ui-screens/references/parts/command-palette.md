@@ -19,7 +19,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`PolariscopeCommand(…)`
+`PolariscopeCommand(…)`: A command of a `PolariscopeCommandPalette`.
 
 - `required String label`: The label.
 - `VoidCallback? onPressed`: Called when the command is chosen; null disables it.

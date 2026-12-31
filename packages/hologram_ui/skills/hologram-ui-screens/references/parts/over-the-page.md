@@ -6,11 +6,11 @@ Shows a dialog and gives back its answer.
 
 `showHologramDialog<T>(…)` gives `Future<T?>`: Shows the dialog of `builder` over the page, and completes with the value it is closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `HologramDialog`
 

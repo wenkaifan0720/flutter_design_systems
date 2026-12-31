@@ -2,9 +2,7 @@
   "widget": "AntSteps",
   "parameters": [
     "steps",
-    {
-      "current": "The index of the current step, from 0; the number of steps when all are done."
-    },
+    "current",
     "onChanged",
     "direction",
     "titleBelow",

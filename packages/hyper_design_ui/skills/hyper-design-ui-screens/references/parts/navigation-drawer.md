@@ -11,33 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`HyperNavigationRail(…)`
-
-- `required List<HyperDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
-- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
-- `Widget? header`: What is above the destinations.
-- `Widget? footer`: What is at the bottom.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`HyperDestination(…)`
-
-- `required Widget icon`: The icon, a filled one.
-- `required String label`: The label.
-- `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
-- `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
-
-`HyperIcon(icon, …)`
-
-- `HyperIconData icon`: The icon.
-- `double? size`: Its size; null takes that of the `IconTheme`.
-- `Color? color`: Its colour; null takes that of the `IconTheme`.
-- `double? weight`: The width of its lines, in the units of its box; null takes 1.75, or less where a component shows it large.
-- `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the text size; null takes the setting of the `IconTheme`, which is yes in HyperOS.
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

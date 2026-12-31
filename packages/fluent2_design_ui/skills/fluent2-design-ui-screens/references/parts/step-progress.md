@@ -19,6 +19,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required String name`: The name of the current step.
 - `Widget? phase`: A short text beside the name, such as "Optional".
 
+Has to be true: `count > 0`; `currentStep >= 0 && currentStep < count`.
+
 Used with it: [`Fluent2Button`](button.md).
 
 ## Review an order

@@ -25,7 +25,7 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`FrostedChartSeries(label, values, …)`
+`FrostedChartSeries(label, values, …)`: A series for a `FrostedLineChart`, a `FrostedAreaChart` or a `FrostedBarChart`.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values.

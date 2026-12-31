@@ -22,7 +22,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
 - `required Widget child`: What it comes out of: the button that asked.
 
-Used with it: [`GlassAlertAction`](over-the-page.md), [`GlassButton`](icon-button.md).
+Used with it: [`GlassAlertAction`](over-the-page.md), [`GlassButton`](button.md).
 
 ## Choose a file action
 

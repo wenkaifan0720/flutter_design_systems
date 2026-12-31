@@ -31,15 +31,12 @@ The app itself: light, dark, density, toasts, page motion.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the language from the device's list, as `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app, as `WidgetsApp.supportedLocales`.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
 - `Map<ShortcutActivator, Intent>? shortcuts`: The keyboard shortcuts, as `WidgetsApp.shortcuts`.
 - `Map<Type, Action<Intent>>? actions`: The actions, as `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior? scrollBehavior`: How the scroll views behave; a `Fluent2ScrollBehavior` when null.
+- As in `WidgetsApp`: `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `restorationScopeId`.
 
-`Fluent2App.router(…)`: An app with a `Router`, from `routerConfig` or `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`Fluent2App.router(…)`: An app with a `Router`, from `routerConfig` or `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `Fluent2Scaffold`
 
@@ -125,10 +122,12 @@ A word that says how something stands.
 
 `Fluent2BadgeSize`: `tiny`, `extraSmall`, `small`, `medium`, `large`, `extraLarge`
 
-`Fluent2Density(…)`
+`Fluent2Density(…)`: How compact the controls are, like Material's `VisualDensity`.
 
 - `double horizontal = 0`: The horizontal steps.
 - `double vertical = 0`: The vertical steps.
+
+Has to be true: `horizontal >= -4 && horizontal <= 4`; `vertical >= -4 && vertical <= 4`.
 
 `Fluent2Flavor`: `web`, `windows`
 

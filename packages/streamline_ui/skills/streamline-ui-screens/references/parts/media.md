@@ -24,7 +24,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 ## Its pieces
 
-`StreamlineIconData(path, …)`
+`StreamlineIconData(path, …)`: An icon of Streamline: one outline on a 24 by 24 grid.
 
 - `String path`: The outline as SVG path data, on a 24 by 24 grid.
 - `bool directional = false`: Whether it points in the reading direction, so that it is mirrored where text runs from right to left.

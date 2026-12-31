@@ -1,9 +1,7 @@
 {
   "widget": "GlossSpinner",
   "parameters": [
-    {
-      "semanticLabel": "The name for a screen reader; \"Loading\" in the app's language when null."
-    },
+    "semanticLabel",
     "size"
   ]
 }

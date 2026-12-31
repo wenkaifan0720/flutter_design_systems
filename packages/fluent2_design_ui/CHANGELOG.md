@@ -2,12 +2,12 @@
 
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times.
 - The arrow keys in a `Fluent2SegmentedButton` move the focus with the choice, and Home and End go to the first and the
   last option. The ring stayed on the option before. Tab reaches the control once, at the chosen option.
 - A switch, a segment, a row and everything else that changes between transparent and a colour goes straight from the
   one to the other. It was dark grey for a moment on the way.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 5.11.0
 

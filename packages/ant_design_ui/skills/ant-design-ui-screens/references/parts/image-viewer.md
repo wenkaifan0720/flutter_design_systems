@@ -10,15 +10,7 @@ An image viewer shows a picture over the whole window, opened from its small pic
 
 ## How it is made
 
-`AntImage(…)`
-
-- `required List<RawViewerImage> images`: The images to turn through when it is open.
-- `int index = 0`: The index of its image.
-- `Widget? child`: Shown instead of the image, such as a smaller file.
-- `String? coverText`: A text beside the icon that covers it while it is hovered or focused.
-- `VoidCallback? onPressed`: Called when pressed; null opens the image large.
-- `String? semanticLabel`: The name for a screen reader; the title of the image when null.
-- `FocusNode? focusNode`: The focus node; null creates one.
+With the constructors and parameters on the page [Media with fallback](media.md): it is the same component.
 
 ## Open a photo
 

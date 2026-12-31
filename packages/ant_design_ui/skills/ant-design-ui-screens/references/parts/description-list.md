@@ -24,14 +24,14 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`AntDescription(…)`
+`AntDescription(…)`: A name with its value, in an `AntDescriptions`.
 
 - `required Widget label`: The name.
 - `required Widget child`: The value.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Inspect a booking
 

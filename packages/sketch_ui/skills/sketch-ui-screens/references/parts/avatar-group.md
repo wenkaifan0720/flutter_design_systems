@@ -17,6 +17,8 @@ An avatar group shows several people in little room.
 - `int max = 4`: How many avatars show at most.
 - `double? size`: The width and height of an avatar; null uses the style's, or else 36.
 
+Has to be true: `max > 0`.
+
 Used with it: [`SketchAvatar`](avatar.md), [`SketchButton`](button.md).
 
 ## Invite a reviewer

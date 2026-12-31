@@ -23,6 +23,8 @@ A number field takes a number, typed or changed in steps.
 - `String Function(int)? format`: Writes the number, such as with a unit; null writes only the number.
 - `String? errorText`: The error text under it; null when there is no error.
 
+Has to be true: `min <= max`; `step > 0`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

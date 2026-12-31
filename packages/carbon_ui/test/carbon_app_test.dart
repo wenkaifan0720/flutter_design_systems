@@ -10,6 +10,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:carbon_ui/carbon_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawMotion;
 
 Widget _page(String title, {Widget? body, bool scroll = true}) => CarbonScreen(
   topBar: CarbonAppBar(title: Text(title)),
@@ -41,6 +42,95 @@ class _Delegate extends RouterDelegate<Object>
 }
 
 void main() {
+  group("the theme's motion for pages", () {
+    CarbonThemeData themed(CarbonMotion motion) =>
+        CarbonThemeData.white().copyWith(motion: motion);
+    const slow = CarbonMotion(
+      page: RawMotion.timed(
+        duration: Duration(seconds: 2),
+        curve: Curves.linear,
+        reverseDuration: Duration(seconds: 1),
+      ),
+    );
+
+    // Half way through [time] the page is half way in; at its end it is there.
+    Future<void> comes(WidgetTester tester, Duration time) async {
+      await tester.pump();
+      await tester.pump(time ~/ 2);
+      final half = tester.getTopLeft(find.text('Stoner')).dx;
+      await tester.pump(time ~/ 2);
+      await tester.pump();
+      final there = tester.getTopLeft(find.text('Stoner')).dx;
+      expect(
+        half - there,
+        moreOrLessEquals(CarbonPageTransitionsBuilder.travel / 2, epsilon: .5),
+      );
+    }
+
+    testWidgets('is that of a pushed page', (tester) async {
+      await tester.pumpWidget(
+        CarbonApp(theme: themed(slow), home: _page('Books')),
+      );
+      final navigator = Navigator.of(tester.element(find.text('Books')));
+      navigator.push(CarbonPageRoute<void>(builder: (_) => _page('Stoner')));
+      await comes(tester, const Duration(seconds: 2));
+      navigator.pop();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 900));
+      expect(find.text('Stoner'), findsOneWidget);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      expect(find.text('Stoner'), findsNothing);
+    });
+
+    testWidgets("is that of a router's page", (tester) async {
+      final delegate = _Delegate();
+      addTearDown(delegate.dispose);
+      await tester.pumpWidget(
+        CarbonApp.router(theme: themed(slow), routerDelegate: delegate),
+      );
+      delegate.open('Stoner');
+      await tester.pump();
+      await comes(tester, const Duration(seconds: 2));
+    });
+
+    testWidgets("gives way to Reduce Motion on a router's page", (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      final delegate = _Delegate();
+      addTearDown(delegate.dispose);
+      await tester.pumpWidget(
+        CarbonApp.router(theme: themed(slow), routerDelegate: delegate),
+      );
+      delegate.open('Stoner');
+      await tester.pump();
+      await tester.pump();
+      final route = ModalRoute.of(tester.element(find.text('Stoner')))!;
+      expect(
+        route.transitionDuration,
+        lessThanOrEqualTo(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('brings a page at once when it is off', (tester) async {
+      await tester.pumpWidget(
+        CarbonApp(theme: themed(CarbonMotion.off), home: _page('Books')),
+      );
+      Navigator.of(tester.element(find.text('Books')))
+          .push(CarbonPageRoute<void>(builder: (_) => _page('Stoner')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Books'), findsNothing);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+  });
+
   testWidgets('home and named routes change pages in Carbon\'s way', (
     tester,
   ) async {
@@ -58,7 +148,7 @@ void main() {
     final book = ModalRoute.of(tester.element(find.text('Stoner')))!;
     expect(book, isA<CarbonPageRoute<dynamic>>());
     expect(book.settings.name, '/book');
-    expect(book.transitionDuration, const Duration(milliseconds: 300));
+    expect(book.transitionDuration, CarbonMotion.moderate02);
     // Through plain paper: early on the new page's words have not come up.
     final words = tester
         .widgetList<Opacity>(

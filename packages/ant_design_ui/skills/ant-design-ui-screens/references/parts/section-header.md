@@ -27,7 +27,7 @@ A section header names the part of the page below it.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Browse the agenda
 

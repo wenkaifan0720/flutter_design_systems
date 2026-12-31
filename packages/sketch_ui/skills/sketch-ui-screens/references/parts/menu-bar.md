@@ -20,19 +20,12 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`SketchMenuBarMenu(…)`
+`SketchMenuBarMenu(…)`: One menu of a `SketchMenuBar`.
 
 - `required String label`: The title.
 - `required List<SketchMenuItem> items`: The actions, in order.
 
-`SketchMenuItem(…)`
-
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? checked`: Whether it is checked, with a tick at its end; null for an action that is no choice.
-- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘D".
-- `bool isDestructiveAction = false`: Whether it destroys something.
+Used with it: [`SketchMenuItem`](menu.md).
 
 ## Run an editing command
 

@@ -13,8 +13,9 @@
 // [inkControllerOf] and [debugCheckHasInkLayer] stand for `Material.of` and
 // `debugCheckHasMaterial`; the colours and splash an ink response falls back
 // to are those of Material's default light `ThemeData`; the sparkle's centre
-// tweens as an [Offset]; Enter or Space held down presses once; [InkWell] and
-// the doc examples that name Material's buttons are left out. Not exported.
+// tweens as an [Offset]; [InkResponse.showsFocus] is new; Enter or Space held
+// down presses once; [InkWell] and the doc examples that name Material's
+// buttons are left out. Not exported.
 library;
 
 // The copy keeps Flutter's code as written, under Flutter's lints.
@@ -720,6 +721,7 @@ class InkResponse extends StatelessWidget {
     this.autofocus = false,
     this.statesController,
     this.hoverDuration,
+    this.showsFocus = true,
   });
 
   /// The widget below this widget in the tree.
@@ -1074,6 +1076,10 @@ class InkResponse extends StatelessWidget {
   /// The default is 50ms.
   final Duration? hoverDuration;
 
+  /// Whether the focus draws its highlight. Not in the original, which draws it
+  /// after a click too.
+  final bool showsFocus;
+
   @override
   Widget build(BuildContext context) {
     final _ParentInkResponseState? parentState =
@@ -1118,6 +1124,7 @@ class InkResponse extends StatelessWidget {
       debugCheckContext: debugCheckContext,
       statesController: statesController,
       hoverDuration: hoverDuration,
+      showsFocus: showsFocus,
       child: child,
     );
   }
@@ -1179,6 +1186,7 @@ class _InkResponseStateWidget extends StatefulWidget {
     required this.debugCheckContext,
     this.statesController,
     this.hoverDuration,
+    this.showsFocus = true,
   });
 
   final Widget? child;
@@ -1221,6 +1229,7 @@ class _InkResponseStateWidget extends StatefulWidget {
   final _CheckContext debugCheckContext;
   final WidgetStatesController? statesController;
   final Duration? hoverDuration;
+  final bool showsFocus;
 
   @override
   _InkResponseState createState() => _InkResponseState();
@@ -1607,7 +1616,7 @@ class _InkResponseState extends State<_InkResponseStateWidget>
   void updateFocusHighlights() {
     final bool showFocus = switch (FocusManager.instance.highlightMode) {
       FocusHighlightMode.touch => false,
-      FocusHighlightMode.traditional => _shouldShowFocus,
+      FocusHighlightMode.traditional => _shouldShowFocus && widget.showsFocus,
     };
     updateHighlight(_HighlightType.focus, value: showFocus);
   }

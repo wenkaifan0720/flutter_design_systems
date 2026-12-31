@@ -19,6 +19,8 @@ Pagination divides a long list into numbered pages.
 - `int window = 1`: How many page numbers show on each side of the current one.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `pageCount >= 1`; `page >= 0 && page < pageCount`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

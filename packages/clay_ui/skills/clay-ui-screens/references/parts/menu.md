@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`ClayMenuItem(…)`
+`ClayMenuItem(…)`: An item of a `ClayMenu` or a `ClayContextMenu`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

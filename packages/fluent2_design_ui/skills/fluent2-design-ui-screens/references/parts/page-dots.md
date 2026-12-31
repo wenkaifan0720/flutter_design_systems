@@ -19,6 +19,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `ValueChanged<int>? onChanged`: Called with the index of a pressed dot; null makes the dots no buttons.
 - `double? position`: The position while the pages move, such as 1.5 between the second and the third page.
 
+Has to be true: `count > 0`; `selectedIndex >= 0 && selectedIndex < count`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

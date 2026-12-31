@@ -25,7 +25,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`RetroDesktopChartSeries(label, values)`
+`RetroDesktopChartSeries(label, values)`: A series in a chart.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values, in their order.

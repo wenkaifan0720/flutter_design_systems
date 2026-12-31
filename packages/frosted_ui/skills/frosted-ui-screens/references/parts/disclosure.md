@@ -25,6 +25,8 @@ A disclosure hides a detail under a line that opens it.
 - `Object? value`: What it is recognised by in a `FrostedAccordion`; null keeps its own state.
 - `int? headingLevel`: The level of the heading for a screen reader, from 1 to 6.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

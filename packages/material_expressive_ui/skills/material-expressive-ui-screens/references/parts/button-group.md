@@ -20,6 +20,8 @@ A button group joins a few buttons that act on the same thing.
 - `List<double>? weights`: The part of the width for each button; 0 for one that keeps its own width.
 - `double expandedRatio = ExpressiveButtonGroupBehavior.expandedRatio`: How much wider a pressed button gets, as a part of its width.
 
+Has to be true: `weights == null || weights.length == children.length`.
+
 ## Its pieces
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`

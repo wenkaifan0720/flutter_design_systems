@@ -14,9 +14,13 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `HologramWorkMark(…)`
 
-- `required RawWorkState state`: The state of the work.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: The width and height with a normal text size.
 - `String? semanticLabel`: What a screen reader says; null says the state in the user's language, and an empty text nothing.
+
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
 
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 

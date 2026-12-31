@@ -22,6 +22,8 @@ A section header names the part of the page below it.
 - `ValueChanged<bool>? onExpansionChanged`: Called with whether the group should be open; your app shows or hides the rows.
 - `EdgeInsetsGeometry? padding`: The padding; null uses the style's, or `inset`.
 
+Has to be true: `count == null || trailing == null`.
+
 Used with it: [`MinimalButton`](button.md).
 
 ## Browse the agenda

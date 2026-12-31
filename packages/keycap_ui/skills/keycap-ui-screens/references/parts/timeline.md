@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`KeycapTimelineEntry(…)`
+`KeycapTimelineEntry(…)`: One entry of a `KeycapTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? detail`: A second text below the title.

@@ -21,6 +21,20 @@ An image viewer shows a picture over the whole window, opened from its small pic
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `index >= 0`; `cornerRadius >= 0`.
+
+## Its pieces
+
+`RawViewerImage(imageProvider, …)`: An image for a `RawImageViewerRoute`, with its name and caption.
+
+- `ImageProvider<Object> imageProvider`: Loads the image; null with `RawViewerImage.builder`.
+- `String? title`: The name; null for none.
+- `String? caption`: A line about the image; null for none.
+- `String? semanticLabel`: The description for a screen reader; null uses the `title`.
+- `ImageProvider<Object>? thumbnail`: A small copy, for the thumbnail and until the large image has loaded; null uses the image itself.
+
+`RawViewerImage.builder(…)`: An image that `builder` draws at `size`, such as a map. Also takes `WidgetBuilder builder`, `required Size size`. Without `imageProvider`.
+
 ## Open a photo
 
 Choose a small picture and it opens out of its place. Go to the next one, look closer, then close the viewer: the picture goes back to where it stands on the page.

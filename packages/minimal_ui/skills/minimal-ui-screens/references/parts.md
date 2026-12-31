@@ -1,6 +1,6 @@
 # The parts of minimal_ui
 
-Find the part, then read its file: how it is made, what each parameter does, code that runs.
+Find the part, then read its file: how it is made, what each parameter does and, for most, code that runs.
 
 ## Page
 

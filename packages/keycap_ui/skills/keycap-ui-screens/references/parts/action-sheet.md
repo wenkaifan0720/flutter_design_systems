@@ -20,11 +20,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? message`: A text below the title.
 - `Widget? cancelLabel`: The label of the cancel button.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window of `dialogFrom` or wider it is in the middle, like a dialog; null keeps it at the bottom.
 
 ## Its pieces
 
-`KeycapSheetAction(label, …)`
+`KeycapSheetAction(label, …)`: An action of `showKeycapActionSheet`.
 
 - `Widget label`: The label.
 - `required VoidCallback onPressed`: Called when it is pressed; `showKeycapActionSheet` closes the sheet first.

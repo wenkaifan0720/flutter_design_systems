@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`NeumorphicMenuItem<T>(value, …)`
+`NeumorphicMenuItem<T>(value, …)`: An option of a menu or a select, or a line between two of them.
 
 - `T value`: The value it stands for.
 - `required Widget? label`: The label.

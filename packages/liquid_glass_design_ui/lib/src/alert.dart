@@ -1012,6 +1012,8 @@ class _FieldFirstState extends State<_FieldFirst> {
 /// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like; the future ends
 /// once an answer has been chosen, as the alert starts to go, with that answer's [GlassAlertAction.value].
 ///
+/// [content] lies under the message, such as a field to type a name in. [brightness] is light or dark glass; the platform's when null.
+///
 /// ```dart
 /// showGlassAlert(
 ///   context,

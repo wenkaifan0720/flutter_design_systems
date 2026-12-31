@@ -22,9 +22,11 @@ A floating action button stays within reach while the page scrolls.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `label != null || semanticLabel != null`.
+
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.

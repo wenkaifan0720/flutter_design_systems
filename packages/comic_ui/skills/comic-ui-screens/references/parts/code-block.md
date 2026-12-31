@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `ComicCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block with `code`.
 - `String? label`: A title, such as the language or the name of the file.
 - `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether long lines wrap; when false, they scroll sideways.
@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copiedLabel`: The label for a moment after copying; "Copied" in the app's language when null.
 
 `ComicCodeBlock.lines(…)`: A block with `lines`, such as the changes to a file or lines with colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
 
 ## Review a change
 

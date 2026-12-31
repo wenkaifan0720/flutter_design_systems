@@ -26,7 +26,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 `GlassControlSize`: `mini`, `small`, `regular`, `large`
 
-`GlassRadio<T>(…)`
+`GlassRadio<T>(…)`: A radio button with its words beside it, as a Mac draws one of SwiftUI's `Picker` in the radio group style: a small grey circle, in the accent colour with a white dot when chosen.
 
 - `required T value`: What it chooses.
 - `Widget? label`: Its words, after the circle (before it, right to left).

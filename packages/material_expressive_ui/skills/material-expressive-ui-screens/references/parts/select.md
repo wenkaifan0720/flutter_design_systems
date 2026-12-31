@@ -36,9 +36,9 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`ExpressiveMenuController()`
+`ExpressiveMenuController()`: Opens and closes an `ExpressiveMenu` or an `ExpressivePopover`.
 
-`ExpressiveSelectOption<T>(value, label, …)`
+`ExpressiveSelectOption<T>(value, label, …)`: One option of an `ExpressiveSelect` or an `ExpressiveCombobox`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

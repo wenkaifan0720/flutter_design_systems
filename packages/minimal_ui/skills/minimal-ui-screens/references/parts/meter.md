@@ -20,7 +20,17 @@ A meter shows how much of a limited amount is in use.
 - `double? warningAt`: The share, from 0 to 1, from which the bar has the warning colour; null for never.
 - `double? destructiveAt`: The share, from 0 to 1, from which the bar is red; null for never.
 
+Has to be true: `max > 0`; `warningAt == null || (warningAt >= 0 && warningAt <= 1)`; `destructiveAt == null || (destructiveAt >= 0 && destructiveAt <= 1)`.
+
 `MinimalMeter.parts(…)`: A meter with several `parts` in one bar, and a row for each of them below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `warningAt`, `destructiveAt`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`MinimalButton`](button.md).
 

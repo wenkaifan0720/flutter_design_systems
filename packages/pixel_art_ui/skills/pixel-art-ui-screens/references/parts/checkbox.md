@@ -23,6 +23,8 @@ A checkbox answers one question with yes or no.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `Widget? label`: The label.
 
+Has to be true: `tristate || value != null`.
+
 Used with it: [`PixelGapY`](page.md).
 
 ## Request a receipt

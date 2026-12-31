@@ -20,7 +20,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`LedgerSwipeAction(label, …)`
+`LedgerSwipeAction(label, …)`: A button behind a row of `LedgerSwipeActions`.
 
 - `String label`: Its label.
 - `required VoidCallback onPressed`: Called when pressed; the row closes by itself.

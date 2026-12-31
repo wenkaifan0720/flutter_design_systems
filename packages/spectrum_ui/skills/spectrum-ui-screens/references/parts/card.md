@@ -33,15 +33,13 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 ## Its pieces
 
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
 `SpectrumCardDensity`: `compact`, `regular`, `spacious`
 
 `SpectrumCardVariant`: `primary`, `secondary`, `tertiary`, `quiet`
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
 
-Used with it: [`SpectrumButton`](button.md).
+Used with it: [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md).
 
 ## Pin a note
 

@@ -22,6 +22,8 @@ A disclosure hides a detail under a line that opens it.
 - `Object? value`: What stands for it in an `ApplianceAccordion`; null for one on its own.
 - `int? headingLevel`: The level of its title as a heading for a screen reader, from 1 to 6.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

@@ -25,15 +25,19 @@ A bar chart compares amounts by the length of their bars.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
+Has to be true: `height > 0`.
+
 ## Its pieces
 
-`NeumorphicChartBand(low, high, …)`
+`NeumorphicChartBand(low, high, …)`: A range of values to mark behind the series of a chart, such as a target.
 
 - `double low`: The smallest value of the range.
 - `double high`: The largest value of the range.
 - `String? label`: The name of the range; null for none.
 
-`NeumorphicChartSeries(label, values)`
+Has to be true: `low <= high`.
+
+`NeumorphicChartSeries(label, values)`: A series of a chart: a name and its values.
 
 - `String label`: Its name.
 - `List<double?> values`: The values, in order.

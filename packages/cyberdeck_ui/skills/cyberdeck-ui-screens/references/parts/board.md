@@ -25,6 +25,23 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `ScrollController? controller`: Scrolls the board sideways.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawBoardColumn<T>(…)`: A column of a `RawBoard`, with its cards.
+
+- `required Object id`: Tells the columns apart; different for each.
+- `required String label`: The heading, and the column's name for a screen reader.
+- `required List<T> items`: The cards, from top to bottom.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? trailing`: Shown at the end of the heading, such as a button that adds a card; null for none.
+- `Widget? top`: Shown above the first card, such as a field for a new card; null for none.
+
+`RawBoardMove<T>(…)`: The move of a card in a `RawBoard`: remove `item` at `from`, then insert it at `to`.
+
+- `required T item`: The card.
+- `required RawBoardPlace from`: Where the card is now.
+- `required RawBoardPlace to`: Where the card goes, counted without the card itself: the index for `List.insert` after `List.removeAt`.
+
 ## Move a card
 
 Drag a card within its column or to the next one. The counts change with it. At phone width the board scrolls sideways and stops at each column.

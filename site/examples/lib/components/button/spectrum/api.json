@@ -5,13 +5,9 @@
     "child",
     "icon",
     "onLongPress",
-    {
-      "variant": "What the button is for: `accent` for the one main action, `primary` and `secondary` for others, `negative` for one that deletes something."
-    },
+    "variant",
     "fillStyle",
     "size",
-    {
-      "pending": "Whether the action is still running. Presses are then ignored."
-    }
+    "pending"
   ]
 }

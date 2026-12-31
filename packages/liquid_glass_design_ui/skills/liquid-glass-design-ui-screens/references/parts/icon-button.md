@@ -31,6 +31,8 @@ An icon button is a button with a symbol in place of words.
 - `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
 - `required Widget icon`: Comes before the `child`.
 
+Has to be true: `!repeats || onLongPress == null`.
+
 ## Add a day
 
 Press the plus to make a loan one day longer. The number below shows for how many days it is now.

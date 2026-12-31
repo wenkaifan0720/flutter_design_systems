@@ -44,6 +44,8 @@ A text field takes an answer of a few words on one line.
 - `String? suggestion`: The whole text as it could go on; what is still missing is shown after the caret, in grey.
 - `bool framed = true`: Whether it draws its frame.
 
+Has to be true: `lines >= 1`; `maxLines == null || maxLines >= lines`; `maxLines == null || maxLines == lines || framed && !obscureText`.
+
 `TermTextField.inline(…)`: A field on one line, with the label before it. Also takes `int? labelCols`. Without `lines`, `maxLines`, `framed`.
 
 Used with it: [`TermButton`](button.md).

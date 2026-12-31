@@ -20,6 +20,8 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `double height = 28`: Its height.
 - `String Function(double)? format`: Writes a value for a screen reader; null writes the number with two decimals.
 
+Has to be true: `width > 0`; `height > 0`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Read a five-day trend

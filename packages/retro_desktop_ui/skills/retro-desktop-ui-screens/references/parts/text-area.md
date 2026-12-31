@@ -32,6 +32,8 @@ A text area takes an answer of several lines.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `ValueChanged<String>? onChanged`: Called with the new text.
 
+Has to be true: `lines > 1`; `maxLines == null || maxLines >= lines`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Write a note

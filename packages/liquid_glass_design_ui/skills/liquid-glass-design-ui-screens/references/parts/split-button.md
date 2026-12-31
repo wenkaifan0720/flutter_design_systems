@@ -25,12 +25,12 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`GlassButtonSize(…)`
+`GlassButtonSize(…)`: How large a `GlassButton` is, at the usual size of text.
 
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
 
-`GlassKind`: `regular`, `clear`, `sheet`
+`GlassKind`: `regular`, `clear`
 
 Used with it: [`GlassMenuItem`](over-the-page.md).
 

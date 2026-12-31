@@ -29,7 +29,8 @@ class CyberdeckWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// How the work is going.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// Its width with the normal text size.

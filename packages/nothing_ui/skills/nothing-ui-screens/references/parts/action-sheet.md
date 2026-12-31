@@ -23,7 +23,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`NothingSheetAction(label, …)`
+`NothingSheetAction(label, …)`: An action of a `NothingActionSheet`.
 
 - `String label`: Its label.
 - `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.

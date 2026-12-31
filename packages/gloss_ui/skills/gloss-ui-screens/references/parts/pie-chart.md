@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`GlossSlice(label, value, …)`
+`GlossSlice(label, value, …)`: One slice of a `GlossPieChart`.
 
 - `String label`: Its name.
 - `double value`: Its size, as a share of all slices.

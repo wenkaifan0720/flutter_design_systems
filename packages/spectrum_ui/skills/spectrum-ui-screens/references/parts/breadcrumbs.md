@@ -20,7 +20,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`SpectrumCrumb(…)`
+`SpectrumCrumb(…)`: A page in a `SpectrumBreadcrumbs`.
 
 - `required String label`: The label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page, which is no link.

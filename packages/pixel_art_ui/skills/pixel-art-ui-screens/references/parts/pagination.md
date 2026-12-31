@@ -18,6 +18,8 @@ Pagination divides a long list into numbered pages.
 - `required ValueChanged<int>? onPageChanged`: Called with the page to go to; null disables it.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `pageCount >= 0`; `pageCount == 0 || (page >= 0 && page < pageCount)`.
+
 Used with it: [`PixelGapY`](page.md).
 
 ## Browse result pages

@@ -18,6 +18,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `required Widget label`: The label beside it.
 - `bool quiet = false`: Whether only the bar is shown; a screen reader still reads the `label`.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Track four uploads

@@ -21,7 +21,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 ## Its pieces
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

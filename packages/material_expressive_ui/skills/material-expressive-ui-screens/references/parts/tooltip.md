@@ -23,7 +23,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 ## Its pieces
 
-`ExpressiveTooltipController()`
+`ExpressiveTooltipController()`: Shows and hides an `ExpressiveTooltip`.
 
 `ExpressiveTooltipPosition`: `above`, `below`
 

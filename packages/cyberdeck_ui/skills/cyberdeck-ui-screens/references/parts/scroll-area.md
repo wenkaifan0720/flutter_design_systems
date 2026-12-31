@@ -18,6 +18,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - `ScrollController? controller`: The scroll controller; null creates one.
 - `RawScrollbarVisibility visibility = RawScrollbarVisibility.always`: When the scroll bar is visible.
 
+## Its pieces
+
+`RawScrollbarVisibility`: `auto`, `always`, `never`
+
 ## Browse the stops
 
 Scroll from Stop 1 to Stop 12 and back. The surrounding page stays in place while the stops move.

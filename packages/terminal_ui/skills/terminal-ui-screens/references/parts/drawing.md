@@ -55,6 +55,8 @@ Bars across the background of the page; none by default.
 - `double lines = 1`: The height of a bar, in lines of the grid.
 - `double gap = 2`: The space between two bars, in lines of the grid.
 
+Has to be true: `lines > 0`; `gap >= 0`.
+
 ## `TermPageGround`
 
 The background of a page with its bars, for a page that is no TermScreen or TermScaffold.
@@ -65,7 +67,7 @@ The background of a page with its bars, for a page that is no TermScreen or Term
 
 ## Its pieces
 
-`TermBrackets.glyphs(open, close)`
+`TermBrackets.glyphs(open, close)`: The brackets around a control, such as `[ ]`.
 
 - `String open`: The character at the start; null for one of the pairs above.
 - `String close`: The character at the end; null for one of the pairs above.

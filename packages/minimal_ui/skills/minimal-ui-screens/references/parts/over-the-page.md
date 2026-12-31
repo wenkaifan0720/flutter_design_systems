@@ -6,11 +6,11 @@ Opens a dialog and waits for its answer.
 
 `showMinimalDialog<T>(context, …)` gives `Future<T?>`: Opens the dialog that `builder` returns and waits for its answer; null when it was closed without one.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool isAlert = false`
-- `bool? barrierDismissible`
-- `bool useRootNavigator = true`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool isAlert = false`: Set `isAlert` for a question that needs an answer: a tap outside then doesn't close it.
+- `bool? barrierDismissible`: `barrierDismissible` decides that by itself.
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 
 ## `MinimalComposer`
 

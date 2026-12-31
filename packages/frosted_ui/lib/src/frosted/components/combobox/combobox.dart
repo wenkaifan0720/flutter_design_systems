@@ -318,6 +318,7 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
         },
         optionBuilder: (context, option, states) =>
             _option(Text(widget.displayStringForOption(option)), states),
+        motion: _listMotion,
         surfaceBuilder: _hungList,
         emptyBuilder: (context) => Padding(
           padding: const EdgeInsets.all(FrostedSpacing.s24),
@@ -337,6 +338,7 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
 Widget _hungList(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
   child: FrostedPanel(
+    presence: RawCombobox.animationOf(context),
     // Half a gap less: each row brings its own.
     padding: const EdgeInsets.symmetric(
       horizontal: FrostedChromeMetrics.menuInset,
@@ -347,6 +349,12 @@ Widget _hungList(BuildContext context, Widget list) => Padding(
 );
 
 const double _halfGap = FrostedChromeMetrics.menuItemsGap / 2;
+
+// As a popover's.
+const RawMotion _listMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
+);
 
 // An option of a field's list, as a select's: as tall as a control, the menu's
 // gap to the next, and one row held, the pointer's or the keys'.
@@ -737,6 +745,7 @@ class _FrostedMultiSelectState<T extends Object>
         },
         optionBuilder: (context, option, states) =>
             _option(Text(widget.displayStringForOption(option)), states),
+        motion: _listMotion,
         surfaceBuilder: _hungList,
       ),
     );

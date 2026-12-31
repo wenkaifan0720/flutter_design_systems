@@ -18,6 +18,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `Widget? child`: What is in it.
 - `List<Widget>? children`: Widgets below each other, in place of `child`.
 
+Has to be true: `child == null || children == null`.
+
 Used with it: [`RetroDesktopButton`](button.md).
 
 ## Pin a note

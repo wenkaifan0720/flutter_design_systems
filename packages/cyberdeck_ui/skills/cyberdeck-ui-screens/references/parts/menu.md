@@ -22,7 +22,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`CyberdeckMenuItem(…)`
+`CyberdeckMenuItem(…)`: A row of a `CyberdeckMenu`.
 
 - `required Widget label`: The label.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
@@ -31,6 +31,20 @@ A menu is a list of commands or choices that opens from a button.
 - `bool? checked`: Whether it is the current choice, which has a check; null for a row that isn't a choice.
 - `Widget? shortcut`: The keys that do the same, such as `Text('Ctrl+D')`.
 - `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+
+`RawPopoverPlacement(…)`: Where a popover opens relative to its anchor.
+
+- `RawPopoverSide side = RawPopoverSide.below`: The side it opens on when there is space.
+- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with the anchor.
+- `double gap = 4`: The space between the anchor and the popover.
+- `double margin = 8`: The least space to the edges of the screen, inside the safe area.
+- `bool flip = true`: Whether it may open on the opposite side when its own has too little space.
+- `double preferredExtent = 200`: The space it needs on its side; with less, it opens on the opposite side if that has more.
+- `RawPopoverFit fit = RawPopoverFit.scroll`: Whether it gets smaller and scrolls, as a list, or needs its whole size, as a calendar.
+- `bool matchAnchorWidth = true`: Whether it is as wide as its anchor, as the list of a select.
+- `double maxWidth = 320`: How wide it may get for a wide item with `matchAnchorWidth`.
+
+Has to be true: `maxWidth > 0`.
 
 Used with it: [`CyberdeckButton`](button.md).
 

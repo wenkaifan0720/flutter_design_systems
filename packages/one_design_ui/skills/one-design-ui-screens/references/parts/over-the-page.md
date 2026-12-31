@@ -6,12 +6,12 @@ Opens a dialog and returns what it was closed with.
 
 `showOneDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
-- `Rect? from`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `String? semanticLabel`: The name for a screen reader.
+- `Rect? from`: On a wide window it opens beside `from`; null takes what was just pressed, or the middle of the window.
 
 ## `OneActionSheet`
 
@@ -49,9 +49,11 @@ A menu that opens on a right click or a long press.
 
 ## Its pieces
 
-`OneSheetAction(label, …)`
+`OneSheetAction(label, …)`: An action of a `OneActionSheet`.
 
 - `String label`: Its label.
 - `required VoidCallback? onPressed`: Called after the sheet has closed; null disables it.
 - `Widget? icon`: The icon before its label.
 - `bool isDestructiveAction = false`: Whether it deletes something: its label is red.
+
+`RawSheetEdge`: `start`, `end`

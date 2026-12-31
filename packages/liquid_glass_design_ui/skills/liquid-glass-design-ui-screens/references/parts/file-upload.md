@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`GlassUploadRow(…)`
+`GlassUploadRow(…)`: A file on its way, as a row under a `GlassFileDrop`: its name, how much has gone, a thin bar and a cross to stop it; a tick once it is there.
 
 - `required Widget name`: The file's name, in the page's ink.
 - `required double progress`: How much of it has gone, from 0 to 1; at 1 it is there.
@@ -27,6 +27,8 @@ A file upload takes a file from someone’s device.
 - `VoidCallback? onCancel`: Stops it; no cross when null.
 - `String? cancelLabel`: What a screen reader calls the cross, such as "Cancel upload" where a list holds several; Cancel in the app's language when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
+
+Has to be true: `progress >= 0 && progress <= 1`.
 
 ## Attach a file
 

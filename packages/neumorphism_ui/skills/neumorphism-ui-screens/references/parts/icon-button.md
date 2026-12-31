@@ -24,6 +24,8 @@ An icon button is a button with a symbol in place of words.
 - `String? badgeLabel`: What a screen reader reads for the `badge`, such as "3 new".
 - `bool selected = false`: Whether it is on.
 
+Has to be true: `size > 0`; `(iconSize ?? 1) > 0`.
+
 ## Add a day
 
 Press the plus to make a loan one day longer. The number below shows for how many days it is now.

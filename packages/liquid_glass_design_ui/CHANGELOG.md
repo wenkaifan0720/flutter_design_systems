@@ -11,23 +11,6 @@
   they kept those they had opened with. For `showGlassMenu` there is a new `itemBuilder`, which it asks again after such a row.
   On an iPhone and an iPad all of this is laid out as Apple's. For a Mac's sizes the heights are Apple's, but we haven't seen such a menu on a
   Mac's screen: its colours and what its keys do are ours.
-- **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
-  `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
-  which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
-- **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
-  a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
-  away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
-  and with a Mac's sizes there is none, as on a Mac.
-- **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
-  sooner on a phone. A page that came to rest there kept the large title over the Back button.
-- **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
-  another, as in SwiftUI's MultiDatePicker.
-- **New: `GlassTabBar.more`, for an app with more than five places.** With a `GlassMoreTab` a phone's bar shows the first four tabs and More, or with a
-  search the first three, search and More, as an iPhone's. The page More opens is your app's own: a list of the other tabs, which begin at
-  `GlassTabBar.shownOf`. The same list of tabs serves a `GlassTabBar.strip`. Without `more` every tab is in the bar, as before.
-- **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's
-  `buttonRepeatBehavior(.enabled)`: after half a second, and quicker the longer it is held. A tap still does it once.
-- **A held `GlassStepper` gets quicker once more**, as Apple's: after the twentieth step it takes twenty a second. It stayed at ten.
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.
@@ -36,12 +19,6 @@
   your own is read as you give it.
 - **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
   buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
-- **With a Mac's sizes words that are cut off show whole while a mouse rests on them**, in their place, as in a Mac's lists: in the rows and headings
-  of a `GlassTable`, a `GlassListRow`, a `GlassSidebar`, a `GlassColumnList` and a `GlassTree`. Where your app has put a tooltip round them
-  there is only that one.
-- **With a Mac's sizes the chosen place of a sidebar is in a Mac's blue**, in the dark above all, where it was an iPad's much brighter one and white
-  words were hard to read on it. An app's own accent is as you give it. The chosen row of a `GlassTable`, a list and a `GlassTree` has the deeper blue
-  of a Mac's lists; it was reckoned from the iPhone's.
 - **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
 - **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
 - **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.
@@ -60,22 +37,47 @@
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
-- On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
-  words were a little paler, the chevron all white.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
-- **A calendar stays on the month it was paged to when the app builds.** With a `selectableDayPredicate` written in place, `GlassCalendar` went back to
-  the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
 - **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
   was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
-- **A button whose words change with what was chosen in its `GlassMenu` or `GlassUnfold`, as a filter's, has room for them at once.** Where the
-  app set the new words only while the menu went back, they were laid out in the old button's width: longer ones didn't fit, and the glass was
-  as wide as before until the menu had closed.
-- **A search opened in the tab bar before any other tab was chosen goes back to the tab the app started on.** It went back to the first.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
 - **In Chrome, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a page with one
   the first menu stood still for about half a second, measured in Chrome on a Mac.
+- **Space or Return held down presses a button, a checkbox or a row once**, as on a Mac. It pressed it again with each repeat of the key, so that a
+  form could be sent ten times, and held on the button of a menu it opened the menu and chose its first row. The arrow keys go on while they are held.
+- **New: the sections of a `GlassSidebar` and a `GlassListSection` fold under their heading**, as in Apple's Mail, Files and Notes. Give a section
+  `expanded` and `onExpansionChanged`: a press anywhere on the heading, Return, the arrow keys or a screen reader folds it, and the app keeps
+  which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
+- **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
+  a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
+  away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
+  and with a Mac's sizes there is none, as on a Mac.
+- **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
+  sooner on a phone. A page that came to rest there kept the large title over the Back button.
+- **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
+  another, as in SwiftUI's MultiDatePicker.
+- **New: `GlassTabBar.more`, for an app with more than five places.** With a `GlassMoreTab` a phone's bar shows the first four tabs and More, or with a
+  search the first three, search and More, as an iPhone's. The page More opens is your app's own: a list of the other tabs, which begin at
+  `GlassTabBar.shownOf`. The same list of tabs serves a `GlassTabBar.strip`. Without `more` every tab is in the bar, as before.
+- **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's
+  `buttonRepeatBehavior(.enabled)`: after half a second, and quicker the longer it is held. A tap still does it once.
+- **A held `GlassStepper` gets quicker once more**, as Apple's: after the twentieth step it takes twenty a second. It stayed at ten.
+- **With a Mac's sizes words that are cut off show whole while a mouse rests on them**, in their place, as in a Mac's lists: in the rows and headings
+  of a `GlassTable`, a `GlassListRow`, a `GlassSidebar`, a `GlassColumnList` and a `GlassTree`. Where your app has put a tooltip round them
+  there is only that one.
+- **With a Mac's sizes the chosen place of a sidebar is in a Mac's blue**, in the dark above all, where it was an iPad's much brighter one and white
+  words were hard to read on it. An app's own accent is as you give it. The chosen row of a `GlassTable`, a list and a `GlassTree` has the deeper blue
+  of a Mac's lists; it was reckoned from the iPhone's.
+- On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
+  words were a little paler, the chevron all white.
+- **A calendar stays on the month it was paged to when the app builds.** With a `selectableDayPredicate` written in place, `GlassCalendar` went back to
+  the chosen day's month each time, and one for a stretch of days did as its last day was chosen.
+- **A button whose words change with what was chosen in its `GlassMenu` or `GlassUnfold`, as a filter's, has room for them at once.** Where the
+  app set the new words only while the menu went back, they were laid out in the old button's width: longer ones didn't fit, and the glass was
+  as wide as before until the menu had closed.
+- **A search opened in the tab bar before any other tab was chosen goes back to the tab the app started on.** It went back to the first.
 - **On an iPhone and an iPad one line of words stands on the same pixel as Apple's**, in a button, a bar, a field and a segmented control. It could
   be a pixel too high or too low there, as Flutter draws letters up to half a point beside the baseline it tells.
 - **A wide control at the end of a `GlassListRow`, such as a date or a menu picker, goes under the title where a word of the title would break in
@@ -84,8 +86,8 @@
 - **The `badge` of a `GlassListRow` goes under the title, too, where a word of the title would break in two beside it**, as "Lent out" beside
   "Wheelbarrow" at twice the text size on a small phone. Apple's own badge stays there and the word breaks. A switch or an icon stays at the
   end, as Apple's.
-- **Space or Return held down presses a button, a checkbox or a row once**, as on a Mac. It pressed it again with each repeat of the key, so that a
-  form could be sent ten times, and held on the button of a menu it opened the menu and chose its first row. The arrow keys go on while they are held.
+- **New: the skill has a page on forms and one on components of your own**, each with a whole example. The second says how a control the package
+  doesn't have is made of its glass and answers a finger, a mouse and the keys as the others do.
 
 ## 1.3.0
 

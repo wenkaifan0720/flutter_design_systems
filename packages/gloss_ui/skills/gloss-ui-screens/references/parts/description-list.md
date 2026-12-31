@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`GlossDescription(term, detail)`
+`GlossDescription(term, detail)`: One line of a `GlossDescriptionList`.
 
 - `Widget term`: What is described.
 - `Widget detail`: What it is.

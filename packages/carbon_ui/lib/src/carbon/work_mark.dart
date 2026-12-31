@@ -29,7 +29,8 @@ class CarbonWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state of the task.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// Its width and height; it grows with the reader's text size.

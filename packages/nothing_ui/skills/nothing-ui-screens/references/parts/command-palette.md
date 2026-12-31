@@ -19,7 +19,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`NothingCommand(…)`
+`NothingCommand(…)`: An action of a `NothingCommandPalette`.
 
 - `required String label`: Its label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

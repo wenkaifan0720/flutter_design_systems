@@ -31,7 +31,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`SpectrumPickerItem<T>(…)`
+`SpectrumPickerItem<T>(…)`: An option of a `SpectrumPicker`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

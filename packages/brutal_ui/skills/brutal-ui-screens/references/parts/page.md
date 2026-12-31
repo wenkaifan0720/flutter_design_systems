@@ -6,38 +6,25 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 
 `BrutalApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages of the app by their names.
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Builds something around all pages, below the theme and the toasts.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The colour of the app in the list of open apps; null uses the accent colour of light mode.
 - `BrutalThemeData? theme`: The theme for light mode; null uses `palette`.
 - `BrutalThemeData? darkTheme`: The theme for dark mode; null uses `palette`.
 - `RawNamedPalette? palette`: The colours when `theme` or `darkTheme` is null; null uses Brutalism's own.
 - `Brightness? brightness`: Light or dark; null follows the device.
 - `BrutalDensity? density`: How close the controls are, for both themes; null keeps that of each theme.
-- `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Your own delegates, which come before Brutalism's.
-- `LocaleListResolutionCallback? localeListResolutionCallback`
 - `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language from the first one of the device when `localeListResolutionCallback` is null or chooses none, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: Whether Flutter's performance graphs are shown over the app, as with `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: Whether the app shows what a screen reader gets instead of itself, as with `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How scroll views look and scroll; null uses `BrutalScrollBehavior`.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`BrutalApp.router(…)`: An app with a `Router`, as from go_router: with a `routerConfig`, or a `routerDelegate` and what belongs to it. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`BrutalApp.router(…)`: An app with a `Router`, as from go_router: with a `routerConfig`, or a `routerDelegate` and what belongs to it. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `BrutalScreen`
 
@@ -90,3 +77,12 @@ The app's one act beside its places.
 - `required void Function(BuildContext) onPressed`: Called on a tap, with a context below the navigator of the app.
 - `String? tooltip`: What the button does, such as "New book", for its tooltip and a screen reader; null uses `BrutalLocalizations.newActionTooltip`.
 - `bool accent = true`: Whether the button has the accent colour; else it is white.
+
+## Its pieces
+
+`RawNamedPalette(…)`: A palette of a design system that people can choose in an app, with a name and some colours to show in the list.
+
+- `required String id`: What an app saves to remember the choice, such as 'harbour'.
+- `required String label`: The name to show, such as 'Harbour'.
+- `required List<Color> swatches`: One to four colours to show in light mode, the most important first.
+- `required List<Color> darkSwatches`: The colours to show in dark mode, as many as `swatches`.

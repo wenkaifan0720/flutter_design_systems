@@ -29,7 +29,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`RetroDesktopOption<T>(value, label, …)`
+`RetroDesktopOption<T>(value, label, …)`: An option of a `RetroDesktopSelect`.
 
 - `T value`: Its value.
 - `String label`: Its label.

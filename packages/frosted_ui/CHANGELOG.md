@@ -1,13 +1,22 @@
 ## 5.14.0
 
+### Added
+
+- The skill `frosted-ui-screens` has a page on forms: how to say what is wrong, what shows while it is sent and when that
+  fails, and a whole form to start from.
+
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times.
 - The command palette, and an action sheet in a wide window, are glass while they open and close. They were a grey plate
   until they were fully there.
 - An action sheet on a phone can be seen on its whole way in and out. It moved by the height of the screen, so that it was
   gone at once, long before the page behind it was bright again.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of a `FrostedCombobox` and of a `FrostedMultiSelect` opens and closes with a movement, as that of a
+  `FrostedSelect` does. It was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 5.13.0
 

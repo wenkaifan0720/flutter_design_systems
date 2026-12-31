@@ -1,7 +1,14 @@
 ## 5.14.0
 
+### Added
+
+- The skill `terminal-ui-screens` has a page on forms: how to say what is wrong, what shows while it is sent and when that
+  fails, and a whole form to start from.
+
 ### Fixed
 
+- The list of a `TermCombobox` and of a `TermTagInput` opens and closes with a movement, as that of a `TermSelect` does.
+  It was there and gone at once.
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times.
 

@@ -25,6 +25,8 @@ A number field takes a number, typed or changed in steps.
 - `String? errorText`: The error text under it.
 - `bool invalid = false`: Whether the number is wrong: the border is red, without an error text.
 
+Has to be true: `min <= max`; `value >= min && value <= max`; `step > 0`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

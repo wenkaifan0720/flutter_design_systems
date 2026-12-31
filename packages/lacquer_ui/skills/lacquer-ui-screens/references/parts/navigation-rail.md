@@ -20,7 +20,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`LacquerDestination(…)`
+`LacquerDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label.

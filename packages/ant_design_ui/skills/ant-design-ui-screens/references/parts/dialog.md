@@ -21,9 +21,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
-`AntModal(…)`
+`AntModal(…)`: A window over the page with a title, a content and buttons.
 
 - `Widget? title`: The title.
 - `List<Widget> actions = const []`: The buttons, with the main one last.
@@ -32,7 +30,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `ScrollController? scrollController`: The controller for scrolling the content; null creates one.
 - `required Widget child`: The content.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Read draft details
 

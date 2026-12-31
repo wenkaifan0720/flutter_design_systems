@@ -56,12 +56,14 @@ class Fluent2Dialog extends StatelessWidget {
   /// with the main one at the top.
   final List<Widget> actions;
 
-  /// Opens [dialog] over the whole app and returns the value it was closed
+  /// Opens a dialog over the whole app and returns the value it was closed
   /// with; null when the user taps outside or presses Escape.
   /// [showFluent2Dialog] calls it.
   ///
   /// [isAlert] tells a screen reader that it is an alert; a tap outside still
   /// closes it.
+  ///
+  /// [dialog] builds it, usually as a [Fluent2Dialog].
   static Future<T?> show<T>(
     BuildContext context,
     Widget Function(BuildContext context) dialog, {

@@ -24,7 +24,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`StreamlineToggleOption<T>(…)`
+`StreamlineToggleOption<T>(…)`: One option of a `StreamlineSegmentedButton` or a `StreamlineToggleGroup`.
 
 - `required T value`: The value.
 - `required String label`: The label.

@@ -25,7 +25,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -33,7 +33,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-`AntMenuItem<T>(…)`
+`AntMenuItem<T>(…)`: An item of an `AntMenu`: a page, a submenu or a group with a title.
 
 - `required T? value`: The value it stands for.
 - `required String label`: The label.
@@ -43,7 +43,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `bool enabled = true`: Whether it can be selected.
 - `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Needs `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
 Used with it: [`AntMenu`](page.md).
 

@@ -14,9 +14,13 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `NeumorphicWorkMark(…)`
 
-- `required RawWorkState state`: Where the work stands.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 20`: The width and height at the normal text size.
 - `String? semanticLabel`: The name for a screen reader; null says the state in the user's language, and an empty text says nothing.
+
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicListTile`](list-row.md).
 

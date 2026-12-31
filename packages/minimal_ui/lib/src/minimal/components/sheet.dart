@@ -570,6 +570,10 @@ class MinimalBottomSheet extends StatelessWidget {
 /// In a window at least [dialogFrom] wide it stands in the middle; null keeps
 /// it at the bottom. With [floating] false it reaches the edges of the screen.
 ///
+/// [subtitle] is a text before the title, such as the name of a project.
+/// [trailing] is the main button. [leading] is the second button, such as one
+/// to cancel. [accessory] is before the buttons, such as a switch.
+///
 /// ```dart
 /// await showMinimalBottomSheet<void>(context, title: const Text('New habit'), subtitle: const Text('Habits'), trailing: MinimalSheetAction(const Text('Create habit'), onPressed: create, isDefaultAction: true), builder: (context) => form);
 /// ```

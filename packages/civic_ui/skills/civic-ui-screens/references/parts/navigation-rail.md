@@ -11,20 +11,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## How it is made
 
-`CivicNavigationBar(…)`
-
-- `required List<CivicNavigationDestination> destinations`: The items, in order.
-- `required int selectedIndex`: The index of the current item.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed item; null disables them.
-
-## Its pieces
-
-`CivicNavigationDestination(…)`
-
-- `required Widget icon`: The icon.
-- `required String label`: The label.
-- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
-- `Widget? selectedIcon`: The icon while it is the current page; `icon` when null.
+With the constructors and parameters on the page [Bottom navigation bar](navigation-bar.md): it is the same component.
 
 ## Navigate along a rail
 

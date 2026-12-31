@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`StreamlineTourStep(…)`
+`StreamlineTourStep(…)`: A step of a `StreamlineTour`: a card beside `target`, or in the middle of the page when that is null.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null puts the card in the middle of the page.
 - `required Widget title`: The title of the card.

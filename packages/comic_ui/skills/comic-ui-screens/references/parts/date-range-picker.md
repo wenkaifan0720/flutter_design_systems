@@ -23,6 +23,40 @@ A date range picker takes a first and a last day.
 - `DateTime? currentDate`: The day marked as today; the device's date when null.
 - `int? firstWeekday`: The first day of the week, `DateTime.monday` to `DateTime.sunday`; that of the app's language when null.
 
+## Its pieces
+
+`RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
+
+- `DateTime start`: The first day.
+- `DateTime? end`: The last day; null while only the start is selected.
+
+`RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
+
+- `String label`: The name.
+- `RawDateRange Function(DateTime, int) rangeOf`: Returns the days, from today and the first day of the week (`DateTime.monday` to `DateTime.sunday`).
+
+`RawNamedDateRange.today(…)`: Today. Without `rangeOf`.
+
+`RawNamedDateRange.yesterday(…)`: Yesterday. Without `rangeOf`.
+
+`RawNamedDateRange.lastDays(…)`: The last `days` days, including today. Also takes `int days`. Without `rangeOf`. Has to be true: `days > 0`.
+
+`RawNamedDateRange.thisWeek(…)`: This whole week. Without `rangeOf`.
+
+`RawNamedDateRange.lastWeek(…)`: The whole week before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisMonth(…)`: This whole month. Without `rangeOf`.
+
+`RawNamedDateRange.lastMonth(…)`: The whole month before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisQuarter(…)`: This whole quarter, such as January to March. Without `rangeOf`.
+
+`RawNamedDateRange.lastQuarter(…)`: The whole quarter before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisYear(…)`: This whole year. Without `rangeOf`.
+
+`RawNamedDateRange.lastYear(…)`: The whole year before this one. Without `rangeOf`.
+
 ## Book a date range
 
 Choose the first and last days of a stay. Try another pair to replace the original booking.

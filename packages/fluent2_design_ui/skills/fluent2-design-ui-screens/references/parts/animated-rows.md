@@ -19,11 +19,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - `Object? Function(T)? keyOf`: Returns what identifies an item from one list to the next; the item itself when null.
 - `double spacing = 0`: The space between two rows.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md), [`Fluent2ListItem`](list-row.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md), [`Fluent2ListItem`](list-row.md).
 
 ## Pack a bag
 

@@ -29,11 +29,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`HologramDestination(…)`
+`HologramDestination(…)`: A section of the app in the navigation, with an icon and a name.
 
 - `required Widget icon`: The icon.
 - `required String label`: The name.
 - `String? semanticLabel`: What a screen reader says instead of the name, as "Today, 3 questions" for one with a badge.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
+`RawNavigationMode`: `bar`, `rail`, `sidebar`, `top`
 
 ## Navigate a workspace
 

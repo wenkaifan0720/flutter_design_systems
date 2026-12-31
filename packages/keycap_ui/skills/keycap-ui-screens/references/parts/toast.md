@@ -19,14 +19,14 @@ A toast says that something is done, and goes away by itself.
 - `Widget? title`: A title above the text.
 - `Widget? actionLabel`: The label of the button, such as "Undo".
 - `String? semanticLabel`: What a screen reader reads instead of the text.
-- `String? actionSemanticLabel`
+- `String? actionSemanticLabel`: `actionSemanticLabel` is the name of the button for a screen reader; null reads its label.
 - `VoidCallback? onAction`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 - `bool persist = false`: Whether the toast stays until it is closed.
 
 ## Its pieces
 
-`KeycapToaster(…)`
+`KeycapToaster(…)`: Shows toasts over `child`: short messages at the bottom of the screen.
 
 - `required Widget child`: The app.
 
@@ -34,7 +34,7 @@ Used with it: [`KeycapButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:keycap_ui/keycap_ui.dart';

@@ -20,6 +20,8 @@ An accordion is a stack of headings that each open their own text.
 - `bool multiple = true`: Whether several can be open.
 - `bool collapsible = true`: Whether the last open one can be closed.
 
+Has to be true: `collapsible || !multiple`.
+
 Used with it: [`GlossDisclosure`](disclosure.md).
 
 ## Read delivery questions

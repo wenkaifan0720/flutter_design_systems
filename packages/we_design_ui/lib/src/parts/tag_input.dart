@@ -13,6 +13,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
@@ -222,9 +223,14 @@ class _WeTagInputState<T extends Object> extends State<WeTagInput<T>> {
             lined: true,
             style: widget.menuStyle,
           ),
+          motion: weOpeningMotion,
           surfaceBuilder: (context, list) => Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: weOptions(list, style: widget.menuStyle),
+            child: weOptions(
+              list,
+              animation: RawCombobox.animationOf(context),
+              style: widget.menuStyle,
+            ),
           ),
           layoutBuilder: (context, tags, field) => WeWell(
             layers: layers,

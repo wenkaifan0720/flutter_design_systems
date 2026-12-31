@@ -130,9 +130,11 @@ class OneCombobox<T extends Object> extends StatelessWidget {
         chosen: option == value,
         style: menuStyle,
       ),
+      motion: oneOpeningMotion,
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: OneMenuPanel(
+          animation: RawCombobox.animationOf(context),
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),

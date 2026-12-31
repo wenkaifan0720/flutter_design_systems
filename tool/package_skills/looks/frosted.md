@@ -10,8 +10,6 @@ description: >-
   checklist to finish with. Use it whenever a Flutter app depends on frosted_ui or imports
   package:frosted_ui/frosted_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard,
   navigation or theme is to be made, changed or reviewed.
-imports:
-  - "'package:ui_core/ui_core.dart' show RawWidgetsLocalizations"
 lists:
   FrostedTextTheme: theme.textTheme.bodyMedium
   FrostedColorScheme: theme.colorScheme.textSecondary
@@ -57,9 +55,8 @@ part. Put no other app widget around it. For a brand colour give it two themes: 
 Icons are `FrostedGlyphs.add`, `FrostedGlyphs.settings` and so on. For one it lacks, import
 `package:lucide_icons_flutter/lucide_icons.dart` and use `LucideIcons`.
 
-To write a day or a number in the reader's language, run `flutter pub add ui_core`, import `package:ui_core/ui_core.dart`
-with `show RawWidgetsLocalizations`, and use `RawWidgetsLocalizations.of(context).formatMediumDate(…)` or its
-`formatDecimal`.
+To write a day or a number in the reader's language, use `RawWidgetsLocalizations.of(context).formatMediumDate(…)` or its
+`formatDecimal`; it comes with the package.
 
 ## A page
 
@@ -166,7 +163,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title. Two or more of them together: `FrostedFormSection(title: …)`, which keeps them apart | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with its answer as `value:` (On, English, an e-mail address): it stands at the row's end, or whole under the title where it has no room there | the value joined to the title in one text |
 | The figures of a page | a row of `FrostedStat` above the chart: up to four beside each other from 1024, two on a phone | figures in a column beside a chart, or one under the other over a whole window |
-| Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
+| Fields of a form | `FrostedFormSection` with the fields in it; `FrostedFormField` goes around a control that has no error of its own | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |
 | Money | `FrostedAmount` in a row, `FrostedMoney` for the one large figure, `FrostedAmountField` to type it | a `Text` with a sign put in by hand |
@@ -177,14 +174,16 @@ class _RoomsPageState extends State<RoomsPage> {
 Each rule has a way to check it.
 
 1. **One dark button.** The plain `FrostedButton` is the page's one main act. Every other button is `FrostedButton.glass`,
-   `FrostedButton.quiet` or `FrostedButton.destructive`. An open sheet or dialog counts as a page of its own.
+   `FrostedButton.quiet` or `FrostedButton.destructive`. The button of a `FrostedEmptyState` is a dark one too. An open
+   sheet or dialog counts as a page of its own.
    *Check: on any page, at most one plain `FrostedButton` can be seen at a time.*
 2. **The canvas stays free.** `FrostedScaffold` paints the background, and the glass shows it. Lay nothing between them.
    *Check: no `ColoredBox`, `DecoratedBox` or `Container` with a colour on any page.*
 3. **One pane deep.** `FrostedListSection`, `FrostedSettingsGroup`, `FrostedFormSection`, `FrostedTable`,
    `FrostedDataTable`, `FrostedStat`, `FrostedBanner`, `FrostedEmptyState` and `FrostedErrorState` are panes already, so
-   none of them stands in a `FrostedCard`, and no `FrostedCard` stands in another. Charts, `FrostedDescriptionList`,
-   `FrostedAccordion` and plain text have no pane: they go in a `FrostedCard`. *Check: follow each `FrostedCard` down.*
+   none of them stands in a `FrostedCard`, and no `FrostedCard` stands in another. Charts, `FrostedStatusView`,
+   `FrostedDescriptionList`, `FrostedAccordion` and plain text have no pane: they go in a `FrostedCard`.
+   *Check: follow each `FrostedCard` down.*
 4. **Colour in small marks.** Colour comes from `theme.hues` or `theme.hue(i)` and stands in a `FrostedMonogram`, a
    `FrostedIconMark`, a `FrostedHueDot`, a chart. One category keeps one hue on every page. State colours come from
    `FrostedTone` on a `FrostedTag`, and always with a word. *Check: no text, button or pane is coloured for its looks.*
@@ -216,7 +215,7 @@ Each rule has a way to check it.
 - No ring, outline or glow for focus or hover: the glass clears and its rim lights up by itself.
 - No capitals for labels, no line under a title, no emoji in place of an icon.
 - `FrostedAmount`, `FrostedMoney` and `FrostedFigure` write US dollars. For another currency write the amount with
-  `RawWidgetsLocalizations.of(context).formatDecimal(12.5, fractionDigits: 2)` (from `ui_core`) in
+  `RawWidgetsLocalizations.of(context).formatDecimal(12.5, fractionDigits: 2)` in
   `theme.textTheme.amount`.
 
 ## Check
@@ -238,6 +237,7 @@ context.frostedTheme
 - FrostedButtonRow: Two or three buttons in a page's footer.
 - FrostedActionBar: A footer with a sum or a summary beside the one act (a checkout).
 - FrostedWordmark: The app's name at the head of the sidebar.
+- FrostedErrorState: A pane that says what couldn't be loaded, with a button to try again.
 
 ### Rows and forms
 - FrostedSettingsGroup: Settings of one subject in a pane, a line between each two.
@@ -245,6 +245,7 @@ context.frostedTheme
 - FrostedValueRow: A setting that opens a page or a sheet; its answer in value, what the setting does in subtitle.
 - FrostedCheckRow: A checkbox with its words as one row.
 - FrostedFormSection: The fields of a form in a pane, evenly spaced; bare on a sheet.
+- FrostedFormField: A label, a help text and an error round an input that has none.
 - FrostedTextFormField: A text field that is checked in Flutter's Form.
 - FrostedDateField: A day in a form, chosen from a calendar.
 - FrostedDateRangeField: A first and a last day in a form.

@@ -21,13 +21,13 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: What is before the title, in place of the back button.
 - `List<Widget> actions = const []`: The buttons at the end.
 - `bool automaticallyImplyLeading = true`: Whether it has a back button on a page that was opened from another one.
-- `bool centerTitle = true`: As `HyperAppBar.centerTitle`.
 - `bool? isLarge`: Whether the title is large at first; null makes it large on a phone only.
 - `double maxWidth = hyperPageWidth`: The largest width of the page's content, as in `HyperAppBar.maxWidth`.
+- As in `HyperAppBar`: `centerTitle`.
 
 ## Its pieces
 
-`HyperSliverListGroup(…)`
+`HyperSliverListGroup(…)`: A `HyperListGroup` for a long list in a `CustomScrollView`.
 
 - `required int itemCount`: How many rows there are.
 - `required IndexedWidgetBuilder itemBuilder`: Builds the row at an index.

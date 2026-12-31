@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart' show weSide;
+import 'opening.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
@@ -157,9 +158,14 @@ class WeCombobox<T extends Object> extends StatelessWidget {
         lined: true,
         style: menuStyle,
       ),
+      motion: weOpeningMotion,
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
-        child: weOptions(list, style: menuStyle),
+        child: weOptions(
+          list,
+          animation: RawCombobox.animationOf(context),
+          style: menuStyle,
+        ),
       ),
       emptyBuilder: (context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: weSide, vertical: 12),

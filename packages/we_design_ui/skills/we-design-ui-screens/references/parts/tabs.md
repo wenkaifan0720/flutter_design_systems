@@ -22,7 +22,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`WeTab(…)`
+`WeTab(…)`: A tab of a `WeTabBar`.
 
 - `required String label`: The label.
 - `Widget? icon`: An icon before the label.

@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'menu.dart';
+import 'opening.dart';
 import 'option_views.dart';
 import 'text_field.dart';
 
@@ -242,6 +243,7 @@ class _SpectrumTagInputState<T extends Object>
             style: widget.menuStyle,
             isRingInside: true,
           ),
+          motion: spectrumOpeningMotion,
           surfaceBuilder: (context, list) =>
               SpectrumOptionsPiece(style: widget.menuStyle, child: list),
           layoutBuilder: (context, tags, field) => GestureDetector(

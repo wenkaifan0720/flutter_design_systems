@@ -64,6 +64,8 @@ A floating button that opens into a few related acts.
 - `Key? buttonKey`: A key for the button, such as for a tour.
 - `ExpressiveComponentThemeData? itemStyle`: The style of all items, below each item's own.
 
+Has to be true: `!scrim || overlayItems`. A FAB menu aligns its items start, center or end.
+
 ## `ExpressiveToggleButton`
 
 A button that stays on or off.
@@ -85,13 +87,11 @@ A button that stays on or off.
 
 ## Its pieces
 
-`ExpressiveButtonKind`: `filled`, `tonal`, `outlined`, `elevated`, `text`
-
 `ExpressiveButtonShape`: `round`, `square`
 
 `ExpressiveButtonSize`: `extraSmall`, `small`, `medium`, `large`, `extraLarge`
 
-`ExpressiveComponentThemeData(…)`
+`ExpressiveComponentThemeData(…)`: The style of a component: its colours, border, shape, sizes and text, for each state it is in.
 
 - `WidgetStateProperty<Color?>? backgroundColor`: The background colour.
 - `WidgetStateProperty<Color?>? foregroundColor`: The colour of the text and the icons.
@@ -121,7 +121,7 @@ A button that stays on or off.
 
 `ExpressiveFabMenuColor`: `primary`, `secondary`, `tertiary`, `vibrant`
 
-`ExpressiveFabMenuItem(…)`
+`ExpressiveFabMenuItem(…)`: One action in an `ExpressiveFabMenu`.
 
 - `required Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
 - `required Widget label`: The label.
@@ -129,16 +129,7 @@ A button that stays on or off.
 
 `ExpressiveFabSize`: `standard`, `medium`, `large`
 
-`ExpressiveOuterCorners(…)`
-
-- `bool topStart = true`: Whether the top corner at the start changes.
-- `bool topEnd = true`: Whether the top corner at the end changes.
-- `bool bottomStart = true`: Whether the bottom corner at the start changes.
-- `bool bottomEnd = true`: Whether the bottom corner at the end changes.
-
-`ExpressivePressRole`: `button`, `toggle`, `tab`, `checkbox`, `radio`, `link`, `none`
-
-`ExpressivePressShapes(…)`
+`ExpressivePressShapes(…)`: The shapes of a control in each state.
 
 - `required OutlinedBorder shape`: The usual shape.
 - `OutlinedBorder? pressed`: The shape while pressed; `shape` when null.
@@ -148,7 +139,7 @@ A button that stays on or off.
 
 `ExpressivePressShapes.all(…)`: The same shape in every state. Without `pressed`, `selected`, `focused`, `hovered`.
 
-`ExpressiveToggleButtonColors(…)`
+`ExpressiveToggleButtonColors(…)`: The colours of a toggle button.
 
 - `Color? container`: The background while off.
 - `Color? content`: The label and the icon while off.

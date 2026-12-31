@@ -2,10 +2,12 @@
 
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times.
 - Enter in a `SpectrumComboBox` or a `SpectrumTagInput` chooses an option and leaves the focus in the field, so that you
   can type the next one. The field lost the focus and the keyboard.
+- The list of a `SpectrumComboBox` and of a `SpectrumTagInput` opens and closes with a movement, as that of a
+  `SpectrumPicker` does. It was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 1.3.0
 

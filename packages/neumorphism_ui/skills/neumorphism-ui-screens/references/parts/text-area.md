@@ -29,6 +29,8 @@ A text area takes an answer of several lines.
 - `bool enabled = true`: Whether it can be used.
 - `int? maxLength`: The most characters it takes; null sets no limit.
 
+Has to be true: `maxLines >= 1`; `(maxLength ?? 1) > 0`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

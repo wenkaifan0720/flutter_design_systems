@@ -6,12 +6,12 @@ Opens a dialog and returns what it was closed with.
 
 `showRetroDesktopDialog<T>(context, …)` gives `Future<T?>`: Opens a dialog and returns what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
-- `bool? escapeDismissible`
-- `bool useRootNavigator = true`
-- `String? closeLabel`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: `barrierDismissible` is whether a press outside closes it.
+- `bool? escapeDismissible`: `escapeDismissible` is whether Escape does; null does the same as for a press outside.
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.
 
 ## `RetroDesktopDialogAction`
 
@@ -47,9 +47,9 @@ Opens a sheet.
 
 `showRetroDesktopBottomSheet<T>(context, …)` gives `Future<T?>`: Opens a sheet at the bottom of a phone, or a window from 1024 wide, and returns what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
-- `bool? escapeDismissible`
-- `bool useRootNavigator = true`
-- `String? closeLabel`
+- `BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: `barrierDismissible` is whether a press outside closes it.
+- `bool? escapeDismissible`: `escapeDismissible` is whether Escape does; null does the same as for a press outside.
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+- `String? closeLabel`: `closeLabel` is what a screen reader calls the place beside it, where a press closes it; null takes a text in the app's language.

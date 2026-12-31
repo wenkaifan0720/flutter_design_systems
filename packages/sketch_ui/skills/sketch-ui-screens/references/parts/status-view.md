@@ -11,19 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`SketchStatusView(…)`
-
-- `required SketchStatus status`: What it shows.
-- `required Widget title`: The title, usually a `Text`.
-- `Widget? message`: A text below the title, such as the reason or what to do.
-- `Widget? icon`: The icon; null uses the one of `status`.
-- `List<Widget> actions = const []`: Buttons below the text.
-
-## Its pieces
-
-`SketchStatus`: `empty`, `error`, `offline`, `success`, `loading`
-
-Used with it: [`SketchButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

@@ -25,6 +25,8 @@ A range slider sets a lowest and a highest value on one track.
 - `String? endLabel`: The name of the second thumb for a screen reader; in the app's language when null.
 - `String Function(double)? semanticFormatterCallback`: Writes a value for a screen reader, such as with a unit.
 
+Has to be true: `min < max`.
+
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Choose a price range

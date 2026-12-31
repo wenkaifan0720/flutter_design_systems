@@ -19,9 +19,11 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `RetroDesktopAppAction? action`: The main action of the app, a button in the middle of the bar.
 - `ValueChanged<int>? onDestinationSelected`: Called with the page that is pressed.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Its pieces
 
-`RetroDesktopAppAction(…)`
+`RetroDesktopAppAction(…)`: The main action of an app: a button in the middle of a phone's bar, and an icon in the menu bar of a wide window.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its name, for a tooltip and a screen reader.

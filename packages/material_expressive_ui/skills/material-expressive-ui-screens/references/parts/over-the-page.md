@@ -6,10 +6,10 @@ Opens a dialog and waits for its answer.
 
 `showExpressiveDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds, and returns what it closes with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = true`
-- `bool useRootNavigator = true`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = true`: Escape and the back button close it, and so does a press outside unless `barrierDismissible` is false.
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
 
 ## `ExpressiveDialogAction`
 

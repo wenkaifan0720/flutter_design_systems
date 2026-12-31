@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`RetroDesktopBreadcrumbItem(label, …)`
+`RetroDesktopBreadcrumbItem(label, …)`: A step of a `RetroDesktopBreadcrumb`.
 
 - `String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed; null makes it a text.

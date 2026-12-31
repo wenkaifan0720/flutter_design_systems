@@ -20,11 +20,13 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`StreamlineTableColumn(label, …)`
+`StreamlineTableColumn(label, …)`: A column of a `StreamlineTable`.
 
 - `String label`: The heading.
 - `int flex = 1`: Its share of the width that the columns don't need.
 - `bool numeric = false`: Whether its cells line up at the end, as numbers do.
+
+Has to be true: `flex > 0`.
 
 Used with it: [`StreamlineButton`](button.md).
 

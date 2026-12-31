@@ -20,7 +20,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`LedgerFact(label, text, …)`
+`LedgerFact(label, text, …)`: A fact of a `LedgerFacts`: a label, a value and a note.
 
 - `String label`: What it is; it is shown in capitals.
 - `String text`: Its value; null for an amount.

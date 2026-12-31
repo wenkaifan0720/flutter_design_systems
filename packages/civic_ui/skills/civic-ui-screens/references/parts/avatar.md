@@ -17,6 +17,8 @@ An avatar stands for a person, with a photo or initials.
 - `ImageProvider<Object>? image`: The picture; the initials are shown when it is null, loading or can't be loaded.
 - `double size = 40`: The width and height.
 
+Has to be true: `size > 0`.
+
 Used with it: [`CivicButton`](button.md).
 
 ## Switch reviewers

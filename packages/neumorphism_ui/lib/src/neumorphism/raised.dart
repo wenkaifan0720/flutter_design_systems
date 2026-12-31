@@ -270,6 +270,9 @@ Future<T?> _push<T>(
 /// [NeumorphicDialog]. Escape and going back close it, and a press outside does too, unless [barrierDismissible] is
 /// false.
 ///
+/// [closeLabel] is what a screen reader calls the place beside it, where a press closes it; null takes a text in the
+/// app's language.
+///
 /// ```dart
 /// showNeumorphicDialog<bool>(context, builder: (context) => NeumorphicDialog(title: Text('Keep this?'), actions: [NeumorphicButton.filled(onPressed: () => Navigator.pop(context, true), child: Text('Keep'))]))
 /// ```
@@ -1613,10 +1616,14 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 /// Opens a menu beside [anchor], in screen coordinates, and completes with the value of the chosen option, or with null
 /// if none is chosen.
 ///
-/// [align] lines it up with the start, the middle or the end of [anchor], and [label] is its name for a screen reader.
-/// [style] overrides [NeumorphicThemeData.menuStyle].
+/// [align] is whether it lines up with the start, the middle or the end of that place. [label] is its name for a screen
+/// reader. With [matchWidth] it is as wide as that place. [textStart] is how far from the start the labels begin, for
+/// the list of a select; null leaves space for icons there. [style] overrides [NeumorphicThemeData.menuStyle].
 ///
 /// To tell a screen reader whether the menu is open, put a [RawOpener] round the button that opens it.
+///
+/// [closeLabel] is what a screen reader calls the place beside it, where a press closes it; null takes a text in the
+/// app's language.
 ///
 /// ```dart
 /// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', label: Text('Copy'))])
@@ -2322,6 +2329,10 @@ final _snackBars = Expando<_Overlaid>();
 /// [duration]. It stays while a mouse is over it or it has the focus. Escape closes it.
 ///
 /// [style] overrides [NeumorphicThemeData.snackBarStyle].
+///
+/// [tone] is what the message means, which decides its icon. [bottom] is how much higher it is than usual, to stay
+/// clear of a bar at the bottom. [dismissLabel] is the name of the close button for a screen reader; null takes a text
+/// in the app's language.
 ///
 /// ```dart
 /// showNeumorphicSnackBar(context, message: 'Saved', actionLabel: 'Undo', onAction: undo)

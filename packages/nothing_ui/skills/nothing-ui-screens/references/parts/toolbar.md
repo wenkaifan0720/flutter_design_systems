@@ -22,7 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`NothingToolbarDivider(…)`
+`NothingToolbarDivider(…)`: A line between two groups of a `NothingToolbar`.
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar.
 

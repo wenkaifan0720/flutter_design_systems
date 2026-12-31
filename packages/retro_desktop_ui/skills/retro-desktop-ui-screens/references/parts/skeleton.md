@@ -18,6 +18,8 @@ A skeleton shows the shape of content that is still loading.
 - `String? semanticLabel`: The name for a screen reader; null says "Loading" in the app's language.
 - `double? width`: Its width; null takes the width it is given, or 160 in a `Row`.
 
+Has to be true: `lines > 0`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Load file details

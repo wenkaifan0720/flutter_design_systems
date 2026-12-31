@@ -21,7 +21,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`PixelDescription(term, details)`
+`PixelDescription(term, details)`: A row of a `PixelDescriptionList`: a term and its value.
 
 - `String term`: The term, such as "Status".
 - `Widget details`: The value, such as a `Text`.

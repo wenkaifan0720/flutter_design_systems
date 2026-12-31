@@ -2,10 +2,14 @@
 
 ### Fixed
 
-- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
-  again with each repeat of the key, so that a form could be sent ten times.
 - Enter in a `HyperCombobox` or a `HyperTagInput` chooses an option and leaves the focus in the field, so that you can
   type the next one. The field lost the focus and the keyboard.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of a `HyperCombobox` and of a `HyperTagInput` opens and closes with a movement, as that of a `HyperSelect`
+  does. It was there and gone at once.
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 
 ## 1.2.0
 

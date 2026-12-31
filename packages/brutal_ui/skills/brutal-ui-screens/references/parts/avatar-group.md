@@ -17,6 +17,8 @@ An avatar group shows several people in little room.
 - `int max = 4`: How many are shown.
 - `double size = 40`: The width and height of each.
 
+Has to be true: `max > 0`.
+
 Used with it: [`BrutalAvatar`](avatar.md), [`BrutalButton`](button.md).
 
 ## Invite a reviewer

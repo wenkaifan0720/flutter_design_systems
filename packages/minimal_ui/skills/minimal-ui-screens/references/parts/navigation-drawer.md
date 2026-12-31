@@ -23,7 +23,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`MinimalNavigationSection(…)`
+`MinimalNavigationSection(…)`: A group of pages in a `MinimalNavigationDrawer`.
 
 - `Widget? title`: The title; null for none.
 - `required List<MinimalNavItem> destinations`: The pages.

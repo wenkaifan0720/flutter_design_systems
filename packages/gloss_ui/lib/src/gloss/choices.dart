@@ -892,18 +892,15 @@ class _GlossRadioRow<T> extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
-        toggleable: false,
         focusNode: focusNode,
-        autofocus: false,
         groupRegistry: RadioGroup.maybeOf<T>(context),
         enabled: enabled,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           // The radio's states, and pressed while a press is down on it.
           final states = {
-            ...radio.states,
+            ...radioStates,
             if (radio.downPosition != null) WidgetState.pressed,
           };
           final off = states.contains(WidgetState.disabled);
@@ -1829,7 +1826,7 @@ Color _jadeOnPearl(GlossColors c) =>
 // A slot of a GlossSegmentedButton: a radio of the control's group, checked
 // when chosen, not a button. The chosen slot keeps its focus; a press on it
 // changes nothing, as it is already the choice.
-class _Segment<T> extends StatefulWidget {
+class _Segment<T> extends StatelessWidget {
   const _Segment({
     required this.index,
     required this.segment,
@@ -1852,32 +1849,13 @@ class _Segment<T> extends StatefulWidget {
   final BorderRadius? corners;
 
   @override
-  State<_Segment<T>> createState() => _SegmentState<T>();
-}
-
-class _SegmentState<T> extends State<_Segment<T>> {
-  late final _node = FocusNode(debugLabel: 'GlossSegment ${widget.index}');
-
-  @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => MergeSemantics(
-    child: RawRadio<int>(
-      value: widget.index,
-      // Every segment takes a click, the chosen one too, as Material's
-      // SegmentedButton and Radio do; a turned-off control shows the arrow.
-      mouseCursor: WidgetStateMouseCursor.clickable,
-      toggleable: false,
-      focusNode: _node,
-      autofocus: false,
+    child: RawRadioButton<int>(
+      value: index,
       groupRegistry: RadioGroup.maybeOf<int>(context),
-      enabled: widget.enabled,
-      builder: (context, radio) => Semantics(
-        label: widget.segment.spokenLabel,
+      enabled: enabled,
+      builder: (context, radio, radioStates) => Semantics(
+        label: segment.spokenLabel,
         child: ExcludeSemantics(
           // All of its box takes a press, its gaps too:
           // RawRadio's detector finds only what the face
@@ -1885,10 +1863,9 @@ class _SegmentState<T> extends State<_Segment<T>> {
           child: Listener(
             behavior: HitTestBehavior.opaque,
             child: _face(context, {
-              ...radio.states,
+              ...radioStates,
               // A press on the chosen slot changes nothing, so it shows none.
-              if (radio.downPosition != null && !widget.chosen)
-                WidgetState.pressed,
+              if (radio.downPosition != null && !chosen) WidgetState.pressed,
             }),
           ),
         ),
@@ -1897,18 +1874,13 @@ class _SegmentState<T> extends State<_Segment<T>> {
   );
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
-    final segment = widget.segment;
-    final chosen = widget.chosen;
-    final style = widget.style;
-    final height = widget.height;
-    final layered = widget.layered;
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     final styles = RawStyleOf(
       [layered, theme.segmentedButtonStyle],
       {...states, if (chosen) WidgetState.selected},
     );
-    final disabled = !widget.enabled;
+    final disabled = !enabled;
     final colour =
         styles.foregroundColor ??
         (disabled
@@ -1924,7 +1896,7 @@ class _SegmentState<T> extends State<_Segment<T>> {
         focused: focused,
         pressed: states.contains(WidgetState.pressed),
         inside: true,
-        corners: widget.corners,
+        corners: corners,
         child: SizedBox(
           height: height,
           child: Transform.translate(

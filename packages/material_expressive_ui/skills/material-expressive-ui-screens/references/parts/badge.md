@@ -17,7 +17,7 @@ A count badge shows a small number beside a name or a symbol.
 - `String? semanticLabel`: What a screen reader reads, such as "3 new messages"; when null, the label.
 - `Widget? child`: What the badge is on; null shows the badge alone.
 
-`ExpressiveBadge.count(…)`: A badge with the number `count`. Also takes `int count`, `int max = defaultMax`. Without `label`.
+`ExpressiveBadge.count(…)`: A badge with the number `count`. Also takes `int count`, `int max = defaultMax`. Without `label`. Has to be true: `count >= 0`.
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

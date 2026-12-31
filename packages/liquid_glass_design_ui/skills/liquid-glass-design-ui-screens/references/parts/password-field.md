@@ -34,6 +34,10 @@ A password field hides what is typed into it, and shows it when asked.
 
 `GlassTextFieldStyle`: `filled`, `bordered`, `glass`, `plain`
 
+`RawPasswordController(…)`: Holds whether a password is hidden.
+
+- `bool obscured = true`: Whether the password is hidden.
+
 ## Check your typing
 
 Type a word, show it, then hide it again. The text below says whether something is entered.

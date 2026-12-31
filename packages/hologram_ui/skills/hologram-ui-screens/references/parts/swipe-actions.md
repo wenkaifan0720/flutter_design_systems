@@ -21,6 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `ValueChanged<bool>? onOpenChanged`: Called with true when the row opens and with false when it closes.
 - `RawSwipeActionsController? controller`: Opens and closes the row from code.
 
+## Its pieces
+
+`RawSwipeActionsController()`: Opens and closes a `RawSwipeActions` from outside, and tells whether it is open.
+
 Used with it: [`HologramButton`](button.md), [`HologramListRow`](list-row.md).
 
 ## Archive a note

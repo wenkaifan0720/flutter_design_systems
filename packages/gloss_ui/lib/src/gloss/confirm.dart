@@ -53,7 +53,8 @@ class GlossSlideToConfirm extends StatelessWidget {
   /// The text, saying what sliding does.
   final String label;
 
-  /// Called at the end; null disables it.
+  /// Called at the end; null disables it. While its Future runs, it can't be
+  /// used again.
   final RawConfirmCallback? onConfirm;
 
   /// The text while [onConfirm]'s Future runs; "Working" when null.
@@ -347,7 +348,8 @@ class GlossHoldToConfirm extends StatelessWidget {
   /// The label, saying what holding does.
   final String label;
 
-  /// Called once it is full; null disables the button.
+  /// Called once it is full; null disables the button. While its Future runs,
+  /// it can't be used again.
   final RawConfirmCallback? onConfirm;
 
   /// How long it has to be held.

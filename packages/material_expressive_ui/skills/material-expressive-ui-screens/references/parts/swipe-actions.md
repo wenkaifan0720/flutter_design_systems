@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`ExpressiveSwipeAction(…)`
+`ExpressiveSwipeAction(…)`: An action of an `ExpressiveSwipeActions`.
 
 - `required Widget label`: The name, for a tooltip and a screen reader.
 - `required Widget icon`: The icon.

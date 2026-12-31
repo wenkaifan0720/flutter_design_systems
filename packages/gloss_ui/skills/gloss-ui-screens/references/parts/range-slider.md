@@ -15,7 +15,7 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required GlossRangeValues values`: The range.
 - `required ValueChanged<GlossRangeValues>? onChanged`: Called with the new range; null disables it.
-- `double min = 0`: The lowest.
+- `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
 - `int? divisions`: How many steps it has; null allows any value.
 - `String? startLabel`: The lower thumb's name for a screen reader.
@@ -26,7 +26,7 @@ A range slider sets a lowest and a highest value on one track.
 
 ## Its pieces
 
-`GlossRangeValues(start, end)`
+`GlossRangeValues(start, end)`: A range's two ends.
 
 - `double start`: The lower end.
 - `double end`: The upper end.

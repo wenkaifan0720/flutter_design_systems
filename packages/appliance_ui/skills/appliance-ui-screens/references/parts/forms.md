@@ -44,6 +44,8 @@ A text field that is checked in a form.
 - `int? maxLines = 1`: The largest number of lines; null has no limit.
 - `int? minLines`: The least number of lines.
 
+Has to be true: `initialValue == null || controller == null`.
+
 ## `ApplianceRadioGroup`
 
 One of a few options, each with its words.

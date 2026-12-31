@@ -19,6 +19,21 @@ Pagination divides a long list into numbered pages.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `count >= 0`; `count == 0 || (index >= 0 && index < count)`.
+
+## Its pieces
+
+`RawPageWindow(…)`: Which pages a `RawPagination` shows: `boundaries` at each end, and `siblings` on both sides of the current page.
+
+- `int siblings = 1`: How many pages show on each side of the current page.
+- `int boundaries = 1`: How many pages show at each end.
+- `RawPageWindowShape shape = RawPageWindowShape.stable`: Which pages show near the first and the last page.
+- `bool fillSingleGaps = true`: Whether a gap for a single page shows that page.
+
+Has to be true: `siblings >= 0`; `boundaries >= 0`.
+
+`RawPageWindow.from(…)`: Shows the pages and gaps that `items` returns. Also takes `RawPageItemsBuilder items`. Without `siblings`, `boundaries`, `shape`, `fillSingleGaps`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

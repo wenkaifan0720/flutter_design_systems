@@ -17,6 +17,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `required int page`: The index of the current page.
 - `ValueChanged<int>? onPageChanged`: Called with the index of the pressed page; null only shows the dots.
 
+Has to be true: `page >= 0 && page < pageCount`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

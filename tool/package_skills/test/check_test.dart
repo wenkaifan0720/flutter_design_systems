@@ -46,6 +46,103 @@ void main() {
     });
   });
 
+  group('a description says', () {
+    late final PackageLibrary terminal, frosted, one, glass;
+    setUpAll(() async {
+      glass = await PackageLibrary.open(workspace, 'liquid_glass_design_ui');
+      one = await PackageLibrary.open(workspace, 'one_design_ui');
+      terminal = await PackageLibrary.open(workspace, 'terminal_ui');
+      frosted = await PackageLibrary.open(workspace, 'frosted_ui');
+    });
+
+    test('what only a named constructor needs', () {
+      expect(
+        terminal.describe('TermScaffold'),
+        matches(
+          RegExp(r'TermScaffold\.branches\(…\).*Needs .*`selectedIndex`'),
+        ),
+      );
+    });
+
+    test('what the asserts hold the parameters to', () {
+      expect(
+        frosted.describe('FrostedRadioGroup'),
+        contains('Has to be true: `labelText != null || label != null`'),
+      );
+    });
+
+    test('what only the comment of the whole says of a parameter', () {
+      expect(
+        one.describe('showOneDialog'),
+        contains('- `Rect? from`: On a wide window it opens beside `from`;'),
+      );
+    });
+
+    test('nothing of a default that is private', () {
+      final page = one.describe('OnePage');
+      expect(page, contains('onPopInvoked`: Called after'));
+      expect(page, isNot(contains('= _')));
+    });
+
+    test("in one line what is as in Flutter's app or in another field", () {
+      expect(
+        one.describe('OneApp'),
+        matches(RegExp(r'- As in `WidgetsApp`: `navigatorKey`, .*`actions`')),
+      );
+      expect(
+        frosted.describe('FrostedTextFormField'),
+        matches(RegExp(r'- As in `FrostedTextField`: `labelText`, ')),
+      );
+    });
+
+    test('what a piece is, where it is asked for', () {
+      expect(
+        one.describe('OneDialog', introduced: true),
+        startsWith('`OneDialog(…)`: A dialog, for a question'),
+      );
+      expect(one.describe('OneDialog'), startsWith('`OneDialog(…)`\n'));
+    });
+
+    test("ui_core's classes that a part takes", () {
+      expect(
+        frosted.related(['FrostedDataTable'], prefix: 'Frosted'),
+        containsAll(['RawDataTableController', 'RawDataColumn']),
+      );
+    });
+
+    test('how the theme hands out a class', () {
+      expect(frosted.handedOut('FrostedHue', 'FrostedThemeData'), 'hue(i)');
+      expect(frosted.handedOut('FrostedSpacing', 'FrostedThemeData'), isNull);
+    });
+
+    test("nothing of what is the package's own business", () {
+      expect(glass.describe('GlassKind'), '`GlassKind`: `regular`, `clear`');
+      expect(
+        [
+          for (final (name, _) in glass.values('GlassKind', 'GlassKind.clear'))
+            name,
+        ],
+        ['regular', 'clear'],
+      );
+      expect(
+        glass.describe('GlassGroup'),
+        allOf(contains('`GlassGroup(…)`'), isNot(contains('GlassGroup.held'))),
+      );
+      expect(glass.takes('GlassRow', 'onTap'), isTrue);
+      expect(glass.takes('GlassUnfold', 'framed'), isFalse);
+      expect(
+        glass.related(['GlassUnfold'], prefix: 'Glass'),
+        isNot(contains('GlassFade')),
+      );
+    });
+
+    test("a grid's lengths", () {
+      expect([
+        for (final (name, _) in terminal.values('TermGrid', 'grid.cell')) name,
+      ], allOf(contains('cols(n)'), contains('colsIn(width)')));
+    });
+  });
+
   group("the screens' test loads Roboto", () {
     for (final (look, loads) in [('ant', true), ('frosted', false)]) {
       test('$look: $loads', () async {
@@ -117,6 +214,71 @@ void main() {
         const call = 'Now is `Color.lerp(color, ink, x)`.';
         expect(await drawing(call), isEmpty);
         expect(await faults(call), isNotEmpty);
+      });
+    });
+
+    group('in the table of choices', () {
+      Future<String> rows(String use, String not) async =>
+          (await faults('| Something | $use | $not |')).join('\n');
+
+      test('nothing where the two sides differ', () async {
+        expect(
+          await rows('`FrostedSwitch`', '`FrostedCheckbox` for a setting'),
+          isEmpty,
+        );
+        expect(await rows('`FrostedSwitch`', '–'), isEmpty);
+      });
+
+      test('nothing where the part is told from its wrong use', () async {
+        expect(
+          await rows(
+            '`FrostedSwitch`',
+            '`FrostedSwitch` beside a text by hand',
+          ),
+          isEmpty,
+        );
+      });
+
+      test('a row that says no to the part it says yes to', () async {
+        expect(
+          await rows('`FrostedSwitch`', 'a `FrostedSwitch`'),
+          contains('is what to use'),
+        );
+        expect(
+          await rows('`FrostedSwitch`', '`FrostedCard`, or `FrostedSwitch`'),
+          contains('is what to use'),
+        );
+      });
+
+      test('a part joined to itself', () async {
+        expect(
+          await rows('`FrostedSwitch`', 'a `FrostedCard` in a `FrostedCard`'),
+          contains('is what to use'),
+        );
+      });
+    });
+
+    group('on the page on components of one\'s own', () {
+      Future<List<String>> component(String text) =>
+          checkSkill(page, library, {'references/components.md': text});
+      const own =
+          "```dart\nimport 'package:frosted_ui/frosted_ui.dart';\n\n"
+          'class Pill extends StatelessWidget {\n'
+          '  const Pill({super.key, this.glow = 0});\n\n'
+          '  final double glow;\n\n'
+          '  @override\n'
+          '  Widget build(BuildContext context) => const SizedBox();\n'
+          '}\n```';
+
+      test('nothing in a class the page makes itself', () async {
+        expect(await component('A `Pill` stays.\n\n$own'), isEmpty);
+      });
+
+      test('a class nobody makes', () async {
+        expect(
+          (await component('A `FrostedPill` stays.\n\n$own')).join('\n'),
+          contains('FrostedPill'),
+        );
       });
     });
 

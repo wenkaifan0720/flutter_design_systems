@@ -35,7 +35,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
 
-`AntSelectOption<T>(…)`
+`AntSelectOption<T>(…)`: An option of an `AntSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

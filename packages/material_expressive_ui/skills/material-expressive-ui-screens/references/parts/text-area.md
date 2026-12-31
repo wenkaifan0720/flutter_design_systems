@@ -21,7 +21,6 @@ A text area takes an answer of several lines.
 - `bool tonal = false`: Whether it has the tonal colours.
 - `String? labelText`: The label.
 - `Widget? label`: A widget in place of `labelText`.
-- `ExpressiveLabelPosition? labelPosition`: As `ExpressiveTextField.labelPosition`.
 - `bool alwaysMinimizeLabel = false`: Whether the label is always small, also while the field is empty.
 - `String? hintText`: Shown while the field is empty and its label is small.
 - `Widget? hint`: A widget in place of `hintText`.
@@ -51,6 +50,7 @@ A text area takes an answer of several lines.
 - `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns the error text, or null when the text is right.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` runs by itself; when null, only with the `Form`.
+- As in `ExpressiveTextField`: `labelPosition`.
 
 ## Its pieces
 

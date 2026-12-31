@@ -19,11 +19,11 @@ A data table is a table whose rows people can sort.
 - `Widget? Function(BuildContext, R)? detailBuilder`: What a row shows when it is opened, with the arrow at its start or the left and right arrow keys; null for a row that doesn't open.
 - `bool selectable = true`: Whether rows can be selected.
 - `ValueChanged<R>? onActivate`: Called with a row on Enter, or when it is pressed if rows can't be selected.
-- `String? emptyText`: The text for a table without rows.
+- `String? emptyText`: The text for a table without rows; "No results" in the app's language when null.
 
 ## Its pieces
 
-`GlossDataColumn<R>(…)`
+`GlossDataColumn<R>(…)`: A column of a `GlossDataTable`.
 
 - `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
 - `required String label`: The heading.
@@ -32,11 +32,11 @@ A data table is a table whose rows people can sort.
 - `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
 - `int flex = 1`: Its share of the width.
 
-`GlossTableController<R>(…)`
+`GlossTableController<R>(…)`: The rows of a `GlossDataTable` and how they are sorted, filtered, paged and selected.
 
 - `required List<R> rows`: All rows, not filtered and not sorted.
 - `required List<GlossDataColumn<R>> columns`: The columns, in order.
-- `Object Function(R)? rowKey`
+- `Object Function(R)? rowKey`: What tells a row from the others; null takes the row itself.
 - `int? pageSize`: The number of rows on a page; null for all rows on one page.
 - `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
 

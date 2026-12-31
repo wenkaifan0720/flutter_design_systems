@@ -32,6 +32,8 @@ An icon in a small pressed round.
 - `double size = 44`: The width and height.
 - `bool square = false`: Whether it is a square with round corners, such as for music or a kind of file.
 
+Has to be true: `size > 0`.
+
 ## Its pieces
 
 `NeumorphicMerge`: `merge`, `separate`

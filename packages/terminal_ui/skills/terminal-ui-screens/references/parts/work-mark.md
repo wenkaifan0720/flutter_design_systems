@@ -14,8 +14,12 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `TermWorkMark(…)`
 
-- `required RawWorkState state`: Where the work is.
+- `required RawWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `String? semanticLabel`: The name for a screen reader; null reads the `state`, and an empty text makes it skip the mark.
+
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
 
 Used with it: [`TermButton`](button.md), [`TermListTile`](list-row.md).
 

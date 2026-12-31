@@ -18,6 +18,8 @@ Circular progress shows in a small space that a task is running.
 - `String? semanticLabel`: The name for a screen reader.
 - `double size = 32`: Its width and height.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Sync a folder

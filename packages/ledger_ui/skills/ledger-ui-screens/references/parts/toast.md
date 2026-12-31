@@ -16,13 +16,13 @@ A toast says that something is done, and goes away by itself.
 
 - `BuildContext context`: A context inside the app.
 - `String message`: The text of the toast.
-- `Widget icon = const Icon(LucideIcons.check)`
+- `Widget icon = const Icon(LucideIcons.check)`: `icon` is before the text.
 - `String? actionLabel`: The label of the button, such as "Undo".
 - `VoidCallback? onActionPressed`: Called when the button is pressed.
 
 ## Its pieces
 
-`LedgerToaster(…)`
+`LedgerToaster(…)`: Holds the toasts that `LedgerToast.show` shows over `child`.
 
 - `required Widget child`: What the toasts are shown over.
 
@@ -30,7 +30,7 @@ Used with it: [`LedgerButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';

@@ -19,14 +19,14 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`AntBreadcrumbItem(…)`
+`AntBreadcrumbItem(…)`: A page in an `AntBreadcrumb`.
 
 - `required String label`: The label.
 - `Widget? icon`: An icon before the label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page, which is no link.
 - `List<AntDropdownItem> menu = const []`: Other pages to choose from in a menu.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Go up to a parent folder
 

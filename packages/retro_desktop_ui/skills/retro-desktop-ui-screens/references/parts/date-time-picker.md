@@ -27,6 +27,18 @@ A date-time picker takes a day and a time as one answer.
 - `bool? alwaysUse24HourFormat`: Whether the time is written with 24 hours; null follows the device.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+## Its pieces
+
+`RawTimeOfDay(…)`: A time of day without a date, such as 14:30.
+
+- `required int hour`: The hour, from 0 to 23.
+- `required int minute`: The minute, from 0 to 59.
+- `int second = 0`: The second, from 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`; `second >= 0 && second < 60`.
+
+`RawTimeOfDay.fromDateTime(…)`: The time of day of `time`. Also takes `DateTime time`. Without `hour`, `minute`, `second`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Schedule a call

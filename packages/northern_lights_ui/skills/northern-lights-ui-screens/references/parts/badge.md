@@ -19,6 +19,8 @@ A count badge shows a small number beside a name or a symbol.
 - `bool active = false`: Whether it is lit, for something new or something that is running.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
+a tone is not lit.
+
 ## Its pieces
 
 `AuroraTone`: `neutral`, `success`, `warning`, `danger`

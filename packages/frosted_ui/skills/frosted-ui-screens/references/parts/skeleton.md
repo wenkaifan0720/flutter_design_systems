@@ -18,7 +18,7 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 16`: The height.
 - `OutlinedBorder? shape`: The shape; null uses the small corners of the theme, and round ends for text.
 
-`FrostedSkeleton.text(…)`: Several `lines` of text, of which the last is shorter. Also takes `int lines = 3`. Without `width`, `height`, `shape`.
+`FrostedSkeleton.text(…)`: Several `lines` of text, of which the last is shorter. Also takes `int lines = 3`. Without `width`, `height`, `shape`. Has to be true: `lines > 0`.
 
 `FrostedSkeleton.circle(…)`: A circle for an avatar. Also takes `double size = 40`. Without `width`, `height`, `shape`.
 

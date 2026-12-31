@@ -27,10 +27,12 @@ A date-time picker takes a day and a time as one answer.
 
 ## Its pieces
 
-`ComicTime(hour, minute)`
+`ComicTime(hour, minute)`: A time of day, on a 24-hour clock.
 
 - `int hour`: The hour, from 0 to 23.
 - `int minute`: The minute, from 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
 
 ## Schedule a call
 

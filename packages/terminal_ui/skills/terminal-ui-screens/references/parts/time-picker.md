@@ -16,7 +16,7 @@ A time picker takes a time of day.
 - `required TermTime? value`: The time; null for none.
 - `required ValueChanged<TermTime>? onChanged`: Called with every correct time; null disables it.
 - `String? labelText`: The label above it.
-- `String? helperText = _timeHelp`: The help text under it.
+- `String? helperText`: The help text under it.
 - `Widget? label`: A widget in place of `labelText`.
 - `Widget? helper`: A widget in place of `helperText`.
 - `int step = 15`: How many minutes the up and down keys change it by.
@@ -24,14 +24,16 @@ A time picker takes a time of day.
 
 ## Its pieces
 
-`TermTime(…)`
+`TermTime(…)`: A time of the day, for a `TermTimeField`.
 
 - `required int hour`: The hour, from 0 to 23.
 - `required int minute`: The minute, from 0 to 59.
 
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

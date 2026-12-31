@@ -27,17 +27,19 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`ExpressiveChartPoint(label, value, …)`
+`ExpressiveChartPoint(label, value, …)`: One value of a chart, with its `label`.
 
 - `String label`: The label below the chart.
 - `double value`: The value.
 - `double? at`: Where it is along the chart, such as the hour of a day; when null, its index.
 - `Color? color`: Its colour in a line chart, such as for a value that is too high; the line's when null.
 
-`ExpressiveChartTarget(value, …)`
+`ExpressiveChartTarget(value, …)`: A goal, drawn as a dotted line.
 
 - `double value`: The value.
 - `required String label`: The name for a screen reader.
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

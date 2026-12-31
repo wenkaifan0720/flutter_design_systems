@@ -35,7 +35,7 @@ A skeleton shows the shape of content that is still loading.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Load file details
 

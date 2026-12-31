@@ -32,6 +32,8 @@ A text area takes an answer of several lines.
 - `String? suggestion`: How the text could go on, as `MinimalTextField.suggestion`.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `minLines > 0 && maxLines >= minLines`.
+
 ## Write a note
 
 Write a delivery note. Press Enter to add another line and watch the line count change.

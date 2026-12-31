@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`PixelTableColumn(label, …)`
+`PixelTableColumn(label, …)`: A column of a `PixelTable`.
 
 - `String label`: Its heading.
 - `int flex = 1`: Its share of the width.

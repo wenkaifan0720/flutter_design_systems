@@ -18,6 +18,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `WeSide side = WeSide.below`: The side of `child` on which it opens.
 - `required Widget child`: The widget that it explains.
 
+Has to be true: `message != null || richMessage != null`.
+
 Used with it: [`WeButton`](button.md).
 
 ## Explain a bookmark

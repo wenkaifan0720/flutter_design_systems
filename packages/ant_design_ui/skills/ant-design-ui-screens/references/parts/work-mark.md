@@ -14,11 +14,11 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `AntWorkMark(…)`
 
-- `required AntWorkState state`: The state.
+- `required AntWorkState state`: Whether the work waits, runs, needs the user, is paused, is done or has failed.
 - `double size = 14`: The width and height.
 - `String? semanticLabel`: The name for a screen reader; the state in the app's language when null.
 
-Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
+Used with it: [`AntButton`](button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 
 ## Watch an upload
 

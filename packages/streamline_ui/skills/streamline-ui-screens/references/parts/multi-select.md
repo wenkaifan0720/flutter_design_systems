@@ -26,7 +26,7 @@ A multi-select is a field that holds several answers from a list.
 
 ## Its pieces
 
-`StreamlineSelectItem<T>(…)`
+`StreamlineSelectItem<T>(…)`: One option of a `StreamlineSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

@@ -11,6 +11,7 @@ import 'content.dart';
 
 import 'end_glyph.dart';
 import 'pointer_wash.dart';
+import 'presence.dart';
 import 'styled.dart';
 
 /// The background, border and shadow of a list of suggestions around [list].
@@ -59,7 +60,16 @@ Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
 /// As [ledgerOptionPaper], with the space to the field that opens it.
 Widget ledgerFieldPaper(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s6),
-  child: ledgerOptionPaper(context, list),
+  child: FadeTransition(
+    opacity: RawCombobox.animationOf(context).drive(ledgerPresence),
+    child: ledgerOptionPaper(context, list),
+  ),
+);
+
+/// How that list opens and closes, as that of a [LedgerSelect].
+const RawMotion ledgerListMotion = RawMotion.spring(
+  dampingRatio: 1,
+  stiffness: 1400,
 );
 
 /// The background, border and shadow of a menu in the style [so].

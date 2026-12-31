@@ -13,6 +13,12 @@ import 'stay_route.dart';
 ///
 /// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like.
 ///
+/// [from] is the key of what it grows out of: a [GlassButton], a [GlassButtonGroup] or a [GlassSource]. [heights] are the heights it can rest at,
+/// counted as in [GlassSheet.heights]; null makes it as high as what lies on it. [cardSize] is its size in the middle of a wide screen. [margin] is
+/// how far it stays away from the sides. [barrierColor] lies over the page under it; null takes a black. [grabber] is whether a grabber shows at its
+/// top; null shows one when it has several heights. [grouped] is whether what lies on it is an inset grouped list. [brightness] is light or dark
+/// glass; the platform's when null.
+///
 /// ```dart
 /// final colour = await showGlassSheet<Color>(
 ///   context,

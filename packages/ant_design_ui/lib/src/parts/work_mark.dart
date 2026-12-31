@@ -31,7 +31,8 @@ class AntWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final AntWorkState state;
 
   /// The width and height. It grows with the user's text size.

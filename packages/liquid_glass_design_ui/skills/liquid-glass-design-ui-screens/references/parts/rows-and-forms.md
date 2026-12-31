@@ -48,6 +48,8 @@ A count to step up and down.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `min < max`; `step > 0`.
+
 ## `GlassHoldToConfirm`
 
 A button that fills while it is held, for what can't be undone.
@@ -69,7 +71,7 @@ A button that fills while it is held, for what can't be undone.
 
 ## Its pieces
 
-`GlassButtonSize(…)`
+`GlassButtonSize(…)`: How large a `GlassButton` is, at the usual size of text.
 
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.

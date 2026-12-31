@@ -339,6 +339,8 @@ const List<Type> rawTypes = [
   RawProgressDetails,
   RawProgressSemantics,
   RawRadialGradient,
+  RawRadioButton,
+  RawRadioButtonBuilder,
   RawRadioGroupTraversal,
   RawRangeSlider,
   RawRangeSliderTrackDetails,

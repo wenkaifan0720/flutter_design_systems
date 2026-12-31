@@ -31,10 +31,12 @@ import 'src/internal/opened.dart';
 /// `RawPopover(motion: RawMotion.none)`. With Reduce Motion it may open and close at once.
 ///
 /// [app] puts a home page in the design system's app. [parts] are what to test, such as a menu, a select, a popover and
-/// a dialog with their names. In each, a tap on a control opens it.
+/// a dialog with their names. In each, a tap on a control opens it. With [moves] each of them has to open with a
+/// movement, as the lists of a design system do whose menus move.
 void testClosing({
   required Widget Function(Widget home) app,
   required Map<String, ValueGetter<Widget>> parts,
+  bool moves = false,
 }) {
   for (final MapEntry(key: name, value: part) in parts.entries) {
     for (final (on, platform, window, lessMotion, ways) in _devices) {
@@ -54,7 +56,14 @@ void testClosing({
         try {
           for (final MapEntry(key: way, value: close) in ways.entries) {
             await film.open();
-            final moves = _moves(_steps(film.opening));
+            final opened = _moves(_steps(film.opening));
+            if (moves && !lessMotion) {
+              expect(
+                _moves(_steps(film.opening), least: _faint),
+                greaterThan(2),
+                reason: 'It opens at once.',
+              );
+            }
             await close(tester);
             final closing = await film.shoot();
             // It stayed open: this isn't one of its ways.
@@ -63,11 +72,11 @@ void testClosing({
               continue;
             }
             final steps = _steps([film.opening.last, ...closing]);
-            if (moves > 2 && !lessMotion) {
+            if (opened > 2 && !lessMotion) {
               expect(
                 _moves(steps),
                 greaterThan(2),
-                reason: '$way: it opens in $moves steps, and closes in fewer.',
+                reason: '$way: it opens in $opened steps, and closes in fewer.',
               );
             }
             final still = _stillBefore(steps);
@@ -286,7 +295,11 @@ List<double> _steps(List<Uint8List> pictures) {
 }
 
 // The steps in which something moves.
-int _moves(List<double> steps) => steps.where((step) => step > 0.01).length;
+int _moves(List<double> steps, {double least = 0.01}) =>
+    steps.where((step) => step > least).length;
+
+// A step of a white list that fades in over a white page.
+const double _faint = 0.001;
 
 // For how many pictures it stood there, all but still, before it was gone in one
 // step.

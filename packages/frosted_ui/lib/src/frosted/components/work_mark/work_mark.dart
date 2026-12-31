@@ -30,7 +30,8 @@ class FrostedWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The status.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// The size at the normal text size; it grows with the text.

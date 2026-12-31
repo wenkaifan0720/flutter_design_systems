@@ -18,7 +18,11 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `required Widget Function(BuildContext, void Function()) builder`: Builds the content of the sheet, with a function that closes it.
 - `RawSheetEdge edge = RawSheetEdge.end`: The side the sheet comes from: by default the right, or the left in a right-to-left language.
 - `double width = 380`: The width of the sheet.
-- `bool useRootNavigator = true`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
 
 Used with it: [`NeumorphicButton`](button.md), [`NeumorphicSheet`](over-the-page.md).
 

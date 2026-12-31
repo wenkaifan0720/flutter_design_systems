@@ -27,9 +27,20 @@ A stat tile shows one figure with its name, and often its change.
 - `ComicSpeaker captionTone = ComicSpeaker.narrator`: The colour of the label's box.
 - `VoidCallback? onPressed`: Called when pressed; null when the card isn't a button.
 
+Has to be true: `change == null || trend != null`.
+
 ## Its pieces
 
 `ComicSpeaker`: `narrator`, `fact`, `currentUser`, `group`, `plain`
+
+`RawStatTrend`: `up`, `down`, `flat`
+
+`RawStatValuePart(text, …)`: A piece of a value, a number or a unit: "15h 45m" has four.
+
+- `String text`: The text.
+- `bool isUnit = false`: Whether it is a unit, such as "h" or "%".
+
+`RawStatValuePart.unit(…)`: A unit, for you to draw smaller than the number. Without `isUnit`.
 
 ## Read the week's figures
 

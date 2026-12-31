@@ -17,6 +17,8 @@ Pagination divides a long list into numbered pages.
 - `required int page`: The index of the current page, from 0.
 - `ValueChanged<int>? onChanged`: Called with the index of the page to show; null disables it.
 
+Has to be true: `count > 0`; `page >= 0 && page < count`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

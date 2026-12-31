@@ -19,6 +19,8 @@ An avatar stands for a person, with a photo or initials.
 - `bool selected = false`: Whether it is selected.
 - `String? name`: The name for a screen reader; null reads the initials.
 
+Has to be true: `size > 0`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Switch reviewers

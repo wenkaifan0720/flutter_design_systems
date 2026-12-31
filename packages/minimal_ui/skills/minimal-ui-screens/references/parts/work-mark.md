@@ -28,6 +28,8 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `MinimalTaskStatus`: `backlog`, `todo`, `active`, `done`, `paused`, `cancelled`
 
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
 Used with it: [`MinimalButton`](button.md), [`MinimalListTile`](list-row.md).
 
 ## Watch an upload

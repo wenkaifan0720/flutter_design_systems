@@ -21,11 +21,11 @@ A grouped list puts rows that belong together under one name.
 
 ## Its pieces
 
-`MinimalDividers.rules(…)`
+`MinimalDividers.rules(…)`: What separates the rows of a `MinimalListSection`: lines (`MinimalDividers.rules`) or only space (`MinimalDividers.none`).
 
 - `EdgeInsetsGeometry indent = EdgeInsets.zero`: How far the lines stay from the sides, when `ruled`.
 
-`MinimalDividers.none(…)`: No lines, and `gap` between the rows. Also takes `double gap = 0`. Without `indent`.
+`MinimalDividers.none(…)`: No lines, and `gap` between the rows. Also takes `double gap = 0`. Without `indent`. Has to be true: `gap >= 0`.
 
 Used with it: [`MinimalListTile`](list-row.md), [`MinimalSectionHeader`](section-header.md).
 

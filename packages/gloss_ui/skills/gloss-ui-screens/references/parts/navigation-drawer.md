@@ -22,7 +22,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`GlossDestination(…)`
+`GlossDestination(…)`: One of an app's main pages, for `GlossAppShell`, `GlossNavigationBar`, `GlossNavigationRail` and `GlossSidebar`.
 
 - `required Widget icon`: The icon; an `Icon` takes the bar's size and colour.
 - `required Widget label`: Its name.

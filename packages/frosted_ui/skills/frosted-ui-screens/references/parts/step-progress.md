@@ -19,6 +19,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required Widget name`: The name of the step.
 - `Widget? phase`: The text instead of "Step 2 of 4", as "Almost done".
 
+Has to be true: `count > 0 && currentStep >= 0 && currentStep < count`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Review an order

@@ -19,9 +19,11 @@ Tabs switch between the sections of one page.
 - `required ValueChanged<T>? onChanged`: Called with the value of the tab that is chosen; null disables the tabs.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `tabs.length >= 2`.
+
 ## Its pieces
 
-`CarbonSegment<T>(…)`
+`CarbonSegment<T>(…)`: A segment of a `CarbonSegmentedButton` or a tab of a `CarbonTabBar`.
 
 - `required T value`: What it stands for.
 - `required String label`: Its label.

@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`StudioKeyRowItem(…)`
+`StudioKeyRowItem(…)`: One button of a `StudioKeyRow`.
 
 - `required Widget label`: Its label, which is also its name for a screen reader.
 - `required VoidCallback? onPressed`: Called when pressed; null disables this button.

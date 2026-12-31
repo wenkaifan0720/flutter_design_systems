@@ -24,7 +24,8 @@ class CivicWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// The size. It grows with the user's text size.

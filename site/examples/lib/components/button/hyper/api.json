@@ -6,9 +6,7 @@
     "icon",
     "onLongPress",
     "isDestructiveAction",
-    {
-      "loading": "Whether the action is still running. Presses are then ignored."
-    },
+    "loading",
     "style"
   ],
   "keyboardNote": "`HyperButton.primary` is for the main action and has the accent colour. `HyperButton.text` has no background until the pointer is on it."

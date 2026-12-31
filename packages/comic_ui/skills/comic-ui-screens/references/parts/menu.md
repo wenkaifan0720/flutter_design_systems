@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`ComicMenuItem<T>(value, label, …)`
+`ComicMenuItem<T>(value, label, …)`: A choice in a `ComicMenu`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

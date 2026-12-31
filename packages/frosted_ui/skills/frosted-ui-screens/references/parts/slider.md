@@ -27,6 +27,8 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse pointer; a `WidgetStateMouseCursor` can differ while it is dragged or disabled.
 
+Has to be true: `max > min`; `divisions == null || divisions > 0`; `value >= min && value <= max`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

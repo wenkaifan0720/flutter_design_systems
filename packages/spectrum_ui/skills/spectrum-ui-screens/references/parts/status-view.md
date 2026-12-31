@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`SpectrumIllustratedMessage(…)`
-
-- `required Widget title`: The title.
-- `Widget? message`: A short text under the title.
-- `Widget? illustration`: The picture, usually a `SpectrumIllustration`, which gets its size from the message.
-- `List<Widget> actions = const []`: Buttons under the text.
-- `SpectrumSize size = SpectrumSize.m`: The size.
-- `Axis direction = Axis.vertical`: Whether the picture is above the texts or before them.
-
-## Its pieces
-
-`SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
-
-Used with it: [`SpectrumButton`](button.md), [`SpectrumIllustration`](page.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

@@ -6,11 +6,11 @@ Opens a dialog and waits for its answer.
 
 `showStreamlineDialog<T>(…)` gives `Future<T?>`: Shows a `StreamlineDialog`, or whatever `builder` builds, over the darkened page.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: `barrierDismissible` says for both whether the press does.
+- `bool isAlert = false`: `isAlert` tells a screen reader that it is an alert.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `StreamlineSheet`
 
@@ -48,7 +48,9 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
-`StreamlineMenuEntry(…)`
+`RawSheetEdge`: `start`, `end`
+
+`StreamlineMenuEntry(…)`: One entry of a `StreamlineMenu`: an action, or a line between groups.
 
 - `required String label`: Its text.
 - `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.

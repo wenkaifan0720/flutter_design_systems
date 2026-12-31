@@ -25,14 +25,16 @@ A table sets the same facts of several items side by side.
 - `ScrollController? controller`: Scrolls the rows from outside.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `sortColumnIndex == null || sortColumnIndex < columns.length`.
+
 ## Its pieces
 
-`GlassTableColumn(…)`
+`GlassTableColumn(…)`: A column of a `GlassTable`: its title in the header and what a tap on the title does.
 
 - `required Widget label`: The title, usually a `Text`; in the accent colour, semibold.
 - `GlassTableSort? onSort`: Called when the title is tapped: with this column's index and true, or the other way round when the table is already sorted by it.
 
-`GlassTableRow(…)`
+`GlassTableRow(…)`: A row of a `GlassTable`: a cell for each column.
 
 - `required List<Widget> cells`: One widget a column, usually `Text`s; the first in the ink, the others in grey, each on one line.
 - `bool selected = false`: Whether the row is chosen: on an accent capsule, or grey where only the first column shows.
@@ -42,7 +44,7 @@ A table sets the same facts of several items side by side.
 - `bool expanded = false`: Whether the row is open.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen when the row is; null when it doesn't open, and then it has no arrow.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassSizes`](app-and-page.md).
+Used with it: [`GlassButton`](button.md), [`GlassSizes`](app-and-page.md).
 
 ## Compare costs
 

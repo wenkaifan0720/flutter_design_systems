@@ -25,6 +25,35 @@ An inline calendar keeps a month on the page, where people choose a day.
 
 `ExpressiveCalendar.range(…)`: A calendar to choose a range, with a press on its first day and one on its last. Also takes `DateTime? start`, `DateTime? end`, `List<RawNamedDateRange> namedRanges = const []`. Without `value`.
 
+## Its pieces
+
+`RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
+
+- `String label`: The name.
+- `RawDateRange Function(DateTime, int) rangeOf`: Returns the days, from today and the first day of the week (`DateTime.monday` to `DateTime.sunday`).
+
+`RawNamedDateRange.today(…)`: Today. Without `rangeOf`.
+
+`RawNamedDateRange.yesterday(…)`: Yesterday. Without `rangeOf`.
+
+`RawNamedDateRange.lastDays(…)`: The last `days` days, including today. Also takes `int days`. Without `rangeOf`. Has to be true: `days > 0`.
+
+`RawNamedDateRange.thisWeek(…)`: This whole week. Without `rangeOf`.
+
+`RawNamedDateRange.lastWeek(…)`: The whole week before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisMonth(…)`: This whole month. Without `rangeOf`.
+
+`RawNamedDateRange.lastMonth(…)`: The whole month before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisQuarter(…)`: This whole quarter, such as January to March. Without `rangeOf`.
+
+`RawNamedDateRange.lastQuarter(…)`: The whole quarter before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisYear(…)`: This whole year. Without `rangeOf`.
+
+`RawNamedDateRange.lastYear(…)`: The whole year before this one. Without `rangeOf`.
+
 ## Choose a day on the calendar
 
 Choose a day in November, then go to December and choose another. The date below the calendar changes with it.

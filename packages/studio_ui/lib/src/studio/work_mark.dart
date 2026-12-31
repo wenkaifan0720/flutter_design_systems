@@ -30,7 +30,8 @@ class StudioWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// The state of the work.
+  /// Whether the work waits, runs, needs the user, is paused, is done or has
+  /// failed.
   final RawWorkState state;
 
   /// The width and height at the normal text size. It grows with the user's

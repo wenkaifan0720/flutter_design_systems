@@ -22,7 +22,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`StreamlineDialog(…)`
+`StreamlineDialog(…)`: A dialog.
 
 - `Widget? title`: The title.
 - `Widget? content`: The content, which scrolls when it is long.

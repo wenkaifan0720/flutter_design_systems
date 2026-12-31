@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`AuroraSegment<T>(…)`
+`AuroraSegment<T>(…)`: A segment of an `AuroraSegmentedButton` or an option of an `AuroraToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

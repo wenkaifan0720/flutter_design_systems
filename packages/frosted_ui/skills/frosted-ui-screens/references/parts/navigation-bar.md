@@ -20,9 +20,11 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `Widget? accessory`: What is above the bar, such as a player.
 - `bool solid = false`: Whether the background is a plain colour without blur, as over a video.
 
+Has to be true: `selectedIndex >= 0`.
+
 ## Its pieces
 
-`FrostedNavItem(icon, label, …)`
+`FrostedNavItem(icon, label, …)`: A page of the navigation, for the bar at the bottom and for the sidebar: an `icon`, a `label`, and perhaps a `selectedIcon`.
 
 - `Widget icon`: Its icon.
 - `Widget label`: Its name.

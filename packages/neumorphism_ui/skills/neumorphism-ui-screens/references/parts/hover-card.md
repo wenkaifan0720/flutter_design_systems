@@ -19,6 +19,8 @@ A hover card previews what is behind a name while someone points at it.
 - `double width = 300`: The width.
 - `Duration openDelay = const Duration(milliseconds: 600)`: How long the mouse has to be over `child` before the panel opens.
 
+Has to be true: `width > 0`.
+
 Used with it: [`NeumorphicLink`](link.md).
 
 ## Preview a file owner

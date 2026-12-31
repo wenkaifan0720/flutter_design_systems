@@ -19,7 +19,11 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 - `String? semanticLabel`: What a screen reader hears; the state in words when null, and nothing when empty, for a mark beside words that say it.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
+## Its pieces
+
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
+Used with it: [`GlassButton`](button.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md).
 
 ## Watch an upload
 

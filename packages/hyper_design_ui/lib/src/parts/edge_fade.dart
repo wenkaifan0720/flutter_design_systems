@@ -129,7 +129,7 @@ class HyperInView extends StatefulWidget {
     required this.child,
   });
 
-  /// The number of the chosen item.
+  /// The index of the chosen item.
   final int index;
 
   /// Whether a widget in [child] is the chosen one.

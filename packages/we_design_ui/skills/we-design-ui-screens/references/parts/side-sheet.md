@@ -25,6 +25,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `bool showCloseButton = true`: Whether the sheet has a close button.
 - `bool flush = false`: Whether the content reaches the edges, as a list does.
 
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
+
 Used with it: [`WeButton`](button.md).
 
 ## Inspect a file

@@ -19,7 +19,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `bool showArea = false`: Whether the area under the line is filled.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read a five-day trend
 

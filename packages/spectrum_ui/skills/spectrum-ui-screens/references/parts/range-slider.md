@@ -31,6 +31,8 @@ A range slider sets a lowest and a highest value on one track.
 - `ValueChanged<SpectrumRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
 - `ValueChanged<SpectrumRangeValues>? onChangeEnd`: Called with the range when the user is done.
 
+Has to be true: `min < max`.
+
 ## Its pieces
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`

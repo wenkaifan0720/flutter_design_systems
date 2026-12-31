@@ -21,7 +21,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`CyberdeckSegment<T>(…)`
+`CyberdeckSegment<T>(…)`: A segment of a `CyberdeckSegmentedButton`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its label.

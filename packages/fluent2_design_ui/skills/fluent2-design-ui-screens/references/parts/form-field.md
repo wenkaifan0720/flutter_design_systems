@@ -35,7 +35,7 @@ A form field puts a label, a hint and an error message around one input.
 
 `Fluent2ValidationState`: `none`, `error`, `warning`, `success`
 
-Used with it: [`Fluent2TextField`](password-field.md).
+Used with it: [`Fluent2TextField`](text-field.md).
 
 ## Name a project
 

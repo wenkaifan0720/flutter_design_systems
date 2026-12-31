@@ -14,33 +14,18 @@ A field with a label, checked by its form.
 
 - `TextEditingController? controller`: The text; null creates a controller that starts with `initialValue`.
 - `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
-- `FocusNode? focusNode`
-- `Widget? label`
-- `Widget? hint`
-- `Widget? helper`
-- `Widget? error`
-- `String? labelText`
-- `String? hintText`
-- `String? helperText`
-- `Widget? prefixIcon`
-- `Widget? suffix`
-- `bool obscureText = false`
-- `TextInputType? keyboardType`
-- `TextInputAction? textInputAction`
-- `TextCapitalization textCapitalization = TextCapitalization.none`
-- `Iterable<String>? autofillHints`
-- `List<TextInputFormatter>? inputFormatters`
-- `bool readOnly = false`
-- `bool autofocus = false`
-- `int? maxLines = 1`
-- `int? minLines`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `ValueChanged<String>? onChanged`: Called when the text changes, also when the form resets.
-- `ValueChanged<String>? onFieldSubmitted`
+- `ValueChanged<String>? onFieldSubmitted`: Called with the text at Enter.
 - `FormFieldSetter<String>? onSaved`: An optional method to call with the final value when the form is saved via `FormState.save`.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
 - `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
+- As in `GlossTextField`: `label`, `hint`, `helper`, `error`, `labelText`, `hintText`, `helperText`, `prefixIcon`, `suffix`, `obscureText`, `keyboardType`, `textInputAction`, `textCapitalization`, `autofillHints`, `inputFormatters`, `readOnly`, `maxLines`, `minLines`.
+
+Has to be true: `initialValue == null || controller == null`.
 
 ## `GlossHoldToConfirm`
 

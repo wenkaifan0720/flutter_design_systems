@@ -52,7 +52,7 @@ A field that gathers words as tags.
 - `required List<T> values`: The tags.
 - `required ValueChanged<List<T>> onChanged`: Called with the new tags.
 - `Iterable<T> options = const []`: The options it suggests.
-- `String Function(T) displayStringForOption = _words`: The text of a tag.
+- `String Function(T) displayStringForOption`: The text of a tag.
 - `T? Function(String)? onCreate`: Makes a tag from typed text; null allows only `options`.
 - `int? maxTags`: The most tags; null sets no limit.
 - `List<String> separators = const [',']`: The characters that make a tag, besides Enter.

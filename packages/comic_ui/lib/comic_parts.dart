@@ -37,7 +37,7 @@ export 'src/comic/parts/message_line.dart';
 export 'src/comic/parts/nav_items.dart';
 export 'src/comic/parts/picture.dart';
 export 'src/comic/parts/platform_words.dart';
-export 'src/comic/parts/pop.dart';
+export 'src/comic/parts/pop.dart' hide ComicListPop, comicListMotion;
 export 'src/comic/parts/reach.dart';
 export 'src/comic/parts/row_frame.dart';
 export 'src/comic/parts/style_guard.dart';

@@ -25,6 +25,8 @@ A pie or donut chart shows how a whole is divided.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
+Has to be true: `holeRadius >= 0 && holeRadius < 1`.
+
 Used with it: [`LacquerButton`](button.md).
 
 ## Compare budget shares

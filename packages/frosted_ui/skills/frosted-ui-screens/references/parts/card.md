@@ -31,19 +31,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 ## Its pieces
 
-`FrostedHue(…)`
-
-- `required Color a`: The first colour of the gradient.
-- `required Color b`: The second colour of the gradient.
-- `required Color foreground`: The colour of text on `tint`.
-- `required Color foregroundDeep`: The colour of text on the gradient itself.
-- `required Color tint`: The pale background.
-- `required Color tintSolid`: A stronger background, for an avatar or the dot of a legend.
-- `required Color edge`: The thin line round a surface in this hue.
-- `Color? foregroundQuiet`: The colour of secondary text on `tint`; null uses `foreground` at 72%.
-- `Color? foregroundNote`: The colour of a note on `tint`; null uses `foreground` at 80%.
-
-`FrostedHue.turned(…)`: A pastel hue at `degrees` on the colour wheel, for a palette that names no hues of its own. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
+`FrostedHue`: The colours of one hue, for a category or a series in a chart: a gradient of two colours (`a` and `b`), text colours that can be read on it, and pale backgrounds. The theme has them: `context.frostedTheme.hue(i)`.
 
 Used with it: [`FrostedButton`](button.md).
 

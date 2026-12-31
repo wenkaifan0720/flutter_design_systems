@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`StreamlineCrumb(…)`
+`StreamlineCrumb(…)`: One page in a `StreamlineBreadcrumb`.
 
 - `required String label`: The page's name.
 - `VoidCallback? onPressed`: Opens the page; null for the last one, the current page.

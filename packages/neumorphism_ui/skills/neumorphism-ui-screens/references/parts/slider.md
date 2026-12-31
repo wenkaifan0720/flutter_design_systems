@@ -26,6 +26,8 @@ A slider sets a value by moving a handle along a track.
 - `String Function(double)? valueLabel`: Writes the value for a screen reader, such as "20 minutes"; null reads the number.
 - `MouseCursor? mouseCursor`: The mouse cursor over it; a `WidgetStateMouseCursor` can differ by state.
 
+Has to be true: `max >= min`; `divisions == null || divisions > 0`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

@@ -471,28 +471,7 @@ class _GroupRadio<T> extends StatefulWidget {
 }
 
 class _GroupRadioState<T> extends State<_GroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-  late final RawFocusShown _ring;
   bool _over = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ring = RawFocusShown((_) {
-      if (mounted) setState(() {});
-    });
-    _node.addListener(_moved);
-  }
-
-  void _moved() => _ring.onFocusChange(_node.hasFocus);
-
-  @override
-  void dispose() {
-    _node.removeListener(_moved);
-    _ring.dispose();
-    _node.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -500,7 +479,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
     final group = RadioGroup.maybeOf<T>(context);
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
+      child: RawRadioButton<T>(
         value: widget.option,
         mouseCursor: WidgetStateMouseCursor.resolveWith(
           (_) =>
@@ -509,21 +488,13 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                   ? SystemMouseCursors.click
                   : SystemMouseCursors.basic),
         ),
-        toggleable: false,
-        focusNode: _node,
-        autofocus: false,
         groupRegistry: group,
         enabled: widget.enabled && group != null,
-        builder: (context, radio) {
+        builder: (context, radio, radioStates) {
           final part = AuroraPart(context, layers, {
-            // The line for the keyboard alone, and a pointer's light at once,
-            // also before the first click.
-            ...radio.states.difference(const {
-              WidgetState.hovered,
-              WidgetState.focused,
-            }),
+            // A pointer's light at once, also before the first click.
+            ...radioStates.difference(const {WidgetState.hovered}),
             if (_over && widget.enabled) WidgetState.hovered,
-            if (_ring.value) WidgetState.focused,
             if (radio.downPosition != null) WidgetState.pressed,
             if (widget.chosen) WidgetState.selected,
             if (wrong) WidgetState.error,

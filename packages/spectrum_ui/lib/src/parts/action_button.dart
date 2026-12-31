@@ -92,7 +92,7 @@ class SpectrumActionButton extends StatelessWidget {
   /// null, as in its group.
   final SpectrumStaticColor? staticColor;
 
-  /// Whether its action is running. It then can't be pressed, and shows a
+  /// Whether the action is still running; presses are then ignored. It shows a
   /// spinner after a second.
   final bool pending;
 

@@ -20,9 +20,11 @@ Tabs switch between the sections of one page.
 - `bool? expand`: Whether it fills the available width; null does so in a window under 600 wide.
 - `String? semanticLabel`: What a screen reader calls the tabs.
 
+Has to be true: `tabs.length >= 2`.
+
 ## Its pieces
 
-`ApplianceSegment<T>(…)`
+`ApplianceSegment<T>(…)`: A button of an `ApplianceSegmentedButton`, or a tab of an `ApplianceTabBar`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label: a `Text` or any widget.

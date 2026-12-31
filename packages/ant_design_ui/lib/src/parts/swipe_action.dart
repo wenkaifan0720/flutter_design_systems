@@ -16,6 +16,8 @@ import 'common.dart';
 @immutable
 class AntSwipeButton extends RawSwipeAction {
   /// An action with [label].
+  ///
+  /// [danger] makes it red, for one that deletes something. [icon] is its icon.
   const AntSwipeButton({
     required super.label,
     required super.onPressed,

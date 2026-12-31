@@ -26,7 +26,9 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: What a screen reader says for the value; the shown value when null.
 
-Used with it: [`AntButton`](icon-button.md).
+Has to be true: `min < max`.
+
+Used with it: [`AntButton`](button.md).
 
 ## Check storage use
 

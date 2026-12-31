@@ -24,7 +24,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`LedgerNavItem(icon, label, …)`
+`LedgerNavItem(icon, label, …)`: A destination of a `LedgerNavBar`, a `LedgerSideBar` or a `LedgerAppShell`.
 
 - `Widget icon`: Its icon, usually an `Icon`.
 - `String label`: Its label.

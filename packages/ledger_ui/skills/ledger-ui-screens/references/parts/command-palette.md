@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required List<RawCommand> commands`: The commands.
-- `String? hint`
+- `String? hint`: `hint` is shown while nothing is typed; null takes a text in the app's language.
 
 Used with it: [`LedgerButton`](button.md).
 

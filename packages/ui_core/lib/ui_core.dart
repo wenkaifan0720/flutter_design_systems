@@ -95,6 +95,7 @@ export 'src/pressable.dart';
 export 'src/pressable_heading.dart';
 export 'src/progress.dart';
 export 'src/pull_to_refresh.dart';
+export 'src/radio_button.dart';
 export 'src/radio_group_traversal.dart';
 export 'src/range_slider.dart';
 export 'src/range_words.dart';

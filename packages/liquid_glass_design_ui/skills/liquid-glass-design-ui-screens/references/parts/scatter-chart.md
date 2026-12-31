@@ -25,12 +25,27 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 ## Its pieces
 
-`GlassChartSeries(…)`
+`GlassChartSeries(…)`: A run of values a chart draws: its name, for the legend and a screen reader, and its values in order.
 
 - `required String label`: Its name ("Steps"), in the legend and said by a screen reader.
 - `required List<double?> values`: Its values in order; null leaves a gap.
 - `List<double>? x`: Where each value stands along x, for a chart of numbers; null: on the chart's categories, or 0, 1, 2 … in order.
 - `Color? color`: Its colour; null: the next of the system's (blue, green, orange, purple, red).
+
+`RawChartPointRef(series, index)`: A point in a chart, by its series and its place in it.
+
+- `int series`: The place of the series in `RawChart.series`.
+- `int index`: The place of the point in its series.
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
 
 ## Compare pets' age and weight
 

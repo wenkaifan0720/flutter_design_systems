@@ -1,6 +1,6 @@
 # The parts of fluent2_design_ui
 
-Find the part, then read its file: how it is made, what each parameter does, code that runs.
+Find the part, then read its file: how it is made, what each parameter does and, for most, code that runs.
 
 ## Page
 
@@ -162,7 +162,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Gauge](parts/gauge.md), `Fluent2Gauge`: A gauge shows one reading between a lowest and a highest value, as on a dial. Use it for a reading people check at a glance, such as the load of a server. Needs `value`. Takes `min`, `max`, `low`, `high`, `optimum`, `label`, `valueFormat`, `semanticValue` and 1 more.
 - [Sparkline](parts/sparkline.md), `Fluent2Sparkline`: A sparkline is a small line without axes that shows where a value is heading. Use it beside a figure or a name. Needs `values`. Takes `hue`, `area`, `height`, `width`, `background`.
 - [Stat tile](parts/stat-tile.md), `Fluent2Stat`: A stat tile shows one figure with its name, and often its change. Use it for the few figures people open a page for. Needs `label`, `value`. Takes `unit`, `delta`, `caption`, `icon`, `trend`, `size`, `framed`, `onPressed`.
-- [Counter](parts/counter.md), `Fluent2Counter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. Needs `value`. Takes `from`, `format`, `color`.
+- [Counter](parts/counter.md), `Fluent2Counter`: A counter rolls from one number to the next, digit by digit. Use it for a number that changes in front of the reader, such as a total or a score. Needs `value`. Takes `from`, `format`, `style`, `color`.
 
 ## The theme
 

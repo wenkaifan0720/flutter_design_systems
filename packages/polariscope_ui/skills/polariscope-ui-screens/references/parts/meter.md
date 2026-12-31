@@ -22,7 +22,17 @@ A meter shows how much of a limited amount is in use.
 - `String? semanticLabel`: The name for a screen reader.
 - `String? semanticValue`: The value for a screen reader; a percentage when null.
 
+Has to be true: `min < max`.
+
 `PolariscopeMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a line for each below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`, `semanticValue`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`PolariscopeButton`](button.md).
 

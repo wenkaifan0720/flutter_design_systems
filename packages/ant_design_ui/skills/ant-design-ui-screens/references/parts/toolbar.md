@@ -22,9 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -32,18 +30,11 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-`AntIconData(path, …)`
-
-- `String path`: The SVG path data.
-- `Rect box = innerBox`: The part of the drawing that fills the icon's square.
-- `bool evenOdd = false`: Whether a shape inside another cuts a hole in it whichever way it runs.
-- `bool directional = false`: Whether it points along the reading direction, and is mirrored from right to left.
-
-`AntToolbarDivider(…)`
+`AntToolbarDivider(…)`: A line between two groups of buttons in an `AntToolbar`.
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar, not that of the line.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md), [`AntIconData`](rating.md).
 
 ## Format a note
 

@@ -23,7 +23,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`Fluent2Radio<T>(value, label, …)`
+`Fluent2Radio<T>(value, label, …)`: An option of a `Fluent2RadioGroup`; it doesn't work outside one.
 
 - `T value`: The value it stands for.
 - `Widget label`: The label.

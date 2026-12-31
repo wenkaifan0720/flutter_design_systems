@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window at least `dialogFrom` wide it opens in the middle, as a dialog; null always opens it at the bottom.
 
 ## Its pieces
 
-`SketchSheetAction<T>(…)`
+`SketchSheetAction<T>(…)`: An action of `showSketchActionSheet`.
 
 - `required String label`: Its text.
 - `required T value`: The value that `showSketchActionSheet` completes with when it is chosen.

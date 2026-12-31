@@ -23,6 +23,17 @@ A range slider sets a lowest and a highest value on one track.
 - `double minGap = 0`: The smallest distance between the two values.
 - `String Function(double)? valueLabel`: Writes a value, also for a screen reader; null writes the number in the user's language.
 
+Has to be true: `(divisions ?? 1) > 0`; `minGap >= 0`.
+
+## Its pieces
+
+`RawRangeValues(start, end)`: The two ends of a range.
+
+- `double start`: The smaller value.
+- `double end`: The larger value.
+
+Has to be true: `start <= end`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

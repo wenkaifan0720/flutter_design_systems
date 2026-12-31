@@ -22,11 +22,11 @@ A tree view shows items within items, which open and close in place.
 
 ## Its pieces
 
-`CarbonTreeController<T>(…)`
+`CarbonTreeController<T>(…)`: Keeps the items of a `CarbonTree`: which are open and which are selected.
 
 - `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
-- `Iterable<T> expanded = const []`
+- `Iterable<T> expanded = const []`: What is open at first.
 
 ## Browse folders
 

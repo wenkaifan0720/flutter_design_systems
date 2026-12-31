@@ -61,6 +61,8 @@ How much the chrome shines, for the whole app.
 - `bool ornament = true`: Whether large surfaces, as pages, cards and bars, have ornament: lines, dots and sparkles.
 - `double lampGlow = 1`: How far the light of the focus and of a lit label reaches past its edge, 0 to 1.
 
+Has to be true: `reflection >= 0 && reflection <= 1`; `glossReflection >= 0 && glossReflection <= 1`; `lampGlow >= 0 && lampGlow <= 1`.
+
 ## `StreamlineSeat`
 
 Tells the parts on a panel of your own that they sit in the enamel.

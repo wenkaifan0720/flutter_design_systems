@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`CyberdeckBreadcrumbItem(…)`
+`CyberdeckBreadcrumbItem(…)`: A page in a `CyberdeckBreadcrumb`.
 
 - `required Widget label`: The label.
 - `String? semanticLabel`: The name for a screen reader; null reads the `label`.

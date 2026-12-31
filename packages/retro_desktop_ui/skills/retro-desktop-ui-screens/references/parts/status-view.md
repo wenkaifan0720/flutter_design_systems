@@ -20,6 +20,8 @@ A status view says what happened to a part of the page and what people can do ab
 - `VoidCallback? onRetry`: Called when "Try again" is pressed; null shows no such button.
 - `Widget? action`: A button below the text.
 
+Only loading names itself; give empty, error and success a title.
+
 ## Its pieces
 
 `RetroDesktopStatus`: `loading`, `empty`, `error`, `success`

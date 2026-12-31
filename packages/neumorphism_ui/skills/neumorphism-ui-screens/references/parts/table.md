@@ -21,13 +21,15 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`NeumorphicTableColumn(…)`
+`NeumorphicTableColumn(…)`: A column of a `NeumorphicTable`.
 
 - `required Widget label`: The label above the column.
 - `bool numeric = false`: Whether it holds numbers, which are then at the end of the column.
 - `int flex = 1`: Its share of the width.
 
-`NeumorphicTableRow(cells, …)`
+Has to be true: `flex > 0`.
+
+`NeumorphicTableRow(cells, …)`: A row of a `NeumorphicTable`, with a cell for each column.
 
 - `List<Object> cells`: The content of each cell: a widget, or anything else as text.
 - `VoidCallback? onPressed`: Called when it is pressed; null for a row that can't be pressed.

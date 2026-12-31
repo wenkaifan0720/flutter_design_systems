@@ -13,7 +13,6 @@ The app itself: the look in light and dark mode, page motion, snackbars.
 - `RouteFactory? onGenerateRoute`: Builds a route `routes` does not name, as `WidgetsApp.onGenerateRoute`.
 - `InitialRouteListFactory? onGenerateInitialRoutes`: The first routes, as `WidgetsApp.onGenerateInitialRoutes`.
 - `RouteFactory? onUnknownRoute`: Builds the route for a name that nothing else knows, as `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: The navigator's observers, as `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String title = ''`: The app's name to the platform, as `WidgetsApp.title`.
@@ -28,18 +27,17 @@ The app itself: the look in light and dark mode, page motion, snackbars.
 - `ExpressiveDensity? density`: How much space the controls take; null keeps each theme's own.
 - `Locale? locale`: The app's language, as `WidgetsApp.locale`; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of the package.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: Picks the language, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app speaks, as `WidgetsApp.supportedLocales`.
 - `bool showPerformanceOverlay = false`: Shows the performance overlay, as `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: Shows the semantics tree, as `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
 - `Map<ShortcutActivator, Intent>? shortcuts`: The app's key bindings, as `WidgetsApp.shortcuts`.
 - `Map<Type, Action<Intent>>? actions`: The app's actions, as `WidgetsApp.actions`.
 - `String? restorationScopeId`: The restoration scope's id, as `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior? scrollBehavior`: How the scroll views in the app scroll; null scrolls as Material does.
+- As in `WidgetsApp`: `onNavigationNotification`, `localeListResolutionCallback`, `debugShowCheckedModeBanner`.
 
-`ExpressiveApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`ExpressiveApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `ExpressivePageRoute`
 
@@ -77,7 +75,7 @@ One action of an app bar; what has no room goes into its menu.
 
 ## Its pieces
 
-`ExpressiveDensity(…)`
+`ExpressiveDensity(…)`: How tight the controls are.
 
 - `double horizontal = 0`: The steps for widths.
 - `double vertical = 0`: The steps for heights.

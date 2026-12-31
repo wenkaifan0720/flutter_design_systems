@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`WeSelectItem<T>(…)`
+`WeSelectItem<T>(…)`: An option of a `WeSelect`.
 
 - `required T value`: The value.
 - `required String label`: The label.

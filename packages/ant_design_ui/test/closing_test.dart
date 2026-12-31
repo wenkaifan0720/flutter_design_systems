@@ -4,6 +4,7 @@ import 'package:ant_design_ui/ant_design_ui.dart';
 import 'package:ui_core_test/closing.dart';
 
 void main() => testClosing(
+  moves: true,
   app: (home) => AntApp(home: home),
   parts: {
     'a combobox': () => AntAutoComplete<String>(

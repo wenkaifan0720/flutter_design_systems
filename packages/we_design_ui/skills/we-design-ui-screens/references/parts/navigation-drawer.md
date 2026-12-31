@@ -11,16 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`WeNavigationRail(…)`
-
-- `required List<WeDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the selected destination.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
-- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
-- `Widget? header`: What is above the destinations.
-- `Widget? footer`: What is at the bottom.
-
-Used with it: [`WeDestination`](page.md), [`WeIcon`](page.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

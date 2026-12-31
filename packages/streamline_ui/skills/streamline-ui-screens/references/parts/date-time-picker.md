@@ -27,6 +27,8 @@ A date-time picker takes a day and a time as one answer.
 - `bool? alwaysUse24HourFormat`: Whether it uses a 24-hour clock; null follows the platform.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `minuteStep > 0 && 60 % minuteStep == 0`.
+
 ## Schedule a call
 
 Type a day and a time into the field, or open the calendar: pick a day, set the time, then OK. Cancel or Escape leaves the call as it was.

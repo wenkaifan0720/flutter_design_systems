@@ -27,6 +27,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `PixelScaffold.branches(…)`: The navigation, with pages of its own for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
+## Its pieces
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
 Used with it: [`PixelDestination`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 
 ## Navigate a workspace

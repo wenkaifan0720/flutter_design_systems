@@ -27,7 +27,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## Its pieces
 
-`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
+`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`: A destination in the tab bar or the navigation pane.
 
 - `Widget icon`: The icon.
 - `String label`: The label, also the name for a screen reader.

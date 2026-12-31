@@ -20,7 +20,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: The name for a screen reader.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Inspect a file
 

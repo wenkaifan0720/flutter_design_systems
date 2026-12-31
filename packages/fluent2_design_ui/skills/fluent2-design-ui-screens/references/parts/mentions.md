@@ -13,9 +13,28 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 `Fluent2Mentions(…)`
 
-- `required List<RawMentionTrigger> triggers`: The signs that open a list, and what each list offers.
+- `required List<RawMentionTrigger> triggers`: The characters that open a list, such as @, and what each list offers.
 - `Color Function(RawMention)? colorOf`: The colour of a mention; the brand colour when null.
 - `required Widget child`: The widget with the text field.
+
+## Its pieces
+
+`RawMention(…)`: A mention in a text, such as "@Ada Lovelace".
+
+- `required int start`: Where it begins in the text.
+- `required String text`: The text of the mention, such as "@Ada Lovelace".
+- `Object? value`: What it stands for in your app (`RawMentionOption.value`).
+- `String? sign`: The sign that opened its list (`RawMentionTrigger.sign`).
+
+`RawMentionTrigger(sign, …)`: A sign that opens a list when it is typed at the start of a word, such as "@" for people.
+
+- `String sign`: The sign.
+- `String? label`: The name of the list, such as "People"; null for none.
+- `List<RawMentionOption> options = const []`: The items, when there is no `search`.
+- `RawOptionSearch<RawMentionOption>? search`: Finds the items for the text after the sign; null uses `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before the search runs; null searches at every change.
+
+Has to be true: `sign != ''`.
 
 Used with it: [`Fluent2FormField`](form-field.md), [`Fluent2TextArea`](text-area.md).
 

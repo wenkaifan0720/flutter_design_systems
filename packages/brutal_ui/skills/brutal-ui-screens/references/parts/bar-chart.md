@@ -24,11 +24,21 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`BrutalSeries(label, values, …)`
+`BrutalSeries(label, values, …)`: A series of values in a chart.
 
 - `String label`: The name in the legend.
 - `List<double> values`: The values, one for each label of the chart.
 - `Color? color`: The colour; null uses the next of blue, pink, that of the most important card, violet and the accent colour.
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
 
 Used with it: [`BrutalButton`](button.md).
 

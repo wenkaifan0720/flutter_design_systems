@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `HologramCodeBlock(code, …)`
 
-- `String code`
+- `String code`: The `code` as it is.
 - `String? label`: The name above the code, such as the language or a file.
 - `bool lineNumbers = false`: Whether there are line numbers.
 - `bool wrap = false`: Whether long lines wrap instead of scrolling.
@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copiedLabel`: The label of the copy button after a copy; null uses "Copied" in the user's language.
 
 `HologramCodeBlock.lines(…)`: The `lines` one by one, for a change or for colours. Also takes `List<RawCodeLine> lines`. Without `code`.
+
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
 
 ## Review a change
 

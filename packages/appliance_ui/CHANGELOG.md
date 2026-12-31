@@ -2,6 +2,10 @@
 
 ### Fixed
 
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
+- The list of an `ApplianceCombobox` and of an `ApplianceTagInput` opens and closes with a movement, as that of an
+  `ApplianceSelect` does. It was there and gone at once.
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of
   `ApplianceStepper` go on while the key is held.

@@ -24,7 +24,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`LacquerToggle<T>(…)`
+`LacquerToggle<T>(…)`: One choice of a `LacquerToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its label.

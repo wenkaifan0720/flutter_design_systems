@@ -14,8 +14,8 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 `HyperNavigationRail(…)`
 
 - `required List<HyperDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
+- `required int selectedIndex`: The index of the selected destination.
+- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the destination that is pressed; null disables it.
 - `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
 - `Widget? header`: What is above the destinations.
 - `Widget? footer`: What is at the bottom.
@@ -23,14 +23,14 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`HyperDestination(…)`
+`HyperDestination(…)`: A destination of a `HyperScaffold`, such as "Today".
 
 - `required Widget icon`: The icon, a filled one.
 - `required String label`: The label.
 - `String? badge`: A short number: on the icon in the bar of a phone, and after the label in the sidebar.
 - `String? badgeLabel`: What a screen reader says for `badge`, such as "3 unread"; null reads the badge.
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

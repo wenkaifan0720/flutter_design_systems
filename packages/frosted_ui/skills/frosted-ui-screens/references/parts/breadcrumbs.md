@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`FrostedBreadcrumbItem(label, …)`
+`FrostedBreadcrumbItem(label, …)`: A step of a `FrostedBreadcrumb`.
 
 - `Widget label`: The label.
 - `VoidCallback? onPressed`: Called when it is pressed; null for a step that isn't a link.

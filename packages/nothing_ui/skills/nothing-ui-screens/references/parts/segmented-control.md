@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`NothingSegment<T>(…)`
+`NothingSegment<T>(…)`: A segment of a `NothingSegmentedButton` or an option of a `NothingToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

@@ -21,7 +21,19 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `String? semanticLabel`: The name for a screen reader; the title of the image when null.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
-Used with it: [`AntButton`](icon-button.md), [`AntSlider`](slider.md).
+## Its pieces
+
+`RawViewerImage(imageProvider, …)`: An image for a `RawImageViewerRoute`, with its name and caption.
+
+- `ImageProvider<Object> imageProvider`: Loads the image; null with `RawViewerImage.builder`.
+- `String? title`: The name; null for none.
+- `String? caption`: A line about the image; null for none.
+- `String? semanticLabel`: The description for a screen reader; null uses the `title`.
+- `ImageProvider<Object>? thumbnail`: A small copy, for the thumbnail and until the large image has loaded; null uses the image itself.
+
+`RawViewerImage.builder(…)`: An image that `builder` draws at `size`, such as a map. Also takes `WidgetBuilder builder`, `required Size size`. Without `imageProvider`.
+
+Used with it: [`AntButton`](button.md), [`AntSlider`](slider.md).
 
 ## Resize a missing cover
 

@@ -21,6 +21,8 @@ A banner is a message in the page that stays while it matters.
 - `VoidCallback? onAction`: Called when its button is pressed.
 - `VoidCallback? onDismiss`: Called by the close button; null shows none.
 
+Has to be true: `(actionLabel == null) == (onAction == null)`.
+
 ## Its pieces
 
 `LedgerBannerTone`: `note`, `done`, `mind`, `wrong`

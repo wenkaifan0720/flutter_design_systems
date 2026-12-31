@@ -2,9 +2,11 @@
 
 ### Fixed
 
+- A tooltip goes at once, as everything else in Retro Desktop. It stayed for 0.3 s, also beside the next one.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
 - Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
   again with each repeat of the key, so that a form could be sent ten times.
-- A tooltip goes at once, as everything else in Retro Desktop. It stayed for 0.3 s, also beside the next one.
 
 ## 5.12.0
 

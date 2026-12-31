@@ -28,6 +28,8 @@ A slider sets a value by moving a handle along a track.
 - `double rowWidth = 240`: Its width in a row with other controls.
 - `MouseCursor? mouseCursor`: The mouse pointer over it; null shows a hand.
 
+Has to be true: `max > min`; `value >= min && value <= max`; `divisions == null || divisions > 0`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set the volume

@@ -23,9 +23,11 @@ A popover is a small panel beside the thing that opened it.
 - `String? label`: The name for a screen reader.
 - `ExpressiveMenuController? controller`: Opens and closes the popover; null creates one.
 
+Has to be true: `(child == null) != (builder == null)`.
+
 ## Its pieces
 
-`ExpressiveMenuController()`
+`ExpressiveMenuController()`: Opens and closes an `ExpressiveMenu` or an `ExpressivePopover`.
 
 `ExpressiveMenuPosition`: `below`, `above`, `start`, `end`
 

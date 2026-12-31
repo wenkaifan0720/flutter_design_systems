@@ -300,19 +300,7 @@ class _ViewerState extends State<_Viewer> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: 12,
             children: [
-              // The look's dialog gives its content no less than it asks, so the
-              // content keeps to the window and scrolls when large text needs it.
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: math.max(
-                    160,
-                    MediaQuery.sizeOf(context).height -
-                        80 -
-                        MediaQuery.textScalerOf(context).scale(184),
-                  ),
-                ),
-                child: SingleChildScrollView(child: body),
-              ),
+              body,
               Row(
                 mainAxisAlignment: MainAxisAlignment.end,
                 spacing: 8,
