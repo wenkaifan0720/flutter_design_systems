@@ -5,6 +5,9 @@
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.
+- **A screen reader hears where Back goes**: "Letters, Back" on a page that was opened from Letters, by the title in that page's
+  `GlassNavigationBar`, as Apple's Back is named. It said "Back" alone, and still does where the page before has no title. A `semanticLabel` of
+  your own is read as you give it.
 
 ## 1.3.0
 

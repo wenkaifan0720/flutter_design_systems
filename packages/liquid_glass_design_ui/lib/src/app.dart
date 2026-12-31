@@ -1215,7 +1215,13 @@ class GlassPageRoute<T> extends PageRoute<T> {
 
   // Its bars' buttons, which stay in their places over both pages as another page comes in or this one goes. A dialog comes and goes with
   // its own.
-  late final _bars = BarPage(() => navigator);
+  late final BarPage _bars = BarPage(
+    () => navigator,
+    before: () => switch (_under) {
+      final GlassPageRoute<dynamic> under => under._bars,
+      _ => null,
+    },
+  );
   Route<dynamic>? _under;
 
   @override

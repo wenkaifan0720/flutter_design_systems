@@ -262,7 +262,8 @@ class GlassBarItem {
   /// end first, or into the group's own [GlassBarItem.menu]. Back, Show Sidebar and a menu button stay longest.
   final GlassBarItemPriority priority;
 
-  /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language.
+  /// What a screen reader calls it; when null its words, or Show Sidebar in the app's language, and for Back the title of the page it goes to
+  /// and the word: "Letters, Back".
   final String? semanticLabel;
 
   /// The same on two pages, or on one before and after it changes its bar, for what is one button on both, as Edit is that becomes Done: it
@@ -277,6 +278,17 @@ class GlassBarItem {
       RawWidgetsLocalizations.of(context).backButtonTooltip;
   static String _showSidebar(BuildContext context) =>
       BuiltInWords.of(context).showSidebar;
+
+  // What a screen reader calls it. Back goes by the title of the page it goes to, as Apple's does. That it goes back, a trait of its own says
+  // of Apple's; here the word does.
+  String? _said(BuildContext context) {
+    final own = _ownLabel?.call(context);
+    if (semanticLabel != null || _ownLabel != _back) {
+      return semanticLabel ?? own;
+    }
+    final to = BarPage.titleBefore(context);
+    return to == null ? own : '$to, $own';
+  }
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -1367,7 +1379,7 @@ class _ButtonState extends State<_Button>
         onPressed: act,
         focusNode: _focus,
         autofocus: item.autofocus,
-        semanticLabel: item.semanticLabel ?? item._ownLabel?.call(context),
+        semanticLabel: item._said(context),
         semanticSelected: item._toggles || item.selected ? item.selected : null,
         onStatesChanged: _changed,
         builder: (context, states, _) => Ring.along(
@@ -2604,7 +2616,35 @@ class _RenderHeard extends RenderProxyBox {
 }
 
 class _GlassNavigationBarState extends State<GlassNavigationBar>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, NamedBar {
+  // The first words in the title, whatever that is made of.
+  @override
+  String? get titleWords {
+    final title = widget.title;
+    String? words;
+    void read(Element element) {
+      if (words != null) return;
+      switch (element.widget) {
+        case Text(:final semanticsLabel?):
+          words = semanticsLabel;
+        case RichText(:final text):
+          words = text.toPlainText();
+        default:
+          element.visitChildren(read);
+      }
+    }
+
+    void find(Element element) {
+      if (words != null) return;
+      identical(element.widget, title)
+          ? read(element)
+          : element.visitChildren(find);
+    }
+
+    if (title != null) (context as Element).visitChildren(find);
+    return words?.trim();
+  }
+
   // The soft grey of a subtitle (138, 138, 142 on white, 141 on black; 99, 99, 105 and 164, 164, 171).
   static const _soft = Tones(
     Color(0x993C3C43),
