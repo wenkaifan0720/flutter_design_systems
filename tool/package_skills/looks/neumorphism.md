@@ -11,6 +11,11 @@ lists:
   NeumorphicTextTheme: theme.textTheme.body
   NeumorphicColors: theme.colors.pigment
   NeumorphicTone: NeumorphicTone.success
+texts:
+  class: NeumorphicLocalizations
+  extended: NeumorphicLocalizationsEn
+  change: nothingToShow
+  to: No steps yet
 ---
 
 ## Intro

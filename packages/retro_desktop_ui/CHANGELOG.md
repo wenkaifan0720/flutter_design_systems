@@ -7,6 +7,10 @@
 - A finger or a mouse can push the lever of a `RetroDesktopSwitch` to the other side, also in a `RetroDesktopSwitchRow`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
 - Escape puts back a row of a `RetroDesktopReorderableListView` that a finger or the mouse holds.
+- An app can say one text of Retro Desktop in other words and keep all others in the user's language. Extend
+  `RetroDesktopLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the
+  same with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 

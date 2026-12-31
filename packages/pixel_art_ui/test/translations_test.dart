@@ -30,10 +30,31 @@ void main() {
     translated: {'_PixelLocalizationsShared'},
   );
 
+  testOneTextChanged<PixelLocalizations>(
+    source: 'lib/src/parts/localizations.dart',
+    english: {'PixelLocalizations'},
+    translated: {'_PixelLocalizationsShared'},
+    app: _AppTexts.new,
+    of: PixelLocalizations.of,
+    texts: {
+      'playLabel': (t) => t.playLabel,
+      'pauseLabel': (t) => t.pauseLabel,
+      'selectAllLabel': (t) => t.selectAllLabel,
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.pauseLabel, 'Pausieren');
     words = await _in(tester, const Locale('en'));
     expect(words.pauseLabel, 'Pause');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends PixelLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get playLabel => 'Start';
 }

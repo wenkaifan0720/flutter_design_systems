@@ -81,6 +81,7 @@ _flutter.loader.load({
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `HologramLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<HologramLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The focused control shines brighter.
 - Reduce Motion stops all movement.

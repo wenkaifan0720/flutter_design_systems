@@ -4,6 +4,10 @@
 
 - A finger or a mouse can push the switch in a `StudioListTile.toggle`.
 - `StudioListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Studio in other words and keep all others in the user's language. Extend
+  `DefaultStudioLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the
+  same with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 

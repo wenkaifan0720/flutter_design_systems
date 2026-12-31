@@ -7,18 +7,30 @@ import 'package:ui_core/ui_core.dart';
 
 import 'internal/texts.dart';
 
-/// The texts that Retro Desktop's components show when you give none, such as "Drop files here".
+/// The texts that Retro Desktop's components show when you give none, such as "Drop files here". They are in the 30
+/// languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. Numbers and dates are
+/// in the language of the app when it has [RetroDesktopLocalizations.delegate], as `RetroDesktopApp` does.
 ///
-/// They are in the 30 languages of `RawWidgetsLocalizations`, which has the common ones, such as Cancel and Close. For
-/// another text or another language, extend this class and load it with a `LocalizationsDelegate` of your own. Numbers
-/// and dates are in the language of the app.
+/// To change some of them and keep the others in the user's language, extend [RetroDesktopLocalizationsEn] with
+/// [RetroDesktopLocalizationsEn.forLocale]. Load your class with a `LocalizationsDelegate<RetroDesktopLocalizations>`
+/// in the app's `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(localizationsDelegates: const [RetroDesktopLocalizations.delegate], home: home)
+/// class AppTexts extends RetroDesktopLocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get noData => 'No files yet';
+/// }
 /// ```
 abstract class RetroDesktopLocalizations {
   /// For a class that extends it.
-  const RetroDesktopLocalizations();
+  const RetroDesktopLocalizations() : _translated = null;
+
+  const RetroDesktopLocalizations._(this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final RetroDesktopLocalizations? _translated;
 
   /// The texts at [context].
   static RetroDesktopLocalizations of(BuildContext context) {
@@ -46,6 +58,20 @@ abstract class RetroDesktopLocalizations {
             ),
       localeName: installed?.localeName ?? 'en_US',
     );
+  }
+
+  /// Retro Desktop's own texts for [locale], with the numbers and dates of its language.
+  static RetroDesktopLocalizations forLocale(Locale locale) {
+    final own = RawTranslations.forLocale(locale, retroDesktopTexts);
+    final localeName = locale.toString();
+    return own.isEnglish
+        ? RetroDesktopLocalizationsEn(localeName: localeName)
+        : _WidgetWords(
+            null,
+            RawWidgetsLocalizations.forLocale(locale),
+            own,
+            localeName: localeName,
+          );
   }
 
   /// Loads Retro Desktop's texts for every language, with the numbers and dates of that language.
@@ -84,23 +110,26 @@ abstract class RetroDesktopLocalizations {
   String formatPercent(double value) => _formats.formatPercent(value);
 
   /// The name of a priority for a screen reader.
-  String priorityLabel(int level) => 'Priority ${formatInteger(level)}';
+  String priorityLabel(int level) =>
+      _translated?.priorityLabel(level) ?? 'Priority ${formatInteger(level)}';
 
   /// How many of a number of things are done.
   String completedCount(int done, int total) =>
+      _translated?.completedCount(done, total) ??
       '${formatInteger(done)} of ${formatInteger(total)}';
 
   /// What a chart without values shows.
-  String get noData => 'Nothing to show yet';
+  String get noData => _translated?.noData ?? 'Nothing to show yet';
 
   /// The name of a breadcrumb for a screen reader.
-  String get breadcrumbs => 'Breadcrumbs';
+  String get breadcrumbs => _translated?.breadcrumbs ?? 'Breadcrumbs';
 
   /// The name of a pagination for a screen reader.
-  String get pages => 'Pages';
+  String get pages => _translated?.pages ?? 'Pages';
 
   /// The name of a page's button for a screen reader.
   String pageOf(int page, int total) =>
+      _translated?.pageOf(page, total) ??
       'Page ${formatInteger(page)} of ${formatInteger(total)}';
 
   /// The text "Previous slide".
@@ -126,25 +155,27 @@ abstract class RetroDesktopLocalizations {
 
   /// A rating for a screen reader.
   String ratingOf(num value, int most) =>
+      _translated?.ratingOf(value, most) ??
       '${formatNumber(value)} of ${formatInteger(most)}';
 
   /// The text of a file upload.
-  String get dropFiles => 'Drop files here';
+  String get dropFiles => _translated?.dropFiles ?? 'Drop files here';
 
   /// The button of a file upload.
-  String get chooseFiles => 'Choose files';
+  String get chooseFiles => _translated?.chooseFiles ?? 'Choose files';
 
   /// The button that removes a file.
-  String get removeFile => 'Remove';
+  String get removeFile => _translated?.removeFile ?? 'Remove';
 
   /// The checkbox of a table's row.
-  String get selectRow => 'Select row';
+  String get selectRow => _translated?.selectRow ?? 'Select row';
 
   /// The checkbox for all rows of a table's page.
-  String get selectAllRows => 'Select all rows on this page';
+  String get selectAllRows =>
+      _translated?.selectAllRows ?? 'Select all rows on this page';
 
   /// The handle of a row that can be moved.
-  String get reorder => 'Reorder';
+  String get reorder => _translated?.reorder ?? 'Reorder';
 
   /// The button that loads a page again after an error.
   String get tryAgain;
@@ -237,58 +268,64 @@ abstract class RetroDesktopLocalizations {
 class RetroDesktopLocalizationsEn extends RetroDesktopLocalizations {
   /// The English texts, with the numbers and dates of [localeName].
   const RetroDesktopLocalizationsEn({this.localeName = 'en_US'});
+
+  /// The texts in the language of [locale], for a subclass that changes some of them.
+  RetroDesktopLocalizationsEn.forLocale(Locale locale)
+    : localeName = locale.toString(),
+      super._(RetroDesktopLocalizations.forLocale(locale));
+
   @override
   final String localeName;
   @override
-  String get tryAgain => 'Try again';
+  String get tryAgain => _translated?.tryAgain ?? 'Try again';
   @override
-  String get send => 'Send';
+  String get send => _translated?.send ?? 'Send';
   @override
   String get less => 'Less';
   @override
-  String get more => 'More';
+  String get more => _translated?.more ?? 'More';
   @override
-  String get choose => 'Choose';
+  String get choose => _translated?.choose ?? 'Choose';
   @override
-  String get chooseDate => 'Choose a date';
+  String get chooseDate => _translated?.chooseDate ?? 'Choose a date';
   @override
-  String get chooseTime => 'Choose a time';
+  String get chooseTime => _translated?.chooseTime ?? 'Choose a time';
   @override
-  String get hour => 'Hour';
+  String get hour => _translated?.hour ?? 'Hour';
   @override
-  String get minute => 'Minute';
+  String get minute => _translated?.minute ?? 'Minute';
   @override
-  String get period => 'AM or PM';
+  String get period => _translated?.period ?? 'AM or PM';
   @override
-  String get am => 'AM';
+  String get am => _translated?.am ?? 'AM';
   @override
-  String get pm => 'PM';
+  String get pm => _translated?.pm ?? 'PM';
   @override
-  String get mainNavigation => 'Main';
+  String get mainNavigation => _translated?.mainNavigation ?? 'Main';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => _translated?.tabs ?? 'Tabs';
   @override
-  String get earlierTabs => 'Earlier tabs';
+  String get earlierTabs => _translated?.earlierTabs ?? 'Earlier tabs';
   @override
-  String get laterTabs => 'Later tabs';
+  String get laterTabs => _translated?.laterTabs ?? 'Later tabs';
   @override
   String get average => 'Average';
   @override
-  String get cut => 'Cut';
+  String get cut => _translated?.cut ?? 'Cut';
   @override
-  String get copy => 'Copy';
+  String get copy => _translated?.copy ?? 'Copy';
   @override
-  String get paste => 'Paste';
+  String get paste => _translated?.paste ?? 'Paste';
   @override
-  String get selectAll => 'Select all';
+  String get selectAll => _translated?.selectAll ?? 'Select all';
   @override
-  String get lookUp => 'Look up';
+  String get lookUp => _translated?.lookUp ?? 'Look up';
   @override
-  String get searchWeb => 'Search the web';
+  String get searchWeb => _translated?.searchWeb ?? 'Search the web';
   @override
-  String get share => 'Share';
+  String get share => _translated?.share ?? 'Share';
   @override
-  String get scanText => 'Scan text';
+  String get scanText => _translated?.scanText ?? 'Scan text';
   @override
   List<String> get months => List.unmodifiable([
     for (var month = 1; month <= 12; month++)

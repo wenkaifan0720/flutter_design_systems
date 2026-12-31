@@ -43,6 +43,7 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   'increaseForLabel': words.increaseForLabel('Milk'),
   'decreaseForLabel': words.decreaseForLabel('Milk'),
   'removeForLabel': words.removeForLabel('Milk'),
+  'backToLabel': words.backToLabel('Milk'),
   'selectRowLabel': words.selectRowLabel,
   'selectForLabel': words.selectForLabel('Milk'),
   'messageFieldLabel': words.messageFieldLabel,
@@ -94,6 +95,7 @@ const _english = {
   'increaseForLabel': 'Increase Milk',
   'decreaseForLabel': 'Decrease Milk',
   'removeForLabel': 'Remove Milk',
+  'backToLabel': 'Back to Milk',
   'selectRowLabel': 'Select row',
   'selectForLabel': 'Select Milk',
   'messageFieldLabel': 'Message',
@@ -178,6 +180,11 @@ void main() {
     expect(words('de').removeForLabel('Milch'), 'Milch entfernen');
     expect(words('fr').removeForLabel('Lait'), 'Supprimer Lait');
     expect(words('ru').selectForLabel('Молоко'), 'Выбрать: Молоко');
+    expect(words('de').backToLabel('Milch'), 'Zurück zu Milch');
+    expect(words('ar').pageNumberLabel(4), 'الصفحة ٤');
+    expect(words('de').rateLabel(3, 5), 'Mit 3 von 5 bewerten');
+    expect(words('en').pageNumberLabel(4), 'Page 4');
+    expect(words('en').rateLabel(3, 5), 'Rate 3 of 5');
     expect(words('ja').increaseForLabel('音量'), '音量を増やす');
     expect(words('ar').decreaseForLabel('السعر'), 'تقليل السعر');
   });

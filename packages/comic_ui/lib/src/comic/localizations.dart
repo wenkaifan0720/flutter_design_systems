@@ -8,15 +8,21 @@ import 'package:ui_core/ui_core.dart';
 
 import 'internal/texts.dart';
 
-/// The texts that Comic's components show when you give none.
+/// The texts that Comic's components show when you give none, in the 30
+/// languages of `RawWidgetsLocalizations`.
 ///
-/// They are in the 30 languages of `RawWidgetsLocalizations`. For another text
-/// or another language, subclass it and add a
-/// `LocalizationsDelegate<ComicLocalizations>` to the app's
+/// To change some of them and keep the others in the user's language, extend
+/// [ComicLocalizationsEn] with [ComicLocalizationsEn.forLocale]. Load your
+/// class with a `LocalizationsDelegate<ComicLocalizations>` in the app's
 /// `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(localizationsDelegates: const [ComicLocalizations.delegate], home: home)
+/// class AppTexts extends ComicLocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get tryAgain => 'Once more';
+/// }
 /// ```
 abstract class ComicLocalizations {
   /// For subclasses.
@@ -187,114 +193,123 @@ abstract class ComicLocalizations {
 /// Comic's texts in English.
 class ComicLocalizationsEn extends ComicLocalizations {
   /// Creates the English texts.
-  const ComicLocalizationsEn();
+  const ComicLocalizationsEn() : _translated = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  ComicLocalizationsEn.forLocale(Locale locale)
+    : _translated = ComicLocalizations.forLocale(locale);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final ComicLocalizations? _translated;
   @override
-  String get dismiss => 'Dismiss';
+  String get dismiss => _translated?.dismiss ?? 'Dismiss';
   @override
-  String get tryAgain => 'Try again';
+  String get tryAgain => _translated?.tryAgain ?? 'Try again';
   @override
-  String get send => 'Send';
+  String get send => _translated?.send ?? 'Send';
   @override
-  String get less => 'Less';
+  String get less => _translated?.less ?? 'Less';
   @override
-  String get more => 'More';
+  String get more => _translated?.more ?? 'More';
   @override
-  String get choose => 'Choose';
+  String get choose => _translated?.choose ?? 'Choose';
   @override
-  String get chooseDate => 'Choose a date';
+  String get chooseDate => _translated?.chooseDate ?? 'Choose a date';
   @override
-  String get chooseDates => 'Choose dates';
+  String get chooseDates => _translated?.chooseDates ?? 'Choose dates';
   @override
-  String get chooseTime => 'Choose a time';
+  String get chooseTime => _translated?.chooseTime ?? 'Choose a time';
   @override
-  String get mainNavigation => 'Main';
+  String get mainNavigation => _translated?.mainNavigation ?? 'Main';
   @override
-  String get tabs => 'Tabs';
+  String get tabs => _translated?.tabs ?? 'Tabs';
   @override
-  String get average => 'Average';
+  String get average => _translated?.average ?? 'Average';
   @override
-  String get cut => 'Cut';
+  String get cut => _translated?.cut ?? 'Cut';
   @override
-  String get copy => 'Copy';
+  String get copy => _translated?.copy ?? 'Copy';
   @override
-  String get paste => 'Paste';
+  String get paste => _translated?.paste ?? 'Paste';
   @override
-  String get selectAll => 'Select all';
+  String get selectAll => _translated?.selectAll ?? 'Select all';
   @override
-  String get delete => 'Delete';
+  String get delete => _translated?.delete ?? 'Delete';
   @override
-  String get lookUp => 'Look up';
+  String get lookUp => _translated?.lookUp ?? 'Look up';
   @override
-  String get searchWeb => 'Search the web';
+  String get searchWeb => _translated?.searchWeb ?? 'Search the web';
   @override
-  String get share => 'Share';
+  String get share => _translated?.share ?? 'Share';
   @override
-  String get scanText => 'Scan text';
+  String get scanText => _translated?.scanText ?? 'Scan text';
   @override
-  String rating(int count, int total) => '$count of $total';
+  String rating(int count, int total) =>
+      _translated?.rating(count, total) ?? '$count of $total';
   @override
-  String rate(int count, int total) => 'Rate $count of $total';
+  String rate(int count, int total) =>
+      _translated?.rate(count, total) ?? 'Rate $count of $total';
   @override
-  String page(int page, int total) => 'Page $page of $total';
+  String page(int page, int total) =>
+      _translated?.page(page, total) ?? 'Page $page of $total';
   @override
-  String get breadcrumbs => 'You are here';
+  String get breadcrumbs => _translated?.breadcrumbs ?? 'You are here';
   @override
-  String get previous => 'Previous';
+  String get previous => _translated?.previous ?? 'Previous';
   @override
-  String get next => 'Next';
+  String get next => _translated?.next ?? 'Next';
   @override
-  String get dropFiles => 'Drop files here';
+  String get dropFiles => _translated?.dropFiles ?? 'Drop files here';
   @override
-  String get chooseFiles => 'Choose files';
+  String get chooseFiles => _translated?.chooseFiles ?? 'Choose files';
   @override
-  String removeFile(String name) => 'Remove $name';
+  String removeFile(String name) =>
+      _translated?.removeFile(name) ?? 'Remove $name';
   @override
-  String get noData => 'Nothing to show yet';
+  String get noData => _translated?.noData ?? 'Nothing to show yet';
   @override
-  List<String> get months => const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  List<String> get months =>
+      _translated?.months ??
+      const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
   @override
-  List<String> get weekdaysShort => const [
-    'Mo',
-    'Tu',
-    'We',
-    'Th',
-    'Fr',
-    'Sa',
-    'Su',
-  ];
+  List<String> get weekdaysShort =>
+      _translated?.weekdaysShort ??
+      const ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
   @override
-  String get stepDone => 'Done';
+  String get stepDone => _translated?.stepDone ?? 'Done';
   @override
-  String get stepNow => 'Now';
+  String get stepNow => _translated?.stepNow ?? 'Now';
   @override
-  String get stepUpcoming => 'To come';
+  String get stepUpcoming => _translated?.stepUpcoming ?? 'To come';
   @override
-  String rangeFrom(String label) => '$label, from';
+  String rangeFrom(String label) =>
+      _translated?.rangeFrom(label) ?? '$label, from';
   @override
-  String rangeTo(String label) => '$label, to';
+  String rangeTo(String label) => _translated?.rangeTo(label) ?? '$label, to';
   @override
-  String get searchCommands => 'Type a command';
+  String get searchCommands => _translated?.searchCommands ?? 'Type a command';
   @override
-  String get selectRow => 'Select row';
+  String get selectRow => _translated?.selectRow ?? 'Select row';
   @override
-  String get selectPage => 'Select this page';
+  String get selectPage => _translated?.selectPage ?? 'Select this page';
   @override
-  String get resize => 'Resize';
+  String get resize => _translated?.resize ?? 'Resize';
   @override
-  String get notifications => 'Notifications';
+  String get notifications => _translated?.notifications ?? 'Notifications';
 }
 
 /// Comic's texts in another language: ui_core's where it has them, or else
@@ -387,7 +402,7 @@ class _ComicLocalizationsShared extends ComicLocalizationsEn {
   String rating(int count, int total) =>
       _shared.ratingValueLabel(count.toDouble(), total);
   @override
-  String rate(int count, int total) => rating(count, total);
+  String rate(int count, int total) => _shared.rateLabel(count, total);
   @override
   String page(int page, int total) => _shared.positionLabel(page, total);
   @override

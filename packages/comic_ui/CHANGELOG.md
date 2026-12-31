@@ -4,6 +4,10 @@
 
 - A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
+- An app can say one text of Comic in other words and keep all others in the user's language. Extend
+  `ComicLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 
@@ -56,6 +60,8 @@
 - A screen reader no longer says "not selected" on every row of a menu that has no choice.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- In another language than English, a screen reader says what a star of a `ComicRating` does, as "Mit 3 von 5 bewerten".
+  It said the same as for the rating, "3 von 5".
 
 ## 5.12.0
 

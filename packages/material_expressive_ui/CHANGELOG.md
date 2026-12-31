@@ -6,6 +6,10 @@
 - A quick push turns an `ExpressiveSwitch`, also when it ends before the middle. In an `ExpressiveSwitchRow` a finger or
   a mouse can push the switch too, and `ExpressiveSwitch.mark` has `onChanged` for a row of your own.
 - `showExpressiveSnackBar` returns the message: `dismiss()` closes it, and `closed` completes when it is gone.
+- An app can say one text of Material 3 Expressive in other words and keep all others in the user's language. Extend
+  `ExpressiveLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -68,6 +72,8 @@
   buttons.
 - `showExpressiveTimePicker` lets go of its controller when the page goes away while the dialog is open. It kept it in
   memory.
+- In another language than English, a screen reader says what a star of a rating does, as "Mit 3 von 5 bewerten". It
+  said the same as for the rating, "3 von 5".
 
 ## 5.7.0
 

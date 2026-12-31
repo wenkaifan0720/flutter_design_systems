@@ -13,6 +13,7 @@ export 'package:flutter/widgets.dart';
 // one import.
 export 'package:ui_core/ui_core.dart'
     show
+        DefaultRawWidgetsLocalizations,
         RawBranchBackBehavior,
         RawChatMessage,
         RawGlyph,

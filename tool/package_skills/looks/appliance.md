@@ -12,6 +12,10 @@ lists:
   ApplianceColors: theme.colors.textMuted
   ApplianceSpacing: ApplianceSpacing.regular
   ApplianceTagTone: ApplianceTagTone.ready
+texts:
+  class: ApplianceLocalizations
+  change: chooseFileLabel
+  to: Browse
 ---
 
 ## Intro

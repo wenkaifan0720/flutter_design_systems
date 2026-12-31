@@ -17,6 +17,11 @@ lists:
 width: >-
   On a wide window panels side by side fill the masthead's frame, which is 1312 wide and stands in the middle; a form is
   at most 760 wide.
+texts:
+  class: ComicLocalizations
+  extended: ComicLocalizationsEn
+  change: tryAgain
+  to: Once more
 ---
 
 ## Intro

@@ -87,6 +87,7 @@ With a mouse the light comes to the edge that you point at, and on a touch scree
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A line of light on the edge shows the focus.
 - With Reduce Motion the light doesn't move.

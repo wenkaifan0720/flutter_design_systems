@@ -10,6 +10,11 @@ description: >-
 lists:
   TermTone: TermTone.success
   TermGlyphs: context.termGlyphs.check
+texts:
+  class: TermLocalizations
+  extended: DefaultTermLocalizations
+  change: noCommandLabel
+  to: unknown command
 ---
 
 ## Intro

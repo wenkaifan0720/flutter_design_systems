@@ -37,6 +37,20 @@ void main() {
     stayEnglish: {'localeName', 'weekdays'},
   );
 
+  testOneTextChanged<RetroDesktopLocalizations>(
+    source: 'lib/src/retro_desktop/localizations.dart',
+    english: {'RetroDesktopLocalizations', 'RetroDesktopLocalizationsEn'},
+    translated: {'_WidgetWords'},
+    app: _AppTexts.new,
+    of: RetroDesktopLocalizations.of,
+    texts: {
+      'noData': (t) => t.noData,
+      'earlierTabs': (t) => t.earlierTabs,
+      'priorityLabel': (t) => t.priorityLabel(2),
+      'cut': (t) => t.cut,
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.earlierTabs, 'Vorherige Tabs');
@@ -50,4 +64,12 @@ void main() {
     expect(words.earlierTabs, 'Earlier tabs');
     expect(words.priorityLabel(2), 'Priority 2');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends RetroDesktopLocalizationsEn {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get noData => 'No files yet';
 }

@@ -5,6 +5,10 @@
 - A finger or a mouse can push the block of a `TermSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
 - `TermSpring` has `follows`, for something under a finger: it is at its target at once.
+- An app can say one text of Terminal in other words and keep all others in the user's language. Extend
+  `DefaultTermLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -45,6 +49,8 @@
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
 - A selected `TermListTile` keeps a faint background while the keyboard is on it.
+- In another language than English, Arabic and German, a screen reader says "page 4" for a page's button. It said only
+  the number.
 
 ## 5.12.0
 

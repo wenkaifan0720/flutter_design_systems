@@ -4,6 +4,10 @@
 
 - A finger or a mouse can push the thumb of a `NeumorphicSwitch` to the other side, also in a `NeumorphicSwitchRow`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- An app can say one text of Neumorphism in other words and keep all others in the user's language. Extend
+  `NeumorphicLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 

@@ -34,6 +34,20 @@ void main() {
     stayEnglish: {'hour', 'minute', 'am', 'pm', 'weekdaysShort'},
   );
 
+  testOneTextChanged<Fluent2Localizations>(
+    source: 'lib/src/fluent2_design/localizations.dart',
+    english: {'Fluent2Localizations', 'Fluent2LocalizationsEn'},
+    translated: {'_Fluent2LocalizationsShared'},
+    app: _AppTexts.new,
+    of: Fluent2Localizations.of,
+    texts: {
+      'typeAMessage': (t) => t.typeAMessage,
+      'opensMenu': (t) => t.opensMenu,
+      'sortBy': (t) => t.sortBy('Name'),
+      'fullDate': (t) => t.fullDate(DateTime(2026, 11, 9)),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.opensMenu, 'Öffnet ein Menü');
@@ -44,4 +58,12 @@ void main() {
     expect(words.opensMenu, 'Opens a menu');
     expect(words.sortBy('Name'), 'Sort by Name');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends Fluent2LocalizationsEn {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get typeAMessage => 'Write to the team';
 }

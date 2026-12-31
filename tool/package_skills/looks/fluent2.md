@@ -15,6 +15,11 @@ lists:
 width: >-
   On a wide window the content starts at the navigation, as in Microsoft's apps, and is at most 1120 wide, a form at most
   760.
+texts:
+  class: Fluent2Localizations
+  extended: Fluent2LocalizationsEn
+  change: typeAMessage
+  to: Write to the team
 ---
 
 ## Intro

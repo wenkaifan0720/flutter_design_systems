@@ -34,6 +34,21 @@ void main() {
     stayEnglish: {'localeName'},
   );
 
+  testOneTextChanged<NeumorphicLocalizations>(
+    source: 'lib/src/neumorphism/localizations.dart',
+    english: {'NeumorphicLocalizations', 'NeumorphicLocalizationsEn'},
+    translated: {'_FallbackLocalizations', '_TranslatedLocalizations'},
+    app: _AppTexts.new,
+    of: NeumorphicLocalizations.of,
+    texts: {
+      'nothingToShow': (t) => t.nothingToShow,
+      'forecast': (t) => t.forecast,
+      'stepOf': (t) => t.stepOf(2, 4),
+      'cut': (t) => t.cut,
+      'formatFullDate': (t) => t.formatFullDate(DateTime(2026, 11, 9)),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.forecast, 'Prognose');
@@ -44,4 +59,12 @@ void main() {
     expect(words.forecast, 'Forecast');
     expect(words.startDate, 'Start');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends NeumorphicLocalizationsEn {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get nothingToShow => 'No steps yet';
 }

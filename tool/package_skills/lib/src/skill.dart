@@ -279,6 +279,13 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
       'rules': page.section('Rules'),
       'never': page.section('Never'),
       'check': page.section('Check'),
+      'texts': switch (page.texts) {
+        final texts? => _fill(
+          File(p.join(template, 'texts.md')).readAsStringSync(),
+          {...page.fields, ...texts},
+        ),
+        null => '',
+      },
     }),
   );
 }

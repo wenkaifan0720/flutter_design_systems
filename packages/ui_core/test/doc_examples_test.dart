@@ -465,7 +465,7 @@ final Map<String, DocExample> _examples = {
     child: Text('App'),
   ),
   'DefaultRawWidgetsLocalizations': (context) =>
-      const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3),
+      AppTexts(const Locale('de')).searchFieldLabel,
   'RawPopover': (context) => RawPopover(
     anchorBuilder: (context, anchor) =>
         GestureDetector(onTap: anchor.toggle, child: const Text('More')),
@@ -2703,6 +2703,14 @@ final extensions = RawThemeExtensions(const [
   BrandGlow(glow: Color(0xFF00E5FF)),
 ]);
 final glow = extensions.get<BrandGlow>()?.glow;
+
+/// [DefaultRawWidgetsLocalizations]'s example: an app with one text of its own.
+class AppTexts extends DefaultRawWidgetsLocalizations {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get searchFieldLabel => 'Find';
+}
 
 /// [RawTypeface.fromAsset]'s example: an app that bundles its own face.
 Future<RawTypeface> _fromAsset() async {

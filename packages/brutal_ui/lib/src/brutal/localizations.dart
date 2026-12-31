@@ -8,18 +8,39 @@ import 'package:ui_core/ui_core.dart';
 /// the page". In another language they are those of ui_core's
 /// `RawWidgetsLocalizations`.
 ///
-/// For your own, extend this class and give it to the app with a
-/// `LocalizationsDelegate<BrutalLocalizations>` in its
-/// `localizationsDelegates`. Texts with a number get the number, so that a
-/// language can use its own plural.
+/// To change some of them and keep the others in the user's language, extend
+/// this class with [BrutalLocalizations.forLocale]. Load your class with a
+/// `LocalizationsDelegate<BrutalLocalizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// Text(BrutalLocalizations.of(context).rowCount(rows.length))
+/// class AppTexts extends BrutalLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get chooseFileLabel => 'Browse';
+/// }
 /// ```
 @immutable
 class BrutalLocalizations {
   /// The texts in English.
-  const BrutalLocalizations();
+  const BrutalLocalizations() : _translated = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  BrutalLocalizations.forLocale(Locale locale)
+    : _translated = _translation(locale);
+
+  // The texts in another language; null in English.
+  final BrutalLocalizations? _translated;
+
+  // The texts for [locale], or null if they are in English.
+  static BrutalLocalizations? _translation(Locale locale) {
+    if (RawTranslations.forLocale(locale, const {}).isEnglish) return null;
+    return _BrutalLocalizationsShared(
+      RawWidgetsLocalizations.forLocale(locale),
+    );
+  }
 
   /// The texts for the language at [context]: the app's, or else Brutalism's.
   static BrutalLocalizations of(BuildContext context) =>
@@ -30,50 +51,55 @@ class BrutalLocalizations {
 
   /// The number of rows of a [BrutalDataTable], below its pages: "1 row", "2
   /// rows".
-  String rowCount(int count) => count == 1 ? '1 row' : '$count rows';
+  String rowCount(int count) =>
+      _translated?.rowCount(count) ?? (count == 1 ? '1 row' : '$count rows');
 
   /// The label of a [BrutalFileDrop] without one of its own: "Choose a file".
-  String get chooseFileLabel => 'Choose a file';
+  String get chooseFileLabel => _translated?.chooseFileLabel ?? 'Choose a file';
 
   /// The name of the floating button in a [BrutalScaffold] without one of its
   /// own: "New".
-  String get newActionTooltip => 'New';
+  String get newActionTooltip => _translated?.newActionTooltip ?? 'New';
 
   /// The name of a [BrutalBreadcrumb] for a screen reader: "Breadcrumb".
-  String get breadcrumbLabel => 'Breadcrumb';
+  String get breadcrumbLabel => _translated?.breadcrumbLabel ?? 'Breadcrumb';
 
   /// The name of a [BrutalPagination] for a screen reader: "Pages".
-  String get paginationLabel => 'Pages';
+  String get paginationLabel => _translated?.paginationLabel ?? 'Pages';
 
   /// The name of the checkbox in a [BrutalDataTable] that selects all rows of
   /// the page: "Select the page".
-  String get selectPageLabel => 'Select the page';
+  String get selectPageLabel =>
+      _translated?.selectPageLabel ?? 'Select the page';
 
   /// What a screen reader adds for a button that is busy: "busy".
-  String get busyLabel => 'busy';
+  String get busyLabel => _translated?.busyLabel ?? 'busy';
 
   /// The position of a [BrutalStepProgress], counted from 1: "Step 2 of 4".
-  String stepOf(int step, int count) => 'Step $step of $count';
+  String stepOf(int step, int count) =>
+      _translated?.stepOf(step, count) ?? 'Step $step of $count';
 
   /// What a screen reader says for a step that is done: "done".
-  String get doneLabel => 'done';
+  String get doneLabel => _translated?.doneLabel ?? 'done';
 
   /// What a screen reader says for the current step: "current".
-  String get currentLabel => 'current';
+  String get currentLabel => _translated?.currentLabel ?? 'current';
 
   /// What a screen reader says for a step that isn't reached: "to come".
-  String get toComeLabel => 'to come';
+  String get toComeLabel => _translated?.toComeLabel ?? 'to come';
 
   /// The first and the last value of a [BrutalSparkline]: "from 3 to 9".
-  String rangeLabel(String from, String to) => 'from $from to $to';
+  String rangeLabel(String from, String to) =>
+      _translated?.rangeLabel(from, to) ?? 'from $from to $to';
 
   /// The names of a [BrutalAvatarGroup] and how many [more] there are: "Ana,
   /// Ben and 3 more".
-  String andMore(String names, int more) => '$names and $more more';
+  String andMore(String names, int more) =>
+      _translated?.andMore(names, more) ?? '$names and $more more';
 
   /// What stands after the label of a field that has to be filled in:
   /// "(required)".
-  String get requiredLabel => '(required)';
+  String get requiredLabel => _translated?.requiredLabel ?? '(required)';
 }
 
 // Brutalism's texts in another language when the app gives none: ui_core's.

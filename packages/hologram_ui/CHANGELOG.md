@@ -6,6 +6,10 @@
   and so does a quick push. A tap turns it as before.
 - `HologramSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 - `HologramListRow` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Hologram in other words and keep all others in the user's language. Extend
+  `HologramLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 

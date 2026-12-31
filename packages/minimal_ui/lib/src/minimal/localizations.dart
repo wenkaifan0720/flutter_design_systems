@@ -14,19 +14,31 @@ import 'internal/texts.dart';
 export 'package:ui_core/ui_core.dart'
     show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 
-/// The texts Minimal's components show when you give none.
+/// The texts Minimal's components show when you give none. They are in the 30
+/// languages of [RawWidgetsLocalizations], which has the common ones such as
+/// Back, Close, Search and the names of months.
 ///
-/// They are in the 30 languages of [RawWidgetsLocalizations], which has the
-/// common ones such as Back, Close, Search and the names of months. For another
-/// text or another language, extend [MinimalLocalizationsEn] and add it with
-/// [delegateOf].
+/// To change some of them and keep the others in the user's language, extend
+/// [MinimalLocalizationsEn] with [MinimalLocalizationsEn.forLocale]. Load your
+/// class with a `LocalizationsDelegate<MinimalLocalizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// Text(MinimalLocalizations.of(context).back)
+/// class AppTexts extends MinimalLocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get noActivity => 'Nothing yet';
+/// }
 /// ```
 abstract class MinimalLocalizations {
   /// For subclasses.
-  const MinimalLocalizations();
+  const MinimalLocalizations() : _translated = null;
+
+  const MinimalLocalizations._(MinimalLocalizationsEn this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final MinimalLocalizationsEn? _translated;
 
   /// The texts at [context]: your app's, when a delegate of
   /// `localizationsDelegates` loads them, or else Minimal's own.
@@ -36,12 +48,25 @@ abstract class MinimalLocalizations {
       MinimalLocalizations,
     );
     if (words != null && words is! _SharedWords) return words;
-    final shared = RawWidgetsLocalizations.of(context);
-    final own = RawTranslations.of(context, minimalTexts);
-    return own.isEnglish
-        ? MinimalLocalizationsEn(shared)
-        : _MinimalLocalizationsShared(shared, own);
+    return _in(
+      RawWidgetsLocalizations.of(context),
+      RawTranslations.of(context, minimalTexts),
+    );
   }
+
+  /// Minimal's own texts for [locale], the same that [of] gives without a
+  /// delegate.
+  static MinimalLocalizationsEn forLocale(Locale locale) => _in(
+    RawWidgetsLocalizations.forLocale(locale),
+    RawTranslations.forLocale(locale, minimalTexts),
+  );
+
+  static MinimalLocalizationsEn _in(
+    RawWidgetsLocalizations shared,
+    RawTranslations own,
+  ) => own.isEnglish
+      ? MinimalLocalizationsEn(shared)
+      : _MinimalLocalizationsShared(shared, own);
 
   /// Loads Minimal's own texts for every locale, the same that [of] gives
   /// without a delegate.
@@ -217,14 +242,14 @@ abstract class MinimalLocalizations {
   String get minute;
 
   /// The date in a picker for date and time, read after its name: "Due, date".
-  String get date => 'date';
+  String get date => _translated?.date ?? 'date';
 
   /// The time in a picker for date and time, read after its name: "Due, time".
-  String get time => 'time';
+  String get time => _translated?.time ?? 'time';
 
   /// The sort action of a table column that isn't sorted, read after its name:
   /// "Due, sort".
-  String get sort => 'sort';
+  String get sort => _translated?.sort ?? 'sort';
 
   /// A stat's change for a screen reader: "up 12%".
   @Deprecated(
@@ -395,37 +420,37 @@ abstract class MinimalLocalizations {
   // speaks the app's words through them.
 
   /// A task in the backlog.
-  String get taskBacklog => 'Backlog';
+  String get taskBacklog => _translated?.taskBacklog ?? 'Backlog';
 
   /// A task that hasn't started.
-  String get taskTodo => 'Todo';
+  String get taskTodo => _translated?.taskTodo ?? 'Todo';
 
   /// A task in progress.
-  String get taskActive => 'In progress';
+  String get taskActive => _translated?.taskActive ?? 'In progress';
 
   /// A task that is done.
-  String get taskDone => 'Done';
+  String get taskDone => _translated?.taskDone ?? 'Done';
 
   /// A task that is paused.
-  String get taskPaused => 'Paused';
+  String get taskPaused => _translated?.taskPaused ?? 'Paused';
 
   /// A task that was cancelled.
-  String get taskCancelled => 'Cancelled';
+  String get taskCancelled => _translated?.taskCancelled ?? 'Cancelled';
 
   /// The highest priority.
-  String get priorityUrgent => 'Urgent';
+  String get priorityUrgent => _translated?.priorityUrgent ?? 'Urgent';
 
   /// The second priority.
-  String get priorityHigh => 'High';
+  String get priorityHigh => _translated?.priorityHigh ?? 'High';
 
   /// The third priority.
-  String get priorityMedium => 'Medium';
+  String get priorityMedium => _translated?.priorityMedium ?? 'Medium';
 
   /// The lowest priority.
-  String get priorityLow => 'Low';
+  String get priorityLow => _translated?.priorityLow ?? 'Low';
 
   /// A task with no priority.
-  String get priorityNone => 'No priority';
+  String get priorityNone => _translated?.priorityNone ?? 'No priority';
 
   /// A number out of a total, for a screen reader: "4 of 5", with a [noun] "4
   /// of 5 kept".
@@ -445,19 +470,23 @@ abstract class MinimalLocalizations {
       more > 0 ? '${names.join(', ')} and $more more' : names.join(', ');
 
   /// A priority's icon, for a screen reader: "High priority".
-  String priorityNamed(String priority) => '$priority priority';
+  String priorityNamed(String priority) =>
+      _translated?.priorityNamed(priority) ?? '$priority priority';
 
   /// A [key] of a shortcut, for a screen reader: "Command" for ⌘.
-  String keyName(String key) => switch (key) {
-    '⌘' => 'Command',
-    '⇧' => 'Shift',
-    '⌥' => 'Option',
-    '⌃' => 'Control',
-    _ => key,
-  };
+  String keyName(String key) =>
+      _translated?.keyName(key) ??
+      switch (key) {
+        '⌘' => 'Command',
+        '⇧' => 'Shift',
+        '⌥' => 'Option',
+        '⌃' => 'Control',
+        _ => key,
+      };
 
   /// A property with no value, for a screen reader: "Due date, not set".
-  String notSet(String label) => '$label, not set';
+  String notSet(String label) =>
+      _translated?.notSet(label) ?? '$label, not set';
 }
 
 /// Minimal's texts in English, with the common ones from [shared]. Extend it to
@@ -468,6 +497,12 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
     this.shared = const DefaultRawWidgetsLocalizations(),
   ]);
 
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  MinimalLocalizationsEn.forLocale(Locale locale)
+    : shared = RawWidgetsLocalizations.forLocale(locale),
+      super._(MinimalLocalizations.forLocale(locale));
+
   /// The texts that ui_core has, in the app's language.
   final RawWidgetsLocalizations shared;
 
@@ -476,15 +511,20 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
 
   @override
   String countOf(int value, int total, {String? noun}) =>
+      _translated?.countOf(value, total, noun: noun) ??
       '${_n(value)} of ${_n(total)}${noun == null ? '' : ' $noun'}';
 
   @override
   String daysKeptOf(int kept, int total) =>
+      _translated?.daysKeptOf(kept, total) ??
       '${_n(kept)} of ${_n(total)} ${total == 1 ? 'day' : 'days'} kept';
 
   @override
   String namesAndMore(List<String> names, int more) =>
-      more > 0 ? '${names.join(', ')} and ${_n(more)} more' : names.join(', ');
+      _translated?.namesAndMore(names, more) ??
+      (more > 0
+          ? '${names.join(', ')} and ${_n(more)} more'
+          : names.join(', '));
 
   // A contribution grid's words live here, not on [MinimalLocalizations]:
   // an app translates them as every Minimal word, by extending this class.
@@ -492,19 +532,23 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   // in English otherwise.
 
   /// A week of a heatmap, for a screen reader: "Week 3", from the oldest.
-  String heatmapWeek(int week) => 'Week ${_n(week)}';
+  String heatmapWeek(int week) =>
+      _translated?.heatmapWeek(week) ?? 'Week ${_n(week)}';
 
   /// The length of a heatmap, for a screen reader: "4 weeks".
   String heatmapWeeks(int weeks) =>
+      _translated?.heatmapWeeks(weeks) ??
       '${_n(weeks)} ${weeks == 1 ? 'week' : 'weeks'}';
 
   /// A day's level in a heatmap, for a screen reader: 0 not kept, 1 partly, 2
   /// kept.
-  String heatmapLevel(int level) => switch (level) {
-    <= 0 => 'Not kept',
-    1 => 'Partly kept',
-    _ => 'Kept',
-  };
+  String heatmapLevel(int level) =>
+      _translated?.heatmapLevel(level) ??
+      switch (level) {
+        <= 0 => 'Not kept',
+        1 => 'Partly kept',
+        _ => 'Kept',
+      };
 
   @override
   String monthYear(DateTime month) => shared.formatMonthYear(month);
@@ -526,83 +570,96 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get clearSearch => shared.clearButtonTooltip;
   @override
-  String clear(String? name) => 'Clear ${name ?? 'text'}';
+  String clear(String? name) =>
+      _translated?.clear(name) ?? 'Clear ${name ?? 'text'}';
   @override
   String get cancel => shared.cancelButtonLabel;
   @override
-  String get done => 'Done';
+  String get done => _translated?.done ?? 'Done';
   @override
   String get ok => shared.okButtonLabel;
   @override
-  String get choose => 'Choose';
+  String get choose => _translated?.choose ?? 'Choose';
   @override
   String get moreActions => shared.moreButtonTooltip;
   @override
-  String get actions => 'Actions';
+  String get actions => _translated?.actions ?? 'Actions';
   @override
-  String get create => 'New';
+  String get create => _translated?.create ?? 'New';
   @override
-  String get quantity => 'Quantity';
+  String get quantity => _translated?.quantity ?? 'Quantity';
   @override
-  String decrease(String name) => 'Decrease $name';
+  String decrease(String name) =>
+      _translated?.decrease(name) ?? 'Decrease $name';
   @override
-  String increase(String name) => 'Increase $name';
+  String increase(String name) =>
+      _translated?.increase(name) ?? 'Increase $name';
   @override
   String get delete => shared.deleteButtonTooltip;
   @override
-  String get noRows => 'No rows';
+  String get noRows => _translated?.noRows ?? 'No rows';
   @override
-  String get noActivity => 'No activity yet';
+  String get noActivity => _translated?.noActivity ?? 'No activity yet';
   @override
-  String get empty => 'Empty';
+  String get empty => _translated?.empty ?? 'Empty';
   @override
-  String get working => 'Working…';
+  String get working => _translated?.working ?? 'Working…';
   @override
-  String get copy => 'Copy';
+  String get copy => _translated?.copy ?? 'Copy';
   @override
-  String get copied => 'Copied to clipboard';
+  String get copied => _translated?.copied ?? 'Copied to clipboard';
   @override
-  String code(String? language) => language == null ? 'Code' : '$language code';
+  String code(String? language) =>
+      _translated?.code(language) ??
+      (language == null ? 'Code' : '$language code');
   @override
-  String shortcut(String keys) => 'Shortcut $keys';
+  String shortcut(String keys) =>
+      _translated?.shortcut(keys) ?? 'Shortcut $keys';
   @override
-  String get breadcrumb => 'Breadcrumb';
+  String get breadcrumb => _translated?.breadcrumb ?? 'Breadcrumb';
   @override
-  String bar(int position) => 'Bar ${_n(position)}';
+  String bar(int position) =>
+      _translated?.bar(position) ?? 'Bar ${_n(position)}';
   @override
-  String get less => 'Less';
+  String get less => _translated?.less ?? 'Less';
   @override
-  String get more => 'More';
+  String get more => _translated?.more ?? 'More';
   @override
-  String get searchScope => 'Search scope';
+  String get searchScope => _translated?.searchScope ?? 'Search scope';
   @override
   String filters({required bool active}) =>
-      active ? 'Filters, active' : 'Filters';
+      _translated?.filters(active: active) ??
+      (active ? 'Filters, active' : 'Filters');
   @override
   String get commands => shared.commandPaletteLabel;
   @override
-  String get commandHint => 'Type a command or search';
+  String get commandHint =>
+      _translated?.commandHint ?? 'Type a command or search';
   @override
   String get noMatchingCommands => shared.noResultsLabel;
   @override
-  String nothingMatches(String query) => 'Nothing matches “$query”.';
+  String nothingMatches(String query) =>
+      _translated?.nothingMatches(query) ?? 'Nothing matches “$query”.';
   @override
   String composerHint({required bool assistant}) =>
-      assistant ? 'Leave a comment…' : 'Message';
+      _translated?.composerHint(assistant: assistant) ??
+      (assistant ? 'Leave a comment…' : 'Message');
   @override
-  String get addAttachment => 'Add attachment';
+  String get addAttachment => _translated?.addAttachment ?? 'Add attachment';
   @override
-  String get removeAttachment => 'Remove attachment';
+  String get removeAttachment =>
+      _translated?.removeAttachment ?? 'Remove attachment';
   @override
-  String get stopResponse => 'Stop response';
+  String get stopResponse => _translated?.stopResponse ?? 'Stop response';
   @override
-  String get voiceMessage => 'Voice message';
+  String get voiceMessage => _translated?.voiceMessage ?? 'Voice message';
   @override
-  String get dictateMessage => 'Dictate message';
+  String get dictateMessage => _translated?.dictateMessage ?? 'Dictate message';
   @override
-  String get sendMessage => 'Send message';
+  String get sendMessage => _translated?.sendMessage ?? 'Send message';
   @override
-  String continueWith(String provider) => 'Continue with $provider';
+  String continueWith(String provider) =>
+      _translated?.continueWith(provider) ?? 'Continue with $provider';
   @override
   String get previousMonth => shared.previousMonthTooltip;
   @override
@@ -648,48 +705,56 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   int get firstDayOfWeek => shared.firstDayOfWeek;
   @override
-  String relativeDay(int days) => switch (days) {
-    0 => shared.currentDateLabel,
-    -1 => 'Yesterday',
-    1 => 'Tomorrow',
-    _ when days > 1 && days < 7 => 'In ${_n(days)} days',
-    _ when days < -1 && days > -7 => '${_n(-days)} days ago',
-    _ => '',
-  };
+  String relativeDay(int days) =>
+      _translated?.relativeDay(days) ??
+      switch (days) {
+        0 => shared.currentDateLabel,
+        -1 => 'Yesterday',
+        1 => 'Tomorrow',
+        _ when days > 1 && days < 7 => 'In ${_n(days)} days',
+        _ when days < -1 && days > -7 => '${_n(-days)} days ago',
+        _ => '',
+      };
   @override
   String get previousPage => shared.previousPageTooltip;
   @override
   String get nextPage => shared.nextPageTooltip;
   @override
-  String pageOf(int page, int count) => 'Page ${_n(page)} of ${_n(count)}';
+  String pageOf(int page, int count) =>
+      _translated?.pageOf(page, count) ?? 'Page ${_n(page)} of ${_n(count)}';
   @override
   String stepOf(int step, int count) {
+    if (_translated case final words?) return words.stepOf(step, count);
     return 'Step ${_n(step)} of ${_n(count)}';
   }
 
   @override
-  String get completed => 'completed';
+  String get completed => _translated?.completed ?? 'completed';
   @override
-  String get current => 'current';
+  String get current => _translated?.current ?? 'current';
   @override
-  String ratingOf(String value, int max) => '$value of ${_n(max)}';
+  String ratingOf(String value, int max) =>
+      _translated?.ratingOf(value, max) ?? '$value of ${_n(max)}';
   @override
-  String removeFile(String name) => 'Remove $name';
+  String removeFile(String name) =>
+      _translated?.removeFile(name) ?? 'Remove $name';
   @override
   String get dismissAlert => shared.closeButtonLabel;
   @override
-  String get noData => 'No data';
+  String get noData => _translated?.noData ?? 'No data';
   @override
   String expandedState({required bool expanded}) =>
-      expanded ? 'expanded' : 'collapsed';
+      _translated?.expandedState(expanded: expanded) ??
+      (expanded ? 'expanded' : 'collapsed');
   @override
   String get showPassword => shared.showPasswordLabel;
   @override
   String get hidePassword => shared.hidePasswordLabel;
   @override
-  String get oneTimeCode => 'One-time code';
+  String get oneTimeCode => _translated?.oneTimeCode ?? 'One-time code';
   @override
-  String removeItem(String name) => 'Remove $name';
+  String removeItem(String name) =>
+      _translated?.removeItem(name) ?? 'Remove $name';
   @override
   String get remove => shared.tagInputDeleteLabel;
   @override
@@ -697,7 +762,7 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   @override
   String get maximum => shared.rangeSliderEndLabel;
   @override
-  String get hexColour => 'Hex colour';
+  String get hexColour => _translated?.hexColour ?? 'Hex colour';
   @override
   String get required => shared.requiredHint;
   @override
@@ -711,9 +776,10 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   String get sortedDescending =>
       shared.dataTableSortedHint(RawSortDirection.descending);
   @override
-  String get selectAllRows => 'Select all rows';
+  String get selectAllRows => _translated?.selectAllRows ?? 'Select all rows';
   @override
   String rowsOf(int first, int last, int count) =>
+      _translated?.rowsOf(first, last, count) ??
       '${_n(first)}–${_n(last)} of ${_n(count)}';
   @override
   String get resize => shared.splitViewHandleLabel;
@@ -723,15 +789,15 @@ class MinimalLocalizationsEn extends MinimalLocalizations {
   String slideOf(int index, int count) =>
       shared.carouselSlideLabel(index, count);
   @override
-  String get previousSlide => 'Previous slide';
+  String get previousSlide => _translated?.previousSlide ?? 'Previous slide';
   @override
-  String get nextSlide => 'Next slide';
+  String get nextSlide => _translated?.nextSlide ?? 'Next slide';
   @override
-  String get pause => 'Pause';
+  String get pause => _translated?.pause ?? 'Pause';
   @override
-  String get play => 'Play';
+  String get play => _translated?.play ?? 'Play';
   @override
-  String get reorder => 'Reorder';
+  String get reorder => _translated?.reorder ?? 'Reorder';
   @override
   String movedTo(String label, int position, int count) =>
       shared.reorderableListMovedMessage(label, position, count);

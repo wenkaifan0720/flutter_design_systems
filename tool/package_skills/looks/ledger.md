@@ -14,6 +14,10 @@ lists:
   LedgerFigureSize: LedgerFigureSize.page
 width: >-
   On a wide window the content starts at the side bar and is at most 1200 wide, a form at most 640.
+texts:
+  class: LedgerLocalizations
+  change: composerHint
+  to: Ask about your money
 ---
 
 ## Intro

@@ -72,6 +72,8 @@
   browser. It needs ui_core 3.24.0.
 - `testToast` has `showWithoutAction`. With it, the test also checks that a toast without an action has as much room
   after its text as before its icon or its text.
+- `testOneTextChanged` in `no_english_left.dart`: an app can change one text of a design system and keeps all others in
+  the user's language. It needs ui_core 3.24.0.
 
 ### Changed
 

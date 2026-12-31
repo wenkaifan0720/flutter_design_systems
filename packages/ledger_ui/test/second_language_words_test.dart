@@ -283,7 +283,7 @@ void main() {
       ]) {
         expect(find.text(upperCaseFor(shared, const Locale('de'))), findsOne);
       }
-      expect(find.bySemanticsLabel(_german.backButtonTooltip), findsOne);
+      expect(find.bySemanticsLabel('Zurück zu Konto'), findsOne);
       expect(find.bySemanticsLabel(_german.positionLabel(3, 9)), findsOne);
       expect(
         find.bySemanticsLabel('Maren Holt${_german.listSeparator}Jonas Ahn'),
@@ -337,7 +337,7 @@ void main() {
     expect(words.fetching, de.refreshingMessage);
     expect(words.fetched, de.refreshedMessage);
     expect(words.rangeFrom, de.dateRangeStartLabel);
-    expect(words.backTo('Konto'), de.backButtonTooltip);
+    expect(words.backTo('Konto'), 'Zurück zu Konto');
     expect(words.pageLabel(3, 9), de.positionLabel(3, 9));
     expect(words.pullToFetch, de.pullToRefreshLabel);
     // Ledger's own, in its table of translations.

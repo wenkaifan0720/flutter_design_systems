@@ -94,6 +94,10 @@
   design system that has no parameter for it.
 - `RawMenuSemantics` tells a screen reader in a browser that a widget is a menu and that the buttons in it are its
   items. It is for a menu in a route of your own.
+- `DefaultRawWidgetsLocalizations.forLocale`: extend the class with this constructor to say one text in other words and
+  keep all others in the user's language. Before, all others became English.
+- `backToLabel` ("Back to Orders"), `pageNumberLabel` ("Page 4") and `rateLabel` ("Rate 3 of 5") in
+  `RawWidgetsLocalizations`, in all 30 languages.
 
 ### Changed
 

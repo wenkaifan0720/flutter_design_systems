@@ -19,6 +19,7 @@ library;
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -139,17 +140,10 @@ Set<String> untranslatedTexts(
   required Set<String> translated,
 }) {
   final gone = <String>{};
-  Iterable<(String, String)> members(String name) sync* {
-    final head = RegExp('\\bclass $name\\b[^{]*\\{').firstMatch(source);
-    if (head == null) {
-      throw ArgumentError.value(name, 'name', 'no class of this name');
-    }
-    for (final member in (_DartTexts(source).._at = head.end)._members()) {
-      final code = member.replaceAll(_DartTexts._space, ' ');
-      if (_textMember.firstMatch(code)?[1] case final name?) {
-        if (code.contains('@Deprecated(')) gone.add(name);
-        yield (name, member);
-      }
+  Iterable<(String, String)> members(String type) sync* {
+    for (final (name, member) in _textMembers(source, type)) {
+      if (member.contains('@Deprecated(')) gone.add(name);
+      yield (name, member);
     }
   }
 
@@ -169,6 +163,145 @@ Set<String> untranslatedTexts(
             .read()
             .any((text) => DesignTexts._word.hasMatch(text.join(' '))))
           name,
+  };
+}
+
+/// The name and the code of each text that the class [type] in the Dart code
+/// [source] has.
+Iterable<(String, String)> _textMembers(String source, String type) sync* {
+  final head = RegExp('\\bclass $type\\b[^{]*\\{').firstMatch(source);
+  if (head == null) {
+    throw ArgumentError.value(type, 'type', 'no class of this name');
+  }
+  for (final member in (_DartTexts(source).._at = head.end)._members()) {
+    final code = member.replaceAll(_DartTexts._space, ' ');
+    if (_textMember.firstMatch(code)?[1] case final name?) {
+      yield (name, member);
+    }
+  }
+}
+
+/// Tests that an app can change one text of a design system and keep all others
+/// in the user's language.
+///
+/// [app] gives the app's texts for a locale: a class that extends the design
+/// system's with its `forLocale` constructor and overrides the first of
+/// [texts]. Those read some texts by their names. [of] is the design system's.
+///
+/// [source], [english] and [translated] are those of [testTextsTranslated]. With
+/// them it tests that every translation reaches the app's class.
+///
+/// ```dart
+/// testOneTextChanged<PlannerLocalizations>(
+///   source: 'lib/src/localizations.dart',
+///   english: {'PlannerLocalizationsEn'},
+///   translated: {'_PlannerLocalizationsTranslated'},
+///   app: AppTexts.new,
+///   of: PlannerLocalizations.of,
+///   texts: {'send': (t) => t.send, 'dismiss': (t) => t.dismiss},
+/// );
+/// ```
+void testOneTextChanged<T extends Object>({
+  required T Function(Locale locale) app,
+  required T Function(BuildContext context) of,
+  required Map<String, String Function(T texts)> texts,
+  String? source,
+  Set<String> english = const {},
+  Set<String> translated = const {},
+}) {
+  if (source != null) {
+    test("every translation reaches an app's own class", () {
+      expect(
+        textsKeptEnglish(
+          File(source).readAsStringSync(),
+          english: english,
+          translated: translated,
+        ),
+        isEmpty,
+      );
+    });
+  }
+  testWidgets("an app changes one text and keeps the user's language", (
+    tester,
+  ) async {
+    Future<Map<String, String>> read(
+      String language, {
+      bool own = false,
+    }) async {
+      late T found;
+      await tester.pumpWidget(
+        Localizations(
+          key: UniqueKey(),
+          locale: Locale(language),
+          delegates: [
+            if (own) _AppTextsDelegate<T>(app),
+            ...RawWidgetsLocalizations.delegates,
+          ],
+          child: Builder(
+            builder: (context) {
+              found = of(context);
+              return const SizedBox();
+            },
+          ),
+        ),
+      );
+      return {
+        for (final MapEntry(key: name, value: text) in texts.entries)
+          name: text(found),
+      };
+    }
+
+    final changed = texts.keys.first;
+    final others = <Map<String, String>>[];
+    for (final language in ['de', 'en']) {
+      final builtIn = await read(language);
+      final mixed = await read(language, own: true);
+      expect(
+        mixed.remove(changed),
+        isNot(builtIn.remove(changed)),
+        reason: '$changed in $language',
+      );
+      expect(mixed, builtIn, reason: 'the others in $language');
+      others.add(mixed);
+    }
+    if (others.first.isNotEmpty) {
+      expect(others.first, isNot(others.last), reason: 'German and English');
+    }
+  });
+}
+
+class _AppTextsDelegate<T extends Object> extends LocalizationsDelegate<T> {
+  const _AppTextsDelegate(this.texts);
+
+  final T Function(Locale locale) texts;
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<T> load(Locale locale) => SynchronousFuture<T>(texts(locale));
+
+  @override
+  bool shouldReload(_AppTextsDelegate<T> old) => false;
+}
+
+/// Returns the names of the texts that a class of [translated] overrides in the
+/// Dart code [source], and that the classes [english] don't take from a
+/// translation. A subclass that starts from another language has them in English.
+Set<String> textsKeptEnglish(
+  String source, {
+  required Set<String> english,
+  required Set<String> translated,
+}) {
+  final own = {
+    for (final type in english)
+      for (final (name, member) in _textMembers(source, type)) name: member,
+  };
+  return {
+    for (final type in translated)
+      for (final (name, _) in _textMembers(source, type))
+        if (own[name] case final member?)
+          if (!RegExp('\\.$name\\b').hasMatch(member)) name,
   };
 }
 

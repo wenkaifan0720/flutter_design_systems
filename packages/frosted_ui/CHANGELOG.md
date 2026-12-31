@@ -9,6 +9,10 @@
 - `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
 - `FrostedToast.show` and `showFrostedSnackBar` return the toast: `dismiss()` closes it, and `closed` completes when it is
   gone.
+- An app can say one text of Frosted Glass in other words and keep all others in the user's language. Extend
+  `FrostedLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -60,6 +64,10 @@
   buttons.
 - In light mode a selected `FrostedListTile` on a card is darker than the card, so that it can be told from the others.
 - A `FrostedSnackBar` without an action has as much room after its text as before its icon. It had 4 px less.
+- In another language than English, a back button names the page it goes back to, as "Zurück zu Konto". It said only
+  "Zurück".
+- In an app with its own class of texts, a short date has the order of the language when the app's month names are the
+  usual ones: "1. Okt." in German. It was "Okt 1".
 
 ## 5.12.0
 

@@ -30,6 +30,19 @@ void main() {
     translated: {'_KeycapLocalizationsShared'},
   );
 
+  testOneTextChanged<KeycapLocalizations>(
+    source: 'lib/src/keycap/localizations.dart',
+    english: {'KeycapLocalizations'},
+    translated: {'_KeycapLocalizationsShared'},
+    app: _AppTexts.new,
+    of: KeycapLocalizations.of,
+    texts: {
+      'chooseFileLabel': (t) => t.chooseFileLabel,
+      'doneLabel': (t) => t.doneLabel,
+      'selectRowLabel': (t) => t.selectRowLabel('Basil')!,
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.doneLabel, 'Fertig');
@@ -39,4 +52,12 @@ void main() {
     expect(words.doneLabel, 'done');
     expect(words.selectRowLabel('Basil'), 'Select Basil');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends KeycapLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get chooseFileLabel => 'Browse';
 }

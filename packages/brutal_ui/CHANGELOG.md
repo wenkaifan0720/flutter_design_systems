@@ -7,6 +7,10 @@
 - A finger or a mouse can push the knob of a `BrutalSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
 - `BrutalListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Brutalism in other words and keep all others in the user's language. Extend
+  `BrutalLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 

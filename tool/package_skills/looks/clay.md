@@ -13,6 +13,10 @@ lists:
   ClayTint: ClayTint.mint
   ClaySpacing: ClaySpacing.large
   ClayTagTone: ClayTagTone.success
+texts:
+  class: ClayLocalizations
+  change: chooseFilesLabel
+  to: Browse
 ---
 
 ## Intro

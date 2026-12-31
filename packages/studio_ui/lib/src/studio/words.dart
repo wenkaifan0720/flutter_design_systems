@@ -7,19 +7,30 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// The texts of Studio's components that an app didn't give, as the names of
-/// buttons and the texts of empty lists. A text given to a component comes
-/// first.
+/// buttons and the texts of empty lists, in the 30 languages of
+/// `RawWidgetsLocalizations`. A text given to a component comes first.
 ///
-/// For another language, extend [DefaultStudioLocalizations] and add a delegate
-/// that loads your class, as for `WidgetsLocalizations`. Without one, Studio
-/// uses the texts of ui_core in the user's language.
+/// To change some of them and keep the others in the user's language, extend
+/// [DefaultStudioLocalizations] with [DefaultStudioLocalizations.forLocale].
+/// Load your class with a `LocalizationsDelegate<StudioLocalizations>` in the
+/// app's `localizationsDelegates`.
 ///
 /// ```dart
-/// Text(StudioLocalizations.of(context).rowCount(rows.length))
+/// class AppTexts extends DefaultStudioLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get dataTableEmptyLabel => 'No files yet';
+/// }
 /// ```
 abstract class StudioLocalizations {
   /// For classes that extend it.
-  const StudioLocalizations();
+  const StudioLocalizations() : _translated = null;
+
+  const StudioLocalizations._(this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final StudioLocalizations? _translated;
 
   /// The texts for [context]: those of the app's delegate, or else those of
   /// ui_core in the user's language.
@@ -33,6 +44,13 @@ abstract class StudioLocalizations {
         ? const DefaultStudioLocalizations()
         : _StudioLocalizationsShared(RawWidgetsLocalizations.of(context));
   }
+
+  /// Studio's own texts for [locale], the same that [of] gives without a
+  /// delegate.
+  static StudioLocalizations forLocale(Locale locale) =>
+      RawTranslations.forLocale(locale, const {}).isEnglish
+      ? const DefaultStudioLocalizations()
+      : _StudioLocalizationsShared(RawWidgetsLocalizations.forLocale(locale));
 
   /// The delegate for Studio's own texts, for every language. Put your own
   /// delegate before it.
@@ -82,25 +100,27 @@ abstract class StudioLocalizations {
   String get paginationLabel;
 
   /// The button of a carousel for the previous slide.
-  String get previousSlideLabel => 'Previous slide';
+  String get previousSlideLabel =>
+      _translated?.previousSlideLabel ?? 'Previous slide';
 
   /// The button of a carousel for the next slide.
-  String get nextSlideLabel => 'Next slide';
+  String get nextSlideLabel => _translated?.nextSlideLabel ?? 'Next slide';
 
   /// What a screen reader says for a finished entry of a timeline.
-  String get doneLabel => 'Done';
+  String get doneLabel => _translated?.doneLabel ?? 'Done';
 
   /// What a screen reader says for a badge without a number.
-  String get newLabel => 'New';
+  String get newLabel => _translated?.newLabel ?? 'New';
 
   /// The button for a new item in a scaffold, when it has no label.
-  String get newActionLabel => 'New';
+  String get newActionLabel => _translated?.newActionLabel ?? 'New';
 
   /// The button to cancel an action sheet.
-  String get cancelLabel => 'Cancel';
+  String get cancelLabel => _translated?.cancelLabel ?? 'Cancel';
 
   /// What a screen reader says for a step: "Step 2 of 4".
-  String stepOf(int step, int count) => 'Step $step of $count';
+  String stepOf(int step, int count) =>
+      _translated?.stepOf(step, count) ?? 'Step $step of $count';
 }
 
 /// Studio's texts in English.
@@ -108,44 +128,61 @@ class DefaultStudioLocalizations extends StudioLocalizations {
   /// The texts in English.
   const DefaultStudioLocalizations();
 
-  @override
-  String rowCount(int count) => count == 1 ? '1 row' : '$count rows';
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  DefaultStudioLocalizations.forLocale(Locale locale)
+    : super._(StudioLocalizations.forLocale(locale));
 
   @override
-  String get stepperDecreaseLabel => 'Fewer';
+  String rowCount(int count) =>
+      _translated?.rowCount(count) ?? (count == 1 ? '1 row' : '$count rows');
 
   @override
-  String get stepperIncreaseLabel => 'More';
+  String get stepperDecreaseLabel =>
+      _translated?.stepperDecreaseLabel ?? 'Fewer';
 
   @override
-  String get comboboxEmptyLabel => 'Nothing matches';
+  String get stepperIncreaseLabel =>
+      _translated?.stepperIncreaseLabel ?? 'More';
 
   @override
-  String get dataTableEmptyLabel => 'Nothing to show';
+  String get comboboxEmptyLabel =>
+      _translated?.comboboxEmptyLabel ?? 'Nothing matches';
 
   @override
-  String get dataTableSelectPageLabel => 'Choose the page';
+  String get dataTableEmptyLabel =>
+      _translated?.dataTableEmptyLabel ?? 'Nothing to show';
 
   @override
-  String get splitViewGripLabel => 'Resize the panes';
+  String get dataTableSelectPageLabel =>
+      _translated?.dataTableSelectPageLabel ?? 'Choose the page';
 
   @override
-  String get datePickerHintText => 'Choose a day';
+  String get splitViewGripLabel =>
+      _translated?.splitViewGripLabel ?? 'Resize the panes';
 
   @override
-  String get dateRangePickerHintText => 'Choose the days';
+  String get datePickerHintText =>
+      _translated?.datePickerHintText ?? 'Choose a day';
 
   @override
-  String get fileDropChooseLabel => 'Choose a file';
+  String get dateRangePickerHintText =>
+      _translated?.dateRangePickerHintText ?? 'Choose the days';
 
   @override
-  String get commandPaletteHintText => 'Type a command or search';
+  String get fileDropChooseLabel =>
+      _translated?.fileDropChooseLabel ?? 'Choose a file';
 
   @override
-  String get commandPaletteEmptyLabel => 'No commands match';
+  String get commandPaletteHintText =>
+      _translated?.commandPaletteHintText ?? 'Type a command or search';
 
   @override
-  String get paginationLabel => 'Page';
+  String get commandPaletteEmptyLabel =>
+      _translated?.commandPaletteEmptyLabel ?? 'No commands match';
+
+  @override
+  String get paginationLabel => _translated?.paginationLabel ?? 'Page';
 }
 
 class _StudioLocalizationsDelegate

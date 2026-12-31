@@ -2151,6 +2151,40 @@ void _translated() {
   );
 }
 
+/// [testOneTextChanged]'s example.
+void _oneText() {
+  testOneTextChanged<PlannerLocalizations>(
+    source: 'lib/src/localizations.dart',
+    english: {'PlannerLocalizationsEn'},
+    translated: {'_PlannerLocalizationsTranslated'},
+    app: AppTexts.new,
+    of: PlannerLocalizations.of,
+    texts: {'send': (t) => t.send, 'dismiss': (t) => t.dismiss},
+  );
+}
+
+/// The design system's texts, and an app's.
+class PlannerLocalizations {
+  PlannerLocalizations.forLocale(Locale locale)
+    : _shared = RawWidgetsLocalizations.forLocale(locale);
+
+  static PlannerLocalizations of(BuildContext context) =>
+      Localizations.of<PlannerLocalizations>(context, PlannerLocalizations) ??
+      PlannerLocalizations.forLocale(Localizations.localeOf(context));
+
+  final RawWidgetsLocalizations _shared;
+
+  String get send => _shared.sendButtonLabel;
+  String get dismiss => _shared.modalBarrierDismissLabel;
+}
+
+class AppTexts extends PlannerLocalizations {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get send => 'Post';
+}
+
 /// The hint library's example.
 void _hint() {
   testHint(
@@ -2290,6 +2324,7 @@ void main() {
     expect(_toast, isNotNull);
     expect(_noEnglish, isNotNull);
     expect(_translated, isNotNull);
+    expect(_oneText, isNotNull);
     expect(_hint, isNotNull);
     expect(_tooltip, isNotNull);
     expect(_keySigns, isNotNull);

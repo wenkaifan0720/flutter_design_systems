@@ -9,6 +9,10 @@
 - `LedgerToast.show` returns the toast: `dismiss()` closes it, and `closed` completes when it is gone.
 - `LedgerRow.selected` marks the selected row, such as the one whose page is open beside the list. It looks like the
   current place in the sidebar, and a screen reader says that it is selected.
+- An app can say one text of Ledger in other words and keep all others in the user's language. Extend
+  `LedgerLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 
@@ -56,6 +60,8 @@
 - The sheet of a `LedgerDatePicker`, a `LedgerDateField` or a `LedgerDateRangeField` lets go of its value when the
   page goes away while it is open, for instance because the app signs out. It kept it in memory.
 - A toast without an action has as much room after its text as before its icon. It had 4 px less.
+- In another language than English, a back button names the page it goes back to, as "Zurück zu Konto". It said only
+  "Zurück".
 
 ## 5.9.0
 

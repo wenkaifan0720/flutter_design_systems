@@ -263,7 +263,8 @@ void main() {
     );
     final de = RawWidgetsLocalizations.forLocale(const Locale('de'));
     await _show(tester, read());
-    expect(words.backTo('Start'), de.backButtonTooltip);
+    expect(words.backTo('Start'), de.backToLabel('Start'));
+    expect(words.pageNumber(4), 'Seite 4');
     expect(words.dismiss, de.modalBarrierDismissLabel);
     expect(words.tryAgain, de.retryButtonLabel);
     expect(words.error, 'Fehler');

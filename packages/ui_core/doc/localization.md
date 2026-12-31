@@ -26,8 +26,8 @@ reorderable list's moves and a text field's menu are worded. An app that has `fl
 adds `material_ui`'s `GlobalMaterialLocalizations.delegates` too (the Material, Cupertino and Widgets delegates for
 your app's own Flutter widgets), without which a Material `TextField` under a language other than English asserts.
 A design system supplies its own Material and Cupertino text in the app's language: it is drawn with `material_ui` and
-`cupertino_ui`, whose words are types of their own, and loads them itself. A locale ui_core does not speak gets English. For a language of your own, or
-words of your own, extend `DefaultRawWidgetsLocalizations`, override the words you translate, and add a delegate for
+`cupertino_ui`, whose words are types of their own, and loads them itself. A locale ui_core does not speak gets English. For a language of your own,
+extend `DefaultRawWidgetsLocalizations`, override the words you translate, and add a delegate for
 your subclass to `localizationsDelegates`; a word added in a later version then stays English until you
 translate it. The texts that only your design system has go into a table of its own, which `RawTranslations.of` reads in the
 app's language. A date or time picker's title (`datePickerHelpText`, `timePickerDialHelpText`) is read through
@@ -36,6 +36,57 @@ menu's and a scrim's names and the weekdays' narrow names (`formatNarrowWeekday`
 `RawWidgetsLocalizations`' own, under `MaterialLocalizations`' names; Material's short date (`formatShortDate`, "Nov 9,
 2026") is `formatMediumDate`. `RawWidgetsLocalizations` also says the day a week starts on (`firstDayOfWeek`), which a
 calendar follows unless told otherwise.
+
+## Change one text
+
+To say a text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its
+`forLocale` constructor, and put a delegate for your class first in `localizationsDelegates`:
+
+```dart
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// The app's own search text. All others are in the user's language.
+class AppTexts extends DefaultRawWidgetsLocalizations {
+  AppTexts(this.locale) : super.forLocale(locale);
+
+  final Locale locale;
+
+  @override
+  String get searchFieldLabel => switch (locale.languageCode) {
+    'en' => 'Find',
+    'de' => 'Finden',
+    _ => super.searchFieldLabel,
+  };
+}
+
+class AppTextsDelegate extends LocalizationsDelegate<RawWidgetsLocalizations> {
+  const AppTextsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<RawWidgetsLocalizations> load(Locale locale) =>
+      SynchronousFuture<RawWidgetsLocalizations>(AppTexts(locale));
+
+  @override
+  bool shouldReload(AppTextsDelegate old) => false;
+}
+
+const appTextDelegates = [
+  AppTextsDelegate(),
+  RawWidgetsLocalizations.widgetsDelegate,
+];
+```
+
+The class that has a design system's own texts works the same way. With `comic_ui`, for instance, extend
+`ComicLocalizationsEn` with `ComicLocalizationsEn.forLocale`.
+
+`RawWidgetsLocalizations.forLocale(locale)` gives you all texts of a language without a `BuildContext`.
+
+## Numbers, dates and capitals
 
 For number and chart labels, use `formatDecimal`, `parseDecimal` and `formatPercent`. For words in capitals (a legend, an
 overline), use `upperCaseFor(words, Localizations.maybeLocaleOf(context))` rather than `toUpperCase()`: Turkish,

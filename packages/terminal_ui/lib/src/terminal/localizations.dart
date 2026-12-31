@@ -7,15 +7,21 @@ import 'package:ui_core/ui_core.dart';
 
 import 'internal/texts.dart';
 
-/// The texts of Terminal's components, in small letters as in a terminal.
+/// The texts of Terminal's components, in small letters as in a terminal, in
+/// the 30 languages of `RawWidgetsLocalizations`.
 ///
-/// They are in the 30 languages of `RawWidgetsLocalizations`, without any
-/// setup. For another text or another language, extend
-/// [DefaultTermLocalizations] and add a delegate for your class to the app's
+/// To change some of them and keep the others in the user's language, extend
+/// [DefaultTermLocalizations] with [DefaultTermLocalizations.forLocale]. Load
+/// your class with a `LocalizationsDelegate<TermLocalizations>` in the app's
 /// `localizationsDelegates`.
 ///
 /// ```dart
-/// Text(TermLocalizations.of(context).avatarGroupLabel(const ['Ada Lovelace', 'Alan Turing']))
+/// class AppTexts extends DefaultTermLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get noCommandLabel => 'unknown command';
+/// }
 /// ```
 abstract class TermLocalizations {
   /// For classes that extend it.
@@ -192,7 +198,15 @@ abstract class TermLocalizations {
 /// ```
 class DefaultTermLocalizations implements TermLocalizations {
   /// The English texts.
-  const DefaultTermLocalizations();
+  const DefaultTermLocalizations() : _translated = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  DefaultTermLocalizations.forLocale(Locale locale)
+    : _translated = TermLocalizations.forLocale(locale);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final TermLocalizations? _translated;
 
   /// Loads the English texts, whatever [locale] is.
   static Future<TermLocalizations> load(Locale locale) =>
@@ -204,146 +218,163 @@ class DefaultTermLocalizations implements TermLocalizations {
 
   @override
   String avatarGroupLabel(List<String> names) {
+    if (_translated case final words?) return words.avatarGroupLabel(names);
     final count = names.length;
     return '${count == 1 ? '1 person' : '$count people'}: ${names.join(', ')}';
   }
 
   @override
-  String get paginationLabel => 'pages';
+  String get paginationLabel => _translated?.paginationLabel ?? 'pages';
 
   @override
-  String get previousPageLabel => 'previous page';
+  String get previousPageLabel =>
+      _translated?.previousPageLabel ?? 'previous page';
 
   @override
-  String get nextPageLabel => 'next page';
+  String get nextPageLabel => _translated?.nextPageLabel ?? 'next page';
 
   @override
-  String pageLabel(int page) => 'page $page';
+  String pageLabel(int page) => _translated?.pageLabel(page) ?? 'page $page';
 
   @override
-  String pagePositionLabel(int page, int count) => 'page $page of $count';
+  String pagePositionLabel(int page, int count) =>
+      _translated?.pagePositionLabel(page, count) ?? 'page $page of $count';
 
   @override
-  String get breadcrumbLabel => 'path';
+  String get breadcrumbLabel => _translated?.breadcrumbLabel ?? 'path';
 
   @override
   String stepLabel(int step, int count, String label, String state) =>
+      _translated?.stepLabel(step, count, label, state) ??
       'step $step of $count, $label, $state';
 
   @override
-  String get stepUpcomingLabel => 'to come';
+  String get stepUpcomingLabel => _translated?.stepUpcomingLabel ?? 'to come';
 
   @override
-  String get stepCurrentLabel => 'current';
+  String get stepCurrentLabel => _translated?.stepCurrentLabel ?? 'current';
 
   @override
-  String get stepDoneLabel => 'done';
+  String get stepDoneLabel => _translated?.stepDoneLabel ?? 'done';
 
   @override
-  String get stepFailedLabel => 'failed';
+  String get stepFailedLabel => _translated?.stepFailedLabel ?? 'failed';
 
   @override
-  String removeLabel(String label) => 'remove $label';
+  String removeLabel(String label) =>
+      _translated?.removeLabel(label) ?? 'remove $label';
 
   @override
-  String get selectPageLabel => 'select page';
+  String get selectPageLabel => _translated?.selectPageLabel ?? 'select page';
 
   @override
-  String get browseLabel => 'browse';
+  String get browseLabel => _translated?.browseLabel ?? 'browse';
 
   @override
-  String get confirmPrompt => 'proceed?';
+  String get confirmPrompt => _translated?.confirmPrompt ?? 'proceed?';
 
   @override
-  String get confirmPromptLabel => 'proceed? yes or no, no by default';
+  String get confirmPromptLabel =>
+      _translated?.confirmPromptLabel ?? 'proceed? yes or no, no by default';
 
   @override
-  String typedConfirmationLabel(String word) => 'type $word to confirm';
+  String typedConfirmationLabel(String word) =>
+      _translated?.typedConfirmationLabel(word) ?? 'type $word to confirm';
 
   @override
-  String get typedConfirmationFieldLabel => 'confirm';
+  String get typedConfirmationFieldLabel =>
+      _translated?.typedConfirmationFieldLabel ?? 'confirm';
 
   @override
-  String get cancelKeyHint => 'esc cancel';
+  String get cancelKeyHint => _translated?.cancelKeyHint ?? 'esc cancel';
 
   @override
-  String get pullToRefreshLabel => 'pull to refresh';
+  String get pullToRefreshLabel =>
+      _translated?.pullToRefreshLabel ?? 'pull to refresh';
 
   @override
-  String get releaseToRefreshLabel => 'let go to refresh';
+  String get releaseToRefreshLabel =>
+      _translated?.releaseToRefreshLabel ?? 'let go to refresh';
 
   @override
-  String get refreshingLabel => 'refreshing';
+  String get refreshingLabel => _translated?.refreshingLabel ?? 'refreshing';
 
   @override
-  String get refreshedLabel => 'up to date';
+  String get refreshedLabel => _translated?.refreshedLabel ?? 'up to date';
 
   @override
   String sparklineLabel(String first, String last, String least, String most) =>
+      _translated?.sparklineLabel(first, last, least, most) ??
       'from $first to $last, least $least, most $most';
 
   @override
-  String get noValuesLabel => 'no values';
+  String get noValuesLabel => _translated?.noValuesLabel ?? 'no values';
 
   @override
-  String paletteColorName(int index) => _palette(index, const [
-    'black',
-    'red',
-    'green',
-    'yellow',
-    'blue',
-    'magenta',
-    'cyan',
-    'white',
-  ], (name) => 'bright $name');
+  String paletteColorName(int index) =>
+      _translated?.paletteColorName(index) ??
+      _palette(index, const [
+        'black',
+        'red',
+        'green',
+        'yellow',
+        'blue',
+        'magenta',
+        'cyan',
+        'white',
+      ], (name) => 'bright $name');
 
   @override
-  String get cancelLabel => 'cancel';
+  String get cancelLabel => _translated?.cancelLabel ?? 'cancel';
 
   @override
-  String get noLabel => 'no';
+  String get noLabel => _translated?.noLabel ?? 'no';
 
   @override
-  String get closeKeyHint => 'esc close';
+  String get closeKeyHint => _translated?.closeKeyHint ?? 'esc close';
 
   @override
-  String get loadingLabel => 'loading';
+  String get loadingLabel => _translated?.loadingLabel ?? 'loading';
 
   @override
-  String get noFileLabel => 'no file chosen';
+  String get noFileLabel => _translated?.noFileLabel ?? 'no file chosen';
 
   @override
-  String get searchingLabel => 'searching';
+  String get searchingLabel => _translated?.searchingLabel ?? 'searching';
 
   @override
-  String get searchFailedLabel => 'search failed';
+  String get searchFailedLabel =>
+      _translated?.searchFailedLabel ?? 'search failed';
 
   @override
-  String get retryLabel => 'try again';
+  String get retryLabel => _translated?.retryLabel ?? 'try again';
 
   @override
-  String get noMatchLabel => 'no match';
+  String get noMatchLabel => _translated?.noMatchLabel ?? 'no match';
 
   @override
-  String get commandsLabel => 'commands';
+  String get commandsLabel => _translated?.commandsLabel ?? 'commands';
 
   @override
-  String get commandHint => 'type a command';
+  String get commandHint => _translated?.commandHint ?? 'type a command';
 
   @override
-  String get noCommandLabel => 'no command matches';
+  String get noCommandLabel =>
+      _translated?.noCommandLabel ?? 'no command matches';
 
   @override
-  String get showLabel => 'show';
+  String get showLabel => _translated?.showLabel ?? 'show';
 
   @override
-  String get hideLabel => 'hide';
+  String get hideLabel => _translated?.hideLabel ?? 'hide';
 
   @override
-  String get oneTimeCodeLabel => 'one-time code';
+  String get oneTimeCodeLabel =>
+      _translated?.oneTimeCodeLabel ?? 'one-time code';
 
   @override
-  String get paletteKeysHint => '↑↓ move · ⏎ run · esc close';
+  String get paletteKeysHint =>
+      _translated?.paletteKeysHint ?? '↑↓ move · ⏎ run · esc close';
 }
 
 // The texts in the other languages: ui_core's where it has them, in small
@@ -382,7 +413,7 @@ class _SharedTermLocalizations extends DefaultTermLocalizations {
       names.join(_shared.listSeparator);
 
   @override
-  String pageLabel(int page) => _shared.formatDecimal(page);
+  String pageLabel(int page) => _small(_shared.pageNumberLabel(page));
 
   @override
   String pagePositionLabel(int page, int count) =>

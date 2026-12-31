@@ -12,6 +12,10 @@ lists:
   BrutalColors: theme.colors.lead
   BrutalSpacing: BrutalSpacing.regular
   BrutalTagTone: BrutalTagTone.strong
+texts:
+  class: BrutalLocalizations
+  change: chooseFileLabel
+  to: Browse
 ---
 
 ## Intro

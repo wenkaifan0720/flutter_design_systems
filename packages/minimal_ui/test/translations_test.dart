@@ -70,6 +70,21 @@ void main() {
     },
   );
 
+  testOneTextChanged<MinimalLocalizations>(
+    source: 'lib/src/minimal/localizations.dart',
+    english: {'MinimalLocalizations', 'MinimalLocalizationsEn'},
+    translated: {'_MinimalLocalizationsShared'},
+    app: _AppTexts.new,
+    of: MinimalLocalizations.of,
+    texts: {
+      'noActivity': (t) => t.noActivity,
+      'done': (t) => t.done,
+      'pageOf': (t) => t.pageOf(1, 3),
+      'nothingMatches': (t) => t.nothingMatches('Käse'),
+      'fullDate': (t) => t.fullDate(DateTime(2026, 11, 9)),
+    },
+  );
+
   testWidgets('English is as it was', (tester) async {
     final en = await _in(tester, const Locale('en', 'GB'));
     expect(en.sendMessage, 'Send message');
@@ -97,4 +112,12 @@ void main() {
       'المتابعة باستخدام \u{2068}Google\u{2069}',
     );
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends MinimalLocalizationsEn {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get noActivity => 'Nothing yet';
 }

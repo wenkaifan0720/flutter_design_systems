@@ -126,4 +126,5 @@ export 'package:ui_core/ui_core.dart'
 export 'package:ui_core/ui_core.dart'
     show RawThemeExtension, RawThemeExtensions;
 export 'package:ui_core/ui_core.dart' show RawTypeface;
-export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+export 'package:ui_core/ui_core.dart'
+    show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;

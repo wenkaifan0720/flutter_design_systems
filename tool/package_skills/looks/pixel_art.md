@@ -14,6 +14,10 @@ lists:
   PixelTone: PixelTone.success
   PixelBadgeTone: PixelBadgeTone.success
   PixelIcons: PixelIcon(PixelIcons.add)
+texts:
+  class: PixelLocalizations
+  change: playLabel
+  to: Start
 ---
 
 ## Intro

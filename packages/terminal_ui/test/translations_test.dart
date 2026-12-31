@@ -32,10 +32,39 @@ void main() {
     texts: termTexts,
   );
 
+  testOneTextChanged<TermLocalizations>(
+    source: 'lib/src/terminal/localizations.dart',
+    english: {'DefaultTermLocalizations'},
+    translated: {
+      '_SharedTermLocalizations',
+      '_ArabicTermLocalizations',
+      '_GermanTermLocalizations',
+    },
+    app: _AppTexts.new,
+    of: TermLocalizations.of,
+    texts: {
+      'noCommandLabel': (t) => t.noCommandLabel,
+      'breadcrumbLabel': (t) => t.breadcrumbLabel,
+      'pageLabel': (t) => t.pageLabel(2),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.breadcrumbLabel, 'Pfad');
+    words = await _in(tester, const Locale('fr'));
+    expect(words.pageLabel(3), 'page 3');
+    words = await _in(tester, const Locale('es'));
+    expect(words.pageLabel(3), 'página 3');
     words = await _in(tester, const Locale('en'));
     expect(words.breadcrumbLabel, 'path');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends DefaultTermLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get noCommandLabel => 'unknown command';
 }

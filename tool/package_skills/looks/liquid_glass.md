@@ -16,6 +16,7 @@ imports:
 lists:
   GlassKind: GlassKind.regular
   GlassStyle: GlassStyle.standard
+texts: false
 ---
 
 ## Intro

@@ -10,17 +10,41 @@ import 'parts/bidi.dart';
 /// Texts of the components, such as "Step 2 of 5", in the 30 languages of
 /// `RawWidgetsLocalizations`.
 ///
-/// For another text or another language, extend this class and add a
-/// `LocalizationsDelegate<CivicLocalizations>` to the app's
+/// To change some of them and keep the others in the user's language, extend
+/// this class with [CivicLocalizations.forLocale]. Load your class with a
+/// `LocalizationsDelegate<CivicLocalizations>` in the app's
 /// `localizationsDelegates`.
 ///
 /// ```dart
-/// Text(CivicLocalizations.of(context).pictureMissingLabel)
+/// class AppTexts extends CivicLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get pictureMissingLabel => 'No picture';
+/// }
 /// ```
 @immutable
 class CivicLocalizations {
   /// The English texts.
-  const CivicLocalizations();
+  const CivicLocalizations() : _translated = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  CivicLocalizations.forLocale(Locale locale)
+    : _translated = _translation(locale);
+
+  // The texts in another language; null in English.
+  final CivicLocalizations? _translated;
+
+  // The texts for [locale], or null if they are in English.
+  static CivicLocalizations? _translation(Locale locale) {
+    final own = RawTranslations.forLocale(locale, civicTexts);
+    if (own.isEnglish) return null;
+    return _CivicLocalizationsShared(
+      RawWidgetsLocalizations.forLocale(locale),
+      own,
+    );
+  }
 
   /// The texts for [context].
   static CivicLocalizations of(BuildContext context) =>
@@ -33,15 +57,20 @@ class CivicLocalizations {
             ));
 
   /// "Picture not available", for an image that can't be loaded.
-  String get pictureMissingLabel => 'Picture not available';
+  String get pictureMissingLabel =>
+      _translated?.pictureMissingLabel ?? 'Picture not available';
 
   /// The hint for a screen reader on the handle of a list row.
   String get reorderGripHint =>
+      _translated?.reorderGripHint ??
       'Opens a menu to move it. Alt with the up or down arrow moves it too';
 
   /// How many characters can still be typed, such as "You have 12 characters
   /// remaining".
   String characterCount(int left, int maxLength) {
+    if (_translated case final words?) {
+      return words.characterCount(left, maxLength);
+    }
     String chars(int n) => n == 1
         ? '${civicIsolate('1')} character'
         : '${civicIsolate('$n')} characters';
@@ -51,22 +80,27 @@ class CivicLocalizations {
   }
 
   /// "Hex code", for the text field of the colour picker.
-  String get hexCodeLabel => 'Hex code';
+  String get hexCodeLabel => _translated?.hexCodeLabel ?? 'Hex code';
 
   /// "Show all sections", above an accordion.
-  String get showAllSectionsLabel => 'Show all sections';
+  String get showAllSectionsLabel =>
+      _translated?.showAllSectionsLabel ?? 'Show all sections';
 
   /// "Hide all sections", above an accordion whose sections are all open.
-  String get hideAllSectionsLabel => 'Hide all sections';
+  String get hideAllSectionsLabel =>
+      _translated?.hideAllSectionsLabel ?? 'Hide all sections';
 
   /// "Page [page] of [count]". The first is 1.
-  String pageOf(int page, int count) => 'Page $page of $count';
+  String pageOf(int page, int count) =>
+      _translated?.pageOf(page, count) ?? 'Page $page of $count';
 
   /// "Step [step] of [count]". The first is 1.
-  String stepOf(int step, int count) => 'Step $step of $count';
+  String stepOf(int step, int count) =>
+      _translated?.stepOf(step, count) ?? 'Step $step of $count';
 
   /// The names in a group of avatars, such as "Ana, Ben and 3 others".
   String avatarsLabel(List<String> shown, int others) {
+    if (_translated case final words?) return words.avatarsLabel(shown, others);
     if (others == 0) {
       if (shown.length < 2) return shown.join();
       return '${shown.sublist(0, shown.length - 1).join(', ')} and '
