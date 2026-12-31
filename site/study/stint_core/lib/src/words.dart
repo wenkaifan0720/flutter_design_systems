@@ -67,8 +67,6 @@ class StintWords {
   String get chats => _w('Chats', 'المحادثات', '对话', 'Chats');
   String get settings => _w('Settings', 'الإعدادات', '设置', 'Ajustes');
 
-  /// [settings] for a navigation slot too narrow for Arabic's 'الإعدادات'.
-  String get settingsShort => _w('Settings', 'الضبط', '设置', 'Ajustes');
   String get teamName =>
       _w('Fieldwork Studio', 'استوديو فيلدورك', '菲尔德沃克工作室', 'Fieldwork Studio');
   String get greeting => _w(
@@ -81,7 +79,6 @@ class StintWords {
       _w('Open tasks', 'المهام المفتوحة', '未完成的任务', 'Tareas pendientes');
   String get hoursThisWeek =>
       _w('Hours this week', 'ساعات هذا الأسبوع', '本周工时', 'Horas esta semana');
-  String get upNext => _w('Up next', 'المهام القادمة', '接下来', 'A continuación');
   String get runningTimer =>
       _w('Running timer', 'المؤقّت يعمل', '正在计时', 'En curso');
   String get stoppedTimer =>
@@ -99,16 +96,6 @@ class StintWords {
     '拖动，或按住 Alt 键并按上下箭头键来移动',
     'Arrastra, o pulsa Alt y la flecha arriba o abajo, para mover la fila',
   );
-
-  /// A timeline step that is over, as a screen reader hears it after the
-  /// step's words.
-  String get stepDone => _w('done', 'تمّت', '已完成', 'completada');
-
-  /// A timeline step under way.
-  String get stepUnderWay => _w('under way', 'جارية', '进行中', 'en curso');
-
-  /// A timeline step still to come.
-  String get stepToCome => _w('to come', 'قادمة', '未开始', 'pendiente');
 
   /// What the bar under a running timer measures.
   String get againstEstimate => _w(
@@ -154,26 +141,8 @@ class StintWords {
     '今天没有到期的任务。',
     'Hoy no vence ninguna tarea.',
   );
-  String get timeBlocks =>
-      _w('Time blocks', 'فترات العمل', '工作时段', 'Bloques de tiempo');
-  String get noBlocks => _w(
-    'No time logged today yet.',
-    'لم يُسجَّل وقت اليوم بعد.',
-    '今天还没有记录工时。',
-    'Aún no hay horas registradas hoy.',
-  );
   String get laterThisWeek =>
       _w('Later this week', 'لاحقًا هذا الأسبوع', '本周稍后', 'Resto de la semana');
-  String get teamActivity =>
-      _w('Team activity', 'نشاط الفريق', '团队动态', 'Actividad del equipo');
-  String get recentActivity =>
-      _w('Recent activity', 'آخر المستجدات', '最近动态', 'Actividad reciente');
-  String get noActivity => _w(
-    'No activity yet.',
-    'لا يوجد نشاط بعد.',
-    '还没有动态。',
-    'Aún no hay actividad.',
-  );
   String get notTracking => _w(
     'Not tracking a task',
     'لا توجد مهمة قيد التوقيت',
@@ -197,9 +166,6 @@ class StintWords {
   /// beside Arabic-Indic digits reads as a zero (٠), so the Arabic comma
   /// stands there instead.
   String get dot => arabic ? '\u060c ' : ' · ';
-
-  /// [dot] where the line must not break beside it.
-  String get dotInLine => dot.replaceAll(' ', '\u00a0');
 
   // A day with nothing due says so, not "0 of 0 done".
   String progress(int done, int all) => all == 0
@@ -292,8 +258,6 @@ class StintWords {
       _w('View all tasks', 'عرض كل المهام', '查看所有任务', 'Ver todas las tareas');
   String get byProject =>
       _w('By project', 'حسب المشروع', '按项目', 'Por proyecto');
-  String get seeTime =>
-      _w('View timesheet', 'عرض سجل الوقت', '查看工时表', 'Ver hoja de horas');
   String get search =>
       _w('Search tasks', 'البحث في المهام', '搜索任务', 'Buscar tareas');
 
@@ -315,13 +279,6 @@ class StintWords {
   /// [filters] on a key that says how many are on.
   String filtersKey(int count) => _counted(filters, count);
 
-  /// How many filters are on, under Filters where it has gone into a menu.
-  String filtersOn(int n) => _w(
-    '$n on',
-    'عدد المفعّلة: ${number(n)}',
-    '已启用 $n 项',
-    n == 1 ? '1 activo' : '$n activos',
-  );
   String get status => _w('Status', 'الحالة', '状态', 'Estado');
   String get all => _w('All', 'الكل', '全部', 'Todas');
   String get open => _w('Open', 'مفتوحة', '未完成', 'Pendientes');
@@ -352,24 +309,6 @@ class StintWords {
     '前往第 ${number(page)} 页',
     'Ir a la página ${number(page)}',
   );
-  String pageOf(int page, int count) => _w(
-    'Page ${number(page)} of ${number(count)}',
-    'الصفحة ${number(page)} من ${number(count)}',
-    '第 ${number(page)} 页，共 ${number(count)} 页',
-    'Página ${number(page)} de ${number(count)}',
-  );
-
-  /// A table's box that picks its page's rows.
-  String get selectPage => _w(
-    'Select every row on this page',
-    'تحديد كل صفوف هذه الصفحة',
-    '选择此页的所有行',
-    'Seleccionar todas las filas de esta página',
-  );
-
-  /// A key back to [place], the page a page was opened from.
-  String backTo(String place) =>
-      _w('Back to $place', 'العودة إلى $place', '返回$place', 'Volver a $place');
 
   /// A chip's key that takes [name] off a field of several choices.
   String remove(String name) =>
@@ -457,13 +396,6 @@ class StintWords {
   String get chooseTask =>
       _w('Choose a task', 'اختر مهمة', '选择一个任务', 'Elige una tarea');
 
-  /// The last words stay together: no line holds one word alone.
-  String get chooseTaskHelp => _w(
-    'Open a row to see the details and edit\u00a0it\u00a0here.',
-    'افتح صفًا لعرض تفاصيل المهمة وتعديلها\u00a0هنا.',
-    '选择一行，即可在此处查看和编辑详情。',
-    'Abre una fila para ver y editar los detalles\u00a0aquí.',
-  );
   String get taskDetail => _w('Task details', 'تفاصيل المهمة', '任务详情', 'Tarea');
   String get notes => _w('Notes', 'الملاحظات', '备注', 'Notas');
   String get estimate => _w(
@@ -498,14 +430,6 @@ class StintWords {
   String get discard => _w('Discard', 'تجاهل', '放弃', 'Descartar');
   // A dialog of two actions asks only whether to throw the edits away:
   // Save stays on the form.
-  String get keepEditing =>
-      _w('Keep editing', 'متابعة التعديل', '继续编辑', 'Seguir editando');
-  String get discardMessage => _w(
-    'Leave this task and discard your changes?',
-    'هل تريد مغادرة المهمة وتجاهل تغييراتك؟',
-    '要离开此任务并放弃更改吗？',
-    '¿Salir de esta tarea y descartar los cambios?',
-  );
   String get cancel => _w('Cancel', 'إلغاء', '取消', 'Cancelar');
   String get titleError => _w(
     'Enter a title for this task.',
@@ -535,10 +459,6 @@ class StintWords {
   String get weekTotal =>
       _w('Week total', 'إجمالي الأسبوع', '周合计', 'Total semanal');
 
-  /// [weekTotal] in one word where the language has a long one: a gauge has
-  /// no room for two in large text.
-  String get weekTotalShort =>
-      _w('Week total', 'إجمالي الأسبوع', '周合计', 'Semana');
   String get logged =>
       _w('Hours logged', 'الساعات المسجّلة', '已记录工时', 'Horas registradas');
   String get entries =>
@@ -548,15 +468,6 @@ class StintWords {
   String get date => _w('Date', 'التاريخ', '日期', 'Fecha');
   String get timeOfDay => _w('Time', 'الوقت', '时间', 'Hora');
 
-  /// The timesheet's links that unfold every day, and fold them again.
-  String get showAllDays =>
-      _w('Show all days', 'عرض كل الأيام', '展开所有日期', 'Mostrar todos los días');
-  String get hideAllDays => _w(
-    'Hide all days',
-    'إخفاء كل الأيام',
-    '收起所有日期',
-    'Ocultar todos los días',
-  );
   String get start => _w('Start time', 'وقت البدء', '开始时间', 'Hora de inicio');
   String get end => _w('End time', 'وقت الانتهاء', '结束时间', 'Hora de fin');
   String get note => _w('Work note', 'ملاحظة العمل', '工作备注', 'Nota de trabajo');
@@ -620,12 +531,6 @@ class StintWords {
   );
   String get about =>
       _w('About Stint', 'حول ستنت', '关于 Stint', 'Acerca de Stint');
-  String get aboutDetail => _w(
-    'A shared task list and timesheet for Fieldwork Studio.',
-    'قائمة مهام وسجل وقت مشترك لفريق استوديو فيلدورك.',
-    '菲尔德沃克工作室共用的任务列表和工时表。',
-    'Lista de tareas y hoja de horas compartidas de Fieldwork Studio.',
-  );
   String get signOut => _w('Sign out', 'تسجيل الخروج', '退出登录', 'Cerrar sesión');
   String get signOutMessage => _w(
     'Sign out of Fieldwork Studio?',
@@ -642,8 +547,6 @@ class StintWords {
     'Volver al estudio',
   );
   String get commands => _w('Commands', 'الأوامر', '命令', 'Comandos');
-  String get findCommand =>
-      _w('Find a command', 'ابحث عن أمر', '查找命令', 'Buscar un comando');
   String get noCommands => _w(
     'No matching commands',
     'لا توجد أوامر مطابقة',
@@ -654,16 +557,8 @@ class StintWords {
   String get minutes => _w('minutes', 'دقيقة', '分钟', 'minutos');
   String get clear => _w('Clear', 'مسح', '清除', 'Borrar');
   String get account => _w('Account', 'الحساب', '账户', 'Cuenta');
-  String get workWeek =>
-      _w('Work week', 'أسبوع العمل', '工作周', 'Semana laboral');
   String get selectPerson =>
       _w('Find a teammate', 'ابحث عن زميل', '查找团队成员', 'Buscar en el equipo');
-  String get noPeople => _w(
-    'No matching teammates',
-    'لا يوجد زملاء مطابقون',
-    '没有匹配的团队成员',
-    'Nadie del equipo coincide',
-  );
   String get workspace =>
       _w('Workspace', 'مساحة العمل', '工作区', 'Espacio de trabajo');
   String get preferences =>
@@ -918,7 +813,6 @@ class StintWords {
 
   String get dayPart => _w('Day', 'اليوم', '日', 'Día');
   String get monthPart => _w('Month', 'الشهر', '月', 'Mes');
-  String get yearPart => _w('Year', 'السنة', '年', 'Año');
   String get increase => _w('Increase', 'زيادة', '增加', 'Aumentar');
   String get decrease => _w('Decrease', 'تقليل', '减少', 'Reducir');
 
@@ -1032,13 +926,6 @@ class StintWords {
     days == 1 ? '1 día' : '$days días',
   );
 
-  /// What an average day is taken over.
-  String overDays(int days) => _w(
-    days == 1 ? 'over 1 day' : 'over $days days',
-    'عدد أيام العمل: ${number(days)}',
-    '按 $days 天计算',
-    days == 1 ? 'en 1 día' : 'en $days días',
-  );
   String get withinEstimate =>
       _w('Within estimate', 'ضمن التقدير', '在预估时间内', 'Dentro de lo estimado');
 
@@ -1055,36 +942,10 @@ class StintWords {
     '已完成的任务',
     'tareas completadas',
   );
-  String get hoursWorked =>
-      _w('When you worked', 'أوقات عملك', '工作时间分布', 'Cuándo trabajaste');
-  String get estimateAndActual => _w(
-    'Estimate and actual time',
-    'الوقت المقدّر والفعلي',
-    '预估时间与实际用时',
-    'Tiempo estimado y real',
-  );
-
-  /// How to read the chart of [estimateAndActual].
-  String get estimateAndActualHelp => _w(
-    'Each mark is a finished task: its estimate across, the time it took up.',
-    'كل علامة مهمة مكتملة: التقدير أفقيًا والوقت الفعلي عموديًا.',
-    '每个标记代表一个已完成的任务：横轴是预估时间，纵轴是实际用时。',
-    'Cada marca es una tarea completada: en horizontal, la estimación; en vertical, el tiempo real.',
-  );
-  String get noMeasuredTasks => _w(
-    'Finish a task you tracked time on to compare it here.',
-    'أكمل مهمة سجّلت وقتًا عليها لتقارنها هنا.',
-    '完成一个计过时的任务后，即可在此处比较。',
-    'Completa una tarea con tiempo registrado para compararla aquí.',
-  );
 
   /// The tab over an open task's fields, beside [comments].
   String get details => _w('Details', 'التفاصيل', '详情', 'Detalles');
   String get comments => _w('Comments', 'التعليقات', '评论', 'Comentarios');
-
-  /// [comments] on a tab that says how many there are.
-  String commentsTab(int count) =>
-      count == 0 ? comments : _counted(comments, count);
 
   // A name with a count after it, in Chinese in its own wide brackets.
   String _counted(String name, int count) => language == StintLanguage.zh
@@ -1111,32 +972,6 @@ class StintWords {
     '${number(count)} 条未读',
     '${number(count)} sin leer',
   );
-
-  /// What the Comments tab's badge adds to its name: ", 2 unread".
-  String unreadSuffix(int count) => '$listSeparator${unreadCount(count)}';
-
-  /// What the badge counts, for a screen reader: "unread comment".
-  String unreadNoun({required bool many}) => many
-      ? _w(
-          'unread comments',
-          'تعليقات غير مقروءة',
-          '条未读评论',
-          'comentarios sin leer',
-        )
-      : _w('unread comment', 'تعليق غير مقروء', '条未读评论', 'comentario sin leer');
-
-  /// How many files a task has: "5 files".
-  String fileCount(int count) => switch (language) {
-    StintLanguage.en => count == 1 ? '1 file' : '${number(count)} files',
-    StintLanguage.ar => switch (count) {
-      1 => 'ملف واحد',
-      2 => 'ملفان',
-      _ when count % 100 >= 3 && count % 100 <= 10 => '${number(count)} ملفات',
-      _ => '${number(count)} ملفًا',
-    },
-    StintLanguage.zh => '${number(count)} 个文件',
-    StintLanguage.es => count == 1 ? '1 archivo' : '${number(count)} archivos',
-  };
 
   /// The heading over a task's files.
   String get attachments =>
@@ -1213,12 +1048,6 @@ class StintWords {
   String stampInLine(DateTime at, DateTime now) =>
       stamp(at, now).replaceAll(' ', '\u00a0');
 
-  /// A file's name as a row's title: too long for a line, it breaks before
-  /// its ending ('.png') rather than inside it. The mark that lets it is no
-  /// letter of the name: a screen reader is given [text].
-  String fileTitle(TeamText name) =>
-      text(name).replaceFirst(RegExp(r'\.(?=[^.]*$)'), '\u200b.');
-
   /// Who added a file and when.
   String addedBy(String name, DateTime at, DateTime now) =>
       '$name$dot${stampInLine(at, now)}';
@@ -1260,10 +1089,6 @@ class StintWords {
   /// What a screen reader calls the trail above an open task.
   String get breadcrumb =>
       _w('Breadcrumb', 'مسار التنقل', '导航路径', 'Ruta de navegación');
-
-  /// What a screen reader adds to the trail's last step: the page it is on.
-  String get currentPage =>
-      _w('Current page', 'الصفحة الحالية', '当前页面', 'Página actual');
 
   /// The heading over a day's comments: "Yesterday", "Today", else its date.
   String commentDay(DateTime at, DateTime now) {
@@ -1350,22 +1175,6 @@ class StintWords {
   /// A menu bar's first menu.
   String get file => _w('File', 'ملف', '文件', 'Archivo');
 
-  /// A skip link's words, the first stop of the keyboard.
-  String get skipToContent => _w(
-    'Skip to main content',
-    'انتقل إلى المحتوى',
-    '跳到主要内容',
-    'Ir al contenido principal',
-  );
-
-  /// The heading of a form's error summary.
-  String get thereIsAProblem =>
-      _w('There is a problem', 'توجد مشكلة', '填写有误', 'Hay un problema');
-
-  /// A search field's hint that finds a task by its title or ID.
-  String get titleOrId =>
-      _w('Title or ID', 'العنوان أو الرقم', '标题或 ID', 'Título o ID');
-
   /// Help under the switch-task search while a timer runs on [title].
   String timeSavedBeforeSwitch(String title) => _w(
     'Your time on $title is saved before you switch.',
@@ -1404,13 +1213,6 @@ class StintWords {
   /// Whom the projects are for, as a screen reader calls their list.
   String get clients => _w('Clients', 'العملاء', '客户', 'Clientes');
 
-  /// What a list of the projects, by client, is called.
-  String get projectsByClient => _w(
-    'Projects by client',
-    'المشاريع حسب العميل',
-    '按客户查看项目',
-    'Proyectos por cliente',
-  );
   String get delivered => _w('Delivered', 'تم التسليم', '已交付', 'Entregado');
   String stageName(ProjectStage stage) =>
       [planning, fieldwork, review, delivered][stage.index];
@@ -1447,14 +1249,6 @@ class StintWords {
 
   /// The unit after a budget's figure.
   String get hoursUnit => _w('h', 'ساعة', '小时', 'h');
-
-  /// What a budget field holds, as a screen reader hears its unit.
-  String get budgetInHours => _w(
-    'Budget in hours',
-    'الميزانية بالساعات',
-    '预算（小时）',
-    'Presupuesto en horas',
-  );
 
   /// A budget field's error: the whole hours it takes, from 1 to 9,999, in
   /// the language's digits.
@@ -1511,51 +1305,15 @@ class StintWords {
   /// A project's first and last days.
   String get dates => _w('Dates', 'التواريخ', '起止日期', 'Fechas');
 
-  /// The first day of a span, where its two ends are set one at a time.
-  String get startDate =>
-      _w('Start date', 'تاريخ البدء', '开始日期', 'Fecha de inicio');
-
-  /// The last day of a span, where its two ends are set one at a time.
-  String get endDate =>
-      _w('End date', 'تاريخ الانتهاء', '结束日期', 'Fecha de fin');
-
   /// A project's dates in words: "Sep 7 – Dec 18, 2026".
   String dateRange(DateTime start, DateTime end) =>
       '${start.year == end.year ? shortDate(start) : dueDate(start)}\u2009–\u2009${dueDate(end)}';
 
-  /// The chart of a project's hours, week by week.
-  String get hoursToDate =>
-      _w('Hours to date', 'الساعات حتى الآن', '累计工时', 'Horas acumuladas');
-
   /// The series of a project's hours on its chart.
   String get hoursSeries => _w('Hours', 'الساعات', '工时', 'Horas');
 
-  /// What a project's chart says in a sentence, for a screen reader.
-  String hoursChartSummary(int used, int budget, int weeks) => _w(
-    '${wholeHours(used)} in ${weeks == 1 ? '1 week' : '$weeks weeks'}, against a budget of ${wholeHours(budget)}',
-    '${wholeHours(used)} خلال ${number(weeks)} أسابيع، مقابل ميزانية ${wholeHours(budget)}',
-    '$weeks 周内共 ${wholeHours(used)}，预算为 ${wholeHours(budget)}',
-    '${wholeHours(used)} en ${weeks == 1 ? '1 semana' : '$weeks semanas'}, con un presupuesto de ${wholeHours(budget)}',
-  );
-
   /// A week on a project's chart, by its Monday.
   String weekOf(DateTime monday) => shortDate(monday);
-
-  /// How many open tasks are due today, under the count of them all.
-  String dueTodayCount(int n) => _w(
-    n == 0 ? 'None due today' : '$n due today',
-    n == 0 ? 'لا شيء مستحق اليوم' : 'المستحقة اليوم: ${number(n)}',
-    n == 0 ? '今天没有到期' : '今天到期 $n 项',
-    n == 0 ? 'Ninguna para hoy' : '$n para hoy',
-  );
-
-  /// How many more are due by the end of the week.
-  String dueLaterCount(int n) => _w(
-    n == 0 ? 'None later this week' : '$n later this week',
-    n == 0 ? 'لا شيء لاحقًا هذا الأسبوع' : 'لاحقًا هذا الأسبوع: ${number(n)}',
-    n == 0 ? '本周其余无到期' : '本周稍后 $n 项',
-    n == 0 ? 'Ninguna más esta semana' : '$n más esta semana',
-  );
 
   /// The open tasks of a project.
   String openTaskCount(int n) => _w(
@@ -1571,22 +1329,6 @@ class StintWords {
         : n == 1
         ? '1 tarea pendiente'
         : '$n tareas pendientes',
-  );
-
-  /// The key that shows a project's tasks in Tasks.
-  String get showTasks => _w('Show tasks', 'عرض المهام', '查看任务', 'Ver tareas');
-
-  String get projectDetail =>
-      _w('Project details', 'تفاصيل المشروع', '项目详情', 'Proyecto');
-
-  /// What a wide window's empty project pane asks for.
-  String get chooseProject =>
-      _w('Choose a project', 'اختر مشروعًا', '选择一个项目', 'Elige un proyecto');
-  String get chooseProjectHelp => _w(
-    'Its stage, budget and hours show\u00a0here.',
-    'تظهر هنا مرحلته وميزانيته\u00a0وساعاته.',
-    '此处会显示项目的阶段、预算和工时。',
-    'Aquí se muestran su etapa, su presupuesto y\u00a0sus\u00a0horas.',
   );
 
   /// The project's lead, beside their name.
@@ -1614,14 +1356,6 @@ class StintWords {
     'العاملون عليه: ${names.join(listSeparator)}',
     '参与人员：${names.join(listSeparator)}',
     'Participantes: ${names.join(listSeparator)}',
-  );
-
-  /// The projects a teammate is on.
-  String onProjects(List<String> names) => _w(
-    'On ${names.join(listSeparator)}',
-    'يعمل على ${names.join(listSeparator)}',
-    '参与项目：${names.join(listSeparator)}',
-    'En ${names.join(listSeparator)}',
   );
 }
 
