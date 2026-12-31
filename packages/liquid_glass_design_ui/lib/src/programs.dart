@@ -134,16 +134,20 @@ abstract final class GlassPrograms {
           'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
         );
       }
-      // Its gradients and an app's are drawn there as well.
-      return Ramp.load();
+      // Its gradients and an app's are drawn there as well, as Flutter's own until it is there.
+      unawaited(Ramp.load());
+      return;
     }
-    // The ramp before the first frame, or its gradients would be Flutter's own.
     await Future.wait([
       bring(_first),
-      Ramp.load(),
+      _ramp(),
       if (Ahead.may) _page ??= _firstPage(),
     ]);
   }
+
+  // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
+  static Future<void> _ramp() =>
+      Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {});
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;
@@ -151,8 +155,14 @@ abstract final class GlassPrograms {
     pageWaits = true;
     try {
       unawaited(Ahead.ready());
-      await Future.wait([bring(_first), Ramp.load()]);
-      if (_first.every(has)) await Ahead.first();
+      await Future.wait([bring(_first), _ramp()]);
+      if (_first.every(has)) {
+        await Ahead.first();
+      } else {
+        // One that is late gets the ordinary warm-up.
+        await Ahead.ready();
+        Ahead.leave();
+      }
     } finally {
       pageWaits = false;
       _news.tell();
@@ -371,7 +381,7 @@ class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
 /// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
 /// a later try brings them.
 ///
-/// In a web build without WebAssembly it loads nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
+/// In a web build without WebAssembly it waits for nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();
