@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import 'fields.dart' show GlassTextFieldStyle;
+import 'lists.dart' show RowEnd;
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -78,29 +79,86 @@ class _FieldWithErrorState extends State<FieldWithError> {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      builder: (context, parts) => _Under(
-        error: Padding(
-          padding: _room(context),
-          child: TonesChange(
-            brightness: widget.brightness,
-            builder: (context, dark, _) => DefaultTextStyle.merge(
-              style: TextStyle(
-                fontSize: Sizes.of(context).words,
-                color: Color.lerp(
-                  const Color(0xFF000000),
-                  const Color(0xFFFFFFFF),
-                  dark,
+      // At the end of a row that shows the words itself it is the field alone, which still says that it is invalid, and why.
+      builder: (context, parts) => RowEnd.showsError(context)
+          ? parts.control
+          : _Under(
+              error: Padding(
+                padding: _room(context),
+                child: ErrorLook(
+                  brightness: widget.brightness,
+                  child: parts.error!,
                 ),
-                fontWeight: FontWeight.w500,
-                decoration: TextDecoration.none,
               ),
-              child: parts.error!,
+              field: parts.control,
             ),
-          ),
-        ),
-        field: parts.control,
-      ),
       child: field,
+    );
+  }
+}
+
+/// The type and colour of what is wrong with a field. Not exported.
+class ErrorLook extends StatelessWidget {
+  /// Sets [child] in it.
+  const ErrorLook({super.key, this.brightness, required this.child});
+
+  /// Light or dark; null follows the platform.
+  final Brightness? brightness;
+
+  /// The words.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: brightness,
+    builder: (context, dark, _) => DefaultTextStyle.merge(
+      style: TextStyle(
+        fontSize: Sizes.of(context).words,
+        color: Color.lerp(
+          const Color(0xFF000000),
+          const Color(0xFFFFFFFF),
+          dark,
+        ),
+        fontWeight: FontWeight.w500,
+        decoration: TextDecoration.none,
+      ),
+      child: child,
+    ),
+  );
+}
+
+/// What is wrong with the control at the end of a row, under the row's line and as wide as the row, so that neither the control nor the
+/// row's words move as it comes. The control says it to a screen reader. Not exported.
+class RowError extends StatelessWidget {
+  /// Shows [text] with [side] beside it.
+  const RowError(
+    this.text, {
+    super.key,
+    required this.side,
+    required this.brightness,
+  });
+
+  /// The words.
+  final String text;
+
+  /// The room beside them, the row's own.
+  final EdgeInsetsDirectional side;
+
+  /// Light or dark; null follows the platform.
+  final Brightness? brightness;
+
+  @override
+  Widget build(BuildContext context) {
+    final words = Text(text, textAlign: TextAlign.end);
+    return Padding(
+      padding: side.copyWith(bottom: GlassSizes.isDesktopOf(context) ? 8 : 15),
+      child: ErrorLook(
+        brightness: brightness,
+        // As ui_core does with a field's error: where it is announced as it comes, it isn't heard twice.
+        child: MediaQuery.supportsAnnounceOf(context)
+            ? ExcludeSemantics(child: words)
+            : Semantics(container: true, liveRegion: true, child: words),
+      ),
     );
   }
 }

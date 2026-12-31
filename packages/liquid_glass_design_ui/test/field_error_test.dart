@@ -14,6 +14,22 @@ void main() {
     errorText: error,
   );
 
+  // What a screen reader hears as invalid.
+  List<SemanticsNode> invalid(WidgetTester t) {
+    final found = <SemanticsNode>[];
+    bool look(SemanticsNode node) {
+      if (node.getSemanticsData().validationResult ==
+          SemanticsValidationResult.invalid) {
+        found.add(node);
+      }
+      node.visitChildren(look);
+      return true;
+    }
+
+    look(t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!);
+    return found;
+  }
+
   for (final (name, field) in <(String, Widget Function(String? error))>[
     (
       'number',
@@ -92,22 +108,7 @@ void main() {
         expect(words.top, moreOrLessEquals(alone.bottom + 8, epsilon: .01));
         expect(under.bottom, words.bottom);
         expect(under.top, alone.top);
-        final invalid = <SemanticsNode>[];
-        void look(SemanticsNode node) {
-          if (node.getSemanticsData().validationResult ==
-              SemanticsValidationResult.invalid) {
-            invalid.add(node);
-          }
-          node.visitChildren((child) {
-            look(child);
-            return true;
-          });
-        }
-
-        look(
-          t.binding.renderViews.first.owner!.semanticsOwner!.rootSemanticsNode!,
-        );
-        expect(invalid, isNotEmpty);
+        expect(invalid(t), isNotEmpty);
         expect(await put(null), alone);
         handle.dispose();
       });
@@ -181,6 +182,105 @@ void main() {
         expect(words.left, line.left);
       },
     );
+  }
+
+  for (final (name, control) in <(String, Widget Function(String? error))>[
+    (
+      'menu picker',
+      (e) => GlassMenuPicker<String>(
+        value: 'Lisbon',
+        options: const ['Lisbon', 'Porto'],
+        onChanged: (_) {},
+        semanticLabel: 'City',
+        errorText: e,
+      ),
+    ),
+    (
+      'date',
+      (e) => GlassDatePicker(
+        value: DateTime(2026, 12, 29),
+        onChanged: (_) {},
+        firstDate: DateTime(2026),
+        lastDate: DateTime(2028),
+        semanticLabel: 'City',
+        errorText: e,
+      ),
+    ),
+    (
+      'number',
+      (e) => GlassNumberField(
+        value: 2,
+        onChanged: (_) {},
+        semanticLabel: 'City',
+        errorText: e,
+      ),
+    ),
+  ]) {
+    for (final desk in const [false, true]) {
+      testWidgets('$name at the end of a row${desk ? ", a Mac's" : ''}', (
+        t,
+      ) async {
+        await ready(t);
+        final handle = t.ensureSemantics(),
+            end = find.byWidgetPredicate(
+              (w) => w.runtimeType == control(null).runtimeType,
+            );
+        Future<({Rect row, Rect title, Rect control})> put(
+          String? error, {
+          String? note,
+        }) async {
+          final list = GlassListSection(
+            children: [
+              GlassListRow(
+                title: const Text('Row'),
+                subtitle: note == null ? null : Text(note),
+                trailing: control(error),
+              ),
+              const GlassListRow(title: Text('Next')),
+            ],
+          );
+          await t.pumpWidget(
+            stage(
+              Overlay.wrap(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SizedBox(
+                    width: 360,
+                    child: desk ? GlassSizes.desktop(child: list) : list,
+                  ),
+                ),
+              ),
+            ),
+          );
+          await t.pumpAndSettle();
+          return (
+            row: t.getRect(find.byType(GlassListRow).first),
+            title: t.getRect(find.text('Row')),
+            control: t.getRect(end),
+          );
+        }
+
+        for (final note in [null, 'A second line']) {
+          final alone = await put(null, note: note),
+              one = t.element(end),
+              told = await put(wrong, note: note),
+              words = t.getRect(find.text(wrong));
+          // The words come where the row ends without them, with its room under them, and nothing over them moves.
+          expect(told.title, alone.title);
+          expect(told.control, alone.control);
+          expect(t.element(end), same(one));
+          expect(words.top, alone.row.bottom);
+          expect(told.row.bottom - words.bottom, desk ? 8 : 15);
+          expect(words.right, told.row.right - (desk ? 12 : 20));
+          expect(invalid(t), isNotEmpty);
+          // Many words take more lines, not more room beside the row's own.
+          final long = await put('$wrong, ' * 8, note: note);
+          expect(long.control, alone.control);
+          expect(t.takeException(), isNull);
+        }
+        handle.dispose();
+      });
+    }
   }
 
   testWidgets('right to left the words start at the right', (t) async {

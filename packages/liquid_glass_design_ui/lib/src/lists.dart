@@ -17,15 +17,18 @@ import 'check_mark.dart';
 import 'choice.dart' show OverLens;
 import 'concentric.dart';
 import 'faint.dart';
-import 'fields.dart' show GlassTextField, firstLetterWay;
+import 'field_error.dart' show RowError;
+import 'fields.dart' show GlassNumberField, GlassTextField, firstLetterWay;
 import 'float.dart' show MenuChevron;
 import 'glass.dart';
 import 'ground.dart';
 import 'margin.dart';
+import 'menu_picker.dart' show GlassMenuPicker;
 import 'bar.dart' show ColumnRows, RenderBadgeRoom, inGlassBar;
 import 'fonts.dart';
 import 'nav.dart' show GlassSplitView, GlassSwipeRow, columnIdle, columnRule;
 import 'on_glass.dart';
+import 'pickers.dart' show GlassDatePicker;
 import 'press_reach.dart';
 import 'ring.dart';
 import 'row_exit.dart';
@@ -1031,14 +1034,21 @@ class RowGroundPainter extends CustomPainter {
 // Measured on an iPhone at accessibility size 2.
 class RowEnd extends InheritedWidget {
   /// Marks [child] as in a row.
-  const RowEnd({super.key, required super.child});
+  const RowEnd({super.key, this.error = false, required super.child});
+
+  /// Whether the row shows what is wrong with the control, which then doesn't.
+  final bool error;
 
   /// Whether [context] is in a list's row or at the end of a [GlassListRow].
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RowEnd>() != null;
 
+  /// Whether [context] is at the end of a row that shows what is wrong there.
+  static bool showsError(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RowEnd>()?.error ?? false;
+
   @override
-  bool updateShouldNotify(RowEnd old) => false;
+  bool updateShouldNotify(RowEnd old) => error != old.error;
 }
 
 // The words over a section and under it: its rows' [edge] in.
@@ -3235,7 +3245,22 @@ class _Row extends StatelessWidget {
                 top: 14.5 + .04 * (s - 17) - less,
                 bottom: 14.3 - less,
               );
-        final content = ConstrainedBox(
+        // What is wrong with the control at the end stands under the whole row.
+        final (
+          bool mayBeWrong,
+          String? error,
+          Brightness? errorIn,
+        ) = switch (trailing) {
+          GlassMenuPicker(:final errorText, :final brightness) ||
+          GlassDatePicker(:final errorText, :final brightness) ||
+          GlassNumberField(
+            label: null,
+            :final errorText,
+            :final brightness,
+          ) => (true, errorText, brightness),
+          _ => (false, null, null),
+        };
+        Widget content = ConstrainedBox(
           // Apple's rows: 52 points at 17, the line and 29.9 above that (59 at 23, 93.3 at 53).
           constraints: BoxConstraints(
             minHeight: subtitle == null ? sizes.row : sizes.rowTwo,
@@ -3342,7 +3367,7 @@ class _Row extends StatelessWidget {
                 if (trailing case final trailing?)
                   Padding(
                     padding: const EdgeInsetsDirectional.only(start: 8),
-                    child: RowEnd(child: trailing),
+                    child: RowEnd(error: error != null, child: trailing),
                   ),
                 if (glyph != null)
                   Padding(
@@ -3353,6 +3378,22 @@ class _Row extends StatelessWidget {
             ),
           ),
         );
+        // The column is there without an error too, so that the control stays the same one as it comes.
+        if (mayBeWrong) {
+          content = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              content,
+              if (error != null)
+                RowError(
+                  error,
+                  side: EdgeInsetsDirectional.only(start: before, end: edge),
+                  brightness: errorIn ?? brightness,
+                ),
+            ],
+          );
+        }
         final line = place.rules(context, dark, strong);
         final rule = selected || place.rule == 0
             ? null
