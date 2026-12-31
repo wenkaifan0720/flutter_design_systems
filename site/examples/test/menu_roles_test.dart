@@ -1,7 +1,8 @@
 // In a browser a screen reader finds a menu and its items, in every look: a menu, a
-// select, a split button and a menu bar. Liquid Glass's menu bar draws its own menu.
+// select, a split button and a menu bar.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
 import 'package:ui_core_test/menu_roles.dart';
 import 'package:design_system_examples/components/menu/ant/sort_files.dart'
     as ant_menu;
@@ -127,6 +128,8 @@ import 'package:design_system_examples/components/split-button/ledger/save_optio
     as ledger_split_button;
 import 'package:design_system_examples/components/menu/liquid_glass/sort_files.dart'
     as liquid_glass_menu;
+import 'package:design_system_examples/components/menu-bar/liquid_glass/edit_note.dart'
+    as liquid_glass_menu_bar;
 import 'package:design_system_examples/components/select/liquid_glass/choose_paper.dart'
     as liquid_glass_select;
 import 'package:design_system_examples/components/split-button/liquid_glass/save_options.dart'
@@ -555,6 +558,14 @@ _looks = {
       'a split button': (
         liquid_glass_split_button.SaveOptions.new,
         const ['Save a copy'],
+      ),
+      // On a Mac it gives its menus to the system.
+      'a menu bar': (
+        () => const RawPlatformScope(
+          platform: TargetPlatform.windows,
+          child: liquid_glass_menu_bar.EditNote(),
+        ),
+        const ['Mark reviewed', 'Clear review'],
       ),
     },
   ),

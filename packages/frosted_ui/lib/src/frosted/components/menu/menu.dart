@@ -388,6 +388,8 @@ class FrostedMenu<T> extends StatelessWidget {
   /// Opened with a key, the checked item has the focus, or the first. The arrow
   /// keys, Home, End and a typed letter move between the items, Enter or Space
   /// selects, and Escape closes the menu.
+  ///
+  /// A [RawOpener] round the control tells a screen reader if the menu is open.
   static Future<T?> show<T>(
     BuildContext context, {
     required List<FrostedMenuItem<T>> items,

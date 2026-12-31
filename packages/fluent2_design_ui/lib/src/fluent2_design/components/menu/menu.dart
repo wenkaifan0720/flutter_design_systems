@@ -112,6 +112,8 @@ class Fluent2Menu<T> extends StatefulWidget {
   ///
   /// [context] must belong to the button, as from a [Builder] around it, not to the page. [anchor] is another widget to
   /// open under, and [align] the edge to line up with.
+  ///
+  /// To tell a screen reader whether the menu is open, put a [RawOpener] round the button.
   static Future<T?> show<T>(
     BuildContext context, {
     required List<Fluent2MenuItem<T>> items,

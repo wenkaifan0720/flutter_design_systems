@@ -245,6 +245,9 @@ jobs:
       - name: No page logs an error
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
         run: node site/tool/preview_errors_test.mjs ${{ matrix.examples }}
+      - name: A menu is a menu for a screen reader
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
+        run: node site/tool/menu_roles_test.mjs ${{ matrix.examples }}
       - name: Stint takes a phone's browser little to draw
         if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
         run: node site/tool/drawing_cost_test.mjs ${{ matrix.examples }} ${{ github.event_name == 'schedule' && '--presets' || '' }}

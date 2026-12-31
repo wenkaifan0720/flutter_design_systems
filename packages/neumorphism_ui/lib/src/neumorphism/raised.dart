@@ -1616,6 +1616,8 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 /// [align] lines it up with the start, the middle or the end of [anchor], and [label] is its name for a screen reader.
 /// [style] overrides [NeumorphicThemeData.menuStyle].
 ///
+/// To tell a screen reader whether the menu is open, put a [RawOpener] round the button that opens it.
+///
 /// ```dart
 /// showNeumorphicMenu<String>(context, anchor: rect, items: const [NeumorphicMenuItem('copy', label: Text('Copy'))])
 /// ```
