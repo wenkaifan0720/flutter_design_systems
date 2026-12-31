@@ -58,7 +58,7 @@ void main() {
       trailing: [
         ExpressiveSwipeAction(
           label: Text(action),
-          icon: Icon(ExpressiveSymbols.archive),
+          icon: const Icon(ExpressiveSymbols.archive),
           onPressed: onAction,
         ),
       ],

@@ -56,7 +56,7 @@ void main() {
       trailing: [
         Fluent2SwipeAction(
           label: action,
-          icon: Icon(Fluent2Icons.archive),
+          icon: const Icon(Fluent2Icons.archive),
           onPressed: onAction,
         ),
       ],

@@ -58,7 +58,7 @@ void main() {
       trailing: [
         FrostedSwipeAction(
           label: Text(action),
-          icon: Icon(FrostedGlyphs.file),
+          icon: const Icon(FrostedGlyphs.file),
           onPressed: onAction,
         ),
       ],
