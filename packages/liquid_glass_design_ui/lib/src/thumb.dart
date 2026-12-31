@@ -1412,6 +1412,8 @@ class _GlassSliderState extends State<GlassSlider>
       pull: !enabled
           ? null
           : (r) => r
+              // A finger on the knob has it, wherever it goes: pulled up quickly, the page stays (Apple's, iOS 27.2). Beside the knob it scrolls.
+              ..atOnce = !bare
               ..leaves = false
               ..rest = _rests
               ..reach = ((event) {
@@ -2174,6 +2176,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
           pull: !enabled
               ? null
               : (r) => r
+                  ..atOnce = true
                   ..leaves = false
                   ..rest = _rests
                   ..reach = ((event) =>

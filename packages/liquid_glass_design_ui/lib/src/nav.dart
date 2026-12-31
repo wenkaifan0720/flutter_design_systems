@@ -386,8 +386,8 @@ class GlassSwipeRow extends StatefulWidget {
   }
 }
 
-// The open row of each list: while one is open, a finger that comes down on another row of the list closes it and does nothing else, as on
-// iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does).
+// The open row of each list: while one is open, a finger that comes down on another row of the list closes it. As a tap it does nothing else, as
+// on iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does); as a swipe it opens that row.
 final Expando<ValueNotifier<_GlassSwipeRowState?>> _openRows = Expando(
   'GlassSwipeRow open rows',
 );
@@ -645,7 +645,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       behavior: HitTestBehavior.translucent,
       // An app may take the row away under the finger, as a list that shows it is loading while it is pulled down.
       onPointerDown: (event) {
-        if (_other) return _list!.value!._controller.close();
+        if (_other) _list!.value!._controller.close();
         setState(() {
           _down = event.position;
           _held = true;
@@ -656,76 +656,74 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         });
         _measure();
       },
-      onPointerMove: (event) => !mounted || _other ? null : _moved(event),
+      onPointerMove: (event) => mounted ? _moved(event) : null,
       onPointerUp: (_) => _lift(true),
       onPointerCancel: (_) => _lift(false),
-      child: ValueListenableBuilder(
-        valueListenable: _list ?? _noList,
-        builder: (context, _, row) =>
-            IgnorePointer(ignoring: _other, child: row),
-        child: RawSwipeActions(
-          controller: _controller,
-          startActions: [for (final a in widget.startActions) raw(a, true)],
-          endActions: [for (final a in widget.endActions) raw(a, false)],
-          actionExtent: extent,
-          fullSwipe: widget.fullSwipe,
-          fullSwipeFraction: .75,
-          // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
-          openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
-          motion: _leaving ? _leave : _slide,
-          underlap: further,
-          onOpenChanged: (open) {
-            final list = _list;
-            if (open) {
-              if (!_staying) list?.value = this;
-            } else if (list?.value == this) {
-              list!.value = null;
+      child: RawSwipeActions(
+        controller: _controller,
+        startActions: [for (final a in widget.startActions) raw(a, true)],
+        endActions: [for (final a in widget.endActions) raw(a, false)],
+        actionExtent: extent,
+        fullSwipe: widget.fullSwipe,
+        fullSwipeFraction: .75,
+        // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
+        openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
+        motion: _leaving ? _leave : _slide,
+        underlap: further,
+        onOpenChanged: (open) {
+          final list = _list;
+          if (open) {
+            if (!_staying) list?.value = this;
+          } else if (list?.value == this) {
+            list!.value = null;
+          }
+          open ? _card.forward() : _card.reverse();
+          setState(() {
+            _open = open;
+            if (!open) _closing = true;
+          });
+          _note?.closing = !open;
+          if (!_staying) widget.onOpenChanged?.call(open);
+        },
+        actionBuilder: (context, action, details) {
+          final (glass, start) = action.data! as (GlassSwipeAction, bool);
+          if (details.index == 0) {
+            _arming(details.armed && glass.isDestructiveAction);
+            if (details.armed && glass.isDestructiveAction && _let) {
+              _gone(glass, details.reveal * details.count * extent);
             }
-            open ? _card.forward() : _card.reverse();
-            setState(() {
-              _open = open;
-              if (!open) _closing = true;
-            });
-            _note?.closing = !open;
-            if (!_staying) widget.onOpenChanged?.call(open);
-          },
-          actionBuilder: (context, action, details) {
-            final (glass, start) = action.data! as (GlassSwipeAction, bool);
-            if (details.index == 0) {
-              _arming(details.armed && glass.isDestructiveAction);
-              if (details.armed && glass.isDestructiveAction && _let) {
-                _gone(glass, details.reveal * details.count * extent);
-              }
-            }
-            return _Action(
-              row: this,
-              action: glass,
-              start: start,
-              details: details,
-              // A controller may open the side the last swipe didn't.
-              fit: start == _side
-                  ? fit
-                  : _ActionsFit(context, _of(start), _row),
-              calm: calm,
-              closing: _closing,
-              settling: _open && !_held,
-              tapped: details.index == _tapped,
-              taken: taken,
-              further: further,
-            );
-          },
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: _key,
-            child: Transform.translate(
-              offset: Offset(
-                _note?.aside == AxisDirection.left ? -further : further,
-                0,
-              ),
-              child: _Card(
-                card: _card,
-                brightness: widget.brightness,
+          }
+          return _Action(
+            row: this,
+            action: glass,
+            start: start,
+            details: details,
+            // A controller may open the side the last swipe didn't.
+            fit: start == _side ? fit : _ActionsFit(context, _of(start), _row),
+            calm: calm,
+            closing: _closing,
+            settling: _open && !_held,
+            tapped: details.index == _tapped,
+            taken: taken,
+            further: further,
+          );
+        },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _key,
+          child: Transform.translate(
+            offset: Offset(
+              _note?.aside == AxisDirection.left ? -further : further,
+              0,
+            ),
+            child: _Card(
+              card: _card,
+              brightness: widget.brightness,
+              child: ValueListenableBuilder(
+                valueListenable: _list ?? _noList,
+                builder: (context, _, row) =>
+                    IgnorePointer(ignoring: _other, child: row),
                 child: widget.child,
               ),
             ),

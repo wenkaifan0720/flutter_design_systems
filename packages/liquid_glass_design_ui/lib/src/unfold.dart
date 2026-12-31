@@ -18,6 +18,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTrigger;
 
 import 'bar.dart' show glassScreenText, inGlassBar;
+import 'beside_open.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'faint.dart';
@@ -1446,10 +1447,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: () => widget.onOpenChanged?.call(false),
+                  child: BesideOpen(
+                    onLeave: () => widget.onOpenChanged?.call(false),
                   ),
                 ),
                 // The glass is laid out where the safe area of its button starts.
