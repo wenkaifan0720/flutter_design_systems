@@ -302,6 +302,30 @@ void main() {
     expect(opened, ['Lima', 'Lima'], reason: 'a finger opens nothing');
   }, variant: all);
 
+  testWidgets(
+    "on a desktop a screen reader's press gives the list the keyboard, "
+    'a finger does not',
+    (t) async {
+      final reader = t.ensureSemantics();
+      await t.pumpWidget(const _List());
+      t.semantics.tap(find.semantics.byLabel('Lisbon'));
+      await t.pumpAndSettle();
+      expect(list(t).selected, {'Lisbon'});
+      await key(t, LogicalKeyboardKey.arrowDown);
+      expect(list(t).selected, {'Oslo'});
+
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(const _List());
+      await t.tap(find.text('Lima'));
+      await t.pumpAndSettle();
+      expect(list(t).selected, {'Lima'});
+      await key(t, LogicalKeyboardKey.arrowDown);
+      expect(list(t).selected, {'Lima'});
+      reader.dispose();
+    },
+    variant: TargetPlatformVariant.desktop(),
+  );
+
   testWidgets('a field in a row keeps its letters and arrows', (t) async {
     await t.pumpWidget(const _List(selected: {'Lima'}, field: true));
     await t.tap(find.byType(RawTextField).at(3));
