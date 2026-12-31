@@ -319,7 +319,7 @@ jobs:
     needs: changes
     if: needs.changes.outputs.stint != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 80
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:

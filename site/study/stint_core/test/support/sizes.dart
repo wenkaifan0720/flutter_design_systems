@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart'
     show RawBoard, RawDateField, RawDateTimeField, RawTimeField;
 
 import 'screen.dart';
+import 'walk.dart' show pageFaults;
 
 /// Words on a page in one size, as they are drawn.
 class DrawnWords {
@@ -261,6 +262,7 @@ class DrawnPage {
                 data.flagsCollection.isTextField)
           placeOf(node),
     ];
+    final scrolls = <SemanticsNode, bool>{};
     // Whether the edge at [x], [y] is of something beside the row [box].
     bool others(Rect box, double x, double y) => [
       ...pressed,
@@ -285,7 +287,7 @@ class DrawnPage {
       }
       // What scrolls is not at rest under a bar that floats, and may get fainter
       // there.
-      if (_scrolls(node) &&
+      if (_scrolls(node, scrolls) &&
           box.bottom > window.bottom - _roomAtFoot(under.first)) {
         continue;
       }
@@ -370,7 +372,7 @@ class DrawnPage {
                   SemanticsRole.menuItemRadio,
                 }.contains(data.role),
             grows: data.flagsCollection.isMultiline,
-            floats: !_scrolls(node),
+            floats: !_scrolls(node, scrolls),
             isField: field,
           ),
         );
@@ -481,7 +483,18 @@ final _parts = RegExp(
   r'Dropdown|Link|Toggle|Stepper|Composer|Slider|Radio|Tag|Tabs?)$',
 );
 
-String _nameOf(Widget widget) => '${widget.runtimeType}'.split('<').first;
+// Every word asks for the names of all that is over it: a type is asked once.
+final _namesOf = <Type, String>{};
+String _nameOf(Widget widget) =>
+    _namesOf[widget.runtimeType] ??= '${widget.runtimeType}'.split('<').first;
+
+final _isPart = <String, bool>{};
+bool _partOf(String name) => _isPart[name] ??= _parts.hasMatch(name);
+
+final _isGroup = <String, bool>{};
+bool _groupOf(String name) => _isGroup[name] ??=
+    _partOf(name) ||
+    name.contains(RegExp('Row|Card|Section|Toast|Bar|Bubble|Head'));
 
 String _kindOf(Element element) {
   var kind = '';
@@ -492,7 +505,7 @@ String _kindOf(Element element) {
         name.startsWith('Stint') ||
         name.startsWith('Focus') ||
         name.contains('Semantics') ||
-        !_parts.hasMatch(name)) {
+        !_partOf(name)) {
       return true;
     }
     kind = name;
@@ -515,12 +528,12 @@ Element? _above(Element element, Set<String> names) {
 Rect _placed(RenderBox box) =>
     MatrixUtils.transformRect(box.getTransformTo(null), Offset.zero & box.size);
 
-// Whether [node] is in something that scrolls.
-bool _scrolls(SemanticsNode node) {
-  for (SemanticsNode? up = node.parent; up != null; up = up.parent) {
-    if (up.getSemanticsData().scrollPosition != null) return true;
-  }
-  return false;
+// Whether [node] is in something that scrolls, asked once of each node of a page.
+bool _scrolls(SemanticsNode node, Map<SemanticsNode, bool> asked) {
+  final up = node.parent;
+  if (up == null) return false;
+  return asked[node] ??=
+      up.getSemanticsData().scrollPosition != null || _scrolls(up, asked);
 }
 
 // How much of a page's foot the look keeps for a bar that floats over it.
@@ -564,10 +577,7 @@ List<DrawnWords> wordsOn(WidgetTester tester, List<Rect> signs) {
     final part = <String>[];
     element.visitAncestorElements((up) {
       final name = _nameOf(up.widget);
-      if (_parts.hasMatch(name) ||
-          name.contains(RegExp('Row|Card|Section|Toast|Bar|Bubble|Head'))) {
-        if (!part.contains(name)) part.add(name);
-      }
+      if (_groupOf(name) && !part.contains(name)) part.add(name);
       return part.length < 6;
     });
     all.add(
@@ -720,6 +730,7 @@ void checkSizes(
             'page=$query',
             width: width,
             height: height,
+            step: 300,
             repository: empty
                 ? StintRepository(clock: () => studyMorning, empty: true)
                 : null,
@@ -733,9 +744,11 @@ void checkSizes(
               there = false;
               break;
             }
-            await press(tester, label);
+            await press(tester, label, step: 300);
           }
           if (!there) continue;
+          // A task's page turns once it has its words.
+          await settle(tester, 300, 100);
           final page = await DrawnPage.of(tester, soft: soft);
           final at = '$name${empty ? ', with nothing in it' : ''}';
           for (final fault in [
@@ -744,6 +757,22 @@ void checkSizes(
             ..._starts(page),
             ..._edges(page),
             ..._notice(tester, page, w),
+            ...pageFaults(
+              tester,
+              language: StintLanguage.en,
+              width: width,
+              counts: const {'today', 'time', 'report'}.contains(query),
+              place:
+                  presses.isEmpty &&
+                  const {
+                    'today',
+                    'tasks',
+                    'projects',
+                    'chats',
+                    'time',
+                    'settings',
+                  }.contains(query),
+            ),
             if (roles != null) ..._strays(page, roles(width)),
           ]) {
             final why = unless.keys.where(fault.contains);

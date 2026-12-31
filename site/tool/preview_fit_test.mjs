@@ -21,12 +21,14 @@
 //   --widths 1440,1280,1024,phone   the windows; by default "one", each example in its tightest: the shortest frame, and of
 //                                   those the narrowest. Run all four by hand before a release of the site.
 //   --out report.json               every example with what was measured and how long it took
+//   --slow 6                        a computer six times slower (Chrome's own throttling), to find a wait that is too short
 import fs from 'node:fs';
-import {buildOf, errorsOf, examplesOf, lookData, manifests, start} from './browser_check.mjs';
+import {buildOf, errorsOf, examplesOf, lookData, manifests, PATIENCE_MS, start} from './browser_check.mjs';
 
 const {args, asked, base, browser, each, end, fault, looks} = await start({
   widths: {type: 'string', default: 'one'},
   out: {type: 'string'},
+  slow: {type: 'string'},
 });
 
 // The windows the frames are read in: three desktops' and a phone's.
@@ -42,13 +44,14 @@ const PADDING = 20;
 const TALL = 1400;
 // The window a filling example's nodes are compared against.
 const ROOMY = 900;
-const LOAD_MS = 60000;
 // An example has settled when no file is on its way and it has kept its size this long.
 const STILL_MS = 250;
-// A part has opened when it shows itself within this time: a hover card or a tooltip waits 700 ms.
+// A part that shows nothing after this time is tried another way, if there is one: a hover card or a tooltip waits 700 ms.
 const OPEN_MS = 1500;
 // What a resting finger opens takes longer.
 const HOLD_MS = 4000;
+// What still moves after this time turns without an end.
+const TURNS_MS = 3000;
 // Room kept below an opened part, past what changed on screen.
 const OPEN_MARGIN = 12;
 const MOST_PROGRAMS = 60;
@@ -86,7 +89,7 @@ async function readFrames(page, look, others = []) {
     for (const [i, chosen] of [look, ...others].entries()) {
       if (i) await tab.selectOption('#look', chosen);
       await tab.waitForFunction(look => document.querySelector('#specimens').getAttribute('aria-busy') !== 'true' &&
-        document.querySelector('.example iframe')?.src.includes(`#/${look}/`), chosen, {timeout: LOAD_MS});
+        document.querySelector('.example iframe')?.src.includes(`#/${look}/`), chosen);
       for (const name of windows) {
         await tab.setViewportSize(WINDOWS[name]);
         read[i][name] = await framesOn(tab);
@@ -139,11 +142,12 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
   const url = exampleUrl(item, top), build = url.split('#')[0];
   const move = to => tab.evaluate(hash => { location.hash = hash; }, to);
   const specimen = `[flt-semantics-identifier="specimen-${look}-${page}/${example}"]`;
-  await tab.setViewportSize({width, height});
+  at.turns = false;
   // A toast is the app's, not its example's, and would stand over the next one.
   if (at.opened === 'toast') at.build = null;
   if (at.build !== build) {
     await tab.goto('about:blank');
+    await tab.setViewportSize({width, height});
     await tab.goto(url);
     at.build = build;
     at.opened = null;
@@ -151,16 +155,20 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
     // The field is left first: Flutter's cursor may blink once more in one that goes while it has the focus, and throw.
     await tab.evaluate(() => new Promise(done => {
       document.activeElement?.blur();
-      requestAnimationFrame(() => requestAnimationFrame(done));
+      checkFrame(() => checkFrame(done));
     }));
     if (anew || at.opened) {
       at.opened = null;
       await move(`/${look}/none`);
-      await tab.waitForFunction(() => !document.querySelector('[flt-semantics-identifier^="specimen-"]'), null, {timeout: LOAD_MS});
+      // An open dialog hides its example, too: gone it is once the empty page is there.
+      await tab.waitForFunction(() => document.querySelector('flutter-view').textContent.includes('Example not found') ||
+        document.querySelector('flutter-view [aria-label*="Example not found"]'));
     }
+    // Only now, as a menu that stands open closes when its window changes.
+    await tab.setViewportSize({width, height});
     await move(url.split('#')[1]);
   }
-  await tab.waitForSelector(specimen, {state: 'attached', timeout: LOAD_MS});
+  await tab.waitForSelector(specimen, {state: 'attached'});
   let size;
   for (const until = Date.now() + 6000; Date.now() < until;) {
     size = await tab.evaluate(([s, still]) => new Promise(done => {
@@ -170,9 +178,9 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
         const size = box && box.width + ' ' + box.height;
         if (size !== last) [last, since] = [size, now];
         if (now - since >= still || now - since < 0) done(box ? [box.width, box.height] : null);
-        else requestAnimationFrame(look);
+        else checkFrame(look);
       };
-      requestAnimationFrame(look);
+      checkFrame(look);
     }), [specimen, STILL_MS]);
     if (!at.loading.size) break;
   }
@@ -275,11 +283,31 @@ function changed(decoder, a, b) {
   }, [a.toString('base64'), b.toString('base64')]);
 }
 
-// A picture of the screen once two in a row are the same.
-async function stillShot(tab) {
+// Waits until the app has drawn its last frame, and calls [seen] after each one on the way. No pause would do: one frame can take
+// a slow computer seconds, as what opens needs its shaders, and it would be measured on its way. What still moves after TURNS_MS
+// and forty frames turns without an end, and is not waited for again.
+async function atRest(at, seen = () => {}) {
+  for (let from, began = Date.now(); !at.turns;) {
+    const [rests, drawn] = await at.tab.evaluate(() => new Promise(done => {
+      const {drawn} = flutterFrames;
+      checkFrame(() => checkFrame(() => done([!flutterFrames.waiting && flutterFrames.drawn === drawn, flutterFrames.drawn])));
+    }));
+    await seen();
+    if (rests) return;
+    from ??= drawn;
+    const waited = Date.now() - began;
+    at.turns = drawn - from > 40 && waited > TURNS_MS || waited > PATIENCE_MS;
+  }
+}
+
+// A picture of the screen while nothing moves, once two in a row are the same.
+async function stillShot(at) {
+  const {tab} = at;
+  await atRest(at);
   let shot = await tab.screenshot();
   for (let i = 0; i < 20; i++) {
     await tab.waitForTimeout(150);
+    await atRest(at);
     const next = await tab.screenshot();
     if (next.equals(shot)) break;
     shot = next;
@@ -295,7 +323,7 @@ async function open(at, item, width, height, top) {
   // With its semantics on, the app focuses its first control as it starts, as a screen reader moves into a page: a
   // field that suggests on focus then stands open. Closed first, as a reader finds it.
   await tab.evaluate(() => document.activeElement?.blur());
-  const still = await stillShot(tab);
+  const still = await stillShot(at);
   const trigger = await tab.evaluate(([s, selector, opener]) => {
     const nodes = [...document.querySelector(s).querySelectorAll(selector)]
       .filter(n => n.getBoundingClientRect().width && n.getBoundingClientRect().height);
@@ -318,18 +346,40 @@ async function open(at, item, width, height, top) {
     one.bottom > trigger.around.bottom + 2 || one.right > trigger.around.right + 2;
   const before = await screenNodes(tab);
   const news = async () => added(before, await screenNodes(tab));
-  // Whether something opens within [ms].
+  // What opened, once it stands, and as it was last seen past its example.
+  let held = [];
+  const settle = async now => {
+    held = now;
+    await atRest(at, async () => {
+      const next = await news();
+      if (next.some(beyond)) held = next;
+    });
+  };
+  // Whether something opens within [ms], and within forty frames: a slow computer takes seconds to draw them.
   const opens = async (ms = OPEN_MS) => {
-    for (const until = Date.now() + ms; Date.now() < until; await tab.waitForTimeout(80)) if ((await news()).some(beyond)) return true;
+    let drawn = false;
+    tab.evaluate(() => new Promise(done => {
+      let left = 40;
+      const next = () => left-- ? checkFrame(next) : done();
+      next();
+    })).catch(() => {}).then(() => { drawn = true; });
+    for (const until = Date.now() + ms; Date.now() < until || !drawn; await tab.waitForTimeout(80)) {
+      const now = await news();
+      if (!now.some(beyond)) continue;
+      await settle(now);
+      return true;
+    }
     return false;
   };
   at.opened = item.page;
+  // The app may have prepared its shaders until now, which is none of what opens.
+  at.turns = false;
   if (item.opens === 'hover') await tab.mouse.move(trigger.x, trigger.y);
   else await tab.mouse.click(trigger.x, trigger.y);
   // What changed on screen, unless a dimming layer changed all of it. A tooltip has no node: it is seen only here.
   let box, past;
   const look = async () => {
-    const seen = await changed(decoder, still, await stillShot(tab));
+    const seen = await changed(decoder, still, await stillShot(at));
     box = seen && !seen.whole ? seen : null;
     past = !!box && beyond(box);
   };
@@ -345,13 +395,23 @@ async function open(at, item, width, height, top) {
   if (!there && trigger.field) {
     if (item.openText) await tab.keyboard.type(item.openText);
     else await tab.keyboard.press('ArrowDown');
-    await opens();
+    there = await opens();
     await look();
   }
-  const opened = await news();
+  // In its tightest window it has to open, however long that takes.
+  for (const until = Date.now() + PATIENCE_MS; item.tightest && !there && !past && Date.now() < until;) {
+    there = await opens();
+    await look();
+  }
+  await atRest(at);
+  const late = await news();
+  // A toast can have gone again on a slow computer, and counts as it was last seen. A sheet that now stands within its example
+  // has not gone: it was last seen past it on its way in.
+  const gone = !late.some(n => held.some(m => m.key === n.key && !m.key.endsWith(':') && beyond(m)));
+  const opened = held.length && gone && !late.some(beyond) ? held : late;
   await tab.mouse.up();
   await tab.mouse.move(0, 0);
-  return {opened, box, any: past || opened.some(beyond)};
+  return {opened, box, any: there || past || opened.some(beyond)};
 }
 
 // What a frame cuts of [item]'s opened part, and the height its frame needs to show it with the example at the top.
@@ -439,23 +499,51 @@ for (const look of looks) {
   }
 }
 
+// As a popup goes, the browser can give the app the focus back in the same frame. Flutter then throws while it looks for the
+// first control (flutter/flutter#194056), once in some hundred examples. A fault of ours throws every time.
+const FOCUS_LOST = /^console error: (Null check operator used on a null value|\s+at )/;
+let twice = 0;
+
 const report = [];
 await each(items, async (item, at) => {
   const where = `${item.look} ${item.page}/${item.example} ${item.width}${item.js ? ', in JavaScript' : ''}`;
   const began = Date.now();
-  const {found, wrong} = await check(at, item).catch(error => {
+  const checked = async item => {
+    const {found, wrong} = await check(at, item).catch(error => {
+      at.build = null;
+      return {found: {}, wrong: [String(error.message ?? error).split('\n')[0]]};
+    });
+    return {found, wrong: [...wrong, ...at.logged.splice(0)]};
+  };
+  let {found, wrong} = await checked(item);
+  if (wrong.length && wrong.every(what => FOCUS_LOST.test(what))) {
+    twice++;
+    console.log(`AGAIN ${where}: ${wrong[0]}`);
+    // It may come from the example before, as that one is left: both once more, in a fresh page.
     at.build = null;
-    return {found: {}, wrong: [String(error.message ?? error).split('\n')[0]]};
-  });
-  wrong.push(...at.logged.splice(0));
+    const before = at.before ? (await checked(at.before)).wrong : [];
+    ({found, wrong} = await checked(item));
+    wrong.unshift(...before);
+  }
+  at.before = item;
   report.push({...item, ...found, ms: Date.now() - began});
   for (const what of wrong) fault(where, what);
 }, async () => {
   const tab = await browser.newPage({viewport: {width: 390, height: TALL}});
-  tab.setDefaultTimeout(LOAD_MS);
   await tab.addInitScript(() => {
     // Flutter then falls back to the JavaScript build.
     if (new URLSearchParams(location.search).has('js')) WebAssembly.validate = () => false;
+    // Flutter asks for a frame as long as anything moves; the check's own are not counted.
+    window.flutterFrames = {waiting: 0, drawn: 0};
+    window.checkFrame = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = draw => {
+      flutterFrames.waiting++;
+      return checkFrame(now => {
+        flutterFrames.waiting--;
+        flutterFrames.drawn++;
+        draw(now);
+      });
+    };
     window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
     WebGL2RenderingContext.prototype.linkProgram = function (program) {
@@ -463,10 +551,11 @@ await each(items, async (item, at) => {
       return link.call(this, program);
     };
   });
+  if (args.slow) await (await tab.context().newCDPSession(tab)).send('Emulation.setCPUThrottlingRate', {rate: Number(args.slow)});
   const loading = new Set();
   tab.on('request', request => loading.add(request));
   for (const over of ['requestfinished', 'requestfailed']) tab.on(over, request => loading.delete(request));
   return {tab, loading, logged: errorsOf(tab), decoder: await browser.newPage()};
 });
 if (args.out) fs.writeFileSync(args.out, JSON.stringify(report, null, 1));
-await end(`${items.length} examples`);
+await end(`${items.length} examples, ${twice || 'none'} opened a second time for Flutter's focus error`);

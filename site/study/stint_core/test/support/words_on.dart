@@ -23,7 +23,7 @@ Map<String, List<Thing>> wordsOn(WidgetTester tester, {bool all = false}) {
       box.getTransformTo(null),
       Offset.zero & box.size,
     );
-    if (all || shown.overlaps(place)) {
+    if (all || !shown.isEmpty && shown.overlaps(place)) {
       (found[said] ??= []).add((place, element, list));
     }
   }
@@ -33,7 +33,14 @@ Map<String, List<Thing>> wordsOn(WidgetTester tester, {bool all = false}) {
       return;
     }
     if (element is RenderObjectElement) {
-      switch (element.renderObject) {
+      final part = element.renderObject, over = part.parent;
+      // A pane that comes is there before it is seen.
+      if (over?.describeApproximatePaintClip(part) case final clip?) {
+        shown = shown.intersect(
+          MatrixUtils.transformRect(over!.getTransformTo(null), clip),
+        );
+      }
+      switch (part) {
         case final RenderAbstractViewport view:
           final box = view as RenderBox;
           if (!box.hasSize) return;

@@ -59,19 +59,22 @@ If a page can't be said with the kit, add a member with a default that leaves th
 
 ## What to check
 
-| Test | What it asks |
+An edition's `test/stint_test.dart` runs these one after the other.
+
+| Check | What it asks |
 | --- | --- |
-| `crew_test.dart` with [`checkCrew`](test/support/crew.dart) | Questions, chats, projects and the board, by hand, by key and by screen reader; every page in every language and at 200% text |
-| `pages_test.dart` with [`checkPages`](test/support/pages.dart) | The timer, the plan, the time sheet, a task, the filters, Settings and the tour; every page with nothing in it, and when it can't be read |
+| `walk_checks.dart` with [`checkWalk`](test/support/walk.dart) | Every page and what opens over it, once: nothing overflows, no word breaks, no figure is cut, nothing is in English in another language, every control answers at its middle, and what can be pressed is still there in large letters. Windows, text sizes, languages, light and dark, density, styles and palettes are dealt out, so that any two of them come together |
+| `crew_checks.dart` with [`checkCrew`](test/support/crew.dart) | Questions, chats, projects and the board, by hand, by key and by screen reader |
+| `pages_checks.dart` with [`checkPages`](test/support/pages.dart) | The timer, the plan, the time sheet, a task, the filters, Settings and the tour; and a page that can't be read |
 | the same file: [`checkFieldEdges`](test/support/field_edges.dart) | The field of a talk, of a project's room and of a task's comments is painted from one edge of what is said over it to the other, within a point. `fieldInset` holds the widths at which a look's stands further in, by how much, and why; `fieldGlow` how far a light round it shines past those edges |
 | the same file: [`checkSizes`](test/support/sizes.dart) | On every page and in every state one can reach: a key in a line of words has the size of the words; in one row all keys have one height, and so have all keys of one kind on a page; lists in one column share their edges, marks on one line and words on another; words under each other begin on one line to within half a point, or clearly on two; a notice is no wider than its words need, stands in the middle of the page and lies over no key. `sizesUnless` holds what a look does otherwise on purpose: a piece of the line that says it, and the reason. `roles` may give the look's own table of sizes: then every word on a page has one of them. With `--dart-define=SHEET=<folder>` it writes down every word with its size, weight and line, every key with its height and every row with its edges, a file for each width |
 | the same file: [`checkColumns`](test/support/columns.dart) | In a window 1440, 1920 and 2560 wide the head of a page and what stands under it are one column; a talk and its field begin and end where the head does, and no page is left at the window's start. What a key at the end of a page opens ends where the key does. `columnsUnless` holds the exceptions, `fold` names the key that folds the side list |
 | the same file: [`checkSwitches`](test/support/switches.dart) | A switch between the views of a page changes what stands under it and nothing else, in every frame. `switchesUnless` holds the exceptions |
 | the same file: [`checkEscape`](test/support/turns.dart) | A task opened with the mouse closes with Escape, wherever the focus stands |
 | the same file: [`checkTurns`](test/support/turns.dart) | A task, a chat or a project opened from any page, closed again, and a place chosen while one is open: in every frame only the page one leaves and the page one goes to are drawn. `turnsUnless` holds the exceptions |
-| `resize_test.dart` | A window that changes comes to rest |
-| `look_test.dart` | What is this look's own: every page fits in each of its styles, and the one or two rules its idea stands on |
+| `resize_checks.dart` | A window that changes comes to rest |
+| `look_checks.dart` | What is this look's own: the one or two rules its idea stands on |
 
-The first two find everything by what a screen reader hears, so they are the same in every look. Add the look to [`sharedPages`](../../examples/test/shared_pages.dart) too: the site's own checks of all editions read there how its pages are laid out. A look that frames things also registers [`checkContainers`](test/support/containers.dart), which finds a frame in a frame.
+These find everything by what a screen reader hears, so they are the same in every look. Give the look a line in [`stint_times.txt`](../../tool/stint_times.txt) too: `stint_gate.sh` runs what is written there. A look that frames things also registers [`checkContainers`](test/support/containers.dart), which finds a frame in a frame.
 
 Then look at it, in the browser, in both themes: is the first thing on each page the thing to do? Do edges line up? Is anything drawn twice, cut off, or there only to be shown?

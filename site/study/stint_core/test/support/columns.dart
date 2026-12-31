@@ -297,43 +297,57 @@ void checkColumns(
     expect(faults, isEmpty, reason: faults.join('\n'));
   }, variant: deviceAt(2560));
 
-  for (final (width, folded) in [
-    (2560.0, false),
-    (1920.0, false),
-    (1440.0, false),
-    if (fold != null) (2560.0, true),
-  ]) {
-    testWidgets('head and content share a column at ${width.round()}'
-        '${folded ? ', the side list folded' : ''}', (tester) async {
-      final faults = <String, List<String>>{};
-      await mouseOn(tester, width);
-      for (final (name, query, presses) in statesOf(w)) {
-        if (presses.isNotEmpty && (width < 2000 || folded)) continue;
-        if (width < 1500 && !query.startsWith('chat')) continue;
-        await studio.open(tester, 'page=$query', width: width, height: 1100);
-        if (folded) await press(tester, fold!);
-        var there = true;
-        for (final label in presses) {
-          if (control(label).evaluate().isEmpty) {
-            there = false;
-            break;
-          }
-          await press(tester, label);
-        }
-        if (!there) continue;
+  testWidgets('head and content share a column in wide windows', (
+    tester,
+  ) async {
+    final faults = <String, List<String>>{};
+    await mouseOn(tester, 2560);
+    for (final (name, query, presses) in statesOf(w)) {
+      void look(String where) {
         for (final fault in columnFaults(tester)) {
           if (unless.keys.any(fault.contains)) continue;
-          (faults[fault] ??= []).add(name);
+          (faults[fault] ??= []).add('$name$where');
         }
       }
-      expect(
-        faults,
-        isEmpty,
-        reason: [
-          for (final MapEntry(key: fault, value: states) in faults.entries)
-            '$fault (${states.join('; ')})',
-        ].join('\n'),
+
+      await studio.open(
+        tester,
+        'page=$query',
+        width: 2560,
+        height: 1100,
+        step: 300,
       );
-    }, variant: deviceAt(width));
-  }
+      var there = true;
+      for (final label in presses) {
+        if (control(label).evaluate().isEmpty) {
+          there = false;
+          break;
+        }
+        await press(tester, label, step: 300);
+      }
+      if (!there) continue;
+      look(' at 2560');
+      if (presses.isNotEmpty) continue;
+      // The same page, its window made narrower, and its side list folded.
+      for (final width in [1920.0, if (query.startsWith('chat')) 1440.0]) {
+        studio.resize(tester, width, 1100);
+        await settle(tester, 900, 300);
+        look(' at ${width.round()}');
+      }
+      if (fold != null) {
+        studio.resize(tester, 2560, 1100);
+        await settle(tester, 900, 300);
+        await press(tester, fold, step: 300);
+        look(' at 2560, the side list folded');
+      }
+    }
+    expect(
+      faults,
+      isEmpty,
+      reason: [
+        for (final MapEntry(key: fault, value: states) in faults.entries)
+          '$fault (${states.join('; ')})',
+      ].join('\n'),
+    );
+  }, variant: deviceAt(2560));
 }
