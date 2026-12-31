@@ -55,7 +55,7 @@
 - **New: an index of letters at the side of a long list**, as beside an iPhone's contacts. Give the sections of a `GlassList` an `indexLabel`, or put
   a `GlassListIndex` round a `CustomScrollView` whose `GlassSliverListSection`s have one. A touch on a letter shows its section at once, however far
   away, and a finger that slides along the letters goes from section to section. It stands above the keyboard, a screen reader steps through it,
-  and with a Mac's sizes there is none, as on a Mac.
+  and with a Mac's sizes there is none, as on a Mac. On an iPad the letters stand as far apart as on Apple's.
 - **A `GlassNavigationBar` with `large: true` shows its small title as soon as the page stands under the small bar**, as Apple's: 10 points
   sooner on a phone. A page that came to rest there kept the large title over the Back button. The two titles also fade as Apple's do, the large
   one twice as fast as before.
