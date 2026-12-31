@@ -304,6 +304,9 @@ jobs:
       - name: Build the example
         working-directory: packages/liquid_glass_design_ui/example
         run: flutter build web --wasm --no-web-resources-cdn
+      - name: An app's widget tests in Chrome start and end
+        working-directory: packages/liquid_glass_design_ui
+        run: flutter test --platform chrome test/browser_test.dart
       - name: Install the browser
         run: |
           npm --prefix site/tool install --no-audit --no-fund
