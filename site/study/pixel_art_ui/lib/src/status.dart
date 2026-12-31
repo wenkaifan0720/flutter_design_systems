@@ -207,14 +207,27 @@ class _Timer extends StatelessWidget {
 
   /// How wide it is with the words it has in [room], all or some of them.
   static double widthOf(BuildContext context, _Room room) =>
-      _wordsOf(context, _wordsIn(room)) +
+      _wordsOf(context, room) +
       widthOfTimer(context, context.px.textTheme.headline) +
       context.grid.art(16 + 18 + 4 + 18);
 
-  static int _wordsIn(_Room room) => room == _Room.all ? 156 : 100;
-
-  static double _wordsOf(BuildContext context, int art) =>
-      context.grid.art((art * context.readersSize).round());
+  // What is spent of an estimate takes more room in Spanish than in English.
+  static double _wordsOf(BuildContext context, _Room room) {
+    final grid = context.grid, c = context.crew.c;
+    final all = room == _Room.all;
+    final least = grid.art(((all ? 156 : 100) * context.readersSize).round());
+    final now = all ? c.estimateAt(c.repository.now()) : null;
+    if (now == null) return least;
+    final said = c.words.spentOfEstimate(now.spent, now.estimate);
+    return math.max(
+      least,
+      grid.ceilExtent(
+        widthOfAll(context, [
+          TextSpan(text: said),
+        ], context.kit.text(context).quiet),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -355,10 +368,10 @@ class _Timer extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox(
-          width: _wordsOf(context, _wordsIn(room)),
-          child: spent(
-            (bar, said) => Column(
+        spent(
+          (bar, said) => SizedBox(
+            width: _wordsOf(context, room),
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _set(name, text.row, lines: 1),
