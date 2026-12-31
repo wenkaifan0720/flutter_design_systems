@@ -6,6 +6,5 @@
     "barrierDismissible",
     "isAlert",
     "semanticLabel"
-  ],
-  "keyboardNote": "Escape closes the dialog, and the focus returns to the button that opened it."
+  ]
 }

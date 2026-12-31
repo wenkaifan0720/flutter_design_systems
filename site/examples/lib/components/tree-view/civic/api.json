@@ -6,6 +6,5 @@
     "iconOf",
     "onActivate",
     "semanticLabel"
-  ],
-  "keyboardNote": "The up and down arrows move between branches; right opens a branch and left closes it or goes to its parent."
+  ]
 }

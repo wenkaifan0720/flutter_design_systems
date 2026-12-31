@@ -5,5 +5,5 @@
     "value",
     "onChanged"
   ],
-  "keyboardNote": "Focus the time field and press Up or Down to step by 15 minutes."
+  "keyboardNote": "Up and Down change the time by 15 minutes."
 }

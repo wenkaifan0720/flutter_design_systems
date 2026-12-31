@@ -7,5 +7,5 @@
     "semanticLabel",
     "style"
   ],
-  "keyboardNote": "`HologramSkeleton.text` stands for a line of words and `HologramSkeleton.circle` for an avatar."
+  "keyboardNote": "`HologramSkeleton.text` is for a line of text and `HologramSkeleton.circle` for an avatar."
 }

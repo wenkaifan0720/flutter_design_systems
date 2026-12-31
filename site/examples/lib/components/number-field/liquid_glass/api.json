@@ -1,6 +1,6 @@
 {
   "widget": "GlassNumberField",
-  "keyboardNote": "The field is the one Tab stop: Up and Down step it, and Enter takes a number that is typed. The stepper beside it is for a finger or a mouse.",
+  "keyboardNote": "Type in the field, or use the stepper beside it with a finger or a mouse. Only the field is a Tab stop.",
   "parameters": [
     "value",
     "onChanged",

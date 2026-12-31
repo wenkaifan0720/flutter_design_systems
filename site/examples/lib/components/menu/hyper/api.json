@@ -5,6 +5,5 @@
     "builder",
     "semanticLabel",
     "style"
-  ],
-  "keyboardNote": "The button turns into its menu and back. Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu."
+  ]
 }

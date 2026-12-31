@@ -1,11 +1,12 @@
 // Adjust in a browser, on the built site: a slider starts from its style's own value, reaches the running app in place, stands
-// in the address, and is there again after a reload and after another look. How to run it is in browser_check.mjs.
+// in the address, and is there again after a reload and after another look. What a preset's page says it changes is what
+// Adjust shows on it. How to run it is in browser_check.mjs; with --looks it checks the presets' pages of these alone.
 import {strict as assert} from 'node:assert';
-import {start} from './browser_check.mjs';
+import {lookData, start} from './browser_check.mjs';
 
-const {base, browser, each, end, fault} = await start();
+const {args, base, browser, each, end, fault, looks} = await start();
 const checks = [];
-const check = (...what) => checks.push(what);
+const check = (...what) => { if (!args.looks) checks.push(what); };
 
 async function run([name, url, options, act]) {
   const context = await browser.newContext({viewport: {width: 1440, height: 1000}, ...options});
@@ -274,5 +275,68 @@ check('A preset’s page: what is changed goes along to Stint', 'presets/minimal
   assert.equal(adjusted(page), null);
 });
 
+check('What a style alone has is said, and nothing is marked until a reader chooses', 'presets/appliance/toy/', {}, async page => {
+  const own = id => page.locator('#adjust .adjust-row:has([data-setting="' + id + '"]) .adjust-value').textContent();
+  const marked = page.locator('#adjust [data-setting="surface"] [aria-checked="true"]');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="surface"]'));
+  assert.equal(await own('surface'), 'Stippled');
+  assert.equal(await marked.count(), 0);
+  await page.click('#adjust [data-value="grain"]');
+  assert.equal(await marked.textContent(), 'Grain');
+  assert.equal(await own('surface'), '');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('adjust') === 'surface-grain');
+  await page.click('.adjust-reset');
+  assert.equal(await own('surface'), 'Stippled');
+  assert.equal(await marked.count(), 0);
+  // On a slider it lies between two stops, and an arrow leads to the next.
+  await page.goto(base + 'presets/gloss/grand_piano/');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shine"]'));
+  for (const [key, to] of [['ArrowRight', 'Candy'], ['ArrowLeft', 'Glossy']]) {
+    assert.deepEqual([await words(page, 'shine'), await slider(page, 'shine').inputValue()], ['Lacquer', '2.5']);
+    await press(page, 'shine', key);
+    assert.equal(await words(page, 'shine'), to);
+    await page.click('.adjust-reset');
+  }
+});
+
+// The rows of a preset's table that Adjust has a setting for: [name, what the table says, what Adjust shows].
+const compared = page => page.evaluate(() => {
+  const said = new Map([...document.querySelectorAll('.preset-about dl > div')]
+    .map(row => [row.querySelector('dt').textContent.toLowerCase(), row.querySelector('dd').lastChild.textContent.trim()]));
+  return [...document.querySelectorAll('#adjust .adjust-row')].filter(row => !row.hidden).map(row => {
+    const name = row.querySelector('span').textContent;
+    const pressed = row.querySelector('.toggle')?.getAttribute('aria-pressed');
+    const shown = pressed ? (pressed === 'true' ? 'On' : 'Off') :
+      [row.querySelector('.adjust-value')?.textContent, row.querySelector('[aria-checked=true]')?.textContent].filter(Boolean).join(' and ');
+    return [name, said.get(name.toLowerCase()), shown];
+  }).filter(([, table]) => table !== undefined);
+});
+let rows = 0;
+for (const look of looks) {
+  const presets = Object.keys(lookData[look].styles ?? {}).map(style => 'presets/' + look + '/' + style + '/');
+  checks.push(['A preset’s page of ' + look + ': what it changes is what Adjust shows', 'presets/', {}, async page => {
+    await page.route(/\/examples(-wasm)?\//, route => route.abort());
+    const wrong = [];
+    for (const preset of presets) {
+      await page.goto(base + preset);
+      if (!await page.locator('#adjust').count()) continue;
+      await page.waitForFunction(() => document.querySelector('#adjust [data-setting]'));
+      for (const mode of ['day', 'night']) {
+        const light = page.locator('.light-switch [data-value="' + mode + '"]');
+        if (await light.count()) await light.click();
+        const read = await compared(page);
+        rows += read.length;
+        for (const [name, table, shown] of read) {
+          // What is so in dark mode alone, as a tube's glow, isn't compared in light mode.
+          if (table.endsWith(' in dark mode') && mode === 'day') continue;
+          if (table.replace(/ in dark mode$/, '') !== shown) wrong.push(preset + ' ' + mode + ', ' + name + ': "' + table + '", under Adjust "' + shown + '"');
+        }
+      }
+    }
+    for (const one of wrong) fault(look, one);
+  }]);
+}
+
 await each(checks, run);
-await end(`${checks.length} checks`);
+if (!args.looks && rows <= 200) fault('presets', 'only ' + rows + ' rows to compare');
+await end(`${checks.length} checks, ${rows} rows of presets`);

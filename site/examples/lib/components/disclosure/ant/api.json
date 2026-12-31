@@ -7,5 +7,5 @@
     "expanded",
     "onExpansionChanged"
   ],
-  "keyboardNote": "This is an `AntCollapse` with one panel. `ghost` takes its ground and its lines away."
+  "keyboardNote": "This is an `AntCollapse` with one section. `ghost` takes away its background and its lines."
 }

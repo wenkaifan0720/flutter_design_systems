@@ -3,7 +3,7 @@
   "parameters": [
     "children"
   ],
-  "keyboardNote": "Ant Design has no part of its own for this. Join a button and the button of a menu with an `AntCompact`.",
+  "keyboardNote": "Ant Design has no split button. Join a button and the button of a menu in an `AntCompact`.",
   "also": [
     {
       "widget": "AntDropdown",

@@ -1,6 +1,6 @@
 {
   "widget": "GlassRedacted",
-  "keyboardNote": "Like SwiftUI’s redacted placeholder, the blocks take the shape of the words they stand for.",
+  "keyboardNote": "As with `redacted` in SwiftUI, the grey shapes have the size of the text they replace.",
   "parameters": [
     {
       "redacted": "Whether blocks are shown in place of `child`."

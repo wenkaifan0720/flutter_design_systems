@@ -7,5 +7,5 @@
     "segmented",
     "containerColor"
   ],
-  "keyboardNote": "The handle starts a pointer drag. With the keyboard, focus the row you want first and activate it."
+  "keyboardNote": "A row is dragged by its handle."
 }

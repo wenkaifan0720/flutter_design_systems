@@ -9,5 +9,5 @@
     "style",
     "detailBuilder"
   ],
-  "keyboardNote": "AppliancePagination uses one-based page numbers. The example connects it to the table controller’s zero-based page index."
+  "keyboardNote": "`AppliancePagination` counts pages from 1 and the table’s controller from 0; the example converts between them."
 }

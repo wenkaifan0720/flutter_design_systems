@@ -619,11 +619,13 @@ class _FluentKit extends StudioKit {
     BuildContext context,
     String label, {
     required bool? on,
+    FocusNode? focusNode,
     required VoidCallback? onPressed,
   }) => Fluent2InteractionTag(
     Text(label),
     appearance: Fluent2TagAppearance.outline,
     selected: on,
+    focusNode: focusNode,
     onPressed: onPressed,
   );
 
@@ -736,15 +738,20 @@ class _FluentKit extends StudioKit {
   }) => open
       ? _Labelled(
           label,
-          run([
-            for (final (option, name) in options)
-              _tag(
-                context,
-                name,
-                on: option == value,
-                onPressed: () => onChanged(option),
-              ),
-          ]),
+          StintOneChoice<T>(
+            value: value,
+            options: options,
+            onChanged: onChanged,
+            button: (option, name, focusNode) => _tag(
+              context,
+              name,
+              on: option == value,
+              focusNode: focusNode,
+              onPressed: () => onChanged(option),
+            ),
+            layout: run,
+          ),
+          role: SemanticsRole.radioGroup,
         )
       : Fluent2FormField(
           labelText: label,
