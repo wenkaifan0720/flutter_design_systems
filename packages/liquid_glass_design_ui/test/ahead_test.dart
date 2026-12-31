@@ -2,6 +2,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/src/ahead.dart';
+import 'package:liquid_glass_design_ui/src/ahead_where.dart';
 import 'package:liquid_glass_design_ui/src/programs.dart';
 import 'package:liquid_glass_design_ui/src/warm_up.dart';
 
@@ -9,6 +10,37 @@ void main() {
   const box = ui.Rect.fromLTWH(0, 0, 9, 9);
   ui.Paint soft() =>
       ui.Paint()..maskFilter = const ui.MaskFilter.blur(ui.BlurStyle.normal, 3);
+
+  test('programs are made ahead in Safari and Chrome, not on Android', () {
+    const chrome =
+            'AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36',
+        safari = 'AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2';
+    for (final (name, vendor, system, touches, ahead) in [
+      ('Safari', 'Apple', 'Macintosh; Intel Mac OS X 10_15_7', 0, true),
+      ('an iPhone', 'Apple', 'iPhone; CPU iPhone OS 27_2 like Mac', 5, true),
+      ('an iPad', 'Apple', 'Macintosh; Intel Mac OS X 10_15_7', 5, true),
+      ('Chrome', 'Google', 'Macintosh; Intel Mac OS X 10_15_7', 0, true),
+      ('Windows', 'Google', 'Windows NT 10.0; Win64; x64', 10, true),
+      ('Linux', 'Google', 'X11; Linux x86_64', 0, true),
+      ('a Chromebook', 'Google', 'X11; CrOS x86_64 14541.0.0', 10, true),
+      ('Android', 'Google', 'Linux; Android 10; K', 5, false),
+      ('a television', 'Google', 'Linux; Android 14; TV', 0, false),
+      // A page asked for as on a computer.
+      ('Android as Linux', 'Google', 'X11; Linux x86_64', 5, false),
+      ('Firefox', '', 'X11; Linux x86_64; rv:152.0', 0, false),
+    ]) {
+      expect(
+        aheadIn(
+          vendor: vendor.isEmpty ? '' : '$vendor Inc.',
+          userAgent:
+              'Mozilla/5.0 ($system) ${vendor == 'Apple' ? safari : chrome}',
+          touches: touches,
+        ),
+        ahead,
+        reason: name,
+      );
+    }
+  });
 
   test('a blurred shape is seen, in a layer and a cut as well', () {
     expect(Ahead.isSoft((c) => c.drawRect(box, ui.Paint())), isFalse);

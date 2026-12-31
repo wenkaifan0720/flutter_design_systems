@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:ui_web' as ui_web;
 
+import 'ahead_where.dart';
+
 extension type _Layer(JSObject _) implements JSObject {
   external bool get on;
   external void begin();
@@ -22,6 +24,12 @@ external JSAny? get _said;
 @JS('navigator.vendor')
 external String? get _vendor;
 
+@JS('navigator.userAgent')
+external String? get _userAgent;
+
+@JS('navigator.maxTouchPoints')
+external int? get _touches;
+
 @JS('document.createElement')
 external _Script _create(String tag);
 
@@ -34,9 +42,13 @@ _Layer? get _layer {
   return said.isA<JSObject>() ? said as _Layer : null;
 }
 
-/// Whether programs may be made ahead here: in WebKit and Chromium, where a page hasn't said `programsAhead = false`.
+/// Whether programs may be made ahead here: in WebKit and Chromium but for Android, where a page hasn't said `programsAhead = false`.
 bool get may =>
-    const ['Apple', 'Google'].any((_vendor ?? '').startsWith) &&
+    aheadIn(
+      vendor: _vendor ?? '',
+      userAgent: _userAgent ?? '',
+      touches: _touches ?? 0,
+    ) &&
     (_said == null || _layer != null);
 
 Future<bool>? _coming;
