@@ -9,6 +9,7 @@
     "selected",
     "enabled",
     "showChevron",
+    "focusNode",
     "style"
   ],
   "keyboardNote": "Put rows in a `HyperListGroup`, which gives them their card. `HyperListTile.choice` shows what is chosen and opens the options over itself; `HyperListTile.link` does something at once."

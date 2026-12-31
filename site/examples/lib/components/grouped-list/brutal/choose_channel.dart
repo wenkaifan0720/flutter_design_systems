@@ -21,10 +21,14 @@ class _ChooseChannelState extends State<ChooseChannel> {
             children: [
               BrutalListTile(
                 title: Text('Email'),
+                selected: channel == 'Email',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Email'),
               ),
               BrutalListTile(
                 title: Text('Post'),
+                selected: channel == 'Post',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

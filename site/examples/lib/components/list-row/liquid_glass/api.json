@@ -15,6 +15,7 @@
     },
     "onTap",
     "enabled",
-    "semanticLabel"
+    "semanticLabel",
+    "focusNode"
   ]
 }

@@ -9,6 +9,7 @@
     "onTap",
     "selected",
     "showRule",
+    "focusNode",
     "style"
   ]
 }

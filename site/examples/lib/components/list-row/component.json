@@ -3,6 +3,7 @@
   "group": "Containers",
   "title": "List row",
   "examples": {
-    "read-message": "Read a message"
+    "read-message": "Read a message",
+    "read-beside": "Read beside the list"
   }
 }

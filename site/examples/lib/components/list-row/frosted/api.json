@@ -4,6 +4,7 @@
     "title",
     "meta",
     "onPressed",
-    "selected"
+    "selected",
+    "focusNode"
   ]
 }

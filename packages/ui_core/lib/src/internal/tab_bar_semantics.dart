@@ -65,7 +65,7 @@ class RenderTabBarSemantics extends RenderSemanticsProxy {
 
   TextDirection? _wordsDirection;
 
-  /// The text direction of its label.
+  /// The direction of the label that it adds.
   set wordsDirection(TextDirection? value) {
     if (value == _wordsDirection) return;
     _wordsDirection = value;

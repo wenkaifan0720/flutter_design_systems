@@ -4,6 +4,7 @@
     "title",
     "subtitle",
     "onTap",
-    "semanticLabel"
+    "semanticLabel",
+    "focusNode"
   ]
 }
