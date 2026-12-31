@@ -22,10 +22,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// `title` and `actions` in its app bar. Its `body` is taller than the window
 /// and doesn't scroll by itself.
 ///
-/// Without an order of their own, Flutter reads the parts of a page by where
-/// they are. An app bar that lies over a page that scrolls is then read after
-/// the page in a wide window. A [Semantics] with `container: true` round the
-/// app bar cures that.
+/// An app bar that lies over a page that scrolls is read after the page in a
+/// wide window. A [Semantics] with `container: true` round it cures that.
 void testBarReadFirst({
   required Widget Function(Widget home) app,
   required Widget Function(String title, List<Widget> actions, Widget body)
