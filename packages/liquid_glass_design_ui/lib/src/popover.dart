@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTrigger;
 
 import 'bar.dart' show inGlassBar, outOfGlassBar;
+import 'beside_open.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'dim.dart';
@@ -570,11 +571,7 @@ class _GlassPopoverState extends State<GlassPopover>
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              excludeFromSemantics: true,
-              onTap: () => widget.onOpenChanged?.call(false),
-            ),
+            child: BesideOpen(onLeave: () => widget.onOpenChanged?.call(false)),
           ),
           // The glass is laid out where the safe area of what it points at starts.
           Positioned.fromRect(
