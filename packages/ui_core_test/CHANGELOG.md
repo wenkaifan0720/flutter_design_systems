@@ -53,6 +53,9 @@
   Escape.
 - `reading_order.dart` with `testBarReadFirst` checks that a screen reader reads the title and the buttons of an app bar
   before the page, on a phone, a tablet and a computer.
+- `text_leading.dart` with `TextLeadings` finds text styles that come with both leading distributions. Flutter then
+  shows the same words now higher and now lower, by what was shown first. `englishLeft` calls `onShown` for each part it
+  shows, for a check of your own on the same pages.
 
 ### Changed
 
