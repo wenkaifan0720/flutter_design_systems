@@ -376,6 +376,52 @@ void main() {
     expect(await moved(), (true, false));
   }, variant: _mac);
 
+  testWidgets(
+    'the strip of a status bar in a page\'s bar leaves the keys to the '
+    'page',
+    (tester) async {
+      final list = _controller();
+      await _showInBrowser(
+        tester,
+        RawStatusBarScrollToTop(
+          child: Stack(
+            children: [
+              _list(list),
+              const Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 40,
+                child: RawStatusBarScrollToTop(child: SizedBox.expand()),
+              ),
+            ],
+          ),
+        ),
+      );
+      expect(await _ways(tester, list), _expected(space: true, arrows: true));
+    },
+    variant: TargetPlatformVariant.all(),
+  );
+
+  testWidgets('beside a page without a list the keys leave the list of the '
+      'sidebar alone', (tester) async {
+    final side = _controller();
+    await _showInBrowser(
+      tester,
+      RawPageKeys(
+        child: Row(
+          children: [
+            SizedBox(width: 200, child: _list(side)),
+            const Expanded(
+              child: RawPageKeys(child: Center(child: Text('Nothing here'))),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(await _ways(tester, side), _none);
+  }, variant: _mac);
+
   testWidgets('two lists of one size: none until the user presses one', (
     tester,
   ) async {
