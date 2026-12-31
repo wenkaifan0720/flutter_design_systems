@@ -4,7 +4,8 @@
   By hand with packages=all     everything. A release waits for this run.
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
                                 "packages" is every package without them, "site" the whole documentation and every
-                                edition: the two halves of a run of everything.
+                                edition: the two halves of a run of everything. "published" is only what pub.dev makes
+                                of every package, its API docs and its archive.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
@@ -38,6 +39,10 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
          'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
+
+# The job that makes the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published.
+PUBLISHED = 'As pub.dev will serve them'
+PUBLISHING = ('tool/api_docs.sh', 'tool/stage.sh', 'tool/pub_resolves.sh')
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
 LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
@@ -81,6 +86,8 @@ class Repository:
                         if re.fullmatch(r'(packages|tool)/[^/*]+', member)}
         if SKILL_DIR in members:
             self.folders[SKILL] = SKILL_DIR
+        self.published = {name for name, folder in self.folders.items()
+                          if not re.search(r'^publish_to: none', read(folder + '/pubspec.yaml'), flags=re.M)}
         self.systems = {system: entry['package'] for system, entry in json.loads(read('site/looks.json')).items()}
 
 
@@ -88,6 +95,7 @@ class Pick:
     def __init__(self, repository):
         self.repository = repository
         self.packages = set()
+        self.published = set()  # Whose API docs and archive are checked besides those of the packages above.
         self.systems = set()  # Whose pages and edition of Stint are checked.
         self.site = False  # The whole documentation and every edition.
         self.analysis = False  # Every package is analyzed.
@@ -103,6 +111,8 @@ class Pick:
                 self.site = True
             elif name == 'packages':
                 self.packages.update(self.repository.folders)
+            elif name == 'published':
+                self.published.update(self.repository.published)
             elif name in self.repository.folders:
                 self.packages.add(name)
                 self.systems.update(system for system, package in self.repository.systems.items() if package == name)
@@ -120,6 +130,8 @@ class Pick:
                 self.packages.update(folders)
             elif file in ('.github/workflows/ci.yaml', 'tool/ci_pick.py'):
                 self.everything()
+            elif file in PUBLISHING:
+                self.published.update(self.repository.published)
             elif file.startswith('site/'):
                 study = re.match(r'site/study/([^/]+)/', file)
                 page = re.match(r'site/look_pages/(\w+)\.md$', file)
@@ -178,7 +190,8 @@ class Pick:
             stint += [{'name': f'Liquid Glass ({part}/3)', 'run': f'--part liquid_glass:{part}/3'} for part in range(1, 4)]
         # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
         webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
-        return {'packages': packages, 'previews': previews, 'stint': stint, 'webkit': webkit,
+        published = sorted((self.packages | self.published) & self.repository.published)
+        return {'packages': packages, 'published': ' '.join(published), 'previews': previews, 'stint': stint, 'webkit': webkit,
                 'analysis': self.analysis and not self.packages >= set(self.repository.folders)}
 
 
@@ -222,19 +235,27 @@ def reads(folder):
 
 
 def untested(repository, packages):
-    """Those of [packages] that no run has passed, in all their parts, with the code they have at HEAD."""
-    left = set(packages)
+    """Those of [packages] whose tests, in all their parts, no run has passed with the code they have at HEAD, or whose API
+    docs and archive none has."""
+    tests, archives = set(packages), set(packages) & repository.published
     for commit, jobs in runs_with(SHARED):
-        passed = {}
+        passed, picked = {}, set()
         for name, green in jobs.items():
             label = re.fullmatch(r'(\w+)(?: \((\d+)/(\d+)\))?', name)
+            if label and label[1] in repository.folders:
+                picked.add(label[1])
             if label and green:
                 passed.setdefault((label[1], int(label[3] or 1)), set()).add(int(label[2] or 1))
         whole = {package for (package, parts), done in passed.items() if len(done) == parts}
-        left -= {package for package in left & whole if same_code(commit, reads(repository.folders[package]))}
-        if not left:
+        # The archives of what the run picked, which is every package if it tested none. In a run from before they had a job of
+        # their own, each package's job had them.
+        served = whole if PUBLISHED not in jobs else picked or repository.published if jobs[PUBLISHED] else set()
+        same = {package for package in tests & whole | archives & served if same_code(commit, reads(repository.folders[package]))}
+        tests -= same & whole
+        archives -= same & served
+        if not tests | archives:
             break
-    return left
+    return tests | archives
 
 
 def site_tested():
@@ -274,6 +295,7 @@ def main():
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
+             f"API docs and archives: {jobs['published'] or 'none'}",
              f"Documentation: {'; '.join(job['name'] for job in jobs['previews']) or 'none'}",
              f"Stint: {'; '.join(job['name'] for job in jobs['stint']) or 'none'}",
              f"Shaders ahead in WebKit: {', '.join(version or 'latest stable' for version in jobs['webkit']) or 'none'}",
@@ -282,7 +304,7 @@ def main():
     if 'GITHUB_OUTPUT' in os.environ:
         with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             for name, value in jobs.items():
-                output.write(f"{name}={json.dumps(value, separators=(',', ':'))}\n")
+                output.write(f"{name}={value if isinstance(value, str) else json.dumps(value, separators=(',', ':'))}\n")
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as summary:
             summary.write('\n'.join('- ' + line for line in lines) + '\n')
 
