@@ -363,6 +363,44 @@ void main() {
     expect(await places(EdgeInsets.zero, EdgeInsets.zero), none);
   });
 
+  testWidgets('under a bar that says what it covers it asks that', (t) async {
+    Future<(double, double)> places({
+      EdgeInsets? padding,
+      double? landing,
+    }) async {
+      await t.pumpWidget(
+        RawScrollPadding(
+          padding: const EdgeInsets.only(top: 100, bottom: 60),
+          scrolled: const EdgeInsets.only(top: 70, bottom: 60),
+          child: page(
+            letters: 'ABCDE',
+            padding: padding,
+            landing: landing,
+            safe: const EdgeInsets.only(top: 40),
+            rows: 20,
+          ),
+        ),
+      );
+      control.jumpTo(0);
+      await t.pump();
+      final first = t.getTopLeft(marks.first).dy;
+      await t.tapAt(t.getCenter(marks.at(2)));
+      await t.pump();
+      expect(t.getTopLeft(marks.first).dy, first);
+      return (first, headOf(t, 'C'));
+    }
+
+    final (first, head) = await places();
+    // In the middle of the room between them, and under the bar as it is then.
+    expect(first, (100 + 540) / 2 - 5 * 14 / 2 + 3);
+    expect(head, 70);
+    expect(await places(landing: 90), (first, 90));
+    expect(await places(padding: const EdgeInsets.only(top: 50)), (
+      (50 + 600) / 2 - 5 * 14 / 2 + 3,
+      50,
+    ));
+  });
+
   testWidgets('from right to left it stands at the left', (t) async {
     await t.pumpWidget(page(way: TextDirection.rtl));
     expect(t.getCenter(marks.first).dx, 7.5);

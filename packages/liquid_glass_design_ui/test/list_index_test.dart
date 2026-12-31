@@ -20,6 +20,7 @@ void main() {
     bool slivers = true,
     bool large = false,
     bool labelled = true,
+    bool told = true,
     bool search = false,
     bool stays = false,
     double keyboard = 0,
@@ -59,7 +60,7 @@ void main() {
                 final room = EdgeInsets.only(top: top, bottom: 34);
                 return slivers
                     ? GlassListIndex(
-                        padding: room,
+                        padding: told ? room : null,
                         child: CustomScrollView(
                           slivers: [
                             SliverPadding(padding: EdgeInsets.only(top: top)),
@@ -149,6 +150,22 @@ void main() {
       expect(t.getCenter(mark('A')), before, reason: 'the letters stay');
     }, variant: iPhone);
   }
+
+  testWidgets('under a bar the letters needn\'t be told of it', (t) async {
+    for (final large in [false, true]) {
+      await page(t, large: large);
+      final a = t.getCenter(mark('A')), under = headOf(t, 'A');
+      await page(t, large: large, told: false);
+      expect(t.getCenter(mark('A')), a);
+      expect(headOf(t, 'A'), under);
+      await touch(t, 'M');
+      await t.pumpAndSettle();
+      // As under the bar that has no large title.
+      expect(headOf(t, 'M'), closeTo(large ? under - 52 : under, .1));
+      expect(t.getCenter(mark('A')), a, reason: 'the letters stay');
+      await t.pumpWidget(const SizedBox());
+    }
+  }, variant: iPhone);
 
   testWidgets('back at the first letter the title stays small', (t) async {
     // How much of a title there is to see: the large one is 34 points.

@@ -42,6 +42,7 @@ import 'package:ui_core/ui_core.dart'
         RawPageItem,
         RawPageWindow,
         RawPressAction,
+        RawScrollPadding,
         RawSwipeAction,
         RawSwipeActionDetails,
         RawSwipeActions,
@@ -1704,15 +1705,17 @@ const _trail = [.365, .318, .282, .231, .188, .149, .118, .059];
 /// Pull to refresh for a scroll view that bounces, as iOS lists have it: pulled down far enough, [child] holds its place a little way down
 /// with a spinner over it until [onRefresh] completes.
 ///
-/// [child] is a vertical scroll view that bounces, as [GlassBouncingScrollPhysics] does. The spinner shows in the gap that opens above the list, [edgeOffset] under the
-/// top of [child]; under a [GlassNavigationBar], set [edgeOffset] to the bar's height without its large title, and give the bar the list's
-/// controller so the large title moves down with the list.
+/// [child] is a vertical scroll view that bounces, as [GlassBouncingScrollPhysics] does. The spinner shows in the gap that opens above the list: in a [GlassBarRoom]
+/// right under the bar's buttons, over a large title, which moves down with the list. Under a [GlassNavigationBar] that you lay over the list
+/// yourself, say where with [edgeOffset] and give the bar the list's controller.
 ///
 /// ```dart
-/// GlassRefreshControl(
-///   edgeOffset: MediaQuery.paddingOf(context).top + GlassBarPlace.top.height,
-///   onRefresh: () => mail.fetch(),
-///   child: ListView(controller: scroll, physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows),
+/// GlassBarRoom(
+///   bar: GlassNavigationBar(title: const Text('Mail'), large: true),
+///   builder: (context, top) => GlassRefreshControl(
+///     onRefresh: () => mail.fetch(),
+///     child: ListView(padding: EdgeInsets.only(top: top), physics: const GlassBouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics()), children: rows),
+///   ),
 /// )
 /// ```
 ///
@@ -1735,7 +1738,8 @@ class GlassRefreshControl extends StatefulWidget {
   /// The scroll view, vertical and bouncing.
   final Widget child;
 
-  /// How far under the top of [child] the gap above the list opens: the safe area's top when null.
+  /// How far under the top of [child] the gap above the list opens. When null, where the bar's buttons end that a [GlassBarRoom] lays over
+  /// the page ([RawScrollPadding.scrolled]), and without one at the safe area's top.
   final double? edgeOffset;
 
   /// Light or dark, for the spinner; the platform's when null.
@@ -1991,7 +1995,10 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   @override
   Widget build(BuildContext context) {
-    final edge = widget.edgeOffset ?? MediaQuery.paddingOf(context).top,
+    final edge =
+            widget.edgeOffset ??
+            RawScrollPadding.maybeOf(context)?.scrolled.top ??
+            MediaQuery.paddingOf(context).top,
         words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,

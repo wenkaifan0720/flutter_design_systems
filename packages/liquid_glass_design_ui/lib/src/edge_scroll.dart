@@ -4,8 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
-
-import 'bar.dart' show UnderBar;
+import 'package:ui_core/ui_core.dart' show RawScrollPadding;
 
 /// A drag of something carried over the page: while its finger is near an edge of the list under it, that list moves on.
 class EdgeScroll implements Drag {
@@ -152,19 +151,8 @@ class _List {
   );
 
   /// Without what bars and the screen's safe area cover.
-  Rect get edges {
-    final it = whole, context = position.context.notificationContext;
-    if (context == null || !context.mounted) return it;
-    final screen = context.getInheritedWidgetOfExactType<MediaQuery>()?.data,
-        bar = context.getInheritedWidgetOfExactType<UnderBar>()?.edge ?? 0,
-        safe = screen == null
-            ? it
-            : screen.padding.deflateRect(Offset.zero & screen.size);
-    return Rect.fromLTRB(
-      math.max(it.left, safe.left),
-      math.max(it.top, math.max(safe.top, bar)),
-      math.min(it.right, safe.right),
-      math.min(it.bottom, safe.bottom),
-    );
-  }
+  Rect get edges => switch (position.context.notificationContext) {
+    final context? when context.mounted => RawScrollPadding.freeOf(context),
+    _ => whole,
+  };
 }

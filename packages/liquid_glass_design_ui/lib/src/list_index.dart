@@ -1,9 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'bar.dart' show GlassBarRoom, UnderBar;
+import 'bar.dart' show GlassBarRoom;
 import 'glass.dart';
 import 'lists.dart' show GlassList, GlassListSection, GlassSliverListSection;
 import 'sizes.dart';
@@ -46,8 +44,8 @@ class GlassListIndex extends StatelessWidget {
     required this.child,
   });
 
-  /// The room at the top and the bottom of [child] that bars take, which the letters keep clear of: what the list itself leaves there, such as
-  /// the `top` of a [GlassBarRoom]. The system bars' when null. A keyboard's needn't be told.
+  /// The room at the top and the bottom of [child] that bars take, which the letters keep clear of: what the list itself leaves there. When
+  /// null, what the bar of a [GlassBarRoom] covers, and without one the system's bars. A keyboard's needn't be told.
   final EdgeInsetsGeometry? padding;
 
   /// Light or dark; null follows the platform.
@@ -69,8 +67,6 @@ class GlassListIndex extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final way = Directionality.of(context);
-    final bars = (padding ?? MediaQuery.paddingOf(context)).resolve(way);
-    final bar = UnderBar.of(context)?.reaches;
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -80,9 +76,8 @@ class GlassListIndex extends StatelessWidget {
           markExtent: _letter,
           dotExtent: _dot,
           minWidth: _wide,
-          padding: bars,
-          // Under a large title the list has more room at first than the bar takes once it is scrolled.
-          landing: bar == null ? null : math.min(bar, bars.top),
+          // Measured on Apple's: the letters stay where they stand with the page at its top as a large title goes.
+          padding: padding,
           markBuilder: (context, mark) => switch (mark.label) {
             final label? => Padding(
               padding: const EdgeInsets.symmetric(horizontal: _beside),

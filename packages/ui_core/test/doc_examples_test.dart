@@ -1185,6 +1185,13 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
+  'RawScrollPadding': (context) => RawScrollPadding(
+    padding: const EdgeInsets.only(top: 56),
+    child: ListView(
+      padding: const EdgeInsets.only(top: 56),
+      children: const [Text('First'), Text('Second')],
+    ),
+  ),
   'RawListIndex': (context) {
     const people = [
       ('A', ['Ada', 'Ann']),

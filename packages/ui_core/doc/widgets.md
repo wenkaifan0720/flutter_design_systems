@@ -67,6 +67,7 @@ value that is dragged or changed with the keyboard.
 | A status-bar tap scrolls the screen to its top (iOS, macOS) | `RawStatusBarScrollToTop` | `Scaffold`'s |
 | Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys | `RawPageKeys` | `ScrollIntent` |
 | Overlay padding (a design system's bars that a surface keeps clear of) | `RawPopoverPadding` | `MediaQuery.padding` |
+| Scroll padding (how much of a list the bars over it cover, at rest, once scrolled and now) | `RawScrollPadding` | `MediaQuery.padding` |
 | An overlay that asks before it opens or closes (`onOpenChangeRequested`) | `RawOpenChangeRequest`, `RawOpenChangeReason` | `PopScope` |
 | Context menu | `RawContextMenu` | `ContextMenuController` |
 | A menu that is a route of its own, which Tab leaves | `RawMenuRoute` | `PopupRoute` |

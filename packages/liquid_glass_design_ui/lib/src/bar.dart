@@ -13,6 +13,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'app.dart' show bringsOut, markLargeTitle, markPage, setComesOut;
+import 'bar_covers.dart';
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -4461,6 +4462,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
   bool _nothing = false;
   Element? _pageAt;
   double _covers = 0;
+  // The same for the lists on the page, as it is at each moment.
+  final _covered = BarCovers();
 
   // The bar, with the controller of the page's list where it has none.
   GlassNavigationBar _barOver() {
@@ -4482,6 +4485,13 @@ class _GlassBarRoomState extends State<GlassBarRoom>
   Widget _page(BuildContext context, double top, {double under = 0}) {
     _pageAt = context as Element;
     _covers = math.min(top, GlassNavigationBar._buttonsTop(context) + 54);
+    final reaches = math.min(top, _covers + under) + _stripped,
+        safe = MediaQuery.paddingOf(context);
+    _covered.update(
+      rest: safe.copyWith(top: top + _stripped),
+      least: reaches,
+      scroll: widget.bar.controller ?? _found,
+    );
     return NotificationListener<ScrollMetricsNotification>(
       onNotification: (told) {
         _found?.heard(Scrollable.maybeOf(told.context, axis: Axis.vertical));
@@ -4490,8 +4500,13 @@ class _GlassBarRoomState extends State<GlassBarRoom>
       child: UnderBar._(
         room: this,
         covers: _covers,
-        reaches: math.min(top, _covers + under) + _stripped,
-        child: widget.builder(context, top + _stripped),
+        reaches: reaches,
+        child: RawScrollPadding(
+          padding: safe.copyWith(top: top + _stripped),
+          scrolled: safe.copyWith(top: reaches),
+          current: _covered,
+          child: widget.builder(context, top + _stripped),
+        ),
       ),
     );
   }
@@ -4595,6 +4610,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _scopes.dispose();
     _wheel?.cancel();
     _follow(null);
+    _covered.dispose();
     _found?.dispose();
     _field?.dispose();
     super.dispose();
