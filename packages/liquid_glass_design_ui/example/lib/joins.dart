@@ -21,7 +21,13 @@ const joinStyles = <String, GlassStyle>{
 /// `#/joins`.
 class JoinsPage extends StatefulWidget {
   /// The page, light or dark at first as asked, in [style] where that is one of [joinStyles].
-  const JoinsPage({super.key, this.brightness, this.style, this.onClose});
+  const JoinsPage({
+    super.key,
+    this.brightness,
+    this.style,
+    this.slower = 1,
+    this.onClose,
+  });
 
   /// Whether the app was opened at the page's own address, `#/joins`.
   static bool get addressed => Uri.base.fragment.startsWith('/joins');
@@ -31,6 +37,9 @@ class JoinsPage extends StatefulWidget {
 
   /// The style at first; Default where it is none of [joinStyles].
   final GlassStyle? style;
+
+  /// How many times slower than life everything runs at first, and again once the page has gone.
+  final double slower;
 
   /// Called by the back button.
   final VoidCallback? onClose;
@@ -60,7 +69,7 @@ class _JoinsPageState extends State<JoinsPage> {
   bool _more = false, _liked = false, _open = false, _told = false;
   bool _joined = false;
   final _styled = <String>{};
-  int _speed = 0;
+  late int _speed = math.max(0, _slower.indexOf(widget.slower));
   final _name = TextEditingController();
   final _field = FocusNode(debugLabel: 'name'),
       _composer = FocusNode(debugLabel: 'new list');
@@ -69,7 +78,7 @@ class _JoinsPageState extends State<JoinsPage> {
   @override
   void dispose() {
     _back?.cancel();
-    timeDilation = 1;
+    timeDilation = widget.slower;
     _name.dispose();
     _field.dispose();
     _composer.dispose();
@@ -447,7 +456,7 @@ class _JoinsPageState extends State<JoinsPage> {
                       left: 0,
                       right: 0,
                       child: GlassNavigationBar(
-                        title: const Text('Joins'),
+                        title: const Text('Buttons'),
                         subtitle: slower == 1
                             ? null
                             : Text('${slower.round()} times slower'),
