@@ -34,17 +34,24 @@ void main() {
   late List<RawTableLayout> told;
   late int builds, layouts;
   late ScrollController sideways, down;
+  late List<String> pressed;
+  late Map<String, FocusNode> heads;
 
   setUp(() {
     layout = const RawTableLayout();
     told = [];
     builds = layouts = 0;
+    pressed = [];
+    heads = {for (final column in plain) column.id: FocusNode()};
     sideways = ScrollController();
     down = ScrollController();
   });
   tearDown(() {
     sideways.dispose();
     down.dispose();
+    for (final node in heads.values) {
+      node.dispose();
+    }
   });
 
   Future<void> show(
@@ -55,6 +62,7 @@ void main() {
     TextDirection way = TextDirection.ltr,
     bool takes = true,
     bool changes = true,
+    bool afterHold = false,
   }) async {
     Widget cell(String word) => _Counted(
       () => layouts++,
@@ -82,6 +90,7 @@ void main() {
                     columns: columns,
                     layout: layout,
                     controller: sideways,
+                    moveAfterHold: afterHold,
                     onLayoutChanged: !changes
                         ? null
                         : (now) {
@@ -95,7 +104,14 @@ void main() {
                             height: 20,
                             child: RawTableHeadings(
                               children: [
-                                for (final column in columns) Text(column.id),
+                                for (final column in columns)
+                                  Focus(
+                                    focusNode: heads[column.id],
+                                    child: GestureDetector(
+                                      onTap: () => pressed.add(column.id),
+                                      child: Text(column.id),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),
@@ -384,6 +400,198 @@ void main() {
     expect(told.single.widths['kind'], moreOrLessEquals(290, epsilon: 5));
   });
 
+  // Where the columns show, by the first row; the headings agree.
+  Map<String, double> lefts(WidgetTester t) => {
+    for (final c in plain)
+      c.id: double.parse(column(t, c.id).left.toStringAsFixed(1)),
+  };
+
+  testWidgets(
+    'a heading takes its column along, and a neighbour gives way at its half',
+    (t) async {
+      await show(t);
+      final finger = await take(t, const Offset(75, 9));
+      builds = 0;
+      // It goes along from the first point on, though this is less than half over its neighbour.
+      await finger.moveBy(const Offset(74, 0));
+      await t.pump();
+      expect(lefts(t), {'name': 74, 'date': 150, 'size': 300, 'kind': 450});
+      await finger.moveBy(const Offset(2, 0));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(lefts(t)['name'], 76);
+      expect(lefts(t)['date'], inExclusiveRange(0, 75));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(lefts(t), {'name': 76, 'date': 0, 'size': 300, 'kind': 450});
+      // Two at once, and back past one of them; how far up or down doesn't matter.
+      await finger.moveBy(const Offset(290, 200));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(lefts(t), {'name': 366, 'date': 0, 'size': 150, 'kind': 450});
+      await finger.moveBy(const Offset(-150, 0));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 100));
+      expect(lefts(t), {'name': 216, 'date': 0, 'size': 300, 'kind': 450});
+      expect(builds, 0);
+      expect(told, isEmpty);
+      await finger.up();
+      expect(told.single.order, ['date', 'name', 'size', 'kind']);
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 50));
+      expect(lefts(t)['name'], inExclusiveRange(150, 216));
+      await t.pump(const Duration(milliseconds: 50));
+      expect(lefts(t), {'name': 150, 'date': 0, 'size': 300, 'kind': 450});
+      expect(pressed, isEmpty);
+      await t.tapAt(const Offset(225, 9), kind: PointerDeviceKind.mouse);
+      expect(pressed, ['name']);
+      // Lifted and let go where it was, it is no change.
+      final other = await take(t, const Offset(225, 9));
+      await other.moveBy(const Offset(20, 0));
+      await t.pump();
+      await other.up();
+      await t.pumpAndSettle();
+      expect(told, hasLength(1));
+      expect(lefts(t)['name'], 150);
+    },
+  );
+
+  testWidgets('Escape sends a column back, and the app hears nothing', (
+    t,
+  ) async {
+    await show(t);
+    final finger = await take(t, const Offset(75, 9));
+    await finger.moveBy(const Offset(200, 0));
+    await t.pumpAndSettle();
+    expect(lefts(t)['date'], 0);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await finger.moveBy(const Offset(50, 0));
+    await t.pumpAndSettle();
+    expect(lefts(t), {'name': 0, 'date': 150, 'size': 300, 'kind': 450});
+    await finger.up();
+    expect(told, isEmpty);
+  });
+
+  testWidgets('one that stays can not be moved, and none goes past it', (
+    t,
+  ) async {
+    const columns = [
+      RawTableColumn(id: 'name', movable: false),
+      RawTableColumn(id: 'date'),
+      RawTableColumn(id: 'size'),
+      RawTableColumn(id: 'kind'),
+    ];
+    await show(t, columns: columns);
+    for (final (at, by) in [(75.0, 200.0), (225.0, -200.0)]) {
+      final finger = await take(t, Offset(at, 9));
+      await finger.moveBy(Offset(by, 0));
+      await t.pump();
+      await finger.up();
+      await t.pumpAndSettle();
+      expect(lefts(t), {'name': 0, 'date': 150, 'size': 300, 'kind': 450});
+    }
+    expect(told, isEmpty);
+  });
+
+  testWidgets(
+    'a finger scrolls the table at once, and moves a column it holds',
+    (t) async {
+      layout = const RawTableLayout(
+        widths: {'name': 300, 'date': 300, 'size': 300, 'kind': 300},
+      );
+      await show(t);
+      await t.dragFrom(const Offset(200, 9), const Offset(-120, 0));
+      await t.pumpAndSettle();
+      expect(sideways.offset, greaterThan(80));
+      expect(told, isEmpty);
+      sideways.jumpTo(0);
+      await t.pump();
+      final finger = await t.startGesture(const Offset(150, 9));
+      await t.pump(const Duration(milliseconds: 600));
+      await finger.moveBy(const Offset(160, 0));
+      await t.pumpAndSettle();
+      expect(sideways.offset, 0);
+      await finger.up();
+      expect(told.single.order, ['date', 'name', 'size', 'kind']);
+      await t.pumpAndSettle();
+      expect(pressed, isEmpty);
+      // Where a mouse has to hold too, it moves nothing at once.
+      told.clear();
+      await show(t, afterHold: true);
+      final mouse = await take(t, const Offset(150, 9));
+      await mouse.moveBy(const Offset(200, 0));
+      await mouse.up();
+      await t.pumpAndSettle();
+      expect(told, isEmpty);
+      final held = await take(t, const Offset(150, 9));
+      await t.pump(const Duration(milliseconds: 600));
+      await held.moveBy(const Offset(200, 0));
+      await held.up();
+      expect(told.single.order, ['name', 'date', 'size', 'kind']);
+      await t.pumpAndSettle();
+    },
+  );
+
+  testWidgets('keys on a heading move its column and size it', (t) async {
+    for (final way in TextDirection.values) {
+      final ltr = way == TextDirection.ltr,
+          later = ltr
+              ? LogicalKeyboardKey.arrowRight
+              : LogicalKeyboardKey.arrowLeft,
+          sooner = ltr
+              ? LogicalKeyboardKey.arrowLeft
+              : LogicalKeyboardKey.arrowRight;
+      layout = const RawTableLayout();
+      told.clear();
+      await show(t, way: way);
+      heads['date']!.requestFocus();
+      await t.pump();
+      Future<void> press(
+        LogicalKeyboardKey held,
+        LogicalKeyboardKey key, [
+        int times = 1,
+      ]) async {
+        await t.sendKeyDownEvent(held);
+        await t.sendKeyDownEvent(key);
+        for (var i = 1; i < times; i++) {
+          await t.pump();
+          await t.sendKeyRepeatEvent(key);
+        }
+        await t.sendKeyUpEvent(key);
+        await t.sendKeyUpEvent(held);
+        await t.pumpAndSettle();
+      }
+
+      await press(LogicalKeyboardKey.altLeft, later);
+      expect(told.last.order, ['name', 'size', 'date', 'kind']);
+      // Held, it goes on to the end and stays there.
+      await press(LogicalKeyboardKey.altLeft, later, 4);
+      expect(told.last.order, ['name', 'size', 'kind', 'date']);
+      expect(told, hasLength(2));
+      expect(heads['date']!.hasFocus, isTrue);
+      await press(LogicalKeyboardKey.altLeft, sooner);
+      expect(told.last.order, ['name', 'size', 'date', 'kind']);
+      await press(LogicalKeyboardKey.shiftLeft, later, 3);
+      expect(told.last.widths['date'], 180);
+      await press(LogicalKeyboardKey.shiftLeft, sooner);
+      expect(told.last.widths['date'], 170);
+      expect(told.last, layout);
+      final before = told.length;
+      await t.sendKeyEvent(later);
+      expect(told, hasLength(before));
+      expect(t.takeException(), isNull);
+    }
+  });
+
+  testWidgets('a move the app refuses goes back', (t) async {
+    await show(t, takes: false);
+    final finger = await take(t, const Offset(75, 9));
+    await finger.moveBy(const Offset(200, 0));
+    await finger.up();
+    expect(told, hasLength(1));
+    await t.pumpAndSettle();
+    expect(lefts(t), {'name': 0, 'date': 150, 'size': 300, 'kind': 450});
+  });
+
   testWidgets('an app that keeps nothing gets the widths it gave', (t) async {
     await show(t, takes: false);
     final finger = await take(t, const Offset(149, 9));
@@ -391,6 +599,7 @@ void main() {
     await t.pump();
     expect(column(t, 'name').width, 210);
     await finger.up();
+    await t.pump();
     await t.pump();
     expect(told, hasLength(1));
     expect(column(t, 'name').width, 150);

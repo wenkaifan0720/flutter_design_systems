@@ -1,4 +1,4 @@
-/// Columns of a table that people make wider and narrower by their edge.
+/// Columns of a table that people make wider and narrower, and move.
 library;
 
 import 'dart:math' as math;
@@ -6,10 +6,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'drag_escape.dart';
 import 'internal/double_click.dart';
+import 'motion.dart';
 
 /// How wide a column of a [RawTableColumns] is, and what people can do with it.
 ///
@@ -23,6 +25,7 @@ class RawTableColumn {
     this.minWidth = 40,
     this.maxWidth = double.infinity,
     this.resizable = true,
+    this.movable = true,
   }) : assert(minWidth >= 0 && minWidth <= maxWidth);
 
   /// Its name in a [RawTableLayout]. Keep it from one version of your app to the
@@ -42,6 +45,10 @@ class RawTableColumn {
   /// Whether people can change its width.
   final bool resizable;
 
+  /// Whether people can move it. One that they can't keeps its place: no other
+  /// column goes past it.
+  final bool movable;
+
   double _within(double width) => width.clamp(minWidth, maxWidth);
 
   @override
@@ -51,10 +58,12 @@ class RawTableColumn {
       other.width == width &&
       other.minWidth == minWidth &&
       other.maxWidth == maxWidth &&
-      other.resizable == resizable;
+      other.resizable == resizable &&
+      other.movable == movable;
 
   @override
-  int get hashCode => Object.hash(id, width, minWidth, maxWidth, resizable);
+  int get hashCode =>
+      Object.hash(id, width, minWidth, maxWidth, resizable, movable);
 }
 
 /// The widths and the order that people gave the columns of a table.
@@ -124,16 +133,23 @@ class RawTableLayout {
   );
 }
 
-/// Round a table whose columns people can make wider and narrower.
+/// Round a table whose columns people can make wider and narrower, and move.
 ///
 /// In [child], put a [RawTableLine] round the row of headings and round each row
 /// of the table, a [RawTableHeadings] in the first and a [RawTableCells] in the
 /// others. Where the columns need more room than there is, all lines scroll
 /// sideways together.
 ///
-/// While an edge is dragged no cell is built again; only the lines on the screen
-/// are laid out. [onLayoutChanged] is called once, when it is let go, and not at
-/// all when Escape puts it back. Past a side of the table the drag scrolls it.
+/// A heading is moved by dragging it with a mouse, or with a finger after a hold.
+/// Its whole column goes along, and a neighbour changes places with it once half
+/// of that is covered. On a heading that has the keyboard, Alt (Option on a Mac)
+/// with the left or right arrow moves the column by one place, and Shift with
+/// them makes it 10 wider or narrower.
+///
+/// While an edge or a heading is dragged no cell is built again; only the lines
+/// on the screen are laid out. [onLayoutChanged] is called once, when it is let
+/// go, and not at all when Escape puts it back. Past a side of the table the
+/// drag scrolls it.
 ///
 /// ```dart
 /// RawTableColumns(
@@ -160,6 +176,14 @@ class RawTableColumns extends StatefulWidget {
     this.onLayoutChanged,
     this.padding = EdgeInsets.zero,
     this.controller,
+    this.moveAfterHold = false,
+    this.heldDecoration,
+    this.heldOpacity = .5,
+    this.heldOffset = Offset.zero,
+    this.motion = const RawMotion.timed(
+      duration: Duration(milliseconds: 100),
+      curve: Curves.easeOut,
+    ),
     required this.child,
   });
 
@@ -170,8 +194,8 @@ class RawTableColumns extends StatefulWidget {
   /// an edge is held, a new one waits until it is let go.
   final RawTableLayout layout;
 
-  /// Called with the new layout when an edge is let go. Null: people can't
-  /// change anything.
+  /// Called with the new layout when an edge or a heading is let go, and at a
+  /// key. Null: people can't change anything.
   final ValueChanged<RawTableLayout>? onLayoutChanged;
 
   /// What a line keeps free beside its cells.
@@ -180,21 +204,48 @@ class RawTableColumns extends StatefulWidget {
   /// Scrolls the table sideways from outside.
   final ScrollController? controller;
 
+  /// Whether a mouse has to hold a heading too before it moves, as a finger
+  /// does.
+  final bool moveAfterHold;
+
+  /// Painted behind the cells of a column while it is moved, as high as each
+  /// line.
+  final Decoration? heldDecoration;
+
+  /// How opaque a column is while it is moved.
+  final double heldOpacity;
+
+  /// How far off its line a column is while it is moved.
+  final Offset heldOffset;
+
+  /// How the columns glide to their new places.
+  final RawMotion motion;
+
   /// The table.
   final Widget child;
+
+  /// The id of the column that is being moved in the table round [context], for
+  /// its heading to look held down; null while there is none.
+  static ValueListenable<String?> movingOf(BuildContext context) =>
+      _Scope.of(context)._movingId;
 
   @override
   State<RawTableColumns> createState() => _RawTableColumnsState();
 }
 
 class _RawTableColumnsState extends State<RawTableColumns>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final _Columns _columns = _Columns(widget.columns, widget.layout);
+  // The column whose edge is held, and the one that is moved.
   final _dragging = ValueNotifier<int?>(null);
+  int? _moving;
+  final _movingId = ValueNotifier<String?>(null);
   final _clicks = DoubleClick();
   ScrollController? _own;
-  // The dragged edge: where the pointer took it, how wide the column was, and where the pointer is now.
-  double _from = 0, _width = 0, _x = 0;
+  // Where the pointer took the edge or the heading, how wide the column was or where it started, and where the pointer is now.
+  double _from = 0, _was = 0, _x = 0;
+  // The columns on their way to their places, by index.
+  final _glides = <int, AnimationController>{};
   // Scrolls on while the pointer is past a side of the table.
   late final _on = createTicker(_scrollOn);
   Duration _last = Duration.zero;
@@ -205,18 +256,53 @@ class _RawTableColumnsState extends State<RawTableColumns>
   @override
   void didUpdateWidget(RawTableColumns old) {
     super.didUpdateWidget(old);
+    _look();
+    if (!listEquals(
+      [for (final column in widget.columns) column.id],
+      [for (final column in old.columns) column.id],
+    )) {
+      _still();
+    }
     // What is held stays under the pointer, whatever layout the app gives meanwhile.
-    _columns.set(
-      widget.columns,
-      _dragging.value == null ? widget.layout : null,
-    );
+    _columns.set(widget.columns, _held ? null : widget.layout);
   }
+
+  @override
+  void initState() {
+    super.initState();
+    _look();
+  }
+
+  void _look() => _columns.look = (
+    behind: widget.heldDecoration,
+    opacity: widget.heldOpacity,
+    offset: widget.heldOffset,
+  );
+
+  // Other columns are there: nothing is held and nothing on its way.
+  void _still() {
+    _on.stop();
+    _dragging.value = null;
+    _moving = null;
+    _columns.held = null;
+    [..._glides.keys].forEach(_home);
+    // Its listeners are being built.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _moving == null) _movingId.value = null;
+    });
+  }
+
+  bool get _held => _dragging.value != null || _moving != null;
 
   @override
   void dispose() {
     _on.dispose();
     _clicks.cancel();
+    for (final glide in _glides.values) {
+      glide.dispose();
+    }
     _dragging.dispose();
+    _movingId.dispose();
     _columns.dispose();
     _own?.dispose();
     super.dispose();
@@ -225,27 +311,153 @@ class _RawTableColumnsState extends State<RawTableColumns>
   bool _canSize(int i) =>
       widget.onLayoutChanged != null && _columns.columns[i].resizable;
 
+  bool _canMove(int i) =>
+      widget.onLayoutChanged != null && _columns.columns[i].movable;
+
   double _along(double x) =>
       (Directionality.of(context) == TextDirection.rtl ? -x : x) +
       (_scroll.hasClients ? _scroll.position.pixels : 0);
 
   void _take(int i, double x) {
     _from = _along(x);
-    _width = _columns.widths[i];
+    _was = _columns.widths[i];
     _dragging.value = i;
   }
 
+  void _lift(int i, double x) {
+    // One that is still on its way is there.
+    _home(i);
+    _from = _along(x);
+    _was = _columns.starts[i];
+    _moving = i;
+    _movingId.value = _columns.columns[i].id;
+    _columns
+      ..held = i
+      ..strength = 1
+      ..moved();
+  }
+
   void _drag(double x) {
-    final i = _dragging.value;
-    if (i == null) return;
     _x = x;
-    _columns.size(i, _width + _along(x) - _from);
+    final edge = _dragging.value, held = _moving;
+    if (edge != null) {
+      _columns.size(edge, _was + _along(x) - _from);
+    } else if (held != null) {
+      _shift(held, _was + _along(x) - _from);
+    } else {
+      return;
+    }
     if (_past == 0) {
       _on.stop();
     } else if (!_on.isActive) {
       _last = Duration.zero;
       _on.start();
     }
+  }
+
+  // Brings the held column to [start]: a neighbour that it covers by half goes to its other side.
+  void _shift(int i, double start) {
+    final columns = _columns, end = start + columns.widths[i];
+    bool covered(int by) {
+      final place = columns.order.indexOf(i) + by;
+      if (place < 0 || place >= columns.order.length) return false;
+      final next = columns.order[place];
+      if (!columns.columns[next].movable) return false;
+      final middle = columns.starts[next] + columns.widths[next] / 2;
+      return by > 0 ? end > middle : start < middle;
+    }
+
+    for (final by in [1, -1]) {
+      while (covered(by)) {
+        _swap(i, by);
+      }
+    }
+    columns
+      ..shifts[i] = start - columns.starts[i]
+      ..moved();
+  }
+
+  KeyEventResult _key(int i, KeyEvent event, BuildContext heading) {
+    if (event is KeyUpEvent) return KeyEventResult.ignored;
+    final keys = HardwareKeyboard.instance,
+        rtl = Directionality.of(context) == TextDirection.rtl;
+    final by = switch (event.logicalKey) {
+      LogicalKeyboardKey.arrowRight => rtl ? -1 : 1,
+      LogicalKeyboardKey.arrowLeft => rtl ? 1 : -1,
+      _ => 0,
+    };
+    if (by == 0 || keys.isControlPressed || keys.isMetaPressed) {
+      return KeyEventResult.ignored;
+    }
+    if (keys.isAltPressed && !keys.isShiftPressed && _canMove(i)) {
+      _step(i, by);
+    } else if (keys.isShiftPressed && !keys.isAltPressed && _canSize(i)) {
+      _widen(i, 10.0 * by);
+    } else {
+      return KeyEventResult.ignored;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (heading.mounted) heading.findRenderObject()?.showOnScreen();
+    });
+    return KeyEventResult.handled;
+  }
+
+  void _step(int i, int by) {
+    final columns = _columns, place = columns.order.indexOf(i) + by;
+    if (place < 0 ||
+        place >= columns.order.length ||
+        !columns.columns[columns.order[place]].movable) {
+      return;
+    }
+    final from = columns.places[i]!;
+    _swap(i, by);
+    _glide(i, from);
+    _tell();
+  }
+
+  void _widen(int i, double by) {
+    _columns.size(i, _columns.widths[i] + by);
+    _tell();
+  }
+
+  // Changes places with the neighbour, which glides there.
+  void _swap(int i, int by) {
+    final columns = _columns, order = [...columns.order];
+    final place = order.indexOf(i), next = order[place + by];
+    final from = columns.starts[next] + (columns.shifts[next] ?? 0);
+    order
+      ..[place] = next
+      ..[place + by] = i;
+    columns.arrange(order);
+    _glide(next, from);
+  }
+
+  // Lets the column [i] glide to its place from [from]. The one that was held gets its own look back on the way.
+  void _glide(int i, double from) {
+    final columns = _columns, way = from - columns.starts[i];
+    _glides.remove(i)?.dispose();
+    final glide = _glides[i] = AnimationController(vsync: this);
+    void step() {
+      final left = 1 - glide.value;
+      columns.shifts[i] = way * left;
+      if (columns.held == i) columns.strength = left;
+      columns.moved();
+    }
+
+    glide.addListener(step);
+    step();
+    widget.motion
+        .drive(glide, 1, mode: RawMotionScope.of(context))
+        .whenComplete(() {
+          if (_glides[i] == glide) _home(i);
+        });
+  }
+
+  void _home(int i) {
+    _glides.remove(i)?.dispose();
+    _columns.shifts.remove(i);
+    if (_columns.held == i && _moving != i) _columns.held = null;
+    _columns.moved();
   }
 
   // How far the pointer is past the end of the table, or below 0 past its start.
@@ -271,25 +483,50 @@ class _RawTableColumnsState extends State<RawTableColumns>
     _drag(_x);
   }
 
-  void _letGo() {
-    if (_dragging.value == null) return;
+  // Where the held column is, which it leaves for its place.
+  void _drop() {
+    final held = _moving;
     _on.stop();
     _dragging.value = null;
+    _moving = null;
+    _movingId.value = null;
+    if (held != null) {
+      _glide(held, _columns.starts[held] + (_columns.shifts[held] ?? 0));
+    }
+  }
+
+  void _letGo() {
+    if (!_held) return;
+    _drop();
     _tell();
   }
 
   // Escape: the app hears nothing.
   void _putBack() {
-    _on.stop();
-    _dragging.value = null;
+    final from = _columns.places;
+    _drop();
     _columns.set(widget.columns, widget.layout);
+    _glideAll(from);
   }
 
-  // The app keeps the layout: what it doesn't take goes back.
+  void _glideAll(Map<int, double> from) {
+    for (final MapEntry(key: i, value: start) in from.entries) {
+      if (i < _columns.columns.length &&
+          (start - _columns.starts[i]).abs() > .5) {
+        _glide(i, start);
+      }
+    }
+  }
+
+  // The app keeps the layout. What it hasn't taken once it has built goes back.
   void _tell() {
-    final now = _columns.now;
-    if (now != widget.layout) widget.onLayoutChanged?.call(now);
-    if (mounted) _columns.set(widget.columns, widget.layout);
+    if (_columns.settled(widget.layout)) return;
+    widget.onLayoutChanged?.call(_columns.now);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (mounted && !_held) _columns.set(widget.columns, widget.layout);
+      })
+      ..ensureVisualUpdate();
   }
 
   void _fit(int i) {
@@ -393,6 +630,39 @@ class _Columns extends ChangeNotifier {
   List<double> widths = const [], starts = const [];
   double total = 0;
 
+  // How far a column is from where it starts, while it is moved or on its way; the one that is moved, and how much of its look it has. The
+  // lines hear of these from [moves] and only paint.
+  ({Decoration? behind, double opacity, Offset offset}) look = (
+    behind: null,
+    opacity: 1,
+    offset: Offset.zero,
+  );
+  final shifts = <int, double>{};
+  int? held;
+  double strength = 0;
+  final moves = _Moves();
+
+  void moved() => moves.tell();
+
+  Map<int, double> get places => {
+    for (var i = 0; i < columns.length; i++) i: starts[i] + (shifts[i] ?? 0),
+  };
+
+  // Whether nothing differs from [layout], such as after a press that moved nothing.
+  bool settled(RawTableLayout layout) {
+    final other = _Columns(columns, layout)..room(_room);
+    final same =
+        listEquals(other.order, order) && listEquals(other.widths, widths);
+    other.dispose();
+    return same;
+  }
+
+  @override
+  void dispose() {
+    moves.dispose();
+    super.dispose();
+  }
+
   final lines = <_RenderCells>{};
 
   RawTableLayout get now => RawTableLayout(
@@ -427,6 +697,13 @@ class _Columns extends ChangeNotifier {
     final to = columns[i]._within(width);
     if (to == widths[i]) return;
     widths[i] = to;
+    _layout = now;
+    _place();
+    notifyListeners();
+  }
+
+  void arrange(List<int> order) {
+    this.order = order;
     _layout = now;
     _place();
     notifyListeners();
@@ -513,6 +790,10 @@ class _Columns extends ChangeNotifier {
       total += widths[i];
     }
   }
+}
+
+class _Moves extends ChangeNotifier {
+  void tell() => notifyListeners();
 }
 
 // What the lines are seen through: tells the columns how much room there is, and the scrolling how far it goes.
@@ -907,7 +1188,10 @@ class RawTableHeadings extends StatelessWidget {
       children: [
         RawTableCells(
           crossAxisAlignment: crossAxisAlignment,
-          children: children,
+          children: [
+            for (final (i, child) in children.indexed)
+              _Heading(table: table, index: i, child: child),
+          ],
         ),
         if (table.widget.onLayoutChanged != null)
           Positioned.fill(
@@ -925,6 +1209,75 @@ class RawTableHeadings extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading({
+    required this.table,
+    required this.index,
+    required this.child,
+  });
+
+  final _RawTableColumnsState table;
+  final int index;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (table.widget.onLayoutChanged == null) return child;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: (_, event) => table._key(index, event, context),
+      child: RawDragEscape(
+        value: null,
+        onEscape: (_) => table._putBack(),
+        child: RawGestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          gestures: {if (table._canMove(index)) ..._gestures()},
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  Map<Type, GestureRecognizerFactory> _gestures() {
+    final hold = table.widget.moveAfterHold;
+    const mouse = {PointerDeviceKind.mouse};
+    return {
+      if (!hold)
+        HorizontalDragGestureRecognizer:
+            GestureRecognizerFactoryWithHandlers<
+              HorizontalDragGestureRecognizer
+            >(
+              () => HorizontalDragGestureRecognizer(supportedDevices: mouse),
+              (drag) => drag
+                ..dragStartBehavior = DragStartBehavior.down
+                ..onStart = ((start) =>
+                    table._lift(index, start.globalPosition.dx))
+                ..onUpdate = ((move) => table._drag(move.globalPosition.dx))
+                ..onEnd = ((_) => table._letGo())
+                ..onCancel = table._letGo,
+            ),
+      // A finger that goes on at once scrolls the table.
+      LongPressGestureRecognizer:
+          GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
+            LongPressGestureRecognizer.new,
+            (press) => press
+              ..supportedDevices = hold
+                  ? null
+                  : PointerDeviceKind.values.toSet().difference(mouse)
+              ..onLongPressStart = ((start) =>
+                  table._lift(index, start.globalPosition.dx))
+              ..onLongPressMoveUpdate = ((move) =>
+                  table._drag(move.globalPosition.dx))
+              ..onLongPressEnd = ((_) => table._letGo())
+              ..onLongPressCancel = table._letGo,
+          ),
+    };
   }
 }
 
@@ -1091,7 +1444,9 @@ class _RenderCells extends RenderBox
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _columns.addListener(markNeedsLayout);
+    _columns
+      ..addListener(markNeedsLayout)
+      ..moves.addListener(markNeedsPaint);
     if (_edges == null) _columns.lines.add(this);
   }
 
@@ -1099,6 +1454,7 @@ class _RenderCells extends RenderBox
   void detach() {
     _columns
       ..removeListener(markNeedsLayout)
+      ..moves.removeListener(markNeedsPaint)
       ..lines.remove(this);
     super.detach();
   }
@@ -1226,7 +1582,94 @@ class _RenderCells extends RenderBox
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
 
+  Offset _at(int i, RenderBox child) {
+    final by = _columns.shifts[i] ?? 0;
+    return (child.parentData! as _CellData).offset +
+        Offset(_way == TextDirection.ltr ? by : -by, 0);
+  }
+
   @override
-  void paint(PaintingContext context, Offset offset) =>
-      defaultPaint(context, offset);
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    var i = 0;
+    for (var one = firstChild; one != child; one = childAfter(one!)) {
+      i++;
+    }
+    final at = _at(i, child);
+    transform.translateByDouble(at.dx, at.dy, 0, 1);
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    var i = 0;
+    RenderBox? held;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (i == _columns.held) {
+        held = child;
+      } else {
+        context.paintChild(child, offset + _at(i, child));
+      }
+      i++;
+    }
+    // The edge of a column that is moved is under it.
+    if (held != null && _edges == null) _paintHeld(context, offset, held);
+  }
+
+  BoxPainter? _behind;
+  Decoration? _painted;
+
+  @override
+  void dispose() {
+    _behind?.dispose();
+    super.dispose();
+  }
+
+  // The held cell over the others, with what is behind it as high as the line.
+  void _paintHeld(PaintingContext context, Offset offset, RenderBox child) {
+    final _Columns(:held!, :strength, :look) = _columns;
+    RenderObject? line = parent;
+    while (line != null && line is! _RenderLine) {
+      line = line.parent;
+    }
+    final whole = line == null
+            ? Offset.zero & size
+            : MatrixUtils.transformRect(
+                Matrix4.inverted(getTransformTo(line)),
+                Offset.zero & (line as _RenderLine).size,
+              ),
+        at = offset + _at(held, child) + look.offset * strength;
+    final box = Rect.fromLTWH(
+      at.dx,
+      offset.dy + whole.top + look.offset.dy * strength,
+      child.size.width,
+      whole.height,
+    );
+    void draw(PaintingContext context, Offset _) {
+      if (look.behind case final behind?) {
+        if (behind != _painted) {
+          _behind?.dispose();
+          _behind = (_painted = behind).createBoxPainter(markNeedsPaint);
+        }
+        _behind!.paint(
+          context.canvas,
+          box.topLeft,
+          ImageConfiguration(size: box.size, textDirection: _way),
+        );
+      }
+      context.paintChild(child, at);
+    }
+
+    final opacity = 1 - (1 - look.opacity) * strength,
+        alpha = (255 * opacity).round();
+    if (alpha == 255) return draw(context, offset);
+    if (child.needsCompositing) {
+      context.pushOpacity(offset, alpha, draw);
+      return;
+    }
+    context.canvas.saveLayer(
+      box.expandToInclude(at & child.size).inflate(box.height),
+      Paint()..color = Color.fromARGB(alpha, 0, 0, 0),
+    );
+    draw(context, offset);
+    context.canvas.restore();
+  }
 }
