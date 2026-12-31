@@ -24,16 +24,17 @@ class _GlassKit extends StudioKit {
     final desk = GlassSizes.isDesktopOf(context);
     final ink = _Ink.label.at(context), grey = _Ink.secondary.at(context), green = _Ink.green.at(context);
     TextStyle style(double size, double line, {FontWeight? weight, Color? color}) => TextStyle(fontSize: size, height: line / size, fontWeight: weight, color: color ?? ink);
-    final small = (desk ? style(11, 14, color: grey) : style(13, 18, color: grey)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    final small = (desk ? style(11, 14, color: grey) : style(13, 18.2, color: grey)).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
     return StudioText(
       title: desk ? style(17, 22, weight: FontWeight.w700) : style(22, 28, weight: FontWeight.w700),
-      name: desk ? style(13, 16, weight: FontWeight.w700) : style(17, 22, weight: FontWeight.w600),
-      row: desk ? style(13, 16) : style(17, 22),
-      body: desk ? style(13, 18) : style(17, 22),
-      reading: desk ? style(13, 18) : style(17, 24),
+      // A Mac's lines are 16 and 18 points high; a little more, which no line gets, keeps a browser's letters where Apple's stand.
+      name: desk ? style(13, 16.13, weight: FontWeight.w700) : style(17, 22, weight: FontWeight.w600),
+      row: desk ? style(13, 16.13) : style(17, 22),
+      body: desk ? style(13, 18.2) : style(17, 22),
+      reading: desk ? style(13, 18.2) : style(17, 24),
       quiet: desk ? style(11, 14, color: grey) : style(15, 20, color: grey),
       small: small,
-      heading: desk ? style(13, 16, weight: FontWeight.w700) : style(15, 20, weight: FontWeight.w600),
+      heading: desk ? style(13, 16.13, weight: FontWeight.w700) : style(15, 20, weight: FontWeight.w600),
       faint: grey,
       good: Color.lerp(green, _dark(context) ? const Color(0xFFFFFFFF) : const Color(0xFF000000), .35)!,
       goodGround: green.withValues(alpha: .18),

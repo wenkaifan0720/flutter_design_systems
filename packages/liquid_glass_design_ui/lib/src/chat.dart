@@ -252,6 +252,7 @@ class _Message extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 11,
                         height: 1.3,
+                        leadingDistribution: TextLeadingDistribution.even,
                         color: failed
                             ? _red.at(dark, strong)
                             : _second.at(dark, strong),
@@ -358,7 +359,8 @@ class _BubbleState extends State<_Bubble>
             child: DefaultTextStyle.merge(
               style: TextStyle(
                 fontSize: Sizes.of(context).words,
-                height: 1.3,
+                height: wordsLineHeight,
+                leadingDistribution: TextLeadingDistribution.even,
                 color: words,
                 decoration: TextDecoration.none,
               ),
@@ -433,6 +435,7 @@ class _FailedState extends State<_Failed> {
         style: TextStyle(
           fontSize: 13,
           height: 1.2,
+          leadingDistribution: TextLeadingDistribution.even,
           fontWeight: FontWeight.w700,
           color: Color(0xFFFFFFFF),
           decoration: TextDecoration.none,

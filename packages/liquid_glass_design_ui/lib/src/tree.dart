@@ -562,6 +562,7 @@ class _DeskRowState extends State<_DeskRow>
                         style: TextStyle(
                           fontSize: size,
                           height: 1.2,
+                          leadingDistribution: TextLeadingDistribution.even,
                           color: words,
                           fontWeight: FontWeight.w400,
                           decoration: TextDecoration.none,

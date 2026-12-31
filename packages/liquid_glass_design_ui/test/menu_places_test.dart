@@ -260,17 +260,19 @@ void main() {
             t.getRect(find.byType(MenuChevron)).left,
             greaterThan(taken.right),
           );
-          // Each line of a subtitle is as high as the first, 18 points.
-          final under = t.getSize(find.text(long).last).height;
-          expect(t.getSize(find.text('One')).height, closeTo(18 * text, .5));
-          expect(under, greaterThan(2 * 17 * text));
-          expect(under % t.getSize(find.text('One')).height, closeTo(0, .01));
+          // The lines of a subtitle stand 18 points apart. The last ends with its letters.
+          final under = t.getSize(find.text(long).last).height,
+              one = t.getSize(find.text('One')).height,
+              more = ((under - one) / (18 * text)).round();
+          expect(one, closeTo(16 * text, 1));
+          expect(more, greaterThan(0));
+          expect((under - one) / more, closeTo(18 * text, .7));
           expect(
             row('Rename').height,
             closeTo(
               t.getSize(find.text('Rename')).height +
                   under +
-                  (21.2 + .45) * text,
+                  (21.2 + .87 + .58) * text,
               .1,
             ),
           );

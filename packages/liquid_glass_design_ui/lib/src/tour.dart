@@ -220,7 +220,7 @@ class _Card extends StatefulWidget {
 
 // Measured on an iPhone 16e (390 points wide) in TipKit's popover tip, light and dark: the glass 10 from the
 // sides, 169 high under 12.7 of arrow, its corners 33 round. The title, 17 points semibold, its line's top 18.2 under the glass and 22 in; the
-// message, 15 points in the secondary tone on lines of 19, 4 under the title; Next 22 under the words, 50.3 high, 16 from the sides and 16.2
+// message, 15 points in the secondary tone on lines of 19, 4.33 under the title; Next 21.67 under the words, 50.3 high, 16 from the sides and 16.2
 // from the foot. The close button, a circle 26 across, 14.3 from the end and 14.8 from the top, level with the title's line.
 class _Tip {
   const _Tip._({
@@ -240,8 +240,8 @@ class _Tip {
   static const _touch = _Tip._(
     top: 18.2,
     inset: 22,
-    words: 4,
-    under: 22,
+    words: 4.33,
+    under: 21.67,
     side: 16,
     foot: 16.2,
     round: 33,
@@ -261,7 +261,7 @@ class _Tip {
     side: 12,
     foot: 12,
     round: 24,
-    line: 16 / 13,
+    line: macLineHeight,
     wide: 280,
     next: GlassButtonSize.medium,
     close: (across: 20, end: 12, top: 12, gap: 6, room: 28),
@@ -503,6 +503,9 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
                                                     style: TextStyle(
                                                       fontSize: sizes.body,
                                                       height: tip.line,
+                                                      leadingDistribution:
+                                                          TextLeadingDistribution
+                                                              .even,
                                                       fontWeight:
                                                           FontWeight.w600,
                                                       color: ink,
@@ -528,6 +531,9 @@ class _CardState extends State<_Card> with TickerProviderStateMixin {
                                                               sizes.words == 15
                                                               ? 19 / 15
                                                               : tip.line,
+                                                          leadingDistribution:
+                                                              TextLeadingDistribution
+                                                                  .even,
                                                           decoration:
                                                               TextDecoration
                                                                   .none,

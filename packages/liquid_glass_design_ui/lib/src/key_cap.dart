@@ -82,6 +82,7 @@ class GlassKeyCap extends StatelessWidget {
                         style: TextStyle(
                           fontSize: words,
                           height: 1.2,
+                          leadingDistribution: TextLeadingDistribution.even,
                           fontWeight: FontWeight.w600,
                           color: sign,
                           decoration: TextDecoration.none,

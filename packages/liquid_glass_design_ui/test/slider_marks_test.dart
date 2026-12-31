@@ -407,7 +407,7 @@ void main() {
       final seen = await see(t), box = t.getRect(it);
       return [
         for (var x = 0; x < width; x++)
-          seen.colour(Offset(box.left + x + .5, box.bottom - 4))[0] < 128,
+          seen.colour(Offset(box.left + x + .5, box.bottom - 4 * text))[0] < 128,
       ];
     }
 

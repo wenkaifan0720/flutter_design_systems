@@ -206,6 +206,7 @@ class _GlassChipState extends State<GlassChip>
                       TextStyle style(FontWeight weight) => TextStyle(
                         fontSize: desk ? 12 : 15,
                         height: 1.2,
+                        leadingDistribution: TextLeadingDistribution.even,
                         fontWeight: weight,
                         color: words,
                         decoration: TextDecoration.none,

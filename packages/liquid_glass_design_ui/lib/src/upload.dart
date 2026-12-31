@@ -204,7 +204,9 @@ class _GlassFileDropState extends State<GlassFileDrop> {
                               child: DefaultTextStyle.merge(
                                 style: TextStyle(
                                   fontSize: Sizes.of(context).words,
-                                  height: 1.3,
+                                  height: wordsLineHeight,
+                                  leadingDistribution:
+                                      TextLeadingDistribution.even,
                                   color: pageInk(context).at(dark, strong),
                                 ),
                                 child: label,
@@ -517,7 +519,8 @@ class GlassUploadRow extends StatelessWidget {
                         DefaultTextStyle.merge(
                           style: TextStyle(
                             fontSize: sizes.words,
-                            height: 1.3,
+                            height: wordsLineHeight,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: pageInk(context).at(dark, strong),
                           ),
                           maxLines: 1,
@@ -529,6 +532,7 @@ class GlassUploadRow extends StatelessWidget {
                             style: TextStyle(
                               fontSize: sizes.note,
                               height: 1.3,
+                              leadingDistribution: TextLeadingDistribution.even,
                               color: second,
                             ),
                             child: detail,

@@ -101,8 +101,11 @@ class GlassCarousel extends StatefulWidget {
 const _inset = 16.0, _gap = 12.0;
 
 // The name under a picture.
-TextStyle _name(BuildContext context) =>
-    TextStyle(fontSize: Sizes.of(context).words, height: 1.3);
+TextStyle _name(BuildContext context) => TextStyle(
+  fontSize: Sizes.of(context).words,
+  height: wordsLineHeight,
+  leadingDistribution: TextLeadingDistribution.even,
+);
 
 // The name's line as it lays out: with some fonts a little taller than its size times its height (19.5 comes out 20 in IBM Plex Sans).
 double _nameLine(BuildContext context, TextScaler scaler) {

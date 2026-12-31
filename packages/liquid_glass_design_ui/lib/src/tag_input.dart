@@ -514,6 +514,7 @@ class _TagState extends State<_Tag> {
                           style: TextStyle(
                             fontSize: size,
                             height: 1.2,
+                            leadingDistribution: TextLeadingDistribution.even,
                             color: ink,
                             decoration: TextDecoration.none,
                           ),

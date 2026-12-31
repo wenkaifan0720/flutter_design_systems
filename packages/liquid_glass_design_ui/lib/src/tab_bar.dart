@@ -356,6 +356,7 @@ class GlassTabBar extends StatelessWidget {
     fontSize: 12,
     fontWeight: FontWeight.w500,
     height: 1.2,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   // The names on glass that is [dark] or light, as on a group of bar buttons where it has a tint.
@@ -396,7 +397,9 @@ class GlassTabBar extends StatelessWidget {
   static const _name = TextStyle(
     fontSize: 10,
     fontWeight: FontWeight.w500,
-    height: 1.2,
+    // Lines of 12; 1.2 drew the letters of a browser's font a point higher.
+    height: 1.22,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   // Two or three tabs along the bottom: each 86 wide, or its name and 16 on each side where that is more, all as wide as the widest, the first

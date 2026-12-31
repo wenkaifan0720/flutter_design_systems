@@ -1097,7 +1097,11 @@ class _Bar extends StatelessWidget {
               // Its digits don't turn it round where the page goes the other way.
               textDirection: firstLetterWay(whole),
               // The field's own line height, so that both stand on one line.
-              style: TextStyle(fontSize: Sizes.of(context).body, height: 1.2),
+              style: TextStyle(
+                fontSize: Sizes.of(context).body,
+                height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
+              ),
             ),
           ),
         ),

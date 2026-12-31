@@ -1090,6 +1090,7 @@ class _SearchScopesState extends State<SearchScopes> {
               style: TextStyle(
                 fontSize: size,
                 height: 1.2,
+                leadingDistribution: TextLeadingDistribution.even,
                 color: ink,
                 decoration: TextDecoration.none,
               ),

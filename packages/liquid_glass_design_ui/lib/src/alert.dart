@@ -513,7 +513,7 @@ TextStyle _lines(BuildContext context, double base, TextStyle style) {
   return style.copyWith(
     fontSize: base,
     height: GlassSizes.isDesktopOf(context)
-        ? 16 / 13
+        ? macLineHeight
         : (1.115 * shown + 3.2) / shown,
     leadingDistribution: TextLeadingDistribution.even,
     decoration: TextDecoration.none,
@@ -1473,7 +1473,8 @@ class GlassBanner extends StatelessWidget {
                           child: DefaultTextStyle.merge(
                             style: TextStyle(
                               fontSize: sizes.words,
-                              height: desk ? 16 / 13 : 20 / 15,
+                              height: desk ? macLineHeight : 20 / 15,
+                              leadingDistribution: TextLeadingDistribution.even,
                               color: ink,
                               decoration: TextDecoration.none,
                             ),

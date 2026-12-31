@@ -234,10 +234,11 @@ const _redUnderWhite = Tones(
 // Apple's line pitch for SwiftUI's text: 22 points at 17, 34.5 at 28, 62.5 at 53.
 double _line(double size) => 1.12 * size + 3.1;
 
-// Words of [size] points, scaled to [scaled], whose lines stand as far apart as Apple's: on a Mac [size] and 3 more (13 on 16, 11 on 14).
+// Words of [size] points, scaled to [scaled], whose lines stand as far apart as Apple's: on a Mac [size] and 3 more (13 on 16, 11 on 14; the
+// rest as [macLineHeight]'s).
 TextStyle _lines(double size, double scaled, {bool desk = false}) => TextStyle(
   fontSize: size,
-  height: desk ? (size + 3) / size : _line(scaled) / scaled,
+  height: desk ? (size + 3.13) / size : _line(scaled) / scaled,
   leadingDistribution: TextLeadingDistribution.even,
   decoration: TextDecoration.none,
 );
@@ -5420,6 +5421,7 @@ class _BadgePill extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12 * scale,
                     height: 1,
+                    leadingDistribution: TextLeadingDistribution.even,
                     fontWeight: FontWeight.w500,
                     color: const Color(0xFFFFFFFF),
                     decoration: TextDecoration.none,

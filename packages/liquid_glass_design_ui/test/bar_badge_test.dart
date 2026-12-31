@@ -7,7 +7,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // A badge on a bar's button and a subtitle under a large title, as iOS 27.2's (iPhone 17 Pro, safe area 62): a count of 3 on a bell at
 // 286 to 325.3 in a group whose glass is 61.33 to 105.33 stands at 310 to 328, 59.33 to 77.33; "12 unread" under the large title "Inbox"
-// makes the bar end at 187.33 where it ends at 168 without, the title 5 points higher.
+// makes the bar end at 187.33 where it ends at 168 without, the title's letters on 155 and the subtitle's on 171.33.
 void main() {
   setUpAll(loadGlass);
 
@@ -20,9 +20,10 @@ void main() {
     TextDirection way = TextDirection.ltr,
     ScrollController? scroll,
     bool large = true,
+    bool pad = false,
   }) async {
     t.view
-      ..physicalSize = const Size(402, 874) * 3
+      ..physicalSize = (pad ? const Size(834, 1210) : const Size(402, 874)) * 3
       ..devicePixelRatio = 3;
     addTearDown(t.view.reset);
     var top = 0.0;
@@ -31,8 +32,8 @@ void main() {
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              padding: const EdgeInsets.only(top: 62, bottom: 34),
-              viewPadding: const EdgeInsets.only(top: 62, bottom: 34),
+              padding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
+              viewPadding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
             ),
             child: Directionality(
               textDirection: way,
@@ -274,32 +275,38 @@ void main() {
   });
 
   testWidgets(
-    'a subtitle under a large title makes the bar higher and the title stand higher',
+    'a subtitle under a large title makes the bar higher and the title stand lower',
     (t) async {
-      final without = await show(t);
-      // The large title, where the small one is there too, faded.
-      Finder large(String words) => find.byWidgetPredicate(
-        (w) =>
-            w is RichText &&
-            w.text.toPlainText() == words &&
-            (w.text.style?.fontSize ?? 0) != 15 &&
-            (w.text.style?.fontSize ?? 0) != 17 &&
-            (w.text.style?.fontSize ?? 0) != 12,
-      );
-      final before = t.getTopLeft(large('Inbox')).dy;
-      final top = await show(t, subtitle: const Text('12 unread'));
-      expect(without, moreOrLessEquals(168, epsilon: .05));
-      expect(top, moreOrLessEquals(187.33, epsilon: .05));
-      expect(
-        t.getTopLeft(large('Inbox')).dy,
-        moreOrLessEquals(before - 5, epsilon: .05),
-      );
-      final words = t.widget<RichText>(large('12 unread'));
-      expect(words.text.style!.fontSize, 11);
-      expect(
-        t.getRect(large('12 unread')).height,
-        moreOrLessEquals(13.33, epsilon: .4),
-      );
+      for (final (pad, safe) in [(false, 62), (true, 32)]) {
+        final without = await show(t, pad: pad);
+        // The large title, where the small one is there too, faded.
+        Finder large(String words) => find.byWidgetPredicate(
+          (w) =>
+              w is RichText &&
+              w.text.toPlainText() == words &&
+              (w.text.style?.fontSize ?? 0) != 15 &&
+              (w.text.style?.fontSize ?? 0) != 17 &&
+              (w.text.style?.fontSize ?? 0) != 12,
+        );
+        final before = t.getTopLeft(large('Inbox')).dy;
+        final top = await show(t, subtitle: const Text('12 unread'), pad: pad);
+        expect(without, moreOrLessEquals(safe + 106, epsilon: .05));
+        expect(top, moreOrLessEquals(safe + 125.33, epsilon: .05));
+        expect(
+          t.getTopLeft(large('Inbox')).dy,
+          moreOrLessEquals(before + 2.33, epsilon: .05),
+        );
+        expect(
+          t.getTopLeft(large('12 unread')).dy - t.getTopLeft(large('Inbox')).dy,
+          moreOrLessEquals(38.33, epsilon: .05),
+        );
+        final words = t.widget<RichText>(large('12 unread'));
+        expect(words.text.style!.fontSize, 11);
+        expect(
+          t.getRect(large('12 unread')).height,
+          moreOrLessEquals(13.33, epsilon: .4),
+        );
+      }
     },
   );
 

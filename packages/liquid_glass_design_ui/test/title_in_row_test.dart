@@ -25,6 +25,7 @@ void main() {
   Future<void> show(
     WidgetTester t, {
     String title = 'Walks',
+    String? subtitle,
     double wide = 402,
     double scale = 1,
     TextDirection way = TextDirection.ltr,
@@ -52,6 +53,7 @@ void main() {
               child: GlassBarRoom(
                 bar: GlassNavigationBar(
                   title: Text(title),
+                  subtitle: subtitle == null ? null : Text(subtitle),
                   large: true,
                   titleInRow: inRow,
                   controller: scroll,
@@ -118,6 +120,40 @@ void main() {
       );
     },
   );
+
+  testWidgets('over a subtitle it is 22 points, and the two fit the row', (
+    t,
+  ) async {
+    await show(t, subtitle: '12 km');
+    double size(Finder words) => t
+        .widget<RichText>(
+          find.descendant(of: words, matching: find.byType(RichText)),
+        )
+        .text
+        .style!
+        .fontSize!;
+    final title = large('Walks'), under = find.text('12 km').first;
+    expect((size(title), size(under)), (22, 11));
+    // The two boxes are 40 high in the middle of the row's 44, the lower a point into the upper.
+    expect(t.getRect(title).top, moreOrLessEquals(64, epsilon: .01));
+    expect(t.getRect(under).top, t.getRect(title).bottom - 1);
+    expect(t.getRect(under).bottom, moreOrLessEquals(103, epsilon: .01));
+    expect(t.getRect(under).left, t.getRect(title).left);
+    expect(top, 62 + 54);
+    // Scrolled, both give way to the small ones, and come back at the top.
+    scroll.jumpTo(40);
+    await t.pumpAndSettle();
+    expect(seen(t, title), 0);
+    expect(seen(t, under), 0);
+    expect(seen(t, small('Walks')), 1);
+    expect((size(small('Walks')), size(find.text('12 km').last)), (15, 12));
+    scroll.jumpTo(0);
+    await t.pumpAndSettle();
+    expect(seen(t, title), 1);
+    expect(seen(t, under), 1);
+    await show(t);
+    expect(size(large('Walks')), 34);
+  });
 
   testWidgets('after a button at the start it stands beside that', (t) async {
     await show(

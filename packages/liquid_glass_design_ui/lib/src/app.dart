@@ -292,6 +292,8 @@ class _HostWords extends StatelessWidget {
             Directionality.maybeOf(context) ?? TextDirection.ltr,
           ),
           fontSize: Sizes.of(context).body,
+          // One way for the words of an app and of every part ([SystemTextStyle] says why).
+          leadingDistribution: TextLeadingDistribution.even,
           color: ink,
           decoration: TextDecoration.none,
         ).merge(style),

@@ -189,6 +189,7 @@ class _PanelState extends State<_Panel> {
 TextStyle _words(double size, Color color, {FontWeight? weight}) => TextStyle(
   fontSize: size,
   height: 1.2,
+  leadingDistribution: TextLeadingDistribution.even,
   color: color,
   fontWeight: weight ?? FontWeight.w400,
   decoration: TextDecoration.none,

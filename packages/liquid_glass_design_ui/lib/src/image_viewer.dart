@@ -581,6 +581,7 @@ class _Name extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 15,
                     height: 17 / 15,
+                    leadingDistribution: TextLeadingDistribution.even,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -592,6 +593,7 @@ class _Name extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 11,
                       height: 13 / 11,
+                      leadingDistribution: TextLeadingDistribution.even,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -624,7 +626,11 @@ class _Caption extends StatelessWidget {
           maxLines: 3,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13, height: 18 / 13),
+          style: const TextStyle(
+            fontSize: 13,
+            height: 18.2 / 13,
+            leadingDistribution: TextLeadingDistribution.even,
+          ),
         ),
       ),
     ),
@@ -811,7 +817,11 @@ class _Failed extends StatelessWidget {
           Text(
             words.imageErrorLabel,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, height: 22 / 17),
+            style: const TextStyle(
+              fontSize: 17,
+              height: 22 / 17,
+              leadingDistribution: TextLeadingDistribution.even,
+            ),
           ),
           GlassButton(
             onPressed: retry,

@@ -639,8 +639,9 @@ class _Inside extends StatelessWidget {
     // On a Mac as high as a bar's glass, words of 13: ours.
     final desk = GlassSizes.isDesktopOf(context), side = desk ? 14.0 : 22.0;
     final size = desk ? 13.0 : 15.0,
-        height = desk ? 16 / 13 : 1.25,
-        line = MediaQuery.textScalerOf(context).scale(size) * height;
+        line =
+            MediaQuery.textScalerOf(context).scale(size) *
+            (desk ? 16 / 13 : 1.25);
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: desk ? 36 : 52),
       child: Padding(
@@ -651,7 +652,8 @@ class _Inside extends StatelessWidget {
         child: DefaultTextStyle.merge(
           style: TextStyle(
             fontSize: size,
-            height: height,
+            height: desk ? macLineHeight : 1.25,
+            leadingDistribution: TextLeadingDistribution.even,
             color: ink,
             decoration: TextDecoration.none,
           ),

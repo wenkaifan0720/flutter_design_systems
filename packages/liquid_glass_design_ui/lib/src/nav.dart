@@ -2289,7 +2289,7 @@ const _deskRows = _SideRows(
   end: 11,
   above: 8,
   words: 13,
-  line: 16 / 13,
+  line: macLineHeight,
   weight: FontWeight.w500,
   chosen: FontWeight.w600,
   icon: 20,
@@ -2691,6 +2691,7 @@ class GlassSidebar<T> extends StatelessWidget {
                         fontSize: desk ? 17 : 22,
                         fontWeight: shape.weigh(context, FontWeight.w700),
                         height: 1.2,
+                        leadingDistribution: TextLeadingDistribution.even,
                         color: ink,
                       ),
                       maxLines: 1,
@@ -2729,6 +2730,8 @@ class GlassSidebar<T> extends StatelessWidget {
                                   shape.headingWeight,
                                 ),
                                 height: 1.2,
+                                leadingDistribution:
+                                    TextLeadingDistribution.even,
                               ).merge(
                                 _tabs || desk
                                     ? glassTextStyle(
@@ -2976,6 +2979,9 @@ class GlassSidebar<T> extends StatelessWidget {
                                                     fontSize: 17,
                                                     fontWeight: FontWeight.w600,
                                                     height: 1.2,
+                                                    leadingDistribution:
+                                                        TextLeadingDistribution
+                                                            .even,
                                                     color: ink,
                                                     decoration:
                                                         TextDecoration.none,
@@ -3251,7 +3257,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final scaler = MediaQuery.textScalerOf(context),
         size = widget.shape.words,
         grown = _sideGrown(scaler, size),
-        line = scaler.scale(size) * widget.shape.line,
+        // As high as the words' line, which is a whole number of points on a Mac ([macLineHeight]).
+        line = GlassSizes.isDesktopOf(context)
+            ? (scaler.scale(size) * widget.shape.line).roundToDouble()
+            : scaler.scale(size) * widget.shape.line,
         wraps = scaler.scale(size) >= size * 28 / 17,
             // The room an icon has and what it is drawn at, against an iPad's of 24.
             icon =
@@ -3391,6 +3400,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                       chosen ? rows.chosen : rows.weight,
                                     ),
                                     height: rows.line,
+                                    leadingDistribution:
+                                        TextLeadingDistribution.even,
                                     color: color,
                                     decoration: TextDecoration.none,
                                   ),
@@ -3418,11 +3429,14 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                       child: DefaultTextStyle.merge(
                                         style: TextStyle(
                                           fontSize: rows.badge,
+                                          // Ten points as a tab's name: at 1.2 a browser's font is drawn a point higher.
                                           fontWeight: rows.weigh(
                                             context,
                                             rows.badgeWeight,
                                           ),
-                                          height: 1.2,
+                                          height: rows.badge == 10 ? 1.22 : 1.2,
+                                          leadingDistribution:
+                                              TextLeadingDistribution.even,
                                           decoration: TextDecoration.none,
                                         ).merge(badgeTone),
                                         maxLines: 1,
@@ -6569,6 +6583,7 @@ class GlassPagination extends StatelessWidget {
           TextStyle(
             fontSize: sizes.body,
             height: 1.2,
+            leadingDistribution: TextLeadingDistribution.even,
             decoration: TextDecoration.none,
             color: on ? _sideInk.at(dark, strong) : _offWords.at(dark, strong),
             fontFeatures: const [FontFeature.tabularFigures()],
