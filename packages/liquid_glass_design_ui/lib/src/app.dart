@@ -1516,6 +1516,11 @@ class GlassPageRoute<T> extends PageRoute<T> {
           if (!_held && !_hand.active) _finger = _down = e.position;
         },
         onPointerMove: (e) => _finger = e.position,
+        // Two fingers on a trackpad.
+        onPointerPanZoomStart: (e) {
+          if (!_held && !_hand.active) _finger = _down = e.position;
+        },
+        onPointerPanZoomUpdate: (e) => _finger = e.position + e.pan,
         child: RawGestureDetector(
           gestures: {
             _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
@@ -1557,6 +1562,10 @@ class GlassPageRoute<T> extends PageRoute<T> {
       final width = MediaQuery.sizeOf(context).width;
       return Listener(
         onPointerDown: (e) {
+          if (!_held) _finger = _down = e.position;
+        },
+        // Two fingers on a trackpad.
+        onPointerPanZoomStart: (e) {
           if (!_held) _finger = _down = e.position;
         },
         child: RawGestureDetector(

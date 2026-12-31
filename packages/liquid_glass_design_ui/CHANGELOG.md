@@ -70,7 +70,7 @@
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
   move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
   whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
-- **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
+- **A pushed page goes back under a finger, or two on a trackpad, from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
   a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
   the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
 - **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
@@ -272,6 +272,8 @@ Look at these in your app after the update.
 
 ### Fixed
 
+- Two fingers on a trackpad take a page that grew out of a card or a button (`GlassPageRoute.from`) back from where it is. It jumped, by as far
+  as the pointer was from where it had last been pressed.
 - **A page that comes in covers the one before it**, also where it has no background of its own: the app's page colour comes with it. The old page
   showed through until the new one stood still.
 - **A page of cards takes far less work to draw as it scrolls.** The soft shadow under a `GlassCard` and under a search field in a page was
