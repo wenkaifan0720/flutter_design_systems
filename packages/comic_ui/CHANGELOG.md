@@ -5,6 +5,8 @@
 - A `ComicReorderableListView` of `ComicListTile`s has one line between two rows. It had two, one under the other.
 - A dialog, and a sheet in the middle of a window, is gone as soon as it has closed. It stood there for a tenth of a
   second more, over the page it had led to.
+- The list of a `ComicCombobox` and of a `ComicMultiSelect` opens and closes with a movement, as that of a `ComicSelect`
+  does. It was there and gone at once.
 
 ## 5.13.0
 

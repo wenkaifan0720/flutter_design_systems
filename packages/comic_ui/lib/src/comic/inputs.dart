@@ -1126,8 +1126,11 @@ class _ComicMultiSelectState<T extends Object>
           semanticLabel: widget.labelText,
           deleteLabel: words.delete,
           // The list starts on the field's face, which the focus lifts toward the start.
-          surfaceBuilder: (_, list) =>
-              comicListOnLiftedField(context, ComicRaisedFrame(child: list)),
+          motion: comicListMotion,
+          surfaceBuilder: (_, list) => comicListOnLiftedField(
+            context,
+            ComicListPop(child: ComicRaisedFrame(child: list)),
+          ),
           // Its options' words start on the field's words.
           optionBuilder: (context, option, states) =>
               comicFieldOption(context, Text(_words(option)), states),

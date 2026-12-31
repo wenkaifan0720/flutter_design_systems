@@ -327,35 +327,7 @@ class GlossMenuPanel extends StatelessWidget {
 
 /// Fades a panel in and moves it 6 px towards what opened it.
 Widget glossPanelArrival(RawPopoverInfo info, Widget child) =>
-    _arrival(info.animation, info.side, child);
-
-// A panel's or a tip's arrival, by [animation], from [side] of its anchor.
-Widget _arrival(
-  Animation<double> animation,
-  RawPopoverSide side,
-  Widget child,
-) {
-  final shown = animation.drive(
-    Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
-  );
-  final toward = switch (side) {
-    RawPopoverSide.below => const Offset(0, -6),
-    RawPopoverSide.above => const Offset(0, 6),
-    RawPopoverSide.start => const Offset(6, 0),
-    RawPopoverSide.end => const Offset(-6, 0),
-  };
-  return FadeTransition(
-    opacity: shown,
-    child: AnimatedBuilder(
-      animation: animation,
-      builder: (context, child) => Transform.translate(
-        offset: toward * (1 - animation.value),
-        child: child,
-      ),
-      child: child,
-    ),
-  );
-}
+    glossArrival(info.animation, info.side, child);
 
 /// The rows of an open menu. The pointer and the keyboard share one highlighted
 /// row.
@@ -801,7 +773,7 @@ class GlossTooltip extends StatelessWidget {
         // The capsule settles toward the side it took: above, until it has
         // been laid out once.
         tooltipBuilder: (context, animation) => ExcludeSemantics(
-          child: _arrival(
+          child: glossArrival(
             animation,
             RawTooltipPlacement.sideOf(context) ?? RawPopoverSide.above,
             _Smoke(
@@ -994,7 +966,7 @@ class GlossTour extends StatelessWidget {
       ),
       barrierBuilder: (context, hole, radius) =>
           RawTourBarrier(hole: hole, radius: radius, color: c.scrim),
-      cardBuilder: (context, tour) => _arrival(
+      cardBuilder: (context, tour) => glossArrival(
         tour.animation,
         tour.side ?? RawPopoverSide.below,
         _TourCard(step: steps[tour.step], tour: tour),

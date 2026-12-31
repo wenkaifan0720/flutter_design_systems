@@ -4,6 +4,8 @@
 
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of an `ApplianceCombobox` and of an `ApplianceTagInput` opens and closes with a movement, as that of an
+  `ApplianceSelect` does. It was there and gone at once.
 
 ## 5.11.0
 

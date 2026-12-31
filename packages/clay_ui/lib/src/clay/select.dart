@@ -323,23 +323,8 @@ class ClayMenuReveal extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final above = info.side == RawPopoverSide.above;
-    return AnimatedBuilder(
-      animation: info.animation,
-      child: child,
-      builder: (context, child) {
-        final t = info.animation.value.clamp(0.0, 1.0);
-        return Transform.scale(
-          scale: 0.96 + 0.04 * t,
-          alignment: above
-              ? AlignmentDirectional.bottomStart
-              : AlignmentDirectional.topStart,
-          child: child,
-        );
-      },
-    );
-  }
+  Widget build(BuildContext context) =>
+      clayGrownList(info.animation, info.side, child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

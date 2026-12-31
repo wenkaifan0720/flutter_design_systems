@@ -4,6 +4,8 @@
 
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of a `BrutalCombobox` and of a `BrutalTagInput` opens and closes with a movement, as that of a `BrutalSelect`
+  does. It was there and gone at once.
 
 ## 5.10.0
 

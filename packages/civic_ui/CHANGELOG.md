@@ -4,6 +4,8 @@
 
 - A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
   the focus moved on.
+- The list of a `CivicCombobox` and of a `CivicMultiSelect` opens and closes with a movement, as that of a `CivicSelect`
+  does. It was there and gone at once.
 
 ## 5.11.0
 

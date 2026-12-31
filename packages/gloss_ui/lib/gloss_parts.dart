@@ -24,7 +24,7 @@ export 'src/gloss/parts/glaze_state.dart';
 export 'src/gloss/parts/glyph.dart';
 export 'src/gloss/parts/key_paint.dart';
 export 'src/gloss/parts/label_stride.dart';
-export 'src/gloss/parts/menu_parts.dart';
+export 'src/gloss/parts/menu_parts.dart' hide glossArrival;
 export 'src/gloss/parts/part_style.dart' hide glossCutLike;
 export 'src/gloss/parts/searching.dart';
 export 'src/gloss/parts/socket_rim.dart';

@@ -619,3 +619,21 @@ Widget clayMenuPanel(
     ),
   );
 }
+
+/// [list], which grows a little from its button or field, on its [side], as far
+/// as it is open by [animation].
+Widget clayGrownList(
+  Animation<double> animation,
+  RawPopoverSide side,
+  Widget list,
+) => AnimatedBuilder(
+  animation: animation,
+  child: list,
+  builder: (context, child) => Transform.scale(
+    scale: 0.96 + 0.04 * animation.value.clamp(0.0, 1.0),
+    alignment: side == RawPopoverSide.above
+        ? AlignmentDirectional.bottomStart
+        : AlignmentDirectional.topStart,
+    child: child,
+  ),
+);

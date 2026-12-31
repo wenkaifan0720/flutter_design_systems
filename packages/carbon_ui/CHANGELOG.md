@@ -5,6 +5,8 @@
 - The focus border in a `CarbonCalendar` goes round the whole day, and in a `CarbonMenuBar` round the whole menu. It was
   drawn on the figures and the letters.
 - The menu of a `CarbonSplitButton` marks the row that has the focus with Carbon's focus border, as a `CarbonMenu` does.
+- The list of a `CarbonCombobox` and of a `CarbonTagInput` opens and closes with a movement, as that of a `CarbonSelect`
+  does. It was there and gone at once.
 
 ## 5.11.0
 

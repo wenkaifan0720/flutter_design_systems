@@ -4,7 +4,8 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawMenuEntry, RawPalette;
+import 'package:ui_core/ui_core.dart'
+    show RawMenuEntry, RawPalette, RawPopoverSide;
 
 import '../surface.dart';
 import '../theme.dart';
@@ -156,5 +157,33 @@ GlossSurfaceDecoration glossLitFloor(
     foreground: c.text,
     radius: radius,
     corners: corners,
+  );
+}
+
+/// The arrival of a panel, by [animation], from [side] of its button or field.
+Widget glossArrival(
+  Animation<double> animation,
+  RawPopoverSide side,
+  Widget child,
+) {
+  final shown = animation.drive(
+    Animatable<double>.fromCallback((v) => v.clamp(0.0, 1.0)),
+  );
+  final toward = switch (side) {
+    RawPopoverSide.below => const Offset(0, -6),
+    RawPopoverSide.above => const Offset(0, 6),
+    RawPopoverSide.start => const Offset(6, 0),
+    RawPopoverSide.end => const Offset(-6, 0),
+  };
+  return FadeTransition(
+    opacity: shown,
+    child: AnimatedBuilder(
+      animation: animation,
+      builder: (context, child) => Transform.translate(
+        offset: toward * (1 - animation.value),
+        child: child,
+      ),
+      child: child,
+    ),
   );
 }
