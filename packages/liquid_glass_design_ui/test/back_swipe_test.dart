@@ -210,4 +210,136 @@ void main() {
     await swipe(t);
     expect(open(), isFalse);
   });
+
+  // Apple's pushed page, iOS 27.2: 12 points behind the finger; let go at rest it stayed at 208 and left at 213, on an iPhone and an iPad.
+  group('from the middle of the page', () {
+    Future<void> pull(
+      WidgetTester t,
+      Offset from,
+      double way, {
+      int frames = 40,
+      int rest = 400,
+      Offset across = Offset.zero,
+    }) async {
+      final finger = await t.startGesture(from);
+      for (var i = 1; i <= frames; i++) {
+        await finger.moveTo(from + (Offset(way, 0) + across) * (i / frames));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      if (rest > 0) await t.pump(Duration(milliseconds: rest));
+      await finger.up();
+      await t.pumpAndSettle();
+    }
+
+    Widget list(BuildContext context) => ListView(
+      children: [
+        for (var i = 0; i < 40; i++)
+          SizedBox(height: 50, child: Text('Row $i')),
+      ],
+    );
+
+    testWidgets('it follows the finger, 12 points behind it', (t) async {
+      await push(t, list);
+      await t.pumpAndSettle();
+      final finger = await t.startGesture(const Offset(150, 420));
+      for (var i = 1; i <= 10; i++) {
+        await finger.moveBy(const Offset(10, 0));
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      expect(t.getTopLeft(find.text('Row 3')).dx, closeTo(88, .5));
+      await finger.up();
+      await t.pumpAndSettle();
+    });
+
+    testWidgets('it goes 230 points on, and comes back from 200', (t) async {
+      await push(t, list);
+      await t.pumpAndSettle();
+      await pull(t, const Offset(120, 420), 200);
+      expect(find.text('Row 3'), findsOneWidget);
+      await pull(t, const Offset(120, 420), 230);
+      expect(find.text('Row 3'), findsNothing);
+      expect(find.text('First'), findsOneWidget);
+    });
+
+    testWidgets(
+      'it goes 230 points on also where the page is as wide as an iPad',
+      (t) async {
+        await push(t, list);
+        t.view.physicalSize = const Size(834, 1210);
+        await t.pumpAndSettle();
+        await pull(t, const Offset(300, 420), 230);
+        expect(find.text('First'), findsOneWidget);
+      },
+    );
+
+    testWidgets('it goes when it is thrown', (t) async {
+      await push(t, list);
+      await t.pumpAndSettle();
+      await pull(t, const Offset(120, 420), 90, frames: 6, rest: 0);
+      expect(find.text('First'), findsOneWidget);
+    });
+
+    testWidgets('a finger that goes the other way, or down, leaves it', (
+      t,
+    ) async {
+      await push(t, list);
+      await t.pumpAndSettle();
+      await pull(t, const Offset(340, 420), -260);
+      expect(find.text('Row 3'), findsOneWidget);
+      await pull(t, const Offset(120, 420), 60, across: const Offset(0, -240));
+      expect(find.text('First'), findsNothing);
+      expect(find.text('Row 3'), findsNothing); // scrolled away
+    });
+
+    testWidgets('a row that swipes and a slider keep their finger', (t) async {
+      var level = .3, asked = 0;
+      await push(
+        t,
+        (context) => StatefulBuilder(
+          builder: (context, set) => ListView(
+            children: [
+              GlassSwipeRow(
+                startActions: [
+                  GlassSwipeAction(
+                    label: 'Read',
+                    icon: const SizedBox(),
+                    onPressed: () => asked++,
+                  ),
+                ],
+                child: const SizedBox(height: 60, child: Text('A row')),
+              ),
+              SizedBox(
+                height: 60,
+                child: GlassSlider(
+                  value: level,
+                  onChanged: (to) => set(() => level = to),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      await pull(t, t.getCenter(find.text('A row')) + const Offset(40, 0), 100);
+      expect(find.text('Read'), findsOneWidget);
+      final box = t.getRect(find.byType(GlassSlider));
+      await pull(t, Offset(box.left + box.width * .3, box.center.dy), 230);
+      expect(level, greaterThan(.7));
+      expect(find.text('First'), findsNothing);
+    });
+
+    testWidgets('right to left it goes the other way', (t) async {
+      await push(
+        t,
+        (context) => Directionality(
+          textDirection: TextDirection.rtl,
+          child: list(context),
+        ),
+      );
+      await t.pumpAndSettle();
+      // The page's own way is the app's: left to right here.
+      await pull(t, const Offset(120, 420), 230);
+      expect(find.text('First'), findsOneWidget);
+    });
+  });
 }

@@ -1272,12 +1272,19 @@ class GlassPageRoute<T> extends PageRoute<T> {
   Offset _finger = Offset.zero;
 
   // With nothing else after the finger the drag is won as it comes down, by a tap or a scroll too, so the page is taken once it goes back.
-  void _dragUpdate(DragUpdateDetails drag, double side, double width) {
+  // [late] is what the finger goes before the page follows it.
+  void _dragUpdate(
+    DragUpdateDetails drag,
+    double side,
+    double width, {
+    double late = 0,
+  }) {
     var by = drag.primaryDelta! * side;
     if (!_held) {
       final gone = drag.globalPosition - _down;
       by = gone.dx * side;
-      if (by < 4 || by < gone.dy.abs()) return;
+      if (by < math.max(4, late) || by < gone.dy.abs()) return;
+      by -= late;
       _take();
     }
     if (_shrinks) {
@@ -1341,8 +1348,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
   void _dragEnd(double speed, double width) {
     if (!_held) return;
     final c = controller!;
-    // Past half way, or thrown, it goes; else it comes back.
-    final go = speed > 300 || (speed > -300 && c.value < .5),
+    // Far enough, or thrown, it goes; else it comes back. How far is the same on an iPhone and an iPad: 208 points and 123 came back; 213, 220
+    // and 228 went.
+    final go = speed > 300 || (speed > -300 && (1 - c.value) * width > 210),
         sim = SpringSimulation(_release, c.value, go ? 0 : 1, -speed / width);
     _letGo(go: go);
     if (go) {
@@ -1516,10 +1524,46 @@ class GlassPageRoute<T> extends PageRoute<T> {
     },
   );
 
-  // The leading edge, 20 points wide, takes a finger that goes back.
+  // A pushed page goes back under a finger from anywhere on it too, where nothing under the finger wants to go that way (iOS 26 on). It lies 12
+  // points behind the finger then, which is how far that goes before the page sets off.
+  Widget _pulledBack(Widget page, double side) => Builder(
+    builder: (context) {
+      final width = MediaQuery.sizeOf(context).width;
+      return Listener(
+        onPointerDown: (e) {
+          if (!_held) _finger = _down = e.position;
+        },
+        child: RawGestureDetector(
+          gestures: {
+            _BackSwipe: GestureRecognizerFactoryWithHandlers<_BackSwipe>(
+              () => _BackSwipe(
+                () => _canSwipe,
+                supportedDevices: ScrollConfiguration.of(context).dragDevices,
+                debugOwner: this,
+              ),
+              (drag) => drag
+                ..side = side
+                ..dragStartBehavior = DragStartBehavior.down
+                ..maxFlingVelocity = 10000
+                ..gestureSettings = MediaQuery.maybeGestureSettingsOf(context)
+                ..onUpdate = ((d) {
+                  _finger = d.globalPosition;
+                  _dragUpdate(d, side, width, late: 12);
+                })
+                ..onEnd = ((d) => _asideEnd(d, side, width)),
+            ),
+          },
+          child: page,
+        ),
+      );
+    },
+  );
+
+  // The leading edge, 20 points wide, takes a finger that goes back, over whatever lies there.
   Widget _swipeable(Widget page, double side) {
     if (from != null) page = _anywhere(page, side);
     if (fullscreenDialog) return page;
+    if (from == null) page = _pulledBack(page, side);
     return Stack(
       fit: StackFit.passthrough,
       children: [
@@ -1910,6 +1954,20 @@ class _BackSwipe extends HorizontalDragGestureRecognizer {
   _BackSwipe(this._allowed, {super.supportedDevices, super.debugOwner});
 
   final ValueGetter<bool> _allowed;
+
+  /// The way back, 1 to the right and -1 to the left, where a finger that goes the other way is for something else; either when null.
+  double? side;
+
+  @override
+  bool hasSufficientGlobalDistanceToAccept(
+    PointerDeviceKind pointerDeviceKind,
+    double? deviceTouchSlop,
+  ) =>
+      globalDistanceMoved * (side ?? globalDistanceMoved.sign) > 0 &&
+      super.hasSufficientGlobalDistanceToAccept(
+        pointerDeviceKind,
+        deviceTouchSlop,
+      );
 
   @override
   bool isPointerAllowed(PointerEvent event) =>
