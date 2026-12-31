@@ -39,6 +39,8 @@
   that were scrolled away. It does the same in a dialog and a sheet.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- In a theme with motion, a spinner rests while it is out of sight, which saves battery: scrolled away, in a tab that
+  doesn't show or on a page under another. Back in sight, it is where it would be.
 
 ## 5.11.0
 

@@ -21,6 +21,7 @@ import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
+import 'package:ui_core_test/loops_rest.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
@@ -1451,6 +1452,48 @@ void _toolbarKeys() {
   );
 }
 
+/// What shows that something loads.
+class PlannerSpinner extends StatelessWidget {
+  /// A spinner.
+  const PlannerSpinner({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
+}
+
+/// A bar that shows how much is done.
+class PlannerProgressBar extends StatelessWidget {
+  /// A bar for [value]; null when that isn't known.
+  const PlannerProgressBar({super.key, required this.value});
+
+  /// How much is done, from 0 to 1.
+  final double? value;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 4);
+}
+
+/// A grey shape in the place of something that still loads.
+class PlannerSkeleton extends StatelessWidget {
+  /// A line.
+  const PlannerSkeleton({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 16);
+}
+
+/// The loops_rest library's example.
+void _loopsRest() {
+  testLoopsRest(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'spinner': () => const PlannerSpinner(),
+      'progress bar': () => const PlannerProgressBar(value: null),
+      'skeleton': () => const PlannerSkeleton(),
+    },
+  );
+}
+
 /// The tag_input library's example.
 void _tagInput() {
   testTagInput(
@@ -2105,6 +2148,7 @@ void main() {
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_tagInput, isNotNull);
+    expect(_loopsRest, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);
     expect(_fieldHeight, isNotNull);

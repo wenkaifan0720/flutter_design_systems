@@ -2447,6 +2447,14 @@ final Map<String, DocExample> _examples = {
     size: const Size(80, 40),
   ),
   'RawLoop': (context) => const _Spinner(),
+  // Standing still, so that the page settles.
+  'RawLoopBuilder': (context) => RawLoopBuilder(
+    time: const Duration(seconds: 1),
+    running: rawReduceMotionOf(context),
+    builder: (context, turn, child) =>
+        Transform.rotate(angle: turn * 2 * math.pi, child: child),
+    child: const Text('*'),
+  ),
   'RawMarks': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       final marks = RawMarks();

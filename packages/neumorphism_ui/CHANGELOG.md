@@ -42,6 +42,8 @@
   three looked nearly the same.
 - A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
   button for a screen reader. It was a progress bar.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.11.0
 

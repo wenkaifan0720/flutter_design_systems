@@ -34,6 +34,7 @@ sizes for a finger and for a mouse.
 | `toolbar_keys.dart` | `testToolbarKeys` | The keyboard reaches every control in a toolbar, also beside a text field or a slider. |
 | `closing.dart` | `testClosing` | A menu, a popover or a dialog that opens with a movement closes with one too, and doesn't stand still before it goes. |
 | `tag_input.dart` | `testTagInput` | In a tag input a finger and a mouse hit the button that removes a tag and don't remove the tag beside it, and a screen reader says which tag it removes. For a screen reader the text is no higher under several lines of tags. |
+| `loops_rest.dart` | `testLoopsRest` | A spinner, a skeleton and what else moves without an end rest while they are scrolled away, in a tab that doesn't show or on a page under another. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |

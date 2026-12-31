@@ -43,6 +43,8 @@
   needs ui_core 3.24.0.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.12.0
 

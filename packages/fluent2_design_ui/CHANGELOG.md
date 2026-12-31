@@ -37,6 +37,8 @@
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.
 - A button or a row with a `Fluent2ProgressBar` in it is a button for a screen reader. It was a progress bar.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.10.0
 

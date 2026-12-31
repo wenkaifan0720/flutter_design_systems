@@ -38,6 +38,8 @@
   there are more than the theme has colours. It needs ui_core 3.24.0.
 - In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
   changes.
+- A spinner and a skeleton rest while they are out of sight, which saves battery: scrolled away, in a tab that doesn't
+  show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.12.0
 

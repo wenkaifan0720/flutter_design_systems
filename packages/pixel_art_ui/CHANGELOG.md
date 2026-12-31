@@ -35,6 +35,8 @@
 - No two series of a `PixelBarChart` or slices of a `PixelDonutChart` look the same. With colours of one ink, as in the
   Handheld preset of the example, they were all alike: each has its own pattern of dots now, also in the legend. Two
   lines of a chart with nearly the same colour take another shade.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.8.0
 

@@ -27,6 +27,8 @@
   was 30 x 30.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- A spinner and a skeleton rest while they are out of sight, which saves battery: scrolled away, in a tab that doesn't
+  show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.10.0
 

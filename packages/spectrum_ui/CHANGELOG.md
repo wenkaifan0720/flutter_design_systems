@@ -29,6 +29,9 @@
 - A finger hits the cross of a tag in a `SpectrumTagInput` over 40 x 40 px, or 40 x 37 in one of several lines. It was
   30 x 30.
 - Escape held down in a `SpectrumSearchField` clears it and no more. It also closed the dialog round it.
+- A progress circle, a progress bar without a value, a skeleton and a pixel loader rest while they are out of sight,
+  which saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are
+  where they would be.
 
 ## 1.2.0
 

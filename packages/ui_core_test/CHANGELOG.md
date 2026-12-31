@@ -54,6 +54,9 @@
 - `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
   the work is, and that in a browser it is a progress bar there too. A button or a row with a bar in it must stay a
   button. It needs ui_core 3.24.0.
+- `loops_rest.dart` with `testLoopsRest` checks that a spinner, a progress bar without a value and a skeleton ask for no
+  frames while they are scrolled away, in a tab that doesn't show or on a page under another, and that they are where
+  they would be when they come back.
 
 ### Changed
 

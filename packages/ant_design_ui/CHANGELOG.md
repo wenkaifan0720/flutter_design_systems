@@ -30,6 +30,9 @@
 - The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
   They were gone at once.
 - Escape held down in an `AntSearch` clears it and no more. It also closed the dialog round it.
+- A spinner, a button that loads, an active progress bar and a skeleton rest while they are out of sight, which saves
+  battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they
+  would be.
 
 ## 1.3.0
 

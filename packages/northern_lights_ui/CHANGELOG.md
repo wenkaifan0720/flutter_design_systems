@@ -26,6 +26,8 @@
   that were scrolled away.
 - A finger hits the cross of a tag in an `AuroraTagInput` over 44 x 44 px, or 44 x 40 in one of several lines. It was 28
   x 28.
+- A spinner and a progress bar without a value rest while they are out of sight, which saves battery: scrolled away, in
+  a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 1.1.0
 

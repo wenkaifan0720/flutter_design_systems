@@ -32,6 +32,8 @@
   lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 - In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
   changes.
+- A spinner and a progress bar without a value rest while they are out of sight, which saves battery: scrolled away, in
+  a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.12.0
 
@@ -735,4 +737,3 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release; `TermThemeData.from(palette, accentSlot:, accent:)` holds the accent to 4.5:1 (`termReadable` pulls
   a colour until it does); `TermThemeData` with night, paper and monochrome presets, `copyWith`, `lerp` and value
   equality; tap floors on the lattice; open lists by the keys.
-

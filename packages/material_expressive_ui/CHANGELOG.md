@@ -53,6 +53,9 @@
   focus ring.
 - In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
   there. On a phone nothing changes.
+- A loading indicator, a progress bar or ring without a value and a skeleton rest while they are out of sight, which
+  saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where
+  they would be.
 
 ## 5.7.0
 

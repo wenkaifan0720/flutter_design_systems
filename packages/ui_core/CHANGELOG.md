@@ -29,8 +29,10 @@
 - `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
   frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
-  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
-  moving now.
+  again for each frame, something small that turns takes 30 frames a second. Loops that are `together` move as one.
+  `RawLoop.anyMoves` tells whether one is moving now.
+- `RawLoopBuilder` builds a spinner, a skeleton or a progress bar without a value on such a clock, without a `State` of
+  your own.
 - `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
