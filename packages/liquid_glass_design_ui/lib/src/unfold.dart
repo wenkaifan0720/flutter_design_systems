@@ -1148,7 +1148,8 @@ class GlassUnfold extends StatefulWidget {
   final Widget Function(Widget all)? round;
 
   /// Where set, the button is a closed select's: Down, Up, Alt with Down and a letter open it, and Alt with Up chooses the row that the keys
-  /// are on. After a key they start on the row `value`. `shown` tells whether its rows are there, on this glass or in a Mac's menu.
+  /// are on. After a key they start on the row whose words have the key `value`. `shown` tells whether its rows are there, on this glass or in
+  /// a Mac's menu.
   @internal
   final ({bool shown, GlobalKey value})? select;
 
@@ -1552,8 +1553,12 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
       };
 
-  static bool _isRow(FocusNode node, GlobalKey row) =>
-      node.context?.findAncestorWidgetOfExactType<GlassRow>()?.key == row;
+  // Whether [node] is of the row whose words have the key [words].
+  static bool _isRow(FocusNode node, GlobalKey words) {
+    final row = words.currentContext?.findAncestorWidgetOfExactType<GlassRow>();
+    return row != null &&
+        row == node.context?.findAncestorWidgetOfExactType<GlassRow>();
+  }
 
   // The keyboard has gone into the open pane, and doesn't find what it came out of any more.
   bool _entered = false;
