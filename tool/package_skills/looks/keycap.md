@@ -12,6 +12,10 @@ lists:
   KeycapColors: theme.colors.textMuted
   KeycapSpacing: KeycapSpacing.large
   KeycapTone: KeycapTone.success
+texts:
+  class: KeycapLocalizations
+  change: chooseFileLabel
+  to: Browse
 ---
 
 ## Intro

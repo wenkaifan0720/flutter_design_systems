@@ -20,6 +20,11 @@ lists:
   FrostedBreakpoints: FrostedBreakpoints.gap(context)
   FrostedTone: FrostedTone.success
   FrostedGlyphs: Icon(FrostedGlyphs.add)
+texts:
+  class: FrostedLocalizations
+  extended: FrostedLocalizationsEn
+  change: tryAgain
+  to: Once more
 ---
 
 ## Intro

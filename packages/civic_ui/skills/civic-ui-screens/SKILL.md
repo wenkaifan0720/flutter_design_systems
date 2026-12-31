@@ -274,6 +274,36 @@ for all other code.
   of your own set `SystemMouseCursors.click`.
 - **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
 
+## A text in other words
+
+The parts speak 30 languages. To say one of their texts in other words and keep all others in the reader's language,
+extend `CivicLocalizations` and give `AppTextsDelegate()` to `localizationsDelegates:` of `CivicApp`:
+
+```dart
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+
+class AppTexts extends CivicLocalizations {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get pictureMissingLabel => 'No picture';
+}
+
+class AppTextsDelegate extends LocalizationsDelegate<CivicLocalizations> {
+  const AppTextsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<CivicLocalizations> load(Locale locale) =>
+      SynchronousFuture(AppTexts(locale));
+
+  @override
+  bool shouldReload(AppTextsDelegate old) => false;
+}
+```
+
 ## What makes a screen Civic
 
 Each rule has a way to check it.

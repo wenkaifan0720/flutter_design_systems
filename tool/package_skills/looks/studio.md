@@ -12,6 +12,11 @@ lists:
   StudioColors: theme.colors.legendMuted
   StudioSpacing: StudioSpacing.regular
   StudioTagTone: StudioTagTone.lit
+texts:
+  class: StudioLocalizations
+  extended: DefaultStudioLocalizations
+  change: dataTableEmptyLabel
+  to: No files yet
 ---
 
 ## Intro

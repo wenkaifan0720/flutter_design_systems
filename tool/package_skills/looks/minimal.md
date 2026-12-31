@@ -16,6 +16,11 @@ lists:
   MinimalFormat: MinimalFormat.money(context, 1250)
   MinimalTone: MinimalTone.success
   MinimalTaskStatus: MinimalTaskStatus.active
+texts:
+  class: MinimalLocalizations
+  extended: MinimalLocalizationsEn
+  change: noActivity
+  to: Nothing yet
 ---
 
 ## Intro

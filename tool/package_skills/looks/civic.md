@@ -13,6 +13,10 @@ lists:
   CivicSpacing: CivicSpacing.s24
   CivicTone: CivicTone.success
 fontLoader: civicLoadFonts
+texts:
+  class: CivicLocalizations
+  change: pictureMissingLabel
+  to: No picture
 ---
 
 ## Intro

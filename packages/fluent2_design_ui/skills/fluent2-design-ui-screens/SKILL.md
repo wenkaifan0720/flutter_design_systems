@@ -261,6 +261,36 @@ for all other code.
   of your own set `SystemMouseCursors.click`.
 - **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
 
+## A text in other words
+
+The parts speak 30 languages. To say one of their texts in other words and keep all others in the reader's language,
+extend `Fluent2LocalizationsEn` and give `AppTextsDelegate()` to `localizationsDelegates:` of `Fluent2App`:
+
+```dart
+import 'package:flutter/foundation.dart' show SynchronousFuture;
+
+class AppTexts extends Fluent2LocalizationsEn {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get typeAMessage => 'Write to the team';
+}
+
+class AppTextsDelegate extends LocalizationsDelegate<Fluent2Localizations> {
+  const AppTextsDelegate();
+
+  @override
+  bool isSupported(Locale locale) => true;
+
+  @override
+  Future<Fluent2Localizations> load(Locale locale) =>
+      SynchronousFuture(AppTexts(locale));
+
+  @override
+  bool shouldReload(AppTextsDelegate old) => false;
+}
+```
+
 ## What makes a screen Fluent
 
 Each rule has a way to check it.

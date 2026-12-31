@@ -57,6 +57,8 @@ for all other code.
   of your own set `SystemMouseCursors.click`.
 - **The app's own colours** (a brand's, a project's, a person's) stay as they are given: not tinted, not darkened.
 
+{{texts}}
+
 ## What makes a screen {{name}}
 
 {{rules}}

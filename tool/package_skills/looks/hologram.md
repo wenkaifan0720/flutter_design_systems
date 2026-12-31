@@ -12,6 +12,10 @@ lists:
   HologramColors: theme.colors.inkMuted
   HologramTone: HologramTone.success
 fontLoader: hologramLoadFonts
+texts:
+  class: HologramLocalizations
+  change: playLabel
+  to: Start
 ---
 
 ## Intro

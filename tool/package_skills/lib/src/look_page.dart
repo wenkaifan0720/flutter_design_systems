@@ -100,6 +100,26 @@ class LookPage {
   /// The skill's name. The format allows small letters, digits and hyphens.
   String get skill => '${package.replaceAll('_', '-')}-$topic';
 
+  /// What the example that changes a text needs: the class of the package's
+  /// texts, the one that an app extends, and a text with other words. The head
+  /// names them where the package has texts of its own; the others show ui_core's.
+  /// Null where the head says `texts: false`.
+  Map<String, String>? get texts => switch (_head['texts']) {
+    false => null,
+    final own => {
+      'textsClass': 'RawWidgetsLocalizations',
+      'textsExtended': 'DefaultRawWidgetsLocalizations',
+      'textsChange': 'searchFieldLabel',
+      'textsTo': 'Find',
+      if (own case final YamlMap own) ...{
+        'textsClass': own['class'] as String,
+        'textsExtended': own['extended'] as String? ?? own['class'] as String,
+        'textsChange': own['change'] as String,
+        'textsTo': own['to'] as String,
+      },
+    },
+  };
+
   /// What the text names from another package, as in an import.
   List<String> get imports => [
     for (final line in (_head['imports'] as YamlList?) ?? YamlList())

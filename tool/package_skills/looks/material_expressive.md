@@ -13,6 +13,10 @@ lists:
   ExpressiveSpacing: ExpressiveSpacing.s16
   ExpressiveTone: ExpressiveTone.success
   ExpressiveSymbols: ExpressiveIcon(ExpressiveSymbols.add)
+texts:
+  class: ExpressiveLocalizations
+  change: tryAgain
+  to: Once more
 ---
 
 ## Intro

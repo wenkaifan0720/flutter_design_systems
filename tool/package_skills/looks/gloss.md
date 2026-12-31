@@ -13,6 +13,10 @@ lists:
   GlossSpacing: GlossSpacing.large
   GlossTagTone: GlossTagTone.success
 fontLoader: glossLoadFonts
+texts:
+  class: GlossLocalizations
+  change: chooseFilesLabel
+  to: Browse
 ---
 
 ## Intro

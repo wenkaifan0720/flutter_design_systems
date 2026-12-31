@@ -15,6 +15,11 @@ lists:
   RetroDesktopGlyphs: Icon(RetroDesktopGlyphs.folder)
 width: >-
   A window is as wide as its columns on the desktop; a form in one is at most 760 wide.
+texts:
+  class: RetroDesktopLocalizations
+  extended: RetroDesktopLocalizationsEn
+  change: noData
+  to: No files yet
 ---
 
 ## Intro
