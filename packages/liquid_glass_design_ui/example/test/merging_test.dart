@@ -74,6 +74,20 @@ void main() {
     );
   }
 
+  testWidgets('what is playing opens its page out of its glass', (t) async {
+    final reader = t.ensureSemantics();
+    await open(t);
+    await press(t, 'The tab bar');
+    await press(t, 'Coast path, told by the warden');
+    expect(find.text('Told by the warden'), findsOneWidget);
+    await press(t, 'Play');
+    await press(t, 'Back');
+    expect(find.text('Told by the warden'), findsNothing);
+    expect(named('Pause'), findsAny);
+    expect(t.takeException(), isNull);
+    reader.dispose();
+  });
+
   testWidgets('the album’s buttons each open something and take it back', (
     t,
   ) async {

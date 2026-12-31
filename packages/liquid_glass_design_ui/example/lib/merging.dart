@@ -158,7 +158,7 @@ final _themes = <_Theme>[
   (
     name: 'tabs',
     title: 'The tab bar',
-    about: 'It draws in as the page scrolls. Its search folds the tabs away.',
+    about: 'It draws in as the page scrolls. Press what is playing over it.',
     page: (_) => const _Tabs(),
   ),
   (
@@ -792,16 +792,24 @@ class _Tabs extends StatefulWidget {
 class _TabsState extends State<_Tabs> {
   static const _names = ['Today', 'Walks', 'Kept'];
 
-  final _scroll = ScrollController();
+  // What stands over the tab bar, which its page grows out of.
+  static const _player = ValueKey('player');
+
+  final _scroll = ScrollController(), _playing = ValueNotifier(false);
   int _tab = 0;
-  bool _playing = false;
   String _words = '';
 
   @override
   void dispose() {
     _scroll.dispose();
+    _playing.dispose();
     super.dispose();
   }
+
+  void _open() => Navigator.push(
+    context,
+    GlassPageRoute<void>(from: _player, builder: (_) => _Player(_playing)),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -905,30 +913,32 @@ class _TabsState extends State<_Tabs> {
                 onChanged: (words) => setState(() => _words = words),
               ),
               accessory: Builder(
+                key: _player,
                 builder: (context) => Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Text(
-                          GlassTabBar.accessoryPlaceOf(context) ==
-                                  GlassAccessoryPlace.inline
-                              ? 'Coast path'
-                              : 'Coast path, told by the warden',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        child: _Tap(
+                          label: 'Coast path, told by the warden',
+                          onTap: _open,
+                          wide: true,
+                          child: ExcludeSemantics(
+                            child: Text(
+                              GlassTabBar.accessoryPlaceOf(context) ==
+                                      GlassAccessoryPlace.inline
+                                  ? 'Coast path'
+                                  : 'Coast path, told by the warden',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
-                      _Tap(
-                        label: _playing ? 'Pause' : 'Play',
-                        onTap: () => setState(() => _playing = !_playing),
-                        child: GlassSwap<bool>.symbol(
-                          value: _playing,
-                          builder: (context, playing) =>
-                              _Icon(playing ? _Sign.pause : _Sign.play),
-                        ),
-                      ),
+                      _PlayKey(_playing),
                     ],
                   ),
                 ),
@@ -939,6 +949,89 @@ class _TabsState extends State<_Tabs> {
       ),
     );
   }
+}
+
+// Starts what is playing, or stops it.
+class _PlayKey extends StatelessWidget {
+  const _PlayKey(this.playing);
+
+  final ValueNotifier<bool> playing;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: playing,
+    builder: (context, on, _) => _Tap(
+      label: on ? 'Pause' : 'Play',
+      onTap: () => playing.value = !on,
+      child: GlassSwap<bool>.symbol(
+        value: on,
+        builder: (context, on) => _Icon(on ? _Sign.pause : _Sign.play),
+      ),
+    ),
+  );
+}
+
+// The page of what is playing.
+class _Player extends StatelessWidget {
+  const _Player(this.playing);
+
+  final ValueNotifier<bool> playing;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: _ground(context),
+    child: Stack(
+      children: [
+        Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(32, 110, 32, 40),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                spacing: 24,
+                children: [
+                  const Flexible(
+                    child: AspectRatio(
+                      aspectRatio: 1,
+                      child: GlassClipRSuperellipse(
+                        borderRadius: BorderRadius.all(Radius.circular(24)),
+                        child: _Picture(0),
+                      ),
+                    ),
+                  ),
+                  const Text(
+                    'Coast path',
+                    style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
+                  ),
+                  const Text('Told by the warden'),
+                  IconTheme.merge(
+                    data: const IconThemeData(size: 36),
+                    child: _PlayKey(playing),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          child: GlassNavigationBar(
+            scrollEdge: false,
+            leading: [
+              GlassButtonGroup(
+                items: [
+                  GlassBarItem.back(onPressed: () => Navigator.pop(context)),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 // What a finger turns to glass while it holds it, and the menu at chosen words.
@@ -1074,8 +1167,15 @@ class _FingerState extends State<_Finger> {
 
 // Something small to tap that isn't glass itself.
 class _Tap extends StatelessWidget {
-  const _Tap({required this.label, required this.onTap, required this.child});
+  const _Tap({
+    required this.label,
+    required this.onTap,
+    this.wide = false,
+    required this.child,
+  });
 
+  // Whether it takes all the room, from its start.
+  final bool wide;
   final String label;
   final VoidCallback onTap;
   final Widget child;
@@ -1093,7 +1193,16 @@ class _Tap extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: SizedBox(width: 40, height: 44, child: Center(child: child)),
+        child: SizedBox(
+          width: wide ? double.infinity : 40,
+          height: 44,
+          child: Align(
+            alignment: wide
+                ? AlignmentDirectional.centerStart
+                : Alignment.center,
+            child: child,
+          ),
+        ),
       ),
     ),
   );
