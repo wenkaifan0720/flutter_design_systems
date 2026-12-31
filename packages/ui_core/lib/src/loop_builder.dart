@@ -29,7 +29,8 @@ import 'loop.dart';
 /// )
 /// ```
 ///
-/// To repaint without a build, use a [RawLoop].
+/// Only its own layer is painted again. To repaint without a build, use a
+/// [RawLoop].
 ///
 /// {@category Motion & haptics}
 class RawLoopBuilder extends StatefulWidget {
@@ -192,6 +193,10 @@ class _RenderWatched extends RenderProxyBox implements RawPaintsNothing {
     _loop = value;
     markNeedsPaint();
   }
+
+  // A layer of its own: a frame of it doesn't paint what is round it again.
+  @override
+  bool get isRepaintBoundary => true;
 
   // Whether it was painted since it moved last.
   bool _painted = true;

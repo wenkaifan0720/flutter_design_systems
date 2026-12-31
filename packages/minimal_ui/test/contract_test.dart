@@ -1,4 +1,6 @@
 // An app on Flutter's own MaterialApp, with Minimal's push in its theme.
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart'
     show MaterialApp, MaterialPageRoute, PageTransitionsTheme, ThemeData;
 import 'package:flutter_test/flutter_test.dart';
@@ -269,15 +271,19 @@ void main() {
           child: MinimalLoadingState(message: Text('Loading habits')),
         ),
       );
-      double turns() => tester
-          .widget<RotationTransition>(
-            find.descendant(
-              of: find.byType(MinimalLoadingState),
-              matching: find.byType(RotationTransition),
-            ),
-          )
-          .turns
-          .value;
+      double turns() {
+        final turned = tester
+            .widget<Transform>(
+              find.descendant(
+                of: find.byType(MinimalLoadingState),
+                matching: find.byType(Transform),
+              ),
+            )
+            .transform;
+        return math.atan2(turned.entry(1, 0), turned.entry(0, 0)) /
+            (2 * math.pi);
+      }
+
       await tester.pumpWidget(loading());
       expect(find.semantics.byLabel(RegExp('Loading habits')), findsOne);
       expect(turns(), 0);

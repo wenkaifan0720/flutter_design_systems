@@ -237,7 +237,13 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       _render?.lightMoved();
       return;
     }
-    if (!_ticker.isActive) _ticker.start();
+    if (_ticker.isActive) return;
+    _ticker.start();
+    // Started in a frame it moves from that one.
+    final binding = SchedulerBinding.instance;
+    if (binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      _last ??= binding.currentFrameTimeStamp;
+    }
   }
 
   void _tick(Duration elapsed) {

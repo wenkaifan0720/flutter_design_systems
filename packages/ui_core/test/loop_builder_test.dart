@@ -1,5 +1,6 @@
 // What RawLoopBuilder builds, and that nothing asks for frames while it is out of
 // sight.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -58,6 +59,34 @@ void main() {
     final off = (seen.last - before - gone.inMicroseconds / 1e6) % 1;
     expect(off > .5 ? 1 - off : off, lessThan(.05));
   }
+
+  testWidgets('a frame of it paints nothing round it', (tester) async {
+    final around = GlobalKey();
+    await tester.pumpWidget(
+      _bare(
+        Center(
+          key: around,
+          child: RawLoopBuilder(
+            time: _second,
+            builder: (context, turn, _) => ColoredBox(
+              color: Color.fromRGBO(0, 0, 0, turn),
+              child: const SizedBox.square(dimension: 20),
+            ),
+          ),
+        ),
+      ),
+    );
+    final painted = <RenderObject>[];
+    debugOnProfilePaint = painted.add;
+    await tester.pump(_second ~/ 4);
+    debugOnProfilePaint = null;
+    expect(painted, isNotEmpty);
+    // Center would paint it again.
+    expect(
+      painted,
+      isNot(contains(tester.renderObject(find.byType(RawLoopBuilder)))),
+    );
+  });
 
   testWidgets('it counts from the frame it is built in', (tester) async {
     await tester.pumpWidget(_bare(loop(into: seen)));
