@@ -1230,6 +1230,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
     } else {
       _pulled.darken();
       _entered = false;
+      final escaped = _escaped;
+      _escaped = false;
       // Once nothing in the menu holds the keyboard any more, it goes back: to the button after a key or a screen reader opened it, and after a
       // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad. Where nothing had it and Escape closes it,
       // somebody is at the keys: the button has it then.
@@ -1240,7 +1242,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         final before = _before is FocusScopeNode ? null : _before,
             back = _keys && !widget.pane
                 ? (widget.button ? _button : _asker)
-                : before == null && _escaped && widget.button
+                : before == null && escaped && widget.button
                 ? _button
                 : before;
         if (back != null && back.context != null && back.canRequestFocus) {
@@ -1815,6 +1817,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
         }
         if (request.open != widget.open) {
           _escaped = request.reason == RawOpenChangeReason.escape;
+          // An app that keeps it open closes it for another reason later.
+          SchedulerBinding.instance
+            ..addPostFrameCallback((_) => _escaped = false)
+            ..scheduleFrame();
           choose?.call(request.open);
         }
         return false;

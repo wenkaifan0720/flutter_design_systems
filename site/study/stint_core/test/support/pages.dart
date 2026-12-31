@@ -257,7 +257,9 @@ void checkPages({
       final target = find.semantics.byPredicate(
         (node) =>
             !node.isMergedIntoParent &&
-            node.getSemanticsData().hasAction(SemanticsAction.decrease),
+            node.getSemanticsData().hasAction(SemanticsAction.decrease) &&
+            // Not the edge of the list beside the page, which can be moved too.
+            !node.getSemanticsData().value.endsWith('%'),
       );
       expect(
         target.evaluate().single.getSemanticsData().value,
