@@ -1357,6 +1357,26 @@ abstract class StudioKit {
     required Widget Function(Task task) card,
   });
 
+  /// [board] with a menu of [choices] for a held card, where a system has one.
+  Widget boardWithMenus(
+    BuildContext context, {
+    required String label,
+    required List<RawBoardColumn<Task>> columns,
+    required bool Function(RawBoardMove<Task> move) canMove,
+    required ValueChanged<RawBoardMove<Task>> onMove,
+    required ValueChanged<Task> onOpen,
+    required List<StudioChoice<VoidCallback>> Function(Task task) choices,
+    required Widget Function(Task task) card,
+  }) => board(
+    context,
+    label: label,
+    columns: columns,
+    canMove: canMove,
+    onMove: onMove,
+    onOpen: onOpen,
+    card: card,
+  );
+
   /// A task under the finger that carries it.
   Widget lifted(BuildContext context, Widget child);
 

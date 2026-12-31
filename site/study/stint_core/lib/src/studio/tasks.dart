@@ -367,7 +367,7 @@ class _BoardPage extends StatelessWidget {
                 ),
                 child: KeptList(
                   #board,
-                  child: kit.board(
+                  child: kit.boardWithMenus(
                     context,
                     label: w.tasks,
                     onOpen: host.open,
@@ -392,6 +392,7 @@ class _BoardPage extends StatelessWidget {
                         shown: crew.inStage(stage),
                       );
                     },
+                    choices: (task) => taskChoices(host, task),
                     card: TaskCard.new,
                   ),
                 ),
