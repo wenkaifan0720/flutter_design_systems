@@ -4,6 +4,7 @@
 
 - A finger or a mouse can push the block of a `TermSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
+- `TermSpring` has `follows`, for something under a finger: it is at its target at once.
 
 ### Changed
 

@@ -4,6 +4,7 @@
 
 - A finger or a mouse can push the knob of a `HologramSwitch` to the other side. Letting go past the middle turns it,
   and so does a quick push. A tap turns it as before.
+- `HologramSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
 ### Changed
 

@@ -4,6 +4,7 @@
 
 - A finger or a mouse can push the knob of an `ApplianceSwitch` to the other side. Letting go past the middle turns it,
   and so does a quick push. A tap turns it as before.
+- `ApplianceSpringValue` has `follows`, for something under a finger: it is at its value at once.
 
 ### Changed
 

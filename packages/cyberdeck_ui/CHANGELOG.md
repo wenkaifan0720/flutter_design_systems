@@ -4,6 +4,7 @@
 
 - A finger or a mouse can push the thumb of a `CyberdeckSwitch` to the other side, also in a `CyberdeckSwitchListTile`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
