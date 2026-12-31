@@ -856,7 +856,7 @@ void main() {
       expect(tester.getSemantics(find.text('12')).rect.width, 48);
       // The multi-select's input is named on its own node.
       final input = tester.getSemantics(find.byType(EditableText));
-      expect(input.label, 'Topics');
+      expect(input.getSemanticsData().label, 'Topics');
       expect(input.rect.height, greaterThanOrEqualTo(40));
       semantics.dispose();
     });
