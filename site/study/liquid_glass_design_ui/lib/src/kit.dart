@@ -351,6 +351,10 @@ class _GlassKit extends StudioKit {
       _SignKey(sign, label: label, onPressed: onPressed, badge: badge, small: small);
 
   @override
+  Widget moreButton<T>(BuildContext context, String label, {required List<StudioChoice<T>> choices, required ValueChanged<T> onChosen}) =>
+      _MoreKey(label, items: _menuItems(choices, onChosen));
+
+  @override
   Widget rowMenu(BuildContext context, String label, {required Future<void> Function(BuildContext anchor) open}) =>
       Builder(builder: (anchor) => _SignKey(StudioSign.more, label: label, small: true, onPressed: () => open(anchor)));
 
