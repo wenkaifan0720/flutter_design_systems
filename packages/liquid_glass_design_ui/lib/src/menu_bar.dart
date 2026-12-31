@@ -44,7 +44,8 @@ const _ink = Tones(
 /// [menus] is one model for both: each a [GlassMenuItem.submenu], its rows [GlassMenuItem]s with their [GlassMenuItem.shortcut]s,
 /// submenus and dividers. On macOS (not on the web) it hands them to the system through Flutter's [PlatformMenuBar], under an app menu of
 /// its own (About, Services, Hide, Quit) named [appName]; the system draws them and runs their shortcuts; Flutter's system menus have no
-/// checks, so a [GlassMenuItem.checked] isn't shown there. Elsewhere it draws the bar in the window, 30 high and with no plate of its own,
+/// checks, so a [GlassMenuItem.checked] isn't shown there, [GlassMenuItem.icons] and a [GlassMenuItem.heading] are rows, and every row closes
+/// its menu. Elsewhere it draws the bar in the window, 30 high and with no plate of its own,
 /// over [child]: a click on a title opens its menu under it (a desktop's menu, as a [GlassContextMenu] shows on a desktop), the pointer
 /// going across the titles opens theirs, and a click on the open title or beside the menu closes it. F10 or Control+F2 takes the keyboard
 /// to the first title; the arrows go across the titles and into a menu, the arrows across go on to the next menu from inside one, typed

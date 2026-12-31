@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'float.dart' show menuRed;
 import 'menu.dart' show MenuPlaces;
 import 'menu_item.dart';
+import 'menu_panels.dart' show largeWords;
 import 'row_picture.dart';
 import 'rows.dart';
 import 'tone.dart' show ColourOnGlass;
@@ -97,6 +98,9 @@ class MenuIcons extends StatelessWidget {
         labels = items.length < 4,
         scale = MediaQuery.textScalerOf(context).scale(17) / 17,
         high = side.high(scale, labels: labels),
+            // At accessibility sizes they grow less than the words.
+            size =
+            side.icon * (largeWords(context) ? .8 : 1),
         ltr = Directionality.of(context) == TextDirection.ltr;
     Widget one(int i, GlassMenuItem item) {
       final tap = onTap(item);
@@ -107,11 +111,7 @@ class MenuIcons extends StatelessWidget {
       );
       final icon = inked(
         (ink) => IconTheme.merge(
-          data: IconThemeData(
-            size: side.icon,
-            color: ink,
-            applyTextScaling: true,
-          ),
+          data: IconThemeData(size: size, color: ink, applyTextScaling: true),
           child: Center(child: RowPicture(child: item.icon!)),
         ),
       );

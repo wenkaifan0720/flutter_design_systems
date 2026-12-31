@@ -1,6 +1,7 @@
 import 'dart:ui' show CheckedState;
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -133,6 +134,24 @@ void main() {
     expect(panel(t).width, greaterThanOrEqualTo(175));
     expect(find.text('Copy'), findsNothing);
   });
+
+  testWidgets('a long heading makes the menu wide enough for it', (t) async {
+    await show(
+      t,
+      (_) => [
+        const GlassMenuItem.heading('Everything that was shared this week'),
+        item('Move'),
+      ],
+    );
+    final words = t.renderObject<RenderParagraph>(
+      find.text('Everything that was shared this week'),
+    );
+    expect(words.didExceedMaxLines, isFalse);
+    expect(
+      words.getMaxIntrinsicWidth(double.infinity),
+      lessThanOrEqualTo(words.size.width),
+    );
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('right to left the first icon is at the right', (t) async {
     await show(t, (_) => all(), way: TextDirection.rtl);

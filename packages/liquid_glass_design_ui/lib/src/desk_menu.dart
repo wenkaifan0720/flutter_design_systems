@@ -1020,11 +1020,13 @@ class _Panel extends StatelessWidget {
     ].fold(0.0, (a, b) => a + (a > 0 ? _signGap : 0) + b);
     var mods = 0.0, last = 0.0, words = 0.0;
     var chevron = false, wide = least;
-    final headed = style.copyWith(
-      fontSize: 11,
-      fontWeight: FontWeight.w600,
-      color: ink.withValues(
-        alpha: GlassScope.highContrastOf(context) ? _strongShortcut : .5,
+    final headed = style.merge(
+      TextStyle(
+        fontSize: 11,
+        fontWeight: FontWeight.w600,
+        color: ink.withValues(
+          alpha: GlassScope.highContrastOf(context) ? _strongShortcut : .5,
+        ),
       ),
     );
     for (var i = 0; i < items.length; i++) {
