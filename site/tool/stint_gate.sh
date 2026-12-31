@@ -14,13 +14,15 @@
 #
 # The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
 # writes them, so the checks run on a fresh checkout too.
-# 1. Strict analysis of the Stint editions and the site examples.
-# 2. Two at a time, but never two of one folder, the suites: stint_core's, each edition's, which are one file (Liquid Glass's are several), and
-#    examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
-#    notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar, every page
-#    in the middle of a wide window, and the keyboard: Tab's way through the panes and back, the shortcuts and what is
-#    heard. With everything, the tests of the documentation's own examples as well. Each says how long it took, which is
-#    what stint_times.txt is corrected by.
+# Then two suites at a time, but never two of one folder:
+# - the strict analysis of the Stint editions and the site examples;
+# - stint_core's tests, and each edition's, which are one file (Liquid Glass's are several);
+# - examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
+#   notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar, every page
+#   in the middle of a wide window, and the keyboard: Tab's way through the panes and back, the shortcuts and what is
+#   heard;
+# - with everything, the tests of the documentation's own examples as well.
+# Each says how long it took, which is what stint_times.txt is corrected by.
 # Then build the site and run site/tool/stint_page_test.mjs (see site/study/README.md).
 set -euo pipefail
 
@@ -50,7 +52,6 @@ fi
 # This share's work: the suites of stint_times.txt, the longest first, each to the share that is through first with it. The
 # suites of one folder run one after the other. What is asked of all editions alike compiles every one of them, however few
 # it asks: as few shares as can do it in their time ask it, each of several editions.
-analysis=false
 suites=()
 looks=
 for edition in $(printf '%s\n' "$@" study/*_ui); do
@@ -115,7 +116,6 @@ share=$(
 while read -r name look; do
   case "$name" in
     "") ;;
-    analysis) analysis=true ;;
     asked) looks="$looks${looks:+,}$look" ;;
     *) suites+=("$name") ;;
   esac
@@ -143,6 +143,13 @@ fi
 flutter pub get
 dart tool/generate.dart --routes all
 
+# Strict analysis, and whether the site shows every design system and Flutter's Material and Cupertino.
+analyse() {
+  flutter analyze --fatal-infos --no-pub study examples &&
+    dart run tool/check_material_imports.dart &&
+    dart tool/check_site_looks.dart
+}
+
 # The tests of a folder, or a piece of them: 2:3 is the second of three.
 run() {
   local dir=$1 piece=$2 shard=()
@@ -151,8 +158,8 @@ run() {
   (cd "$dir" && flutter test --no-pub --concurrency=2 ${shard[@]+"${shard[@]}"} "$@")
 }
 
-# Runs one suite's tests, and says how they went once they are through: an edition's own, "asked" with what is asked of
-# this share's editions alike, or "examples" with the documentation's. A piece is named so: "examples:2:6", and
+# Runs one suite, and says how it went once it is through: "analysis", an edition's own tests, "asked" with what is asked
+# of this share's editions alike, or "examples" with the documentation's. A piece is named so: "examples:2:6", and
 # "asked:1:2:gloss" with what is asked of one edition.
 suite() {
   local name=$1 log="$docs/$1.txt" folder i n look file files=() status=0
@@ -160,6 +167,9 @@ suite() {
   IFS=: read -r folder i n look <<<"$name"
   look=${look:-$looks}
   case "$folder" in
+    analysis)
+      echo '== Strict analysis' >"$log"
+      ;;
     asked)
       echo "== Tests: $name, Stint in $look" >"$log"
       files=(--dart-define="LOOKS=$look" test/stint_test.dart)
@@ -176,7 +186,11 @@ suite() {
       folder=study/$folder
       ;;
   esac
-  run "$folder" "${i:-1}:${n:-1}" ${files[@]+"${files[@]}"} >>"$log" 2>&1 || status=1
+  if [[ "$folder" == analysis ]]; then
+    analyse >>"$log" 2>&1 || status=1
+  else
+    run "$folder" "${i:-1}:${n:-1}" ${files[@]+"${files[@]}"} >>"$log" 2>&1 || status=1
+  fi
   echo "== $name took $SECONDS s" >>"$log"
   cat "$log"
   ((status == 0)) || touch "$docs/$name.failed"
@@ -187,7 +201,7 @@ folder_of_suites() {
   local name
   for name in $1; do suite "$name"; done
 }
-export -f run suite folder_of_suites
+export -f analyse run suite folder_of_suites
 export docs looks
 if [[ -n "$looks" ]]; then suites=(asked ${suites[@]+"${suites[@]}"}); fi
 failed=()
