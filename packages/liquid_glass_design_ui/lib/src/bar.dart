@@ -2790,6 +2790,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _covers = context.getInheritedWidgetOfExactType<_InRoom>()?.covers
+      ?..away = _ride.value;
     _followPage();
   }
 
@@ -2880,8 +2882,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   void _rode() {
     setState(() {});
+    _covers?.away = _ride.value;
     _tell();
   }
+
+  // What the lists of the page hear of the bar.
+  BarCovers? _covers;
 
   // A search under the title that stays goes up with the bar.
   TitleField? _searchField;
@@ -4490,6 +4496,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _covered.update(
       rest: safe.copyWith(top: top + _stripped),
       least: reaches,
+      goes: math.max(0, _covers - safe.top),
       scroll: widget.bar.controller ?? _found,
     );
     return NotificationListener<ScrollMetricsNotification>(
@@ -4680,6 +4687,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
             right: 0,
             top: 0,
             child: _InRoom(
+              covers: _covered,
               searching: false,
               search: bar.shown ? scopes : 0,
               child: bar,
@@ -4772,6 +4780,7 @@ class _GlassBarRoomState extends State<GlassBarRoom>
             child: ListenableBuilder(
               listenable: field,
               builder: (context, child) => _InRoom(
+                covers: _covered,
                 searching: field.searching,
                 under: under,
                 search: field.searching
@@ -4838,11 +4847,15 @@ class _ScopesPlace extends StatelessWidget {
 // Tells a room's bar that its search has taken its place, or how much further down it goes with it.
 class _InRoom extends InheritedWidget {
   const _InRoom({
+    required this.covers,
     required this.searching,
     required this.search,
     this.under,
     required super.child,
   });
+
+  // What its bar covers of the page, as the page's lists hear of it.
+  final BarCovers covers;
 
   final bool searching;
   final double search;

@@ -22,8 +22,8 @@ import 'package:flutter/widgets.dart';
 /// ```
 ///
 /// A bar with a large title covers less once the page has scrolled: give how
-/// much in [scrolled], and what it is on the way there in [current]. The lists
-/// aren't built again as [current] changes.
+/// much in [scrolled], and what it is on the way there in [current], also as a
+/// bar goes away on scroll. The lists aren't built again as [current] changes.
 ///
 /// {@category Scrolling}
 class RawScrollPadding extends InheritedWidget {
@@ -43,8 +43,9 @@ class RawScrollPadding extends InheritedWidget {
   /// What is still covered once the page has scrolled.
   final EdgeInsets scrolled;
 
-  /// What is covered now, between [padding] and [scrolled]; null when it is
-  /// always [padding].
+  /// What is covered now: [padding] with the page at its top, on the way to
+  /// [scrolled] as it scrolls, and less than that while a bar is away. Null when
+  /// it is always [padding].
   final ValueListenable<EdgeInsets>? current;
 
   /// The nearest round [context]; null without one.

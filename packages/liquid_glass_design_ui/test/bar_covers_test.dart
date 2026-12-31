@@ -14,6 +14,7 @@ void main() {
     WidgetTester t, {
     bool large = true,
     bool own = false,
+    bool hides = false,
     GlassToolbarSearch? search,
     Widget Function(double top, Widget list)? round,
   }) async {
@@ -34,6 +35,7 @@ void main() {
               title: const Text('Letters'),
               large: large,
               controller: own ? scroll : null,
+              hidesOnScroll: hides,
               search: search,
               searchStays: search != null,
             ),
@@ -97,6 +99,54 @@ void main() {
         // Pulled down past its top it covers no more than at rest.
         scroll.jumpTo(-40);
         expect(free(), 168);
+        seen.current!.removeListener(hear);
+      },
+    );
+  }
+
+  for (final own in [true, false]) {
+    testWidgets(
+      'a bar that goes away on scroll is told, also as it goes in '
+      'its own time (${own ? 'the list\'s controller' : 'found by the bar'})',
+      (t) async {
+        final scroll = await page(t, large: false, own: own, hides: true);
+        final told = <double>[];
+        void hear() => told.add(seen.current!.value.top);
+        seen.current!.addListener(hear);
+        final pagesThen = pages;
+        expect(free(), 116);
+        final finger = await t.startGesture(const Offset(200, 600));
+        for (var i = 0; i < 6; i++) {
+          await finger.moveBy(const Offset(0, -5));
+          await t.pump(const Duration(milliseconds: 16));
+        }
+        // With the finger it goes as far as the page.
+        final way = scroll.offset;
+        expect(way, inInclusiveRange(20, 40));
+        expect(free(), closeTo(116 - way, .01));
+        expect(told.last, free());
+        await t.pump(const Duration(milliseconds: 200));
+        await finger.up();
+        told.clear();
+        final steps = <double>[];
+        for (var i = 0; i < 30; i++) {
+          await t.pump(const Duration(milliseconds: 16));
+          steps.add(free());
+        }
+        // The page rests, and the bar goes back in its own time.
+        expect(scroll.offset, way);
+        expect(told.length, greaterThan(5));
+        expect(steps.last, 116);
+        expect(told.last, 116);
+        await t.drag(find.byKey(list), const Offset(0, -300));
+        await t.pumpAndSettle();
+        expect(free(), 62);
+        expect(told.last, 62);
+        expect(seen.scrolled.top, 116);
+        expect(pages, pagesThen);
+        scroll.jumpTo(0);
+        await t.pumpAndSettle();
+        expect(free(), 116);
         seen.current!.removeListener(hear);
       },
     );
