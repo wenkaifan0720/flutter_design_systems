@@ -34,14 +34,10 @@ import 'package:flutter/scheduler.dart';
 /// }
 /// ```
 ///
-/// It runs only while what it moves is on the screen. In a part that is
-/// scrolled away, in a tab that doesn't show or on a page under another it
-/// asks for no frames. When it comes back, it is where it would be by then.
-///
-/// With [steps] it moves in steps, and asks for no frame between two of them.
-/// Without, it moves with every frame. A browser draws the whole page again for
-/// each frame, so there something small that turns moves only 30 times a
-/// second, which is still smooth: tell its size with [across].
+/// It asks for no frames while what it moves is out of sight. With [steps] it
+/// moves in steps, and asks for none between two of them. In a browser
+/// something small that turns moves 30 times a second: tell its size with
+/// [across].
 ///
 /// {@category Motion & haptics}
 class RawLoop extends ChangeNotifier {
