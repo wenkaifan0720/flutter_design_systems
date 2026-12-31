@@ -29,6 +29,7 @@
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
+- **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 
 ## 1.3.0
 

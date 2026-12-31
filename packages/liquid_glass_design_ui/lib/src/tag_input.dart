@@ -144,7 +144,7 @@ class _GlassTagInputState<T extends Object> extends State<GlassTagInput<T>> {
     return FieldWithError(
       errorText: widget.errorText,
       enabled: on,
-      start: FieldWithError.startOf(context, style),
+      style: style,
       brightness: widget.brightness,
       child: RawTagInput<T>(
         values: widget.values,

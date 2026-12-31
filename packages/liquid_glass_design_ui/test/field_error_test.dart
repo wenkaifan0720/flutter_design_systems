@@ -138,6 +138,51 @@ void main() {
     expect(t.state(find.byType(EditableText)), same(field));
   });
 
+  for (final desk in const [false, true]) {
+    testWidgets(
+      "in the last row of a card they keep the row's room to its edge${desk ? ", a Mac's" : ''}",
+      (t) async {
+        await ready(t);
+        Widget card(List<Widget> rows) => stage(
+          Overlay.wrap(
+            child: Center(
+              child: SizedBox(
+                width: 360,
+                child: desk
+                    ? GlassSizes.desktop(
+                        child: GlassListSection(children: rows),
+                      )
+                    : GlassListSection(children: rows),
+              ),
+            ),
+          ),
+        );
+        Future<Rect> put(String? error) async {
+          await t.pumpWidget(
+            card([
+              GlassTextField(
+                fieldStyle: GlassTextFieldStyle.plain,
+                semanticLabel: 'City',
+                errorText: error,
+              ),
+            ]),
+          );
+          await t.pumpAndSettle();
+          return t.getRect(find.byType(GlassTextField));
+        }
+
+        final alone = await put(null),
+            row = await put(wrong),
+            line = t.getRect(find.byType(EditableText)),
+            words = t.getRect(find.text(wrong));
+        // The words come where the field ends without them.
+        expect(words.top - row.top, alone.height);
+        expect(row.bottom - words.bottom, desk ? 8 : 15);
+        expect(words.left, line.left);
+      },
+    );
+  }
+
   testWidgets('right to left the words start at the right', (t) async {
     await ready(t);
     await t.pumpWidget(

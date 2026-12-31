@@ -17,6 +17,7 @@ class FieldWithError extends StatefulWidget {
     required this.errorText,
     this.enabled = true,
     this.focusNode,
+    this.style,
     this.start = 0,
     this.brightness,
     required this.child,
@@ -31,7 +32,10 @@ class FieldWithError extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// How far in the words start.
+  /// The style of the text field it is, which says where the words start; null: [start] does.
+  final GlassTextFieldStyle? style;
+
+  /// How far in the words start without a [style].
   final double start;
 
   /// Light or dark; null follows the platform.
@@ -40,16 +44,6 @@ class FieldWithError extends StatefulWidget {
   /// The field.
   final Widget child;
 
-  /// How far in the words of a text field of this [style] start.
-  static double startOf(BuildContext context, GlassTextFieldStyle style) {
-    final desk = GlassSizes.isDesktopOf(context);
-    return switch (style) {
-      GlassTextFieldStyle.bordered => desk ? 8 : 7,
-      GlassTextFieldStyle.plain => Sizes.of(context).inset,
-      _ => desk ? 12 : 16,
-    };
-  }
-
   @override
   State<FieldWithError> createState() => _FieldWithErrorState();
 }
@@ -57,6 +51,24 @@ class FieldWithError extends StatefulWidget {
 class _FieldWithErrorState extends State<FieldWithError> {
   // The field is the same one with the frame that tells a screen reader of its error and without it, its cursor where it was.
   final _field = GlobalKey();
+
+  // A plain field is a row of a card and has the row's room under its line already: the words come right after it and keep the same under
+  // them, so that they don't touch the card's edge.
+  EdgeInsetsDirectional _room(BuildContext context) {
+    final desk = GlassSizes.isDesktopOf(context);
+    return switch (widget.style) {
+      null => EdgeInsetsDirectional.only(top: 8, start: widget.start),
+      GlassTextFieldStyle.bordered => EdgeInsetsDirectional.only(
+        top: 8,
+        start: desk ? 8 : 7,
+      ),
+      GlassTextFieldStyle.plain => EdgeInsetsDirectional.only(
+        start: Sizes.of(context).inset,
+        bottom: desk ? 8 : 15,
+      ),
+      _ => EdgeInsetsDirectional.only(top: 8, start: desk ? 12 : 16),
+    };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +80,7 @@ class _FieldWithErrorState extends State<FieldWithError> {
       focusNode: widget.focusNode,
       builder: (context, parts) => _Under(
         error: Padding(
-          padding: EdgeInsetsDirectional.only(top: 8, start: widget.start),
+          padding: _room(context),
           child: TonesChange(
             brightness: widget.brightness,
             builder: (context, dark, _) => DefaultTextStyle.merge(

@@ -769,7 +769,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      start: FieldWithError.startOf(context, style),
+      style: style,
       brightness: widget.brightness,
       child: Focus(
         canRequestFocus: false,
@@ -2556,16 +2556,16 @@ class GlassNumberField extends StatelessWidget {
         );
       },
     );
-    Widget told(double start, Widget child) => FieldWithError(
+    Widget told(GlassTextFieldStyle? style, Widget child) => FieldWithError(
       errorText: errorText,
       enabled: on,
       focusNode: focusNode,
-      start: start,
+      style: style,
       brightness: brightness,
       child: child,
     );
     if (label == null) {
-      return told(FieldWithError.startOf(context, style), input);
+      return told(style, input);
     }
     // The label as a row's words: the body's size, in ink, a faint grey when it can't be used. Where the field and the stepper don't fit
     // beside it, as with large text, they go under it, as Apple's rows of a form do. It stands outside the field's node, which a tap reaches
@@ -2581,7 +2581,7 @@ class GlassNumberField extends StatelessWidget {
       ),
     );
     return told(
-      0,
+      null,
       SizedBox(
         width: double.infinity,
         child: Wrap(
