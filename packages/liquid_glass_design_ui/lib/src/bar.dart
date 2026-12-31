@@ -3149,15 +3149,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                           child: Padding(
                                             padding: EdgeInsetsDirectional.only(
                                               // Alone it is a little under Apple's, so that it goes 2.33 down for Apple's 3.
-                                              top: pad
-                                                  ? 3.67 -
-                                                        (subtitle != null
-                                                            ? 5
-                                                            : 0)
-                                                  : 13.67 +
-                                                        (subtitle != null
-                                                            ? 2.33
-                                                            : 0),
+                                              top:
+                                                  (pad ? 3.67 : 13.67) +
+                                                  (subtitle != null ? 2.33 : 0),
                                               // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
                                               start: over != null
                                                   ? over

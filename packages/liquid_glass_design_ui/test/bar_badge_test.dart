@@ -20,9 +20,10 @@ void main() {
     TextDirection way = TextDirection.ltr,
     ScrollController? scroll,
     bool large = true,
+    bool pad = false,
   }) async {
     t.view
-      ..physicalSize = const Size(402, 874) * 3
+      ..physicalSize = (pad ? const Size(834, 1210) : const Size(402, 874)) * 3
       ..devicePixelRatio = 3;
     addTearDown(t.view.reset);
     var top = 0.0;
@@ -31,8 +32,8 @@ void main() {
         home: Builder(
           builder: (context) => MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              padding: const EdgeInsets.only(top: 62, bottom: 34),
-              viewPadding: const EdgeInsets.only(top: 62, bottom: 34),
+              padding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
+              viewPadding: EdgeInsets.only(top: pad ? 32 : 62, bottom: 34),
             ),
             child: Directionality(
               textDirection: way,
@@ -276,34 +277,36 @@ void main() {
   testWidgets(
     'a subtitle under a large title makes the bar higher and the title stand lower',
     (t) async {
-      final without = await show(t);
-      // The large title, where the small one is there too, faded.
-      Finder large(String words) => find.byWidgetPredicate(
-        (w) =>
-            w is RichText &&
-            w.text.toPlainText() == words &&
-            (w.text.style?.fontSize ?? 0) != 15 &&
-            (w.text.style?.fontSize ?? 0) != 17 &&
-            (w.text.style?.fontSize ?? 0) != 12,
-      );
-      final before = t.getTopLeft(large('Inbox')).dy;
-      final top = await show(t, subtitle: const Text('12 unread'));
-      expect(without, moreOrLessEquals(168, epsilon: .05));
-      expect(top, moreOrLessEquals(187.33, epsilon: .05));
-      expect(
-        t.getTopLeft(large('Inbox')).dy,
-        moreOrLessEquals(before + 2.33, epsilon: .05),
-      );
-      expect(
-        t.getTopLeft(large('12 unread')).dy - t.getTopLeft(large('Inbox')).dy,
-        moreOrLessEquals(38.33, epsilon: .05),
-      );
-      final words = t.widget<RichText>(large('12 unread'));
-      expect(words.text.style!.fontSize, 11);
-      expect(
-        t.getRect(large('12 unread')).height,
-        moreOrLessEquals(13.33, epsilon: .4),
-      );
+      for (final (pad, safe) in [(false, 62), (true, 32)]) {
+        final without = await show(t, pad: pad);
+        // The large title, where the small one is there too, faded.
+        Finder large(String words) => find.byWidgetPredicate(
+          (w) =>
+              w is RichText &&
+              w.text.toPlainText() == words &&
+              (w.text.style?.fontSize ?? 0) != 15 &&
+              (w.text.style?.fontSize ?? 0) != 17 &&
+              (w.text.style?.fontSize ?? 0) != 12,
+        );
+        final before = t.getTopLeft(large('Inbox')).dy;
+        final top = await show(t, subtitle: const Text('12 unread'), pad: pad);
+        expect(without, moreOrLessEquals(safe + 106, epsilon: .05));
+        expect(top, moreOrLessEquals(safe + 125.33, epsilon: .05));
+        expect(
+          t.getTopLeft(large('Inbox')).dy,
+          moreOrLessEquals(before + 2.33, epsilon: .05),
+        );
+        expect(
+          t.getTopLeft(large('12 unread')).dy - t.getTopLeft(large('Inbox')).dy,
+          moreOrLessEquals(38.33, epsilon: .05),
+        );
+        final words = t.widget<RichText>(large('12 unread'));
+        expect(words.text.style!.fontSize, 11);
+        expect(
+          t.getRect(large('12 unread')).height,
+          moreOrLessEquals(13.33, epsilon: .4),
+        );
+      }
     },
   );
 
