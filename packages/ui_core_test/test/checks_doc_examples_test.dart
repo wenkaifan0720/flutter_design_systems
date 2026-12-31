@@ -40,6 +40,7 @@ import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/switch_drag.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
@@ -1257,6 +1258,39 @@ void _pageKeys() {
   );
 }
 
+/// The switch_drag library's example.
+void _switchDrag() {
+  testSwitchDrag(
+    app: (home) => PlannerApp(home: home),
+    control: (value, onChanged) =>
+        PlannerSwitch(value: value, onChanged: onChanged),
+  );
+  testSwitchRowDrag(
+    app: (home) => PlannerApp(home: home),
+    row: (value, onChanged) =>
+        PlannerSwitchRow(value: value, onChanged: onChanged),
+  );
+}
+
+/// A row that is a switch.
+class PlannerSwitchRow extends StatelessWidget {
+  /// A row that is on or off.
+  const PlannerSwitchRow({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// Whether it is on.
+  final bool value;
+
+  /// Told of its new value.
+  final ValueChanged<bool>? onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(height: 20);
+}
+
 /// The month_swipe library's example.
 void _monthSwipe() {
   testMonthSwipe(
@@ -1648,7 +1682,7 @@ class PlannerSwitch extends StatelessWidget {
   final bool value;
 
   /// Told of its new value.
-  final ValueChanged<bool> onChanged;
+  final ValueChanged<bool>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox.square(dimension: 20);
@@ -1927,6 +1961,7 @@ void main() {
     expect(_menuTab, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);

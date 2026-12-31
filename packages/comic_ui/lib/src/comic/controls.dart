@@ -3611,32 +3611,39 @@ class ComicSwitch extends StatelessWidget {
         ring: false,
         builder: (context, states) {
           final look = comicStyleOf([style, t.components.switchStyle], states);
-          return AnimatedComicShape(
-            shape: comicPartShape(t, look, RawCorner.extraSmall),
-            builder: (context, shape) => Center(
-              child: comicOwnSize(
-                width: track.width,
-                height: track.height,
-                child: ComicHighlight(
-                  states: states,
-                  shape: shape ?? t.shapes.capsule,
-                  tint: onChanged != null,
-                  overlay: onChanged == null
-                      ? null
-                      : base.overlayColor?.resolve(states),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(end: value ? 1 : 0),
-                    duration: ComicMotion.of(context).state,
-                    curve: ComicMotion.of(context).standard,
-                    builder: (context, position, _) => CustomPaint(
-                      painter: _SwitchPainter(
-                        position,
-                        c,
-                        fill: look.backgroundColor,
-                        foreground: look.foregroundColor,
-                        side: comicBorderSide(t, look, c.darkModeLine),
-                        shape: shape,
-                        rtl: Directionality.of(context) == TextDirection.rtl,
+          return RawSwitchDrag(
+            value: value,
+            onChanged: onChanged,
+            travel: track.width - track.height,
+            builder: (context, thumb) => AnimatedComicShape(
+              shape: comicPartShape(t, look, RawCorner.extraSmall),
+              builder: (context, shape) => Center(
+                child: comicOwnSize(
+                  width: track.width,
+                  height: track.height,
+                  child: ComicHighlight(
+                    states: states,
+                    shape: shape ?? t.shapes.capsule,
+                    tint: onChanged != null,
+                    overlay: onChanged == null
+                        ? null
+                        : base.overlayColor?.resolve(states),
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween(end: thumb.position),
+                      duration: thumb.isHeld
+                          ? Duration.zero
+                          : ComicMotion.of(context).state,
+                      curve: ComicMotion.of(context).standard,
+                      builder: (context, position, _) => CustomPaint(
+                        painter: _SwitchPainter(
+                          position,
+                          c,
+                          fill: look.backgroundColor,
+                          foreground: look.foregroundColor,
+                          side: comicBorderSide(t, look, c.darkModeLine),
+                          shape: shape,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
+                        ),
                       ),
                     ),
                   ),

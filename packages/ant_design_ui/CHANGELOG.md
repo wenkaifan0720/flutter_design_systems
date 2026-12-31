@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `AntSwitch` to the other side. Letting go past the middle turns it, and so
+  does a quick push. A tap turns it as before.
+
 ### Changed
 
 - An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
@@ -7,6 +12,8 @@
 
 ### Fixed
 
+- An `AntSwitch` without texts is as wide as its track. In a column or in the middle of a page it was as wide as the
+  page.
 - In an `AntToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
 - The `backgroundColor` in an `AntActionSheet`'s style colours its actions and Cancel too. It coloured only the space

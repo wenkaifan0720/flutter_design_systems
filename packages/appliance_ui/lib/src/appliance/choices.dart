@@ -1015,25 +1015,6 @@ class ApplianceSwitch extends StatelessWidget {
         builder: (context, states, _) {
           final layered = RawStyleOf([style, theme.toggleStyle], states);
           final disabled = states.contains(WidgetState.disabled);
-          final held = states.contains(WidgetState.pressed);
-          // On, the slot is lit in the signal (dimmed while disabled).
-          final lit = value
-              ? Color.lerp(c.trough, c.signal, disabled ? 0.35 : 1)!
-              : c.trough;
-          final slot = layered.on(
-            ApplianceSurfaceDecoration(
-              top: lit,
-              bottom: value ? Color.lerp(lit, c.signalBottom, 0.5)! : lit,
-              lift: -1,
-              radius: BorderRadius.circular(theme.radiusSmallKey),
-              foreground: disabled
-                  ? c.textDisabled
-                  : value
-                  ? c.onSignal
-                  : c.text,
-            ),
-            colors: c,
-          );
           // The slot as an app sizes it, its cap half its length and as
           // much shorter than it as Appliance's.
           final box = layered.sizeOf(size);
@@ -1044,93 +1025,123 @@ class ApplianceSwitch extends StatelessWidget {
               double.infinity,
             ),
           );
-          // The cap concentric with the slot an app gives corners of its
-          // own: the slot's less the room between them.
-          final capRadius = theme.radiusSmallKey - ApplianceMetrics.capInset;
-          final outer = applianceOuterCorners(
-            theme,
-            layered,
-            theme.radiusSmallKey,
-            Directionality.of(context),
-          );
-          return applianceTapTarget(
-            context,
-            layered,
-            child: SizedBox.fromSize(
-              size: box,
-              child: AnimatedApplianceSurface(
-                decoration: slot,
-                child: ApplianceSpringValue(
-                  value: value ? 1 : 0,
-                  spring: applianceSpringOf(
-                    ApplianceTheme.of(context).motion.snap,
-                  ),
-                  builder: (context, t, _) => CustomPaint(
-                    painter: _SwitchPainter(
-                      marks: slot.foreground,
-                      rtl: Directionality.of(context) == TextDirection.rtl,
-                    ),
-                    child: Align(
-                      alignment: Alignment.lerp(
-                        AlignmentDirectional.centerStart.resolve(
-                          Directionality.of(context),
+          return RawSwitchDrag(
+            value: value,
+            onChanged: onChanged,
+            travel: box.width - cap.width - 2 * ApplianceMetrics.capInset,
+            builder: (context, thumb) {
+              final value = thumb.isOn;
+              final held = thumb.isHeld || states.contains(WidgetState.pressed);
+              // On, the slot is lit in the signal (dimmed while disabled).
+              final lit = value
+                  ? Color.lerp(c.trough, c.signal, disabled ? 0.35 : 1)!
+                  : c.trough;
+              final slot = layered.on(
+                ApplianceSurfaceDecoration(
+                  top: lit,
+                  bottom: value ? Color.lerp(lit, c.signalBottom, 0.5)! : lit,
+                  lift: -1,
+                  radius: BorderRadius.circular(theme.radiusSmallKey),
+                  foreground: disabled
+                      ? c.textDisabled
+                      : value
+                      ? c.onSignal
+                      : c.text,
+                ),
+                colors: c,
+              );
+              // The cap concentric with the slot an app gives corners of its
+              // own: the slot's less the room between them.
+              final capRadius =
+                  theme.radiusSmallKey - ApplianceMetrics.capInset;
+              final outer = applianceOuterCorners(
+                theme,
+                layered,
+                theme.radiusSmallKey,
+                Directionality.of(context),
+              );
+              return applianceTapTarget(
+                context,
+                layered,
+                child: SizedBox.fromSize(
+                  size: box,
+                  child: AnimatedApplianceSurface(
+                    decoration: slot,
+                    child: ApplianceSpringValue(
+                      value: thumb.position,
+                      follows: thumb.isHeld,
+                      spring: applianceSpringOf(
+                        ApplianceTheme.of(context).motion.snap,
+                      ),
+                      builder: (context, t, _) => CustomPaint(
+                        painter: _SwitchPainter(
+                          marks: slot.foreground,
+                          rtl: Directionality.of(context) == TextDirection.rtl,
                         ),
-                        AlignmentDirectional.centerEnd.resolve(
-                          Directionality.of(context),
-                        ),
-                        t,
-                      )!,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: ApplianceMetrics.capInset,
-                        ),
-                        child: SizedBox.fromSize(
-                          size: cap,
-                          child: ApplianceSurface(
-                            // Concentric with the slot: its corner less the
-                            // room between them.
-                            decoration:
-                                ApplianceSurfaceDecoration.key(
-                                  c,
-                                  radius: capRadius,
-                                ).copyWith(
-                                  borderRadius: outer == null
-                                      ? null
-                                      : applianceNestedCorners(
-                                          outer,
-                                          inset: ApplianceMetrics.capInset,
-                                        ),
-                                  lift: disabled ? 0.4 : (held ? 0.6 : 1),
-                                  // Focus lights the cap's bezel, on or off:
-                                  // the lamp means on, and a half-lit lamp
-                                  // would read as half on.
-                                  focus: applianceLitFocus(
-                                    c,
-                                    states,
-                                    lit: !disabled,
+                        child: Align(
+                          alignment: Alignment.lerp(
+                            AlignmentDirectional.centerStart.resolve(
+                              Directionality.of(context),
+                            ),
+                            AlignmentDirectional.centerEnd.resolve(
+                              Directionality.of(context),
+                            ),
+                            t,
+                          )!,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: ApplianceMetrics.capInset,
+                            ),
+                            child: SizedBox.fromSize(
+                              size: cap,
+                              child: ApplianceSurface(
+                                // Concentric with the slot: its corner less the
+                                // room between them.
+                                decoration:
+                                    ApplianceSurfaceDecoration.key(
+                                      c,
+                                      radius: capRadius,
+                                    ).copyWith(
+                                      borderRadius: outer == null
+                                          ? null
+                                          : applianceNestedCorners(
+                                              outer,
+                                              inset: ApplianceMetrics.capInset,
+                                            ),
+                                      lift: disabled ? 0.4 : (held ? 0.6 : 1),
+                                      // Focus lights the cap's bezel, on or off:
+                                      // the lamp means on, and a half-lit lamp
+                                      // would read as half on.
+                                      focus: applianceLitFocus(
+                                        c,
+                                        states,
+                                        lit: !disabled,
+                                      ),
+                                    ),
+                                // A gripped cap: two moulded ribs round its lamp.
+                                child: CustomPaint(
+                                  painter: _GripPainter(
+                                    shade: c.shade,
+                                    light: c.highlight,
                                   ),
-                                ),
-                            // A gripped cap: two moulded ribs round its lamp.
-                            child: CustomPaint(
-                              painter: _GripPainter(
-                                shade: c.shade,
-                                light: c.highlight,
-                              ),
-                              child: Center(
-                                // Out of use, an on switch's lamp stays lit in
-                                // the disabled print, as a radio's does.
-                                child: ApplianceControlLamp(
-                                  lit: value,
-                                  states: states.difference(const {
-                                    WidgetState.focused,
-                                  }),
-                                  // A pill or a bar keeps between the ribs.
-                                  size: applianceLampFit(
-                                    ApplianceTheme.of(context).lamp.form,
-                                    ApplianceTheme.of(context).lamp.size - 1,
-                                    _GripPainter.lampRoom,
+                                  child: Center(
+                                    // Out of use, an on switch's lamp stays lit in
+                                    // the disabled print, as a radio's does.
+                                    child: ApplianceControlLamp(
+                                      lit: value,
+                                      states: states.difference(const {
+                                        WidgetState.focused,
+                                      }),
+                                      // A pill or a bar keeps between the ribs.
+                                      size: applianceLampFit(
+                                        ApplianceTheme.of(context).lamp.form,
+                                        ApplianceTheme.of(context).lamp.size -
+                                            1,
+                                        _GripPainter.lampRoom,
+                                      ),
+                                      color: disabled ? c.textDisabled : null,
+                                    ),
                                   ),
-                                  color: disabled ? c.textDisabled : null,
                                 ),
                               ),
                             ),
@@ -1140,8 +1151,8 @@ class ApplianceSwitch extends StatelessWidget {
                     ),
                   ),
                 ),
-              ),
-            ),
+              );
+            },
           );
         },
       ),

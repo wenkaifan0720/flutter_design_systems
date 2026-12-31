@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `CivicSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Civic are now in the 30 languages of ui_core, such as "Show all sections" and "You have 12 characters

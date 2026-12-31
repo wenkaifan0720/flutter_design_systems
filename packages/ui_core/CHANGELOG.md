@@ -2,6 +2,8 @@
 
 ### Added
 
+- `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
+  you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.

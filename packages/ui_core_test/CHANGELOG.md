@@ -2,6 +2,8 @@
 
 ### Added
 
+- `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
+  still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
   an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
   purpose.
