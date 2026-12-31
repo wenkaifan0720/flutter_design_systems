@@ -184,6 +184,7 @@ const List<Type> rawTypes = [
   RawHeatmapBuilder,
   RawHeatmapCell,
   RawHeatmapDetails,
+  RawHoldRegion,
   RawHoldToConfirm,
   RawImageErrorBuilder,
   RawImageLoadingBuilder,

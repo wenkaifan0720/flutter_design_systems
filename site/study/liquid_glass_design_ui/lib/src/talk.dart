@@ -71,6 +71,15 @@ class _InRun extends InheritedWidget {
   bool updateShouldNotify(_InRun old) => position != old.position || message != old.message;
 }
 
+/// What a held message offers: its words, to take along.
+List<GlassMenuItem> _copies(BuildContext context, String words) => [
+  GlassMenuItem(
+    label: WidgetsLocalizations.of(context).copyButtonLabel,
+    icon: const Icon(CupertinoIcons.doc_on_doc),
+    onPressed: () => Clipboard.setData(ClipboardData(text: words)),
+  ),
+];
+
 /// A message as Messages sets it: Maya's own at the end in the accent, everybody else's at the start in grey with their picture at the foot of
 /// what they said in one go; what came with the words on a card under them.
 class _Message extends StatelessWidget {
@@ -96,6 +105,7 @@ class _Message extends StatelessWidget {
         text: words,
         position: position,
         time: m.at,
+        menu: _copies(context, words),
         child: switch (m.voice) {
           final length? => Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'return_presses.dart';
 import 'sizes.dart';
 
 /// Leaves a field the keyboard at a click beside it where it has a Mac's sizes, as AppKit's: measured, a click on an empty place takes neither
@@ -47,6 +48,12 @@ class FieldKeys extends StatelessWidget {
     required VoidCallback? complete,
     required ValueChanged<String>? submitted,
   }) {
+    // A browser tells the field of a Return too that has pressed the answer of an alert, and with it has told the app.
+    bool told() => context.mounted && ReturnPresses.answers(context);
+    if (complete case final does?) complete = () => told() ? null : does();
+    if (submitted case final does?) {
+      submitted = (words) => told() ? null : does(words);
+    }
     if (!GlassSizes.isDesktopOf(context) ||
         // An app that asks for these has Return go on to another field.
         action == TextInputAction.next ||

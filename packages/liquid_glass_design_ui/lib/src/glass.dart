@@ -13,6 +13,7 @@ import 'concentric.dart';
 import 'dim.dart';
 import 'fonts.dart';
 import 'group.dart';
+import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'needs.dart';
@@ -528,7 +529,8 @@ class Glass extends StatefulWidget {
 
   /// Whether it is there. It comes and goes by itself when this changes, and keeps its place in the layout meanwhile and afterwards.
   ///
-  /// Glass fades in and out. In a [GlassGroup] it comes out of the nearest glass within reach and goes back into it, or out of [from].
+  /// Glass fades in and out. In a [GlassGroup] it comes out of the nearest glass within reach and goes back into it, or out of [from]. While it
+  /// isn't there, no finger, key or screen reader finds what lies on it.
   final bool shown;
 
   /// The glass this one comes out of and goes back into, by its key: a [Glass], a [GlassButton] or a [GlassButtonGroup], looked up in this
@@ -672,7 +674,7 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
       null => null,
       final child => GlassMotionScope(
         motion: _motion,
-        child: _words(look, child),
+        child: KeyboardGate(open: widget.shown, child: _words(look, child)),
       ),
     };
     return placedGlass(

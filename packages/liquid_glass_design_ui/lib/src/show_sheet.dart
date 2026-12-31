@@ -7,7 +7,8 @@ import 'stay_route.dart';
 /// Brings a [GlassSheet] up over the page, with what [builder] makes on it, and hands back what it was closed with.
 ///
 /// What lies on it closes it with `Navigator.pop(context, answer)`. A tap beside it, a pull, Escape and the system's back close it with null,
-/// unless it isn't [dismissible]: then only a pop does. For a sheet that belongs to the page's own state, or beside which the page can still
+/// unless [dismissible] is false: then only a pop does. With a Mac's sizes a click beside it does so only if [dismissible] is true
+/// ([GlassSheet.dismissible]). For a sheet that belongs to the page's own state, or beside which the page can still
 /// be used ([GlassSheet.undimmedUpTo]), put a [GlassSheet] round the page.
 ///
 /// It is laid in the [Navigator] of [context], or in the outermost one where that is in a [Navigator] under a tab bar or the like.
@@ -27,7 +28,7 @@ Future<T?> showGlassSheet<T>(
   Size cardSize = const Size(580, 660),
   double margin = 8,
   Color? barrierColor,
-  bool dismissible = true,
+  bool? dismissible,
   bool? grabber,
   bool grouped = false,
   String? semanticLabel,
@@ -53,7 +54,7 @@ Future<T?> showGlassSheet<T>(
         content: builder,
         child: const SizedBox.expand(),
       ),
-      dismissible: dismissible,
+      dismissible: dismissible ?? true,
     ),
   );
 }

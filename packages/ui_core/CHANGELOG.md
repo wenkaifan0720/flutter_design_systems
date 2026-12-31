@@ -36,6 +36,9 @@
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
   Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
+  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
+  Escape cancels too. A short press is still the button's own.
 
 ### Changed
 

@@ -227,6 +227,24 @@ final Map<String, DocExample> _examples = {
     builder: (context, states, picture) =>
         SizedBox.square(dimension: 80, child: picture),
   ),
+  'RawHoldRegion': (context) {
+    void record() {}
+    void send() {}
+    void discard() {}
+    void toggleRecording() {}
+    Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
+        const SizedBox.square(dimension: 48);
+    return RawHoldRegion(
+      onHoldStart: record,
+      onHoldEnd: send,
+      onHoldCancel: discard,
+      child: RawButton(
+        semanticLabel: 'Record',
+        onPressed: toggleRecording,
+        builder: face,
+      ),
+    );
+  },
   'RawImageViewerRoute': (context) => RawImageViewerRoute(
     images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
     layoutBuilder: (context, details, pictures) => Stack(

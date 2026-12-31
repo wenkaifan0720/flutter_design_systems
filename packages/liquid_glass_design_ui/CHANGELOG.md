@@ -11,6 +11,19 @@
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
+- **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
+  that button. It only closed the popover.
+- **With a Mac's sizes a click beside a `GlassSheet` leaves the sheet open**, as on a Mac, so give it a button that closes it. Escape and
+  Command-Period still close it, and with `dismissible: true` a click beside it does as well.
+- **New: `GlassButton.isDefaultAction`.** Return presses that button wherever the keyboard is in its sheet or popover, also in a field, as
+  the default button on a Mac and on an iPad with a keyboard. Where Return starts a line in the field it does that. A field with an
+  `onSubmitted` of its own keeps Return, and in a browser on a phone or a tablet every field does, where the return key of the keyboard on the
+  screen can't be told from a real one.
+- **In an alert with a field Return calls the field's `onSubmitted` before it presses the default answer**, and a `GlassNumberField` tells its
+  number. In a browser `onSubmitted` came after the answer, elsewhere not at all. In a field of several lines Return starts a line.
+- **With a Mac's sizes a second Escape leaves a `GlassSearchField`**, after the first has cleared it.
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
   finger lifts, as on an iPhone. It chose none.
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
@@ -22,8 +35,6 @@
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
 - **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
   it left the toolbar.
-- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
-  tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
   spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 - **As the page scrolls while a menu folds back, the glass goes along, into its button where that is by then**, as on an iPhone. It went to
@@ -38,6 +49,32 @@
 - **A page with a spinner on it draws far fewer frames.** A `GlassSpinner`, the spinner of a pull to refresh and the cursor of a `GlassOtpField`
   move in steps, but asked for every frame between them too. Now they ask for one a step, 20 a second or fewer. In a browser, which draws the
   whole page and its glass again for each frame, a `GlassWorkMark` of its usual size takes 30 a second, and one out of sight none.
+- **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
+  a list that scrolls sideways keeps its finger, a slider also beside its knob. On an iPad the page now leaves from 200 points on, not from half
+  the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
+- **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
+  It stood still unless it was given `AlwaysScrollableScrollPhysics`.
+- **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
+  where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
+  closes and the thing goes along. A mouse carries it off at once.
+- **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
+  (`selected`), and with a `diameter` the main one of several can be larger.
+- **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
+  `GlassButton` could: a round button opens into a row of tools.
+- **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
+  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe.
+- **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
+- **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
+- **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
+- **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
+- **A `GlassTooltip` stays while the mouse is on it or on the short way to it**, so that someone who magnifies the screen can read it to its end.
+  It went as the mouse left the control. A press, a wheel and a hover still reach what lies under it, and over another control with a tooltip
+  that one's shows instead.
+- **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
+  `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
+- **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
+  "Matrix4 entries must be finite".
 
 ## 1.2.0
 

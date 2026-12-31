@@ -46,8 +46,8 @@ class _TestImage extends ImageProvider<_TestImage> {
 }
 
 void main() {
-  // The image cache lets go of its pictures a frame after it is cleared, and
-  // the last test has none.
+  // The image cache lets go of its pictures a frame after it is cleared: for
+  // one test that is in the next.
   final own = LeakTesting.settings;
   setUpAll(() {
     LeakTesting.settings = own.withIgnored(
@@ -949,6 +949,13 @@ void main() {
     expect(find.semantics.byLabel('Picture 1'), findsNothing);
     expect(find.semantics.byLabel('Picture 2'), findsOne);
     semantics.dispose();
+    // No test comes after this one in a run of this file alone, so the image
+    // cache gets the frame in which it lets go of its pictures here.
+    await tester.pumpWidget(const SizedBox());
+    imageCache
+      ..clear()
+      ..clearLiveImages();
+    await tester.pump();
   });
 }
 

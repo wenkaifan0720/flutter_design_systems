@@ -31,7 +31,7 @@ A text field takes an answer of a few words on one line.
 - `int? maxLength`: The most characters it takes.
 - `ValueChanged<String>? onChanged`: Called on every change of its text.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
-- `VoidCallback? onEditingComplete`: Called when editing is done.
+- `VoidCallback? onEditingComplete`: Called when editing is done, before `onSubmitted`.
 - `String? semanticLabel`: The name for a screen reader.
 - `Widget? leading`: Comes before the text, such as a small icon.
 - `Widget? trailing`: Comes after the text, such as a button that clears it.

@@ -188,6 +188,17 @@ void main() {
     expect(words(tester), contains(w.aboutIt));
   });
 
+  testWidgets('on a Mac Return in the title makes the new task', (tester) async {
+    final kept = await studio.open(tester, 'page=tasks', width: 1440, height: 900);
+    final before = kept.snapshot.tasks.length;
+    await press(tester, w.newTask);
+    await write(tester, w.title, 'Sort the plates');
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle(tester);
+    expect(kept.snapshot.tasks, hasLength(before + 1));
+    expect(words(tester), isNot(contains(w.createTask)));
+  });
+
   testWidgets('what is written stays as the sidebar goes and comes back', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440, height: 900);
     await tester.enterText(find.byType(EditableText).last, 'Shorter, please');

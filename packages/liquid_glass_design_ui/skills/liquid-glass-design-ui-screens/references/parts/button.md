@@ -27,6 +27,7 @@ A button runs an action on the current screen.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool isDefaultAction = false`: Whether Return presses it wherever the keyboard is in the `GlassSheet` or `GlassPopover` it lies in, as the default button on a Mac and on an iPad with a keyboard.
 - `String? semanticLabel`: What a screen reader calls it; the words on it when null.
 - `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
 - `Widget? icon`: Comes before the `child`.
@@ -35,6 +36,8 @@ A button runs an action on the current screen.
 `GlassButton.round(…)`: Creates a round button with an `icon` on it. Also takes `double? diameter`. Without `size`, `shape`, `child`.
 
 `GlassButton.plain(…)`: Creates a button without glass, for signs and words inside a page, as a row's key at its end or "Show all" over a list: an `icon`, words (`child`) or both. Without `kind`, `shape`, `tint`, `shown`, `from`, `union`.
+
+`GlassButton.onGlass(…)`: Creates a button that lies on glass that is already there, as on a `Glass` of an app's own: an `icon`, words (`child`) or both, without glass of its own. Also takes `bool? selected`, `double? diameter`. Without `kind`, `shape`, `brightness`, `tint`, `shown`, `from`, `union`.
 
 ## Its pieces
 

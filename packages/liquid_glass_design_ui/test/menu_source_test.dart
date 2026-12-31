@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
+import 'package:flutter/rendering.dart' show ContainerLayer, Layer;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -490,6 +491,81 @@ void main() {
     expect(box.isRepaintBoundary, isFalse);
   });
 
+  bool lent(WidgetTester t) =>
+      t.allRenderObjects.whereType<SourceBox>().any((box) => box.lent);
+
+  // GlassSettings.glass: every part in the colours of glass, and nothing shines through.
+  for (final (what, button) in <(String, Widget)>[
+    ('a plain button', asks(plain)),
+    (
+      'a round one',
+      asks(
+        (_, open) => GlassButton.round(
+          semanticLabel: 'Sort',
+          onPressed: open,
+          icon: sign,
+        ),
+      ),
+    ),
+    (
+      'one of a colour of its own',
+      asks(
+        (_, open) => GlassButton(
+          tint: red,
+          onPressed: open,
+          child: const SizedBox(width: 30, height: 12),
+        ),
+      ),
+    ),
+  ]) {
+    testWidgets('off glass $what is the menu too', (t) async {
+      final rest = await open(t, GlassSettings(glass: false, child: button));
+      // The menu is opaque, and would hide it too.
+      expect(lent(t), isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.escape);
+      await t.pumpAndSettle();
+      expect((await see(t)).changed(rest), Rect.zero);
+    });
+  }
+
+  testWidgets('off glass a button on a bar is the menu too', (t) async {
+    await page(
+      t,
+      SizedBox(
+        width: 100,
+        child: GlassSettings(
+          glass: false,
+          child: GlassNavigationBar(
+            title: const SizedBox(),
+            trailing: [
+              asks(
+                (_, open) => GlassButtonGroup(
+                  items: [
+                    GlassBarItem(
+                      icon: sign,
+                      semanticLabel: 'Sort',
+                      onPressed: open,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final rest = await see(t);
+    expect(reds(rest), greaterThan(300));
+    await t.tap(find.bySemanticsLabel('Sort'));
+    await t.pumpAndSettle();
+    expect(find.text('Date'), findsOneWidget);
+    expect(lent(t), isTrue);
+    expect(reds(await see(t)), 0);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pumpAndSettle();
+    expect((await see(t)).changed(rest), Rect.zero);
+  });
+
   testWidgets('a Mac\'s button stays while its menu is open', (t) async {
     await page(t, asks(plain), platform: TargetPlatform.macOS);
     final rest = reds(await see(t));
@@ -497,5 +573,73 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Date'), findsOneWidget);
     expect(reds(await see(t)), rest);
+  });
+
+  testWidgets('a source in each row of a list has no layer until it is lent', (
+    t,
+  ) async {
+    await ready(t);
+    int layers(Layer layer) {
+      var n = 1;
+      if (layer is ContainerLayer) {
+        for (Layer? it = layer.firstChild; it != null; it = it.nextSibling) {
+          n += layers(it);
+        }
+      }
+      return n;
+    }
+
+    int all() => layers(t.binding.renderViews.first.debugLayer!);
+    // At rest, as it scrolls, and with the third lent.
+    Future<List<int>> count({required bool marked}) async {
+      final list = ScrollController();
+      addTearDown(list.dispose);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(
+        GlassApp(
+          home: SingleChildScrollView(
+            controller: list,
+            child: Column(
+              children: [
+                for (var i = 0; i < 30; i++)
+                  SizedBox(
+                    height: 44,
+                    child: marked
+                        ? GlassSource(key: ValueKey(i), child: Text('Row $i'))
+                        : Text('Row $i'),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final out = [all()];
+      list.animateTo(
+        30,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.linear,
+      );
+      await t.pump();
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 50));
+        out.add(all());
+      }
+      await t.pumpAndSettle();
+      out.add(all());
+      if (!marked) return out;
+      final third = t.allRenderObjects.whereType<SourceBox>().elementAt(2);
+      third.lent = true;
+      await t.pump();
+      expect(third.held!.attached, isTrue);
+      expect(all(), greaterThan(out.last));
+      third.lent = false;
+      await t.pump();
+      expect(third.held, isNull);
+      expect(all(), out.last);
+      return out;
+    }
+
+    expect(await count(marked: true), await count(marked: false));
   });
 }

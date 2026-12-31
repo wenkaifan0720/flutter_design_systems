@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -20,10 +21,11 @@ void main() {
     bool open = true,
     Widget Function(Widget page)? round,
     double wide = 1440,
+    double? high,
     Offset moved = Offset.zero,
     TextDirection way = TextDirection.ltr,
   }) async {
-    await ready(t, size: Size(wide, size.height));
+    await ready(t, size: Size(wide, high ?? size.height));
     await t.pumpWidget(
       RawPlatformScope(
         platform: platform,
@@ -221,6 +223,114 @@ void main() {
       expect(find.text('Rename'), findsNothing);
       expect(reds(await see(t)), Rect.zero);
       expect(reds(await shows(true)), rest);
+    });
+  }
+
+  for (final (what, button) in <(String, Widget)>[
+    ('a button with a menu', more),
+    (
+      'a button that asks for a menu',
+      Builder(
+        builder: (context) => GlassButtonGroup(
+          items: [
+            GlassBarItem(
+              icon: sign,
+              semanticLabel: 'More',
+              onPressed: () => showGlassMenu(
+                context,
+                items: [
+                  for (final it in ['Rename', 'Copy'])
+                    GlassMenuItem(label: it, onPressed: () {}),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  ]) {
+    testWidgets('a menu folds back into $what there, wherever the page goes', (
+      t,
+    ) async {
+      Future<void> at(double down) => page(
+        t,
+        button: button,
+        platform: TargetPlatform.iOS,
+        high: 400,
+        moved: Offset(0, down),
+      );
+
+      final films = <List<Seen>>[];
+      for (final step in [0, 4]) {
+        await t.pumpWidget(const SizedBox());
+        await at(0);
+        await t.pumpAndSettle();
+        await t.tap(find.bySemanticsLabel('More'));
+        await t.pumpAndSettle();
+        expect(find.text('Rename'), findsOneWidget);
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        // Every third frame, as drawing one takes long.
+        final film = <Seen>[];
+        for (var i = 1; i <= 24; i++) {
+          await at((i * step).toDouble());
+          i % 3 == 0 ? film.add(await see(t)) : await pass(t);
+        }
+        films.add(film);
+      }
+      // Each picture is that of a page at rest, as far down as the page has gone: round the button, where the menu was.
+      final apart = <int>[];
+      for (var i = 0; i < films.first.length; i++) {
+        final a = films.last[i], b = films.first[i], down = (i + 1) * 3 * 4;
+        var n = 0;
+        for (var y = 0; y < 200; y++) {
+          for (var x = 1180; x < 1440; x++) {
+            final p = (y * 1440 + x) * 4, q = ((y + down) * 1440 + x) * 4;
+            for (var c = 0; c < 3; c++) {
+              if ((b.rgba[p + c] - a.rgba[q + c]).abs() > 24) n++;
+            }
+          }
+        }
+        apart.add(n);
+      }
+      expect(apart, everyElement(lessThan(40)));
+      expect(reds(films.first.last).isEmpty, isFalse);
+    });
+
+    testWidgets('the window grows while the menu of $what is open', (t) async {
+      Future<Seen> at(double wide) async {
+        await page(
+          t,
+          button: button,
+          platform: TargetPlatform.iOS,
+          high: 400,
+          wide: wide,
+        );
+        return see(t);
+      }
+
+      await at(1440);
+      await t.pumpAndSettle();
+      final home = reds(await at(1440));
+      await t.pumpWidget(const SizedBox());
+      await at(1300);
+      await t.pumpAndSettle();
+      final was = reds(await at(1300));
+      expect(was, home.shift(const Offset(-140, 0)));
+      await t.tap(find.bySemanticsLabel('More'));
+      await t.pumpAndSettle();
+      // It closes, and the button comes home where it is now, never where it was.
+      final film = [
+        await at(1440),
+        for (var i = 0; i < 16; i++) await seeLast(t, 3),
+      ];
+      for (final (i, seen) in film.indexed) {
+        final red = reds(seen);
+        if (red.isEmpty) continue;
+        expect(red.left, greaterThan(home.left - 30), reason: 'picture $i');
+      }
+      await t.pumpAndSettle();
+      expect(reds(await see(t)), home);
+      expect(find.text('Rename'), findsNothing);
     });
   }
 }

@@ -9,8 +9,7 @@ import 'package:flutter/scheduler.dart';
 /// The clock of a motion that repeats without an end, such as a spinner or a
 /// blinking caret.
 ///
-/// Make one in a `State`, [start] it, and [dispose] it there. Repaint with it,
-/// and read [value] or [step] while painting:
+/// [start] and [dispose] it in a `State`. Read [value] or [step] as you paint:
 ///
 /// ```dart
 /// class SpinnerPainter extends CustomPainter {
@@ -83,7 +82,8 @@ class RawLoop extends ChangeNotifier {
   final int? steps;
 
   /// How large what turns with it is, in logical pixels; null where nothing
-  /// turns. Only a browser uses it.
+  /// turns. A browser draws the whole page again for each frame, so there
+  /// something small moves only 30 times a second, which is still smooth.
   double? across;
 
   late final Ticker _ticker;
