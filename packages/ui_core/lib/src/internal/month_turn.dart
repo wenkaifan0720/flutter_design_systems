@@ -224,6 +224,41 @@ class _MonthDrag extends HorizontalDragGestureRecognizer {
       (isMine?.call() ?? true) && super.isPointerAllowed(event);
 }
 
+/// Gives a month a layer of its own while it moves, so that its days are not
+/// painted again in each frame. A month that stands still has none: its text
+/// stands on the page's pixels.
+class MonthLayer extends SingleChildRenderObjectWidget {
+  /// A month that moves when [isMoving].
+  const MonthLayer({super.key, required this.isMoving, super.child});
+
+  /// Whether it moves.
+  final bool isMoving;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderMonthLayer(isMoving);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant RenderObject renderObject,
+  ) => (renderObject as _RenderMonthLayer).isMoving = isMoving;
+}
+
+class _RenderMonthLayer extends RenderProxyBox {
+  _RenderMonthLayer(this._isMoving);
+
+  bool _isMoving;
+  set isMoving(bool value) {
+    if (value == _isMoving) return;
+    _isMoving = value;
+    markNeedsCompositingBitsUpdate();
+  }
+
+  @override
+  bool get isRepaintBoundary => _isMoving;
+}
+
 class _Weeks extends MultiChildRenderObjectWidget {
   const _Weeks({
     required this.turn,

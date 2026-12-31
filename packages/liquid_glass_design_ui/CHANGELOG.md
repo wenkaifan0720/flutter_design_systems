@@ -68,12 +68,14 @@
   where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
   closes and the thing goes along. A mouse carries it off at once.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
+  without a menu, and beside it something without a name that had one.
 - **New: `GlassButton.onGlass`**, a button that lies on a pane of your own, without glass of its own. It has the pane's colour, can be chosen
   (`selected`), and with a `diameter` the main one of several can be larger.
 - **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
   `GlassButton` could: a round button opens into a row of tools.
 - **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
-  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe.
+  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe, and has a popover's corners.
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.
@@ -85,6 +87,12 @@
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
 - **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
   "Matrix4 entries must be finite".
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
+- **The keyboard's ring goes into a menu with the button that the menu grows out of, and comes home with it.** It stood alone in the empty
+  place as the menu folded back.
+- **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
+  before. It was nowhere.
 
 ## 1.2.0
 

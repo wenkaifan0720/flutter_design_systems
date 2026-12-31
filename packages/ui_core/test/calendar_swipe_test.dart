@@ -72,6 +72,34 @@ Future<TestGesture> _pull(
 }
 
 void main() {
+  // On a layer of its own at a fraction of a pixel, a month's text stands up to
+  // a pixel lower on its day.
+  testWidgets('the month has a layer of its own only while it moves', (
+    tester,
+  ) async {
+    int layers() {
+      var found = 0;
+      RenderObject? at = tester.renderObject(_day(5, 13));
+      final calendar = tester.renderObject(find.byType(RawCalendarDatePicker));
+      while (at != null && at != calendar) {
+        if (at.isRepaintBoundary) found++;
+        at = at.parent;
+      }
+      return found;
+    }
+
+    final controller = _controller();
+    addTearDown(controller.dispose);
+    await _show(tester, _calendar(controller));
+    expect(layers(), 0);
+    final finger = await _pull(tester, -60);
+    expect(layers(), 1);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(_day(5, 13), findsOneWidget);
+    expect(layers(), 0);
+  });
+
   testWidgets('a throw turns to the next month and back; the selected day '
       'stays', (tester) async {
     final controller = _controller();
