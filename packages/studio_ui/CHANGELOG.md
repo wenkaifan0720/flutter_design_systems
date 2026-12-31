@@ -6,6 +6,7 @@
   like the text in a `StudioTextField`. They were at 10 and 11.
 - The options in the lists of `StudioSelect`, `StudioCombobox` and `StudioTagInput` start where the text in the field
   does. They were 2 px further in.
+- In a menu and a select, letters typed quickly spell the start of an item.
 
 ## 5.9.0
 

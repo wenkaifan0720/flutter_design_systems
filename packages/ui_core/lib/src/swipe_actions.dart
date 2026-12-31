@@ -723,9 +723,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     final actions = {
       for (final a in all) CustomSemanticsAction(label: a.label): a.onPressed,
     };
-    final row = RowActionsScope(
-      child: RowActions(actions: actions, child: widget.child),
-    );
+    final row = RawRowActions(actions: actions, child: widget.child);
     return Focus(
       focusNode: _row,
       includeSemantics: false,
@@ -822,11 +820,49 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 // casts. Its
 // approximate rect is the clip itself, so a reader of the paint clip (the
 // clipped-shadow check) sees where it cuts.
+/// Offers the actions of a row to a screen reader, such as those that a swipe
+/// shows.
+///
+/// They are on the row's own node: on its button when that is all there is in
+/// the row, else on the row's texts. [RawSwipeActions] does this by itself; use
+/// it for a swipe of your own.
+///
+/// ```dart
+/// RawRowActions(actions: actions, child: const Text('Message'))
+/// ```
+///
+/// {@category Controls}
+class RawRowActions extends StatelessWidget {
+  /// Offers [actions] on the row in [child].
+  const RawRowActions({super.key, required this.actions, required this.child});
+
+  /// The actions, each with a label. Empty offers none.
+  final Map<CustomSemanticsAction, VoidCallback> actions;
+
+  /// The row.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => RowActionsScope(
+    child: RowActions(actions: actions, child: child),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      IterableProperty<String?>('actions', [
+        for (final action in actions.keys) action.label,
+      ]),
+    );
+  }
+}
+
 /// Offers the actions of a [RawSwipeActions] to a screen reader, for a row that
 /// has a `Semantics(container: true)`. Other rows don't need it.
 ///
-/// Put it in that `Semantics`, round the whole content of the row. No `Row`,
-/// `Column` or `Stack` can stand between it and the [RawSwipeActions].
+/// Put it in that `Semantics`, round the whole content of the row, with no text
+/// or button beside it.
 ///
 /// ```dart
 /// RawSwipeActions(

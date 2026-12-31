@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.

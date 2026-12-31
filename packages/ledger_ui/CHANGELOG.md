@@ -1,9 +1,15 @@
 ## 5.10.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
   further in.
+- In a `LedgerMenu` a typed letter goes to the next entry that starts with it.
 
 ## 5.9.0
 

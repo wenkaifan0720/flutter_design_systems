@@ -6,6 +6,9 @@
   further in.
 - An icon at the start of a `NeumorphicInputGroup` and the text after it are where they are in a `NeumorphicTextField`.
   With a mouse the text was 6 px further in.
+- Page Up and Page Down move a `NeumorphicSlider` by a tenth of its range.
+- A screen reader gets the actions of a `NeumorphicSwipeActions` on the row itself.
+- In a menu the same letter typed again goes to the next item that starts with it.
 
 ## 5.11.0
 

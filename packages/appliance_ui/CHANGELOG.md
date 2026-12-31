@@ -6,6 +6,7 @@
   the edge. It was 4 px further in.
 - The options in the lists of `ApplianceSelect`, `ApplianceCombobox` and `ApplianceTagInput` start where the text in the
   field does. They were 4 px further in.
+- In a select, letters typed quickly spell the start of an option.
 
 ## 5.10.0
 

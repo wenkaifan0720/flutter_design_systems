@@ -105,6 +105,24 @@ void main() {
         isSemantics(label: 'Starred', isButton: true, isSelected: true),
       );
     });
+
+    testWidgets('a letter with a name of its own is heard by that name', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        host(
+          PolariscopeIconButton(
+            icon: const Text('B', semanticsLabel: ''),
+            semanticLabel: 'Bold',
+            onPressed: () {},
+          ),
+        ),
+      );
+      expect(
+        tester.getSemantics(find.byType(PolariscopeIconButton)),
+        isSemantics(label: 'Bold', isButton: true),
+      );
+    });
   });
 
   group('choices', () {

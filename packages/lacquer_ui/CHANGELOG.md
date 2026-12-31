@@ -1,11 +1,17 @@
 ## 5.12.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that
   in a `LacquerTextField` does. It was 2 px further in.
 - With a mouse the options in the lists of `LacquerSelect`, `LacquerCombobox` and `LacquerTagInput` start where the text
   in the field does. They were 2 px further in.
+- In a menu and a select, letters typed quickly spell the start of an item.
 
 ## 5.11.0
 

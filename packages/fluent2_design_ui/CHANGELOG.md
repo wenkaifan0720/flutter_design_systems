@@ -6,6 +6,7 @@
   theme with another `spacing` so does the text in a `Fluent2Select`, a `Fluent2Combobox` and a `Fluent2MultiSelect`.
 - Escape closes the calendar of a `Fluent2DateTimePicker` on a desktop, and the text of a `Fluent2InfoLabel`. The button
   that opened it then gets the focus.
+- In a menu and a dropdown, letters that spell nothing start over from the last one.
 
 ## 5.10.0
 

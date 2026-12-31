@@ -348,6 +348,7 @@ class PixelIconButton extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
+      semanticSelected: isSelected,
       selected: isSelected ?? false,
       statesController: statesController,
       mouseCursor: pixelPressCursor(layers),

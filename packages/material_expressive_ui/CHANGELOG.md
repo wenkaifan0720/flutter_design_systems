@@ -15,6 +15,8 @@
   `ExpressiveCoachMark`.
 - When Escape closes an `ExpressiveMenu` or an `ExpressivePopover` that a finger or a mouse opened, the button that
   opened it gets the focus, so that Tab goes on from there.
+- A screen reader gets the actions of an `ExpressiveSwipeActions` and an `ExpressiveSwipeToDismiss` on the row itself.
+- Down opens the menu of an `ExpressiveSplitButton`.
 
 ## 5.7.0
 

@@ -1,5 +1,7 @@
 ## 1.2.0
 
+- In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
+
 ## 1.1.0
 
 - **A form in a `GlassList` goes on under an iPhone's keyboard**, in a `GlassSheet` and on a page that ends at the keyboard: its rows shine through

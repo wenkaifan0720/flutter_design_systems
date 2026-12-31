@@ -181,6 +181,8 @@ class _ComicSliderState extends State<ComicSlider> {
   double? _moved;
   double get _span => widget.max - widget.min;
   double get _step => _span / (widget.divisions ?? 20);
+  // Page Up and Page Down.
+  double get _page => math.max(_step, _span / 10);
   double _snap(double value) {
     final v = value.clamp(widget.min, widget.max);
     return widget.divisions == null
@@ -238,6 +240,10 @@ class _ComicSliderState extends State<ComicSlider> {
       _set(widget.value + _step);
     } else if (key == LogicalKeyboardKey.arrowDown) {
       _set(widget.value - _step);
+    } else if (key == LogicalKeyboardKey.pageUp) {
+      _set(widget.value + _page);
+    } else if (key == LogicalKeyboardKey.pageDown) {
+      _set(widget.value - _page);
     } else if (key == LogicalKeyboardKey.home) {
       _set(widget.min);
     } else if (key == LogicalKeyboardKey.end) {

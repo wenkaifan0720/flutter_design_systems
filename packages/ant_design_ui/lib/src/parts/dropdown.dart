@@ -175,6 +175,8 @@ class _AntDropdownState extends State<AntDropdown> {
       controller: _controller,
       motion: antPopoverMotion,
       arrowKeyNavigation: true,
+      // Ant's own menu has no such key.
+      typeToFind: false,
       semanticLabel: widget.semanticLabel,
       placement: RawPopoverPlacement(
         align: widget.alignEnd ? RawPopoverAlign.end : RawPopoverAlign.start,
@@ -445,6 +447,8 @@ class _SublistState extends State<_Sublist> {
     controller: _menu,
     motion: antPopoverMotion,
     arrowKeyNavigation: true,
+    // Ant's own menu has no such key.
+    typeToFind: false,
     semanticLabel: widget.item.label,
     placement: const RawPopoverPlacement(
       side: RawPopoverSide.end,

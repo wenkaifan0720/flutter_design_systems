@@ -5,6 +5,7 @@
 - The text in a `PixelTagInput` starts where that in a `PixelTextField` does. It was 4 px further out.
 - The options in the lists of `PixelSelect`, `PixelCombobox` and `PixelTagInput` start where the text in the field does.
   They were 2 px further in.
+- A screen reader says whether a `PixelIconButton` with `isSelected` is on.
 
 ## 5.8.0
 

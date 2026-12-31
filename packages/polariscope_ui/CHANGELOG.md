@@ -11,6 +11,7 @@
   app waited for its shader, which never comes in a test.
 - The options in the lists of `PolariscopeSelect`, `PolariscopeCombobox` and `PolariscopeTagInput` start where the text
   in the field does. They were 2 px further in.
+- A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
 
 ## 5.9.0
 

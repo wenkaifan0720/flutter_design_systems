@@ -1,10 +1,16 @@
 ## 5.11.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - With a mouse the text in an empty `KeycapTagInput` starts where that in a `KeycapTextField` does. It was 2 px
   further in.
 - The options in the list of a `KeycapSelect` start where the text on its key does. They were up to 2 px beside it.
+- In a select, letters typed quickly spell the start of an option.
 
 ## 5.10.0
 

@@ -1,9 +1,20 @@
 ## 3.23.0
 
+### Added
+
+- In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
+  quickly spell the start of an item. `typeToFind: false` turns it off.
+- `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
+- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
+
 ### Changed
 
 - `RawBackdropBlurLayer` cuts an `RRect` in the same way everywhere in a browser, as `RawClipRRect` does, so a page with
   glass of several sizes compiles fewer shader programs on the first visit.
+- In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row
+  is a button, or has a handle, they were on an element without a name.
+- The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
+  in a `Stack` or a `Row`.
 
 ### Fixed
 
@@ -15,6 +26,10 @@
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
   the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- In a `RawTextField` with one line, Up goes to the start of the text and Down to its end, also in text that is centred,
+  at the end or right to left. There a debug build threw an error.
+- In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.
+- With one `RawToaster` inside another, F6 goes to the messages of the outer one when the inner one has none.
 
 ## 3.22.0
 

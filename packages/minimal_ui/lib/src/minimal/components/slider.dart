@@ -213,6 +213,10 @@ class _MinimalSliderState extends State<MinimalSlider> {
 
   double get _step => _span / (widget.divisions ?? 10);
 
+  // Page Up and Page Down.
+  double get _page =>
+      widget.divisions == null ? 2 * _step : math.max(_step, _span / 10);
+
   void _change(double v) {
     final next = _quantize(v);
     if (next == (_drag ?? widget.value)) return;
@@ -478,6 +482,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
           SingleActivator(LogicalKeyboardKey.arrowLeft): _Step(_Key.left),
           SingleActivator(LogicalKeyboardKey.arrowUp): _Step(_Key.up),
           SingleActivator(LogicalKeyboardKey.arrowDown): _Step(_Key.down),
+          SingleActivator(LogicalKeyboardKey.pageUp): _Step(_Key.pageUp),
+          SingleActivator(LogicalKeyboardKey.pageDown): _Step(_Key.pageDown),
           SingleActivator(LogicalKeyboardKey.home): _Step(_Key.home),
           SingleActivator(LogicalKeyboardKey.end): _Step(_Key.end),
         },
@@ -494,6 +500,10 @@ class _MinimalSliderState extends State<MinimalSlider> {
                   _adjust(_step);
                 case _Key.down:
                   _adjust(-_step);
+                case _Key.pageUp:
+                  _adjust(_page);
+                case _Key.pageDown:
+                  _adjust(-_page);
                 case _Key.home:
                   _adjust(widget.min - widget.value);
                 case _Key.end:
@@ -515,7 +525,7 @@ class _MinimalSliderState extends State<MinimalSlider> {
   }
 }
 
-enum _Key { right, left, up, down, home, end }
+enum _Key { right, left, up, down, pageUp, pageDown, home, end }
 
 class _Step extends Intent {
   const _Step(this.key);

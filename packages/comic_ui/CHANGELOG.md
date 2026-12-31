@@ -6,6 +6,8 @@
   It was 2.5 px or more further in.
 - An icon at the start of a `ComicInputGroup` and the text after it are where they are in a `ComicTextField`. They were
   4 px further out.
+- Page Up and Page Down move a `ComicSlider` by a tenth of its range.
+- In a menu the same letter typed again goes to the next item that starts with it.
 
 ## 5.12.0
 

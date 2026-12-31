@@ -27,6 +27,7 @@ import 'internal/surface_focus.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
+import 'type_to_find.dart';
 
 /// The side of its anchor that a popover opens on. [start] and [end] follow the
 /// text direction.
@@ -555,6 +556,7 @@ class RawPopover extends StatefulWidget {
     this.placement = const RawPopoverPlacement(),
     this.focusOnOpen = true,
     this.arrowKeyNavigation = false,
+    this.typeToFind = true,
     this.semanticLabel,
     this.role,
     this.blockSemantics,
@@ -606,6 +608,10 @@ class RawPopover extends StatefulWidget {
 
   /// Whether the arrow keys, Home and End move between its items, as in a menu.
   final bool arrowKeyNavigation;
+
+  /// Whether a typed letter goes to the next item that starts with it, as
+  /// [RawTypeToFind] does. Only with [arrowKeyNavigation].
+  final bool typeToFind;
 
   /// The popover's name for a screen reader.
   final String? semanticLabel;
@@ -767,6 +773,14 @@ class RawPopover extends StatefulWidget {
           value: arrowKeyNavigation,
           ifTrue: 'arrowKeyNavigation',
           defaultValue: false,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'typeToFind',
+          value: typeToFind,
+          ifFalse: 'typeToFind: false',
+          defaultValue: true,
         ),
       )
       ..add(
@@ -1918,6 +1932,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
         },
         child: surface,
       ),
+    );
+    surface = RawTypeToFind(
+      enabled: widget.arrowKeyNavigation && widget.typeToFind && !_closing,
+      child: surface,
     );
     // Closing, drawn through its spring: it takes no pointer, as a route
     // going out takes none (nor a screen reader's tap), and a tap on it is a

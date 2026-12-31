@@ -8,6 +8,9 @@
   text after it starts where it does there.
 - When Escape closes a menu, a select or a date picker that a finger or a mouse opened, the button that opened it gets
   the focus, so that Tab goes on from there.
+- Page Up and Page Down move a `MinimalSlider` by a larger step.
+- A screen reader gets the actions of a `MinimalSwipeActions` on the row itself.
+- In a menu, letters typed quickly spell the start of an item.
 
 ## 5.9.0
 

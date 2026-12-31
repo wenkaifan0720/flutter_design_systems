@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - The date in a `FrostedDateTimePicker` starts almost where the text in a `FrostedTextField` does. On a touch screen
@@ -7,6 +12,7 @@
   mouse.
 - The icon in a `FrostedSearchField` and the text after it are where they are in a `FrostedTextField`. They were 2 and 4
   px further in.
+- In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
 
 ## 5.12.0
 

@@ -164,6 +164,12 @@ class FrostedSlider extends StatelessWidget {
     final down = !live || value <= min
         ? null
         : () => stepTo(_at(_fraction - step / (max - min)));
+    // The larger step of Page Up and Page Down.
+    final page = math.max(step / (max - min), .1);
+    void goTo(double next) {
+      if (next != value) stepTo(next);
+    }
+
     final toward = rtl ? down : up;
     final away = rtl ? up : down;
     final trackTop = (height - FrostedChromeMetrics.sliderTrack) / 2;
@@ -313,6 +319,12 @@ class FrostedSlider extends StatelessWidget {
         if (away != null) ...{
           LogicalKeyboardKey.arrowLeft: away,
           LogicalKeyboardKey.arrowDown: away,
+        },
+        if (live) ...{
+          LogicalKeyboardKey.pageUp: () => goTo(_at(_fraction + page)),
+          LogicalKeyboardKey.pageDown: () => goTo(_at(_fraction - page)),
+          LogicalKeyboardKey.home: () => goTo(min),
+          LogicalKeyboardKey.end: () => goTo(max),
         },
       },
       child: slider,

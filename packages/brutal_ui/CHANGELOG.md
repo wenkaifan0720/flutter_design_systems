@@ -1,9 +1,15 @@
 ## 5.10.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
   outline was as high as the line of text, 24 px.
+- In a menu and a select, letters typed quickly spell the start of an item.
 
 ## 5.9.0
 

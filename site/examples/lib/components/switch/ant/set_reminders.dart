@@ -18,7 +18,11 @@ class _SetRemindersState extends State<SetReminders> {
           mainAxisSize: MainAxisSize.min,
           spacing: 8,
           children: [
-            const ExcludeSemantics(child: Text('Reminders')),
+            GestureDetector(
+              excludeFromSemantics: true,
+              onTap: () => setState(() => reminders = !reminders),
+              child: const ExcludeSemantics(child: Text('Reminders')),
+            ),
             AntSwitch(
               semanticLabel: 'Reminders',
               value: reminders,

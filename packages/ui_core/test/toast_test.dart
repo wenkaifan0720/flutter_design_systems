@@ -294,6 +294,47 @@ void main() {
     },
   );
 
+  testWidgets('with a toaster in another, F6 goes to the one with a toast', (
+    tester,
+  ) async {
+    final outer = GlobalKey<RawToasterState>();
+    final inner = GlobalKey<RawToasterState>();
+    final page = FocusNode(debugLabel: 'page');
+    addTearDown(page.dispose);
+    Widget toaster(GlobalKey<RawToasterState> key, Widget child) => RawToaster(
+      key: key,
+      toastBuilder: (context, details) => Text(details.toast.message),
+      child: child,
+    );
+    await tester.pumpWidget(
+      harness(
+        toaster(
+          outer,
+          toaster(inner, Focus(focusNode: page, child: const Text('Page'))),
+        ),
+      ),
+    );
+    for (final (key, message) in [(outer, 'Outer'), (inner, 'Inner')]) {
+      final toast = key.currentState!.show(
+        RawToast(message: message, duration: null),
+      );
+      page.requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.f6);
+      await tester.pump();
+      final focused = FocusManager.instance.primaryFocus!.context!;
+      expect(
+        find.descendant(
+          of: find.byElementPredicate((e) => e == focused),
+          matching: find.text(message),
+        ),
+        findsOneWidget,
+      );
+      toast.dismiss();
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('more than maxVisible wait their turn, in order', (tester) async {
     await tester.pumpWidget(_app(maxVisible: 2));
     final a = _toaster.show(const RawToast(message: 'a'));

@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
 ### Fixed
 
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as

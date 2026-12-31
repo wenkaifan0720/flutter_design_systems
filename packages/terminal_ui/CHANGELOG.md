@@ -6,6 +6,8 @@
   They were a cell further in.
 - Right to left, what is written in a `TermTextField` starts in the same column as its label and as the text in a
   `TermSelect`. It was 1 px too near the edge.
+- A screen reader no longer reads the ≡ of a `TermReorderableList`.
+- In a menu and a select, letters that spell nothing start over from the last one.
 
 ## 5.12.0
 

@@ -9,11 +9,16 @@
   where the text of the field does.
 - `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
+- `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
+- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
+  swipe actions, and hears the row's name with them.
 
 ### Changed
 
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
   the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.23.0.
+- `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 
 ## 2.13.0
 

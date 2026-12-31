@@ -17,8 +17,11 @@ sizes for a finger and for a mouse.
 | `action_sheet.dart` | `testActionSheet`, `testMenuSheet` | A sheet with more actions than fit scrolls, below the status bar and above the home indicator. |
 | `tooltip.dart` | `testTooltip` | A tooltip shows while the mouse is on its child. |
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
-| `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, however its list was opened. |
+| `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, and a letter goes to the option that starts with it, however its list was opened. |
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
+| `typed_letters.dart` | `testTypedLetters` | A letter typed in a menu goes to the item that starts with it. |
+| `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
+| `row_actions.dart` | `testRowMoves`, `testSwipeActions` | A screen reader can move a row and take its swipe actions, and hears the row's name with them. |
 | `field_line.dart` | `testFieldLine` | A line of text is in the middle of its field, and a button beside it has the same middle. |
 | `field_height.dart` | `testFieldHeight` | Text field, search field, select, tag input and date field have the same height, for a screen reader too. |
 | `whole_numbers.dart` | `testWholeNumbers` | A number field shows its whole number, however narrow it is. |

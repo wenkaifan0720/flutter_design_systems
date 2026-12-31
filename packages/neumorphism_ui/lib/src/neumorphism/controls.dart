@@ -6812,6 +6812,16 @@ class _NeumorphicSliderState extends State<NeumorphicSlider> {
                         : key == LogicalKeyboardKey.arrowLeft
                         ? (rtl ? 1.0 : -1.0)
                         : 0.0;
+                    if (key == LogicalKeyboardKey.pageUp ||
+                        key == LogicalKeyboardKey.pageDown) {
+                      final page = math.max(_step, _span / 10);
+                      _change(
+                        widget.value +
+                            (key == LogicalKeyboardKey.pageUp ? page : -page),
+                        commit: true,
+                      );
+                      return KeyEventResult.handled;
+                    }
                     if (key == LogicalKeyboardKey.home ||
                         key == LogicalKeyboardKey.end) {
                       _change(

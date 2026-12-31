@@ -1,0 +1,66 @@
+// Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/row_actions.dart';
+import 'package:ui_core_test/slider_keys.dart';
+import 'package:ui_core_test/typed_letters.dart';
+
+void main() {
+  Widget app(Widget home) => NeumorphicApp(home: home);
+
+  testTypedLetters(
+    app: app,
+    menu: (items, onChosen) => Builder(
+      builder: (anchor) => NeumorphicButton(
+        onPressed: () async {
+          final box = anchor.findRenderObject()! as RenderBox;
+          final to = await showNeumorphicMenu<String>(
+            anchor,
+            anchor: box.localToGlobal(Offset.zero) & box.size,
+            label: 'Sort files',
+            items: [
+              for (final sort in items)
+                NeumorphicMenuItem(sort, label: Text(sort)),
+            ],
+          );
+          if (to != null) onChosen(to);
+        },
+        child: const Text('Sort files'),
+      ),
+    ),
+  );
+
+  testSliderKeys(
+    app: app,
+    slider: (value, onChanged) => NeumorphicSlider(
+      value: value,
+      max: 100,
+      divisions: 20,
+      semanticLabel: 'Volume',
+      onChanged: onChanged,
+    ),
+  );
+
+  testRowMoves(
+    app: app,
+    list: (items, onReorder) => NeumorphicReorderableListView<String>(
+      items: items,
+      labelOf: (stop) => stop,
+      onReorder: onReorder,
+      itemBuilder: (context, stop) => NeumorphicListTile(
+        title: Text('$stop, make first'),
+        onPressed: () {},
+      ),
+    ),
+  );
+
+  testSwipeActions(
+    app: app,
+    row: (title, action, onAction) => NeumorphicSwipeActions(
+      endActions: [RawSwipeAction(label: action, onPressed: onAction)],
+      child: NeumorphicListTile(
+        title: Text('$title, unread'),
+        onPressed: () {},
+      ),
+    ),
+  );
+}
