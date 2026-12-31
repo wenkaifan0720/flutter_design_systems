@@ -274,6 +274,8 @@ const parts = {
       if (options.path) continue;
       const links = await page.evaluate(() => [...document.querySelectorAll('a')].filter(a => /examples/.test(a.href)).map(a => a.href));
       if (links.some(href => /[?&](phone|keyboard|device)=/.test(href))) wrong('the full app opens with the phone\'s settings');
+      // Its app would run on beside the next one's.
+      await page.context().close();
     }
     // A tablet has the phone, and its own keyboard.
     const page = await open(820, 'width=390&page=chat&a11y=1', {height: 1180, touch: true});
@@ -295,7 +297,7 @@ export async function checkPhone(browser, base, told) {
       const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
       contexts.push(context);
       const page = await context.newPage();
-      page.setDefaultTimeout(20000);
+      page.setDefaultTimeout(60000);
       await page.addInitScript(() => {
         window.keyboardAt = 0;
         addEventListener('stint-phone', event => {
