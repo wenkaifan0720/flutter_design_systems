@@ -61,7 +61,7 @@ class KeycapGroupRadios<T> extends StatelessWidget {
 
 /// A radio button that [builder] draws, for a component of your own that
 /// chooses one of several options. It needs a [RadioGroup] above it.
-class KeycapGroupRadio<T> extends StatefulWidget {
+class KeycapGroupRadio<T> extends StatelessWidget {
   /// A radio button for [value].
   const KeycapGroupRadio({
     required this.value,
@@ -87,13 +87,6 @@ class KeycapGroupRadio<T> extends StatefulWidget {
   /// Whether a press on the chosen one deselects it.
   final bool toggleable;
 
-  @override
-  State<KeycapGroupRadio<T>> createState() => _KeycapGroupRadioState<T>();
-}
-
-class _KeycapGroupRadioState<T> extends State<KeycapGroupRadio<T>> {
-  final FocusNode _node = FocusNode();
-
   // A click while it can be chosen, else the pointer round it.
   static final WidgetStateProperty<MouseCursor> _cursor =
       WidgetStateProperty.resolveWith(
@@ -103,35 +96,27 @@ class _KeycapGroupRadioState<T> extends State<KeycapGroupRadio<T>> {
       );
 
   @override
-  void dispose() {
-    _node.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final registry = RadioGroup.maybeOf<T>(context);
     // In a field in error each radio shows it and is heard as invalid.
     final wrong = RawInputDecorator.isErrorOf(context);
     return MergeSemantics(
-      child: RawRadio<T>(
-        value: widget.value,
+      child: RawRadioButton<T>(
+        value: value,
         mouseCursor: _cursor,
-        toggleable: widget.toggleable,
-        focusNode: _node,
-        autofocus: false,
+        toggleable: toggleable,
         groupRegistry: registry,
-        enabled: widget.enabled && registry != null,
-        builder: (context, radio) => Semantics(
-          label: widget.label,
+        enabled: enabled && registry != null,
+        builder: (context, radio, radioStates) => Semantics(
+          label: label,
           validationResult: wrong
               ? SemanticsValidationResult.invalid
               : SemanticsValidationResult.none,
           child: ExcludeSemantics(
             child: MetaData(
               behavior: HitTestBehavior.opaque,
-              child: widget.builder(context, {
-                ...radio.states,
+              child: builder(context, {
+                ...radioStates,
                 if (radio.downPosition != null) WidgetState.pressed,
                 if (wrong) WidgetState.error,
               }),

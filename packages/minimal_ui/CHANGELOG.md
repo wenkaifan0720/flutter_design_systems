@@ -4,6 +4,8 @@
 
 - The focus ring of a `MinimalSelect` and of a `MinimalChoiceRow` is whole at the bottom. The line at their foot was
   drawn over it.
+- A click takes the focus ring away from a radio button and from a segment, as from every other control. It stayed until
+  the focus moved on.
 
 ## 5.10.0
 
