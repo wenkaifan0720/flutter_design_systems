@@ -56,6 +56,8 @@
 - A screen reader no longer says "not selected" on every row of a menu that has no choice.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- Dates and numbers are in the app's language also in an app without `RetroDesktopLocalizations.delegate`. They were in
+  English there, beside texts in the app's language.
 
 ## 5.11.0
 

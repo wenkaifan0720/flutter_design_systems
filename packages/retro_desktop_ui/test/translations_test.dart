@@ -48,6 +48,7 @@ void main() {
       'earlierTabs': (t) => t.earlierTabs,
       'priorityLabel': (t) => t.priorityLabel(2),
       'cut': (t) => t.cut,
+      'formatDate': (t) => t.formatDate(DateTime(2026, 11, 9)),
     },
   );
 
