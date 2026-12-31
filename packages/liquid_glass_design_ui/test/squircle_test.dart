@@ -461,6 +461,54 @@ void main() {
     expect(taken.last, isNot(contains(const Offset(8, 8))));
   });
 
+  // As a small box is with a thick border, and one that shrinks to nothing. The middle of such a line has its sides the wrong way round.
+  testWidgets('squircle: a line thicker than its box is drawn as Flutter\'s', (
+    t,
+  ) async {
+    browser();
+    await t.runAsync(() async {
+      for (final (size, align) in const [
+        (Size(16, 16), -1.0),
+        (Size(10, 40), -1.0),
+        (Size(60, 14), -1.0),
+        (Size(0, 20), 0.0),
+        (Size.zero, -1.0),
+      ]) {
+        for (final corners in [
+          BorderRadius.circular(20),
+          const BorderRadius.vertical(top: Radius.circular(9)),
+        ]) {
+          final side = BorderSide(
+                width: 24,
+                color: const Color(0xFF0000FF),
+                strokeAlign: align,
+              ),
+              box = const Offset(60, 40) & size;
+          final [mine, flutters] = [
+            for (final it in [
+              GlassRoundedSuperellipseBorder(side: side, borderRadius: corners),
+              RoundedSuperellipseBorder(side: side, borderRadius: corners),
+            ])
+              await filled((c) {
+                it.paint(c, box);
+                c
+                  ..translate(0, 1)
+                  ..drawPath(it.getInnerPath(box), Paint());
+                // A shadow drawn in from the box by more than that has.
+                it.paintInterior(
+                  c,
+                  box.deflate(40),
+                  Paint()
+                    ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+                );
+              }),
+          ];
+          expect(mine, flutters, reason: '$size, $corners');
+        }
+      }
+    });
+  });
+
   // A child that clears what is under it clears its own layer alone, if it has one.
   testWidgets('squircle: what is cut has a layer of its own where one asks', (
     t,

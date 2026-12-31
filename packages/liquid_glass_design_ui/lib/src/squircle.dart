@@ -25,7 +25,10 @@ abstract final class Squircle {
 
   /// The outline of [box].
   static ui.Path path(ui.RSuperellipse box) =>
-      own ? outline(box) : (ui.Path()..addRSuperellipse(box));
+      _bends(box) ? outline(box) : (ui.Path()..addRSuperellipse(box));
+
+  // One turned inside out, as the middle of a line thicker than its box is, has no corners to bend: Flutter's own draws it.
+  static bool _bends(ui.RSuperellipse box) => own && !box.isEmpty;
 
   /// Cuts [canvas] to [box].
   static void cut(ui.Canvas canvas, ui.RSuperellipse box) {
@@ -124,7 +127,7 @@ abstract final class Squircle {
   /// In a browser its shadow is that of a box with round corners. For the blur of one Skia has a shader, or keeps the picture of it; that of
   /// another outline takes it passes each time the box is painted anew. In a blur no one tells the corners apart.
   static void draw(ui.Canvas canvas, ui.RSuperellipse box, ui.Paint paint) =>
-      !own
+      !_bends(box)
       ? canvas.drawRSuperellipse(box, paint)
       : paint.maskFilter == null
       ? canvas.drawPath(outline(box), paint)
