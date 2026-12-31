@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- When Escape closes a menu, a select or a date picker that a finger or a mouse opened, the button that opened it gets
+  the focus, so that Tab goes on from there.
+
 ## 5.9.0
 
 ### Added

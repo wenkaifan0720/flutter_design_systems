@@ -27,6 +27,7 @@ import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
+import 'internal/opener_focus.dart';
 import 'internal/row_actions.dart';
 import 'internal/semantics_proxy.dart';
 import 'press_reach.dart';
@@ -831,6 +832,7 @@ class RawButtonState extends State<RawButton> {
   void _press() {
     final onPressed = widget.onPressed;
     if (onPressed == null || !_enabled) return;
+    RawOpenerFocus.press(_focusNode);
     if (widget.enableFeedback) Feedback.forTap(context);
     onPressed();
   }

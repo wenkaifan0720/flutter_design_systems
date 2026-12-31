@@ -1035,6 +1035,8 @@ Set<String> _interactive() {
     ).listSync(recursive: true).whereType<File>()) {
       if (!file.path.endsWith('.dart')) continue;
       for (final m in cls.allMatches(file.readAsStringSync())) {
+        // Not a control: what a part that opens is closed with.
+        if (m[1] == 'ExpressiveBackHandle') continue;
         if (cb.hasMatch(m[2]!)) found.add(m[1]!);
       }
     }

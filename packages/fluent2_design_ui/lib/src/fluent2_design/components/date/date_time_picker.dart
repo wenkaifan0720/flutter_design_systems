@@ -122,6 +122,13 @@ class Fluent2DateTimePicker extends StatefulWidget {
 
 class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
   final _portal = OverlayPortalController();
+  final _button = FocusNode(debugLabel: 'date and time picker button');
+
+  @override
+  void dispose() {
+    _button.dispose();
+    super.dispose();
+  }
 
   void _hide() {
     if (_portal.isShowing) setState(_portal.hide);
@@ -270,6 +277,7 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
         width: _monthWidth(context) + 2 * t.spacing.m + 2,
         maxHeight: 640,
         isWhole: true,
+        opener: _button,
         onDismiss: _hide,
         popover: (context) => Fluent2PopoverSurface(
           padding: EdgeInsets.all(t.spacing.m),
@@ -303,6 +311,7 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
             end: Fluent2IconButton(
               Icon(Fluent2Icons.calendarLtr, size: m.glyph),
               semanticLabel: words.datePickerHelpText,
+              focusNode: _button,
               size: Fluent2ButtonSize.small,
               selected: open,
               onPressed: live ? _open : null,

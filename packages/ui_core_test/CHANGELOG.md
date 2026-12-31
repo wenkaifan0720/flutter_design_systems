@@ -1,5 +1,10 @@
 ## 2.14.0
 
+### Added
+
+- `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
+  finger, a mouse or a key opened it, and that the button that opened it has the focus then.
+
 ### Changed
 
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
