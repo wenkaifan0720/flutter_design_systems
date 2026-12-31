@@ -67,6 +67,14 @@ void main() {
       );
 
   setUp(() {
+    // The same page at one pixel a point: nothing here is read from a picture.
+    final view = TestWidgetsFlutterBinding.ensureInitialized()
+        .platformDispatcher
+        .implicitView!;
+    view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(800, 600);
+    addTearDown(view.reset);
     names = _names;
     count = 4;
     chosen = 3;
