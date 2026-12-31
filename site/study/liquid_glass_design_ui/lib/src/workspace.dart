@@ -104,7 +104,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     );
   }
 
-  /// The place a phone's open task was opened from, where that isn't Tasks: the task lies over it, and closed, it is there again.
+  /// The place a phone's open task was opened from, where that isn't Tasks, or its settings: they lie over it, and closed, it is there again.
   Place? _from;
   final _over = GlobalKey<NavigatorState>();
 
@@ -115,7 +115,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   Key _underKey() {
     final now = (shown, c.openedChat, c.openedProject);
-    if (_from != null && openTask != null) {
+    if (_lies != null) {
       _under = now;
     } else if (_under case final under?) {
       if (under != now) _page = UniqueKey();
@@ -124,8 +124,15 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     return _page;
   }
 
-  /// The place shown, or under the open task.
-  Place get shown => c.place == Place.tasks && c.draft != null ? _from ?? c.place : c.place;
+  /// The place shown, or under what a phone has open over it.
+  Place get shown => switch (c.place) {
+    Place.tasks when c.draft != null => _from ?? Place.tasks,
+    Place.settings when context.isPhone => _from ?? Place.today,
+    final place => place,
+  };
+
+  /// What a phone has open over the place [shown], but for what its own list opens: a task by its ID, or the settings.
+  String? get _lies => c.place == Place.settings ? Place.settings.name : (_from == null ? null : openTask);
 
   /// Goes to a task and remembers from where.
   Future<void> _into(Future<void> Function() open) async {
@@ -207,8 +214,20 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
 
   @override
   Future<void> go(Place place, {bool anew = false}) async {
+    final from = shown;
     await super.go(place, anew: anew);
-    if (c.draft == null) _from = null;
+    if (!mounted || c.draft != null) return;
+    final opened = place == Place.settings && c.place == place && context.isPhone;
+    if (opened && from == place) return;
+    setState(() => _from = opened ? from : null);
+  }
+
+  /// Leaves what a phone has open over the place [shown].
+  void _close() {
+    if (c.place != Place.settings) return leaveTask();
+    final to = shown;
+    _from = null;
+    c.navigate(to);
   }
 
   @override
@@ -276,11 +295,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
               : PlaceThatOpens(
                   host: this,
                   navigator: _over,
-                  opened: () => _from == null ? null : openTask,
-                  close: leaveTask,
+                  opened: () => _lies,
+                  close: _close,
                   // A chat or a project opened from another place comes in over that place's page.
                   list: () => PageTurn(key: under, child: _place(shown)),
-                  page: (id, _) => StintPane.detail(child: TaskPage(host: this, id: id)),
+                  page: (id, back) => id == Place.settings.name ? SettingsPage(told: told, back: back) : StintPane.detail(child: TaskPage(host: this, id: id)),
                 ),
         ),
       ),

@@ -9,10 +9,13 @@ import 'studio.dart';
 /// What Maya sets for herself. What an agent may do stands on its own page, and
 /// a line here leads there.
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key, required this.told});
+  const SettingsPage({super.key, required this.told, this.back});
 
   /// What Maya is told of, by the line that says it.
   final Set<int> told;
+
+  /// Goes back, where a phone has the page over the one it was opened from.
+  final VoidCallback? back;
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +181,7 @@ class SettingsPage extends StatelessWidget {
         ],
       ),
     );
-    void back() => host.go(Place.today);
+    final back = this.back ?? () => host.go(Place.today);
     // All that a drop-down in Display can show: they have one width.
     final choices = PickColumn(
       names: [
@@ -201,7 +204,10 @@ class SettingsPage extends StatelessWidget {
         phone ? [target, helpers, about] : [account, target, helpers, about],
       ),
     );
-    return phone ? StintBack.place(onBack: back, child: page) : page;
+    if (!phone) return page;
+    return this.back == null
+        ? StintBack.place(onBack: back, child: page)
+        : StintBack(onBack: back, child: page);
   }
 }
 
