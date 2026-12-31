@@ -2,6 +2,9 @@
 
 ### Added
 
+- `motion` and `closeMotion` on `RawCombobox`, `RawTagInput` and `RawMentions` open and close the list with a movement.
+  Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
+  opens and closes at once, as before.
 - `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
 
 ### Changed

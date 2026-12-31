@@ -64,6 +64,10 @@ Each overlay opens on a spring. Pass a `RawMotion` token as `motion` (and, for r
 it: `RawMotion.spring`, `RawMotion.timed` or `RawMotion.none`. Reduce Motion is honoured for you
 ([Motion and haptics](motion.md)).
 
+Move what your builder draws by the animation that it gets, for both ways. A popover that you draw without it stands
+there until its motion has ended, so give it `RawMotion.none`. The lists of `RawCombobox`, `RawTagInput` and
+`RawMentions` open and close at once unless you set their `motion`.
+
 ## Toasts
 
 `RawToaster` above the app's navigator shows `RawToast`s raised from anywhere under it. Toasts keep clear of an app
