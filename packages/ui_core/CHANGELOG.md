@@ -31,6 +31,9 @@
   menu keeps it.
 - Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
   `RawDataTable`: as many on as can be seen, less one.
+- Home and End move the focus to the first and the last row of a `RawAnimatedRows` and of a `RawReorderableList`, and
+  scroll it into view, while the focus is in one of its rows. A text field in a row keeps both keys. On a Mac and an iPad
+  they scroll, as they do there. No other list has this: in a plain or a grouped list they scroll the page.
 - A double click on the divider of a `RawSplitView` puts it back where it was at first. Two taps with a finger don't.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.

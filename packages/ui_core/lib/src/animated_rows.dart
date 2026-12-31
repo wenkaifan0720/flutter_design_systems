@@ -8,6 +8,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
+import 'internal/row_ends.dart';
 import 'motion.dart';
 
 /// Builds the row of [item].
@@ -354,6 +355,11 @@ class _RawAnimatedRowsState<T> extends State<RawAnimatedRows<T>>
     });
   }
 
+  bool _toEnd({required bool last}) => [
+    for (final row in last ? _rows.reversed : _rows)
+      if (!row.leaving) row.area,
+  ].any(focusRow);
+
   @override
   void dispose() {
     for (final row in _rows) {
@@ -403,20 +409,23 @@ class _RawAnimatedRowsState<T> extends State<RawAnimatedRows<T>>
   @override
   Widget build(BuildContext context) {
     final policy = RawMotionPolicy.of(context);
-    return _RowsBox(
-      order: _order,
-      opened: _opened,
-      shifted: _shifted,
-      spring: policy.reduceMotion
-          ? null
-          : policy.springOf(widget.moveMotion ?? widget.motion),
-      spacing: widget.spacing,
-      extentCurve: widget.extentCurve,
-      step: widget.step,
-      clipBehavior: widget.clipBehavior,
-      children: [
-        for (final row in _rows) _build(context, row, policy.reduceMotion),
-      ],
+    return RowEnds(
+      toEnd: _toEnd,
+      child: _RowsBox(
+        order: _order,
+        opened: _opened,
+        shifted: _shifted,
+        spring: policy.reduceMotion
+            ? null
+            : policy.springOf(widget.moveMotion ?? widget.motion),
+        spacing: widget.spacing,
+        extentCurve: widget.extentCurve,
+        step: widget.step,
+        clipBehavior: widget.clipBehavior,
+        children: [
+          for (final row in _rows) _build(context, row, policy.reduceMotion),
+        ],
+      ),
     );
   }
 }
