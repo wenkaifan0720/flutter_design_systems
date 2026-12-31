@@ -63,6 +63,9 @@
 
 ### Fixed
 
+- In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a
+  divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
+  not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
