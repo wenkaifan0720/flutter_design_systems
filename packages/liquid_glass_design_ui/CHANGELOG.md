@@ -56,7 +56,7 @@
 - **New: `GlassButtonGroup.from` and `shown`.** A group of buttons can come out of another piece of glass and go back into it, as a
   `GlassButton` could: a round button opens into a row of tools.
 - **New: `GlassUnfold.pane`**, glass with buttons on it that opens into a larger pane while the page beside it stays in use, as a
-  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe.
+  pill that becomes a player. It closes with a button of yours, with Escape and with a swipe, and has a popover's corners.
 - **New: `GlassTextStyles`**, Apple's text styles from large title to caption, a phone's or a Mac's.
 - **New: `RawHoldRegion`** tells when a button is held and let go, for a voice message that is recorded while a finger is down.
 - **An icon in a `DefaultGlassTextTone` is as faint as the words beside it.** It stayed in the full colour.

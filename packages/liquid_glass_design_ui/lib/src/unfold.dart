@@ -32,7 +32,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
-import 'popover.dart' show overlayOrigin;
+import 'popover.dart' show overlayOrigin, popoverShapeAt;
 import 'programs.dart';
 import 'resize.dart';
 import 'ring.dart';
@@ -793,7 +793,8 @@ class GlassUnfold extends StatefulWidget {
     this.semanticLabel,
     required this.content,
     required this.child,
-  }) : button = true,
+  }) : _asPopover = false,
+       button = true,
        pane = false,
        bare = false,
        framed = false,
@@ -830,14 +831,16 @@ class GlassUnfold extends StatefulWidget {
     this.onOpenChanged,
     this.kind = GlassKind.regular,
     this.shape = const GlassShape.capsule(),
-    this.openShape = const GlassShape.rounded(34),
+    GlassShape? openShape,
     this.brightness,
     this.touch = const GlassTouch(),
     this.margin = 14,
     this.semanticLabel,
     required this.content,
     required this.child,
-  }) : button = false,
+  }) : openShape = openShape ?? const GlassShape.rounded(34),
+       _asPopover = openShape == null,
+       button = false,
        pane = true,
        bare = false,
        framed = false,
@@ -873,7 +876,7 @@ class GlassUnfold extends StatefulWidget {
     this.back = 1,
     required this.content,
     required this.child,
-  });
+  }) : _asPopover = false;
 
   /// Asks the [GlassUnfold] around [context] to open, as a tap on its glass does: for a button in [child] when [button] is off. With
   /// [keys], as after Enter, Space or a screen reader, the keyboard starts on the first row. Escape or a choice gives the focus back to
@@ -931,8 +934,12 @@ class GlassUnfold extends StatefulWidget {
   /// The outline of the glass that is always there.
   final GlassShape shape;
 
-  /// The outline of the glass that opens.
+  /// The outline of the glass that opens. [GlassUnfold.pane] without one has a popover's corners there: 34, and 20 with a Mac's sizes
+  /// ([GlassSizes]).
   final GlassShape openShape;
+
+  // Whether nobody gave a pane an openShape.
+  final bool _asPopover;
 
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
@@ -1492,7 +1499,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
   );
 
   Widget _drop(GlassLook look, double dpr, Moves moves, Widget? content) {
-    final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
+    final radius = _motion.radius(
+      (widget._asPopover ? popoverShapeAt(context) : widget.openShape).radius ??
+          double.infinity,
+    );
     return AnimatedScale(
       scale: widget.back,
       alignment: _motion.anchor,
