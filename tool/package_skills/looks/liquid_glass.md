@@ -297,6 +297,7 @@ class _WalksPageState extends State<WalksPage> {
 | A row that opens a page | `GlassListRow` with `accessory: GlassRowAccessory.chevron` | a button in the row |
 | Two or three views of one page | `GlassSegmentedControl` with `tabs: true` | a second `GlassTabBar` |
 | Buttons of a bar | `GlassButtonGroup`: those that belong together share one glass | single buttons in a row |
+| More than five main places on a phone | `GlassTabBar` with `more: GlassMoreTab(…)`: it shows four tabs and More, which opens a page of yours that lists the tabs from `GlassTabBar.shownOf` on | six tabs or more in the bar |
 | A sign or words to press inside the page | `GlassButton.plain`, without glass | a `GlassButton` in a row |
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
