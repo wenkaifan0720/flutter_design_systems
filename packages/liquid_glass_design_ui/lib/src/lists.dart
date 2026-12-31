@@ -1071,6 +1071,8 @@ class _Header extends StatelessWidget {
     return Padding(
       padding: EdgeInsetsDirectional.fromSTEB(edge, above, edge, under),
       child: Semantics(
+        // Its own, or a screen reader would take the whole section for the heading.
+        container: true,
         header: true,
         child: DefaultTextStyle.merge(
           // A Mac's Headline: bold, in the ink.

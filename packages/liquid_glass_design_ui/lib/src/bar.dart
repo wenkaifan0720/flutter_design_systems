@@ -2909,6 +2909,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     Widget? middle, line;
                     if (title != null && (bar.smallTitle || !bar.large)) {
                       middle = Semantics(
+                        container: true,
                         header: true,
                         child: _TitleLines(
                           start: over != null,
