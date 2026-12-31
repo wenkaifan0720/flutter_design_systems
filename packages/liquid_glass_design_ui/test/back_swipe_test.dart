@@ -334,6 +334,11 @@ void main() {
       await pull(t, Offset(box.left + box.width * .3, box.center.dy), 230);
       expect(level, greaterThan(.7));
       expect(find.text('First'), findsNothing);
+      // A finger that misses the knob does nothing, as with Apple's.
+      final there = level;
+      await pull(t, Offset(box.left + box.width * .2, box.center.dy), 230);
+      expect(level, there);
+      expect(find.text('First'), findsNothing);
     });
 
     testWidgets('right to left it goes the other way', (t) async {

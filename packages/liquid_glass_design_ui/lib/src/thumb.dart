@@ -587,8 +587,16 @@ class _Track extends StatelessWidget {
 
 /// A finger on [child] moves the thumb.
 class _Pulled extends StatelessWidget {
-  const _Pulled({super.key, required this.pull, required this.child});
+  const _Pulled({
+    super.key,
+    required this.pull,
+    this.keeps = false,
+    required this.child,
+  });
   final void Function(LensPull pull)? pull;
+
+  /// Whether a finger that goes sideways beside the thumb stays here and does nothing, so that one who misses a knob doesn't swipe the page away.
+  final bool keeps;
   final Widget child;
 
   @override
@@ -603,6 +611,17 @@ class _Pulled extends StatelessWidget {
             () => LensPull(debugOwner: this),
             pull,
           ),
+        if (pull != null && keeps)
+          HorizontalDragGestureRecognizer:
+              GestureRecognizerFactoryWithHandlers<
+                HorizontalDragGestureRecognizer
+              >(
+                () => HorizontalDragGestureRecognizer(
+                  debugOwner: this,
+                  supportedDevices: const {PointerDeviceKind.touch},
+                ),
+                (r) => r.onStart = (_) {},
+              ),
       },
       child: child,
     );
@@ -1421,6 +1440,7 @@ class _GlassSliderState extends State<GlassSlider>
     );
 
     final slider = _Pulled(
+      keeps: true,
       pull: !enabled
           ? null
           : (r) => r
@@ -2185,6 +2205,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         held: _held != null,
         fetches: fetches,
         child: _Pulled(
+          keeps: true,
           pull: !enabled
               ? null
               : (r) => r
