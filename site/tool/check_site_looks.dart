@@ -627,7 +627,10 @@ List<String> staleAddresses(Directory docs) {
   final loads = RegExp(
     r'<(?:script|img)\b[^>]*? src="([^"]+)"|<link\b[^>]*? href="([^"]+)"',
   );
-  final built = File('${docs.path}/examples/index.html').existsSync();
+  final built = [
+    'examples',
+    'examples-wasm',
+  ].any((app) => File('${docs.path}/$app/index.html').existsSync());
   for (final file in docs.listSync(recursive: true).whereType<File>()) {
     final page = file.path.substring(docs.path.length + 1);
     if (page.startsWith(RegExp('(examples(-wasm)?|canvaskit)/'))) continue;

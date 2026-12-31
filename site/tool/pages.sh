@@ -23,6 +23,7 @@ stop() {
 }
 [[ -f "$message" ]] || stop "usage: bash site/tool/pages.sh <commit message file> [built site]"
 [[ -f "$site/docs/index.html" ]] || stop "$site is not a built site: run site/tool/build.sh"
+[[ ! -e "$site/some-looks.txt" ]] || stop "$site has previews of $(cat "$site/some-looks.txt") alone: run site/tool/build.sh without --looks"
 
 git fetch -q origin +refs/heads/gh-pages:refs/remotes/origin/gh-pages
 live=$(git rev-parse origin/gh-pages)
