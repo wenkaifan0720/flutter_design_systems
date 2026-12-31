@@ -6,6 +6,8 @@
 - An app can say one text in other words and keep all others in the user's language. Extend
   `DefaultRawWidgetsLocalizations`, which now comes with this package, with its new `forLocale` constructor. Before, all
   others became English. It needs ui_core 3.24.0.
+- `HyperChip.onPressed`, for a chip that is a button, and `onDeleted`, for one that can be removed. `deleteLabel` is the
+  name of its remove button for a screen reader.
 
 ### Changed
 
