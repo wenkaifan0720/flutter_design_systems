@@ -14,7 +14,8 @@
 /// ```
 library;
 
-import 'dart:ui' show PointerDeviceKind;
+import 'dart:typed_data' show Uint32List;
+import 'dart:ui' show PointerDeviceKind, Scene, SceneBuilder;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -37,8 +38,13 @@ void testClosing({
   required Map<String, ValueGetter<Widget>> parts,
 }) {
   for (final MapEntry(key: name, value: part) in parts.entries) {
+    // Where the part opens, by platform, as each has one window.
+    final openers = <TargetPlatform, _Opener>{};
     for (final (on, platform, window, lessMotion, ways) in _devices) {
-      testWidgets('$name goes as it came, $on', (tester) async {
+      // Its pictures are the same without semantics, which only the search for the control needs.
+      testWidgets('$name goes as it came, $on', semanticsEnabled: false, (
+        tester,
+      ) async {
         tester.view
           ..physicalSize = window
           ..devicePixelRatio = 1;
@@ -48,21 +54,21 @@ void testClosing({
         addTearDown(
           tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
         );
-        final semantics = tester.ensureSemantics();
         EditableText.debugDeterministicCursor = true;
-        final film = _Film(tester, () => app(_page(part())), platform);
+        final film = _Film(tester, () => app(_page(part())), platform, openers);
         try {
           for (final MapEntry(key: way, value: close) in ways.entries) {
-            await film.open();
-            final moves = _moves(_steps(film.opening));
+            final opened = await film.open();
+            final opening = film.opening!;
+            final moves = _moves(opening.steps);
             await close(tester);
-            final closing = await film.shoot();
+            final closing = await film.shoot(opened);
             // It stayed open: this isn't one of its ways.
-            if (_apart(closing.last, film.before) >
-                _apart(closing.last, film.opening.last)) {
+            if (_apart(closing.last, opening.first) >
+                _apart(closing.last, opened)) {
               continue;
             }
-            final steps = _steps([film.opening.last, ...closing]);
+            final steps = closing.steps;
             if (moves > 2 && !lessMotion) {
               expect(
                 _moves(steps),
@@ -82,7 +88,6 @@ void testClosing({
         } finally {
           EditableText.debugDeterministicCursor = false;
           await film.end();
-          semantics.dispose();
         }
       }, variant: TargetPlatformVariant({platform}));
     }
@@ -146,34 +151,82 @@ Widget _page(Widget part) => Align(
   ),
 );
 
+/// The middle of the control that opens a part, and where the part is then.
+typedef _Opener = ({Offset control, Rect place});
+
+/// Pictures one after another, of which it keeps the first and the last, and how far each is from the one before.
+class _Reel {
+  _Reel(this.first) : last = first;
+
+  final Uint8List first;
+  Uint8List last;
+  final List<int> _changes = [];
+
+  int get length => _changes.length;
+
+  /// Adds [picture], and gives back how far it is from the one before.
+  int add(Uint8List picture) {
+    final change = _apart(last, picture);
+    _changes.add(change);
+    last = picture;
+    return change;
+  }
+
+  /// Adds [count] pictures that are all as the one before, up to [picture].
+  void addStill(int count, Uint8List picture) {
+    _changes.addAll(List.filled(count, 0));
+    last = picture;
+  }
+
+  /// How far each is from the one before, as a share of the way from the first to the last.
+  List<double> get steps {
+    final whole = _apart(first, last);
+    return [
+      if (whole > 0)
+        for (final change in _changes) change / whole,
+    ];
+  }
+}
+
 /// The pictures of what a control opens, in the place where it opens.
 class _Film {
-  _Film(this.tester, this.app, this.platform);
+  _Film(this.tester, this.app, this.platform, this._openers);
 
   final WidgetTester tester;
   final Widget Function() app;
   final TargetPlatform platform;
 
-  // The control that opens it, and where the part is then.
-  Offset? _opener;
-  Rect _place = Rect.zero;
+  final Map<TargetPlatform, _Opener> _openers;
+  late _Opener _opener;
   TestGesture? _mouse;
 
-  /// How the place looks before anything has opened, and the pictures as it
-  /// opens.
-  late Uint8List before;
-  late List<Uint8List> opening;
+  /// The pictures as it opens, from the one before anything has opened. It opens the same each time, so once is enough.
+  _Reel? opening;
 
-  /// Opens it, and leaves it open.
-  Future<void> open() async {
-    if (_opener == null) await _find();
+  /// Opens it, leaves it open, and gives back how it looks then.
+  Future<Uint8List> open() async {
+    _opener = _openers[platform] ??= await _find();
     await _show();
-    before = await _picture();
-    await _press(_opener!);
-    opening = [before, ...await shoot()];
+    if (opening != null) {
+      await _press(_opener.control);
+      await restOf(tester);
+      return _picture();
+    }
+    final before = await _picture();
+    await _press(_opener.control);
+    return (opening = await shoot(before)).last;
   }
 
-  Future<void> _find() async {
+  Future<_Opener> _find() async {
+    final semantics = tester.ensureSemantics();
+    try {
+      return await _firstOpener();
+    } finally {
+      semantics.dispose();
+    }
+  }
+
+  Future<_Opener> _firstOpener() async {
     await _show();
     for (final control in controlsOn(tester)) {
       final said = saidOn(tester);
@@ -185,12 +238,13 @@ class _Film {
         await _show();
         continue;
       }
-      _opener = control.center;
-      _place = _clearOf(
-        fresh.values.reduce((a, b) => a.expandToInclude(b)),
-        control.inflate(12),
+      return (
+        control: control.center,
+        place: _clearOf(
+          fresh.values.reduce((a, b) => a.expandToInclude(b)),
+          control.inflate(12),
+        ),
       );
-      return;
     }
     fail('Nothing in it opens anything.');
   }
@@ -233,28 +287,80 @@ class _Film {
     await _mouse!.up();
   }
 
-  /// The pictures from now on, until nothing has changed for a while.
-  Future<List<Uint8List>> shoot() async {
-    final pictures = <Uint8List>[];
-    for (var quiet = 0; quiet < 40 && pictures.length < 240;) {
+  /// The pictures from now on, after [first], until nothing has changed for a while.
+  Future<_Reel> shoot(Uint8List first) async {
+    final reel = _Reel(first);
+    // The frames without a picture yet; null where nothing was drawn anew.
+    final waiting = <Scene?>[];
+    // For how many pictures it has stood still, the first one left out.
+    var quiet = -1;
+    // What was pressed before may have drawn a frame of its own.
+    var drawn = true;
+    while (true) {
+      tester.binding.addPostFrameCallback((_) => drawn = true);
       await tester.pump(_frame);
-      final picture = await _picture();
-      quiet = pictures.isEmpty || _apart(pictures.last, picture) > 0
-          ? 0
-          : quiet + 1;
-      pictures.add(picture);
-      if (quiet > 4 && !tester.binding.hasScheduledFrame) break;
+      waiting.add(drawn ? _scene() : null);
+      drawn = false;
+      final still = quiet + waiting.length;
+      final rests = still > 4 && !tester.binding.hasScheduledFrame;
+      final ends = rests || still >= 40 || reel.length + waiting.length >= 240;
+      // The longer it has stood still, the more frames wait for the next look.
+      if (waiting.length < quiet && !ends) continue;
+      quiet = await _develop(waiting, reel) ?? still;
+      waiting.clear();
+      if (ends && (quiet == still || reel.length >= 240)) return reel;
     }
-    return pictures;
   }
 
-  Future<Uint8List> _picture() async => (await tester.runAsync(() async {
+  /// Adds the pictures of [scenes] to [reel]. Where the last one is as the one before them, they all are, and null is given
+  /// back; otherwise for how many pictures it stands still at their end.
+  Future<int?> _develop(List<Scene?> scenes, _Reel reel) async {
+    final last = scenes.lastIndexWhere((scene) => scene != null);
+    final newest = last < 0 ? reel.last : await _pictureOf(scenes[last]!);
+    int? quiet;
+    if (_apart(reel.last, newest) == 0) {
+      reel.addStill(scenes.length, newest);
+    } else {
+      quiet = 0;
+      for (final (i, scene) in scenes.indexed) {
+        final picture = i >= last
+            ? newest
+            : scene == null
+            ? reel.last
+            : await _pictureOf(scene);
+        quiet = reel.add(picture) > 0 ? 0 : quiet! + 1;
+      }
+    }
+    for (final scene in scenes) {
+      scene?.dispose();
+    }
+    return quiet;
+  }
+
+  Future<Uint8List> _picture() async {
+    final scene = _scene();
+    final picture = await _pictureOf(scene);
+    scene.dispose();
+    return picture;
+  }
+
+  Scene _scene() {
     final layer = tester.binding.renderViews.single.debugLayer! as OffsetLayer;
-    final image = await layer.toImage(_place);
-    final bytes = await image.toByteData();
-    image.dispose();
-    return bytes!.buffer.asUint8List();
-  }))!;
+    final place = _opener.place;
+    return layer.buildScene(
+      SceneBuilder()..pushOffset(-place.left, -place.top),
+    );
+  }
+
+  Future<Uint8List> _pictureOf(Scene scene) async => (await tester.runAsync(
+    () async {
+      final size = _opener.place.size;
+      final image = await scene.toImage(size.width.ceil(), size.height.ceil());
+      final bytes = await image.toByteData();
+      image.dispose();
+      return bytes!.buffer.asUint8List();
+    },
+  ))!;
 
   Future<void> end() async {
     await _mouse?.removePointer();
@@ -266,23 +372,18 @@ class _Film {
 // How far two pictures are apart; colours that the eye takes for one don't
 // count.
 int _apart(Uint8List a, Uint8List b) {
+  if (identical(a, b)) return 0;
+  // Most dots are as they were: a word each.
+  final dots = Uint32List.sublistView(a), others = Uint32List.sublistView(b);
   var sum = 0;
-  for (var i = 0; i < a.length; i++) {
-    final d = (a[i] - b[i]).abs();
-    if (d > 5) sum += d;
+  for (var dot = 0; dot < dots.length; dot++) {
+    if (dots[dot] == others[dot]) continue;
+    for (var i = dot * 4; i < dot * 4 + 4; i++) {
+      final d = (a[i] - b[i]).abs();
+      if (d > 5) sum += d;
+    }
   }
   return sum;
-}
-
-// How far each of [pictures] is from the one before, as a share of the way from
-// the first to the last.
-List<double> _steps(List<Uint8List> pictures) {
-  final whole = _apart(pictures.first, pictures.last);
-  return [
-    if (whole > 0)
-      for (var i = 1; i < pictures.length; i++)
-        _apart(pictures[i - 1], pictures[i]) / whole,
-  ];
 }
 
 // The steps in which something moves.

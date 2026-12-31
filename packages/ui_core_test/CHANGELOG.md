@@ -1,5 +1,9 @@
 ## 2.15.0
 
+### Changed
+
+- `testClosing` takes about half the time. What it asks is the same.
+
 ## 2.14.0
 
 ### Added
