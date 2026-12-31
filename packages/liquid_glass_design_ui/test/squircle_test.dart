@@ -110,6 +110,26 @@ class _Inset extends CustomClipper<RSuperellipse> {
   bool shouldReclip(_Inset old) => false;
 }
 
+// Counts how often it is asked for the clip or whether to ask anew.
+class _Asked extends CustomClipper<RSuperellipse> {
+  var times = 0;
+
+  @override
+  RSuperellipse getClip(Size size) {
+    times++;
+    return RSuperellipse.fromRectAndRadius(
+      Offset.zero & size,
+      const Radius.circular(20),
+    );
+  }
+
+  @override
+  bool shouldReclip(_Asked old) {
+    times++;
+    return false;
+  }
+}
+
 // Blue, with a hole in the middle through all that it is painted on.
 class _Clears extends CustomPainter {
   const _Clears();
@@ -460,6 +480,22 @@ void main() {
     expect(taken.last, contains(const Offset(14, 14)));
     expect(taken.last, isNot(contains(const Offset(8, 8))));
   });
+
+  testWidgets(
+    'squircle: building again with the same clipper asks it nothing',
+    (t) async {
+      browser();
+      final asked = <int>[];
+      for (final make in [GlassClipRSuperellipse.new, ClipRSuperellipse.new]) {
+        final clipper = _Asked();
+        for (var i = 0; i < 3; i++) {
+          await t.pumpWidget(make(clipper: clipper, child: const SizedBox()));
+        }
+        asked.add(clipper.times);
+      }
+      expect(asked.first, asked.last);
+    },
+  );
 
   // As a small box is with a thick border, and one that shrinks to nothing. The middle of such a line has its sides the wrong way round.
   testWidgets('squircle: a line thicker than its box is drawn as Flutter\'s', (

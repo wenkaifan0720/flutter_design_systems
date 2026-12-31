@@ -693,6 +693,13 @@ class _Rounded extends CustomClipper<RRect> {
 
   /// The box round what it leaves, in one of [size].
   Rect around(Size size) => of.getClip(size).outerRect;
+
+  // The widget makes one at every build, and that of the same clipper is no other.
+  @override
+  bool operator ==(Object other) => other is _Rounded && other.of == of;
+
+  @override
+  int get hashCode => of.hashCode;
 }
 
 /// A [ClipRRect] that a browser draws in the steps of [Squircle.parts].
