@@ -43,6 +43,7 @@ void main() {
       'text field with a button of words',
       'input group with a button',
     },
+    lists: const {'select', 'combobox'},
     fields: {
       'text field': () => RetroDesktopTextField(controller: _words('')),
       'text field with a sign': () =>

@@ -69,6 +69,7 @@ void _test(CarbonThemeData Function() theme) {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'carbon_ui'),
     app: (child) => CarbonApp(theme: theme(), home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => CarbonTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -118,8 +119,11 @@ void _test(CarbonThemeData Function() theme) {
         lastDate: DateTime(2030),
       ),
       'time field': () => CarbonTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          CarbonTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => CarbonTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           CarbonTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

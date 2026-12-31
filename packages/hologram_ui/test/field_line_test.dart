@@ -47,6 +47,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'hologram_ui'),
     app: (child) => HologramApp(home: child),
+    lists: const {'select', 'combobox', 'tag input', 'multi-select'},
     fields: {
       'text field': () => HologramTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -107,8 +108,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => HologramTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          HologramTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => HologramTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           HologramTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'multi-select': () => HologramMultiSelect<String>(

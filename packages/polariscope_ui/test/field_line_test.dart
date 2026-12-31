@@ -59,6 +59,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'polariscope_ui'),
     app: (child) => PolariscopeApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => PolariscopeTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -113,8 +114,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => PolariscopeTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          PolariscopeTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => PolariscopeTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () => PolariscopeTagInput<String>(
         values: const ['Hall'],
         onChanged: (_) {},

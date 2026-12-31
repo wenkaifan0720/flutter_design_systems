@@ -1,3 +1,10 @@
+## 1.2.0
+
+### Fixed
+
+- The options in the lists of `AuroraSelect`, `AuroraCombobox` and `AuroraTagInput` start where the text in the field
+  does. They were 3 px further in.
+
 ## 1.1.0
 
 ### Added

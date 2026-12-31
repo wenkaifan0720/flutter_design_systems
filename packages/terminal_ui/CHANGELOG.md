@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.
+  They were a cell further in.
+
 ## 5.12.0
 
 ### Added

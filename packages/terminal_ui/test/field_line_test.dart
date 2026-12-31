@@ -42,6 +42,7 @@ void _test(TermThemeData Function() theme) {
     app: (child) => TermApp(theme: theme(), home: child),
     // The times it takes stand in its edge.
     onEdge: const {'time field'},
+    lists: const {'select', 'combobox'},
     fields: {
       'text field': () => TermTextField(controller: _words('')),
       'text field with a sign': () =>

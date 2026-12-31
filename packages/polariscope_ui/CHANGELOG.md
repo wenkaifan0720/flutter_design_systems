@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- The options in the lists of `PolariscopeSelect`, `PolariscopeCombobox` and `PolariscopeTagInput` start where the text
+  in the field does. They were 2 px further in.
+
 ## 5.9.0
 
 ### Added

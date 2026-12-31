@@ -16,6 +16,7 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'editing.dart';
+import 'field_rows.dart';
 
 /// The space before the text of a field, with and without an error.
 const double kFieldNotchRoom = 14;
@@ -767,7 +768,12 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             child: PolariscopeMenuSurface(
               animation: info.animation,
               style: menuStyle,
-              child: menu.buildList(context, padding: const EdgeInsets.all(6)),
+              child: PolariscopeFieldRows(
+                child: menu.buildList(
+                  context,
+                  padding: const EdgeInsets.all(6),
+                ),
+              ),
             ),
           ),
         ),
@@ -961,7 +967,13 @@ class PolariscopeMenuItem extends StatelessWidget {
           ground: printed ? c.key : ground,
           printed: printed,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
+            padding: EdgeInsets.symmetric(
+              horizontal: PolariscopeFieldRows.insetOf(
+                context,
+                menu: 10,
+                field: 8,
+              ),
+            ),
             child: IconTheme.merge(
               data: IconThemeData(color: ink, size: 18),
               child: Row(

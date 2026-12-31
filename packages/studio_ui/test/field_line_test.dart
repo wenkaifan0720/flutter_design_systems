@@ -50,6 +50,7 @@ void main() {
     faces: const {StudioSurface},
     loadFonts: () => loadFontManifest(package: 'studio_ui'),
     app: (child) => StudioApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => StudioTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -110,6 +111,7 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'tag input': () => StudioTagInput<String>(
+        options: const ['Kitchen'],
         values: const [],
         onChanged: (_) {},
         labelOf: (o) => o,

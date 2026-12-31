@@ -19,6 +19,7 @@ import 'searching.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'ornaments.dart';
+import 'parts/field_rows.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -1006,14 +1007,20 @@ class LacquerNumberField extends StatelessWidget {
 Widget _optionPanel(BuildContext context, Widget list) => Padding(
   // As far from its field as a select's, on both sides: it may open upwards.
   padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.tight + 2),
-  child: LacquerMenuPanel(child: list),
+  child: LacquerMenuPanel(child: LacquerFieldRows(child: list)),
 );
 
 // Nothing matches.
 Widget _nothing(BuildContext context) {
   final theme = LacquerTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.all(LacquerSpacing.medium),
+    padding: EdgeInsets.symmetric(
+      horizontal: LacquerFieldRows.insetOf(
+        context,
+        menu: LacquerSpacing.medium,
+      ),
+      vertical: LacquerSpacing.medium,
+    ),
     child: Text(
       RawWidgetsLocalizations.of(context).noResultsLabel,
       style: theme.textTheme.secondary,

@@ -162,7 +162,7 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
             style: widget.menuStyle,
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: grid.art(3)),
-              child: list,
+              child: PixelFieldRows(child: list),
             ),
           ),
         ),

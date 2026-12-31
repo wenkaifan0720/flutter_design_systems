@@ -60,6 +60,7 @@ void main() {
     faces: const {PixelPaint},
     loadFonts: () => loadFontManifest(package: 'pixel_art_ui'),
     app: (child) => PixelApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => PixelTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -112,8 +113,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => PixelTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          PixelTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => PixelTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'combobox': () =>
           PixelCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
       'combobox with a value': () => PixelCombobox<String>(

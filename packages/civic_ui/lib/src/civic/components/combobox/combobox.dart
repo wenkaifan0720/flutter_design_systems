@@ -243,7 +243,7 @@ class _Note extends StatelessWidget {
       heightFactor: 1,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: CivicSpacing.s12,
+          horizontal: civicListInset,
           vertical: CivicSpacing.s12,
         ),
         child: Text(

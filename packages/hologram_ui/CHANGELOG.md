@@ -4,6 +4,8 @@
 
 - The text in a `HologramInputGroup`, in an empty `HologramTagInput` and in an empty `HologramMultiSelect` starts 14
   px from the edge, like the text in a `HologramTextField`. It was 12, 8 and 12.
+- The options in the lists of `HologramSelect`, `HologramCombobox`, `HologramTagInput` and `HologramMultiSelect` start
+  where the text in the field does. They were 2 px further in.
 
 ## 5.9.0
 

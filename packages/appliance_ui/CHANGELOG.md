@@ -4,6 +4,8 @@
 
 - The first digit in an `ApplianceDateTimePicker` starts where the text of an `ApplianceTextField` does, 12 px from
   the edge. It was 4 px further in.
+- The options in the lists of `ApplianceSelect`, `ApplianceCombobox` and `ApplianceTagInput` start where the text in the
+  field does. They were 4 px further in.
 
 ## 5.10.0
 

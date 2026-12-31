@@ -46,6 +46,7 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 /// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
 /// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
 /// Their texts must start on one line, unless an icon or a tag is before them. [ownStart] names those that do not.
+/// [lists] names the fields that open a list of options, whose rows must start on the line of their field's text.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
@@ -53,6 +54,7 @@ void testFieldHeight({
   Set<String> onEdge = const {},
   Set<Type> faces = const {},
   Set<String> ownStart = const {},
+  Set<String> lists = const {},
 }) {
   assert(fields.length > 1, 'Name the fields that are as high as each other.');
   assert(
@@ -62,6 +64,10 @@ void testFieldHeight({
   assert(
     ownStart.every(fields.containsKey),
     'Each name in ownStart is one of the fields.',
+  );
+  assert(
+    lists.every(fields.containsKey),
+    'Each name in lists is one of the fields.',
   );
   final first = fields.keys.first;
   setUpAll(loadFonts);
@@ -175,6 +181,48 @@ void testFieldHeight({
         isEmpty,
         reason: 'In a $first it starts at ${line.toStringAsFixed(1)}',
       );
+    }, variant: _sizes);
+  }
+
+  for (final direction
+      in lists.isEmpty ? const <TextDirection>[] : TextDirection.values) {
+    testWidgets('the rows of a list start where the text of its field does, '
+        '${direction.name}', (tester) async {
+      final rtl = direction == TextDirection.rtl;
+      Widget turned(Widget child) =>
+          app(Directionality(textDirection: direction, child: child));
+      final apart = <String>[];
+      for (final name in lists) {
+        final box = await _show(tester, turned, fields[name]!, 1);
+        final before = _textsOutside(tester, box).keys.toSet();
+        await tester.tapAt(box.localToGlobal(box.size.center(Offset.zero)));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        final rows = [
+          for (final MapEntry(key: text, value: at) in _textsOutside(
+            tester,
+            box,
+          ).entries)
+            if (!before.contains(text))
+              rtl ? box.size.width - at.right : at.left,
+        ];
+        final text = _textIn(box, fromRight: rtl);
+        if (rows.isEmpty || text == null) {
+          apart.add('$name: no list opens');
+          continue;
+        }
+        final row = rows.reduce(math.min);
+        final line = rtl ? box.size.width - text.right : text.left;
+        if ((row - line).abs() > .5) {
+          apart.add(
+            '$name: ${row.toStringAsFixed(1)}, '
+            'its text ${line.toStringAsFixed(1)}',
+          );
+        }
+      }
+      await _clear(tester);
+      expect(apart, isEmpty);
     }, variant: _sizes);
   }
 
@@ -413,6 +461,24 @@ Rect? _textIn(RenderBox box, {required bool fromRight}) {
       .reduce(
         (a, b) => (fromRight ? b.right > a.right : b.left < a.left) ? b : a,
       );
+}
+
+// The texts that aren't in the field, and where they are, seen from it.
+Map<RenderParagraph, Rect> _textsOutside(WidgetTester tester, RenderBox box) {
+  bool isInside(RenderObject? part) =>
+      part != null && (part == box || isInside(part.parent));
+  return {
+    for (final part in tester.allRenderObjects.whereType<RenderParagraph>())
+      if (part.hasSize &&
+          _letters.hasMatch(part.text.toPlainText()) &&
+          !isInside(part))
+        part: Rect.fromPoints(
+          box.globalToLocal(part.localToGlobal(Offset.zero)),
+          box.globalToLocal(
+            part.localToGlobal(part.size.bottomRight(Offset.zero)),
+          ),
+        ),
+  };
 }
 
 // An icon is a letter too, but in the range for private use.

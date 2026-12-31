@@ -4,6 +4,8 @@
 
 - The text in an empty `StreamlineTagInput` starts 18 px from the edge, like the text in a `StreamlineTextField`. It
   was 16.
+- The options in the lists of `StreamlineSelect`, `StreamlineCombobox` and `StreamlineTagInput` start where the text in
+  the field does. They were 2 px further in.
 
 ## 5.9.0
 

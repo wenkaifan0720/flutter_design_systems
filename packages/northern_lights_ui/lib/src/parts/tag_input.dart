@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'field_rows.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
@@ -211,7 +212,10 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: AuroraMenuPanel(
               style: widget.menuStyle,
-              child: Padding(padding: const EdgeInsets.all(5), child: list),
+              child: Padding(
+                padding: const EdgeInsets.all(5),
+                child: AuroraFieldRows(child: list),
+              ),
             ),
           ),
           layoutBuilder: (context, tags, field) => AuroraWell(
