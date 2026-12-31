@@ -36,6 +36,8 @@
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
   Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
+- `RawTagDetails.withRemoveTarget` gives the small button at the end of a tag in a `RawTagInput` a larger area for a
+  press. The tag looks the same and takes no more space. A press nearer to another tag or to the text doesn't remove it.
 
 ### Changed
 
