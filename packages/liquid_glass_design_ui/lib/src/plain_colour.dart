@@ -1,6 +1,3 @@
-// The names say what they are.
-// ignore_for_file: public_member_api_docs
-
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -11,27 +8,70 @@ import 'built_in_words.dart';
 //
 // Ours. Apple's picker has names of its own ("azure"); these are fewer and plain, and the code said after them tells two blues apart.
 enum PlainColour {
+  /// White.
   white,
+
+  /// Light grey.
   lightGrey,
+
+  /// Grey.
   grey,
+
+  /// Dark grey.
   darkGrey,
+
+  /// Black.
   black,
+
+  /// Red.
   red,
+
+  /// Dark red.
   darkRed,
+
+  /// Pink.
   pink,
+
+  /// Orange.
   orange,
+
+  /// Brown.
   brown,
+
+  /// Beige.
   beige,
+
+  /// Yellow.
   yellow,
+
+  /// Light green.
   lightGreen,
+
+  /// Green.
   green,
+
+  /// Dark green.
   darkGreen,
+
+  /// Turquoise.
   turquoise,
+
+  /// Light blue.
   lightBlue,
+
+  /// Blue.
   blue,
+
+  /// Dark blue.
   darkBlue,
+
+  /// Light purple.
   lightPurple,
+
+  /// Purple.
   purple,
+
+  /// Dark purple.
   darkPurple;
 
   /// What [colour] is called, whatever its opacity.
