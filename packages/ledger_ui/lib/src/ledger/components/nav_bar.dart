@@ -73,6 +73,10 @@ class LedgerShellAction {
     required this.icon,
     required this.onPressed,
     this.label,
+    @Deprecated(
+      'The action is always in the accent colour. This has no effect. '
+      'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+    )
     this.accent = true,
     this.key,
   });
@@ -87,6 +91,10 @@ class LedgerShellAction {
   final String? label;
 
   /// Has no effect: the action is always in the accent colour.
+  @Deprecated(
+    'The action is always in the accent colour. This has no effect. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   final bool accent;
 
   /// The key of the widget that is pressed.

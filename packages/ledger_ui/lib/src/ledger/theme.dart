@@ -489,7 +489,7 @@ final class LedgerThemeData with Diagnosticable {
   /// Something that went well, and money received.
   final Color success;
 
-  /// Text on [success]. No component uses it.
+  /// Text on [success], for your own. No component uses it.
   final Color onSuccess;
 
   /// A light shade of [success], for a background.
@@ -498,7 +498,7 @@ final class LedgerThemeData with Diagnosticable {
   /// Something to look at. It is grey in Ledger's own themes, not yellow.
   final Color warning;
 
-  /// A background for [warning]. No component uses it.
+  /// A background for [warning], for your own. No component uses it.
   final Color warningSubtle;
 
   /// An error, or an amount over its limit.
@@ -566,6 +566,10 @@ final class LedgerThemeData with Diagnosticable {
   final Color hatchColor;
 
   /// A green pattern for a chart. No component uses it.
+  @Deprecated(
+    'No chart uses it. This has no effect. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   final Color hatchGreen;
 
   /// The light pattern of a chart.
@@ -908,6 +912,10 @@ final class LedgerThemeData with Diagnosticable {
     Color? sealOver,
     Color? sealColor,
     Color? hatchColor,
+    @Deprecated(
+      'No chart uses it. This has no effect. '
+      'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+    )
     Color? hatchGreen,
     Color? hatchPale,
     Color? topBarFill,

@@ -261,7 +261,6 @@ class _OwnRoles extends StatelessWidget {
       ('sealOver', t.sealOver),
       ('sealInk', t.sealColor),
       ('hatchInk', t.hatchColor),
-      ('hatchGreen', t.hatchGreen),
       ('hatchPale', t.hatchPale),
       ('topBarFill', t.topBarFill),
       ('tabBarFill', t.tabBarFill),

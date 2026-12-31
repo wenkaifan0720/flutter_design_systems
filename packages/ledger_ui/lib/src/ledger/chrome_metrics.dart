@@ -22,21 +22,45 @@ abstract final class LedgerChromeMetrics {
   static const double gutterWide = 56;
 
   /// The space below the last section of a page with a tab bar.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double pageFoot = 40;
 
   /// The space below the last section of a page without a tab bar.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double pageFootPushed = 48;
 
   /// The space below the last section from 1024 wide.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double pageFootWide = 72;
 
   /// The space above the page header from 1024 wide.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double pageTopWide = 40;
 
   /// The space between two sections on a phone.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double sectionGap = 48;
 
   /// The space between two sections from 1024 wide.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double sectionGapWide = 56;
 
   /// The space between the page header and the first section.
@@ -116,6 +140,10 @@ abstract final class LedgerChromeMetrics {
   static const double topBarSide = 24;
 
   /// The empty space at the end of the app bar, as wide as the back button.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double topBarSlot = 36;
 
   /// The logo.
@@ -438,9 +466,17 @@ abstract final class LedgerChromeMetrics {
   static const double entryFigureWide = 72;
 
   /// The space above a page's main amount on a phone.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double heroFigureTop = 26;
 
   /// The space above a page's main amount from 1024 wide.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double heroFigureTopWide = 30;
 
   /// The height of the double line above a total.
@@ -518,9 +554,17 @@ abstract final class LedgerChromeMetrics {
   static const double plainSealTurn = -5;
 
   /// The size of a loading ring.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double loadingRing = 28;
 
   /// The line of a loading ring.
+  @Deprecated(
+    'No component uses it. '
+    'This was deprecated in ledger_ui 5.10.0 and goes in 6.0.',
+  )
   static const double loadingStroke = 1.5;
 
   /// The thickness of each of the two lines below what has the focus.
