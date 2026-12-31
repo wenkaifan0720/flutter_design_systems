@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/field_menu_keys.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion, RawMotionMode, RawMotionScope;
 import 'platform.dart';
@@ -1169,7 +1170,11 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
     order: NumericFocusOrder(order),
     child: ExcludeFocus(
       excluding: !shown,
-      child: Focus(focusNode: node, includeSemantics: false, child: child),
+      child: Focus(
+        focusNode: node,
+        includeSemantics: false,
+        child: FieldMenuPart(hidden: !shown, child: child),
+      ),
     ),
   );
 
@@ -1225,7 +1230,10 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
                   onFocusChange: (focused) {
                     if (focused) _follow(i);
                   },
-                  child: children[i],
+                  child: FieldMenuPart(
+                    hidden: i < _starts[page] || i >= end,
+                    child: children[i],
+                  ),
                 ),
               ),
             _control(

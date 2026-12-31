@@ -24,6 +24,11 @@
   the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
   `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
   did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
+- The Menu key, or Shift with F10, opens the menu of a `RawTextField` at the caret or the selected text, with its first
+  command highlighted. The arrow keys, Home, End and a typed letter move the highlight, Enter or Space chooses, and
+  Escape closes the menu and leaves the selection as it was. The focus stays in the field all the time. A menu of your
+  own has this too, as long as its commands are `RawButton`s. A Mac has no such key, and a browser that shows its own
+  menu keeps it.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
