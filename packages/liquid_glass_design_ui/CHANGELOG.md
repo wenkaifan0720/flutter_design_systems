@@ -57,6 +57,8 @@
   "Matrix4 entries must be finite".
 - **Glass whose words come or go apart from it is drawn once.** With toned words on it, its shadow and its rim were nearly twice as dark
   meanwhile, as on the search field of a title.
+- **The calendar and the wheels of a compact `GlassDatePicker` open and close as Apple's**: they fold out of the middle of their capsule and
+  back into it, their foot cutting them off, and closing takes a third of a second instead of a sixth.
 
 ## 1.2.0
 

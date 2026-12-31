@@ -66,6 +66,23 @@ class PopoverMotion extends ChangeNotifier {
   /// How opaque it is.
   double get fade => _calm ? _fade.x : _x.x.clamp(0.0, 1.0);
 
+  /// How far the glass of a date's capsule is there, which folds (see [GlassPopover.folds]): the size of all of it, how much of its glass there
+  /// is and how much of what lies on it. Apple's goes to .15 of its size while its words fade as evenly, and the glass goes before them: in the
+  /// first picture on its way back a page shows through already, and its shadow is gone. Null where it doesn't move, or only fades.
+  ({double scale, GlassShare share, double shadow})? get fold {
+    final x = _x.x;
+    if (_calm || !_ticker.isActive || x <= 0) return null;
+    final words = x.clamp(0.0, 1.0);
+    return (
+      scale: .15 + .85 * x,
+      shadow: _open ? 1 : 0,
+      share: (
+        glass: (_open ? 1 : .95) * math.pow(words, 2.4).toDouble(),
+        words: words,
+      ),
+    );
+  }
+
   /// Whether nothing of it is left.
   bool get gone => !_open && !_ticker.isActive;
 
@@ -236,7 +253,8 @@ class GlassPopover extends StatefulWidget {
     required this.content,
     required this.child,
   }) : greysTint = true,
-       flows = true;
+       flows = true,
+       folds = false;
 
   /// The same, with what only this package's own parts set.
   @internal
@@ -253,6 +271,7 @@ class GlassPopover extends StatefulWidget {
     this.semanticLabel,
     this.greysTint = true,
     this.flows = false,
+    this.folds = false,
     required this.content,
     required this.child,
   });
@@ -297,6 +316,11 @@ class GlassPopover extends StatefulWidget {
   /// button: over it, without a tail. Elsewhere, and with a Mac's sizes, it points at [child].
   @internal
   final bool flows;
+
+  /// Whether it folds, as the glass of iOS's compact date picker: it grows out of the edge that lies at what [place] says it grows from, what lies
+  /// on it stays at its top, and its foot cuts that off until it is all there.
+  @internal
+  final bool folds;
 
   /// What lies on it. It is as large as it wants to be, up to the room there is.
   final WidgetBuilder content;
@@ -590,15 +614,27 @@ class _GlassPopoverState extends State<GlassPopover>
                     at: info.anchorRect.shift(-_inset),
                     margin: EdgeInsets.all(widget.margin),
                     place: widget.place,
+                    folds: widget.folds,
                     typing: MediaQuery.viewInsetsOf(context).bottom > 0,
-                    child: GlassPanel(
-                      thin: 1,
-                      child: Glass(
-                        kind: widget.kind,
-                        shape: alone(widget.shape) ?? popoverShapeAt(context),
-                        brightness: widget.brightness,
-                        tail: _tail,
-                        child: _held,
+                    child: ListenableBuilder(
+                      listenable: _motion,
+                      builder: (context, glass) {
+                        final fold = widget.folds ? _motion.fold : null;
+                        return GlassShared(
+                          share: fold?.share,
+                          shadow: fold?.shadow ?? 1,
+                          child: glass!,
+                        );
+                      },
+                      child: GlassPanel(
+                        thin: 1,
+                        child: Glass(
+                          kind: widget.kind,
+                          shape: alone(widget.shape) ?? popoverShapeAt(context),
+                          brightness: widget.brightness,
+                          tail: _tail,
+                          child: _held,
+                        ),
                       ),
                     ),
                   ),
@@ -752,6 +788,7 @@ class PopoverPlace extends SingleChildRenderObjectWidget {
     required this.at,
     required this.margin,
     this.place,
+    this.folds = false,
     this.under = false,
     this.typing = false,
     super.child,
@@ -772,6 +809,9 @@ class PopoverPlace extends SingleChildRenderObjectWidget {
   /// Where the caller puts it instead; it has no tail then.
   final GlassPopoverPlace? place;
 
+  /// See [GlassPopover.folds]. Only with [place].
+  final bool folds;
+
   /// Whether it tries under what it points at before over it, as a tip does on iPhone; over it first otherwise.
   final bool under;
 
@@ -781,7 +821,7 @@ class PopoverPlace extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderPlace(motion, tail, at, margin, place, under, typing);
+      _RenderPlace(motion, tail, at, margin, place, folds, under, typing);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -795,6 +835,7 @@ class _RenderPlace extends RenderShiftedBox {
     this._at,
     this._margin,
     this._place,
+    this._folds,
     this._under,
     this._typing,
   ) : super(null);
@@ -804,9 +845,13 @@ class _RenderPlace extends RenderShiftedBox {
   Rect _at;
   EdgeInsets _margin;
   GlassPopoverPlace? _place;
+  final bool _folds;
   bool _under;
   bool _typing;
   Offset _tip = Offset.zero;
+
+  // How large it is once it is there, kept as it folds.
+  Size? _whole;
 
   // What the glass holds, where it scrolls.
   _RenderRoom? _room;
@@ -847,6 +892,8 @@ class _RenderPlace extends RenderShiftedBox {
 
   // A screen reader finds the content where it is drawn, as with a Transform, also once it has settled.
   void _moved() {
+    // As it folds it is as much lower as it is smaller, and it is laid out once more as it comes to rest.
+    if (_folds && (_motion.fold != null || _whole != null)) markNeedsLayout();
     markNeedsPaint();
     markNeedsSemanticsUpdate();
   }
@@ -854,17 +901,30 @@ class _RenderPlace extends RenderShiftedBox {
   @override
   void performLayout() {
     size = constraints.biggest;
-    final room = _margin.deflateRect(Offset.zero & size),
-        child = this.child!
-          ..layout(BoxConstraints.loose(room.size), parentUsesSize: true);
-    var s = child.size;
+    final room = _margin.deflateRect(Offset.zero & size), child = this.child!;
+    final part = !_folds ? 1.0 : math.min(_motion.fold?.scale ?? 1, 1.0);
+    if (part == 1 || _whole == null) {
+      _whole = null;
+      child.layout(BoxConstraints.loose(room.size), parentUsesSize: true);
+    }
+    var s = _whole ?? child.size;
+    if (part < 1) {
+      _whole = s;
+      child.layout(BoxConstraints.tight(Size(s.width, s.height * part)));
+    }
     if (_place case final place?) {
       final (:topLeft, :growsFrom) = place(_at, s, room);
-      (child.parentData! as BoxParentData).offset = Offset(
+      final at = Offset(
         topLeft.dx.clamp(room.left, math.max(room.left, room.right - s.width)),
         topLeft.dy.clamp(room.top, math.max(room.top, room.bottom - s.height)),
       );
-      _tip = growsFrom;
+      // From its foot, where that lies at what it grows from.
+      final up = _folds && growsFrom.dy > at.dy + s.height / 2,
+          foot = at.dy + s.height;
+      (child.parentData! as BoxParentData).offset = !up
+          ? at
+          : Offset(at.dx, foot - s.height * part);
+      _tip = !_folds ? growsFrom : Offset(growsFrom.dx, up ? foot : at.dy);
       _tail.value = null;
       return;
     }
@@ -939,7 +999,7 @@ class _RenderPlace extends RenderShiftedBox {
   }
 
   Matrix4 get _turn {
-    final k = _motion.scale;
+    final k = (_folds ? _motion.fold?.scale : null) ?? _motion.scale;
     return Matrix4.diagonal3Values(k, k, 1)
       ..setTranslationRaw(_tip.dx * (1 - k), _tip.dy * (1 - k), 0);
   }
@@ -974,7 +1034,8 @@ class _RenderPlace extends RenderShiftedBox {
     }
     _fade.layer = context.pushOpacity(
       offset,
-      (255 * _motion.fade).round(),
+      // As it folds, its glass and what lies on it fade by themselves.
+      _folds && _motion.fold != null ? 255 : (255 * _motion.fade).round(),
       (context, offset) => _scaled.layer = context.pushTransform(
         true,
         offset,
@@ -1036,7 +1097,8 @@ class _RenderRoom extends RenderProxyBox {
 
   @override
   void performLayout() {
-    final height = constraints.maxHeight;
+    // As the glass folds, what it holds stays as it is.
+    final height = _place?._whole?.height ?? constraints.maxHeight;
     if (height != _height) {
       _height = height;
       // Laid out again, though the scroll view gives it the same constraints.

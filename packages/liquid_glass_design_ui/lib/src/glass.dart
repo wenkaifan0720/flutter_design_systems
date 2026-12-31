@@ -684,29 +684,33 @@ class _GlassState extends State<Glass> with TickerProviderStateMixin {
     );
   }
 
-  Widget _pane(GlassLook look, GlassShape shape, Widget? held) => GlassPane(
-    look: look,
-    shape: shape,
-    dpr: MediaQuery.devicePixelRatioOf(context),
-    touch: Moves.of(context).touch(widget.touch),
-    motion: _motion,
-    presence: widget.shown && !(_presence?.changing ?? false)
-        ? context.dependOnInheritedWidgetOfExactType<GlassLed>()?.presence ??
-              _presence
-        : _presence,
-    change: _change,
-    from: GlassFromBar.of(context, look),
-    id: widget.name ?? widget.key,
-    source: widget.from,
-    union: widget.union,
-    unite: _unite,
-    tail: widget.tail,
-    share: context.dependOnInheritedWidgetOfExactType<GlassShared>()?.share,
-    // What lies on a pane is no pane.
-    child: held != null && (look.thin > 0 || look.pane > 0)
-        ? GlassPanel(thin: 0, child: held)
-        : held,
-  );
+  Widget _pane(GlassLook look, GlassShape shape, Widget? held) {
+    final shared = context.dependOnInheritedWidgetOfExactType<GlassShared>();
+    return GlassPane(
+      look: look,
+      shape: shape,
+      dpr: MediaQuery.devicePixelRatioOf(context),
+      touch: Moves.of(context).touch(widget.touch),
+      motion: _motion,
+      presence: widget.shown && !(_presence?.changing ?? false)
+          ? context.dependOnInheritedWidgetOfExactType<GlassLed>()?.presence ??
+                _presence
+          : _presence,
+      change: _change,
+      from: GlassFromBar.of(context, look),
+      id: widget.name ?? widget.key,
+      source: widget.from,
+      union: widget.union,
+      unite: _unite,
+      tail: widget.tail,
+      share: shared?.share,
+      shadow: shared?.shadow ?? 1,
+      // What lies on a pane is no pane.
+      child: held != null && (look.thin > 0 || look.pane > 0)
+          ? GlassPanel(thin: 0, child: held)
+          : held,
+    );
+  }
 
   // Words and icons without a colour of their own are in full ink on glass, also where a Mac's page has them softer. Clear glass turns dark
   // for people who ask for less transparency or more contrast, and they turn white with it.
@@ -785,13 +789,22 @@ typedef GlassShare = ({double glass, double words});
 /// Says how much there is of the glass in [child] and of what lies on it. Not exported.
 class GlassShared extends InheritedWidget {
   /// Creates it.
-  const GlassShared({super.key, required this.share, required super.child});
+  const GlassShared({
+    super.key,
+    required this.share,
+    this.shadow = 1,
+    required super.child,
+  });
 
   /// How much; all when null.
   final GlassShare? share;
 
+  /// How much of its shadow the glass that there is casts, 0 to 1.
+  final double shadow;
+
   @override
-  bool updateShouldNotify(GlassShared old) => old.share != share;
+  bool updateShouldNotify(GlassShared old) =>
+      old.share != share || old.shadow != shadow;
 }
 
 /// One pane of glass with everything that moves it.
@@ -814,6 +827,7 @@ class GlassPane extends SingleChildRenderObjectWidget {
     this.drop,
     this.tail,
     this.share,
+    this.shadow = 1,
     super.child,
   });
 
@@ -860,6 +874,9 @@ class GlassPane extends SingleChildRenderObjectWidget {
   /// most.
   final GlassShare? share;
 
+  /// How much of its shadow it casts, 0 to 1.
+  final double shadow;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderGlass(look, shape, dpr, touch, motion, presence, change)
@@ -870,7 +887,8 @@ class GlassPane extends SingleChildRenderObjectWidget {
         ..unite = unite
         ..drop = drop
         ..tail = tail
-        ..share = share;
+        ..share = share
+        ..shadow = shadow;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -883,7 +901,8 @@ class GlassPane extends SingleChildRenderObjectWidget {
         ..unite = unite
         ..drop = drop
         ..tail = tail
-        ..share = share;
+        ..share = share
+        ..shadow = shadow;
 }
 
 /// Tells the glass under [from] that toned words lie on it, and returns it; see [GlassToned].
@@ -1118,6 +1137,13 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
     markNeedsPaint();
   }
 
+  double _shadow = 1;
+  set shadow(double value) {
+    if (value == _shadow) return;
+    _shadow = value;
+    markNeedsPaint();
+  }
+
   ({GlassLook look, double share})? _from;
   set from(({GlassLook look, double share})? value) {
     if (value == _from) return;
@@ -1335,7 +1361,11 @@ class _RenderGlass extends RenderProxyBox implements GlassSourceBox {
       rounded: _shape.radius == null,
       tint: look.tint,
       fade: look.fade,
-      optics: look.optics,
+      optics: _shadow == 1
+          ? look.optics
+          : switch (look.optics ?? GlassOptics.standard) {
+              final its => its.copyWith(shadow: its.shadow * _shadow),
+            },
       words: words(look).$1,
       wordInk: words(look).$2,
       thin: look.thin,

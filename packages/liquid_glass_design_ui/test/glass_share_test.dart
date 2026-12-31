@@ -12,7 +12,11 @@ void main() {
   const size = Size(390, 844);
 
   // What the page is darkened by, 5 points under a pane of glass 200 by 160 with toned words on it.
-  Future<int> shade(WidgetTester t, {double words = 1}) async {
+  Future<int> shade(
+    WidgetTester t, {
+    double words = 1,
+    double shadow = 1,
+  }) async {
     await t.pumpWidget(
       GlassApp(
         home: ColoredBox(
@@ -20,6 +24,7 @@ void main() {
           child: Center(
             child: GlassShared(
               share: words == 1 ? null : (glass: 1, words: words),
+              shadow: shadow,
               child: const Glass(
                 shape: GlassShape.rounded(30),
                 child: SizedBox(
@@ -52,4 +57,9 @@ void main() {
       expect(await shade(t, words: .5), closeTo(whole, 1));
     },
   );
+
+  testWidgets('it can cast no shadow meanwhile', (t) async {
+    await ready(t, size: size);
+    expect(await shade(t, words: .9, shadow: 0), 0);
+  });
 }
