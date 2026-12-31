@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart'
     show
         RawChartBounds,
         RawMeterPart,
+        RawProgress,
         RawMotion,
         RawPartsMeter,
         RawPartsMeterBar,
@@ -243,17 +244,12 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
         w.semanticLabel ??
         fluent2PlainText(w.label) ??
         Fluent2Localizations.of(context).progress;
-    final measured = Semantics(
-      label: name,
-      role: fraction == null
-          ? SemanticsRole.loadingSpinner
-          : SemanticsRole.progressBar,
-      value: fraction == null ? null : _percent(fraction),
-      minValue: fraction == null ? null : '0',
-      maxValue: fraction == null ? null : '100',
-      hint: fluent2PlainText(w.hint),
-      excludeSemantics: true,
-      child: drawn,
+    final measured = RawProgress(
+      value: fraction,
+      semanticLabel: name,
+      semanticValue: fraction == null ? null : _percent(fraction),
+      semanticHint: fluent2PlainText(w.hint),
+      builder: (_, _) => drawn,
     );
     if (w.label == null && w.hint == null) return measured;
     return Column(

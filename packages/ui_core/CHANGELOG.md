@@ -73,6 +73,10 @@
 - `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
 - `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
   the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
+- `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
+  value, such as "3 files left".
+- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
+  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 - `ignorePointer` on a `RawTooltip` in a `RawTooltipPlacement`, with a `RawTooltipFocusTrigger` round its control: the
   tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
   such as the next button of a column. Without it the tooltip took that button's first click and kept its tooltip from
@@ -103,6 +107,8 @@
   value and `onChangeEnd` is called once.
 - In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
   be seen, less one. They always went four on.
+- A `RawProgress` whose `semanticValue` is a number with a percent sign, such as "40%", is a progress bar for a
+  screen reader too. It was a text.
 
 ### Fixed
 

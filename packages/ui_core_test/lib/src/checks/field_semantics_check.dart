@@ -205,13 +205,24 @@ class _FieldSemanticsReader {
     if (n is RenderPointerListener &&
         n.onPointerDown != null &&
         n.hasSize &&
-        !_holdsEntry(n)) {
+        !_holdsEntry(n) &&
+        !_holdsTap(n)) {
       _presses.add((stepper, n));
       return;
     }
     final below =
         out || (n is RenderSemanticsAnnotations && n.excludeSemantics);
     _visitShown(n, (c) => _press(stepper, c, excluded: below));
+  }
+
+  // Whether something in [n] takes a tap through the semantics tree, as a
+  // slider's track in a [RawDragEscape] does.
+  static bool _holdsTap(RenderObject n) {
+    if (n is RenderExcludeSemantics && n.excluding) return false;
+    if (_takesTap(n)) return true;
+    var found = false;
+    n.visitChildren((c) => found = found || _holdsTap(c));
+    return found;
   }
 
   static bool _holdsEntry(RenderObject n) {
