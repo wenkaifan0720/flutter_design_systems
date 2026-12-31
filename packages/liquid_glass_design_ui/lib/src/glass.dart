@@ -17,6 +17,7 @@ import 'keyboard_gate.dart';
 import 'laws.dart';
 import 'motion.dart';
 import 'needs.dart';
+import 'on_glass.dart' show OnGlass;
 import 'page.dart';
 import 'presence.dart';
 import 'press_reach.dart';
@@ -94,6 +95,18 @@ class GlassScope extends StatelessWidget {
     highContrast: Needs.of(context).contrast,
   );
 
+  /// The [accent] for words at [context], such as a time or a command: [accentOf], except where a Mac's blue would be too dark to read, on dark
+  /// glass. There it is the lighter blue of a Mac's links. An accent of your own is given as it is.
+  static Color accentWordsOf(BuildContext context) => accentWords(
+    context,
+    (GlassWords.of(context)?.brightness ??
+                MediaQuery.platformBrightnessOf(context)) ==
+            Brightness.dark
+        ? 1
+        : 0,
+    Needs.of(context).contrast ? 1 : 0,
+  );
+
   /// Whether glass at [context] lets through only a hint of the page, so that the colours on it can follow.
   static bool reduceTransparencyOf(BuildContext context) =>
       Needs.of(context).dense;
@@ -166,13 +179,34 @@ bool isAccent(BuildContext context, Color? tint) {
 Color accentTone(BuildContext context, double dark, double strong) =>
     pageAccent(context).tones.at(dark, strong);
 
-/// The same for a control, which is grey while an alert, a sheet or a popover is over its page; [what] is in it.
+/// The same for a link: a Mac has a blue of its own for them.
+Color linkTone(BuildContext context, double dark, double strong) =>
+    pageAccent(context) == macBlue
+    ? macLink.at(dark, strong)
+    : accentTone(context, dark, strong);
+
+/// The same for words in the accent and what stands for words, as a check mark. A Mac's blue is hard to read on dark glass; there they are in the
+/// lighter one of its links.
+Color accentWords(BuildContext context, double dark, double strong) {
+  final tone = accentTone(context, dark, strong);
+  return GlassWords.of(context) == null && !OnGlass.of(context)
+      ? tone
+      : Color.lerp(tone, linkTone(context, dark, strong), dark)!;
+}
+
+/// The accent of a control, which is grey while an alert, a sheet or a popover is over its page; [what] is in it.
 Color controlTone(
   BuildContext context,
   double dark,
   double strong, [
   Tinted what = Tinted.fill,
-]) => greyed(context, accentTone(context, dark, strong), what);
+]) => greyed(
+  context,
+  what == Tinted.words
+      ? accentWords(context, dark, strong)
+      : accentTone(context, dark, strong),
+  what,
+);
 
 /// The [tint] an app gives a control: grey as [controlTone] is when it is the page's accent, and any other colour as it is.
 Color controlTint(

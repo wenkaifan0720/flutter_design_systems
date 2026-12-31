@@ -807,7 +807,7 @@ class GlassTabBar extends StatelessWidget {
                 child: TonesChange(
                   brightness: on,
                   builder: (context, night, strong) {
-                    final tone = accentTone(context, night, strong),
+                    final tone = accentWords(context, night, strong),
                         ink = _ink.at(night, strong),
                         mark = _mark(ink, glassy),
                         // The chosen tab greys under what is presented, as an iPhone's does; an iPad's at the top keeps its colour.
@@ -961,7 +961,11 @@ class GlassTabBar extends StatelessWidget {
         builder: (context, night, strong) {
           final ink = _ink.at(night, strong),
               accent = _chosen(
-                greyed(context, accentTone(context, night, strong), Tinted.tab),
+                greyed(
+                  context,
+                  accentWords(context, night, strong),
+                  Tinted.tab,
+                ),
                 ink,
                 _mark(ink, glassy),
               );
@@ -1082,7 +1086,7 @@ class GlassTabBar extends StatelessWidget {
                     accent = _chosen(
                       greyed(
                         context,
-                        accentTone(context, night, strong),
+                        accentWords(context, night, strong),
                         Tinted.tab,
                       ),
                       ink,

@@ -193,6 +193,14 @@ const macBlue = GlassAccent(
   highContrastDark: Color(0xFF5CB8FF),
 );
 
+/// A Mac's own blue for a link, deeper than [macBlue] in light mode and lighter in dark mode. With more contrast in dark mode it is an iPhone's.
+const macLink = Tones(
+  Color(0xFF0068DA),
+  Color(0xFF419CFF),
+  Color(0xFF0068DA),
+  Color(0xFF5CB8FF),
+);
+
 /// An accent's tones as the parts ease between them.
 extension AccentTones on GlassAccent {
   /// Its four tones.

@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -143,6 +144,80 @@ void main() {
     final day = t.getRect(find.text('31')), seen = await see(t);
     expect(seen.colour(day.topCenter - const Offset(0, 2)), [0, 122, 255]);
   });
+
+  testWidgets("a link is in the blue of a Mac's links", (t) async {
+    for (final (desk, dark, given, want) in [
+      (true, false, null, const Color(0xFF0068DA)),
+      (true, true, null, const Color(0xFF419CFF)),
+      (false, false, null, const Color(0xFF0088FF)),
+      (true, true, own, own.dark),
+    ]) {
+      await t.pumpWidget(
+        page(
+          desk: desk,
+          dark: dark,
+          accent: given,
+          Center(
+            child: GlassLink(
+              onPressed: () {},
+              child: const Text('Trail notes'),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final ink = t.renderObject<RenderParagraph>(find.text('Trail notes'));
+      expect(ink.text.style!.color, want, reason: '$desk $dark $given');
+    }
+  });
+
+  testWidgets(
+    'words in it are lighter on dark glass, and as they are elsewhere',
+    (t) async {
+      late Color onGlass, onPage;
+      Widget ask(ValueSetter<Color> tell) => Builder(
+        builder: (context) {
+          tell(GlassScope.accentWordsOf(context));
+          return const SizedBox.square(dimension: 20);
+        },
+      );
+      for (final (desk, dark, given, glass, plain) in [
+        (true, false, null, mac, mac),
+        (true, true, null, const Color(0xFF419CFF), mac),
+        (false, true, null, const Color(0xFF0091FF), const Color(0xFF0091FF)),
+        (true, true, own, own.dark, own.dark),
+      ]) {
+        await t.pumpWidget(
+          page(
+            desk: desk,
+            dark: dark,
+            accent: given,
+            Column(
+              children: [
+                ask((c) => onPage = c),
+                Glass(child: ask((c) => onGlass = c)),
+                GlassTabBar.strip(
+                  tabs: const [
+                    GlassTab(label: 'Day'),
+                    GlassTab(label: 'Week'),
+                  ],
+                  index: 0,
+                  onChanged: (_) {},
+                ),
+              ],
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final why = '$desk $dark $given';
+        expect((onGlass, onPage), (glass, plain), reason: why);
+        final chosen = t
+            .renderObjectList<RenderParagraph>(find.text('Day'))
+            .map((p) => p.text.style!.color);
+        expect(chosen, contains(glass), reason: why);
+      }
+    },
+  );
 
   testWidgets('a blue read where the sizes are others is the accent as well', (
     t,
