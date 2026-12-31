@@ -504,8 +504,9 @@ void main() {
     },
   );
 
-  // iPhone's menu button: a tap opens it as the finger lifts, however long the tap; a finger resting on it gives way
-  // at 390 ms, and ours fires at 330 ms to start its drop then. When its rows first show, on a 10 ms clock.
+  // iPhone's menu button: a tap opens it as the finger lifts, however long the tap; in a page that scrolls it gives way under a finger resting
+  // on it at 390 ms, and ours fires at 330 ms to start its drop then. Elsewhere both are 150 ms sooner. When its rows first show, on a 10 ms
+  // clock.
   Future<int?> firstRows(WidgetTester t, int from, int until) async {
     for (var ms = from; ms <= until; ms += 10) {
       if (find.text('Copy').evaluate().isNotEmpty) return ms;
@@ -534,20 +535,26 @@ void main() {
   );
 
   testWidgets(
-    'a finger resting on it opens it at 330 ms, not before, and it stays open as the finger lifts',
+    'a finger resting on it opens it at 180 ms, and at 330 ms in a page that scrolls; it stays open as the finger lifts',
     (t) async {
       await ready(t);
-      await t.pumpWidget(stage(menu()));
-      final finger = await t.startGesture(t.getCenter(button));
-      expect(
-        await firstRows(t, 0, 500),
-        inInclusiveRange(330, 350),
-        reason: 'opening after a rest of 330 ms',
-      );
-      await finger.up();
-      await t.pumpAndSettle();
-      expect(find.text('Copy'), findsOneWidget);
-      expect(chosen, isEmpty);
+      for (final (place, opens) in [
+        (menu(), 180),
+        (CustomScrollView(slivers: [SliverFillRemaining(child: menu())]), 330),
+      ]) {
+        await t.pumpWidget(stage(place));
+        final finger = await t.startGesture(t.getCenter(button));
+        expect(
+          await firstRows(t, 0, 500),
+          inInclusiveRange(opens, opens + 20),
+          reason: 'opening after a rest of $opens ms',
+        );
+        await finger.up();
+        await t.pumpAndSettle();
+        expect(find.text('Copy'), findsOneWidget);
+        expect(chosen, isEmpty);
+        await t.pumpWidget(const SizedBox());
+      }
     },
   );
 

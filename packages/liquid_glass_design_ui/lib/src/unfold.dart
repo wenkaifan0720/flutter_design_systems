@@ -1450,7 +1450,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
         ),
     LongPressGestureRecognizer:
         GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
-          () => LongPressGestureRecognizer(duration: _rests),
+          () => LongPressGestureRecognizer(duration: _rests(context)),
           (r) => r
             ..onLongPressStart = ((e) => _hold(e.globalPosition))
             ..onLongPressMoveUpdate = ((e) => _slide(e.globalPosition))
@@ -2486,9 +2486,14 @@ class _WordsLayer extends OwnWordsLayer {
   }
 }
 
-// How long a finger rests on a menu's button until it opens: as on an iPhone, where the button gives way 390 ms into a press (ours starts 30 ms
-// after this), and a tap held 267 ms opens it only as the finger lifts.
-const _rests = Duration(milliseconds: 330);
+// How long a finger rests on a menu's button until it opens. As on an iPhone: in a page that scrolls the button gives way 390 ms into a press
+// (ours starts 30 ms after this), and a tap held 267 ms opens it only as the finger lifts. What scrolls has a touch for 150 ms first, to see
+// whether it is a scroll, so where nothing does, as in a bar, the menu opens that much sooner.
+Duration _rests(BuildContext context) => Duration(
+  milliseconds: context.findAncestorStateOfType<ScrollableState>() == null
+      ? 180
+      : 330,
+);
 
 /// Round a button in the child of a [GlassUnfold] whose glass is no button ([GlassUnfold.button]), which opens it with [GlassUnfold.ask] when
 /// it is tapped: a finger that rests on the button opens it too, and can go on from there to a row and choose it by letting go.
@@ -2521,7 +2526,7 @@ class UnfoldHold extends StatelessWidget {
           LongPressGestureRecognizer:
               GestureRecognizerFactoryWithHandlers<LongPressGestureRecognizer>(
                 () => LongPressGestureRecognizer(
-                  duration: _rests,
+                  duration: _rests(context),
                   supportedDevices: mouse ? null : _fingers,
                 ),
                 (r) => r

@@ -48,6 +48,8 @@
 - **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
   after .04 s, which a browser on a busy phone often takes between the last move and the lift.
 - **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.
+- **In a bar a menu opens under a finger that rests .18 s on its button**, as on an iPhone, where only what scrolls waits longer to see whether
+  the touch is a scroll. It took .33 s there too.
 - **A hold in a text field without the keyboard puts the cursor where the finger is**, as on an iPhone. It marked the word, and the next letter
   replaced it.
 - **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
