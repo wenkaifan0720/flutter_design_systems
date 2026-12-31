@@ -5,7 +5,6 @@
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 - `RawArrowKeyControl` marks a control of your own that uses the arrow keys itself, such as a dial. In a `RawToolbar`
   Tab then goes on from it to the next control.
 - `RawWidgetsLocalizations` has 51 more texts, in all 30 languages: names that a screen reader says, such as
