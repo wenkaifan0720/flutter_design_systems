@@ -16,6 +16,9 @@
   which are shut. A sidebar's heading now goes on to a second line at the largest sizes of text, where it was cut off.
 - **New: `GlassCalendar.multiple`**, for several single days: a tap chooses one more, another on it lets it go. Each has a disc of its own, also beside
   another, as in SwiftUI's MultiDatePicker.
+- **New: `GlassButton.repeats`.** Held by a finger, a mouse, Space or Enter, the button does its action again and again, as SwiftUI's
+  `buttonRepeatBehavior(.enabled)`: after half a second, and quicker the longer it is held. A tap still does it once.
+- **A held `GlassStepper` gets quicker once more**, as Apple's: after the twentieth step it takes twenty a second. It stayed at ten.
 - **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
   `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
   click leaves the menu open. It opened only as the button was let go. A finger opens it as before.

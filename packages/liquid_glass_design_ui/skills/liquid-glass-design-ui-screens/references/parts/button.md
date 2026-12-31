@@ -16,6 +16,7 @@ A button runs an action on the current screen.
 
 - `required VoidCallback? onPressed`: What a tap, Enter or Space does.
 - `VoidCallback? onLongPress`: What a long press does.
+- `bool repeats = false`: Whether it does `onPressed` again and again while it is held, as SwiftUI's `buttonRepeatBehavior(.enabled)`: for steps through pages, frames or numbers.
 - `GlassButtonSize size = GlassButtonSize.medium`: How large it is.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
 - `GlassShape shape = const GlassShape.capsule()`: Its outline.

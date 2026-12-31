@@ -342,6 +342,7 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
 
   // Bars.
   bool _liked = false;
+  int _day = 128;
   String _commanded = '';
   int _places2 = 6;
   bool _binAsks =
@@ -1150,6 +1151,37 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                 ),
               ],
             ),
+          ),
+          _Tile(
+            'Button that repeats',
+            'Hold one: the days go by, slowly at first.',
+            (photo) => _card(
+              look,
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  for (final by in const [-1, 1]) ...[
+                    if (by == 1)
+                      Text(
+                        'Day $_day',
+                        style: const TextStyle(
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    GlassButton(
+                      onPressed: _day + by < 1 || _day + by > 365
+                          ? null
+                          : () => setState(() => _day += by),
+                      repeats: true,
+                      brightness: b,
+                      child: Text(by < 0 ? 'Earlier' : 'Later'),
+                    ),
+                  ],
+                ],
+              ),
+              padding: const EdgeInsets.all(22),
+            ),
+            stage: false,
           ),
           _Tile(
             'Split button',
