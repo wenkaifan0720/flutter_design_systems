@@ -200,9 +200,11 @@ class TermListTile extends StatelessWidget {
                 final filled = ((active ? under : 0.0) + press).clamp(0.0, 1.0);
                 // The keys' cursor: a block of the accent over the row, a
                 // pair of brackets cut out of its end cells; on the chosen
-                // bar it goes hollow, the bar cleared under it.
+                // bar it goes hollow, the bar only a shade under it.
                 final hollow = active && selected;
                 final cursor = disabled ? 0.0 : focus;
+                final cleared =
+                    hollow && theme.cursor.shape == TermCursorShape.block;
                 final shade = termRowShade(theme);
                 // The pointer over a row that takes a press: its title in the
                 // accent. Over an option: its words take the accent, or its
@@ -215,56 +217,55 @@ class TermListTile extends StatelessWidget {
                 )!;
                 final bar =
                     own.backgroundColor ?? Color.lerp(bare, full, filled)!;
-                final ground = hollow
-                    ? termCursorFill(theme, bar, cursor)
-                    : bar;
+                final ground = hollow ? _shadeBar(theme, bar, cursor) : bar;
+                // How far the words are on the bright bar, and what is under
+                // them without it.
+                final onBar = inverse * (cleared ? 1 - cursor : 1);
+                final off = cleared ? Color.lerp(bare, shade, cursor)! : bare;
+                // The [words] on the bar, and under the cursor where it is a
+                // block of its own.
+                Color inked(Color words) {
+                  final ink = termInverseTextColor(
+                    theme,
+                    words,
+                    onBar,
+                    from: off,
+                    fill: full,
+                  );
+                  return cleared
+                      ? ink
+                      : termCursorTextColor(theme, ink, cursor, hollow: hollow);
+                }
+
                 final ink =
                     own.foregroundColor ??
                     (disabled
                         ? theme.rule
-                        : termCursorTextColor(
-                            theme,
-                            termInverseTextColor(
-                              theme,
-                              // An option's marked words take the accent, off the
-                              // chosen bar.
-                              option
-                                  ? Color.lerp(
-                                      theme.foreground,
-                                      theme.accent,
-                                      mark,
-                                    )!
-                                  : over
-                                  ? theme.accent
-                                  : theme.foreground,
-                              inverse,
-                              from: bare,
-                              fill: full,
-                            ),
-                            cursor,
-                            hollow: hollow,
+                        : inked(
+                            // An option's marked words take the accent, off the
+                            // chosen bar.
+                            option && !cleared
+                                ? Color.lerp(
+                                    theme.foreground,
+                                    theme.accent,
+                                    mark,
+                                  )!
+                                : over
+                                ? theme.accent
+                                : theme.foreground,
                           ));
                 // On the chosen bar of a pane without the keyboard, the dim
                 // words take the theme's for a shade.
                 final dimOnBar = Color.lerp(
                   theme.dim,
                   theme.dimOnShade,
-                  active ? 0.0 : chosen,
+                  cleared
+                      ? cursor.clamp(0.0, 1.0)
+                      : active
+                      ? 0.0
+                      : chosen,
                 )!;
-                final dim = disabled
-                    ? theme.rule
-                    : termCursorTextColor(
-                        theme,
-                        termInverseTextColor(
-                          theme,
-                          dimOnBar,
-                          inverse,
-                          from: bare,
-                          fill: full,
-                        ),
-                        cursor,
-                        hollow: hollow,
-                      );
+                final dim = disabled ? theme.rule : inked(dimOnBar);
                 final words = theme.textStyle
                     .merge(own.textStyle)
                     .copyWith(color: ink);
@@ -272,15 +273,9 @@ class TermListTile extends StatelessWidget {
                     .merge(own.textStyle)
                     .copyWith(color: dim);
                 // What stands at the row's ends (a tag, a tick, a swatch) is in
-                // inverse video with the words; under the cleared bar of the
-                // keys' cursor, as it was.
-                final cleared =
-                    hollow && theme.cursor.shape == TermCursorShape.block;
-                final turned = termInverseTurned(
-                  theme,
-                  inverse * (cleared ? 1 - cursor : 1),
-                  from: bare,
-                );
+                // inverse video with the words; on the shade under the keys'
+                // cursor, as it was.
+                final turned = termInverseTurned(theme, onBar, from: off);
                 // Under its block on any other row all of it is in the one ink
                 // the words have there.
                 final ends = !hollow && cursor > 0 && inverse == 0
@@ -1056,9 +1051,9 @@ class _ActionRowState extends State<_ActionRow> {
                 Color.lerp(bare, theme.foreground, inverse)!;
             final cursor = widget.enabled ? focus : 0.0;
             final barred = active && widget.selected;
-            final ground = barred ? termCursorFill(theme, bar, cursor) : bar;
+            final ground = barred ? _shadeBar(theme, bar, cursor) : bar;
             // The keys' cursor, where it is a block, is one of the accent under
-            // the control, but on the chosen bar, which it clears.
+            // the control, but on the chosen bar, which becomes a shade.
             final isBlock = theme.cursor.shape == TermCursorShape.block;
             // The held row's bar, which it paints itself, is as bright.
             final turned = termInverseTurned(
@@ -1122,6 +1117,13 @@ class _ActionRowState extends State<_ActionRow> {
     );
   }
 }
+
+// The [bar] of the selected row as the focus arrives. A block cursor would have
+// its brackets lost on it, so it becomes the shade of a selected row.
+Color _shadeBar(TermThemeData theme, Color bar, double focus) =>
+    theme.cursor.shape != TermCursorShape.block
+    ? bar
+    : Color.lerp(bar, termRowShade(theme), focus.clamp(0, 1))!;
 
 class _RowPainter extends CustomPainter {
   const _RowPainter({required this.ground, required this.cursor});

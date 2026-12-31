@@ -12,6 +12,7 @@
     "tag",
     "trailing",
     "onTap",
+    "selected",
     "semanticLabel",
     "focusNode",
     "autofocus"

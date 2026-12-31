@@ -551,6 +551,7 @@ class LedgerRow extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.opensInPlace = false,
+    this.selected = false,
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
@@ -594,6 +595,9 @@ class LedgerRow extends StatelessWidget {
   /// Whether [onTap] opens something over the page, such as a dialog. A screen reader then says button instead of link.
   final bool opensInPlace;
 
+  /// Whether it is the selected row, such as the one whose page is open beside the list.
+  final bool selected;
+
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
@@ -603,7 +607,7 @@ class LedgerRow extends StatelessWidget {
   /// The name for a screen reader; null reads the row's text.
   final String? semanticLabel;
 
-  /// Its style, over [LedgerComponentThemes.row].
+  /// Its style, over [LedgerComponentThemes.row], also in the state `selected`.
   ///
   /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
@@ -640,6 +644,7 @@ class LedgerRow extends StatelessWidget {
           ifTrue: 'opens in place',
         ),
       )
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -657,7 +662,11 @@ class LedgerRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    final so = LedgerStyleOf([style, t.components.row], const {});
+    final so = LedgerStyleOf(
+      [style, t.components.row],
+      {if (selected) WidgetState.selected},
+    );
+    final marked = selected && so.backgroundColor == null;
     final name = ledgerTitle(
       context,
       title,
@@ -725,12 +734,15 @@ class LedgerRow extends StatelessWidget {
     );
     // The row's words, its tag and its press are one node.
     Widget named(Widget? room) {
-      final row = rowWith(room);
+      final row = marked ? _onMark(t, so, rowWith(room)) : rowWith(room);
       if (onTap == null) {
         return semanticLabel == null
-            ? MergeSemantics(child: row)
+            ? MergeSemantics(
+                child: Semantics(selected: selected ? true : null, child: row),
+              )
             : Semantics(
                 label: semanticLabel,
+                selected: selected ? true : null,
                 excludeSemantics: true,
                 child: row,
               );
@@ -741,6 +753,7 @@ class LedgerRow extends StatelessWidget {
           autofocus: autofocus,
           onTap: onTap,
           role: opensInPlace ? LedgerPressRole.button : LedgerPressRole.link,
+          selected: selected ? true : null,
           semanticLabel: semanticLabel,
           excludeChild: semanticLabel != null,
           child: ColoredBox(
@@ -764,6 +777,36 @@ class LedgerRow extends StatelessWidget {
         // The control may stand over the row's padding.
         builder: (context, room) => named(SizedBox(height: 0, child: room)),
       ),
+    );
+  }
+
+  // The [row] on the background of the current place in the sidebar, which
+  // begins before the text, unless the row has room there itself.
+  static Widget _onMark(LedgerThemeData t, LedgerStyleOf so, Widget row) {
+    final outset = (so.padding(TextDirection.ltr)?.horizontal ?? 0) == 0
+        ? -LedgerSpacing.s8
+        : 0.0;
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        Positioned(
+          left: outset,
+          right: outset,
+          top: 0,
+          bottom: 0,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: t.selectedFill,
+              borderRadius: ledgerGivesCorners(so)
+                  ? ledgerRadius(t, so, RawCorner.none)
+                  : null,
+              boxShadow: [BoxShadow(color: t.selectedRing, spreadRadius: 1)],
+            ),
+          ),
+        ),
+        row,
+      ],
     );
   }
 

@@ -58,6 +58,7 @@
 - A screen reader no longer says "not selected" on every row of a menu that has no choice.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- In light mode a selected `FrostedListTile` on a card is darker than the card, so that it can be told from the others.
 
 ## 5.12.0
 

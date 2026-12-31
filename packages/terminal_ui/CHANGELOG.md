@@ -44,6 +44,7 @@
 - A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
 - In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
   buttons.
+- A selected `TermListTile` keeps a faint background while the keyboard is on it.
 
 ## 5.12.0
 
