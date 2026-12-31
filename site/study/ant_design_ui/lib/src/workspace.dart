@@ -87,7 +87,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     builder: (context, _) {
       if (!c.signedIn) return _signedOut();
       const places = Place.tabs;
-      final phone = context.isPhone, shown = !phone || !opened;
+      final phone = context.isPhone;
       // Under one key, it keeps what is open as the window changes.
       final page = KeyedSubtree(
         key: _page,
@@ -127,35 +127,41 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: AntLayout(
-          sider: _Side(narrow: drawnIn),
-          // What the app says stands under it, not over the search.
-          header: RawToasterKeepClear(
-            edge: RawKeepClearEdge.top,
-            child: _Header(drawnIn: drawnIn),
-          ),
-          tabBar: !shown
-              ? null
-              : AntTabBar(
-                  selectedIndex: math.max(0, places.indexOf(c.place.inBar)),
-                  onChanged: (i) => go(places[i]),
-                  items: [
-                    for (final place in places)
-                      AntTabBarItem(
-                        icon: kit.sign(signOfPlace(place)),
-                        label: w.nameOf(place),
-                        semanticLabel: [
-                          w.nameOf(place),
-                          if (waitingIn(place) > 0) waitingWords(place),
-                        ].join(w.listSeparator),
-                        badge: waitingIn(place) > 0
-                            ? AntBadge(count: waitingIn(place))
-                            : null,
-                      ),
-                  ],
+        child: phone
+            ? PageWithBar(
+                shown: !opened,
+                clearsKeyboard: true,
+                bar: RawToasterKeepClear(
+                  child: AntTabBar(
+                    selectedIndex: math.max(0, places.indexOf(c.place.inBar)),
+                    onChanged: (i) => go(places[i]),
+                    items: [
+                      for (final place in places)
+                        AntTabBarItem(
+                          icon: kit.sign(signOfPlace(place)),
+                          label: w.nameOf(place),
+                          semanticLabel: [
+                            w.nameOf(place),
+                            if (waitingIn(place) > 0) waitingWords(place),
+                          ].join(w.listSeparator),
+                          badge: waitingIn(place) > 0
+                              ? AntBadge(count: waitingIn(place))
+                              : null,
+                        ),
+                    ],
+                  ),
                 ),
-          child: page,
-        ),
+                child: AntLayout(child: page),
+              )
+            : AntLayout(
+                sider: _Side(narrow: drawnIn),
+                // What the app says stands under it, not over the search.
+                header: RawToasterKeepClear(
+                  edge: RawKeepClearEdge.top,
+                  child: _Header(drawnIn: drawnIn),
+                ),
+                child: page,
+              ),
       );
     },
   );

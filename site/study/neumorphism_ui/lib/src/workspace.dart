@@ -199,37 +199,19 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
       );
     }
-    final foot = opened
-        ? const SizedBox(width: double.infinity)
-        : NeumorphicNavigationBar(
-            items: items,
-            selectedIndex: open,
-            onDestinationSelected: (i) => go(places[i]),
-            action: NeumorphicShellAction(
-              icon: LucideIcons.plus,
-              label: w.startNew,
-              onPressed: startNew,
-            ),
-          );
-    return Column(
-      children: [
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: !opened,
-            child: page,
-          ),
+    return PageWithBar(
+      shown: !opened,
+      bar: NeumorphicNavigationBar(
+        items: items,
+        selectedIndex: open,
+        onDestinationSelected: (i) => go(places[i]),
+        action: NeumorphicShellAction(
+          icon: LucideIcons.plus,
+          label: w.startNew,
+          onPressed: startNew,
         ),
-        if (rawReduceMotionOf(context))
-          foot
-        else
-          AnimatedSize(
-            duration: context.plaster.motion.move,
-            curve: context.plaster.motion.standard,
-            alignment: Alignment.topCenter,
-            child: foot,
-          ),
-      ],
+      ),
+      child: page,
     );
   }
 }

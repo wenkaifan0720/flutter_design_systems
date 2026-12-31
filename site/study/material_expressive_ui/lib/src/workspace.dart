@@ -181,39 +181,33 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     },
   );
 
-  Widget _phone(Widget page) => Column(
-    children: [
-      Expanded(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            if (opened)
-              page
-            else
-              MediaQuery.removePadding(
-                context: context,
-                removeBottom: true,
-                child: page,
-              ),
-            if (_begin case final begin?)
-              // What was done is said over the button and the bar.
-              PositionedDirectional(
-                end: 16,
-                bottom: 16,
-                child: RawToasterKeepClear(child: begin),
-              ),
-          ],
-        ),
+  Widget _phone(Widget page) => PageWithBar(
+    shown: !opened,
+    bar: RawToasterKeepClear(
+      child: ExpressiveNavigationBar(
+        selectedIndex: Place.tabs.indexOf(c.place.inBar),
+        onDestinationSelected: (i) => go(Place.tabs[i]),
+        destinations: [for (final place in Place.tabs) _item(place)],
       ),
-      if (!opened)
-        RawToasterKeepClear(
-          child: ExpressiveNavigationBar(
-            selectedIndex: Place.tabs.indexOf(c.place.inBar),
-            onDestinationSelected: (i) => go(Place.tabs[i]),
-            destinations: [for (final place in Place.tabs) _item(place)],
-          ),
-        ),
-    ],
+    ),
+    child: Builder(
+      builder: (context) => Stack(
+        fit: StackFit.expand,
+        children: [
+          page,
+          if (_begin case final begin?)
+            // What was done is said over the button and the bar.
+            PositionedDirectional(
+              end: 16,
+              bottom:
+                  16 +
+                  MediaQuery.viewPaddingOf(context).bottom +
+                  PageWithBar.overOf(context),
+              child: RawToasterKeepClear(child: begin),
+            ),
+        ],
+      ),
+    ),
   );
 
   Widget _window(Widget page) {

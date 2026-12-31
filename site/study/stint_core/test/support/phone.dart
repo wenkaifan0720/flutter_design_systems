@@ -4,7 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart' show TaskPage, UnderViews;
+import 'package:stint_core/studio.dart' show StudioScope, TaskPage, UnderViews;
 
 import 'ready.dart';
 import 'screen.dart' show letWork, settle;
@@ -24,6 +24,12 @@ void checkPhone({
   Future<void> Function()? loadFonts,
   String talk = 'assistant',
   bool keepsChanges = false,
+
+  /// Whether the bar slides out at the window's foot as something opens.
+  bool barSlides = true,
+
+  /// The round button above the bar, in an edition that has one there.
+  Type? button,
 
   /// How a finger leaves a new task that isn't a page: by default a swipe from
   /// the edge.
@@ -101,6 +107,87 @@ void checkPhone({
         final said = (data.label.isEmpty ? data.tooltip : data.label).trim();
         return data.hasAction(SemanticsAction.tap) && said.startsWith(label);
       }, describeMatch: (_) => 'control "$label"');
+
+  if (barSlides) {
+    testWidgets('the bar leaves as a task opens and comes back as it closes, over '
+        'a page that is laid out once', (tester) async {
+      await open(tester, 'tasks');
+      final host = tester
+          .widget<StudioScope>(find.byType(StudioScope).first)
+          .host
+          .currentState!;
+      final page = find.byType(PageTurn).first;
+
+      // How far down the names of the places at the foot stand, also below the
+      // window; null where there are none.
+      final names = {for (final p in Place.bar) w.place(p).toLowerCase()};
+      double? bar() {
+        final tops = [
+          for (final element in find.byType(RichText).evaluate())
+            if ((element.renderObject!, element.widget)
+                case (final RenderBox box, final RichText words)
+                when box.hasSize &&
+                    names.contains(
+                      words.text.toPlainText().trim().toLowerCase(),
+                    ))
+              if (box.localToGlobal(Offset.zero).dy case final top
+                  when top > window.height - 120)
+                top,
+        ];
+        return tops.isEmpty ? null : tops.reduce(math.max);
+      }
+
+      expect(bar(), isNotNull);
+      final buttons = <int>{};
+      Future<(Set<double> pages, Set<double> bars)> change(
+        void Function() act,
+      ) async {
+        final pages = {tester.getSize(page).height}, bars = <double>{?bar()};
+        void see() {
+          pages.add(tester.getSize(page).height);
+          if (bar() case final at?) bars.add(at);
+          final round = button == null
+              ? const <Element>[]
+              : find.byType(button).evaluate();
+          for (final element in round) {
+            final box = element.renderObject! as RenderBox;
+            buttons.add(
+              box.localToGlobal(box.size.center(Offset.zero)).dy.round(),
+            );
+          }
+        }
+
+        see();
+        act();
+        for (var i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 16));
+          see();
+        }
+        await tester.pumpAndSettle();
+        return (pages, bars);
+      }
+
+      final task = host.c.openTasks.first;
+      for (final (way, act) in [
+        ('as a task opens', () => host.open(task)),
+        ('as it closes', () => host.leaveTask()),
+      ]) {
+        final (pages, bars) = await change(act);
+        expect(
+          pages.length,
+          lessThanOrEqualTo(2),
+          reason: '$way, a page $pages',
+        );
+        expect(bars.length, greaterThan(3), reason: '$way, a bar at $bars');
+        expect(
+          bar() ?? double.infinity,
+          host.opened ? greaterThan(window.height) : lessThan(window.height),
+          reason: way,
+        );
+      }
+      expect(buttons, hasLength(button == null ? 0 : 1));
+    }, variant: phone);
+  }
 
   // Begins a [thing] from its page's head, or, where the button for that stands
   // beside the bar, from there by its [short] name.

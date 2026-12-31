@@ -206,50 +206,33 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     }
     // It begins and ends where the page over it does.
     final margin = _Page.marginOf(context);
-    final foot = opened || typing
-        ? const SizedBox(width: double.infinity)
-        : SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 14),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
-              child: Row(
-                spacing: 10,
-                children: [
-                  Expanded(
-                    child: AuroraNavigationBar(
-                      style: dark,
-                      destinations: items,
-                      selectedIndex: open,
-                      onDestinationSelected: (i) => go(places[i]),
-                    ),
-                  ),
-                  _startNew,
-                ],
+    final foot = SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(margin, 8, margin, 0),
+        child: Row(
+          spacing: 10,
+          children: [
+            Expanded(
+              child: AuroraNavigationBar(
+                style: dark,
+                destinations: items,
+                selectedIndex: open,
+                onDestinationSelected: (i) => go(places[i]),
               ),
             ),
-          );
-    return Column(
-      children: [
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: typing || !opened,
-            child: page,
-          ),
+            _startNew,
+          ],
         ),
-        // What is said stands over the bar.
-        RawToasterKeepClear(
-          child: typing || rawReduceMotionOf(context)
-              ? foot
-              : AnimatedSize(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: foot,
-                ),
-        ),
-      ],
+      ),
+    );
+    return PageWithBar(
+      shown: !opened,
+      typing: typing,
+      // What is said stands over the bar.
+      bar: RawToasterKeepClear(child: foot),
+      child: page,
     );
   }
 }

@@ -219,59 +219,42 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
       );
     }
-    final foot = opened || typing
-        ? const SizedBox(width: double.infinity)
-        : SafeArea(
-            top: false,
-            minimum: const EdgeInsets.only(bottom: 14),
-            child: Padding(
-              // The bar has a margin of its own.
-              padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 20, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => StintEvenly(
-                        names: [for (final item in items) item.label],
-                        style: context.polar.textTheme.caption.copyWith(
-                          fontVariations: const [FontVariation.weight(620)],
-                        ),
-                        // Within the bar's margins and its places' own.
-                        room: (box.maxWidth - 36) / items.length - 12,
-                        child: PolariscopeNavigationBar(
-                          destinations: items,
-                          selectedIndex: open,
-                          onDestinationSelected: (i) => go(places[i]),
-                        ),
-                      ),
-                    ),
+    final foot = SafeArea(
+      top: false,
+      minimum: const EdgeInsets.only(bottom: 14),
+      child: Padding(
+        // The bar has a margin of its own.
+        padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 20, 0),
+        child: Row(
+          children: [
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, box) => StintEvenly(
+                  names: [for (final item in items) item.label],
+                  style: context.polar.textTheme.caption.copyWith(
+                    fontVariations: const [FontVariation.weight(620)],
                   ),
-                  _startNew,
-                ],
+                  // Within the bar's margins and its places' own.
+                  room: (box.maxWidth - 36) / items.length - 12,
+                  child: PolariscopeNavigationBar(
+                    destinations: items,
+                    selectedIndex: open,
+                    onDestinationSelected: (i) => go(places[i]),
+                  ),
+                ),
               ),
             ),
-          );
-    return Column(
-      children: [
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: typing || !opened,
-            child: page,
-          ),
+            _startNew,
+          ],
         ),
-        // What is said stands over the bar.
-        RawToasterKeepClear(
-          child: typing || rawReduceMotionOf(context)
-              ? foot
-              : AnimatedSize(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: foot,
-                ),
-        ),
-      ],
+      ),
+    );
+    return PageWithBar(
+      shown: !opened,
+      typing: typing,
+      // What is said stands over the bar.
+      bar: RawToasterKeepClear(child: foot),
+      child: page,
     );
   }
 }
