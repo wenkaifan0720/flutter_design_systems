@@ -14,7 +14,7 @@
 #
 # The site examples' generated libraries (examples/lib/generated/, which git ignores) are written first, as build.sh
 # writes them, so the checks run on a fresh checkout too.
-# Then two suites at a time, but never two of one folder:
+# Then three suites at a time, but never two of one folder:
 # - the strict analysis of the Stint editions and the site examples;
 # - stint_core's tests, and each edition's, which are one file (Liquid Glass's are several);
 # - examples/test/stint_test.dart, what is asked of all editions alike: its palettes, its words whole at large text,
@@ -87,7 +87,7 @@ share=$(
       { asked += time[++n] = $1; look[n] = $3 }
       END {
         for (shares = 1; shares < total && shares < n; shares++)
-          if (start + asked / shares <= (all + start * shares) / total / 2) break
+          if (start + asked / shares <= (all + start * shares) / total / 3) break
         for (i = 1; i <= n; i++) {
           least = 1
           for (s = 2; s <= shares; s++) if (sum[s] < sum[least]) least = s
@@ -105,7 +105,7 @@ share=$(
         if (folder == "asked") folder = "examples"
         least = -1
         for (i = 0; i < total; i++) {
-          time = longer(sum[i] + $1, 2 * (busy[i, folder] + $1))
+          time = longer(sum[i] + $1, 3 * (busy[i, folder] + $1))
           if (least < 0 || time < shortest) { least = i; shortest = time }
         }
         sum[least] += $1
@@ -212,7 +212,7 @@ if [[ ${#suites[@]} -gt 0 ]]; then
       !(folder in names) { order[++n] = folder }
       { names[folder] = names[folder] " " $0 }
       END { for (i = 1; i <= n; i++) print names[order[i]] }' |
-    xargs -P 2 -I{} bash -c 'folder_of_suites "$1"' _ {}
+    xargs -P 3 -I{} bash -c 'folder_of_suites "$1"' _ {}
 fi
 for name in ${suites[@]+"${suites[@]}"}; do
   if [[ -e "$docs/$name.failed" ]]; then failed+=("$name"); fi
