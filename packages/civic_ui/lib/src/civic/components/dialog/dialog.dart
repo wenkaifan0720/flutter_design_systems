@@ -50,12 +50,21 @@ Future<T?> showCivicDialog<T>({
       barrierColor: t.isDark
           ? const Color(0xFF000000).withValues(alpha: 0.85)
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
-      builder: (context, _) => RawAboveKeyboard(
-        child: dressed(
-          // One that must be answered: neither Escape nor back closes it.
-          PopScope<T>(
-            canPop: barrierDismissible,
-            child: Builder(builder: builder),
+      builder: (context, dialog) => AnimatedBuilder(
+        animation: dialog.animation,
+        // It is there at once, and gone at once: only the dark over the page
+        // comes and goes with a movement.
+        builder: (context, child) => Offstage(
+          offstage: dialog.animation.status == AnimationStatus.reverse,
+          child: child,
+        ),
+        child: RawAboveKeyboard(
+          child: dressed(
+            // One that must be answered: neither Escape nor back closes it.
+            PopScope<T>(
+              canPop: barrierDismissible,
+              child: Builder(builder: builder),
+            ),
           ),
         ),
       ),

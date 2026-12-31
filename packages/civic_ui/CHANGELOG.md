@@ -1,3 +1,9 @@
+## 5.11.0
+
+### Fixed
+
+- A dialog is gone as soon as you close it, as it opens. It stood there for almost half a second.
+
 ## 5.10.0
 
 ### Added
