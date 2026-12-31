@@ -213,43 +213,25 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
       );
     }
-    final foot = opened || typing
-        ? const SizedBox(width: double.infinity)
-        : HologramNavigationBar(
-            destinations: [
-              ...items,
-              HologramDestination(
-                key: _new,
-                label: w.startNew,
-                icon: const Icon(LucideIcons.circlePlus),
-              ),
-            ],
-            selectedIndex: open,
-            onDestinationSelected: (i) => i < places.length
-                ? go(places[i])
-                : startNew(_new.currentContext!),
-          );
-    return Column(
-      children: [
-        Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeBottom: typing || !opened,
-            child: page,
-          ),
-        ),
-        // What is said stands over the bar.
-        RawToasterKeepClear(
-          child: typing || rawReduceMotionOf(context)
-              ? foot
-              : AnimatedSize(
-                  duration: const Duration(milliseconds: 260),
-                  curve: Curves.easeOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: foot,
-                ),
+    final foot = HologramNavigationBar(
+      destinations: [
+        ...items,
+        HologramDestination(
+          key: _new,
+          label: w.startNew,
+          icon: const Icon(LucideIcons.circlePlus),
         ),
       ],
+      selectedIndex: open,
+      onDestinationSelected: (i) =>
+          i < places.length ? go(places[i]) : startNew(_new.currentContext!),
+    );
+    return PageWithBar(
+      shown: !opened,
+      typing: typing,
+      // What is said stands over the bar.
+      bar: RawToasterKeepClear(child: foot),
+      child: page,
     );
   }
 }

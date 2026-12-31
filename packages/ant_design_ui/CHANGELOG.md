@@ -1,5 +1,10 @@
 ## 1.5.0
 
+### Changed
+
+- A letter in the open menu of an `AntDropdown` or an `AntMenu` goes to the next item that begins with it, as in the
+  list of an `AntSelect`.
+
 ### Fixed
 
 - A button, a switch, a row of a list and everything else that changes its colour goes straight from the one to the

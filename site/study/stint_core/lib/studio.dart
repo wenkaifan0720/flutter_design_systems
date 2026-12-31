@@ -19,6 +19,7 @@ export 'src/studio/kit.dart';
 export 'src/studio/menu_at_pointer.dart';
 export 'src/studio/needs.dart';
 export 'src/studio/new_project.dart';
+export 'src/studio/page_with_bar.dart';
 export 'src/studio/places.dart';
 export 'src/studio/plates.dart';
 export 'src/studio/report.dart';
