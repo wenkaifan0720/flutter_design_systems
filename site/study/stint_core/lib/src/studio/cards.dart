@@ -75,10 +75,10 @@ class NeedBody extends StatelessWidget {
                 w.text(outcome.button),
                 () {
                   crew.accept(task);
-                  kit.notice(
+                  context.host.say(
                     context,
                     w.text(outcome.done),
-                    act: (w.undo, () => crew.reopen(task)),
+                    undo: () => crew.reopen(task),
                   );
                   onDone?.call();
                 },
@@ -102,11 +102,7 @@ void _answer(
 }) {
   final crew = context.crew..answer(message, answer);
   if (!leaves) return;
-  context.kit.notice(
-    context,
-    said,
-    act: (crew.c.words.undo, () => crew.askAgain(message)),
-  );
+  context.host.say(context, said, undo: () => crew.askAgain(message));
 }
 
 /// The two answers to a question, or the one that was given.

@@ -1498,7 +1498,7 @@ class _ModelKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,

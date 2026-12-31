@@ -659,10 +659,10 @@ List<({String name, StudioSign sign, VoidCallback run})> _actsOn(
       sign: StudioSign.delete,
       run: () => act(() {
         final removed = c.deleteTasks(ids);
-        kit.notice(
+        host.say(
           host.context,
           w.deleted(removed.length),
-          act: (w.undo, () => c.undoDelete(removed)),
+          undo: () => c.undoDelete(removed),
         );
       }),
     ),

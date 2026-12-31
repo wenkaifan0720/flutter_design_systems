@@ -1508,12 +1508,19 @@ class _FluentKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
-  }) =>
-      showFluent2Toast(context, text, actionLabel: act?.$1, onAction: act?.$2);
+  }) {
+    final shown = showFluent2Toast(
+      context,
+      text,
+      actionLabel: act?.$1,
+      onAction: act?.$2,
+    );
+    return StudioNotice(shown.closed, shown.dismiss);
+  }
 
   @override
   Future<T?> menu<T>(

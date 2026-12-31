@@ -52,7 +52,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       title: w.addEntry,
       builder: (_) => [_Entry(c)],
     );
-    if (mounted && saved == true) kit.notice(context, w.entrySaved);
+    if (mounted && saved == true) say(context, w.entrySaved);
   }
 
   /// Search, over any page.

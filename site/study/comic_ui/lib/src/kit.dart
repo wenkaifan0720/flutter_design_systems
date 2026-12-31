@@ -1498,12 +1498,19 @@ class _ComicKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
-  }) =>
-      showComicSnackBar(context, text, actionLabel: act?.$1, onAction: act?.$2);
+  }) {
+    final shown = showComicSnackBar(
+      context,
+      text,
+      actionLabel: act?.$1,
+      onAction: act?.$2,
+    );
+    return StudioNotice(shown.closed, shown.dismiss);
+  }
 
   @override
   Future<T?> menu<T>(

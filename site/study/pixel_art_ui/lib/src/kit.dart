@@ -1514,7 +1514,7 @@ class _PixelKit extends StudioKit {
   }) => PixelAnimatedRows<T>(items: items, keyOf: keyOf, itemBuilder: builder);
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,

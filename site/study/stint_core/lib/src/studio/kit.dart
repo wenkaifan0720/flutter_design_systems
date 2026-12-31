@@ -107,6 +107,20 @@ enum StudioAct { main, plain, quiet, danger }
 
 /// One of the things a menu or a field offers.
 class StudioChoice<T> {
+/// A notice on the screen, in a look with toasts of its own.
+class StudioNotice {
+  const StudioNotice(this.closed, this.dismiss, {this.id});
+
+  /// Ends when it is gone.
+  final Future<void> closed;
+
+  /// Takes it away.
+  final VoidCallback dismiss;
+
+  /// The same for a notice that comes in the place of another.
+  final Object? id;
+}
+
   const StudioChoice(
     this.value,
     this.label, {
@@ -1405,8 +1419,13 @@ abstract class StudioKit {
 
   // What opens.
 
-  /// Says what was done, with a way back.
-  void notice(BuildContext context, String text, {(String, VoidCallback)? act});
+  /// Says what was done, with a way back ([StudioHost.say]). It gives back the
+  /// look's [RawToastController] or a [StudioNotice].
+  Object? notice(
+    BuildContext context,
+    String text, {
+    (String, VoidCallback)? act,
+  });
 
   /// A menu at [anchor].
   Future<T?> menu<T>(

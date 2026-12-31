@@ -158,10 +158,10 @@ class RoomFacts extends StatelessWidget {
         .fold(0, (sum, agent) => sum + agent.$2);
     void move() {
       c.advanceStage(project);
-      kit.notice(
+      context.host.say(
         context,
         '${c.projectName(project)}: ${w.stageName(next!)}',
-        act: (w.undo, () => c.setPlan(plan)),
+        undo: () => c.setPlan(plan),
       );
     }
 

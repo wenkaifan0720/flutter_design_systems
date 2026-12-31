@@ -1709,7 +1709,7 @@ class _BrutalKit extends StudioKit {
   static final _unused = MenuController();
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,

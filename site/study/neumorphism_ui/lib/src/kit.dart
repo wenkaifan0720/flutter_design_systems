@@ -1447,16 +1447,19 @@ class _SheetKit extends StudioKit {
   // What opens.
 
   @override
-  void notice(
+  Object? notice(
     BuildContext context,
     String text, {
     (String, VoidCallback)? act,
-  }) => showNeumorphicSnackBar(
-    context,
-    message: text,
-    actionLabel: act?.$1,
-    onAction: act?.$2,
-  );
+  }) {
+    final shown = showNeumorphicSnackBar(
+      context,
+      message: text,
+      actionLabel: act?.$1,
+      onAction: act?.$2,
+    );
+    return StudioNotice(shown.closed, shown.dismiss);
+  }
 
   @override
   Future<T?> menu<T>(
