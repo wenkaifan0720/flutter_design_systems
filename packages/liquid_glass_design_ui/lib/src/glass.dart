@@ -1540,16 +1540,31 @@ class GlassLayer extends PaneLayer {
           addContent(builder);
         });
       }
-      part(whole, () => _slab.draw(builder));
-      // Toned words are a step from the glass under them: where the others fade apart from it, these are added after them on the glass itself,
-      // as strong as they are. A layer starts from nothing, and a step there would be a step from nothing.
-      final apart = toned && content < 255;
-      part(content, () => addContent(builder, withToned: !apart));
-      if (apart && content > 0) {
-        GlassToneLayer.strength = content / 255;
-        addToned(builder);
-        GlassToneLayer.strength = 1;
+      if (!toned || content == 0 || content == 255) {
+        part(whole, () => _slab.draw(builder));
+        return part(content, () => addContent(builder));
       }
+      // Toned words are a step from the glass under them, and a layer starts from nothing: where words fade apart from the glass, it lies in
+      // their layer. There is as much of it in there as makes it [whole] with that layer's own strength, and the rest of it under that.
+      if (whole > content) {
+        part(
+          (255 * (whole - content) / (255 - content)).round(),
+          () => _slab.draw(builder),
+        );
+      }
+      part(content, () {
+        // Its shadow is under that layer then.
+        final again = whole > content && laws.tail == null;
+        if (again) {
+          forOneFrame(builder, builder.pushClipPath(_slab.outline));
+        }
+        part(
+          math.min((255 * whole / content).round(), 255),
+          () => _slab.draw(builder),
+        );
+        if (again) builder.pop();
+        addContent(builder);
+      });
     }
 
     if (builder is! PageRecorder || there?.glass == 0) return draw();

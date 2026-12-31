@@ -1,7 +1,8 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-import 'package:liquid_glass_design_ui/src/glass.dart' show GlassShared;
+import 'package:liquid_glass_design_ui/src/glass.dart'
+    show GlassShare, GlassShared;
 
 import 'scene.dart';
 
@@ -55,6 +56,55 @@ void main() {
       final whole = await shade(t);
       expect(whole, greaterThan(8));
       expect(await shade(t, words: .5), closeTo(whole, 1));
+    },
+  );
+
+  testWidgets(
+    'toned words keep their step from glass that goes with them, only sooner',
+    (t) async {
+      await ready(t, size: size);
+      // How much darker the middle of a letter is than the glass beside it.
+      Future<int> step(GlassShare? share) async {
+        await t.pumpWidget(
+          GlassApp(
+            home: ColoredBox(
+              color: const Color(0xFFFFFFFF),
+              child: Center(
+                child: GlassShared(
+                  share: share,
+                  child: const Glass(
+                    shape: GlassShape.rounded(30),
+                    child: SizedBox(
+                      width: 200,
+                      height: 160,
+                      child: Center(
+                        child: DefaultGlassTextTone(
+                          tone: GlassTextTone.secondary,
+                          child: Text(
+                            'XX',
+                            style: TextStyle(
+                              fontFamily: 'FlutterTest',
+                              fontSize: 40,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await t.pumpAndSettle();
+        final seen = await see(t);
+        int at(int x) => seen.rgba[4 * (seen.width * 422 + x)];
+        return at(120) - at(175);
+      }
+
+      final whole = await step(null);
+      expect(whole, greaterThan(90));
+      expect(await step((glass: .93, words: .97)), closeTo(whole, 6));
     },
   );
 
