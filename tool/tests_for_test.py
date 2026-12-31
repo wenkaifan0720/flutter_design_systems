@@ -22,6 +22,13 @@ void testInAString() {}
 ''');
 """
 
+SIZES = """
+final _letters = <String, int>{'a': 1}; // with a word
+int phone(bool wide) => wide ? 1 : 402;
+
+const rows = 2 * (3 < 4 ? 1 : 2), columns = 3;
+"""
+
 FILES = {
     'pubspec.yaml': """
 workspace:
@@ -39,6 +46,8 @@ workspace:
     'packages/ui_core_test/lib/settle.dart': "extension Settles on Object {\n  void settleDown() {\n    print('');\n  }\n}\n",
     'packages/ui_core_test/lib/config.dart': 'void answerAll() {}\n',
     'packages/ui_core_test/lib/src/pixels.dart': 'int ink() => 1;\n\nint light() => 2;\n',
+    'packages/ui_core_test/lib/sizes.dart': SIZES,
+    'packages/ui_core/assets/letters.ttf': 'letters',
     'packages/ui_core_test/test/own_test.dart': 'void main() {}\n',
     'packages/a_ui/pubspec.yaml': 'name: a_ui\ndependencies:\n  ui_core: any\n',
     'packages/a_ui/lib/a_ui.dart': 'class A {}\n',
@@ -56,6 +65,10 @@ const wide = 1440;
 """,
     'packages/a_ui/test/helped_test.dart': "import 'support.dart';\n\nvoid main() => lines();\n",
     'packages/a_ui/test/wide_test.dart': "import 'support.dart';\n\nvoid main() => 1.settleDown(wide);\n",
+    'packages/a_ui/test/phone_test.dart': "import 'package:ui_core_test/sizes.dart';\n\nvoid main() => phone(true);\n",
+    'packages/a_ui/test/columns_test.dart': "import 'package:ui_core_test/sizes.dart';\n\nvoid main() => columns;\n",
+    'packages/a_ui/test/letters_test.dart': "void main() => File('../ui_core/assets/letters.ttf');\n",
+    'packages/a_ui/test/icons_test.dart': "void main() => File('../ui_core/icons/$name.svg');\n",
     'packages/a_ui/test/changelog_test.dart': "void main() => File('CHANGELOG.md');\n",
     'packages/a_ui/test/pages_test.dart': "void main() => Directory('test/pages');\n",
     'packages/a_ui/test/pages/one.dart': 'class One {}\n',
@@ -133,6 +146,22 @@ class TestsFor(unittest.TestCase):
         self.change(settle, "''", "'down'")
         self.assertEqual(self.asked(settle), {'wide_test.dart'})
 
+    def test_a_declaration_after_a_comment_on_the_line_before(self):
+        sizes = 'packages/ui_core_test/lib/sizes.dart'
+        self.change(sizes, '402', '390')
+        self.assertEqual(self.asked(sizes), {'phone_test.dart'})
+
+    def test_the_second_variable_of_a_declaration(self):
+        sizes = 'packages/ui_core_test/lib/sizes.dart'
+        self.change(sizes, 'columns = 3', 'columns = 4')
+        self.assertEqual(self.asked(sizes), {'columns_test.dart'})
+
+    def test_a_file_of_another_package_that_a_test_reads(self):
+        self.assertEqual(self.asked('packages/ui_core/assets/letters.ttf'), {'letters_test.dart'})
+        self.assertEqual(self.asked('packages/ui_core/assets/letters.ttf', folder='packages/b_ui'), set())
+        # Which of the icons can't be read from the code.
+        self.assertEqual(self.asked('packages/ui_core/icons/star.svg'), {'icons_test.dart'})
+
     def test_what_every_test_runs_in(self):
         everything = {file.removeprefix(A) for file in FILES if file.startswith(A) and file.endswith('_test.dart')}
         config = 'packages/ui_core_test/lib/config.dart'
@@ -164,6 +193,8 @@ class TestsFor(unittest.TestCase):
     def test_the_rest_of_a_package(self):
         self.assertEqual(self.asked('packages/a_ui/CHANGELOG.md'), {'changelog_test.dart'})
         self.assertEqual(self.asked('packages/a_ui/screenshots/cover.png'), set())
+        self.assertEqual(self.asked('packages/a_ui/skills/a/SKILL.md'), set())
+        self.assertIsNone(self.asked('packages/a_ui/skills/a/SKILL.md', folder='tool/review'))
         for file in ('README.md', 'lib/a_ui.dart', 'dart_test.yaml', 'test/data.json', 'example/lib/main.dart'):
             self.assertIsNone(self.asked('packages/a_ui/' + file), file)
         # b_ui depends on a_ui, and a_ui on ui_core.

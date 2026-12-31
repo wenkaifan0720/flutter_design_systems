@@ -11,6 +11,8 @@ changed file:
   a test, its helpers   the test itself; the tests that use what was changed in the helper.
   CHANGELOG.md          the package's tests that read it.
   screenshots/          none.
+  skills/               those of tool/.
+  any file              also the tests of every package that name it, or a folder it is in, by its path.
   anything else in      all of the package, of those that depend on it if it is in lib/, and of tool/, whose tests read the
   a package             packages' files. A map of which test runs which code will say less: see coverage().
 
@@ -42,9 +44,12 @@ CONFIG = 'flutter_test_config.dart'
 _COMMENT_OR_STRING = re.compile(
     r"//[^\n]*|/\*.*?\*/|r?'''.*?'''|r?\"\"\".*?\"\"\"|r'[^'\n]*'|r\"[^\"\n]*\"|'(?:\\.|[^'\\\n])*'|\"(?:\\.|[^\"\\\n])*\"",
     flags=re.S)
+# What a test reads by its path from the folder it runs in: its own files, its changelog, another package's files.
+_PATH = re.compile(r"'((?:example/)?test(?:/[\w./-]*)?|CHANGELOG\.md|(?:\.\./)+[\w./-]*)([$'])")
 _DIRECTIVE = re.compile(r'^(import|export|part)\s+(?!of\b)([^;]*);', flags=re.M)
 _TYPE = re.compile(r'(?:(?:abstract|base|final|sealed|interface|mixin|macro|augment)\s+)*'
                    r'(?:class|mixin|enum|typedef|extension\s+type(?:\s+const)?)\s+(\w+)')
+_TYPE_ARGUMENTS = re.compile(r'<[\w\s,?.<>()]*>(?=\s*[({\[.])')
 _MODIFIERS = {'final', 'const', 'late', 'var', 'external', 'static', 'covariant', 'required'}
 
 
@@ -152,6 +157,23 @@ class _Code:
                 left += self.exports.get(one, ())
         return found
 
+    @functools.cached_property
+    def paths(self):
+        """The files and folders that the tests read by their paths, each with the file and the declaration that name it."""
+        found = []
+        for file in self.files:
+            folder = self.folder(file)
+            if not ASIDE.match(file[len(folder) + 1:]) or not _PATH.search(self.text(file)):
+                continue
+            # The tests of an example app run in its folder.
+            for here in {folder, folder + '/example'} if file.startswith(folder + '/example/') else {folder}:
+                for declaration in self.declarations(file):
+                    for path, more in _PATH.findall(declaration.code):
+                        # Up to a name that only the test knows.
+                        named = path.rpartition('/')[0] if more == '$' else path
+                        found.append((os.path.normpath(os.path.join(here, named)), file, declaration))
+        return found
+
     def declarations(self, file):
         if file not in self._declared:
             self._declared[file] = _declarations(self.text(file))
@@ -168,12 +190,8 @@ class _Declaration:
 def _declarations(text):
     """What [text], a file as dart format writes it, declares: each begins at the start of a line."""
     def calmed(match):
-        found = match[0]
-        if not found.startswith(('//', '/*')):
-            # The lines of a string begin no declaration.
-            return found.replace('\n', '\n ')
-        begins = text.rfind('\n', 0, match.start()) + 1
-        return found if text[begins:match.start()].strip() else ''
+        # The lines of a string begin no declaration.
+        return '' if match[0].startswith(('//', '/*')) else match[0].replace('\n', '\n ')
 
     blocks = []
     for line in _COMMENT_OR_STRING.sub(calmed, text).split('\n'):
@@ -218,7 +236,9 @@ def _names(code):
             if last in (None, 'operator'):
                 return None
             found.add(last)
-            if code[at] != ',':
+            if code[at] == '=' and code[at + 1:at + 2] != '>':
+                at = _value_end(code, at + 1)
+            if code[at:at + 1] != ',':
                 return found
             at += 1
         else:
@@ -239,6 +259,16 @@ def _end(code, at):
     return len(code)
 
 
+def _value_end(code, at):
+    """Where the value of a variable that begins at [at] ends: at the comma before the next variable, or the semicolon."""
+    depth = 0
+    while at < len(code) and (depth > 0 or code[at] not in ',;'):
+        types = _TYPE_ARGUMENTS.match(code, at)
+        depth += (code[at] in '([{') - (code[at] in ')]}')
+        at = types.end() if types else at + 1
+    return at
+
+
 class _Choice:
     """The tests that changed files need, in every folder."""
 
@@ -250,6 +280,7 @@ class _Choice:
         for file in files:
             folder = code.folder(file)
             place = file[len(folder) + 1:] if folder else file
+            self.read_by(file)
             if folder is None:
                 if file in WORKSPACE:
                     self.whole(*code.folders)
@@ -257,15 +288,14 @@ class _Choice:
                     self.whole(*code.tools)
             elif ASIDE.match(place) and file.endswith('.dart'):
                 self.changed(file, self.hit)
-                self.read_by(folder, place)
             elif ASIDE.match(place):
                 self.whole(folder)
             elif folder == CHECKS and re.match(r'lib/.*\.dart$', place):
                 self.whole(folder, *code.tools)
                 self.changed(file, self.use)
-            elif place == 'CHANGELOG.md':
-                self.read_by(folder, place)
-            elif not place.startswith('screenshots/'):
+            elif place.startswith('skills/'):
+                self.whole(*code.tools)
+            elif place != 'CHANGELOG.md' and not place.startswith('screenshots/'):
                 self.package(folder, place)
         self.follow()
 
@@ -324,15 +354,11 @@ class _Choice:
         library = self.code.library_of(file)
         self.left += [(library, name) for name in declaration.names or {None}]
 
-    def read_by(self, folder, place):
-        """Takes the tests in [folder] that read the file at [place], or the folder it is in, by its path."""
-        for file in self.code.files:
-            if self.code.folder(file) == folder and ASIDE.match(file[len(folder) + 1:]):
-                for path in re.findall(r"'((?:(?:example/)?test(?:/[\w./-]*)?)|CHANGELOG\.md)'", self.code.text(file)):
-                    if (place + '/').startswith(path.rstrip('/') + '/'):
-                        for declaration in self.code.declarations(file):
-                            if path in declaration.code:
-                                self.hit(file, declaration)
+    def read_by(self, file):
+        """Takes the tests that read [file], or the folder it is in, by its path."""
+        for path, reader, declaration in self.code.paths:
+            if (file + '/').startswith(path + '/'):
+                self.hit(reader, declaration)
 
     def hit(self, file, declaration):
         """Takes the tests that need [declaration] in [file], which uses what was changed."""
