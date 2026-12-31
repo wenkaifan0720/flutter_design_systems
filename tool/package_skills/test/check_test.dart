@@ -47,8 +47,9 @@ void main() {
   });
 
   group('a description says', () {
-    late final PackageLibrary terminal, frosted, one;
+    late final PackageLibrary terminal, frosted, one, glass;
     setUpAll(() async {
+      glass = await PackageLibrary.open(workspace, 'liquid_glass_design_ui');
       one = await PackageLibrary.open(workspace, 'one_design_ui');
       terminal = await PackageLibrary.open(workspace, 'terminal_ui');
       frosted = await PackageLibrary.open(workspace, 'frosted_ui');
@@ -112,6 +113,27 @@ void main() {
     test('how the theme hands out a class', () {
       expect(frosted.handedOut('FrostedHue', 'FrostedThemeData'), 'hue(i)');
       expect(frosted.handedOut('FrostedSpacing', 'FrostedThemeData'), isNull);
+    });
+
+    test("nothing of what is the package's own business", () {
+      expect(glass.describe('GlassKind'), '`GlassKind`: `regular`, `clear`');
+      expect(
+        [
+          for (final (name, _) in glass.values('GlassKind', 'GlassKind.clear'))
+            name,
+        ],
+        ['regular', 'clear'],
+      );
+      expect(
+        glass.describe('GlassGroup'),
+        allOf(contains('`GlassGroup(…)`'), isNot(contains('GlassGroup.held'))),
+      );
+      expect(glass.takes('GlassRow', 'onTap'), isTrue);
+      expect(glass.takes('GlassUnfold', 'framed'), isFalse);
+      expect(
+        glass.related(['GlassUnfold'], prefix: 'Glass'),
+        isNot(contains('GlassFade')),
+      );
     });
 
     test("a grid's lengths", () {

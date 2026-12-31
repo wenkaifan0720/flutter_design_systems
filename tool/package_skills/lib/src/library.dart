@@ -82,8 +82,8 @@ class PackageLibrary {
     return [
       if (element is TopLevelFunctionElement) element,
       if (element is InterfaceElement) ...[
-        ...element.constructors,
-        ...element.methods.where((method) => method.isStatic),
+        ...element.constructors.where(_isPublic),
+        ...element.methods.where((m) => m.isStatic && _isPublic(m)),
       ],
     ].any((maker) => maker.formalParameters.any((q) => q.name == parameter));
   }
@@ -102,12 +102,8 @@ class PackageLibrary {
         rest.single,
       ),
       InterfaceElement() =>
-        element.constructors
-                .where((c) => !c.name!.startsWith('_'))
-                .firstOrNull ??
-            element.methods
-                .where((m) => m.isStatic && m.name!.startsWith('show'))
-                .firstOrNull,
+        element.constructors.where(_isPublic).firstOrNull ??
+            element.methods.where(_shows).firstOrNull,
       _ => null,
     };
     if (maker == null) return (const [], const [], const []);
@@ -177,18 +173,9 @@ class PackageLibrary {
     }
     final makers = [
       if (element is! ClassElement || !element.isAbstract)
-        for (final constructor in element.constructors)
-          if (!constructor.name!.startsWith('_') &&
-              constructor.metadata.annotations.every((a) => !a.isInternal))
-            constructor,
+        ...element.constructors.where(_isPublic),
     ];
-    final show = [
-      for (final method in element.methods)
-        if (method.isStatic &&
-            method.name!.startsWith('show') &&
-            method.metadata.annotations.every((a) => !a.isDeprecated))
-          method,
-    ];
+    final show = element.methods.where(_shows);
     final out = StringBuffer();
     Map<String, FormalParameterElement>? first;
     var held = const <String>[];
@@ -288,10 +275,8 @@ class PackageLibrary {
       final makers = <ExecutableElement>[
         if (element is TopLevelFunctionElement) element,
         if (element is InterfaceElement && rest.isEmpty) ...[
-          ...element.constructors,
-          ...element.methods.where(
-            (m) => m.isStatic && m.name!.startsWith('show'),
-          ),
+          ...element.constructors.where(_isPublic),
+          ...element.methods.where(_shows),
         ],
         if (element is InterfaceElement && rest.isNotEmpty)
           ?element.getMethod(rest.single),
@@ -313,13 +298,16 @@ class PackageLibrary {
   }
 
   static bool _usable(Element? element) =>
-      element is EnumElement ||
-      element is TopLevelFunctionElement ||
-      element is ClassElement &&
-          (!element.isAbstract ||
-              element.methods.any(
-                (m) => m.isStatic && m.name!.startsWith('show'),
-              ));
+      element != null &&
+      _isPublic(element) &&
+      (element is EnumElement ||
+          element is TopLevelFunctionElement ||
+          element is ClassElement &&
+              (!element.isAbstract || element.methods.any(_shows)));
+
+  // Whether [method] opens what its class makes, as `FrostedDialog.show`.
+  static bool _shows(MethodElement method) =>
+      method.isStatic && method.name!.startsWith('show') && _isPublic(method);
 
   /// The public values of [name], each with the first sentence written of it:
   /// those of the class itself where [reach], the way code gets to one, names
@@ -330,7 +318,7 @@ class PackageLibrary {
     if (element is EnumElement) {
       return [
         for (final value in element.constants)
-          (value.name!, firstSentence(value)),
+          if (_isPublic(value)) (value.name!, firstSentence(value)),
       ];
     }
     if (element is! InterfaceElement) {
@@ -373,9 +361,13 @@ class PackageLibrary {
       method.formalParameters.isNotEmpty &&
       (method.returnType.isDartCoreInt || method.returnType.isDartCoreDouble);
 
+  // Whether [element] is there for an app: neither private, nor deprecated, nor
+  // marked `@internal`.
   static bool _isPublic(Element element) =>
       !element.name!.startsWith('_') &&
-      element.metadata.annotations.every((a) => !a.isDeprecated);
+      element.metadata.annotations.every(
+        (a) => !a.isDeprecated && !a.isInternal,
+      );
 
   static bool _listed(GetterElement getter) =>
       _isPublic(getter) &&
@@ -389,7 +381,8 @@ class PackageLibrary {
     for (final parameter in element.formalParameters)
       if ((!_common.contains(parameter.name) ||
               parameter.type.element is EnumElement) &&
-          parameter.metadata.annotations.every((a) => !a.isDeprecated))
+          _isPublic(parameter) &&
+          _isPublic(documentedBy(parameter) ?? parameter))
         parameter,
   ];
 
@@ -591,7 +584,7 @@ class PackageLibrary {
 
   static String _enumLine(EnumElement element) =>
       '`${element.name}`: '
-      '${element.constants.map((c) => '`${c.name}`').join(', ')}';
+      '${element.constants.where(_isPublic).map((c) => '`${c.name}`').join(', ')}';
 }
 
 /// One thing the analyzer says of a piece of code.
