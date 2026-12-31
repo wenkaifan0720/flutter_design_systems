@@ -809,7 +809,7 @@ class _Fluent2ComboboxState<T> extends State<Fluent2Combobox<T>> {
                   child: Fluent2Pressable(
                     semantics: false,
                     onPressed: live
-                        ? () => field.focusNode.hasFocus
+                        ? () => field.isOpen
                               ? field.focusNode.unfocus()
                               : field.focusNode.requestFocus()
                         : null,

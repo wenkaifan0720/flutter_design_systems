@@ -174,6 +174,9 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
   // underline.
   bool _within = false;
 
+  // Whether the list is open, for the chevron: the field is built after it.
+  bool _isOpen = false;
+
   bool get _live => widget.onChanged != null;
 
   @override
@@ -256,7 +259,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
       deleteLabel: words.removeAction,
       fieldBuilder: (context, field) => Semantics(
         label: name,
-        expanded: field.isOpen,
+        expanded: _isOpen = field.isOpen,
         child: Fluent2FieldEditor(
           isError: widget.invalid || (scope?.invalid ?? false),
           autofocus: widget.autofocus,
@@ -383,9 +386,8 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
                   child: Fluent2Pressable(
                     semantics: false,
                     onPressed: live
-                        ? () => _focus.hasFocus
-                              ? _focus.unfocus()
-                              : _focus.requestFocus()
+                        ? () =>
+                              _isOpen ? _focus.unfocus() : _focus.requestFocus()
                         : null,
                     child: Icon(
                       Fluent2Icons.chevronDown,
