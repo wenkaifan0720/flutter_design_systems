@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Fixed
+
+- A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as
+  high as the line of text, 22 px.
+
 ## 5.12.0
 
 ### Added

@@ -78,8 +78,8 @@ abstract interface class RawFieldSays {
   String? get saysHint;
 }
 
-/// Gives the text entry of a tag input the name, hint and state of its field,
-/// as one element for a screen reader.
+/// Makes the text entry of a tag input one element for a screen reader, with the
+/// name, hint and state of its field.
 ///
 /// If the entry has another control in it, such as a clear button, each stays
 /// an element of its own.
@@ -87,12 +87,17 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
   /// Gives [child] the name, hint and state of its field.
   const RawFieldWordsEntry({
     super.key,
+    required this.isInField,
     required this.name,
     required this.hint,
     required this.invalid,
     required this.required,
     required super.child,
   });
+
+  /// Whether a field is round it. Without one, an entry with a text of its own,
+  /// such as a label, is left as it is.
+  final bool isInField;
 
   /// The name of the field.
   final String? name;
@@ -109,6 +114,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
   @override
   RenderFieldWordsEntry createRenderObject(BuildContext context) =>
       RenderFieldWordsEntry(
+        isInField,
         name,
         hint,
         invalid,
@@ -123,6 +129,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
     RenderFieldWordsEntry renderObject,
   ) {
     renderObject
+      ..isInField = isInField
       ..name = name
       ..hint = hint
       ..invalid = invalid
@@ -140,6 +147,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
 class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
   /// Creates it with a tap target of at least [floor].
   RenderFieldWordsEntry(
+    this._isInField,
     this._name,
     this._hint,
     this._invalid,
@@ -147,6 +155,20 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     this._textDirection,
     this._floor,
   );
+
+  bool _isInField;
+
+  /// Whether a field is round it.
+  bool get isInField => _isInField;
+  set isInField(bool value) {
+    if (value == _isInField) return;
+    _isInField = value;
+    markNeedsSemanticsUpdate();
+  }
+
+  // Whether it is one element: in a field always, and without one if there is
+  // nothing in it but its text field.
+  bool get _isOne => _isInField || !_holdsText() && !_holdsAnotherControl();
 
   Size _floor;
 
@@ -158,11 +180,12 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     markNeedsSemanticsUpdate();
   }
 
-  /// The tap target: the box, made at least [floor] large, inside the
-  /// [RawFieldWordsRoom] and not over a tag.
+  /// The tap target: the box, at least as wide as [floor] and as high as the
+  /// [RawFieldWordsRoom] lets it, up to the lines of tags above and below.
   Rect get reach {
     if (!hasSize) return Rect.zero;
     final own = Offset.zero & size;
+    if (!_isOne) return own;
     final declared = _declared(own);
     // Where nothing round it says how far a tap reaches, the node keeps to
     // what it is given.
@@ -186,20 +209,19 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
       if (t.left >= own.right) end = math.min(end, t.left);
     }
     final across = _place(own.left, own.right, floor.width, start, end);
-    // Then down: the room's height less the tags above and below that span.
-    var top = bounds.top;
-    var bottom = bounds.bottom;
+    // Then down: all of the room's height but the lines of tags above and
+    // below, the field's border and padding too.
+    var top = math.min(own.top, bounds.top);
+    var bottom = math.max(own.bottom, bounds.bottom);
     for (final t in tags) {
-      if (t.right <= across.$1 || t.left >= across.$2) continue;
       if (t.bottom <= own.top) top = math.max(top, t.bottom);
       if (t.top >= own.bottom) bottom = math.min(bottom, t.top);
     }
-    final down = _place(own.top, own.bottom, floor.height, top, bottom);
     return Rect.fromLTRB(
       across.$1,
-      down.$1,
+      top,
       across.$2,
-      down.$2,
+      bottom,
     ).expandToInclude(declared);
   }
 
@@ -318,6 +340,7 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
   @override
   void describeSemanticsConfiguration(SemanticsConfiguration config) {
     super.describeSemanticsConfiguration(config);
+    if (!_isOne) return;
     config.isSemanticBoundary = true;
     if (!_holdsAnotherControl()) config.isMergingSemanticsOfDescendants = true;
     final (:label, :hint) = _said();
@@ -367,6 +390,23 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
 
     visitChildrenForSemantics(visit);
     return (label: label, hint: hint);
+  }
+
+  // Whether a screen reader finds a text in it besides the one that is typed.
+  bool _holdsText() {
+    var found = false;
+    void visit(RenderObject n) {
+      if (found || (n is RenderExcludeSemantics && n.excluding)) return;
+      if (n is RenderEditable) return;
+      if (n is RenderParagraph) {
+        found = true;
+        return;
+      }
+      n.visitChildrenForSemantics(visit);
+    }
+
+    visitChildrenForSemantics(visit);
+    return found;
   }
 
   // Whether the entry holds a control besides its text entry and the press

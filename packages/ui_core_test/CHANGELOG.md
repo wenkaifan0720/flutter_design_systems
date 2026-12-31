@@ -1,5 +1,10 @@
 ## 2.14.0
 
+### Changed
+
+- `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
+  the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.23.0.
+
 ## 2.13.0
 
 ### Added

@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Fixed
+
+- A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the
+  whole height of the field. The outline was as high as the line of text, 24 px.
+
 ## 5.10.0
 
 ### Added

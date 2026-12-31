@@ -509,17 +509,19 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       },
       child: cyberdeckSized(
         entry,
-        RawTextEntryBox(
-          minHeight: tall,
-          child: Padding(
-            padding:
-                entry.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: CyberdeckSpacing.medium),
-            // The field is a node of its own wherever it stands, as every
-            // control is, named by its label.
-            child: Semantics(
-              container: true,
-              label: name,
+        // The field is a node of its own wherever it stands, as every control is,
+        // named by its label and as high as the group.
+        Semantics(
+          container: true,
+          label: name,
+          child: RawTextEntryBox(
+            minHeight: tall,
+            child: Padding(
+              padding:
+                  entry.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: CyberdeckSpacing.medium,
+                  ),
               child: RawTextField(
                 controller: _controller,
                 focusNode: _focus,

@@ -1,5 +1,10 @@
 ## 5.8.0
 
+### Fixed
+
+- A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
+  was 48 px high, and 24 px without a `semanticLabel`.
+
 ## 5.7.0
 
 ### Added
