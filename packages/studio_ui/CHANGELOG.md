@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `StudioMenu` or a `StudioPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `StudioDateTimePicker` is open, on the button that opens it.
 - The text in an empty `StudioTagInput` and the first digit in a `StudioDateTimePicker` start 14 px from the edge,

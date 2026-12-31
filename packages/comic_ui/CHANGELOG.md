@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `ComicMenuAnchor` or a `ComicPopover` is open, on the button that opens it.
 - The text in a `ComicInputGroup` starts where that in a `ComicTextField` does, with every border width and density.
   It was 2.5 px or more further in.

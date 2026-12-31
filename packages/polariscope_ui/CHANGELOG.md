@@ -18,6 +18,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `PolariscopeCombobox` or a `PolariscopeTagInput` whether its list is open.
 - A screen reader says whether a `PolariscopeMenu` or a `PolariscopePopover` is open, on the button that opens it.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `PolariscopeApp` ends without a pending timer. The

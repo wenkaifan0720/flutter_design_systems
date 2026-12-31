@@ -20,6 +20,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `LacquerMenu` or a `LacquerPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `LacquerDateTimePicker` is open, on the button that opens it.
 - With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that

@@ -29,6 +29,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `RetroDesktopMenuAnchor` or a `RetroDesktopPopover` is open, on the button that opens
   it.
 - The text in a `RetroDesktopInputGroup` and the first digit in a `RetroDesktopDateTimePicker` start where the text in

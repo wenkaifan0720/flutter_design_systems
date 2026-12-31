@@ -2,6 +2,8 @@
 
 ### Added
 
+- `RawMenuSemantics` tells a screen reader in a browser that a widget is a menu and that the buttons in it are its
+  items. It is for a menu in a route of your own.
 - `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
   design system that has no parameter for it.
 - `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
@@ -109,6 +111,8 @@
 
 ### Fixed
 
+- In a browser a `RawPopover` that Tab closes, the list of a `RawSelect` and a `RawMenuBar` are a menu with its items
+  for a screen reader. An item says whether it is checked, and can be pressed.
 - A screen reader says on the `RawTextField` of a `RawCombobox` or a `RawTagInput` whether the list is open. A field
   that says it already with a `Semantics` round it stays as it is.
 - A screen reader says whether a `RawPopover` is open, on the `RawButton` that opens it, when the button's `onPressed`

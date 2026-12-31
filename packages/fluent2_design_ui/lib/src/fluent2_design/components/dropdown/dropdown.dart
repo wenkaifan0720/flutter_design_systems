@@ -258,11 +258,13 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
   List<bool> get _enabled => [for (final o in widget.options) o.enabled];
 
   // The list's keys round [list]: the arrows, Home and End, typed letters.
-  Widget _keys(Widget list) => Fluent2ListKeys(
-    nodes: _nodes,
-    labels: [for (final o in widget.options) o.label],
-    enabled: _enabled,
-    child: list,
+  Widget _keys(Widget list) => RawMenuSemantics(
+    child: Fluent2ListKeys(
+      nodes: _nodes,
+      labels: [for (final o in widget.options) o.label],
+      enabled: _enabled,
+      child: list,
+    ),
   );
 
   // Tab closes the list and goes on from the field, Shift+Tab goes back to it.

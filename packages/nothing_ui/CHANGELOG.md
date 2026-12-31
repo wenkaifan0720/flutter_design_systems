@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `NothingCombobox` or a `NothingTagInput` whether its list is open.
 - A screen reader says whether a `NothingMenu` or a `NothingPopover` is open, on the button that opens it.
 - The options in the lists of `NothingCombobox`, while nothing is chosen, and `NothingTagInput` start where the text in

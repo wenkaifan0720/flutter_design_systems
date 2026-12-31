@@ -26,6 +26,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `FrostedPopover` is open, on the button that opens it.
 - The date in a `FrostedDateTimePicker` starts almost where the text in a `FrostedTextField` does. On a touch screen
   it was 12 px further in, with a mouse 4. The highlight of a digit is narrower on a touch screen, like that with a

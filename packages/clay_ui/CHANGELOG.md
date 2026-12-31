@@ -13,6 +13,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `ClayMenu` or a `ClayPopover` is open, on the button that opens it.
 - A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the
   whole height of the field. The outline was as high as the line of text, 24 px.

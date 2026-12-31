@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `CarbonCombobox` or a `CarbonTagInput` whether its list is open.
 - A screen reader says whether a `CarbonMenu` or a `CarbonPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `CarbonDateTimePicker` is open, on the button that opens it.

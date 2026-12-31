@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `WeCombobox` or a `WeTagInput` whether its list is open.
 - A screen reader says whether a `WeMenu` or a `WePopover` is open, on the button that opens it.
 - A menu no longer fails to open while the widget with the focus is being removed.

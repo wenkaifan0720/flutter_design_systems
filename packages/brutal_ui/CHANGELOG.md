@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `BrutalMenu` or a `BrutalPopover` is open, on the button that opens it.
 - A screen reader outlines the text of a `BrutalInputGroup` over the whole height of the group, up to its border. The
   outline was as high as the line of text, 24 px.

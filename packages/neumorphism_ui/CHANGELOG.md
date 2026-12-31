@@ -27,6 +27,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - For a screen reader the button of a `NeumorphicPopover` says itself whether the popover is open, not an element
   without a name round it.
 - A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a

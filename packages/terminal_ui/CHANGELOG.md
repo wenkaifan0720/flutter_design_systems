@@ -17,6 +17,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `TermMenu` or a `TermPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
 - The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.

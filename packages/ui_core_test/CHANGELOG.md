@@ -2,6 +2,8 @@
 
 ### Added
 
+- `menu_roles.dart` with `testMenuRoles` checks that a screen reader in a browser finds a menu with its items, without a
+  browser. It needs ui_core 3.24.0.
 - `open_closed.dart` with `testOpenAndClosed` checks that a button that opens something, such as a select or a date
   field, says for a screen reader whether that is open, and `testFieldOpenAndClosed` the same of the text field of a
   combobox or a tag input. They need ui_core 3.24.0.

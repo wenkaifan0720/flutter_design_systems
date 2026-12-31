@@ -20,6 +20,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether an `ApplianceMenu` or an `AppliancePopover` is open, on the button that opens it.
 - The first digit in an `ApplianceDateTimePicker` starts where the text of an `ApplianceTextField` does, 12 px from
   the edge. It was 4 px further in.

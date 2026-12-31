@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says whether a `GlossMenu` or a `GlossPopover` is open, on the button that opens it.
 - The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
 - The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.

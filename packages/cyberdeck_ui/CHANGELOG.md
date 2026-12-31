@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `CyberdeckCombobox` or a `CyberdeckTagInput` whether its list is open.
 - A screen reader says whether a `CyberdeckMenu` or a `CyberdeckPopover` is open, on the button that opens it.
 - A screen reader says whether a `CyberdeckSelect`, a `CyberdeckDatePicker`, a `CyberdeckDateRangePicker` or the

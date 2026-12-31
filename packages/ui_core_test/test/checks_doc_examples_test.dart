@@ -22,6 +22,7 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/menu_roles.dart';
 import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/month_swipe.dart';
@@ -1168,6 +1169,23 @@ void _escape() {
   );
 }
 
+/// The menu_roles library's example.
+void _menuRoles() {
+  testMenuRoles(
+    app: (home) => PlannerApp(home: home),
+    menus: {
+      'a select': (
+        () => PlannerSelect(
+          options: const ['Hall', 'Garden'],
+          value: 'Hall',
+          onChanged: (_) {},
+        ),
+        const ['Hall', 'Garden'],
+      ),
+    },
+  );
+}
+
 /// The open_closed library's example.
 void _openAndClosed() {
   testOpenAndClosed(
@@ -2093,6 +2111,7 @@ void main() {
     expect(_closing, isNotNull);
     expect(_escape, isNotNull);
     expect(_openAndClosed, isNotNull);
+    expect(_menuRoles, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_progressBars, isNotNull);

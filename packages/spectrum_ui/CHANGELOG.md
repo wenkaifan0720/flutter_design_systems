@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 - A screen reader says on the text field of a `SpectrumComboBox` or a `SpectrumTagInput` whether its list is open.
 - A screen reader says whether a `SpectrumMenu` or a `SpectrumPopover` is open, on the button that opens it.
 - In a `SpectrumToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,

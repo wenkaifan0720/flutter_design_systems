@@ -21,6 +21,7 @@
 
 ### Fixed
 
+- In a browser a screen reader finds a menu and the list of a select as a menu with its items, not as buttons.
 - For a screen reader the button of a `Fluent2Popover` says itself whether the popover is open, not an element without a
   name round it.
 - A screen reader says whether the calendar of a `Fluent2DateTimePicker` or the menu with the other buttons of a
