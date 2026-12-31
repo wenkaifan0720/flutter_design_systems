@@ -1,11 +1,14 @@
-// An app in another language shows and reads out no English that comes from a
-// design system: every example of the documentation in Arabic, as it is and
-// with what its first buttons open. That each text has a translation in the
-// other languages too is asked in the packages' test/translations_test.dart.
+// Every example of the documentation in German, in the look's own fonts, on a
+// window 360 wide at 200 % text size, as it is and with what its first buttons
+// open: its long words fit, and nothing that comes from the design system is in
+// English, seen or read out. An example that has no room in English either is left
+// to its own tests. The other languages are asked for in the packages'
+// test/translations_test.dart.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:design_system_examples/generated/all.dart';
+import 'package:design_system_examples/preview_look.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
@@ -16,45 +19,114 @@ import 'look_fonts.dart';
 /// Flutter's own libraries, whose texts Flutter translates.
 const _flutter = {'material', 'cupertino'};
 
+/// Words that are the same in German, how a colour's code is written, and the
+/// name of the area with the toasts: that is above the example, in the app's own
+/// language.
+const _allowed = {
+  'Mo',
+  'Fr',
+  'Sa',
+  'MO',
+  'FR',
+  'SA',
+  'AM',
+  'PM',
+  'November',
+  'Minute',
+  'Information',
+  'Maximum',
+  'Minimum',
+  'OK',
+  'Tabs',
+  '#RRGGBB',
+  'HEX',
+  'Notifications',
+};
+
+/// What had no room in Russian though it had in German: "Копировать" is longer
+/// than "Kopieren".
+const _inRussian = {
+  'code-block/review-change',
+  'date-range-picker/named-ranges',
+};
+
+/// The texts of [english] in the example [name] of [look] in [locale], and the
+/// first thing that goes wrong in it.
+Future<(List<String>, String?)> _look(
+  WidgetTester tester,
+  PreviewLook look,
+  String name,
+  Locale locale,
+  DesignTexts english,
+  DesignTexts given,
+) async {
+  String? wrong;
+  final report = FlutterError.onError;
+  FlutterError.onError = (details) =>
+      wrong ??= '${details.exception}'.split('\n').first;
+  try {
+    final left = await englishLeft(
+      tester,
+      english: english,
+      given: (_) => given,
+      allowed: _allowed,
+      app: (child) => look.wrapTheme(
+        Brightness.light,
+        null,
+        null,
+        GlobalKey<NavigatorState>(),
+        (context, child) => Localizations.override(
+          context: context,
+          locale: locale,
+          delegates: RawWidgetsLocalizations.delegates,
+          child: child,
+        ),
+        child,
+      ),
+      parts: {
+        name: () => Center(child: Builder(builder: look.examples[name]!)),
+      },
+    );
+    return (left, wrong);
+  } finally {
+    FlutterError.onError = report;
+  }
+}
+
 void main() {
   setUpAll(loadLookFonts);
 
   final looks = jsonDecode(File('../looks.json').readAsStringSync()) as Map;
   for (final MapEntry(key: id, value: look) in allExamples.entries) {
     if (_flutter.contains(id)) continue;
-    final package = (looks[id] as Map)['package'];
-    final english = DesignTexts.read('../../packages/$package/lib');
-    testWidgets('$id: no English of the design system is left', (tester) async {
-      final left = await englishLeft(
-        tester,
-        english: english,
-        given: (part) =>
-            DesignTexts.read('lib/components/${part.split('/').first}/$id'),
-        app: (child) => look.wrapTheme(
-          Brightness.light,
-          null,
-          null,
-          GlobalKey<NavigatorState>(),
-          (context, child) => Localizations.override(
-            context: context,
-            locale: const Locale('ar'),
-            delegates: RawWidgetsLocalizations.delegates,
-            child: Directionality(
-              textDirection: TextDirection.rtl,
-              child: child!,
-            ),
-          ),
-          child,
-        ),
-        // How a colour's code is written, and the name of the area with the
-        // toasts: that is above the example, in the app's own language.
-        allowed: const {'#RRGGBB', 'HEX', 'Notifications'},
-        parts: {
-          for (final MapEntry(key: name, value: build) in look.examples.entries)
-            name: () => Center(child: Builder(builder: build)),
-        },
-      );
-      expect(left, isEmpty, reason: left.join('\n'));
+    testWidgets('$id: long words fit, and no English is left', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 780)
+        ..devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final package = (looks[id] as Map)['package'];
+      final texts = DesignTexts.read('../../packages/$package/lib');
+      final faults = <String>[];
+      for (final name in look.examples.keys) {
+        final given = DesignTexts.read(
+          'lib/components/${name.split('/').first}/$id',
+        );
+        Future<(List<String>, String?)> lookIn(String language) =>
+            _look(tester, look, name, Locale(language), texts, given);
+        var (left, wrong) = await lookIn('de');
+        if (_inRussian.contains(name)) wrong ??= (await lookIn('ru')).$2;
+        if (left.isEmpty && wrong == null) continue;
+        // What is left in English is there in English too: a design system may
+        // have German texts in its code.
+        final (english, wrongInEnglish) = await lookIn('en');
+        faults.addAll(left.where(english.contains));
+        if (wrong != null && wrongInEnglish == null) {
+          faults.add('$wrong in $name');
+        }
+      }
+      expect(faults, isEmpty, reason: faults.join('\n'));
     });
   }
 }

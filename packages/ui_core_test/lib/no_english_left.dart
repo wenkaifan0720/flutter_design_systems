@@ -281,7 +281,7 @@ Iterable<String> _onScreen(WidgetTester tester) sync* {
 
 /// The texts written in Dart code, with any value in the place of a `$value`.
 class DesignTexts {
-  DesignTexts._(this._patterns, this._pieces);
+  DesignTexts._(this._texts, this._patterns, this._pieces);
 
   /// The texts in the Dart files under the directory [path], or in the one file
   /// there. A file with a table of languages, one with `'zh_TW'` in it, is left
@@ -301,15 +301,20 @@ class DesignTexts {
 
   /// The texts in [sources], each the code of a Dart file.
   factory DesignTexts.from(Iterable<String> sources) {
-    final patterns = <String>{}, pieces = <String>{};
+    final texts = <String>{}, patterns = <String>{}, pieces = <String>{};
     for (final source in sources) {
       for (final text in _DartTexts(source).read()) {
         if (!_word.hasMatch(text.join(' '))) continue;
-        patterns.add(text.map(RegExp.escape).join('.+'));
+        if (text.length == 1) {
+          texts.add(text.single);
+        } else {
+          patterns.add(text.map(RegExp.escape).join('.+'));
+        }
         pieces.addAll(text.map((piece) => piece.trim()).where(_word.hasMatch));
       }
     }
     return DesignTexts._(
+      texts,
       [for (final pattern in patterns) RegExp('^(?:$pattern)\$')],
       [
         for (final piece
@@ -319,8 +324,16 @@ class DesignTexts {
     );
   }
 
+  // Those without a value, and those with one.
+  final Set<String> _texts;
   final List<RegExp> _patterns;
   final List<(String, RegExp)> _pieces;
+
+  late final _capitals = {for (final text in _texts) text.toUpperCase()};
+  late final _anyCase = [
+    for (final pattern in _patterns)
+      RegExp(pattern.pattern, caseSensitive: false),
+  ];
 
   // [piece], written the same or all in capitals, and not in a longer word.
   static RegExp _whole(String piece) {
@@ -343,12 +356,11 @@ class DesignTexts {
   /// Whether [text] is one of them, written the same or all in capitals.
   bool has(String text) {
     if (!_word.hasMatch(text)) return false;
-    return _patterns.any((pattern) => pattern.hasMatch(text)) ||
-        text == text.toUpperCase() &&
-            _patterns.any(
-              (pattern) =>
-                  RegExp(pattern.pattern, caseSensitive: false).hasMatch(text),
-            );
+    if (_texts.contains(text)) return true;
+    return text == text.toUpperCase()
+        ? _capitals.contains(text) ||
+              _anyCase.any((pattern) => pattern.hasMatch(text))
+        : _patterns.any((pattern) => pattern.hasMatch(text));
   }
 }
 
