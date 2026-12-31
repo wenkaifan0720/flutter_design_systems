@@ -224,11 +224,15 @@ class TonesChange extends StatelessWidget {
   const TonesChange({
     super.key,
     required this.brightness,
+    this.still = false,
     required this.builder,
   });
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
+
+  /// Whether they are there at once, if they change in this build.
+  final bool still;
 
   /// Builds what shows the tones; both go from 0 to 1.
   final Widget Function(BuildContext context, double dark, double strong)
@@ -246,7 +250,9 @@ class TonesChange extends StatelessWidget {
             ? (words!.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
                   Brightness.dark
             : look.dark,
-        seconds = Moves.of(context) == Moves.none ? 0.0 : GlassChange.duration;
+        seconds = still || Moves.of(context) == Moves.none
+            ? 0.0
+            : GlassChange.duration;
     return Eased(
       to: dark ? 1 : 0,
       seconds: seconds,

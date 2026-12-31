@@ -1123,8 +1123,8 @@ class GlassPageRoute<T> extends PageRoute<T> {
   final WidgetBuilder builder;
 
   /// The key of what on the page before it this one grows out of and goes back into, as iOS's zoom does: a [GlassButton], a
-  /// [GlassButtonGroup], or a [GlassSource] round a card, a picture or a row. A finger can take the page back from anywhere then, down or to
-  /// the side, and it gets smaller under the finger.
+  /// [GlassButtonGroup], a [GlassSource] round a card, a picture or a row, or a [GlassTabBar.accessory]. A finger can take the page back
+  /// from anywhere then, down or to the side, and it gets smaller under the finger.
   ///
   /// It goes back to where that is by then, also when the page has scrolled or the screen was turned. Where nothing with that key is in
   /// sight, under Reduce Motion and with a Mac's sizes, the page comes and goes as without it.

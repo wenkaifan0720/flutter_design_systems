@@ -170,6 +170,8 @@ void main() {
 
   // The page's own box, wherever it is.
   final page = find.byType(ZoomedPage, skipOffstage: false);
+  double least(List<Rect> film) => film.map((r) => r.width).reduce(math.min);
+
   Rect box(WidgetTester t) => t.getRect(
     find.descendant(of: page.last, matching: find.byType(ClipPath)).first,
   );
@@ -835,6 +837,58 @@ void main() {
     await film(t, 8);
     await t.pumpWidget(const SizedBox());
     expect(t.takeException(), isNull);
+  });
+
+  // Apple's page out of tabViewBottomAccessory: 21 to 381 across, it draws together to 280 or so on its way to 402, and back to 244.
+  testWidgets('grows out of what stands over a tab bar, and goes back', (
+    t,
+  ) async {
+    screen(t);
+    await t.pumpWidget(
+      GlassApp(
+        debugShowCheckedModeBanner: false,
+        navigatorKey: nav,
+        home: Align(
+          alignment: const Alignment(0, .97),
+          child: SizedBox(
+            width: 360,
+            child: GlassTabBar(
+              index: 0,
+              onChanged: (_) {},
+              tabs: const [
+                GlassTab(icon: SizedBox.square(dimension: 20), label: 'Today'),
+                GlassTab(icon: SizedBox.square(dimension: 20), label: 'All'),
+              ],
+              accessory: const Center(key: key, child: Text('Coast path')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pump(const Duration(seconds: 1));
+    final glass = find.ancestor(
+          of: find.text('Coast path'),
+          matching: find.byType(Glass),
+        ),
+        pill = t.getRect(glass.first),
+        tabs = t.getRect(find.text('Today').first);
+    expect(pill.width, 360);
+    nav.currentState!.push(what());
+    final out = await film(t, 60);
+    expect(out.first.width, inInclusiveRange(300, 361));
+    expect(out.first.bottom, moreOrLessEquals(pill.bottom, epsilon: 12));
+    expect(least(out), inInclusiveRange(260, 300));
+    // Its height is a page's all the while, for how wide it is.
+    expect(out.map((r) => r.center.dx), everyElement(closeTo(201, .5)));
+    await t.pumpAndSettle();
+    expect(box(t), Offset.zero & const Size(402, 874));
+    nav.currentState!.pop();
+    final back = await film(t, 60);
+    expect(least(back), inInclusiveRange(225, 265));
+    await t.pumpAndSettle();
+    expect(page, findsNothing);
+    expect(t.getRect(glass.first), pill);
+    expect(t.getRect(find.text('Today').first), tabs);
   });
 
   testWidgets('a page of a list of pages grows out of a card too', (t) async {

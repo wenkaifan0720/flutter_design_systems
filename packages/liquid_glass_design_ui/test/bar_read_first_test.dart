@@ -221,4 +221,82 @@ void main() {
       },
     );
   }
+
+  testWidgets('read in the same order while the buttons turn into others', (
+    t,
+  ) async {
+    final reader = t.ensureSemantics();
+    await ready(t, size: const Size(390, 800));
+    var choosing = false;
+    late StateSetter set;
+    GlassButtonGroup group(List<String> names) => GlassButtonGroup(
+      items: [
+        for (final name in names)
+          GlassBarItem(label: Text(name), onPressed: () {}),
+      ],
+    );
+    await t.pumpWidget(
+      GlassApp(
+        debugShowCheckedModeBanner: false,
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return Stack(
+              children: [
+                ListView(
+                  children: [
+                    const SizedBox(height: 100),
+                    GlassListRow(title: const Text('Row'), onTap: () {}),
+                  ],
+                ),
+                Align(
+                  alignment: Alignment.topCenter,
+                  child: GlassNavigationBar(
+                    title: Text(choosing ? '2 chosen' : 'Tasks'),
+                    leading: [
+                      GlassButtonGroup(
+                        items: [GlassBarItem.back(onPressed: () {})],
+                      ),
+                    ],
+                    trailing: [
+                      group(choosing ? ['Done'] : ['Select', 'Add']),
+                    ],
+                  ),
+                ),
+                Align(
+                  alignment: Alignment.bottomCenter,
+                  child: GlassToolbar(
+                    children: [
+                      group(choosing ? ['Share', 'Remove'] : ['Filter']),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    List<String> read() => [
+      for (final node in t.semantics.simulatedAccessibilityTraversal())
+        if (node.label.isNotEmpty) node.label,
+    ];
+    expect(read(), ['Back', 'Tasks', 'Select', 'Add', 'Row', 'Filter']);
+    set(() => choosing = true);
+    for (var i = 0; i < 8; i++) {
+      await t.pump(Duration(milliseconds: i == 0 ? 0 : 60));
+      expect(read(), [
+        'Back',
+        '2 chosen',
+        'Done',
+        'Row',
+        'Share',
+        'Remove',
+      ], reason: 'step $i');
+    }
+    expect(t.hasRunningAnimations, isTrue);
+    await t.pumpAndSettle();
+    reader.dispose();
+  });
 }

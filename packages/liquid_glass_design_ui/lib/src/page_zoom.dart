@@ -156,14 +156,18 @@ class PageZoom extends ChangeNotifier {
     _motion?.dispose();
     _on = false;
     _lend(found);
-    final (:box, :bar) = found;
+    final (:box, :bar, :over) = found;
     _glass = bar && box is GlassSourceBox ? box.look : null;
     return _motion = ZoomMotion(
       _vsync,
       // Out of a button in the page, whose glass lies on it, it is square at first.
-      corner: bar || box is! GlassSourceBox ? box.shape.resolve(box.size) : 0,
+      corner: bar || over || box is! GlassSourceBox
+          ? box.shape.resolve(box.size)
+          : 0,
       out: bar
           ? ZoomFrom.bar
+          : over
+          ? ZoomFrom.over
           : box is GlassSourceBox
           ? ZoomFrom.button
           : ZoomFrom.card,

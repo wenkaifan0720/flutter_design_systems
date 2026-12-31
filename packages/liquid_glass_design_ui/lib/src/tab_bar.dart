@@ -30,6 +30,7 @@ import 'motion.dart';
 import 'ring.dart';
 import 'run.dart' show Eased, Moves;
 import 'sizes.dart';
+import 'source.dart';
 import 'squircle.dart';
 import 'tone.dart' show isToned;
 import 'tones.dart';
@@ -297,6 +298,8 @@ class GlassTabBar extends StatelessWidget {
   /// What stands on glass of its own over a bar along the bottom, as wide as it, as a player of what is playing: 48 points high, 8 over the
   /// bar. When the bar shrinks it comes down into the bar's row, between the chosen tab and search; [accessoryPlaceOf] tells it where it is, as
   /// it may show less there, and [accessoryInlineOf] how far it has come, to fade what it leaves out while it moves.
+  ///
+  /// A page or a sheet that names its key grows out of its glass and goes back into it: see [GlassPageRoute.from].
   final Widget? accessory;
 
   /// A search tab at the end of a bar along the bottom. [index] is [tabs]' length while it is chosen.
@@ -2281,12 +2284,15 @@ class _ShrinkingState extends State<_Shrinking> with TickerProviderStateMixin {
     final place = _inline
         ? GlassAccessoryPlace.inline
         : GlassAccessoryPlace.above;
-    return Glass(
-      kind: bar.kind,
-      brightness: bar.brightness,
-      tint: bar.tint,
-      touch: const GlassTouch.bar(),
-      child: _Place(place: place, inline: _into, child: bar.accessory!),
+    return SourceUnder(
+      of: bar.accessory!.key,
+      child: Glass(
+        kind: bar.kind,
+        brightness: bar.brightness,
+        tint: bar.tint,
+        touch: const GlassTouch.bar(),
+        child: _Place(place: place, inline: _into, child: bar.accessory!),
+      ),
     );
   }
 }

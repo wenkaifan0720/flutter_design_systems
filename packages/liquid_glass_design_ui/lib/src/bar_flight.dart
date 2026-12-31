@@ -8,16 +8,20 @@ import 'package:flutter/widgets.dart';
 import 'change.dart' show GlassLook;
 import 'glass.dart';
 import 'group.dart';
+import 'lists.dart' show GlassBadge;
 import 'motion.dart';
 import 'run.dart';
+import 'unfold.dart' show GlassUnfold;
 import 'warm_up.dart';
 import 'soft.dart';
 
 // The buttons of the bars over a push and back, as Apple's (iOS 27.2): the titles go with their pages, the glass of the buttons stays where it
 // is, over both, and becomes the next page's.
 //
-// Nothing here is exported. A page tells its [BarPage] which groups of buttons its bars have; as another page comes in or the page goes, the
-// navigator's [BarFlight] hides both pages' groups and draws them itself, over the pages, until they rest where the next page has them.
+// Nothing here is exported. A page tells its [BarPage] which groups of buttons its bars have; as another page comes in or the page goes,
+// the navigator's [BarFlight] hides both pages' groups and draws them itself, over the pages, until they rest where the next page has them.
+// So it does with the groups of one page that changes them itself, as Select becomes Done: the bars say before they are built again, and
+// draw them ([BarOwnFlight]).
 
 /// Where in a page's bars a group of buttons stands.
 enum BarEnd {
@@ -55,6 +59,23 @@ class BarSlot extends InheritedWidget {
   bool updateShouldNotify(BarSlot old) => old.end != end || old.shown != shown;
 }
 
+// Knows whether it is on the page still: what the page has let go of in this frame is mounted until its end, and can't be asked any more.
+mixin _InTree<T extends StatefulWidget> on State<T> {
+  bool _inTree = true;
+
+  @override
+  void activate() {
+    super.activate();
+    _inTree = true;
+  }
+
+  @override
+  void deactivate() {
+    _inTree = false;
+    super.deactivate();
+  }
+}
+
 /// The groups of buttons in the bars of one page.
 class BarPage {
   /// Of the page that [shown] says is on a [navigator].
@@ -80,9 +101,11 @@ class BarPage {
   _BarTabsState? get _foot =>
       _tabs.where((tabs) => tabs._place != null).firstOrNull;
 
-  Rect? _at(State piece) {
+  Rect? _at(_InTree piece) {
     final page = _box,
-        box = piece.mounted ? piece.context.findRenderObject() : null;
+        box = piece.mounted && piece._inTree
+            ? piece.context.findRenderObject()
+            : null;
     if (page is! RenderBox ||
         !page.attached ||
         !page.hasSize ||
@@ -99,16 +122,48 @@ class BarPage {
     );
   }
 
+  _Before? _before;
+
+  // A bar is about to be built again, with other buttons or the same. Where they stand now, and where on them what they show, is known only
+  // until then.
+  void _stands() {
+    if (_before != null || _pieces.isEmpty && _titles.isEmpty) return;
+    _before = _Before(this);
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final before = _before!, nav = navigator();
+      _before = null;
+      if (nav == null || !nav.mounted || before.ends.isEmpty) return;
+      BarFlight.of(nav)._set(this, before);
+    });
+  }
+
+  // In this frame there is something else at [end] of the bars: from here on the flight draws what was there, first of all as it was.
+  void _changes(BarEnd? end) {
+    final before = _before, nav = navigator();
+    if (end == null || nav == null || !nav.mounted) return;
+    if (before == null ||
+        before.ends.contains(end) ||
+        before.menus.contains(end)) {
+      return;
+    }
+    if (BarFlight.of(nav)._rest(this, before, end)) before.ends.add(end);
+  }
+
   // Where each group stands on the page: at the top counted from its end of the bar, at the foot in reading order within its half. A search
-  // field between other groups takes the room they leave, and stands for itself (all of it as on Apple's).
-  Map<_Place, (_BarPieceState, Rect)> _placed() {
+  // field between other groups takes the room they leave, and stands for itself (all of it as on Apple's). [words] on glass that are no
+  // button stand for themselves too; they go with their page.
+  Map<_Place, (_BarPieceState, Rect)> _placed({bool words = false}) {
     final rows = <BarEnd, List<(_BarPieceState, Rect)>>{};
+    final places = <_Place, (_BarPieceState, Rect)>{};
     for (final piece in _pieces) {
       final slot = piece._slot, at = _at(piece);
       if (slot == null || !slot.shown || at == null) continue;
+      if (piece.widget.words) {
+        if (words) places[(slot.end, false, -1)] = (piece, at);
+        continue;
+      }
       (rows[slot.end] ??= []).add((piece, at));
     }
-    final places = <_Place, (_BarPieceState, Rect)>{};
     for (final MapEntry(key: end, value: row) in rows.entries) {
       final rtl = Directionality.of(row.first.$1.context) == TextDirection.rtl;
       row.sort(
@@ -145,6 +200,288 @@ class BarPage {
   }
 }
 
+// The groups of a page as they stood before a frame that builds its bars again.
+class _Before {
+  _Before(BarPage page)
+    : all = {...page._pieces},
+      placed = {
+        for (final MapEntry(key: place, value: (piece, at))
+            in page._placed(words: true).entries)
+          place: (piece, at, piece.widget, piece._marks(piece.widget)),
+      },
+      titles = {
+        for (final title in page._titles)
+          if (title.widget.shown)
+            if (page._at(title) case final at?)
+              title: at.shift(Offset(title._off.value, 0)),
+      },
+      menus = {
+        for (final piece in page._pieces)
+          if (piece._slot case final slot? when slot.shown && piece._inTree)
+            if (GlassUnfold.anyOpenIn(piece.context)) slot.end,
+      };
+
+  final Set<_BarPieceState> all;
+  final Map<_Place, (_BarPieceState, Rect, BarPiece, List<_Mark>)> placed;
+  final Map<_BarTitleState, Rect> titles;
+
+  // Where a menu is out of a group, or folds back into it: its glass goes on into what stands there now.
+  final Set<BarEnd> menus;
+
+  // Where something is changing.
+  final ends = <BarEnd>{};
+
+  // Whether [now] there are other buttons at [end] of the bars of [page]. A search under way sees to itself, and so does a bar that comes
+  // or goes.
+  bool others(
+    BarPage page,
+    BarEnd end,
+    Map<_Place, (_BarPieceState, Rect)> now,
+  ) {
+    if (menus.contains(end)) return false;
+    final stood = {
+          for (final MapEntry(key: place, value: (piece, _, was, _))
+              in placed.entries)
+            if (place.$1 == end) place: (piece, was),
+        },
+        next = {
+          for (final MapEntry(key: place, value: (piece, _)) in now.entries)
+            if (place.$1 == end) place: piece,
+        };
+    bool stands(_BarPieceState piece) =>
+        stood.values.any((it) => it.$1 == piece);
+    if (stood.values.any((it) => it.$2.open) ||
+        next.values.any(
+          (piece) => piece.widget.open || all.contains(piece) && !stands(piece),
+        ) ||
+        page._pieces.any(
+          (piece) =>
+              piece._slot?.end == end &&
+              stands(piece) &&
+              !next.containsValue(piece),
+        )) {
+      return false;
+    }
+    return stood.length != next.length ||
+        stood.entries.any((entry) {
+          final (piece, was) = entry.value;
+          final to = next[entry.key];
+          return to == null || !to._shows(was, same: to == piece);
+        });
+  }
+}
+
+/// [child], a bar of a page, or a part of it that is built after the bar's groups: it draws the groups at [ends] of the bars where the page
+/// changes them itself, over [child], from the first frame of that on.
+class BarOwnFlight extends StatefulWidget {
+  /// Creates it.
+  const BarOwnFlight({
+    super.key,
+    required this.bar,
+    required this.ends,
+    this.child,
+  });
+
+  /// The bar as it is now: this is built again whenever that is.
+  final Widget bar;
+
+  /// Which it draws.
+  final Set<BarEnd> ends;
+
+  /// What it is as large as; as large as may be when null.
+  final Widget? child;
+
+  /// The bar around [context] is about to be built again, with other groups or the same.
+  static void before(BuildContext context) => _PageScope.of(context)?._stands();
+
+  @override
+  State<BarOwnFlight> createState() => _BarOwnFlightState();
+}
+
+class _BarOwnFlightState extends State<BarOwnFlight> {
+  @override
+  void didUpdateWidget(BarOwnFlight old) {
+    super.didUpdateWidget(old);
+    if (widget.child != null) BarOwnFlight.before(context);
+  }
+
+  @override
+  Widget build(BuildContext context) => _OverBar(
+    children: [
+      widget.child ?? const SizedBox.expand(),
+      _OwnFlight(page: _PageScope.of(context), ends: widget.ends),
+    ],
+  );
+}
+
+// The groups that [page] changes itself, on their way at [ends] of its bars.
+class _OwnFlight extends StatefulWidget {
+  const _OwnFlight({required this.page, required this.ends});
+
+  final BarPage? page;
+  final Set<BarEnd> ends;
+
+  @override
+  State<_OwnFlight> createState() => _OwnFlightState();
+}
+
+class _OwnFlightState extends State<_OwnFlight> {
+  BarFlight? _flight;
+
+  @override
+  void dispose() {
+    _flight
+      ?..removeListener(_flies)
+      .._gone(widget.page!);
+    super.dispose();
+  }
+
+  bool _flying = false;
+  bool get _own => _flight?._owns(widget.page) ?? false;
+
+  void _flies() {
+    if (_own || _flying) setState(() {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final nav = widget.page?.navigator(),
+        flight = nav == null ? null : BarFlight.of(nav);
+    if (flight != _flight) {
+      _flight?.removeListener(_flies);
+      _flight = flight?..addListener(_flies);
+    }
+    _flying = _own;
+    final box = widget.page?._box;
+    return !_flying || box is! RenderBox || !box.hasSize
+        ? const SizedBox.shrink()
+        : _OnPage(
+            page: widget.page!,
+            child: SizedBox.fromSize(
+              size: box.size,
+              child: ExcludeSemantics(
+                child: _Groups(flight: flight!, ends: widget.ends),
+              ),
+            ),
+          );
+  }
+}
+
+// The second child over the first, which alone has a size.
+class _OverBar extends MultiChildRenderObjectWidget {
+  const _OverBar({required super.children});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderOverBar();
+}
+
+class _OverBarData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderOverBar extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _OverBarData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _OverBarData> {
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _OverBarData) child.parentData = _OverBarData();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      firstChild!.getMinIntrinsicWidth(height);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      firstChild!.getMaxIntrinsicWidth(height);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      firstChild!.getMinIntrinsicHeight(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      firstChild!.getMaxIntrinsicHeight(width);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      firstChild!.getDryLayout(constraints);
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => firstChild!.getDryBaseline(constraints, baseline);
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      firstChild!.getDistanceToActualBaseline(baseline);
+
+  @override
+  void performLayout() {
+    size = (firstChild!..layout(constraints, parentUsesSize: true)).size;
+    lastChild!.layout(BoxConstraints.tight(size));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+}
+
+// [child] in the places of the [page] that it lies on, wherever on it this is.
+class _OnPage extends SingleChildRenderObjectWidget {
+  const _OnPage({required this.page, super.child});
+
+  final BarPage page;
+
+  @override
+  _RenderOnPage createRenderObject(BuildContext context) => _RenderOnPage(page);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderOnPage renderObject) =>
+      renderObject.page = page;
+}
+
+class _RenderOnPage extends RenderProxyBox {
+  _RenderOnPage(this.page);
+
+  BarPage page;
+
+  @override
+  void performLayout() {
+    child!.layout(const BoxConstraints());
+    size = constraints.biggest;
+  }
+
+  Offset get _corner {
+    final box = page._box;
+    return box is RenderBox && box.attached && box.hasSize
+        ? -MatrixUtils.transformPoint(getTransformTo(box), Offset.zero)
+        : Offset.zero;
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) {
+    final corner = _corner;
+    transform.translateByDouble(corner.dx, corner.dy, 0, 1);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintOffset(
+        offset: _corner,
+        position: position,
+        hitTest: (result, at) => child!.hitTest(result, position: at),
+      );
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      context.paintChild(child!, offset + _corner);
+}
+
 /// [child], a tab bar at the foot of a page, as its page tells it to the flight: it stays in its place over both pages as another one comes
 /// over its own or goes.
 class BarTabs extends StatefulWidget {
@@ -158,7 +495,7 @@ class BarTabs extends StatefulWidget {
   State<BarTabs> createState() => _BarTabsState();
 }
 
-class _BarTabsState extends State<BarTabs> {
+class _BarTabsState extends State<BarTabs> with _InTree {
   final _hidden = ValueNotifier(false);
   BarPage? _page;
 
@@ -179,7 +516,7 @@ class _BarTabsState extends State<BarTabs> {
   }
 
   _RenderLent? get _box =>
-      mounted ? context.findRenderObject() as _RenderLent? : null;
+      mounted && _inTree ? context.findRenderObject() as _RenderLent? : null;
 
   // Where it is on its page; null where it doesn't show there.
   Offset? get _place {
@@ -211,9 +548,22 @@ class BarTitle extends StatefulWidget {
   State<BarTitle> createState() => _BarTitleState();
 }
 
-class _BarTitleState extends State<BarTitle> {
+class _BarTitleState extends State<BarTitle> with _InTree {
   final _layer = GlobalKey();
   final _hidden = ValueNotifier(false);
+  final _off = _Off();
+
+  double _far() {
+    final from = _off.from, to = from == null ? null : _page?._at(this);
+    return to == null ? _off.value : _between(from!, to);
+  }
+
+  // Measured on Apple's: other words start where the old ones did, and go from there.
+  double _between(Rect from, Rect to) =>
+      Directionality.of(context) == TextDirection.rtl
+      ? from.right - to.right
+      : from.left - to.left;
+
   BarPage? _page;
 
   @override
@@ -229,13 +579,18 @@ class _BarTitleState extends State<BarTitle> {
   void dispose() {
     _page?._titles.remove(this);
     _hidden.dispose();
+    _off.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => _Veil(
     hidden: _hidden,
-    child: _OwnLayer(key: _layer, child: widget.child),
+    child: _Glide(
+      off: _off,
+      far: _far,
+      child: _OwnLayer(key: _layer, child: widget.child),
+    ),
   );
 }
 
@@ -270,6 +625,71 @@ class _PageScope extends InheritedWidget {
   bool updateShouldNotify(_PageScope old) => old.page != page;
 }
 
+// How far something still is from its place; or where on its page it stood, for the one frame that finds that out.
+class _Off extends ValueNotifier<double> {
+  _Off() : super(0);
+
+  Rect? from;
+
+  void stay(Rect at) {
+    from = at;
+    notifyListeners();
+  }
+}
+
+// Draws [child] as [far] to the side as it is then, and again as [off] changes.
+class _Glide extends SingleChildRenderObjectWidget {
+  const _Glide({required this.off, required this.far, super.child});
+
+  final ValueNotifier<double> off;
+  final double Function() far;
+
+  @override
+  _RenderGlide createRenderObject(BuildContext context) =>
+      _RenderGlide(off, far);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGlide renderObject) =>
+      renderObject.off = off;
+}
+
+class _RenderGlide extends RenderProxyBox {
+  _RenderGlide(this._off, this.far);
+
+  final double Function() far;
+
+  ValueNotifier<double> _off;
+  set off(ValueNotifier<double> value) {
+    if (value == _off) return;
+    if (attached) {
+      _off.removeListener(markNeedsPaint);
+      value.addListener(markNeedsPaint);
+    }
+    _off = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _off.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _off.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void applyPaintTransform(RenderObject child, Matrix4 transform) =>
+      transform.translateByDouble(far(), 0, 0, 1);
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      super.paint(context, offset + Offset(far(), 0));
+}
+
 /// What makes a button of one page the same button on the next.
 @immutable
 class BarSignId {
@@ -296,6 +716,48 @@ class BarSignId {
     _ => false,
   };
 
+  // What stands in the middle of [sign], under what only gives it room or a badge.
+  static Widget? _core(Widget? sign) => switch (sign) {
+    SingleChildRenderObjectWidget(:final child?) => _core(child),
+    GlassBadge(:final child) => _core(child),
+    _ => sign,
+  };
+
+  static final _count = RegExp(r'\p{Nd}+', unicode: true);
+
+  static bool _reads(Object? a, Object? b) => a is String && b is String
+      ? a.replaceAll(_count, '0') == b.replaceAll(_count, '0')
+      : a == b;
+
+  bool _seems(Widget? a, Widget? b, BarSignId other) =>
+      switch ((_core(a), _core(b))) {
+        (null, null) => true,
+        (final Icon a, final Icon b) => a.icon == b.icon,
+        (Text(data: final a?), Text(data: final b?)) => _reads(a, b),
+        (final a?, final b?) =>
+          identical(a, b) ||
+              a.runtimeType == b.runtimeType &&
+                  a.key == b.key &&
+                  _reads(name, other.name),
+        _ => false,
+      };
+
+  /// Whether there is the same on it as on [other], which a page has in its place now. A widget of an app's own isn't known from another of
+  /// its kind but by what it is called, and what counts on shows another figure at once.
+  bool seems(BarSignId other) =>
+      tag != null && tag == other.tag ||
+      _seems(icon, other.icon, other) && _seems(label, other.label, other);
+
+  /// Whether its icon is that of [other].
+  bool seemsIcon(BarSignId other) => _seems(icon, other.icon, other);
+
+  /// Whether both have an icon alone: on one button the one turns into the other by itself.
+  bool turnsInto(BarSignId other) =>
+      icon != null &&
+      other.icon != null &&
+      label == null &&
+      other.label == null;
+
   @override
   bool operator ==(Object other) =>
       other is BarSignId &&
@@ -320,6 +782,7 @@ class BarPiece extends StatefulWidget {
     this.search = false,
     this.button = false,
     this.open = false,
+    this.words = false,
     required this.child,
   });
 
@@ -335,6 +798,9 @@ class BarPiece extends StatefulWidget {
   /// Whether that is under way.
   final bool open;
 
+  /// Whether it is words on glass, and no button.
+  final bool words;
+
   /// Its buttons, each by the [BarSign.index] of what lies on it.
   final Map<int, BarSignId> signs;
 
@@ -348,7 +814,7 @@ class BarPiece extends StatefulWidget {
   State<BarPiece> createState() => _BarPieceState();
 }
 
-class _BarPieceState extends State<BarPiece> {
+class _BarPieceState extends State<BarPiece> with _InTree {
   BarPage? _page;
   BarSlot? _slot;
   final _signs = <int, _BarSignState>{};
@@ -362,6 +828,72 @@ class _BarPieceState extends State<BarPiece> {
     if (page == _page) return;
     _page?._pieces.remove(this);
     _page = page?.._pieces.add(this);
+    page?._changes(_slot?.end);
+    // A new one on a bar that is there: the flight brings it.
+    if (page?._before?.ends.contains(_slot?.end) ?? false) _veil();
+  }
+
+  // The flight draws it from now on.
+  void _veil() {
+    final nav = _page?.navigator();
+    if (nav != null) BarFlight.of(nav)._hidden[this] = _hidden..value = true;
+  }
+
+  // What is on it is still as it was, to be drawn once more: its page hears of a change before that is built.
+  @override
+  void didUpdateWidget(BarPiece old) {
+    super.didUpdateWidget(old);
+    if (!_shows(old, same: true)) _page?._changes(_slot?.end);
+  }
+
+  @override
+  void deactivate() {
+    _page?._changes(_slot?.end);
+    super.deactivate();
+  }
+
+  // The signs on it that there is something of, where they stand on it.
+  List<_Mark> _marks(BarPiece as) {
+    final box = context.findRenderObject()! as RenderBox, all = <_Mark>[];
+    final keys = _signs.keys.toList()..sort();
+    for (final i in keys) {
+      final sign = _signs[i]!,
+          id = as.signs[i],
+          part = sign.context.findRenderObject();
+      if (id == null || part is! RenderBox || !part.hasSize) continue;
+      // What is hardly there is left where it is.
+      final there = _shownOf(part, box);
+      if (there < .02) continue;
+      final filled = sign._filled;
+      if (filled == null) continue;
+      all.add((
+        of: sign,
+        id: id,
+        corner: MatrixUtils.transformPoint(
+          part.getTransformTo(box),
+          Offset.zero,
+        ),
+        size: part.size,
+        filled: filled.$1,
+        blend: filled.$2,
+        there: there,
+      ));
+    }
+    return all;
+  }
+
+  // Whether its buttons are those of [as], on the [same] group or on another one.
+  bool _shows(BarPiece as, {required bool same}) {
+    final was = as.signs, now = widget.signs;
+    return identical(was, now) ||
+        widget.search && as.search ||
+        was.length == now.length &&
+            now.entries.every((entry) {
+              final sign = was[entry.key];
+              return sign != null &&
+                  (sign.seems(entry.value) ||
+                      same && sign.turnsInto(entry.value));
+            });
   }
 
   @override
@@ -393,6 +925,17 @@ class _BarPieceState extends State<BarPiece> {
     child: _Veil(hidden: _hidden, child: widget.child),
   );
 }
+
+// A sign on a group: where its box is there, how large that is and what there is something on of it, and how much of it there is.
+typedef _Mark = ({
+  _BarSignState of,
+  BarSignId id,
+  Offset corner,
+  Size size,
+  Rect filled,
+  BlendMode blend,
+  double there,
+});
 
 class _PieceScope extends InheritedWidget {
   const _PieceScope({required this.piece, required super.child});
@@ -568,10 +1111,10 @@ class _RenderOwnLayer extends RenderRepaintBoundary {
   var _stale = true;
   var _paintings = 0;
 
-  /// How often it has been painted. Where its page has it hidden, nothing else does that, so what has changed on it is painted now. Only after a
-  /// frame.
+  /// How often it has been painted. Where its page has it hidden, nothing else does that, so what has changed on it is painted now, or for
+  /// the first time. Only after a frame.
   int get paintings {
-    if (_stale && attached && hasSize && layer != null) {
+    if (_stale && !_kept && attached && hasSize) {
       PaintingContext.repaintCompositedChild(
         this,
         // Its layer belongs to no screen then, which is as good as that.
@@ -596,7 +1139,12 @@ class _RenderOwnLayer extends RenderRepaintBoundary {
 
   // Null before it has been painted.
   OffsetLayer? get painted =>
-      attached && hasSize && !debugNeedsPaintNow ? layer as OffsetLayer? : null;
+      hasSize && (_kept || attached && !debugNeedsPaintNow)
+      ? layer as OffsetLayer?
+      : null;
+
+  // Whether what it was painted with last will do: as its bar is built again it may be gone from it already, or about to be painted anew.
+  static var _kept = false;
 }
 
 extension on RenderObject {
@@ -835,6 +1383,10 @@ class BarFlight extends ChangeNotifier {
   ({BarPage under, double Function() out, bool zooms})? _hold;
   // Whether what is over the pages is there for that alone.
   bool _leans = false;
+  // Whether what flies is a page's own change alone, which its bars draw; the titles that are on their way then, and what moves it all.
+  bool _own = false;
+  final _glides = <_BarTitleState, Run>{};
+  Ticker? _ticker;
   // The tab bar over the pages: that of the page that comes, or else of the one that goes. One of a page under a finger takes no finger itself.
   ({_BarTabsState of, Fade there, bool takes})? _tabs;
   // Whether the glass at the top and at the foot flows together where it comes close.
@@ -849,7 +1401,7 @@ class BarFlight extends ChangeNotifier {
   /// [out] of the way, 0 to 1. One that [zooms] back gets smaller by that much instead: nothing gives, and the titles change over.
   void hold(BarPage under, double Function() out, {bool zooms = false}) {
     _hold = (under: under, out: out, zooms: zooms);
-    if (_entry == null) return _lean();
+    if (_entry == null || _own) return _lean();
     // What is under way comes to its end first; a tab bar is there for the finger at once.
     if (!zooms && _now != null) _keepTabs(_now!, under);
   }
@@ -921,7 +1473,7 @@ class BarFlight extends ChangeNotifier {
   void stand(BarPage? page) {
     _now = page;
     _hold = null;
-    if (_entry != null) _land();
+    if (_entry != null || _own) _land();
   }
 
   bool get _nothing => _flown.isEmpty && _titles.isEmpty && _tabs == null;
@@ -955,17 +1507,33 @@ class BarFlight extends ChangeNotifier {
   // Takes over the groups of [page].
   void _take(BarPage page) {
     for (final MapEntry(:key, value: (piece, at)) in page._placed().entries) {
-      _flown.add(_Piece(piece, at, key, vsync: _nav));
+      if (_has(piece)) continue;
+      _flown.add(
+        _Piece(
+          piece,
+          piece.widget,
+          piece._marks(piece.widget),
+          at,
+          key,
+          vsync: _nav,
+        ),
+      );
     }
   }
 
+  bool _has(_BarPieceState piece) => _flown.any((p) => p._group == piece);
+
   // Which group becomes which: a search the other page's search, and the others what stands in their place there.
-  List<(_Piece, _Place)> _pairs(Map<_Place, (_BarPieceState, Rect)> next) {
+  // On one page, at the [ends] that change: what keeps a button, before all.
+  List<(_Piece, _Place)> _pairs(
+    Map<_Place, (_BarPieceState, Rect)> next, {
+    Set<BarEnd>? ends,
+  }) {
     final all = <(_Piece, _Place)>[],
         left = {...next},
         was = [
           for (final piece in _flown)
-            if (!piece.rides) piece,
+            if (!piece.rides && (ends?.contains(piece.slot.$1) ?? true)) piece,
         ];
     void pair(_Piece piece, _Place place) {
       all.add((piece, place));
@@ -977,6 +1545,22 @@ class BarFlight extends ChangeNotifier {
       if (!to.widget.search) continue;
       final from = was.where((p) => p.search).firstOrNull;
       if (from != null) pair(from, place);
+    }
+    if (ends != null) {
+      for (final MapEntry(key: place, value: (to, _)) in next.entries) {
+        if (!left.containsKey(place)) continue;
+        bool keeps(_Piece piece) =>
+            piece.slot.$1 == place.$1 &&
+            piece.words == to.widget.words &&
+            piece.signs.any(
+              (sign) =>
+                  !sign.leaves && to.widget.signs.values.any(sign.id.seems),
+            );
+        final from =
+            was.where((p) => p.slot == place && keeps(p)).firstOrNull ??
+            was.where(keeps).firstOrNull;
+        if (from != null) pair(from, place);
+      }
     }
     // What is on its way already before what is on its way out.
     for (final gone in [false, true]) {
@@ -993,7 +1577,7 @@ class BarFlight extends ChangeNotifier {
   void _cover(List<BarPage> pages) {
     for (final page in pages) {
       for (final piece in page._pieces) {
-        if (piece._slot?.shown ?? false) {
+        if ((piece._slot?.shown ?? false) && !piece.widget.words) {
           _hidden[piece] = piece._hidden..value = true;
         }
       }
@@ -1002,10 +1586,107 @@ class BarFlight extends ChangeNotifier {
       _hidden[title.of] = title.of._hidden..value = true;
     }
     if (_entry != null) return;
-    _at = SchedulerBinding.instance.currentFrameTimeStamp;
+    if (_own) {
+      // From the bars of the one page to over both, without a stop.
+      _own = false;
+      _ticker?.dispose();
+      _ticker = null;
+      notifyListeners();
+    } else {
+      _at = SchedulerBinding.instance.currentFrameTimeStamp;
+    }
     _nav.overlay!.insert(
       _entry = OverlayEntry(builder: (context) => _Flying(flight: this)),
     );
+  }
+
+  bool _owns(BarPage? page) => _own && page != null && page == _now;
+
+  // [page] is about to show something else at [end] of its bars, in this frame: what stood there [before] is drawn as it was, instead of
+  // what comes. Whether it is to be on its way then.
+  bool _rest(BarPage page, _Before before, BarEnd end) {
+    final there = [
+      for (final MapEntry(key: place, :value) in before.placed.entries)
+        if (place.$1 == end) (place, value),
+    ];
+    // Under a finger that takes the page back it changes at once, as with no animations; a search under way sees to itself.
+    if (_hold != null ||
+        _due ||
+        _now != page ||
+        Moves.of(_nav.context) == Moves.none ||
+        there.any((it) => it.$2.$3.open) ||
+        _flown.any((p) => p.rides && p.slot.$1 == end)) {
+      return false;
+    }
+    if (_entry == null) _own = true;
+    _RenderOwnLayer._kept = true;
+    for (final (place, (piece, at, was, marks)) in there) {
+      if (_has(piece)) continue;
+      _flown.add(_Piece(piece, was, marks, at, place, vsync: _nav));
+      piece._veil();
+    }
+    _RenderOwnLayer._kept = false;
+    for (final MapEntry(key: title, value: at) in before.titles.entries) {
+      title._off.stay(at);
+    }
+    return true;
+  }
+
+  // The bars of [page] have been laid out with what they show now: off it goes, from what was there [before].
+  void _set(BarPage page, _Before before) {
+    final now = page._placed(words: true),
+        ends = {
+          for (final end in before.ends)
+            if (before.others(page, end, now)) end,
+        };
+    for (final MapEntry(key: title, value: from) in before.titles.entries) {
+      if (title._off.from == null) continue;
+      final to = title.mounted ? page._at(title) : null, run = _glides[title];
+      title._off.from = null;
+      if (to == null || !title.widget.shown || _now != page) {
+        _glides.remove(title);
+        if (title.mounted) title._off.value = 0;
+        continue;
+      }
+      final off = title._between(from, to);
+      title._off.value = off;
+      if (run == null && off.abs() < .5) continue;
+      (_glides[title] ??= Run(points: true))
+        ..x = off
+        ..go(0, _Piece._here, null);
+    }
+    if (_now != page || ends.isEmpty && _glides.isEmpty) {
+      if (_own) _land();
+      return;
+    }
+    // Where there is nothing else after all, the bar shows it itself.
+    final same = before.ends.difference(ends);
+    if (same.isNotEmpty && _own) {
+      _flown.removeWhere((piece) {
+        final goes = same.contains(piece.slot.$1);
+        if (goes) piece.dispose();
+        return goes;
+      });
+      _unveil(same);
+    }
+    _flow({
+      for (final MapEntry(key: place, :value) in now.entries)
+        if (ends.contains(place.$1)) place: value,
+    }, ends: ends);
+    if (_own && _ticker == null) {
+      _at = SchedulerBinding.instance.currentFrameTimeStamp;
+      _ticker = _nav.createTicker((_) => _tick())..start();
+    }
+    notifyListeners();
+  }
+
+  // The bars of [page] are no longer there to draw what is on its way.
+  void _gone(BarPage page) {
+    if (!_owns(page)) return;
+    _drop();
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (_flown.isEmpty && _entry == null) _unveil();
+    });
   }
 
   // The titles of both pages, where they are to change over in their places.
@@ -1031,10 +1712,8 @@ class BarFlight extends ChangeNotifier {
   }
 
   void _start(BarPage from, BarPage to) {
-    if (_entry == null) _take(from);
-    final next = to._placed(),
-        zooms = _zooms(),
-        calm = Moves.of(_nav.context) == Moves.calm;
+    if (_entry == null || _own) _take(from);
+    final next = to._placed(), zooms = _zooms();
     if (zooms) {
       _retitle(from, to);
       if (_tabs != null) _fadeTabs();
@@ -1046,7 +1725,18 @@ class BarFlight extends ChangeNotifier {
     }
     if (_nothing && next.isEmpty) return;
     _change(next);
-    final pairs = _pairs(next),
+    _flow(next, early: zooms);
+    _cover([from, to]);
+  }
+
+  // The groups over the pages set off to where [next] has them: all, or on one page those at the [ends] that it changes.
+  void _flow(
+    Map<_Place, (_BarPieceState, Rect)> next, {
+    Set<BarEnd>? ends,
+    bool early = false,
+  }) {
+    final here = ends != null, calm = Moves.of(_nav.context) == Moves.calm;
+    final pairs = _pairs(next, ends: ends),
         stay = [
           for (final (piece, place) in pairs)
             (
@@ -1054,6 +1744,7 @@ class BarFlight extends ChangeNotifier {
               from: piece.still,
               to: next[place]!.$2,
               look: piece._look,
+              next: next[place]!.$1.widget.look,
               slides:
                   place.$1 != BarEnd.foot &&
                   piece._isField &&
@@ -1071,15 +1762,15 @@ class BarFlight extends ChangeNotifier {
       }
     }
     // Where a group without another half goes into the glass beside it, or comes out of it: as near to its own middle as that has room.
-    ({double x, bool late})? beside(
+    ({double x, bool late, GlassLook look})? beside(
       Rect at,
       bool foot,
       GlassLook look, {
       required bool from,
     }) {
-      // With Reduce Motion no glass flows into other glass.
-      if (calm) return null;
-      ({double x, bool late})? into;
+      // With Reduce Motion no glass flows into other glass. On one page it slides over to it.
+      if (calm && !here) return null;
+      ({double x, bool late, GlassLook look})? into;
       var near = _near;
       for (final s in stay) {
         final there = from ? s.from : s.to,
@@ -1097,41 +1788,85 @@ class BarFlight extends ChangeNotifier {
             math.max(there.left + end, there.right - end),
           ),
           late: s.slides,
+          look: from ? s.look : s.next,
         );
       }
-      if (into != null) _joined[foot] = true;
+      if (into != null && !calm) _joined[foot] = true;
       return into;
     }
 
-    final went = _flown.toSet(), left = {...next};
+    // Beside one that goes into other glass, or comes out of it, the next one does so too.
+    void along(bool foot, Rect from, Rect to, GlassLook look, GlassLook next) =>
+        stay.add((
+          foot: foot,
+          from: from,
+          to: to,
+          look: look,
+          next: next,
+          slides: false,
+        ));
+
+    final went = {
+          for (final piece in _flown)
+            if (ends?.contains(piece.slot.$1) ?? true) piece,
+        },
+        left = {...next};
     for (final (piece, place) in pairs) {
       went.remove(piece);
       final (to, at) = left.remove(place)!;
-      piece.become(to, at, place);
+      piece.become(to, at, place, here: here);
+    }
+    went.removeWhere((piece) => piece.gone || piece.rides);
+    left.removeWhere((_, value) => _has(value.$1));
+    for (var more = true; more;) {
+      more = false;
+      for (final piece in [...went]) {
+        final at = piece.still, foot = piece.slot.$1 == BarEnd.foot;
+        if (piece.words) continue;
+        if (beside(at, foot, piece._look, from: false)
+            case (:final x, :final late, look: final next)?) {
+          final was = piece._look;
+          piece.merge(x, next, late: late, here: here);
+          went.remove(piece);
+          if (here) {
+            along(foot, at, piece._to, was, next);
+            more = true;
+          }
+        }
+      }
     }
     for (final piece in went) {
-      if (piece.gone || piece.rides) continue;
-      final foot = piece.slot.$1 == BarEnd.foot;
-      switch (beside(piece.still, foot, piece._look, from: false)) {
-        case (:final x, :final late)?:
-          piece.merge(x, late: late);
-        case null:
-          piece.leave(early: zooms);
+      piece.leave(early: early, here: here);
+    }
+    for (var more = true; more;) {
+      more = false;
+      for (final MapEntry(key: place, value: (piece, at))
+          in left.entries.toList()) {
+        final foot = place.$1 == BarEnd.foot, look = piece.widget.look;
+        if (piece.widget.words) continue;
+        if (beside(at, foot, look, from: true)
+            case (:final x, late: _, look: final was)?) {
+          final comes = _Piece.coming(
+            piece,
+            at,
+            place,
+            out: x,
+            was: was,
+            here: here,
+          );
+          // Under the glass that it comes out of.
+          here ? _flown.insert(0, comes) : _flown.add(comes);
+          left.remove(place);
+          if (here) {
+            along(foot, comes._from, at, was, look);
+            more = true;
+          }
+        }
       }
     }
     for (final MapEntry(key: place, value: (piece, at)) in left.entries) {
-      if (_flown.any((p) => p._group == piece)) continue;
-      final foot = place.$1 == BarEnd.foot;
-      _flown.add(
-        _Piece.coming(
-          piece,
-          at,
-          place,
-          out: beside(at, foot, piece.widget.look, from: true)?.x,
-        ),
-      );
+      _flown.add(_Piece.coming(piece, at, place, here: here));
     }
-    _cover([from, to]);
   }
 
   // Apple's: a search under way isn't taken to pieces. What is at its end of the bars changes for the next page's at once.
@@ -1159,7 +1894,10 @@ class BarFlight extends ChangeNotifier {
     next.removeWhere((place, value) {
       if (!ends.contains(place.$1)) return false;
       final (piece, at) = value;
-      _flown.add(_Piece(piece, at, place)..ride());
+      _flown.add(
+        _Piece(piece, piece.widget, piece._marks(piece.widget), at, place)
+          ..ride(),
+      );
       return true;
     });
   }
@@ -1185,6 +1923,10 @@ class BarFlight extends ChangeNotifier {
       busy = piece.step(dt) || busy;
       if (out != null) busy = piece.lean(out) || busy;
     }
+    for (final MapEntry(key: title, value: run) in _glides.entries) {
+      busy = run.step(dt) || busy;
+      if (title.mounted) title._off.value = run.x;
+    }
     for (final title in _titles) {
       busy =
           (out == null
@@ -1203,8 +1945,13 @@ class BarFlight extends ChangeNotifier {
     // Under a finger it stays: what the finger came down on takes it up again.
     if (_go() || _fingers > 0) {
       SchedulerBinding.instance.addPostFrameCallback((_) {
+        final turns = _now?._before?.ends;
         for (final piece in _flown) {
+          // The page has just changed them once more.
+          if (turns?.contains(piece.slot.$1) ?? false) continue;
           for (final sign in piece.signs) {
+            // On one page the same place shows what comes instead already.
+            if (piece._onPage && sign.leaves) continue;
             sign.look(piece._dpr);
           }
         }
@@ -1217,7 +1964,13 @@ class BarFlight extends ChangeNotifier {
 
   void _drop() {
     _fingers = 0;
-    _leans = false;
+    _leans = _own = false;
+    _ticker?.dispose();
+    _ticker = null;
+    for (final title in _glides.keys) {
+      if (title.mounted) title._off.value = 0;
+    }
+    _glides.clear();
     _joined.updateAll((_, _) => false);
     for (final piece in _flown) {
       piece.dispose();
@@ -1272,14 +2025,11 @@ class BarFlight extends ChangeNotifier {
 
   // Every group is where its page has it: the page draws them again. A tab bar that a finger has uncovered stays over the pages.
   void _land() {
-    final kept = _hold == null ? null : _tabs;
+    final kept = _hold == null ? null : _tabs, own = _own;
     _drop();
     _tabs = kept;
-    _hidden.removeWhere((of, hidden) {
-      if (kept != null && of is _BarTabsState) return false;
-      if (of.mounted) hidden.value = false;
-      return true;
-    });
+    _unveil();
+    if (own) notifyListeners();
     if (kept == null) {
       _entry?.remove();
       _entry?.dispose();
@@ -1287,6 +2037,16 @@ class BarFlight extends ChangeNotifier {
     }
     if (_hold != null) _lean();
   }
+
+  void _unveil([Set<BarEnd>? ends]) => _hidden.removeWhere((of, hidden) {
+    if (_tabs != null && of is _BarTabsState ||
+        ends != null &&
+            !(of is _BarPieceState && ends.contains(of._slot?.end))) {
+      return false;
+    }
+    if (of.mounted) hidden.value = false;
+    return true;
+  });
 }
 
 // Measured on Apple's.
@@ -1461,58 +2221,88 @@ class _Title {
 }
 
 class _Piece {
-  /// [piece] as it stands at [at] on its page.
-  _Piece(_BarPieceState piece, Rect at, _Place place, {TickerProvider? vsync})
-    : this._(piece, at, place, switch (piece._motion) {
-        final motion? when vsync != null => GlassMotion.after(motion, vsync),
-        _ => null,
-      }, Fade(shown: true));
+  /// [piece] as it stands at [at] on its page, with what was on it [as] it was built last.
+  _Piece(
+    _BarPieceState piece,
+    BarPiece as,
+    List<_Mark> marks,
+    Rect at,
+    _Place place, {
+    TickerProvider? vsync,
+  }) : this._(piece, as, marks, at, place, switch (piece._motion) {
+         final motion? when vsync != null => GlassMotion.after(motion, vsync),
+         _ => null,
+       }, Fade(shown: true));
 
-  /// [piece] on its way to [at], where nothing stood: there bit by bit, or [out] of the glass beside it.
+  /// [piece] on its way to [at], where nothing stood: there bit by bit, or [out] of the glass beside it, which looks as that [was].
   factory _Piece.coming(
     _BarPieceState piece,
     Rect at,
     _Place place, {
     double? out,
+    GlassLook? was,
+    bool here = false,
   }) {
-    final it = _Piece._(piece, at, place, null, Fade(shown: out != null));
+    final it = _Piece._(
+      piece,
+      piece.widget,
+      piece._marks(piece.widget),
+      at,
+      place,
+      null,
+      Fade(shown: out != null),
+    ).._onPage = here;
     if (out == null) {
       it
         ..alone = true
-        .._waits = it._wait
+        .._waits = here ? 0 : it._wait
         .._show(true);
       return it;
     }
-    final from = _speck(out, at);
+    if (it._calm) {
+      // It slides over from the other glass, as large as ever.
+      it._there.put(shown: false);
+      it._show(true);
+    }
+    final from = it._calm ? _over(out, at) : _speck(out, at);
     it
-      .._whole = at.height
+      .._whole = it._calm ? null : at.height
       .._from = from
       .._left.put(from.left)
       .._right.put(from.right)
       .._q.put(0)
-      .._go(piece, at);
+      .._look = was ?? it._look
+      .._go(piece, at, piece.widget.look);
     for (final sign in it.signs) {
       it._come(sign.fade..put(shown: false), true);
     }
     return it;
   }
 
-  _Piece._(_BarPieceState piece, Rect at, this.slot, this._motion, this._there)
-    : _wait = slot.$1 == BarEnd.foot ? .056 : .092,
-      _look = piece.widget.look,
+  _Piece._(
+    _BarPieceState piece,
+    BarPiece as,
+    List<_Mark> marks,
+    Rect at,
+    this.slot,
+    this._motion,
+    this._there,
+  ) : _wait = slot.$1 == BarEnd.foot ? .056 : .092,
+      _look = as.look,
       _calm = Moves.of(piece.context) == Moves.calm,
       _dpr = MediaQuery.devicePixelRatioOf(piece.context),
       _rtl = Directionality.of(piece.context) == TextDirection.rtl,
       _group = piece,
-      open = piece.widget.open,
-      search = piece.widget.search,
+      open = as.open,
+      search = as.search,
+      words = as.words,
       _isField = piece._isField(at),
       _from = at,
       _to = at {
     _left.put(at.left);
     _right.put(at.right);
     _q.put(1);
-    signs.addAll(_signsOf(piece, at, shown: true));
+    signs.addAll(_signsOf(piece, marks, at, shown: true));
   }
 
   // Measured on Apple's.
@@ -1523,6 +2313,16 @@ class _Piece {
     ratio: .7,
   );
   static const _time = .24;
+
+  // Measured on Apple's (iOS 27.2, 60 pictures a second): on a page that changes its own bar the glass and the title set off at once, a
+  // little slower: a tenth of the way 33 ms on, .52 after 100 and 1.03 after 300.
+  static final _here = SpringDescription.withDampingRatio(
+    mass: 1,
+    stiffness: 226,
+    ratio: .75,
+  );
+  // Whether it is on its way on one page.
+  bool _onPage = false;
 
   // Measured on Apple's: with Reduce Motion the glass goes the same way with less of a swing; the signs change in the same time, sharp and as
   // large as ever, and a group that only one of the pages has fades as they do.
@@ -1553,6 +2353,9 @@ class _Piece {
   final bool _rtl;
   final double _dpr;
   GlassLook _look;
+  // What it looked like before, while it turns into [_look], and how much of that it is.
+  GlassLook? _was;
+  final _tone = Run();
   _BarPieceState? _group;
   // The light and the press that the last finger has left on it.
   final GlassMotion? _motion;
@@ -1560,6 +2363,9 @@ class _Piece {
 
   /// Whether it is a search, and one that is under way.
   bool search, open;
+
+  /// Whether it is words on glass, and no button: it doesn't swell.
+  final bool words;
   bool _isField;
 
   // How high it is where it stands on its page, if it goes into other glass or comes out of it: what is on it shrinks and grows with it then.
@@ -1582,6 +2388,13 @@ class _Piece {
     center: Offset(x, at.center.dy),
     width: .22 * at.height,
     height: .22 * at.height,
+  );
+
+  // With Reduce Motion it is as large as at rest inside that beside it.
+  static Rect _over(double x, Rect at) => Rect.fromCenter(
+    center: Offset(x, at.center.dy),
+    width: at.height,
+    height: at.height,
   );
 
   double get there => _there.x;
@@ -1615,42 +2428,33 @@ class _Piece {
     height: _high * (1 + _grown),
   );
 
-  List<_Sign> _signsOf(_BarPieceState piece, Rect at, {required bool shown}) {
-    final box = piece.context.findRenderObject()! as RenderBox, all = <_Sign>[];
-    final keys = piece._signs.keys.toList()..sort();
-    for (final i in keys) {
-      final sign = piece._signs[i]!,
-          id = piece.widget.signs[i],
-          part = sign.context.findRenderObject();
-      if (id == null || part is! RenderBox || !part.hasSize) continue;
-      // What is hardly there is left where it is.
-      final there = _shownOf(part, box);
-      if (there < .02) continue;
-      final corner = MatrixUtils.transformPoint(
-            part.getTransformTo(box),
-            Offset.zero,
-          ),
-          filled = sign._filled;
-      if (filled == null) continue;
-      final paintings = sign.paintings,
-          picture = sign.picture(_dpr, at.topLeft + corner, filled.$1);
-      if (picture == null && sign.widget.end) continue;
+  List<_Sign> _signsOf(
+    _BarPieceState piece,
+    List<_Mark> marks,
+    Rect at, {
+    required bool shown,
+  }) {
+    final all = <_Sign>[];
+    for (final (:of, :id, :corner, :size, :filled, :blend, :there) in marks) {
+      final paintings = of.paintings,
+          picture = of.picture(_dpr, at.topLeft + corner, filled);
+      if (picture == null && of.widget.end) continue;
       all.add(
         _Sign(
-          sign,
+          of,
           paintings,
           at.topLeft + corner,
           picture?.$1,
           picture?.$2 ?? Offset.zero,
-          part.size,
-          filled.$1,
-          filled.$2,
+          size,
+          filled,
+          blend,
           id,
-          corner.dx + filled.$1.center.dx,
+          corner.dx + filled.center.dx,
           at.width,
-          end: sign.widget.end,
+          end: of.widget.end,
           fade: Fade(shown: shown),
-          press: Run()..put(sign.widget.shown.value),
+          press: Run()..put(of.widget.shown.value),
           there: there,
         ),
       );
@@ -1718,10 +2522,16 @@ class _Piece {
     return was != (_left.x, _right.x);
   }
 
-  /// It becomes [piece], [at] its [place] on the next page.
-  void become(_BarPieceState piece, Rect at, _Place place) {
+  /// It becomes [piece], [at] its [place] on the next page, or [here] on the page itself.
+  void become(
+    _BarPieceState piece,
+    Rect at,
+    _Place place, {
+    bool here = false,
+  }) {
+    _onPage = here;
     final now = still,
-        next = _signsOf(piece, at, shown: false),
+        next = _signsOf(piece, piece._marks(piece.widget), at, shown: false),
         old = [
           for (final sign in signs)
             (sign: sign, at: this.place(sign), size: scale(sign)),
@@ -1756,17 +2566,18 @@ class _Piece {
     search = piece.widget.search;
     open = piece.widget.open;
     slot = place;
-    _look = piece.widget.look;
     signs.addAll(next);
-    _go(piece, at);
+    _go(piece, at, piece.widget.look);
     final slides = turns && !field && place.$1 != BarEnd.foot;
     for (final sign in next) {
       if (slides) sign.start = _rtl ? sign.wide - sign.at : sign.at;
+      bool stays(_Sign was) => here
+          ? was.id.seems(sign.id) ||
+                was.of == sign.of && was.id.turnsInto(sign.id)
+          : was.id == sign.id;
       final was = turns
           ? null
-          : old
-                .where((o) => o.sign.id == sign.id && o.sign.fade.x > 0)
-                .firstOrNull;
+          : old.where((o) => stays(o.sign) && o.sign.fade.x > 0).firstOrNull;
       if (was == null) {
         _come(sign.fade, true, slides: slides);
         if (turns && !sign.end) {
@@ -1780,8 +2591,10 @@ class _Piece {
         continue;
       }
       sign
-        ..fade.put(shown: true)
+        ..fade.take(was.sign.fade)
         ..press.put(was.sign.press.x * was.sign.there);
+      // One that was on its way out comes back from there.
+      if (sign.fade.x < 1) _come(sign.fade, true);
       _keep(sign, was.at, was.size);
       old.remove(was);
       signs.remove(was.sign);
@@ -1825,32 +2638,48 @@ class _Piece {
     curve: Curves.decelerate,
   );
 
-  void _go(_BarPieceState? piece, Rect at) {
-    _waits = _wait;
+  void _go(_BarPieceState? piece, Rect at, GlassLook look) {
+    _waits = _onPage ? 0 : _wait;
     _group = piece;
     _from = still;
     _to = at;
-    final spring = _calm ? _calmSpring : _spring;
+    final spring = _calm
+        ? _calmSpring
+        : _onPage
+        ? _here
+        : _spring;
     _left.go(at.left, spring, null);
     _right.go(at.right, spring, null);
     _q
       ..put(0)
       ..go(1, spring, null);
+    if (look == _look) return;
+    // Half way back it goes back from there.
+    _tone
+      ..put(look == _was ? 1 - own : 0)
+      ..go(1, spring, null);
+    _was = _look;
+    _look = look;
   }
+
+  /// How much of its look it has by now: a colour comes and goes in step with its width, as Apple's.
+  double get own => _was == null ? 1 : _tone.x.clamp(0, 1);
 
   // Measured on Apple's: beside a field that becomes the next page's buttons it sets off so much later, and keeps apart from it for so long.
   static const _late = .06;
 
-  /// It goes into the glass beside it, at [x]: the next page has nothing in its place.
-  void merge(double x, {bool late = false}) {
+  /// It goes into the glass beside it, at [x], which will have that [look]: the next page has nothing in its place.
+  void merge(double x, GlassLook look, {bool late = false, bool here = false}) {
+    _onPage = here;
     final now = still,
         was = [
           for (final sign in signs)
             (sign: sign, at: place(sign), size: scale(sign)),
         ];
     _next = null;
-    _whole ??= now.height;
-    _go(null, _speck(x, _to));
+    if (!_calm) _whole ??= now.height;
+    _go(null, _calm ? _over(x, _to) : _speck(x, _to), look);
+    if (_calm) _show(false);
     if (late) _waits += _late;
     for (final (:sign, :at, :size) in was) {
       sign
@@ -1866,9 +2695,10 @@ class _Piece {
   static const _early = .046;
 
   /// The next page has nothing in its place, nor glass beside it.
-  void leave({bool early = false}) {
+  void leave({bool early = false, bool here = false}) {
+    _onPage = here;
     _next = null;
-    _waits = _wait - (early ? _early : 0);
+    _waits = here ? 0 : _wait - (early ? _early : 0);
     _group = null;
     alone = true;
     _show(false);
@@ -1893,6 +2723,18 @@ class _Piece {
       busy = true;
     }
     if (_waits <= 0) _motion?.fade();
+    if (_onPage && _group != null && _group!.mounted) {
+      // The page may move its bar meanwhile.
+      final at = _group!._page?._at(_group!), by = at?.topLeft ?? _to.topLeft;
+      if (by != _to.topLeft && at!.size == _to.size) {
+        final d = by - _to.topLeft;
+        _from = _from.shift(d);
+        _to = at;
+        _left.shift(d.dx);
+        _right.shift(d.dx);
+        busy = true;
+      }
+    }
     if (rides) {
       final at = _group?._page?._at(_group!);
       if (at != null && at != _to) {
@@ -1905,7 +2747,12 @@ class _Piece {
     for (final run in [_left, _right, _q]) {
       busy = run.step(on) || busy;
     }
-    _swell.step(on, alone || rides ? 0 : _q.v.abs());
+    if (_was != null) {
+      _tone.step(on) ? busy = true : _was = null;
+    }
+    // On one page a group that stays as it is does so.
+    final rests = alone || rides || _onPage && (words || _from == _to);
+    _swell.step(on, rests ? 0 : _q.v.abs());
     busy = _there.step(dt) || !_swell.still || busy;
     for (final sign in signs) {
       busy = sign.fade.step(dt) || busy;
@@ -2008,16 +2855,32 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
                 ),
               ),
             ),
-          for (final MapEntry(key: foot, value: joined)
-              in widget.flight._joined.entries)
-            ..._bar([
-              for (final piece in widget.flight._flown)
-                if ((piece.slot.$1 == BarEnd.foot) == foot && piece.there > 0)
-                  piece,
-            ], joined: joined),
+          Positioned.fill(child: _Groups(flight: widget.flight)),
         ],
       ),
     ),
+  );
+}
+
+// The groups of the [flight] at the [ends] of the bars, or at all of them.
+class _Groups extends StatelessWidget {
+  const _Groups({required this.flight, this.ends});
+
+  final BarFlight flight;
+  final Set<BarEnd>? ends;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      for (final MapEntry(key: foot, value: joined) in flight._joined.entries)
+        ..._bar([
+          for (final piece in flight._flown)
+            if ((piece.slot.$1 == BarEnd.foot) == foot &&
+                (ends?.contains(piece.slot.$1) ?? true) &&
+                piece.there > 0)
+              piece,
+        ], joined: joined),
+    ],
   );
 
   // The groups of one bar. Those that are all there flow together where they come close.
@@ -2050,13 +2913,17 @@ class _FlyingState extends State<_Flying> with SingleTickerProviderStateMixin {
     key: ObjectKey(piece),
     rect: piece.rect,
     child: Listener(
-      onPointerDown: (_) => widget.flight._fingers++,
-      onPointerUp: (_) => widget.flight._fingers--,
-      onPointerCancel: (_) => widget.flight._fingers--,
+      onPointerDown: (_) => flight._fingers++,
+      onPointerUp: (_) => flight._fingers--,
+      onPointerCancel: (_) => flight._fingers--,
       child: GestureDetector(
         onTapUp: (tap) => piece.press(tap.localPosition.dx),
         child: GlassPane(
           look: piece._look,
+          from: switch (piece._was) {
+            final was? => (look: was, share: piece.own),
+            null => null,
+          },
           shape: const GlassShape.capsule(),
           dpr: piece._dpr,
           motion: piece._motion,

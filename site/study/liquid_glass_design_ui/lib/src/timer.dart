@@ -128,7 +128,7 @@ class _Playing extends StatelessWidget {
           children: [
             Expanded(
               child: RawButton(
-                onPressed: shown == null ? null : () => _openTimer(context),
+                onPressed: shown == null ? null : () => _openTimer(context, from: key),
                 semanticLabel: [
                   if (active) w.runningTimer else w.stoppedTimer,
                   if (shown != null) w.text(shown.title) else w.noTimerTasks,
@@ -225,9 +225,10 @@ class _BarKey extends StatelessWidget {
   }
 }
 
-/// The timer by itself on a sheet, as Music opens what plays.
-void _openTimer(BuildContext context) => _raise<void>(
+/// The timer by itself on a sheet, as Music opens what plays: on a phone it grows out of the glass over the tabs, whose key is [from].
+void _openTimer(BuildContext context, {Key? from}) => _raise<void>(
   context,
+  from: from,
   title: context.host.timer.task == null ? context.host.w.stoppedTimer : context.host.w.runningTimer,
   builder: (_) => const [Padding(padding: EdgeInsets.symmetric(horizontal: 4, vertical: 12), child: _Timer(large: true))],
 );

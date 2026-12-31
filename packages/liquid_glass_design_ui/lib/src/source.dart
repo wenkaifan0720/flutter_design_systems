@@ -13,6 +13,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart' show OneFrame;
 import 'ring.dart' show GlassFocusRing;
+import 'stay_route.dart';
 
 /// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key], and a menu that `showGlassMenu` opens from it.
 ///
@@ -60,6 +61,21 @@ class _Source extends SingleChildRenderObjectWidget {
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderSource).shape = shape;
+}
+
+/// What has the key [of] stands on [child], which is glass, and is found as that: a page that names it grows out of the glass.
+class SourceUnder extends StatelessWidget {
+  /// Finds [child] by [of].
+  const SourceUnder({super.key, required this.of, required this.child});
+
+  /// The key of what stands on it.
+  final Key? of;
+
+  /// The glass.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
 }
 
 /// Marks words or a sign without glass, a plain button's, that a menu can come out of. Nothing finds it by a key.
@@ -190,8 +206,8 @@ SourceBox? _loneUnder(RenderObject? box) {
   return all.length == 1 && all.single.hasSize ? all.single : null;
 }
 
-/// See [sourceOf]: the piece, and whether it is a button in a bar.
-typedef Source = ({SourceBox box, bool bar});
+/// See [sourceOf]: the piece, whether it is a button in a bar, and whether it is the glass over a tab bar.
+typedef Source = ({SourceBox box, bool bar, bool over});
 
 /// What a menu that is asked for from a widget comes out of, by the [asker] that it lays out: the glass, the marked card or the plain button in
 /// it, where nothing else is. Null for a row with a button in it, say, which isn't what was pressed.
@@ -219,12 +235,13 @@ SourceBox? sourceIsAll(RenderObject asker) {
 /// The piece of the page with this [key] on the page of [context], as far as it can be seen: null where there is none, or where it has been
 /// scrolled away or lies on a tab that isn't shown. A key may be on several pages, but on one page only once.
 Source? sourceOf(Key key, BuildContext context) {
-  final overlay = overlayOver(context).context;
-  return sourceIn(
-    key,
-    ModalRoute.of(context)?.subtreeContext ?? overlay,
-    overlay.findRenderObject()!,
-  );
+  final overlay = overlayOver(context).context,
+      page = switch (ModalRoute.of(context)) {
+        // A part that a function brought up has a page of its own, with nothing on it.
+        final StayRoute<dynamic> stay => stay.under,
+        final route => route?.subtreeContext,
+      };
+  return sourceIn(key, page ?? overlay, overlay.findRenderObject()!);
 }
 
 /// The same on the page that [page] is of, as far as [over] shows it.
@@ -233,10 +250,18 @@ Source? sourceIn(Key key, BuildContext page, RenderObject over) {
   void visit(Element element) {
     // A page under another one, of a navigator within this page.
     if (element.widget case TickerMode(enabled: false)) return;
-    if (element.widget.key != key) return element.visitChildren(visit);
+    final its = switch (element.widget) {
+      SourceUnder(:final of) => of,
+      Widget(key: final its) => its,
+    };
+    if (its != key) return element.visitChildren(visit);
     final box = _loneUnder(element.findRenderObject());
     if (box != null && _seen(box, over)) {
-      found.add((box: box, bar: liesInGlassBar(element)));
+      found.add((
+        box: box,
+        bar: liesInGlassBar(element),
+        over: element.widget is SourceUnder,
+      ));
     }
   }
 

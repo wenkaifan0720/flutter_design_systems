@@ -247,12 +247,19 @@ class _Piece {
   GlassPose? posed;
 
   /// Where it lies untouched.
-  Rect get calm {
+  Rect get calm => _untouched(now);
+
+  /// Where it lies at rest, untouched. How far apart two pieces rest is told by this: under a finger one grows, and let go it springs back
+  /// past its size, which carries it no nearer to the other and no further away.
+  late final Rect still = _untouched(rest);
+
+  // [box] without what a finger makes of it.
+  Rect _untouched(Rect box) {
     final s = layer.pose;
     return Rect.fromCenter(
-      center: now.center - s.shift * scale,
-      width: now.width / s.scaleX,
-      height: now.height / s.scaleY,
+      center: box.center - s.shift * scale,
+      width: box.width / s.scaleX,
+      height: box.height / s.scaleY,
     );
   }
 
@@ -308,18 +315,21 @@ class _Piece {
           (handed ? 1 : now.shortestSide / rest.shortestSide);
     }
     final near = guests.where(
-      (g) => 3 * g.rest.width * g.rest.height >= rest.width * rest.height,
+      (g) => 3 * g.still.width * g.still.height >= still.width * still.height,
     );
     return near.fold(0, (most, g) => math.max(most, g.presence!.soft));
   }
 
-  /// Between the outlines of two pieces; negative where they overlap.
+  /// Between the outlines of two pieces, or [atRest] where they lie untouched ([still]); negative where they overlap.
   double gap(_Piece o, {bool atRest = false}) {
-    final a = atRest ? rest : now,
-        b = atRest ? o.rest : o.now,
+    final a = atRest ? still : now,
+        b = atRest ? o.still : o.now,
         d = a.center - b.center;
-    final ra = math.min(radius, a.shortestSide / 2),
-        rb = math.min(o.radius, b.shortestSide / 2);
+    double round(_Piece p, Rect box) => math.min(
+      atRest ? p.layer.laws.radius * p.scale : p.radius,
+      box.shortestSide / 2,
+    );
+    final ra = round(this, a), rb = round(o, b);
     final x = d.dx.abs() - (a.width + b.width) / 2 + ra + rb,
         y = d.dy.abs() - (a.height + b.height) / 2 + ra + rb;
     return Offset(math.max(x, 0), math.max(y, 0)).distance - ra - rb;
