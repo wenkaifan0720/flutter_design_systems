@@ -38,6 +38,8 @@
 - A progress circle, a progress bar without a value, a skeleton and a pixel loader rest while they are out of sight,
   which saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are
   where they would be.
+- A screen reader says on the text field of a `SpectrumComboBox` or a `SpectrumTagInput` whether its list is open.
+- A screen reader says whether a `SpectrumMenu` or a `SpectrumPopover` is open, on the button that opens it.
 
 ## 1.2.0
 

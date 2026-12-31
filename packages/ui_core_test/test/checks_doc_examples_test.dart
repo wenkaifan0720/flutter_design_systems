@@ -30,6 +30,7 @@ import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 import 'package:ui_core_test/no_english_left.dart';
+import 'package:ui_core_test/open_closed.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
@@ -1194,6 +1195,29 @@ void _escape() {
   );
 }
 
+/// The open_closed library's example.
+void _openAndClosed() {
+  testOpenAndClosed(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
+  testFieldOpenAndClosed(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a combobox': () => PlannerCombobox(
+        options: const ['Hall', 'Garden'],
+        onSelected: (_) {},
+      ),
+    },
+  );
+}
+
 /// A button with a menu.
 class PlannerMenu extends StatelessWidget {
   /// A menu.
@@ -2196,6 +2220,7 @@ void main() {
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
     expect(_escape, isNotNull);
+    expect(_openAndClosed, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_sliderKeys, isNotNull);

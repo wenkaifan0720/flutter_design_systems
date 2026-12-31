@@ -868,6 +868,13 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
+  'RawOpener': (context) => RawOpener(
+    isOpen: false,
+    child: RawButton(
+      onPressed: () {},
+      builder: (context, states, _) => const Text('Filters'),
+    ),
+  ),
   'RawSpacing': (context) {
     const app = Text('App');
     return const RawSpacingScope(spacing: RawSpacing(grid: 2), child: app);

@@ -484,7 +484,10 @@ class ComicPressable extends StatelessWidget {
       semanticSelected: selected,
       checked: toggled ?? checked,
       mixed: _buttonRole == RawButtonRole.checkbox && mixed,
-      expanded: expanded,
+      // The press is wrapped here, so its popover doesn't know it again.
+      expanded:
+          expanded ??
+          (live ? RawOpener.maybeOf(context, onPressed: tap) : null),
       excludeSemantics: semanticLabel != null,
       enableFeedback: false,
       mouseCursor: switch (look) {

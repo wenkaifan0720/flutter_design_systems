@@ -14,6 +14,7 @@ import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
 import 'internal/key_owner.dart';
 import 'internal/list_going.dart';
+import 'internal/list_open.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
@@ -826,13 +827,16 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
               controller,
               ValueListenableBuilder<bool>(
                 valueListenable: _keys.opened,
-                builder: (context, open, _) => widget.fieldBuilder(
-                  context,
-                  RawComboboxField(
-                    controller: controller,
-                    focusNode: focusNode,
-                    submit: () => _submit(onSubmitted),
-                    isOpen: open,
+                builder: (context, open, _) => ListOpen(
+                  open: open,
+                  child: widget.fieldBuilder(
+                    context,
+                    RawComboboxField(
+                      controller: controller,
+                      focusNode: focusNode,
+                      submit: () => _submit(onSubmitted),
+                      isOpen: open,
+                    ),
                   ),
                 ),
               ),

@@ -17,6 +17,7 @@ import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/key_owner.dart';
+import 'internal/list_open.dart';
 import 'internal/mentions_scope.dart';
 import 'internal/one_line_keys.dart';
 import 'internal/page_scrolls.dart';
@@ -2371,6 +2372,9 @@ class _RawTextFieldState extends State<RawTextField>
       semanticsMaxValueLength = null;
     }
 
+    // Whether the list of a combobox or a tag input round the field is open.
+    final listOpen = _isEnabled ? ListOpen.unsaid(context) : null;
+
     // The field's node: what it holds and the actions a screen reader (or a
     // click on the web with semantics on) takes. With a builder it is the
     // editable's, inside the frame the builder lays out, so a frame that names
@@ -2381,6 +2385,7 @@ class _RawTextFieldState extends State<RawTextField>
       animation: controller,
       builder: (context, child) => Semantics(
         enabled: _isEnabled,
+        expanded: listOpen,
         // Said as the field's name while the field is empty, as a
         // TextField's hint is.
         label: controller.value.text.isEmpty ? widget.hintText : null,

@@ -301,23 +301,26 @@ class _CalendarButton extends StatelessWidget {
         gap: CivicSpacing.s8,
       ),
       anchorBuilder: (context, anchor) => around(
-        () => joined
-            ? CivicIconButton(
-                icon: const CivicGlyph(RawGlyph.calendar),
-                semanticLabel: label,
-                tooltip: label,
-                // The well's edge frames it, in the error colour too.
-                style: const CivicStyle(
-                  side: WidgetStatePropertyAll(BorderSide.none),
+        () => RawOpener(
+          isOpen: anchor.isOpen,
+          child: joined
+              ? CivicIconButton(
+                  icon: const CivicGlyph(RawGlyph.calendar),
+                  semanticLabel: label,
+                  tooltip: label,
+                  // The well's edge frames it, in the error colour too.
+                  style: const CivicStyle(
+                    side: WidgetStatePropertyAll(BorderSide.none),
+                  ),
+                  onPressed: enabled ? anchor.toggle : null,
+                )
+              : CivicButton.secondary(
+                  onPressed: enabled ? anchor.toggle : null,
+                  icon: const CivicGlyph(RawGlyph.calendar),
+                  expand: false,
+                  child: Text(label),
                 ),
-                onPressed: enabled ? anchor.toggle : null,
-              )
-            : CivicButton.secondary(
-                onPressed: enabled ? anchor.toggle : null,
-                icon: const CivicGlyph(RawGlyph.calendar),
-                expand: false,
-                child: Text(label),
-              ),
+        ),
       ),
       overlayBuilder: (context, info) => FadeTransition(
         opacity: info.animation,

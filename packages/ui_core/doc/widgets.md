@@ -15,6 +15,7 @@ value that is dragged or changed with the keyboard.
 | Combobox | `RawCombobox` | `RawAutocomplete` |
 | Select (one of fixed options, in a popover, a sheet or a wheel) | `RawSelect`, `RawSelectPresentation`, `RawSelectOpenPlace` | `DropdownMenu`, `DropdownButton` |
 | Opening a select of your own from the keyboard (arrows, letters, Alt with an arrow) | `RawSelectKeys` | (none) |
+| A button that says whether what it opens is open | `RawOpener` | (none) |
 | Command palette | `RawCommandPalette`, `showRawCommandPalette` | |
 | Data table | `RawDataTable`, `RawDataTableController` | `DataTable` |
 | Disclosure and accordion | `RawDisclosure`, `RawAccordion` | `ExpansionTile`, `ExpansionPanelList` |

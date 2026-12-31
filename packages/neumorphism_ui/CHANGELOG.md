@@ -50,6 +50,8 @@
   3.24.0.
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
+- For a screen reader the button of a `NeumorphicPopover` says itself whether the popover is open, not an element
+  without a name round it.
 
 ## 5.11.0
 

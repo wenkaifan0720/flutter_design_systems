@@ -23,6 +23,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/anchor_open.dart';
 import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
 import 'internal/field_menu_keys.dart';
@@ -510,6 +511,50 @@ class RawButton extends StatefulWidget {
       ..add(
         DiagnosticsProperty<RawPressReach>('reach', reach, defaultValue: null),
       );
+  }
+}
+
+/// Tells the button in [child] whether what it opens is open, for a screen
+/// reader. It is for a button of a design system that has no parameter for it.
+///
+/// ```dart
+/// RawOpener(
+///   isOpen: false,
+///   child: RawButton(
+///     onPressed: () {},
+///     builder: (context, states, _) => const Text('Filters'),
+///   ),
+/// )
+/// ```
+///
+/// The button that opens a `RawPopover` needs none, when its
+/// [RawButton.onPressed] is the popover's `RawOverlayAnchor.toggle`.
+///
+/// A [RawButton] with an [RawButton.expanded] of its own keeps that. One without
+/// an [RawButton.onPressed], or inside another button, says nothing.
+///
+/// {@category Controls}
+class RawOpener extends InheritedWidget {
+  /// Tells the button in [child] whether what it opens is open.
+  const RawOpener({required this.isOpen, required super.child, super.key});
+
+  /// Whether what the button opens is open; null when it opens nothing.
+  final bool? isOpen;
+
+  /// Whether what a button at [context] opens is open, for a button of your own
+  /// that isn't a [RawButton]; null when it opens nothing. With [onPressed] also
+  /// for the button that opens a `RawPopover`.
+  static bool? maybeOf(BuildContext context, {VoidCallback? onPressed}) =>
+      context.dependOnInheritedWidgetOfExactType<RawOpener>()?.isOpen ??
+      AnchorOpen.openedBy(context, onPressed);
+
+  @override
+  bool updateShouldNotify(RawOpener oldWidget) => isOpen != oldWidget.isOpen;
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<bool>('isOpen', isOpen));
   }
 }
 
@@ -1009,9 +1054,14 @@ class RawButtonState extends State<RawButton> {
     }
     // A button in this one is no destination.
     if (tab != null) face = NavigationTab(details: null, child: face);
+    final opener = context.dependOnInheritedWidgetOfExactType<RawOpener>();
+    if (opener != null) face = RawOpener(isOpen: null, child: face);
     final reach = _reach = widget.reach ?? RawPressReach.of(context);
     // Disabled, it takes no press, as an InkWell with no onTap takes none.
     final taps = widget.onPressed != null && enabled;
+    final expanded =
+        widget.expanded ??
+        (taps ? RawOpener.maybeOf(context, onPressed: widget.onPressed) : null);
     Widget node = reach == RawPressReach.fallback
         ? GestureDetector(
             behavior: HitTestBehavior.opaque,
@@ -1121,10 +1171,10 @@ class RawButtonState extends State<RawButton> {
                 ? widget.toggled
                 : widget.checked ?? false)
           : null,
-      expanded: widget.expanded,
+      expanded: expanded,
       // TalkBack says whether it is open only where it can also change that.
-      onExpand: taps && widget.expanded == false ? _press : null,
-      onCollapse: taps && widget.expanded == true ? _press : null,
+      onExpand: taps && expanded == false ? _press : null,
+      onCollapse: taps && expanded == true ? _press : null,
       inMutuallyExclusiveGroup: role == RawButtonRole.radio ? true : null,
       enabled: enabled,
       validationResult: widget.isError

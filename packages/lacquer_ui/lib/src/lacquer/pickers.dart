@@ -1155,12 +1155,15 @@ class LacquerDateTimePicker extends StatelessWidget {
             style: style,
             enabled: enabled,
             error: errorText != null,
-            trailing: (size) => LacquerIconButton(
-              onPressed: enabled ? anchor.toggle : null,
-              semanticLabel: words.datePickerHelpText,
-              selected: anchor.isOpen,
-              style: LacquerStyle(iconSize: WidgetStatePropertyAll(size)),
-              icon: lacquerGlyph(context, RawGlyph.calendar),
+            trailing: (size) => RawOpener(
+              isOpen: anchor.isOpen,
+              child: LacquerIconButton(
+                onPressed: enabled ? anchor.toggle : null,
+                semanticLabel: words.datePickerHelpText,
+                selected: anchor.isOpen,
+                style: LacquerStyle(iconSize: WidgetStatePropertyAll(size)),
+                icon: lacquerGlyph(context, RawGlyph.calendar),
+              ),
             ),
           );
           return RawDateTimeField(

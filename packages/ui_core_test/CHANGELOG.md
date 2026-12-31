@@ -61,6 +61,9 @@
 - `loops_rest.dart` with `testLoopsRest` checks that a spinner, a progress bar without a value and a skeleton ask for no
   frames while they are scrolled away, in a tab that doesn't show or on a page under another, and that they are where
   they would be when they come back.
+- `open_closed.dart` with `testOpenAndClosed` checks that a button that opens something, such as a select or a date
+  field, says for a screen reader whether that is open, and `testFieldOpenAndClosed` the same of the text field of a
+  combobox or a tag input. They need ui_core 3.24.0.
 
 ### Changed
 
@@ -78,6 +81,7 @@
 - `testTooltip` also checks that a tooltip stays while the mouse is on it, that Escape closes it, and that a button
   under it gets its click and shows its own tooltip. If that fails, set `ignorePointer` on the `RawTooltip` in a
   `RawTooltipPlacement`. It needs ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 
