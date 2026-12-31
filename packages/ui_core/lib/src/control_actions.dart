@@ -50,7 +50,8 @@ class RawControlActions extends StatelessWidget {
   /// Android says it.
   final String? onLongPressHint;
 
-  /// What else can be done, by name.
+  /// What else can be done, by name. [CustomSemanticsAction] is in
+  /// `package:flutter/semantics.dart`.
   final Map<CustomSemanticsAction, VoidCallback> actions;
 
   /// What the control is in. With another [RawControlActions] in it the control
