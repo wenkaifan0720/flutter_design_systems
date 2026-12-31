@@ -1,4 +1,4 @@
-/// The keys that scroll a page.
+/// Scrolling a page with the keyboard.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -31,11 +31,11 @@ import 'motion.dart';
 ///
 /// {@category Overlays & routes}
 class RawPageKeys extends StatefulWidget {
-  /// Scrolls the page in [child] with the keys.
+  /// Scrolls the page in [child] with the keyboard.
   const RawPageKeys({super.key, this.enabled = true, required this.child});
 
-  /// Whether the keys scroll the page. False turns it off for every page in
-  /// [child].
+  /// Whether the keyboard scrolls the page. False turns it off for every page
+  /// in [child].
   final bool enabled;
 
   /// The page.

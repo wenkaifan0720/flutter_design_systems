@@ -21,7 +21,7 @@
   that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
 - `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
   scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
-  the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  those that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
   `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
   did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed

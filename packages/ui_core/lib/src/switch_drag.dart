@@ -73,6 +73,12 @@ class RawSwitchDrag extends StatefulWidget {
       ..add(DoubleProperty('travel', travel, defaultValue: null))
       ..add(
         FlagProperty('enabled', value: onChanged != null, ifFalse: 'disabled'),
+      )
+      ..add(ObjectFlagProperty<ValueChanged<bool>?>.has('onChanged', onChanged))
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, RawSwitchThumb thumb)
+        >.has('builder', builder),
       );
   }
 }
