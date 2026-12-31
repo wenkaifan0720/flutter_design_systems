@@ -283,6 +283,10 @@ class _WalksPageState extends State<WalksPage> {
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
   `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar. The app's page colour is under
   it; one in another colour, as the grey under grouped lists, has the `pageColor:` of its `GlassPageRoute`.
+- A long menu is in groups: `GlassMenuItem.heading` over each, which brings the line that sets it apart, and at the top the two to four
+  acts it is opened for most, side by side in `GlassMenuItem.icons`, each with an `icon:` and a `label:`. A check that one may want to
+  try out, or one of several to set at once, has `closeOnActivate: false`: the menu stays open and shows the new `checked:`. A menu
+  from `showGlassMenu` needs an `itemBuilder:` for that, in place of `items:`.
 - A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
   there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
 
@@ -381,6 +385,7 @@ Each rule has a way to check it.
 - showGlassSheet: Brings a sheet up from code and hands back its answer.
 - GlassSheet: What rises from the foot of a phone, and stands in the middle of a computer's window.
 - showGlassMenu: Opens a menu out of the widget that asks, as from a row's own key.
+- GlassMenuItem: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side.
 - GlassToastAnchor: The button a toast comes out of.
 - GlassContextMenu: Commands on a right click or a long press.
 - GlassDraggable: A thing a finger holds and carries off, by itself or out of its GlassContextMenu.
