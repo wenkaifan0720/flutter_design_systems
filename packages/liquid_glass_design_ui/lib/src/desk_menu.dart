@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart'
     show
@@ -171,6 +171,57 @@ class _Level {
   bool canPoint(int i) =>
       items[i].label != null &&
       (items[i].onPressed != null || (items[i].items?.isNotEmpty ?? false));
+}
+
+/// The press that asks for a context menu on a Mac: the right button's, or the left one's with Control. AppKit opens the menu as it comes down,
+/// other systems as it is let go. It is this one's alone, so that nothing under it hears a click.
+class MenuPress extends OneSequenceGestureRecognizer {
+  /// Creates it.
+  MenuPress() : super(supportedDevices: const {PointerDeviceKind.mouse});
+
+  /// Down, at a place on the screen.
+  ValueChanged<Offset>? onPress;
+
+  /// Let go; true when the pointer went further than a step first.
+  ValueChanged<bool>? onUp;
+
+  Offset _from = Offset.zero;
+  bool _moved = false;
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      defaultTargetPlatform == TargetPlatform.macOS &&
+      (event.buttons == kSecondaryButton ||
+          event.buttons == kPrimaryButton &&
+              HardwareKeyboard.instance.isControlPressed) &&
+      super.isPointerAllowed(event);
+
+  @override
+  void addAllowedPointer(PointerDownEvent event) {
+    super.addAllowedPointer(event);
+    _from = event.position;
+    _moved = false;
+    resolve(GestureDisposition.accepted);
+  }
+
+  @override
+  void acceptGesture(int pointer) => onPress?.call(_from);
+
+  @override
+  void rejectGesture(int pointer) => stopTrackingPointer(pointer);
+
+  @override
+  void handleEvent(PointerEvent event) {
+    if ((event.position - _from).distance > 4) _moved = true;
+    if (event is PointerUpEvent) onUp?.call(_moved);
+    stopTrackingIfPointerNoLongerDown(event);
+  }
+
+  @override
+  void didStopTrackingLastPointer(int pointer) {}
+
+  @override
+  String get debugDescription => 'menu press';
 }
 
 /// The press of a button that opened a desktop's menu, while it is down: the menu chooses the row it lets go on, as a Mac's pop-up does

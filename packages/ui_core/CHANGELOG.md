@@ -70,6 +70,8 @@
 
 ### Fixed
 
+- On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was
+  under it, or put the caret there.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a

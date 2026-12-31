@@ -67,7 +67,8 @@ import 'squircle.dart';
 /// On macOS, Windows and Linux a mouse, a trackpad, the keyboard and a screen reader get a desktop's menu instead, as a Mac draws it: at the
 /// pointer (or under [child] from the keys), nothing lifted, rows 24 high in 13-point words, a check column for [GlassMenuItem.checked], a
 /// shortcut column for [GlassMenuItem.shortcut], the row under the pointer or the arrows in an accent capsule, typed letters going to a
-/// row, and submenus beside their row on hover. A finger or a pen gets the menu above, everywhere.
+/// row, and submenus beside their row on hover. On a Mac it opens as the right button comes down, or the left one with Control, and a row the
+/// button is let go on is chosen. A finger or a pen gets the menu above, everywhere.
 ///
 /// The menu is 250 wide, its rows 42 high, 21 between groups, its labels 17 points; at the accessibility sizes it is as wide as the screen
 /// allows and has no icons. It stands under a [child] near the middle of the screen, under its trailing side when [child] is
@@ -244,6 +245,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   DeskAnchor? _deskAt;
   Color? _ground;
   FocusNode? _before; // what had the keyboard as a Mac's menu opened
+  final _opener = DeskHeld(); // the press that opened it, while it is down
   // Where it was in the page when it was lifted, and where that place is now.
   Rect _rest = Rect.zero, _home = Rect.zero;
 
@@ -281,6 +283,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _hold.dispose();
     _shown.dispose();
     _inside.dispose();
+    _opener.dispose();
     super.dispose();
   }
 
@@ -597,6 +600,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           brightness: widget.brightness,
           label: widget.semanticLabel,
           keys: _keys,
+          held: _opener,
         ),
       );
     }
@@ -801,6 +805,21 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             child: region,
           ),
         );
+        if (enabled && deskMenuFor(context, PointerDeviceKind.mouse)) {
+          region = RawGestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            gestures: {
+              MenuPress: GestureRecognizerFactoryWithHandlers<MenuPress>(
+                MenuPress.new,
+                (r) => r
+                  ..onPress = ((at) => _openDesk(at: at))
+                  ..onUp = (moved) => _opener.lift(moved: moved),
+              ),
+            },
+            child: region,
+          );
+        }
         region = Focus(
           canRequestFocus: false,
           skipTraversal: true,
