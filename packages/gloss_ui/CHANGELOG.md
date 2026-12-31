@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Fixed
+
+- The menu of a `GlossSplitButton` opens and closes with the movement of a `GlossMenu`. It opened at once, and stood
+  there for a quarter of a second when you closed it.
+
 ## 5.9.0
 
 ### Added
