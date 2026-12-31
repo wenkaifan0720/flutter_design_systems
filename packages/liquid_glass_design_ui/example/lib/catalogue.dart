@@ -445,6 +445,9 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
     DateTime(2026, 7, 9),
     DateTime(2026, 7, 14),
   );
+  Set<DateTime> _shifts = {
+    for (final day in [7, 8, 11, 17]) DateTime(2026, 7, day),
+  };
 
   // Overlays: the tour.
   int? _step;
@@ -3529,6 +3532,23 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
               ),
             ),
             off: 'range',
+          ),
+          _Tile(
+            'Calendar for several days',
+            'Each tap chooses a day more, or lets a chosen one go.',
+            (photo) => _card(
+              look,
+              GlassCalendar.multiple(
+                days: _shifts,
+                firstDate: DateTime(2026),
+                lastDate: DateTime(2028, 12, 31),
+                onDaysChanged: _offs.contains('days')
+                    ? null
+                    : (days) => setState(() => _shifts = days),
+                brightness: b,
+              ),
+            ),
+            off: 'days',
           ),
           _Tile(
             'Wheel picker',

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/gestures.dart'
     show
         DragStartBehavior,
@@ -212,10 +213,12 @@ class GlassCalendar extends StatefulWidget {
     this.alwaysUse24HourFormat,
     this.brightness,
   }) : _popover = false,
-       _isRange = false,
+       _mode = RawCalendarMode.single,
        range = null,
        namedRanges = const [],
-       onRangeChanged = null;
+       onRangeChanged = null,
+       days = const {},
+       onDaysChanged = null;
 
   /// Creates a calendar to choose a stretch of days in: the first tap its first day, the next its last (or, before the first, a new first
   /// day); [range] chosen, its end null while only its first day is.
@@ -257,7 +260,43 @@ class GlassCalendar extends StatefulWidget {
   }) : value = range?.start ?? firstDate,
        onChanged = onRangeChanged == null ? null : _ignore,
        _popover = false,
-       _isRange = true,
+       _mode = RawCalendarMode.range,
+       days = const {},
+       onDaysChanged = null,
+       showTime = false,
+       timeLabel = null,
+       alwaysUse24HourFormat = null;
+
+  /// Creates a calendar to choose several single days in: a tap chooses a day, another one on it lets it go. It opens on the month of the first of
+  /// [days], or on today's where none is chosen.
+  ///
+  /// Each day has a disc of its own, also beside another, as in SwiftUI's MultiDatePicker. For days that belong together take
+  /// [GlassCalendar.range].
+  ///
+  /// ```dart
+  /// GlassCalendar.multiple(
+  ///   days: shifts,
+  ///   onDaysChanged: (next) => setState(() => shifts = next),
+  ///   firstDate: DateTime(2026),
+  ///   lastDate: DateTime(2027, 12, 31),
+  /// )
+  /// ```
+  GlassCalendar.multiple({
+    super.key,
+    required this.days,
+    required this.onDaysChanged,
+    required this.firstDate,
+    required this.lastDate,
+    this.currentDate,
+    this.selectableDayPredicate,
+    this.brightness,
+  }) : value = firstDate,
+       onChanged = onDaysChanged == null ? null : _ignore,
+       _popover = false,
+       _mode = RawCalendarMode.multiple,
+       range = null,
+       namedRanges = const [],
+       onRangeChanged = null,
        showTime = false,
        timeLabel = null,
        alwaysUse24HourFormat = null;
@@ -274,10 +313,12 @@ class GlassCalendar extends StatefulWidget {
     this.selectableDayPredicate,
     this.brightness,
   }) : _popover = true,
-       _isRange = false,
+       _mode = RawCalendarMode.single,
        range = null,
        namedRanges = const [],
        onRangeChanged = null,
+       days = const {},
+       onDaysChanged = null,
        showTime = false,
        timeLabel = null,
        alwaysUse24HourFormat = null;
@@ -298,8 +339,16 @@ class GlassCalendar extends StatefulWidget {
   /// scrolls. None by default.
   final List<RawNamedDateRange> namedRanges;
 
-  final bool _isRange;
-  bool get _ranged => _isRange;
+  /// The chosen days ([GlassCalendar.multiple]). Their times don't matter.
+  final Set<DateTime> days;
+
+  /// Called with all the chosen days once a tap or a key chose one or let one go ([GlassCalendar.multiple]); null: it can't be used.
+  final ValueChanged<Set<DateTime>>? onDaysChanged;
+
+  final RawCalendarMode _mode;
+  bool get _ranged => _mode == RawCalendarMode.range;
+  bool get _several => _mode == RawCalendarMode.multiple;
+  bool get _single => _mode == RawCalendarMode.single;
 
   /// Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
   final ValueChanged<DateTime>? onChanged;
@@ -310,7 +359,7 @@ class GlassCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Today, its number in the accent colour on a faint disc of it; null: the device's today.
+  /// Today, its number in the accent colour, on a faint disc of it unless several days can be chosen; null: the device's today.
   final DateTime? currentDate;
 
   /// Which days can be chosen, beside the bounds; null for all.
@@ -475,18 +524,18 @@ class _GlassCalendarState extends State<GlassCalendar>
 
   // The calendar's own model, open on [at] where it is given, or a [still] copy of the month that pages out.
   RawCalendarController _controller({DateTime? at, bool still = false}) {
-    final ranged = widget._ranged;
     final days = RawCalendarController(
       firstDate: widget.firstDate,
       lastDate: widget.lastDate,
-      mode: ranged ? RawCalendarMode.range : RawCalendarMode.single,
+      mode: widget._mode,
       initialMonth: at,
       selectedRange: still ? _days.selectedRange : widget.range,
       selectedDate: still
           ? _days.selectedDate
-          : ranged
-          ? null
-          : widget.value,
+          : widget._single
+          ? widget.value
+          : null,
+      selectedDates: still ? _days.selectedDates : widget.days,
       currentDate: widget.currentDate,
       // A calendar that can't be used takes no day: a tap or a key must not move its choice.
       selectable: widget.onChanged == null
@@ -541,7 +590,7 @@ class _GlassCalendarState extends State<GlassCalendar>
     super.didUpdateWidget(old);
     // The app chose another day itself.
     final chosen =
-        !widget._ranged &&
+        widget._single &&
         !_sameDay(old.value, widget.value) &&
         !_sameDay(_days.selectedDate, widget.value);
     if (old.firstDate != widget.firstDate ||
@@ -549,7 +598,12 @@ class _GlassCalendarState extends State<GlassCalendar>
         old.currentDate != widget.currentDate ||
         old.selectableDayPredicate != widget.selectableDayPredicate ||
         (old.onChanged == null) != (widget.onChanged == null) ||
-        widget._ranged && widget.range != _days.selectedRange) {
+        widget._ranged && widget.range != _days.selectedRange ||
+        widget._several &&
+            !setEquals({
+              for (final day in widget.days)
+                DateTime(day.year, day.month, day.day),
+            }, _days.selectedDates.toSet())) {
       // A predicate written in place is another one each time the app builds: the month stays, and the keyboard on its day.
       final at = chosen ? widget.value : _days.focusedDay;
       _days.dispose();
@@ -572,19 +626,23 @@ class _GlassCalendarState extends State<GlassCalendar>
     super.dispose();
   }
 
-  void _chose(DateTime day) => widget._ranged
-      ? widget.onRangeChanged?.call(_days.selectedRange!)
-      : widget.onChanged?.call(
-          widget.showTime
-              ? DateTime(
-                  day.year,
-                  day.month,
-                  day.day,
-                  widget.value.hour,
-                  widget.value.minute,
-                )
-              : day,
-        );
+  void _chose(DateTime day) => switch (widget._mode) {
+    RawCalendarMode.range => widget.onRangeChanged?.call(_days.selectedRange!),
+    RawCalendarMode.multiple => widget.onDaysChanged?.call(
+      _days.selectedDates.toSet(),
+    ),
+    RawCalendarMode.single => widget.onChanged?.call(
+      widget.showTime
+          ? DateTime(
+              day.year,
+              day.month,
+              day.day,
+              widget.value.hour,
+              widget.value.minute,
+            )
+          : day,
+    ),
+  };
 
   void _toggle() {
     setState(() => _wheels = !_wheels);
@@ -1059,19 +1117,22 @@ class _GlassCalendarState extends State<GlassCalendar>
             weekdayBuilder: (context, w, label) => const SizedBox.shrink(),
             dayBuilder: (context, day, states) {
               final ranged = widget._ranged,
+                  several = widget._several,
                   last = day.isRangeEnd || day.isPreviewEnd;
               final chosen = ranged ? day.isRangeStart || last : day.selected,
                   today = day.isToday && on;
               // Today: its number in the accent colour on a faint disc of it, the number's weight the other days'; chosen, on a disc of the
               // accent, its number white in light and dark alike. Another chosen day: on a disc of the ink, its number the paper's, both
-              // semibold (the faint disc 215, 232, 247 on the light glass, 65, 83, 97 on the dark).
+              // semibold (the faint disc 215, 232, 247 on the light glass, 65, 83, 97 on the dark). Among several days today has no disc of its
+              // own: its number is in the accent until it is chosen, and then it looks as the others (SwiftUI's MultiDatePicker, iOS 27.2).
+              final own = today && !several;
               final faint =
-                  today &&
+                  own &&
                   !chosen &&
                   day.enabled &&
                   !(ranged && (day.inRange || day.inPreview));
               final face = chosen
-                      ? (today ? tint : ink)
+                      ? (own ? tint : ink)
                       : (faint
                             ? Color.alphaBlend(
                                 tint.withValues(alpha: .15),
@@ -1079,7 +1140,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                               )
                             : null),
                   color = chosen
-                      ? (today ? const Color(0xFFFFFFFF) : paper)
+                      ? (own ? const Color(0xFFFFFFFF) : paper)
                       : (!day.enabled
                             ? _off.at(dark, strong)
                             : today
