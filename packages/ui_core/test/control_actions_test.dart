@@ -153,7 +153,7 @@ void main() {
     );
     expect(heard(tester), ['Path: Delete']);
     await tester.pumpWidget(placed(more(swipe(row()))));
-    expect(heard(tester), ['Path: tap, long press, Delete, Copy']);
+    expect(heard(tester), ['Path: tap, long press, Copy, Delete']);
     reader.dispose();
   });
 
