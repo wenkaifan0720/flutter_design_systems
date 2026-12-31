@@ -5,6 +5,20 @@ import 'package:flutter/widgets.dart';
 
 import '../navigation_group.dart' show RawNavigationItemDetails;
 
+/// Marks the navigation of a RawAdaptiveShell, which has its destinations' keys
+/// and tabs from the shell.
+class ShellNavigation extends InheritedWidget {
+  /// The navigation in [child].
+  const ShellNavigation({super.key, required super.child});
+
+  /// Whether [context] is in the navigation of a shell.
+  static bool isIn(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<ShellNavigation>() != null;
+
+  @override
+  bool updateShouldNotify(ShellNavigation oldWidget) => false;
+}
+
 /// Tells the first button below it that it is a destination of a navigation.
 class NavigationTab extends InheritedWidget {
   /// The destination [details] for the button in [child]; null for none.

@@ -125,6 +125,48 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets(
+    'in the navigation of a shell it leaves everything to the shell',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        harness(
+          SizedBox(
+            width: 700,
+            height: 500,
+            child: RawAdaptiveShell(
+              mode: RawNavigationMode.bar,
+              destinations: [
+                for (final name in _names)
+                  RawNavigationDestination(label: name, icon: const SizedBox()),
+              ],
+              selectedIndex: 1,
+              onDestinationSelected: (_) {},
+              destinationBuilder: (context, destination, details) =>
+                  Text(destination.label),
+              navigationBuilder: (context, details) => RawNavigationGroup(
+                mode: details.mode,
+                selectedIndex: details.selectedIndex,
+                count: details.destinations.length,
+                child: Row(children: details.destinations),
+              ),
+              body: const SizedBox(),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.bySemanticsLabel(RegExp('Tab 2 of 3')), findsOneWidget);
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(
+        tester.getSemantics(find.text('You')),
+        isSemantics(isFocused: true),
+      );
+      semantics.dispose();
+    },
+  );
+
   testWidgets('outside a group an item changes nothing', (tester) async {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(

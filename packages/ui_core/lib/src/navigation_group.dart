@@ -18,7 +18,8 @@ import 'roving_focus.dart';
 /// Put each destination in a [RawNavigationItem]. Tab reaches the navigation
 /// once, at the selected destination. The arrow keys, Home and End move between
 /// the destinations, and Enter opens one. A screen reader hears tabs, with
-/// their position. Other controls in [child] stay as they are.
+/// their position. Other controls in [child] stay as they are. In the navigation
+/// of a shell it does nothing.
 ///
 /// ```dart
 /// RawNavigationGroup(
@@ -65,22 +66,25 @@ class RawNavigationGroup extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    explicitChildNodes: true,
-    role: mode.isHorizontal ? SemanticsRole.tabBar : null,
-    label: mode == RawNavigationMode.sidebar
-        ? RawWidgetsLocalizations.of(context).drawerLabel
-        : null,
-    child: RawRovingFocusGroup(
-      orientation: mode.isHorizontal ? Axis.horizontal : Axis.vertical,
-      child: _GroupScope(
-        selectedIndex: selectedIndex,
-        count: count,
-        child: child,
+  Widget build(BuildContext context) {
+    if (ShellNavigation.isIn(context)) return child;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      role: mode.isHorizontal ? SemanticsRole.tabBar : null,
+      label: mode == RawNavigationMode.sidebar
+          ? RawWidgetsLocalizations.of(context).drawerLabel
+          : null,
+      child: RawRovingFocusGroup(
+        orientation: mode.isHorizontal ? Axis.horizontal : Axis.vertical,
+        child: _GroupScope(
+          selectedIndex: selectedIndex,
+          count: count,
+          child: child,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
