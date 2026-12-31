@@ -2527,6 +2527,51 @@ class GlassNavigationBar extends StatefulWidget {
   }
 }
 
+// The bar as one thing to a screen reader, without the [left] and [right] of it that lie beside the page.
+class _Heard extends SingleChildRenderObjectWidget {
+  const _Heard({required this.left, required this.right, super.child});
+
+  final double left, right;
+
+  @override
+  _RenderHeard createRenderObject(BuildContext context) =>
+      _RenderHeard(left, right);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderHeard renderObject) =>
+      renderObject.keep(left, right);
+}
+
+class _RenderHeard extends RenderProxyBox {
+  _RenderHeard(this._left, this._right);
+
+  double _left, _right;
+  void keep(double left, double right) {
+    if (left == _left && right == _right) return;
+    _left = left;
+    _right = right;
+    markNeedsSemanticsUpdate();
+  }
+
+  // Behind a sidebar a bar is wider than its page. The page's edges cut the whole of it to the same width all the way in from the side, and
+  // Flutter tells what is in a node of a new cut only where that has another size: the buttons at the bar's end stayed cut off.
+  @override
+  Rect get semanticBounds => Rect.fromLTRB(
+    _left,
+    0,
+    math.max(_left, size.width - _right),
+    size.height,
+  );
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..isSemanticBoundary = true
+      ..explicitChildNodes = true;
+  }
+}
+
 class _GlassNavigationBarState extends State<GlassNavigationBar>
     with TickerProviderStateMixin {
   // The soft grey of a subtitle (138, 138, 142 on white, 141 on black; 99, 99, 105 and 164, 164, 171).
@@ -3002,9 +3047,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
           child: ExcludeSemantics(
             excluding: !shown,
             // One thing to a screen reader, so that it is read before the page, however wide that is.
-            child: Semantics(
-              container: true,
-              explicitChildNodes: true,
+            child: _Heard(
+              left: safe.left,
+              right: safe.right,
               child: _Place(
                 place: GlassBarPlace.top,
                 child: _capped(

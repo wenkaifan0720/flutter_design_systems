@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -77,6 +78,92 @@ void main() {
         reader.dispose();
       },
     );
+  }
+
+  // Beside a sidebar the bar goes on behind it, past the page's edge, which cuts off what comes in from the side.
+  for (final (width, beside, rtl) in [
+    (402.0, 0.0, false),
+    (1440.0, 220.0, false),
+    (1440.0, 220.0, true),
+  ]) {
+    testWidgets('the buttons at the end of a page that came in from the side, '
+        '$width wide${rtl ? ', right to left' : ''}', (t) async {
+      final reader = t.ensureSemantics(), nav = GlobalKey<NavigatorState>();
+      await ready(t, size: Size(width, 800));
+      final ends = EdgeInsets.only(
+        left: rtl ? 0 : beside,
+        right: rtl ? beside : 0,
+      );
+      Widget page(String name) => Builder(
+        builder: (context) => Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              top: 0,
+              left: -ends.left,
+              right: -ends.right,
+              child: MediaQuery(
+                data: MediaQuery.of(context).copyWith(padding: ends),
+                child: GlassNavigationBar(
+                  title: Text(name),
+                  trailing: [
+                    GlassButtonGroup(
+                      items: [
+                        GlassBarItem(
+                          icon: const SizedBox.square(dimension: 20),
+                          semanticLabel: 'Close',
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+      await t.pumpWidget(
+        GlassApp(
+          debugShowCheckedModeBanner: false,
+          home: Directionality(
+            textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+            child: Padding(
+              padding: ends,
+              child: ClipRect(
+                child: Navigator(
+                  key: nav,
+                  onGenerateRoute: (_) =>
+                      GlassPageRoute<void>(builder: (_) => page('List')),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      nav.currentState!.push(
+        GlassPageRoute<void>(builder: (_) => page('Task')),
+      );
+      await t.pumpAndSettle();
+      final close = find.semantics.byLabel('Close').evaluate();
+      expect(close, hasLength(1));
+      var node = close.single;
+      var place = node.rect;
+      for (SemanticsNode? at = node; at != null; at = at.parent) {
+        if (at.transform case final to?) {
+          place = MatrixUtils.transformRect(to, place);
+        }
+      }
+      final drawn = t.getRect(
+        find.byWidgetPredicate(
+          (it) => it is Semantics && it.properties.label == 'Close',
+        ),
+      );
+      final scale = t.view.devicePixelRatio;
+      expect((place.center / scale - drawn.center).distance, lessThan(1));
+      reader.dispose();
+    });
   }
 
   for (final (width, desktop) in [
