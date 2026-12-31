@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -585,8 +587,12 @@ void main() {
   // for a moment, and what lies on it sharp, half way through the change.
   testWidgets('it blurs once each way under a finger too', (t) async {
     await ready(t);
-    var more = false, alone = false, left = 96.0;
+    var more = false, left = 96.0;
     late StateSetter set;
+    const sign = ColoredBox(
+      color: black,
+      child: SizedBox.square(dimension: 16),
+    );
     await t.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
@@ -605,11 +611,18 @@ void main() {
                         child: GlassButton.round(
                           diameter: 48,
                           semanticLabel: 'More',
-                          onPressed: () => set(() => more ^= !alone),
-                          icon: const ColoredBox(
-                            color: black,
-                            child: SizedBox.square(dimension: 16),
-                          ),
+                          onPressed: () => set(() => more = !more),
+                          icon: sign,
+                        ),
+                      ),
+                      Positioned(
+                        left: 40,
+                        top: 300,
+                        child: GlassButton.round(
+                          diameter: 48,
+                          semanticLabel: 'By itself',
+                          onPressed: () {},
+                          icon: sign,
                         ),
                       ),
                       Positioned(
@@ -630,58 +643,70 @@ void main() {
       ),
     );
     await film(t, 10);
-    const middle = Offset(64, 164);
+    const middle = Offset(64, 164), alone = Offset(64, 324);
+    // Tapped along with the button by itself, which shows the light that a press lays on what is on it.
     Future<List<Seen>> tapped(int frames) async {
-      final finger = await t.startGesture(middle);
+      final fingers = [
+        await t.startGesture(middle),
+        await t.startGesture(alone),
+      ];
       await film(t, 6);
-      await finger.up();
+      for (final finger in fingers) {
+        await finger.up();
+      }
       return film(t, frames);
     }
 
-    // The light of a press lies on it too.
-    alone = true;
-    final light = [for (final s in await tapped(60)) s.at(middle)];
-    alone = false;
-    await film(t, 60);
-    // The frames in which what lies on the button is blurred.
-    List<int> blurred(List<Seen> frames, {bool pressed = true}) => [
-      for (final (i, s) in frames.indexed)
-        if (pressed
-            ? 255 * (s.at(middle) - light[i]) / (255 - light[i]) > 60
-            : s.at(middle) > 60)
-          i,
-    ];
-
-    final untouched = <int>[];
-    for (final on in [true, false]) {
+    // How bright the dark sign is, frame by frame, which is how blurred.
+    Future<List<double>> plain({required bool on}) async {
       set(() => more = on);
-      untouched.add(blurred(await film(t, 60), pressed: false).length);
-      expect(untouched.last, greaterThan(5), reason: 'without a finger');
+      return [for (final s in await film(t, 60)) s.at(middle)];
     }
-    for (final (i, way) in ['out', 'back'].indexed) {
-      final frames = blurred(await tapped(60));
-      expect(frames, [
-        for (var i = frames.first; i <= frames.last; i++) i,
-      ], reason: 'once, $way');
+
+    Future<List<double>> pressed() async => [
+      for (final s in await tapped(60))
+        255 * (s.at(middle) - s.at(alone)) / (255 - s.at(alone)),
+    ];
+    Future<void> rest() => t.pump(const Duration(seconds: 3));
+    void same(
+      List<double> pressed,
+      List<double> plain,
+      String way, {
+      double within = 25,
+    }) {
+      expect(plain.reduce(math.max), greaterThan(100), reason: way);
       expect(
-        frames.length,
-        closeTo(untouched[i], 2),
-        reason: 'as long as without a finger, $way',
+        [for (final (i, tone) in pressed.indexed) (tone - plain[i]).abs()],
+        everyElement(lessThan(within)),
+        reason: way,
       );
     }
 
-    // Turned back half way by a second tap.
+    final out = await plain(on: true);
+    await rest();
+    final back = await plain(on: false);
+    await rest();
+    same(await pressed(), out, 'out');
+    await rest();
+    same(await pressed(), back, 'back');
+    await rest();
+
+    // Turned back half way by a second tap. It is blurred as that comes, and the same blur shows less on what a press has enlarged.
+    set(() => more = true);
+    await film(t, 16);
+    final turned = await plain(on: false);
+    await rest();
     await tapped(10);
-    final back = blurred(await tapped(60));
-    expect(back, [
-      for (var i = back.first; i <= back.last; i++) i,
-    ], reason: 'turned back');
+    same(await pressed(), turned, 'turned back', within: 45);
+    await rest();
 
     // The other one is carried off meanwhile: then it is out of reach.
     await tapped(12);
     set(() => left = 200);
     await film(t, 1);
-    expect(blurred(await film(t, 30)), isEmpty, reason: 'carried apart');
+    for (final s in await film(t, 30)) {
+      expect(s.at(middle), lessThan(40), reason: 'carried apart');
+    }
   });
 
   testWidgets(
