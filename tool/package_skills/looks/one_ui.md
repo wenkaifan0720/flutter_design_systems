@@ -179,9 +179,6 @@ class _RoomPageState extends State<RoomPage> {
   `OneFloatingActionButton` beside the bar.
 - Another page: `Navigator.of(context).push(OnePageRoute<void>(builder: (context) => const RoomPage()))`. It starts with the
   small title, and the back button comes by itself.
-- A form is checked when it is sent: give `OneTextField` a `validator:`, put the fields into Flutter's `Form` with a
-  `GlobalKey<FormState>` as its key, and let the button call `form.currentState!.validate()`. Each error is then shown at
-  its field.
 
 ## Choices
 

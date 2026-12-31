@@ -209,8 +209,6 @@ class _BackupsPageState extends State<BackupsPage> {
   phone, in a rail from 600 wide and in a side bar from 1100.
 - Another page: `Navigator.of(context).push(TermPageRoute<void>(builder: (context) => const BackupsPage()))`. The back
   button comes by itself.
-- A form is checked when it is sent, not while someone types: the button checks the values and gives `TermTextField`
-  its `errorText:`; the next change removes it.
 
 ## Choices
 

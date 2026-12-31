@@ -163,7 +163,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | A setting with 2 to 4 short values (theme, text size) | `FrostedSegmentedButton(labelled: true, fill: true)` in a `FrostedSettingsGroup`, so all are seen; straight in its `children:`, with no `Padding`, and with a `label:` that says something else than the group's title. Two or more of them together: `FrostedFormSection(title: …)`, which keeps them apart | a `FrostedValueRow` that hides them behind a sheet |
 | A setting that opens a form or a page | `FrostedValueRow` with its answer as `value:` (On, English, an e-mail address): it stands at the row's end, or whole under the title where it has no room there | the value joined to the title in one text |
 | The figures of a page | a row of `FrostedStat` above the chart: up to four beside each other from 1024, two on a phone | figures in a column beside a chart, or one under the other over a whole window |
-| Fields of a form | `FrostedFormSection`; `FrostedTextFormField` in Flutter's `Form` when the text is checked | a `Column` of fields with gaps of your own |
+| Fields of a form | `FrostedFormSection` with the fields in it; `FrostedFormField` goes around a control that has no error of its own | a `Column` of fields with gaps of your own |
 | A day in a form | `FrostedDateField` | `FrostedDatePicker`: it is the open calendar |
 | One filter out of a row (All, Unread, Archived) | `FrostedFilterChipGroup` | `FrostedTabBar` |
 | Money | `FrostedAmount` in a row, `FrostedMoney` for the one large figure, `FrostedAmountField` to type it | a `Text` with a sign put in by hand |
@@ -245,6 +245,7 @@ context.frostedTheme
 - FrostedValueRow: A setting that opens a page or a sheet; its answer in value, what the setting does in subtitle.
 - FrostedCheckRow: A checkbox with its words as one row.
 - FrostedFormSection: The fields of a form in a pane, evenly spaced; bare on a sheet.
+- FrostedFormField: A label, a help text and an error round an input that has none.
 - FrostedTextFormField: A text field that is checked in Flutter's Form.
 - FrostedDateField: A day in a form, chosen from a calendar.
 - FrostedDateRangeField: A first and a last day in a form.
