@@ -78,56 +78,52 @@ class Fluent2NavigationRail extends StatelessWidget {
       mode: RawNavigationMode.rail,
       selectedIndex: selectedIndex,
       count: items.length,
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: semanticLabel,
-        child: Container(
-          width: 48,
-          padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
-          decoration: BoxDecoration(color: t.colors.neutralBackground1),
-          foregroundDecoration: BoxDecoration(
-            border: BorderDirectional(
-              end: BorderSide(color: t.colors.neutralStroke2),
-            ),
+      semanticLabel: semanticLabel,
+      child: Container(
+        width: 48,
+        padding: EdgeInsets.symmetric(vertical: t.spacing.xs),
+        decoration: BoxDecoration(color: t.colors.neutralBackground1),
+        foregroundDecoration: BoxDecoration(
+          border: BorderDirectional(
+            end: BorderSide(color: t.colors.neutralStroke2),
           ),
-          child: Column(
-            children: [
-              ?header,
-              Expanded(
-                child: SingleChildScrollView(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: touch ? 0 : t.spacing.xs,
-                    ),
-                    child: Column(
-                      spacing: t.spacing.xxs,
-                      children: [
-                        for (final (i, item) in items.indexed)
-                          Fluent2Tooltip(
-                            message: item.label,
-                            position: Fluent2TooltipPosition.after,
-                            child: RawNavigationItem(
-                              index: i,
-                              child: Fluent2NavigationDrawerItem(
-                                key: item.key,
-                                icon: item.icon,
-                                selectedIcon: item.selectedIcon,
-                                label: item.label,
-                                selected: i == selectedIndex,
-                                collapsed: true,
-                                onPressed: go == null ? null : () => go(i),
-                              ),
+        ),
+        child: Column(
+          children: [
+            ?header,
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: touch ? 0 : t.spacing.xs,
+                  ),
+                  child: Column(
+                    spacing: t.spacing.xxs,
+                    children: [
+                      for (final (i, item) in items.indexed)
+                        Fluent2Tooltip(
+                          message: item.label,
+                          position: Fluent2TooltipPosition.after,
+                          child: RawNavigationItem(
+                            index: i,
+                            child: Fluent2NavigationDrawerItem(
+                              key: item.key,
+                              icon: item.icon,
+                              selectedIcon: item.selectedIcon,
+                              label: item.label,
+                              selected: i == selectedIndex,
+                              collapsed: true,
+                              onPressed: go == null ? null : () => go(i),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
               ),
-              ?footer,
-            ],
-          ),
+            ),
+            ?footer,
+          ],
         ),
       ),
     );

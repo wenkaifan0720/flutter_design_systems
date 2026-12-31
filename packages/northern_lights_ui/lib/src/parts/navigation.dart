@@ -392,22 +392,25 @@ List<Widget> _places(
   required bool wide,
 }) => [
   for (final (index, destination) in destinations.indexed)
-    RawButton(
-      onPressed: onSelected == null ? null : () => onSelected(index),
-      selected: index == selected,
-      semanticSelected: index == selected,
-      semanticLabel: destination.badge == null
-          ? destination.label
-          : '${destination.label}, ${destination.badge}',
-      excludeSemantics: true,
-      mouseCursor: AuroraPart.cursor(layers, enabled: onSelected != null),
-      builder: (context, states, _) => _Place(
-        destination: destination,
-        names: destinations.map((d) => d.label),
-        open: index == selected,
-        wide: wide,
-        states: states,
-        layers: layers,
+    RawNavigationItem(
+      index: index,
+      child: RawButton(
+        onPressed: onSelected == null ? null : () => onSelected(index),
+        selected: index == selected,
+        semanticSelected: index == selected,
+        semanticLabel: destination.badge == null
+            ? destination.label
+            : '${destination.label}, ${destination.badge}',
+        excludeSemantics: true,
+        mouseCursor: AuroraPart.cursor(layers, enabled: onSelected != null),
+        builder: (context, states, _) => _Place(
+          destination: destination,
+          names: destinations.map((d) => d.label),
+          open: index == selected,
+          wide: wide,
+          states: states,
+          layers: layers,
+        ),
       ),
     ),
 ];
@@ -453,9 +456,10 @@ class AuroraNavigationBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).navigationStyle];
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: _barPiece(
         context,
         layers,
@@ -526,9 +530,10 @@ class AuroraNavigationRail extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).navigationStyle];
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
       child: SizedBox(
         width: extended ? null : 68,
         child: Column(

@@ -17,6 +17,9 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `SketchSlider` or `SketchRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `SketchNavigationBar`, a `SketchNavigationRail` and a `SketchSideNavigation` once, at the selected
+  destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
+  position, as in a `SketchScaffold`. It needs ui_core 3.24.0.
 
 ### Fixed
 
