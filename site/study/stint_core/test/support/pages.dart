@@ -48,6 +48,10 @@ void checkPages({
   /// measured by their place, not in the picture.
   bool soft = false,
 
+  /// Whether the look stands on glass or film whose colours change along a row, so
+  /// that a faint step there is no edge.
+  bool film = false,
+
   /// How far a light round that field shines past its edges, and why
   /// ([checkFieldEdges]).
   (double by, String why) fieldGlow = const (0, ''),
@@ -91,7 +95,7 @@ void checkPages({
     taskInset: taskFieldInset,
     glow: fieldGlow,
   );
-  checkSizes(plain, soft: soft, unless: sizesUnless, roles: roles);
+  checkSizes(plain, soft: soft, film: film, unless: sizesUnless, roles: roles);
   checkColumns(studio, unless: columnsUnless, fold: fold);
   checkSwitches(studio, unless: switchesUnless);
   checkTurns(studio, unless: turnsUnless);
