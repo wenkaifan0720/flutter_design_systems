@@ -18,14 +18,23 @@ const sweep = 'sweep';
 /// A matrix case's tags: none when it is one of the [everyday] representatives, else [sweep].
 List<String>? sweepUnless(bool everyday) => everyday ? null : const [sweep];
 
-/// The platforms a platform matrix runs every day: a desk's and a phone's. The other four run in the sweep.
+/// The platforms a platform matrix runs every day: a desk's and a phone's. The others run in the sweep.
 const everydayPlatforms = {TargetPlatform.macOS, TargetPlatform.android};
 
-/// [testWidgets] over every platform: [everyday] on every run (none when empty), the rest in the [sweep].
+/// The platforms a part's behaviour is checked on. Fuchsia would answer as Android does, and Linux as Windows does.
+const behaviourPlatforms = {
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+};
+
+/// [testWidgets] over the platforms of [across]: [everyday] on every run (none when empty), the rest in the [sweep].
 void testWidgetsAcross(
   String description,
   WidgetTesterCallback body, {
   Set<TargetPlatform> everyday = everydayPlatforms,
+  Set<TargetPlatform> across = behaviourPlatforms,
 }) {
   if (everyday.isNotEmpty) {
     testWidgets(description, body, variant: TargetPlatformVariant(everyday));
@@ -33,9 +42,7 @@ void testWidgetsAcross(
   testWidgets(
     description,
     body,
-    variant: TargetPlatformVariant(
-      TargetPlatform.values.toSet().difference(everyday),
-    ),
+    variant: TargetPlatformVariant(across.difference(everyday)),
     tags: const [sweep],
   );
 }
@@ -144,38 +151,35 @@ Widget retroDesktopApp(
   );
 }
 
-/// Pumps [child] in a page-like column at each width, mode and direction, and fails on any overflow or exception.
-/// Every day: a light phone left to right and a dark desk right to left; the other six in the [sweep].
+/// Pumps [child] in a page-like column at each width and direction, and fails on any overflow or exception: a light
+/// phone and a dark desk, as a mode changes no layout. Every day the phone left to right and the desk right to left;
+/// the other two in the [sweep].
 void check(String name, Widget Function() child) {
-  for (final width in const [320.0, 1440.0]) {
-    for (final dark in const [false, true]) {
-      for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
-        final everyday =
-            (width == 320 && !dark && dir == TextDirection.ltr) ||
-            (width == 1440 && dark && dir == TextDirection.rtl);
-        testWidgets(
-          '$name @$width ${dark ? 'dark' : 'light'} ${dir.name}',
-          tags: sweepUnless(everyday),
-          (tester) async {
-            tester.view.physicalSize = Size(width, 1200);
-            tester.view.devicePixelRatio = 1;
-            addTearDown(tester.view.reset);
-            await tester.pumpWidget(
-              retroDesktopApp(
-                SingleChildScrollView(
-                  child: Center(
-                    child: SizedBox(width: width - 40, child: child()),
-                  ),
+  for (final (width, dark) in const [(320.0, false), (1440.0, true)]) {
+    for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
+      final everyday = dark == (dir == TextDirection.rtl);
+      testWidgets(
+        '$name @$width ${dark ? 'dark' : 'light'} ${dir.name}',
+        tags: sweepUnless(everyday),
+        (tester) async {
+          tester.view.physicalSize = Size(width, 1200);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          await tester.pumpWidget(
+            retroDesktopApp(
+              SingleChildScrollView(
+                child: Center(
+                  child: SizedBox(width: width - 40, child: child()),
                 ),
-                dark: dark,
-                direction: dir,
               ),
-            );
-            await tester.pump();
-            expect(tester.takeException(), isNull);
-          },
-        );
-      }
+              dark: dark,
+              direction: dir,
+            ),
+          );
+          await tester.pump();
+          expect(tester.takeException(), isNull);
+        },
+      );
     }
   }
 }

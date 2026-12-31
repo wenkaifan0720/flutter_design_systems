@@ -106,28 +106,23 @@ void main() {
     expect(_crushed(tester), isEmpty);
   }
 
-  // Every day each page runs on a small phone, in two presets (light on a phone, dark on a desk: the presets turn round
-  // the pages, so each is seen both ways) and at 2x text once (the pages turn round the widths and directions, so each
-  // width is seen both ways); the rest of the matrix in the sweep.
+  // Each page on a small phone and in two presets, light on a phone and dark on a desk: neither a preset nor a mode
+  // changes a layout, so the presets turn round the pages. At 2x text one case a page every day (the pages turn round
+  // the widths and directions, so each width is seen both ways), the rest in the sweep.
   final presets = paletteIds.toList();
   for (final (i, page) in _pages.entries.indexed) {
     testWidgets(
       '${page.key} on a small phone',
       (tester) => holds(tester, page.value, 'classic', false, 320),
     );
-    for (final (p, preset) in presets.indexed) {
-      for (final dark in const [false, true]) {
-        for (final width in const [390.0, 1440.0]) {
-          final everyday = dark
-              ? width == 1440 && p == (i + 2) % presets.length
-              : width == 390 && p == i % presets.length;
-          testWidgets(
-            '${page.key} $preset ${dark ? 'dark' : 'light'} @$width',
-            tags: sweepUnless(everyday),
-            (tester) => holds(tester, page.value, preset, dark, width),
-          );
-        }
-      }
+    for (final (preset, dark, width) in [
+      (presets[i % presets.length], false, 390.0),
+      (presets[(i + 2) % presets.length], true, 1440.0),
+    ]) {
+      testWidgets(
+        '${page.key} $preset ${dark ? 'dark' : 'light'} @$width',
+        (tester) => holds(tester, page.value, preset, dark, width),
+      );
     }
   }
 
