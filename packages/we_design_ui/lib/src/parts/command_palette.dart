@@ -317,7 +317,10 @@ Future<void> showWeCommandPalette(
           motion: weOpeningMotion,
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
-          barrierColor: theme.colors.scrim,
+          // On a phone the list is a page of its own.
+          barrierColor: weIsPhone(context)
+              ? const Color(0x00000000)
+              : theme.colors.scrim,
           builder: (context, details) => dressed(
             RawAboveKeyboard(
               child: _OpenPalette(

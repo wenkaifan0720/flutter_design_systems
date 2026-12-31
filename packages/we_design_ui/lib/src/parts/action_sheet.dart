@@ -307,11 +307,7 @@ Future<void> showWeActionSheet({
               ),
             ),
           )
-        : PageRouteBuilder<WeSheetAction>(
-            opaque: false,
-            transitionDuration: Duration.zero,
-            // The menu in it fades out in this time.
-            reverseTransitionDuration: weQuick,
+        : _ActionMenuRoute(
             pageBuilder: (context, _, _) => dressed(
               _ActionMenu(
                 actions: actions,
@@ -325,6 +321,25 @@ Future<void> showWeActionSheet({
           ),
   );
   chosen?.onPressed?.call();
+}
+
+// Holds the menu, which opens and closes by itself, until it has faded out.
+class _ActionMenuRoute extends PageRouteBuilder<WeSheetAction> {
+  _ActionMenuRoute({required super.pageBuilder})
+    : super(
+        opaque: false,
+        transitionDuration: Duration.zero,
+        reverseTransitionDuration: weQuick,
+      );
+
+  // With Reduce Motion the menu fades too, and Flutter would shorten the time.
+  @override
+  AnimationController createAnimationController() => AnimationController(
+    duration: transitionDuration,
+    reverseDuration: reverseTransitionDuration,
+    animationBehavior: AnimationBehavior.preserve,
+    vsync: navigator!,
+  );
 }
 
 // The actions as a menu at [place].
