@@ -8,7 +8,7 @@
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
-  tap to close it first.
+  tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
   finger lifts, as on an iPhone. It chose none.
 - **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
