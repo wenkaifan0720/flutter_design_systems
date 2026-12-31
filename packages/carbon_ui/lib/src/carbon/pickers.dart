@@ -11,7 +11,6 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'icons.dart';
 import 'parts/words.dart';
-import 'parts/choice_faces.dart' show carbonChoiceOverlay;
 import 'parts/field_box.dart';
 import 'parts/menu.dart';
 import 'parts/named_ranges.dart';
@@ -1261,9 +1260,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
     final room = rest.padding(Directionality.of(context));
     Widget thumb(Set<WidgetState> states, Color fill) => Center(
       child: CarbonStateLayer(
-        color:
-            RawStyleOf(layers, states).overlayColor?.resolve(states) ??
-            carbonChoiceOverlay(c, states),
+        color: RawStyleOf(layers, states).overlayColor?.resolve(states),
         child: SizedBox.square(
           dimension: CarbonMetrics.of(context).sliderThumb + 2,
           child: CarbonFrame(

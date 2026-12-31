@@ -22,6 +22,12 @@
   destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with their
   position, as in a `CarbonScaffold`. It needs ui_core 3.24.0.
 
+### Deprecated
+
+- `CarbonMetrics.tagHeight`, `labelInset` and `chipHeight`, and `CarbonMotion.release`, `releaseSpring`, `focusSpring`,
+  `panelExit` and `sheetExit`. No component uses them. They go in 6.0.
+- `carbonChoiceOverlay`. It is always null. It goes in 6.0.
+
 ### Fixed
 
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was
