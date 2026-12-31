@@ -23,7 +23,7 @@ Used with it: [`SketchIcon`](drawn-by-hand.md).
 
 ## Add a day
 
-Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+Press the plus to make a loan one day longer. The number below shows for how many days it is now.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

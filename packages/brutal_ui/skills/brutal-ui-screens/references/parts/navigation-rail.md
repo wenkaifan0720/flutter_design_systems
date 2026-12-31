@@ -29,7 +29,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Navigate along a rail
 
-Choose Search on the rail to change the content beside it. Return to Home to restore the first page.
+Choose Search on the rail, and the page beside it changes. Then go back to Home.
 
 ```dart
 import 'package:brutal_ui/brutal_ui.dart';

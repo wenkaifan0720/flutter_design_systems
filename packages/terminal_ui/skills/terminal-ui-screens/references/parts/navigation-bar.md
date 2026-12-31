@@ -22,7 +22,7 @@ Used with it: [`TermNavigationDestination`](screen.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

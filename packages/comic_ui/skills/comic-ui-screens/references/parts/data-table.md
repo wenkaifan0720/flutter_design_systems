@@ -21,7 +21,7 @@ A data table is a table whose rows people can sort.
 
 ## Sort the stock list
 
-Sort by Units to put the smallest quantity first, then reverse the order. Select a row, or go to the next page for the last record.
+Sort by Units to put the smallest number first, then sort once more to turn the order round. Choose a row, or go to the next page for the last one.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

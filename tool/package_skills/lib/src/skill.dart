@@ -149,13 +149,26 @@ Future<Map<String, String>> buildSkill(
       _fill(
         File(p.join(workspace.tool, 'template', 'screens_test.dart.template'))
             .readAsStringSync(),
-        {...page.fields, 'appArgs': page.section('App in the test')},
+        {
+          ...page.fields,
+          'appArgs': switch (page.section('App in the test')) {
+            '' => '',
+            final own => '\n$own',
+          },
+        },
       ),
     ),
     'references/parts.md': _index(page, library, parts, more),
     'references/drawing.md': _drawing(workspace, page, parts),
     if (page.component.isNotEmpty)
-      'references/components.md': _component(workspace, page),
+      'references/components.md': _own(
+        workspace,
+        page,
+        'component',
+        page.component,
+      ),
+    if (page.form.isNotEmpty)
+      'references/form.md': _own(workspace, page, 'form', page.form),
   };
 
   final standing = {
@@ -285,6 +298,10 @@ String _skill(Workspace workspace, LookPage page, List<DocsPart> parts) {
           ? ''
           : 'What is pressed, dragged or opened and is missing there you make as '
                 '[references/components.md](references/components.md) says. ',
+      'form': page.form.isEmpty
+          ? ''
+          : 'Read [references/form.md](references/form.md) before you write a page '
+                'whose answers are sent together.\n\n',
     }),
   );
 }
@@ -338,22 +355,25 @@ String _drawing(Workspace workspace, LookPage page, List<DocsPart> parts) {
   );
 }
 
-/// How a component of one's own is made: what every look shares, round the
-/// look's own page.
-String _component(Workspace workspace, LookPage page) {
+/// The page of the template called [name]: what every look shares, round the
+/// look's own sections in [own], the last of which is the whole example.
+String _own(
+  Workspace workspace,
+  LookPage page,
+  String name,
+  Map<String, String> own,
+) {
   const whole = 'One, whole';
   return _tidy(
     _fill(
-      File(p.join(workspace.tool, 'template', 'component.md'))
-          .readAsStringSync(),
+      File(p.join(workspace.tool, 'template', '$name.md')).readAsStringSync(),
       {
         ...page.fields,
-        'component': [
-          for (final MapEntry(key: title, value: text)
-              in page.component.entries)
+        name: [
+          for (final MapEntry(key: title, value: text) in own.entries)
             if (title != whole) '## $title\n\n$text',
         ].join('\n\n'),
-        'whole': page.component[whole]!,
+        'whole': own[whole]!,
       },
     ),
   );
@@ -502,28 +522,26 @@ String _fill(String template, Map<String, String> fields) =>
 String _tidy(String text) =>
     '${text.replaceAll(RegExp(r'\n{3,}'), '\n\n').trim()}\n';
 
-/// Loads a look's own fonts with [loader], and Flutter's Roboto for the device's
-/// typeface.
-String _withRoboto(String loader) =>
-    r'''
-() async {
-    await loadFonts();
-    // The words are in the device's typeface. A test has none: Flutter's Roboto
-    // stands in for it.
-    final flutter = Platform.resolvedExecutable
-        .split(RegExp(r'bin[/\\]cache'))
-        .first;
-    final roboto = FontLoader('Roboto');
+/// Flutter's Roboto, for a look in the device's own typeface.
+const _systemFont = r'''
+
+
+  // The words are in the device's typeface. A test has none: Flutter's Roboto
+  // stands in for it, by the names of a phone's and of a Mac's.
+  final flutter = Platform.resolvedExecutable
+      .split(RegExp(r'bin[/\\]cache'))
+      .first;
+  for (final family in ['Roboto', '.AppleSystemUIFont']) {
+    final font = FontLoader(family);
     for (final weight in ['Regular', 'Medium', 'Bold']) {
-      roboto.addFont(
+      font.addFont(
         File('${flutter}bin/cache/artifacts/material_fonts/Roboto-$weight.ttf')
             .readAsBytes()
             .then(ByteData.sublistView),
       );
     }
-    await roboto.load();
-  }'''
-        .replaceFirst('loadFonts', loader);
+    await font.load();
+  }''';
 
 /// The simple values a template takes from a look's page.
 extension on LookPage {
@@ -533,7 +551,8 @@ extension on LookPage {
     'name': name,
     'app': app,
     'width': width,
-    'fonts': systemTypeface ? _withRoboto(fontLoader) : fontLoader,
+    'load': fontLoader,
+    'systemFont': systemTypeface ? _systemFont : '',
     'widgetsImport': exportsWidgets
         ? ''
         : "\nimport 'package:flutter/widgets.dart';",

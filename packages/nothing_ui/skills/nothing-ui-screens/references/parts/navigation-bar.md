@@ -22,7 +22,7 @@ Used with it: [`NothingDestination`](page.md), [`NothingIcon`](icons-and-picture
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

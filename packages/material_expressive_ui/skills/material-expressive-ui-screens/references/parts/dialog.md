@@ -24,7 +24,7 @@ Used with it: [`ExpressiveDialogAction`](over-the-page.md), [`ExpressiveFilledBu
 
 ## Read draft details
 
-Open the details and dismiss the dialog to return to its trigger. Changing the theme closes the dialog so you can reopen it in the new palette.
+Open the details, then close the dialog. The focus goes back to the button that opened it.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

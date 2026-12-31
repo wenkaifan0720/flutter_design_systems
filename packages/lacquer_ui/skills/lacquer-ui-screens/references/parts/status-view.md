@@ -27,7 +27,7 @@ Used with it: [`LacquerButton`](button.md).
 
 ## Retry a file list
 
-The file list could not load. Retry to see the recovered item, then reset the example to return to the error.
+The file list could not load. Try again, and a file is listed. Reset the example to see the error again.
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';

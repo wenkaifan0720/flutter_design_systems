@@ -22,7 +22,7 @@ Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`Ant
 
 ## Update the board
 
-Pull down from the top of the board, or press Refresh. A completed update advances the issue number.
+Pull down from the top of the board, or press Refresh. After each update the number of the issue is one higher.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

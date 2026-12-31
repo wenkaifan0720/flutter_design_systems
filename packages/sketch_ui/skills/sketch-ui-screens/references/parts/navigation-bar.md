@@ -22,7 +22,7 @@ Used with it: [`SketchDestination`](page.md), [`SketchIcon`](drawn-by-hand.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

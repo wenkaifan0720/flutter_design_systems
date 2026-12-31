@@ -23,7 +23,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose how to save
 
-Choose Save for the current draft. Open the adjacent menu and choose Save a copy to see a different confirmation.
+Press Save to save the draft. Open the menu beside it and choose Save a copy instead.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

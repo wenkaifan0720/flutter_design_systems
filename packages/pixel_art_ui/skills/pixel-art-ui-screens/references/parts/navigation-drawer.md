@@ -25,7 +25,7 @@ Used with it: [`PixelDestination`](page.md), [`PixelGapY`](page.md), [`PixelIcon
 
 ## Choose from a sidebar
 
-Choose Home or Search from the open panel. The current page is printed below it.
+Choose Home or Search in the open drawer. The page below names the place that is open.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

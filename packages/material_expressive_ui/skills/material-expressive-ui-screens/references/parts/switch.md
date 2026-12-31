@@ -21,11 +21,11 @@ A switch turns one setting on or off, at once.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveSwitch.mark(…)`: Only the switch, for a row that takes the press itself. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
+`ExpressiveSwitch.mark(…)`: Only the switch, for a row that takes the press itself. Also takes `bool enabled = true`. Without `focusNode`, `autofocus`.
 
 ## Set reminders
 
-Turn reminders on, then off. The message below the switch shows the current setting.
+Turn reminders on, then off. The text below says which it is.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

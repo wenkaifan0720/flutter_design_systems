@@ -34,7 +34,7 @@ A search field narrows a list to what matches the words typed into it.
 
 ## Find a title
 
-Type “field” to find two titles, then “travel” to find one. Delete the query to see all three again.
+Type “field” to find two titles, then “travel” to find one. Clear the field to see all three again.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

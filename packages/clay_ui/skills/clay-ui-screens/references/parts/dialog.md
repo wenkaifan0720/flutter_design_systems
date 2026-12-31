@@ -23,7 +23,7 @@ Used with it: [`ClayButton`](button.md), [`ClayDialogAction`](over-the-page.md).
 
 ## Read draft details
 
-Open the details and dismiss the dialog to return to its trigger. Changing the theme closes the dialog so you can reopen it in the new palette.
+Open the details, then close the dialog. The focus goes back to the button that opened it.
 
 ```dart
 import 'package:clay_ui/clay_ui.dart';

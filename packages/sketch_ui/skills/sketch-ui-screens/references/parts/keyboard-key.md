@@ -15,7 +15,7 @@ Used with it: [`SketchButton`](button.md).
 
 ## Reset a counter
 
-Activate Count one a few times. With focus still in the example, press Escape to reset the count.
+Press Count one a few times, then press Escape to set the count back to zero.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

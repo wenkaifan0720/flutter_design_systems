@@ -29,7 +29,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Choose a price range
 
-Adjust each end of the price filter. The readout gives the lowest and highest prices in dollars.
+Move each end of the price filter. The lowest and the highest price are written out in dollars.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

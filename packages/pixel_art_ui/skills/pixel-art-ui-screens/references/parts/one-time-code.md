@@ -30,7 +30,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Enter a code
 
-Enter or paste 1234. The feedback changes when all four places are filled. Delete one digit to return to the partial state.
+Type or paste 1234. The text below counts the digits, and says when the code is complete. Delete a digit, and it counts again.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

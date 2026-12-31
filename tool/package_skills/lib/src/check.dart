@@ -21,10 +21,10 @@ Future<List<String>> checkSkill(
       for (final match in _dart.allMatches(text)) match[1]!.trim(),
     ];
     // The code of SKILL.md is one app told in pieces, and that of the pages on
-    // drawing and on a component one file; elsewhere each block is a file of
+    // drawing, a component and a form one file; elsewhere each block is a file of
     // its own.
     final units =
-        const {'SKILL.md', _drawing, _component}.contains(path) &&
+        const {'SKILL.md', _drawing, _component, _form}.contains(path) &&
             blocks.isNotEmpty
         ? [_join(blocks)]
         : blocks;
@@ -44,6 +44,7 @@ Future<List<String>> checkSkill(
     'references/parts.md',
     _drawing,
     _component,
+    _form,
   ]) {
     faults.addAll(await _words(page, library, path, files[path] ?? ''));
   }
@@ -53,6 +54,7 @@ Future<List<String>> checkSkill(
 
 const _drawing = 'references/drawing.md';
 const _component = 'references/components.md';
+const _form = 'references/form.md';
 
 final _mark = RegExp(r'\{@\w+[^}\n]*\}');
 final _dart = RegExp(r'```dart\n(.*?)\n```', dotAll: true);
@@ -122,7 +124,7 @@ Future<List<String>> _words(
   final imports = {
     "import 'package:${page.package}/${page.package}.dart';",
     for (final import in page.imports) 'import $import;',
-    if (path == _drawing || path == _component)
+    if (const {_drawing, _component, _form}.contains(path))
       for (final line in text.split('\n'))
         if (line.startsWith('import ')) line,
   };

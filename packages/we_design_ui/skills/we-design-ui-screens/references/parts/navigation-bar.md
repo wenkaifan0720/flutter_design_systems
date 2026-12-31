@@ -22,7 +22,7 @@ Used with it: [`WeDestination`](page.md), [`WeIcon`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

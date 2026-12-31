@@ -24,7 +24,7 @@ Used with it: [`MinimalNavItem`](page.md).
 
 ## Navigate along a rail
 
-Choose Search on the rail to change the content beside it. Return to Home to restore the first page.
+Choose Search on the rail, and the page beside it changes. Then go back to Home.
 
 ```dart
 import 'package:lucide_icons_flutter/lucide_icons.dart';

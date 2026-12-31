@@ -15,12 +15,14 @@ A skill has these sources:
 - **Its page on drawing**, `drawing/<look>.md`: how an app paints a widget of its own so that it looks as if it came with
   the package.
 - **Its page on components**, `component/<look>.md`, where there is one: how an app makes a control the package doesn't
-  have. These pages are all that is written by hand for a look.
+  have.
+- **Its page on forms**, `form/<look>.md`, where there is one: a page whose answers are sent together. These pages are
+  all that is written by hand for a look.
 
 What every look shares stands in `template/`: the order of work, the common choices (`{switch}` becomes the look's own
 switch), what never to do, the list of checks, when to paint at all and what every painting keeps to, and the test an app
 copies to draw its screens. `template/component.md` holds what is the same in every page on components: what to try
-before making one, how it behaves, and how to see whether it belongs.
+before making one, how it behaves, and how to see whether it belongs. `template/form.md` does so for forms.
 
 ```sh
 dart tool/package_skills/bin/generate.dart frosted   # write one look's skill
@@ -86,6 +88,12 @@ alone, draw them in all their states, and mend the page where it went wrong.
 | One, whole | One component the package doesn't have, with all its states. |
 
 What a page needs and the package keeps to itself is a gap in the package: report it instead of working round it.
+
+### `form/<look>.md`
+
+Two sections: `In <name>`, which says which part holds the fields, when the button can be pressed, where an error stands
+and what shows that it is being sent; and `One, whole`, a form with a field that can be wrong. Draw it new, with an
+error, being sent and failed.
 
 ### Names in the text
 

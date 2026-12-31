@@ -24,7 +24,7 @@ Used with it: [`WeListGroup`](grouped-list.md).
 
 ## Browse folders
 
-Expand Files to reveal Notes and Maps. Move to Maps, then return to Files and close the branch.
+Open Files to see Notes and Maps. Go to Maps, then back to Files, and close it.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

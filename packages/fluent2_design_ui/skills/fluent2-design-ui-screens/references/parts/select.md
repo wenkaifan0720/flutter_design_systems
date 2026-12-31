@@ -42,7 +42,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Choose a paper size
 
-Open Paper size and choose A5 or Letter. The print summary reflects the committed choice.
+Open Paper size and choose A5 or Letter. The line below names the paper that is chosen.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

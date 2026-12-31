@@ -30,7 +30,7 @@ Used with it: [`ExpressiveNavItem`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

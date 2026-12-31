@@ -35,7 +35,7 @@ Used with it: [`TermButton`](button.md).
 
 ## Choose a sort order
 
-Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.
+Open Sort files and choose Date. The order is shown below the button. Open the menu again: Date is marked. Choose Name to go back.
 
 ```dart
 import 'package:terminal_ui/terminal_ui.dart';

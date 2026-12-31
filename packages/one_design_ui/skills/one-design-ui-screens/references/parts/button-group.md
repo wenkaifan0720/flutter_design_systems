@@ -31,7 +31,7 @@ Used with it: [`OneIcon`](page.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

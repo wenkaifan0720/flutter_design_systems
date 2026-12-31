@@ -28,7 +28,7 @@ All in [drawn-in-pixels.md](parts/drawn-in-pixels.md).
 - `PixelText`: Text in the pixel typeface, kept on the grid where it moves or is scaled. First `data`, without its name. Takes `textAlign`, `textDirection`, `softWrap`, `overflow`, `maxLines`, `semanticsLabel`, `fit`.
 - `PixelGrid`: How large one pixel is, to size a drawing of your own. Needs `devicePixelRatio`. Takes `artPixel`.
 - `PixelPaint`: A drawing of your own in whole pixels. Takes `painter`, `foregroundPainter`, `size`, `minSize`, `repaint`, `child`.
-- `PixelFrames`: Something of your own that moves in whole frames. Needs `value`, `frames`, `builder`. Takes `motion`.
+- `PixelFrames`: Something of your own that moves in whole frames. Needs `value`, `frames`, `builder`. Takes `motion`, `heldAt`.
 - `PixelReveal`: Shows and hides something row by row. Needs `fraction`. Takes `axis`, `child`.
 
 ## Over the page

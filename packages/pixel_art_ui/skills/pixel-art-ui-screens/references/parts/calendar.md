@@ -33,7 +33,7 @@ Used with it: [`PixelGapY`](page.md).
 
 ## Choose a day on the calendar
 
-Choose a day in November, then browse to December and choose another. The date below the calendar follows the selection.
+Choose a day in November, then go to December and choose another. The date below the calendar changes with it.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

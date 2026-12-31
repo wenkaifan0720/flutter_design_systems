@@ -22,7 +22,7 @@ Used with it: [`CyberdeckLink`](link.md).
 
 ## Preview a file owner
 
-Rest the pointer on Mara Chen to preview her role. Activate her name to read the same detail in the page.
+Rest the pointer on Mara Chen to preview her role. Press her name to read the same on the page.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

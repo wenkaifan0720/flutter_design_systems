@@ -22,7 +22,7 @@ Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelText`](
 
 ## Track four uploads
 
-One of four files has finished. Complete another file to advance the indicator by a quarter. Start over after the fourth.
+One of four files has finished. Finish another file, and the bar fills by a quarter. After the fourth you can start again.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

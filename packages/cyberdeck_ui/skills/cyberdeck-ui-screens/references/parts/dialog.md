@@ -26,7 +26,7 @@ Used with it: [`CyberdeckButton`](button.md).
 
 ## Read draft details
 
-Open the details and dismiss the dialog to return to its trigger. Changing the theme closes the dialog so you can reopen it in the new palette.
+Open the details, then close the dialog. The focus goes back to the button that opened it.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

@@ -31,7 +31,7 @@ A password field hides what is typed into it, and shows it when asked.
 
 ## Check your typing
 
-Type a sample word, reveal it, then conceal it again. The message below confirms that the field contains text.
+Type a word, show it, then hide it again. The text below says whether something is entered.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

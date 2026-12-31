@@ -36,7 +36,7 @@ Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md
 
 ## Take a quick tour
 
-Start the tour. It points at Search, then at New task, and ends with a card of its own. Back returns a step, Skip or Escape ends the tour, and Done finishes it.
+Start the tour. It points at Search, then at New task, and ends with a card of its own. Back goes a step back, and Skip, Escape or Done ends the tour.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

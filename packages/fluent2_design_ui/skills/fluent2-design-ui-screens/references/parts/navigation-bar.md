@@ -34,7 +34,7 @@ Used with it: [`Fluent2ShellAction`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

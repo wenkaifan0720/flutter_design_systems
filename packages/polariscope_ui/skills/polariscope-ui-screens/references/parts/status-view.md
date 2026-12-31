@@ -28,7 +28,7 @@ Used with it: [`PolariscopeButton`](button.md).
 
 ## Retry a file list
 
-The file list could not load. Retry to see the recovered item, then reset the example to return to the error.
+The file list could not load. Try again, and a file is listed. Reset the example to see the error again.
 
 ```dart
 import 'package:polariscope_ui/polariscope_ui.dart';

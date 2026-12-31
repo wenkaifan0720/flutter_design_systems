@@ -41,7 +41,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

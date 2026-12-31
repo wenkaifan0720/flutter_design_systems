@@ -27,7 +27,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a price range
 
-Adjust each end of the price filter. The readout gives the lowest and highest prices in dollars.
+Move each end of the price filter. The lowest and the highest price are written out in dollars.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

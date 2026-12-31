@@ -31,7 +31,7 @@ Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Check your typing
 
-Type a sample word, reveal it, then conceal it again. The message below confirms that the field contains text.
+Type a word, show it, then hide it again. The text below says whether something is entered.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

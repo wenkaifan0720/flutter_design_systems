@@ -33,7 +33,7 @@ Used with it: [`WeListGroup`](grouped-list.md).
 
 ## Read a message
 
-Activate the message row to mark it read. Activate it again to return it to Unread.
+Press the message to mark it as read. Press it again to mark it as unread.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

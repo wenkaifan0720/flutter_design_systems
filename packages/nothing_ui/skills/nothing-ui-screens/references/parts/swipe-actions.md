@@ -24,7 +24,7 @@ Used with it: [`NothingButton`](button.md), [`NothingListTile`](list-row.md).
 
 ## Archive a note
 
-Reveal Archive from the trailing side of the Route note row. Archive it and use Restore note to bring it back.
+Swipe the row Route note to the left, or in right-to-left text to the right, and Archive shows. Archive the note, then bring it back with Restore note.
 
 ```dart
 import 'package:nothing_ui/nothing_ui.dart';

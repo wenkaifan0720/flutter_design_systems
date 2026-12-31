@@ -22,7 +22,7 @@ Used with it: [`StreamlineDestination`](page.md), [`StreamlineIcon`](instruments
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';

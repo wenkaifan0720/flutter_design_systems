@@ -31,12 +31,12 @@ A multi-select is a field that holds several answers from a list.
 - `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
 - `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether it can be used.
-- `WeStyle? tagStyle`: The style of the tags, over `WeThemeData.chipStyle`.
+- `WeStyle? tagStyle`: The style of the tags, over `foregroundColor`, `textStyle` and `iconColor` of `WeThemeData.chipStyle`.
 - `WeStyle? menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 ## Tag a draft
 
-Add Home or Travel to the draft, then remove a label and read the updated list below.
+Add Home or Travel to the draft, then remove one again. The list below shows what is left.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

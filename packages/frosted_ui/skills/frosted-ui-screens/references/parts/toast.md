@@ -30,7 +30,7 @@ Used with it: [`FrostedButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each confirmation includes its revision number, so you can see whether this design system stacks, queues or replaces a message.
+Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

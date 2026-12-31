@@ -23,7 +23,7 @@ Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

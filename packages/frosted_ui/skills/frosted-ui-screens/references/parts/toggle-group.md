@@ -30,7 +30,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Choose a layout
 
-Switch between List and Grid. The caption names the active layout.
+Switch between List and Grid. The line below names the one that is on.
 
 ```dart
 import 'package:frosted_ui/frosted_ui.dart';

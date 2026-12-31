@@ -24,7 +24,7 @@ Used with it: [`ApplianceRadioGroup`](forms.md).
 
 ## Choose a delivery method
 
-Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.
+Choose Pickup or Courier. The line below names the one that is chosen.
 
 ```dart
 import 'package:appliance_ui/appliance_ui.dart';

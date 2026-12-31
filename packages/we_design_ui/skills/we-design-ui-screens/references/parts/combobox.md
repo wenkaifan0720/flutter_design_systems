@@ -34,7 +34,7 @@ A combobox is a field that suggests matching items from a list as people type.
 
 ## Find a city
 
-Type “Li” and choose Lisbon or Lima. The destination below the field changes when you accept a suggestion.
+Type “Li” and choose Lisbon or Lima. The city below the field changes when you choose one.
 
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';

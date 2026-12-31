@@ -22,7 +22,7 @@ Used with it: [`GlossButton`](button.md).
 
 ## Load file details
 
-Read the loading state, then choose Show details. The placeholder gives way to a file name and its owner. Choose Reload to try again.
+Choose Show details, and the name of a file and its owner take the place of the grey shapes. Choose Reload to see the shapes again.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

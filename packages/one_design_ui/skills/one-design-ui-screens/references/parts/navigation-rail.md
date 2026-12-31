@@ -25,7 +25,7 @@ Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).
 
 ## Navigate along a rail
 
-Choose Search on the rail to change the content beside it. Return to Home to restore the first page.
+Choose Search on the rail, and the page beside it changes. Then go back to Home.
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';

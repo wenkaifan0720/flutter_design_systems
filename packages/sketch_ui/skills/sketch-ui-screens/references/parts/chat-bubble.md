@@ -27,7 +27,7 @@ Used with it: [`SketchButton`](button.md), [`SketchIcon`](drawn-by-hand.md), [`S
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. Long press or right click a message to open its menu: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';

@@ -28,7 +28,7 @@ Used with it: [`CyberdeckButton`](button.md).
 
 ## Go up to a parent folder
 
-From Drafts, choose Files to return to its parent folder. Open Drafts again to restore the trail.
+You are in Drafts. Choose Files to go up to that folder, then open Drafts again.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

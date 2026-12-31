@@ -31,7 +31,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 ## Read a message
 
-Activate the message row to mark it read. Activate it again to return it to Unread.
+Press the message to mark it as read. Press it again to mark it as unread.
 
 ```dart
 import 'package:comic_ui/comic_ui.dart';

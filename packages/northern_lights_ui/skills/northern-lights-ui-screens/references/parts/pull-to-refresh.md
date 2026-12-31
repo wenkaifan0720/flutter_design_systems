@@ -20,7 +20,7 @@ Used with it: [`AuroraButton`](button.md), [`AuroraListTile`](list-row.md).
 
 ## Update the board
 
-Pull down from the top of the board, or press Refresh. A completed update advances the issue number.
+Pull down from the top of the board, or press Refresh. After each update the number of the issue is one higher.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

@@ -22,7 +22,7 @@ Used with it: [`PixelGapY`](page.md).
 
 ## Browse result pages
 
-Move between three pages of notes. Each page contains a different title, shown with its page number.
+Move between three pages of notes. Each has a title of its own, shown with the number of the page.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

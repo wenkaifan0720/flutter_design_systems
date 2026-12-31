@@ -41,7 +41,7 @@ Used with it: [`HyperBackdrop`](page.md), [`HyperScene`](page.md).
 
 ## Switch destinations
 
-Choose Search and then Home. The page content changes with the selected destination.
+Choose Search and then Home. The page above the bar changes with it.
 
 ```dart
 import 'package:hyper_design_ui/hyper_design_ui.dart';

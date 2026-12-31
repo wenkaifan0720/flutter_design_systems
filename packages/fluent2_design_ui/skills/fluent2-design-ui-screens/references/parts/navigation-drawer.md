@@ -38,7 +38,7 @@ Used with it: [`Fluent2ShellAction`](page.md).
 
 ## Choose from a sidebar
 
-Choose Home or Search from the open panel. The current page is printed below it.
+Choose Home or Search in the open drawer. The page below names the place that is open.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

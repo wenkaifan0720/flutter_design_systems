@@ -28,7 +28,7 @@ A slider sets a value by moving a handle along a track.
 
 ## Set the volume
 
-Move the thumb and watch the volume readout change in five-point steps.
+Move the handle, and the volume changes in steps of five.
 
 ```dart
 import 'package:lacquer_ui/lacquer_ui.dart';

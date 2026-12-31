@@ -40,7 +40,7 @@ Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a paper size
 
-Open Paper size and choose A5 or Letter. The print summary reflects the committed choice.
+Open Paper size and choose A5 or Letter. The line below names the paper that is chosen.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

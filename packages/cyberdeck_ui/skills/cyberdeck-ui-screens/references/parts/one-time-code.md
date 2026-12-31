@@ -25,7 +25,7 @@ A one-time code field takes a code of a known length, with a place for each char
 
 ## Enter a code
 
-Enter or paste 1234. The feedback changes when all four places are filled. Delete one digit to return to the partial state.
+Type or paste 1234. The text below counts the digits, and says when the code is complete. Delete a digit, and it counts again.
 
 ```dart
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

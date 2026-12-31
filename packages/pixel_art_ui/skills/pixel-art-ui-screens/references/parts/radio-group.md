@@ -28,7 +28,7 @@ Used with it: [`PixelField`](rows-and-forms.md), [`PixelGapY`](page.md).
 
 ## Choose a delivery method
 
-Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.
+Choose Pickup or Courier. The line below names the one that is chosen.
 
 ```dart
 import 'package:pixel_art_ui/pixel_art_ui.dart';

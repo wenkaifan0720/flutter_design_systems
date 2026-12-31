@@ -25,7 +25,7 @@ Used with it: [`StudioButton`](button.md).
 
 ## Label a draft
 
-The item starts as Draft. Publish it to change its tag, then return it to Draft.
+The tag says Draft. Publish the item, and the tag changes with it.
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';
