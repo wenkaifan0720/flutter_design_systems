@@ -205,7 +205,7 @@ class _Folder {
       } else if (isAlone(file)) {
         entries.add(_entry(folder, entries.length + 1, [file], time));
       } else {
-        together[_loadsTypefaces(file.uri, {})]!.add(file);
+        together[_loadsTypefaces(file.uri)]!.add(file);
       }
     }
     final alone = entries.length;
@@ -257,6 +257,19 @@ class _Folder {
     if (config.existsSync()) {
       code.writeln("import '../../test/flutter_test_config.dart' as config;");
     }
+    // What the example shows its pages with, such as a theme or no menu bar: its gallery sets it, and leaves it so.
+    final shown = <String>[];
+    for (final (i, part) in {
+      for (final file in files) ..._madeOf(file.uri),
+    }.indexed) {
+      if (!part.path.startsWith(root.resolve('example/lib/').path)) continue;
+      final names = _set.allMatches(_textOf(part));
+      if (names.isEmpty) continue;
+      code.writeln(
+        "import '../../${part.path.substring(root.path.length)}' as e$i;",
+      );
+      shown.addAll([for (final name in names) 'e$i.${name[1]}']);
+    }
     final calls = StringBuffer();
     for (final (i, file) in files.indexed) {
       final path = file.uri.path.substring(tests.path.length);
@@ -265,12 +278,22 @@ class _Folder {
       calls.writeln(
         file.readAsStringSync().contains(RegExp(r'main\(\) async'))
             ? '    await t$i.main();'
-            : "    group('$path:', () {\n      tearDownAll(_asNew);\n      t$i.main();\n    });",
+            : "    group('$path:', () {\n      tearDownAll(asNew);\n      t$i.main();\n    });",
       );
     }
     code
       ..writeln()
       ..writeln('Future<void> main() async {')
+      ..writeAll([
+        for (final (i, name) in shown.indexed) '  final shown$i = $name;\n',
+      ])
+      ..writeln('  void asNew() {')
+      ..writeln('    _asNew();')
+      ..writeAll([
+        for (final (i, name) in shown.indexed) '    $name = shown$i;\n',
+      ])
+      ..writeln('  }')
+      ..writeln()
       ..writeln('  Future<void> tests() async {')
       ..write(calls)
       ..writeln('  }')
@@ -510,7 +533,7 @@ List<List<T>> _deal<T>(
 }
 
 /// What stands at the end of an entry: a file that leaves a window's size, a platform or a way to show the focus
-/// behind takes it away from the next.
+/// behind takes it away from the next. An entry adds what the example's pages are shown with.
 const _asNew = '''
 
 void _asNew() {
@@ -524,17 +547,35 @@ void _asNew() {
   FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic;
 }''';
 
+/// A variable that an example keeps for all its pages, by its name: each begins with "kit".
+final _set = RegExp(
+  r'^(?!final |const |late |import |export )\w[^=\n]* (kit\w+)(?: =(?!>).*|;)$',
+  multiLine: true,
+);
+
 /// Whether [file], or a file of the tests it is made of, loads a typeface.
-bool _loadsTypefaces(Uri file, Set<Uri> seen) {
-  if (!seen.add(file)) return false;
-  final source = File.fromUri(file);
-  if (!source.existsSync()) return false;
-  final code = source.readAsStringSync();
-  if (code.contains(RegExp(r'FontLoader|[lL]oad\w*Font'))) return true;
-  return RegExp(r"^(?:import|part|export) '([^:']+)'", multiLine: true)
-      .allMatches(code)
-      .any((match) => _loadsTypefaces(file.resolve(match[1]!), seen));
+bool _loadsTypefaces(Uri file) => _madeOf(
+  file,
+).any((part) => _textOf(part).contains(RegExp(r'FontLoader|[lL]oad\w*Font')));
+
+/// [file] and those of the tests and the example that it is made of.
+Set<Uri> _madeOf(Uri file, [Set<Uri>? seen]) {
+  seen ??= {};
+  if (_textOf(file).isEmpty || !seen.add(file)) return seen;
+  for (final match in RegExp(
+    r"^(?:import|part|export) '([^:']+)'",
+    multiLine: true,
+  ).allMatches(_textOf(file))) {
+    _madeOf(file.resolve(match[1]!), seen);
+  }
+  return seen;
 }
+
+final _texts = <Uri, String>{};
+
+String _textOf(Uri file) => _texts[file] ??= File.fromUri(file).existsSync()
+    ? File.fromUri(file).readAsStringSync()
+    : '';
 
 /// The times that the repository keeps, by folder and file, in seconds.
 final _keptFile = File.fromUri(Platform.script.resolve('test_times.json'));
