@@ -1261,7 +1261,12 @@ Future<Object?> showGlassAlert(
   required Brightness? brightness,
   required Widget Function(VoidCallback close) alert,
 }) {
-  final (navigator, look) = navigatorOver(context);
+  final (navigator, over) = navigatorOver(context);
+  // As large as the parts of the page that asks, where that has its sizes from further in than the navigator.
+  final desk = GlassSizes.isDesktopOf(context);
+  Widget look(Widget child) => over(
+    desk ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child),
+  );
   // The tint under it greys while it comes and is there, and comes back as it starts to go.
   final dim = TintDimScope.maybeOf(context);
   return (
@@ -1440,7 +1445,10 @@ class GlassConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? _Asked(asks: this) : _popover(context);
+      // An alert is a page of a navigator; in an app without one it is a popover there too.
+      GlassSizes.isDesktopOf(context) && Navigator.maybeOf(context) != null
+      ? _Asked(asks: this)
+      : _popover(context);
 
   Widget _popover(BuildContext context) => GlassPopover.internal(
     open: open,

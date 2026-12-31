@@ -11,6 +11,8 @@
 - **With a Mac's sizes a `GlassConfirmationDialog` is an alert in the middle of the window**, as a Mac's is, and always has a Cancel: beside a single
   action, under several, in your words or in the app's language. It came out of the button that asked, with no Cancel. A phone's and an iPad's are as
   they were. For actions on one thing of the page, at that thing, there is `GlassMenu`.
+- **An alert is as large as the page that asks**, where that page has a `GlassSizes` of its own, further in than the app's navigator: with a Mac's sizes
+  there, `showGlassAlert` showed an iPhone's alert.
 
 ## 1.4.0
 

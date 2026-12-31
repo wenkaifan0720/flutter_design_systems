@@ -131,6 +131,39 @@ void main() {
     },
   );
 
+  testWidgets(
+    'an alert is as large as the page that asks, whose sizes are its own',
+    (t) async {
+      await ready(t, size: const Size(800, 600));
+      late BuildContext at;
+      await t.pumpWidget(
+        WidgetsApp(
+          color: const Color(0xFFFFFFFF),
+          pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+            settings: settings,
+            pageBuilder: (context, _, _) => builder(context),
+          ),
+          builder: (context, page) => GlassScope(child: page!),
+          home: GlassSizes.desktop(
+            child: Builder(
+              builder: (context) {
+                at = context;
+                return const SizedBox.expand();
+              },
+            ),
+          ),
+        ),
+      );
+      final gone = showGlassAlert(at, title: 'Done', actions: [act('OK')]);
+      await t.pumpAndSettle();
+      expect(glass(t).width, 260);
+      await t.tap(find.text('OK'));
+      await t.pumpAndSettle();
+      await gone;
+      expect(log, ['OK']);
+    },
+  );
+
   testWidgets('all of many actions are there, and Cancel under them', (
     t,
   ) async {
