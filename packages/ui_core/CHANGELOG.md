@@ -1,3 +1,8 @@
+## 3.23.0
+
+- In a browser the processor painted a part of a `RawArrivingText` anew in every frame while its words arrived, which is
+  slow on a phone. Now the graphics chip draws all of it.
+
 ## 3.22.0
 
 ### Added
@@ -72,8 +77,6 @@
   that their builders get has no width any more.
 - In a browser the bottom of a letter such as "g" was cut off in a `RawRulerPicker` that fades out at its ends. Now it
   is whole.
-- In a browser the processor painted a part of a `RawArrivingText` anew in every frame while its words arrived, which is
-  slow on a phone. Now the graphics chip draws all of it.
 - From right to left the text of a `RawTextField` began a little further in than its hint and its label, and the caret
   of an empty field was in the hint's first letter. Now they are in line, and the caret is beside the hint. Centred text
   is exactly in the middle.
