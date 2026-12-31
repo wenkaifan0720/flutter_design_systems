@@ -19,6 +19,7 @@ sizes for a finger and for a mouse.
 | `select_beside_combobox.dart` | `testSelectBesideCombobox` | A combobox and a tag input mark their rows as the select does, and a menu marks one row at most. |
 | `select_keys.dart` | `testSelectKeys` | The arrow keys start at a select's value, and a letter goes to the option that starts with it, however its list was opened. |
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
+| `escape.dart` | `testEscapeClearsSearch` | Escape clears a search field, which keeps the focus, and with nothing to clear it closes the dialog round the field. |
 | `escape.dart` | `testFieldOpensAgain` | A press on a combobox or a tag input opens its list again after Escape, with a finger and with a mouse. |
 | `typed_letters.dart` | `testTypedLetters` | A letter typed in a menu goes to the item that starts with it. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |

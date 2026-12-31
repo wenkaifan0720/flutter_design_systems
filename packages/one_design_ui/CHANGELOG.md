@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Changed
+
+- Escape in an `OneSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - `showOneDialog` no longer fails while the widget with the focus is being removed.

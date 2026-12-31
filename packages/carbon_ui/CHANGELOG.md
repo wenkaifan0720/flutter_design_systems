@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Changed
+
+- Escape in a `CarbonSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was

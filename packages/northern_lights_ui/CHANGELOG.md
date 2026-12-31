@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Changed
+
+- Escape in an `AuroraSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `AuroraApp` ends without a pending timer. The

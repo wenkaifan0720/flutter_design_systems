@@ -5,6 +5,11 @@
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
 
+### Changed
+
+- Escape in a `CyberdeckSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as

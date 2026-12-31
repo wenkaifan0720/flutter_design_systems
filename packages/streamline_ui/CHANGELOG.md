@@ -4,6 +4,8 @@
 
 - In a browser the glow of a `StreamlineGauge` and of the picked slice of a donut chart, and the shadows of needles and
   pointers, are drawn faster. They look the same.
+- Escape in a `StreamlineSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
 
 ### Fixed
 

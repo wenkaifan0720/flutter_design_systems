@@ -296,34 +296,36 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final hint = widget.hintText ?? words.searchFieldLabel;
-    return StudioTextField(
-      controller: _controller,
-      focusNode: widget.focusNode,
-      hintText: hint,
-      hint: widget.hint,
-      semanticLabel:
-          widget.semanticLabel ?? studioPlainText(widget.hint) ?? hint,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      textCapitalization: TextCapitalization.none,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      style: widget.style,
-      prefixIcon: const StudioGlyph(RawGlyph.search),
-      suffix: _controller.text.isEmpty
-          ? null
-          : _WindowKey(
-              icon: RawGlyph.clear,
-              style: widget.style,
-              label: widget.clearLabel ?? words.clearButtonTooltip,
-              onPressed: widget.enabled
-                  ? () {
-                      _controller.clear();
-                      widget.onChanged?.call('');
-                    }
-                  : null,
-            ),
+    return RawEscapeClears(
+      child: StudioTextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        hintText: hint,
+        hint: widget.hint,
+        semanticLabel:
+            widget.semanticLabel ?? studioPlainText(widget.hint) ?? hint,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        textCapitalization: TextCapitalization.none,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: widget.style,
+        prefixIcon: const StudioGlyph(RawGlyph.search),
+        suffix: _controller.text.isEmpty
+            ? null
+            : _WindowKey(
+                icon: RawGlyph.clear,
+                style: widget.style,
+                label: widget.clearLabel ?? words.clearButtonTooltip,
+                onPressed: widget.enabled
+                    ? () {
+                        _controller.clear();
+                        widget.onChanged?.call('');
+                      }
+                    : null,
+              ),
+      ),
     );
   }
 }

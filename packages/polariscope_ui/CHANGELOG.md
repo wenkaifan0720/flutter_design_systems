@@ -4,6 +4,8 @@
 
 - In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
   faster. It looks the same.
+- Escape in a `PolariscopeSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close
+  a dialog for instance. It needs ui_core 3.24.0.
 
 ### Fixed
 

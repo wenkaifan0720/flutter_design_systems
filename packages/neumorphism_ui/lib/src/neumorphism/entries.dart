@@ -222,45 +222,47 @@ class _NeumorphicSearchFieldState extends State<NeumorphicSearchField> {
   Widget build(BuildContext context) {
     // The search glyph and the hint say what the field is: its label names the input and is not drawn.
     final hooks = NeumorphicFieldHooks.maybeOf(context);
-    return NeumorphicFieldHooks(
-      decorate: hooks?.decorate,
-      failureLine: hooks?.failureLine,
-      nameOnly: true,
-      child: NeumorphicTextField(
-        style: widget.style,
-        controller: _text,
-        focusNode: _node,
-        autofocus: widget.autofocus,
-        enabled: widget.enabled,
-        hintText: widget.hintText,
-        labelText: widget.labelText,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        errorText: widget.errorText,
-        inputFormatters: widget.inputFormatters,
-        autofillHints: widget.autofillHints,
-        keyboardType: widget.keyboardType,
-        textInputAction: TextInputAction.search,
-        leading: neumorphicGlyph(context, RawGlyph.search, size: 20),
-        // The key stands at its target in the field's key slot, which lets a target overhang the groove without
-        // growing the field: a 32-tall box round it here stopped taps 8 short of the target above and below.
-        trailing: _text.text.isEmpty
-            ? null
-            : NeumorphicRoundButton(
-                neumorphicGlyph(context, RawGlyph.close),
-                size: 32,
-                semanticLabel:
-                    widget.clearLabel ??
-                    NeumorphicLocalizations.of(context).clearSearch,
-                onPressed: !widget.enabled
-                    ? null
-                    : () {
-                        _text.clear();
-                        widget.onChanged?.call('');
-                        _node.requestFocus();
-                      },
-              ),
+    return RawEscapeClears(
+      child: NeumorphicFieldHooks(
+        decorate: hooks?.decorate,
+        failureLine: hooks?.failureLine,
+        nameOnly: true,
+        child: NeumorphicTextField(
+          style: widget.style,
+          controller: _text,
+          focusNode: _node,
+          autofocus: widget.autofocus,
+          enabled: widget.enabled,
+          hintText: widget.hintText,
+          labelText: widget.labelText,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          onEditingComplete: widget.onEditingComplete,
+          errorText: widget.errorText,
+          inputFormatters: widget.inputFormatters,
+          autofillHints: widget.autofillHints,
+          keyboardType: widget.keyboardType,
+          textInputAction: TextInputAction.search,
+          leading: neumorphicGlyph(context, RawGlyph.search, size: 20),
+          // The key stands at its target in the field's key slot, which lets a target overhang the groove without
+          // growing the field: a 32-tall box round it here stopped taps 8 short of the target above and below.
+          trailing: _text.text.isEmpty
+              ? null
+              : NeumorphicRoundButton(
+                  neumorphicGlyph(context, RawGlyph.close),
+                  size: 32,
+                  semanticLabel:
+                      widget.clearLabel ??
+                      NeumorphicLocalizations.of(context).clearSearch,
+                  onPressed: !widget.enabled
+                      ? null
+                      : () {
+                          _text.clear();
+                          widget.onChanged?.call('');
+                          _node.requestFocus();
+                        },
+                ),
+        ),
       ),
     );
   }

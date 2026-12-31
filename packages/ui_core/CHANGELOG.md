@@ -15,6 +15,9 @@
   your own class extends `RawWidgetsLocalizations`, they are in English until you override them.
 - `RawTranslations` finds a text in the app's language in a table of your own, and puts names and numbers into it. Use
   it for texts of a design system that `RawWidgetsLocalizations` doesn't have.
+- `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
+  the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
+  close a dialog.
 
 ### Changed
 

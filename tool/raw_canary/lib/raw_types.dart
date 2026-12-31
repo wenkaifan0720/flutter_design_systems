@@ -162,6 +162,7 @@ const List<Type> rawTypes = [
   RawDividerBuilder,
   RawDrawAhead,
   RawEnterToSend,
+  RawEscapeClears,
   RawFocusShown,
   RawFollowEnd,
   RawFollowEndBuilder,

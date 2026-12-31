@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Changed
+
+- Escape in a `HyperSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - In a `HyperToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it

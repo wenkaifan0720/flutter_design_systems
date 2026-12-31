@@ -21,6 +21,7 @@ value that is dragged or changed with the keyboard.
 | Form field | `RawInputDecorator`, `RawForm`, `RawFormField` | `InputDecorator`, `Form` |
 | Text field | `RawTextField`, `RawTextFormField`, `RawTextFieldHint` | `TextField`, `TextFormField` |
 | A text field's selection handles, menu and magnifier | `RawTextSelectionControls`, `RawTextSelectionMenu`, `RawTextSelectionMenuBar`, `RawTextMagnifier` | `TextSelectionControls`, `AdaptiveTextSelectionToolbar`, `TextMagnifier` |
+| Escape clears a search field | `RawEscapeClears` | (none) |
 | Input group | `RawInputGroup` | |
 | Menu bar | `RawMenuBar` | `MenuBar` |
 | One-time code | `RawOtpField` | |

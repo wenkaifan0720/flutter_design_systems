@@ -124,31 +124,33 @@ class _AuroraSearchFieldState extends State<AuroraSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    return AuroraTextField(
-      controller: _text,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      hintText: widget.hintText,
-      semanticLabel:
-          widget.semanticLabel ??
-          (widget.labelText == null ? words.searchFieldLabel : null),
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      style: widget.style,
-      leading: AuroraTheme.glyph(context, RawGlyph.search),
-      trailing: _empty || !widget.enabled
-          ? null
-          : AuroraFieldButton(
-              icon: AuroraTheme.glyph(context, RawGlyph.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _text.clear();
-                widget.onChanged?.call('');
-              },
-            ),
+    return RawEscapeClears(
+      child: AuroraTextField(
+        controller: _text,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText,
+        hintText: widget.hintText,
+        semanticLabel:
+            widget.semanticLabel ??
+            (widget.labelText == null ? words.searchFieldLabel : null),
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: widget.style,
+        leading: AuroraTheme.glyph(context, RawGlyph.search),
+        trailing: _empty || !widget.enabled
+            ? null
+            : AuroraFieldButton(
+                icon: AuroraTheme.glyph(context, RawGlyph.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _text.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+      ),
     );
   }
 }

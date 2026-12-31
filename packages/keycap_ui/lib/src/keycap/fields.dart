@@ -125,29 +125,31 @@ class _KeycapSearchFieldState extends State<KeycapSearchField> {
     // no enabled state is a disabled input over the field.
     return Semantics(
       container: true,
-      child: KeycapTextField(
-        controller: _controller,
-        focusNode: widget.focusNode,
-        hintText: widget.hintText,
-        hint: widget.hint,
-        semanticLabel: widget.semanticLabel ?? words.searchFieldLabel,
-        leading: keycapGlyph(context, RawGlyph.search),
-        trailing: empty || !widget.enabled
-            ? null
-            : KeycapSmallKey(
-                icon: keycapGlyph(context, RawGlyph.clear),
-                semanticLabel: words.clearButtonTooltip,
-                onPressed: () {
-                  _controller.clear();
-                  widget.onChanged?.call('');
-                },
-              ),
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        textInputAction: TextInputAction.search,
-        autofocus: widget.autofocus,
-        enabled: widget.enabled,
-        style: widget.style,
+      child: RawEscapeClears(
+        child: KeycapTextField(
+          controller: _controller,
+          focusNode: widget.focusNode,
+          hintText: widget.hintText,
+          hint: widget.hint,
+          semanticLabel: widget.semanticLabel ?? words.searchFieldLabel,
+          leading: keycapGlyph(context, RawGlyph.search),
+          trailing: empty || !widget.enabled
+              ? null
+              : KeycapSmallKey(
+                  icon: keycapGlyph(context, RawGlyph.clear),
+                  semanticLabel: words.clearButtonTooltip,
+                  onPressed: () {
+                    _controller.clear();
+                    widget.onChanged?.call('');
+                  },
+                ),
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          textInputAction: TextInputAction.search,
+          autofocus: widget.autofocus,
+          enabled: widget.enabled,
+          style: widget.style,
+        ),
       ),
     );
   }

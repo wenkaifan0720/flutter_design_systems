@@ -1,5 +1,10 @@
 ## 1.2.0
 
+### Changed
+
+- Escape in a `NothingSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - The options in the lists of `NothingCombobox`, while nothing is chosen, and `NothingTagInput` start where the text in

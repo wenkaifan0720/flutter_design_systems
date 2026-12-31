@@ -13,6 +13,7 @@
   behind `extra`.
 - A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
 - The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
+- Escape held down in an `AntSearch` clears it and no more. It also closed the dialog round it.
 
 ## 1.3.0
 

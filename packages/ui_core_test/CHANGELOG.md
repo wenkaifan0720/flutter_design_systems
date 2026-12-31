@@ -22,6 +22,8 @@
   that are, for a page of your own.
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
+- `testEscapeClearsSearch` in `escape.dart` checks that Escape clears a search field, which keeps the focus, and closes
+  the dialog round it only when there is nothing to clear. It needs ui_core 3.24.0.
 
 ### Changed
 

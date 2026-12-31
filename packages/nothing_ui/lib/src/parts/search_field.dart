@@ -126,39 +126,41 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
     final words = RawWidgetsLocalizations.of(context);
     final isCompact =
         NothingTheme.of(context).textTheme.density == NothingDensity.compact;
-    return NothingTextField(
-      controller: _text,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      hintText: widget.hintText,
-      semanticLabel:
-          widget.semanticLabel ??
-          (widget.labelText == null ? words.searchFieldLabel : null),
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      style: RawStyle.layered([
-        widget.style,
-        NothingTheme.of(context).textFieldStyle,
-        _pill(NothingTheme.of(context)),
-      ]),
-      // The sign is a little larger than one in a form.
-      leading: IconTheme.merge(
-        data: IconThemeData(size: isCompact ? 25 : 27),
-        child: NothingTheme.glyph(context, RawGlyph.search),
+    return RawEscapeClears(
+      child: NothingTextField(
+        controller: _text,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText,
+        hintText: widget.hintText,
+        semanticLabel:
+            widget.semanticLabel ??
+            (widget.labelText == null ? words.searchFieldLabel : null),
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: RawStyle.layered([
+          widget.style,
+          NothingTheme.of(context).textFieldStyle,
+          _pill(NothingTheme.of(context)),
+        ]),
+        // The sign is a little larger than one in a form.
+        leading: IconTheme.merge(
+          data: IconThemeData(size: isCompact ? 25 : 27),
+          child: NothingTheme.glyph(context, RawGlyph.search),
+        ),
+        trailing: _empty || !widget.enabled
+            ? null
+            : NothingFieldButton(
+                icon: NothingTheme.glyph(context, RawGlyph.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _text.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
       ),
-      trailing: _empty || !widget.enabled
-          ? null
-          : NothingFieldButton(
-              icon: NothingTheme.glyph(context, RawGlyph.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _text.clear();
-                widget.onChanged?.call('');
-              },
-            ),
     );
   }
 

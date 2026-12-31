@@ -1241,54 +1241,64 @@ class LedgerSearchField extends StatelessWidget {
         ),
       ),
     );
-    return box(
-      Row(
-        spacing: LedgerChromeMetrics.searchGap,
-        children: [
-          Expanded(
-            child: RawTapTargetPadding(
-              minSize: so.tapTargetSize ?? Size(0, height - 2),
-              child: Center(
-                child: ledgerCapCenter(
-                  so.textStyleIn(t.search.medium, t.textPrimary),
-                  field,
+    return RawEscapeClears(
+      // Escape does what the clear button does, and tells onChanged, too.
+      onClear: onCleared == null || controller == null
+          ? null
+          : () {
+              controller!.clear();
+              onChanged?.call('');
+              onCleared!();
+            },
+      child: box(
+        Row(
+          spacing: LedgerChromeMetrics.searchGap,
+          children: [
+            Expanded(
+              child: RawTapTargetPadding(
+                minSize: so.tapTargetSize ?? Size(0, height - 2),
+                child: Center(
+                  child: ledgerCapCenter(
+                    so.textStyleIn(t.search.medium, t.textPrimary),
+                    field,
+                  ),
                 ),
               ),
             ),
-          ),
-          if (onCleared != null && controller != null)
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: controller!,
-              builder: (context, v, _) => v.text.isEmpty
-                  ? const SizedBox.shrink()
-                  // The 24 disc laid out at the tap floor round it, on
-                  // the field's end.
-                  : RawTapTargetPadding(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: LedgerPressable(
-                        key: clearKey,
-                        onTap: onCleared,
-                        semanticLabel: clearLabel ?? words.clearButtonTooltip,
-                        borderRadius: BorderRadius.circular(_clear / 2),
-                        child: Container(
-                          width: _clear,
-                          height: _clear,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: t.surfaceAlt,
-                            shape: BoxShape.circle,
-                          ),
-                          child: LedgerRoleGlyph(
-                            RawGlyph.clear,
-                            LucideIcons.x,
-                            size: _clearGlyph,
-                            color: t.textSecondary,
+            if (onCleared != null && controller != null)
+              ValueListenableBuilder<TextEditingValue>(
+                valueListenable: controller!,
+                builder: (context, v, _) => v.text.isEmpty
+                    ? const SizedBox.shrink()
+                    // The 24 disc laid out at the tap floor round it, on
+                    // the field's end.
+                    : RawTapTargetPadding(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: LedgerPressable(
+                          key: clearKey,
+                          onTap: onCleared,
+                          semanticLabel: clearLabel ?? words.clearButtonTooltip,
+                          borderRadius: BorderRadius.circular(_clear / 2),
+                          child: Container(
+                            width: _clear,
+                            height: _clear,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: t.surfaceAlt,
+                              shape: BoxShape.circle,
+                            ),
+                            child: LedgerRoleGlyph(
+                              RawGlyph.clear,
+                              LucideIcons.x,
+                              size: _clearGlyph,
+                              color: t.textSecondary,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-            ),
-        ],
+              ),
+          ],
+        ),
       ),
     );
   }

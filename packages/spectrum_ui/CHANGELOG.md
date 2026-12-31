@@ -12,6 +12,7 @@
   an effect.
 - With a `backgroundColor` in its style a selected `SpectrumRadio` keeps its middle, in a `SpectrumRadioGroup` too. It
   was a plain disc.
+- Escape held down in a `SpectrumSearchField` clears it and no more. It also closed the dialog round it.
 
 ## 1.2.0
 

@@ -334,38 +334,40 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => ComicTextField(
-    style: widget.style,
-    controller: _controller,
-    focusNode: widget.focusNode ?? _focus,
-    labelText: widget.name,
-    showLabel: false,
-    nameOnly: true,
-    enabled: widget.enabled,
-    autofocus: widget.autofocus,
-    onEditingComplete: widget.onEditingComplete,
-    decorate: widget.decorate,
-    hintText: widget.hintText,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    textInputAction: TextInputAction.search,
-    leading: const ComicGlyph(RawGlyph.search),
-    trailing: _controller.text.isEmpty
-        ? null
-        : ComicIconButton(
-            const ComicGlyph(RawGlyph.clear),
-            style: comicInFieldIcon,
-            semanticLabel:
-                widget.clearLabel ??
-                RawWidgetsLocalizations.of(context).clearButtonTooltip,
-            onPressed: !widget.enabled
-                ? null
-                : () {
-                    _controller.clear();
-                    widget.onChanged?.call('');
-                    (widget.focusNode ?? _focus).requestFocus();
-                  },
-          ),
+  Widget build(BuildContext context) => RawEscapeClears(
+    child: ComicTextField(
+      style: widget.style,
+      controller: _controller,
+      focusNode: widget.focusNode ?? _focus,
+      labelText: widget.name,
+      showLabel: false,
+      nameOnly: true,
+      enabled: widget.enabled,
+      autofocus: widget.autofocus,
+      onEditingComplete: widget.onEditingComplete,
+      decorate: widget.decorate,
+      hintText: widget.hintText,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      textInputAction: TextInputAction.search,
+      leading: const ComicGlyph(RawGlyph.search),
+      trailing: _controller.text.isEmpty
+          ? null
+          : ComicIconButton(
+              const ComicGlyph(RawGlyph.clear),
+              style: comicInFieldIcon,
+              semanticLabel:
+                  widget.clearLabel ??
+                  RawWidgetsLocalizations.of(context).clearButtonTooltip,
+              onPressed: !widget.enabled
+                  ? null
+                  : () {
+                      _controller.clear();
+                      widget.onChanged?.call('');
+                      (widget.focusNode ?? _focus).requestFocus();
+                    },
+            ),
+    ),
   );
 }
 

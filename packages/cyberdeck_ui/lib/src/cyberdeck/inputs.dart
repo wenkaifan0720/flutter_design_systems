@@ -124,37 +124,39 @@ class _CyberdeckSearchFieldState extends State<CyberdeckSearchField> {
   Widget build(BuildContext context) {
     final c = CyberdeckTheme.of(context).colors;
     final words = RawWidgetsLocalizations.of(context);
-    return CyberdeckTextField(
-      controller: _controller,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      label: widget.label,
-      hint: widget.hint,
-      hintText: widget.hint == null
-          ? widget.hintText ?? words.searchFieldLabel
-          : null,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      style: widget.style,
-      leading: cyberdeckGlyph(
-        context,
-        RawGlyph.search,
-        size: 18,
-        color: c.textMuted,
+    return RawEscapeClears(
+      child: CyberdeckTextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText,
+        label: widget.label,
+        hint: widget.hint,
+        hintText: widget.hint == null
+            ? widget.hintText ?? words.searchFieldLabel
+            : null,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        style: widget.style,
+        leading: cyberdeckGlyph(
+          context,
+          RawGlyph.search,
+          size: 18,
+          color: c.textMuted,
+        ),
+        trailing: _controller.text.isNotEmpty && widget.enabled
+            ? CyberdeckIconButton(
+                icon: cyberdeckGlyph(context, RawGlyph.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              )
+            : null,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
       ),
-      trailing: _controller.text.isNotEmpty && widget.enabled
-          ? CyberdeckIconButton(
-              icon: cyberdeckGlyph(context, RawGlyph.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged?.call('');
-              },
-            )
-          : null,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
     );
   }
 }

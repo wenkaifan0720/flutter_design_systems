@@ -10,6 +10,8 @@
 - All texts of Frosted are now in the 30 languages of ui_core, such as "Quick actions", "Money in" and "Pull to
   refresh". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Escape in a `FrostedSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
 
 ### Fixed
 

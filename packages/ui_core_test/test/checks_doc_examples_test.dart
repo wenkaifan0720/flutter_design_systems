@@ -1138,6 +1138,10 @@ void _escape() {
       ),
     },
   );
+  testEscapeClearsSearch(
+    app: (home) => PlannerApp(home: home),
+    field: (onChanged) => PlannerSearchField(onChanged: onChanged),
+  );
 }
 
 /// A button with a menu.
@@ -1280,7 +1284,10 @@ class PlannerButton extends StatelessWidget {
 /// A field for a search.
 class PlannerSearchField extends StatelessWidget {
   /// A search field.
-  const PlannerSearchField({super.key});
+  const PlannerSearchField({super.key, this.onChanged});
+
+  /// Called with the text.
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox();

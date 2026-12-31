@@ -177,6 +177,13 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: comment),
     );
   },
+  'RawEscapeClears': (context) => RawEscapeClears(
+    child: RawTextField(
+      hintText: 'Search',
+      textInputAction: TextInputAction.search,
+      onChanged: (words) {},
+    ),
+  ),
   'RawEnterToSend': (context) {
     final draft = _own(TextEditingController());
     void send() => draft.clear();

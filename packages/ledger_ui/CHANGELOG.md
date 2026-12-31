@@ -12,6 +12,8 @@
   and texts you give yourself still come first. It needs ui_core 3.24.0.
 - The middle of a `LedgerPieChart` says "Total" in every language. It was in English only, and other languages had no
   text there.
+- Escape in a `LedgerSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
 
 ### Deprecated
 

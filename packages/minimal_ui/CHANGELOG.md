@@ -20,6 +20,7 @@
 - In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
 - In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
+- Escape held down in a `MinimalSearchField` clears it and no more. It also closed the dialog round it.
 
 ## 5.9.0
 

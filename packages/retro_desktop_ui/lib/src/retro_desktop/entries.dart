@@ -1162,22 +1162,24 @@ class _SearchState extends State<RetroDesktopSearchField> {
   // No field's measure: a search stands as wide as the list or table it searches, on its keylines.
   Widget build(BuildContext context) {
     final hooks = RetroDesktopFieldHooks.maybeOf(context);
-    return RetroDesktopFieldHooks(
-      nameOnly: true,
-      decorate:
-          hooks?.decorate ??
-          (editable) => Semantics(
-            label: widget.name ?? widget.hintText,
-            // Its error, else its help, read on the text field itself.
-            hint:
-                widget.errorText ??
-                retroDesktopPlainText(widget.error) ??
-                widget.helperText ??
-                retroDesktopPlainText(widget.helper),
-            child: editable,
-          ),
-      failureLine: hooks?.failureLine,
-      child: _field(context),
+    return RawEscapeClears(
+      child: RetroDesktopFieldHooks(
+        nameOnly: true,
+        decorate:
+            hooks?.decorate ??
+            (editable) => Semantics(
+              label: widget.name ?? widget.hintText,
+              // Its error, else its help, read on the text field itself.
+              hint:
+                  widget.errorText ??
+                  retroDesktopPlainText(widget.error) ??
+                  widget.helperText ??
+                  retroDesktopPlainText(widget.helper),
+              child: editable,
+            ),
+        failureLine: hooks?.failureLine,
+        child: _field(context),
+      ),
     );
   }
 

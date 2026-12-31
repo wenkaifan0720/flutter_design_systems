@@ -5,6 +5,8 @@
 - All texts of Civic are now in the 30 languages of ui_core, such as "Show all sections" and "You have 12 characters
   remaining". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Escape in a `CivicSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
 
 ### Fixed
 
