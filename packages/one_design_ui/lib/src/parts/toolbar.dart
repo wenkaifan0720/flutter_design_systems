@@ -11,7 +11,8 @@ import 'common.dart';
 import 'screen.dart' show OneScreen;
 
 /// A row of buttons and other tools. With a keyboard, the arrow keys move
-/// between them, and Tab leaves the row. If they don't fit, it scrolls. With an
+/// between them, and Tab leaves the row. From a search field or a slider in it,
+/// Tab goes on to the next control. If the tools don't fit, it scrolls. With an
 /// [overflowBuilder] the last ones go into a menu.
 ///
 /// With [isFloating] it is above the bottom of a page, as in [OneScreen.foot],

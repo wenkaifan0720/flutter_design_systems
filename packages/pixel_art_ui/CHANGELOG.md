@@ -6,6 +6,8 @@
 - The options in the lists of `PixelSelect`, `PixelCombobox` and `PixelTagInput` start where the text in the field does.
   They were 2 px further in.
 - A screen reader says whether a `PixelIconButton` with `isSelected` is on.
+- In a `PixelToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
+  left the toolbar.
 
 ## 5.8.0
 

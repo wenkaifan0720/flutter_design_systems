@@ -12,6 +12,8 @@
 - With a mouse the options in the lists of `LacquerSelect`, `LacquerCombobox` and `LacquerTagInput` start where the text
   in the field does. They were 2 px further in.
 - In a menu and a select, letters typed quickly spell the start of an item.
+- In a `LacquerToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
 
 ## 5.11.0
 

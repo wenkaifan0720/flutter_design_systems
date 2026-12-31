@@ -11,6 +11,8 @@
 - Page Up and Page Down move a `MinimalSlider` by a larger step.
 - A screen reader gets the actions of a `MinimalSwipeActions` on the row itself.
 - In a menu, letters typed quickly spell the start of an item.
+- In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
 
 ## 5.9.0
 

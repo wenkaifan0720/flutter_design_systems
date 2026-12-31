@@ -6,6 +6,8 @@
   app waited for its shader, which never comes in a test.
 - The options in the lists of `AuroraSelect`, `AuroraCombobox` and `AuroraTagInput` start where the text in the field
   does. They were 3 px further in.
+- In an `AuroraToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
 
 ## 1.1.0
 

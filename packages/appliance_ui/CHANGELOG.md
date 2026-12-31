@@ -7,6 +7,8 @@
 - The options in the lists of `ApplianceSelect`, `ApplianceCombobox` and `ApplianceTagInput` start where the text in the
   field does. They were 4 px further in.
 - In a select, letters typed quickly spell the start of an option.
+- In an `ApplianceToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
 
 ## 5.10.0
 

@@ -13,7 +13,8 @@ import 'theme.dart';
 
 /// Buttons that belong together, in one row that wraps.
 ///
-/// With a keyboard, Tab enters the group once and the arrow keys move in it. An
+/// With a keyboard, Tab enters the group once and the arrow keys move in it.
+/// From a search field or a slider in it, Tab goes on to the next control. An
 /// icon button with `isSelected` can be on or off.
 ///
 /// ```dart

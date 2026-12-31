@@ -12,7 +12,8 @@ import 'theme.dart';
 /// [SketchSegmentedButton] in it.
 ///
 /// Tab goes to the control used last, and the next Tab leaves the toolbar. The
-/// arrow keys move between the controls.
+/// arrow keys move between the controls. From a search field or a slider in it,
+/// Tab goes on to the next control.
 ///
 /// ```dart
 /// SketchToolbar(semanticLabel: 'Formatting', children: [SketchIconButton(icon: const Text('B'), semanticLabel: 'Bold', selected: bold, onPressed: toggleBold)])

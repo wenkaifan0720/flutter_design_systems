@@ -10,6 +10,8 @@
 - The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
 - The options in the lists of `SketchSelect`, `SketchCombobox` and `SketchTagInput` start where the text in the field
   does. They were 2 px further in.
+- In a `SketchToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.9.0
 

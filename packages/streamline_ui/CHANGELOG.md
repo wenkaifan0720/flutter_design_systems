@@ -13,6 +13,8 @@
   app waited for its shader, which never comes in a test.
 - The options in the lists of `StreamlineSelect`, `StreamlineCombobox` and `StreamlineTagInput` start where the text in
   the field does. They were 2 px further in.
+- In a `StreamlineToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
+  Before, it left the toolbar.
 
 ## 5.9.0
 

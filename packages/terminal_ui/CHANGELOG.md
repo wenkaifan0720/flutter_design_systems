@@ -8,6 +8,8 @@
   `TermSelect`. It was 1 px too near the edge.
 - A screen reader no longer reads the ≡ of a `TermReorderableList`.
 - In a menu and a select, letters that spell nothing start over from the last one.
+- In a `TermToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.12.0
 

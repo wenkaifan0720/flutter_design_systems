@@ -8,6 +8,8 @@
   4 px further out.
 - Page Up and Page Down move a `ComicSlider` by a tenth of its range.
 - In a menu the same letter typed again goes to the next item that starts with it.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `ComicSlider` or a `ComicSegmentedButton`: Tab
+  goes on to it. Before, it left the toolbar.
 
 ## 5.12.0
 

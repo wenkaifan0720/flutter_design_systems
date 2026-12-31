@@ -7,6 +7,8 @@
 - Escape closes the calendar of a `Fluent2DateTimePicker` on a desktop, and the text of a `Fluent2InfoLabel`. The button
   that opened it then gets the focus.
 - In a menu and a dropdown, letters that spell nothing start over from the last one.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `Fluent2Slider` or a `Fluent2SegmentedButton`:
+  Tab goes on to it. Before, it left the toolbar.
 
 ## 5.10.0
 

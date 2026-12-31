@@ -1602,37 +1602,39 @@ class _SingleSliderState extends State<_SingleSlider> {
         onDecrease: enabled && down != widget.value
             ? () => _semanticStep(-1)
             : null,
-        child: Focus(
-          focusNode: widget.focusNode,
-          autofocus: widget.autofocus,
-          canRequestFocus: enabled,
-          onKeyEvent: _key,
-          onFocusChange: (focused) => setState(() => _focused = focused),
-          // The slider is told to step through its own semantics (as
-          // Compose's `setProgress`): the pointer's tap and drag are not
-          // actions of their own, and a disabled slider has none.
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTap: enabled ? _tap : null,
-            onTapCancel: enabled ? _up : null,
-            onHorizontalDragStart: enabled && !vertical ? _dragStart : null,
-            onHorizontalDragUpdate: enabled && !vertical ? _dragUpdate : null,
-            onHorizontalDragEnd: enabled && !vertical
-                ? (_) => _dragEnd()
-                : null,
-            onHorizontalDragCancel: enabled && !vertical ? _dragEnd : null,
-            onVerticalDragStart: enabled && vertical ? _dragStart : null,
-            onVerticalDragUpdate: enabled && vertical ? _dragUpdate : null,
-            onVerticalDragEnd: enabled && vertical ? (_) => _dragEnd() : null,
-            onVerticalDragCancel: enabled && vertical ? _dragEnd : null,
-            child: Listener(
+        child: RawArrowKeyControl(
+          child: Focus(
+            focusNode: widget.focusNode,
+            autofocus: widget.autofocus,
+            canRequestFocus: enabled,
+            onKeyEvent: _key,
+            onFocusChange: (focused) => setState(() => _focused = focused),
+            // The slider is told to step through its own semantics (as
+            // Compose's `setProgress`): the pointer's tap and drag are not
+            // actions of their own, and a disabled slider has none.
+            child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onPointerDown: _down,
-              onPointerUp: (_) => _up(),
-              onPointerCancel: (_) => _up(),
-              child: ExpressiveMinimumInteractiveSize(child: slider),
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTap: enabled ? _tap : null,
+              onTapCancel: enabled ? _up : null,
+              onHorizontalDragStart: enabled && !vertical ? _dragStart : null,
+              onHorizontalDragUpdate: enabled && !vertical ? _dragUpdate : null,
+              onHorizontalDragEnd: enabled && !vertical
+                  ? (_) => _dragEnd()
+                  : null,
+              onHorizontalDragCancel: enabled && !vertical ? _dragEnd : null,
+              onVerticalDragStart: enabled && vertical ? _dragStart : null,
+              onVerticalDragUpdate: enabled && vertical ? _dragUpdate : null,
+              onVerticalDragEnd: enabled && vertical ? (_) => _dragEnd() : null,
+              onVerticalDragCancel: enabled && vertical ? _dragEnd : null,
+              child: Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: _down,
+                onPointerUp: (_) => _up(),
+                onPointerCancel: (_) => _up(),
+                child: ExpressiveMinimumInteractiveSize(child: slider),
+              ),
             ),
           ),
         ),
@@ -2051,25 +2053,27 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
         enabled: enabled,
         onIncrease: enabled && up != value ? () => semanticStep(1) : null,
         onDecrease: enabled && down != value ? () => semanticStep(-1) : null,
-        child: Focus(
-          canRequestFocus: enabled,
-          onKeyEvent: (_, event) => _key(isStart, event),
-          onFocusChange: (focused) => setState(() {
-            if (isStart) {
-              _startFocused = focused;
-            } else {
-              _endFocused = focused;
-            }
-          }),
-          child: _Handle(
-            box: rect.size,
-            vertical: false,
-            narrowed: narrowed,
-            color: color,
-            enabled: enabled,
-            focused: isStart ? _startFocused : _endFocused,
-            dragged: _dragging,
-            mouseCursor: widget.mouseCursor,
+        child: RawArrowKeyControl(
+          child: Focus(
+            canRequestFocus: enabled,
+            onKeyEvent: (_, event) => _key(isStart, event),
+            onFocusChange: (focused) => setState(() {
+              if (isStart) {
+                _startFocused = focused;
+              } else {
+                _endFocused = focused;
+              }
+            }),
+            child: _Handle(
+              box: rect.size,
+              vertical: false,
+              narrowed: narrowed,
+              color: color,
+              enabled: enabled,
+              focused: isStart ? _startFocused : _endFocused,
+              dragged: _dragging,
+              mouseCursor: widget.mouseCursor,
+            ),
           ),
         ),
       ),

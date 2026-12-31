@@ -1464,7 +1464,8 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
 /// A row of buttons and fields below the title bar of a window.
 ///
 /// Put an `Expanded` around the one that takes the space left. Without one the controls wrap where there is little
-/// space. With a keyboard the whole bar is one stop, and the arrow keys move in it.
+/// space. With a keyboard the whole bar is one stop, and the arrow keys move in it. From a search field or a slider in
+/// it, Tab goes on to the next control.
 ///
 /// ```dart
 /// RetroDesktopToolbar(children: [Expanded(child: RetroDesktopTextField(hintText: 'Search')), RetroDesktopButton(Text('New'), isDefaultAction: true, icon: Icon(RetroDesktopGlyphs.plus), onPressed: () {})])

@@ -10,6 +10,8 @@
 - The first digit in a `LedgerDatePicker` with a time starts where the text in a `LedgerTextField` does. It was 2 px
   further in.
 - In a `LedgerMenu` a typed letter goes to the next entry that starts with it.
+- In a `LedgerToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.9.0
 

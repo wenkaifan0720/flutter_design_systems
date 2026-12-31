@@ -6,6 +6,8 @@
 - The options in the lists of `CivicSelect`, `CivicCombobox` and `CivicMultiSelect` start where the text in the field
   does. They were 1 px further out.
 - A heading keeps the `semanticsLabel` of its `Text`.
+- In a `CivicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.10.0
 

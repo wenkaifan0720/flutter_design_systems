@@ -13,6 +13,8 @@
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
 - `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
   swipe actions, and hears the row's name with them.
+- `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
+  text field or a slider. It needs ui_core 3.24.0.
 
 ### Changed
 

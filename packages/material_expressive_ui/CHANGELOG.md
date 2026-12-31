@@ -17,6 +17,8 @@
   opened it gets the focus, so that Tab goes on from there.
 - A screen reader gets the actions of an `ExpressiveSwipeActions` and an `ExpressiveSwipeToDismiss` on the row itself.
 - Down opens the menu of an `ExpressiveSplitButton`.
+- In an `ExpressiveFloatingToolbar` the keyboard reaches the button after a search field, a slider or a segmented
+  control: Tab goes on to it. Before, it left the toolbar.
 
 ## 5.7.0
 

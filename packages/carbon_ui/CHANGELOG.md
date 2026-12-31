@@ -4,6 +4,8 @@
 
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was
   14.
+- In a `CarbonToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.10.0
 

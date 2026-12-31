@@ -19,6 +19,8 @@
   its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
   `EditableTextTapOutsideIntent` above it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
+- **In a `GlassToolbar` the keyboard reaches the button after a search field or a slider.** Tab goes on to it. Before,
+  it left the toolbar.
 
 ## 1.2.0
 

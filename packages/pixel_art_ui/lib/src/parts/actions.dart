@@ -981,9 +981,9 @@ class PixelToolbarDivider extends StatelessWidget {
 /// [PixelIconButton]s, [PixelButton]s, a [PixelToggleGroup] and
 /// [PixelToolbarDivider]s in it.
 ///
-/// The Tab key reaches the group once, and the arrow keys move inside it.
-/// Buttons that don't fit scroll, or go into the menu that [overflowBuilder]
-/// builds.
+/// The Tab key reaches the group once, and the arrow keys move inside it. From
+/// a search field or a slider in it, Tab goes on to the next control. Buttons
+/// that don't fit scroll, or go into the menu that [overflowBuilder] builds.
 ///
 /// ```dart
 /// PixelToolbar(semanticLabel: 'Formatting', children: [

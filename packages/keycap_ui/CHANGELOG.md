@@ -11,6 +11,8 @@
   further in.
 - The options in the list of a `KeycapSelect` start where the text on its key does. They were up to 2 px beside it.
 - In a select, letters typed quickly spell the start of an option.
+- In a `KeycapToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
 
 ## 5.10.0
 

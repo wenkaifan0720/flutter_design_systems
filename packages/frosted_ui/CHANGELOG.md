@@ -13,6 +13,8 @@
 - The icon in a `FrostedSearchField` and the text after it are where they are in a `FrostedTextField`. They were 2 and 4
   px further in.
 - In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
+  left the toolbar.
 
 ## 5.12.0
 

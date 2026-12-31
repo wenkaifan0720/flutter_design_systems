@@ -9,6 +9,8 @@
 - Page Up and Page Down move a `NeumorphicSlider` by a tenth of its range.
 - A screen reader gets the actions of a `NeumorphicSwipeActions` on the row itself.
 - In a menu the same letter typed again goes to the next item that starts with it.
+- In a `NeumorphicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
+  goes on to it. Before, it left the toolbar.
 
 ## 5.11.0
 

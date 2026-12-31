@@ -504,12 +504,16 @@ for (final tab in tabs)
 
 A toolbar is a `RawToolbar` round the design's strip: one Tab stop over
 whatever controls stand in it, entered on the one used last; the arrows
-along `orientation` (mirrored right to left), Home and End; a text field
-keeps its own arrows, and a segmented control in it hands an arrow past its
-ends back to the toolbar. A screen reader hears a group named
-`semanticLabel`. Where the strip may run out of room, `RawToolbarOverflow`
-lays the controls in a line while they fit and folds the rest into the
-control `overflowBuilder` builds (a More that opens a menu of them).
+along `orientation` (mirrored right to left), Home and End. A segmented
+control in it hands an arrow past its ends back to the toolbar. A text field,
+a slider, a rating, a radio group and the parts of a date keep the arrows for
+themselves: Tab reaches each of them on its own and goes on to the control
+after it. A slider that the design draws without ui_core's needs a
+`RawArrowKeyControl` round its focus for that (ui_core 3.23). A screen reader
+hears a group named `semanticLabel`. Where the strip may run out of room,
+`RawToolbarOverflow` lays the controls in a line while they fit and folds the
+rest into the control `overflowBuilder` builds (a More that opens a menu of
+them).
 [examples.md](examples.md) shows minimal_ui's.
 
 Any other group of the design's (a grid of swatches, a row of toggles)

@@ -11,6 +11,8 @@
   a `RetroDesktopTextField` does. They were 1 or 2 px further in.
 - Page Up and Page Down move a `RetroDesktopSlider` by a tenth of its range.
 - In a menu a typed letter goes to the next item that starts with it.
+- In a `RetroDesktopToolbar` the keyboard reaches the button after a search field, a slider or a segmented control:
+  Tab goes on to it. Before, it left the toolbar.
 
 ## 5.11.0
 

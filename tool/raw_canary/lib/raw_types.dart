@@ -27,6 +27,7 @@ const List<Type> rawTypes = [
   RawArrival,
   RawArrivalPainter,
   RawArrivingText,
+  RawArrowKeyControl,
   RawBackdropBlur,
   RawBackdropBlurLayer,
   RawBackdropScope,

@@ -6,8 +6,9 @@ import '../../theme.dart';
 
 /// A group of buttons for one thing, such as the text of a document.
 ///
-/// The Tab key reaches the group once, and the arrow keys move inside it.
-/// Buttons that don't fit go to the next line.
+/// The Tab key reaches the group once, and the arrow keys move inside it. From
+/// a search field or a slider in it, Tab goes on to the next control. Buttons
+/// that don't fit go to the next line.
 ///
 /// ```dart
 /// CivicToolbar(
