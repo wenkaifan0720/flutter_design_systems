@@ -8,10 +8,13 @@ import 'package:flutter/widgets.dart';
 /// scrolls under that finger goes with the same pull, as on an iPhone.
 class BesideOpen extends StatefulWidget {
   /// Calls [onLeave] for a tap or a pull.
-  const BesideOpen({super.key, required this.onLeave});
+  const BesideOpen({super.key, required this.onLeave, this.child});
 
   /// Asks to close the menu.
   final VoidCallback onLeave;
+
+  /// What is drawn there, as a dim.
+  final Widget? child;
 
   @override
   State<BesideOpen> createState() => _BesideOpenState();
@@ -63,6 +66,7 @@ class _BesideOpenState extends State<BesideOpen> {
         behavior: HitTestBehavior.opaque,
         excludeFromSemantics: true,
         onTap: widget.onLeave,
+        child: widget.child,
       ),
     ),
   );

@@ -18,6 +18,8 @@
   its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
   `EditableTextTapOutsideIntent` above it.
 - **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
+- **`GlassRefreshControl` goes by the height of its list**, as iOS's: the refresh starts once the list is a fifth of its height down, and the
+  spokes come in on the way there. It took 335 points of finger everywhere, too many on a phone on its side and too few on an iPad.
 
 ## 1.2.0
 
