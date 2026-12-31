@@ -20,7 +20,8 @@
 - **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
   buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
 - **With a Mac's sizes the chosen place of a sidebar is in a Mac's blue**, in the dark above all, where it was an iPad's much brighter one and white
-  words were hard to read on it. An app's own accent is as you give it.
+  words were hard to read on it. An app's own accent is as you give it. The chosen row of a `GlassTable`, a list and a `GlassTree` has the deeper blue
+  of a Mac's lists; it was reckoned from the iPhone's.
 - **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
 - **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
 - **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.

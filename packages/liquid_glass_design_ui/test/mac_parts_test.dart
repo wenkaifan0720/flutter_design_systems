@@ -173,9 +173,9 @@ void main() {
   });
 
   group('a chosen row lies on a deeper accent', () {
-    // What AppKit makes of an app's own accent (NSAccentColorName), read by its public colours on macOS 27.3.
+    // What AppKit makes of an app's own accent (NSAccentColorName), read by its public colours on macOS 27.3; blue as a Mac's own accent is.
     for (final (name, accent, light, dark) in [
-      ('blue', GlassAccent.blue, 0xFF0071E1, 0xFF006ED1),
+      ('blue', GlassAccent.blue, 0xFF0064E1, 0xFF0059D1),
       (
         'red',
         const GlassAccent(
