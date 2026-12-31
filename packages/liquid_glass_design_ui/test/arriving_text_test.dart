@@ -64,8 +64,9 @@ void main() {
         final stands = calls(#drawParagraph).length - _Halfway.painted;
         if (stands > most) most = stands;
       }
-      // What stands on whole lines, and what stands on the line that fills.
-      expect(most, name == 'on a line' ? 1 : lessThanOrEqualTo(3));
+      // Above and below them, and round those on each line.
+      final lines = (letters.size.height / 28).round();
+      expect(most, inInclusiveRange(4, 3 * lines + 2));
       await t.pumpAndSettle();
       final last = await see(t), place = letters.localToGlobal(Offset.zero);
       final stood = [

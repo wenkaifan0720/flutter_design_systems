@@ -116,6 +116,97 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('what has come keeps its shadow while more comes', (
+    tester,
+  ) async {
+    const page = Key('page'), at = Offset(100, 40);
+    const black = Color(0xFF000000), red = Color(0xFFFF0000);
+    // Below its line, above it and before it: there the next word's is behind
+    // the first.
+    const style = TextStyle(
+      fontSize: 20,
+      height: 1,
+      color: black,
+      shadows: [
+        Shadow(color: red, offset: Offset(0, 24)),
+        Shadow(color: red, offset: Offset(0, -24)),
+        Shadow(color: red, offset: Offset(-80, 0)),
+      ],
+    );
+    Widget made(String words) => _host(
+      RepaintBoundary(
+        key: page,
+        child: SizedBox(
+          width: 400,
+          height: 120,
+          child: Padding(
+            padding: EdgeInsets.only(left: at.dx, top: at.dy),
+            child: RawArrivingText(
+              TextSpan(text: words),
+              done: false,
+              style: style,
+              painter: _Painter(seen),
+            ),
+          ),
+        ),
+      ),
+    );
+    // Its ink left of where the next word will stand, without the breath of it
+    // that a letter leaves on the pixels round its edge.
+    Future<List<int>> before(double x) async {
+      final image = await tester
+          .renderObject<RenderRepaintBoundary>(find.byKey(page))
+          .toImage();
+      final bytes = (await tester.runAsync(image.toByteData))!;
+      final width = image.width, height = image.height;
+      image.dispose();
+      return [
+        for (var y = 0; y < height; y++)
+          for (var i = 0; i < x; i++)
+            if (bytes.getUint32((y * width + i) * 4) case final p)
+              p & 0xFF < 128 ? 0 : p,
+      ];
+    }
+
+    await tester.pumpWidget(made('one '));
+    final next = at.dx + 4 * 20;
+    // Without the last column, which the next shadow's edge touches.
+    final stood = await before(next - 1);
+    // 3 letters and their 3 shadows.
+    expect(stood.where((p) => p == 0xFF0000FF).length, 3 * 3 * 400);
+    await tester.pumpWidget(made('one two '));
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(seen, isNotEmpty);
+      expect(await before(next - 1), stood, reason: 'frame $i');
+    }
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('each line that comes has what stands painted twice more', (
+    tester,
+  ) async {
+    Widget made(String words) => text('one two three $words', oneByOne: true);
+    await tester.pumpWidget(made(''));
+    await tester.pumpWidget(made('four five six ' * 12));
+    final all = paragraph(tester);
+    var most = 0;
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final canvas = TestRecordingCanvas();
+      seen.clear();
+      all.paint(TestRecordingPaintingContext(canvas), Offset.zero);
+      final paints = canvas.invocations
+          .where((call) => call.invocation.memberName == #drawParagraph)
+          .length;
+      if (paints > most) most = paints;
+    }
+    final lines = (all.size.height / 10).round();
+    expect(lines, greaterThan(12));
+    expect(most, inInclusiveRange(lines, 3 * lines + 2));
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('new words come one after another, then rest', (tester) async {
     await tester.pumpWidget(text('one '));
     expect(
