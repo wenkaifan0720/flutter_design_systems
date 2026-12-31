@@ -278,9 +278,9 @@ bool _seen(RenderBox box, RenderObject over) {
   return true;
 }
 
-/// Where [source] lies in the overlay of [context].
-Rect placeOf(SourceBox source, BuildContext context) =>
-    placeIn(source, overlayOver(context).context.findRenderObject()!);
+/// Where [box] lies in the overlay of [context].
+Rect placeOf(RenderBox box, BuildContext context) =>
+    boxIn(box, overlayOver(context).context.findRenderObject()!);
 
 /// Where [source] lies on what [over] draws.
 Rect placeIn(SourceBox source, RenderObject over) => boxIn(source, over);

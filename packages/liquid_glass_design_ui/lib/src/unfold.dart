@@ -1141,16 +1141,29 @@ class _GlassUnfoldState extends State<GlassUnfold>
         }
         FocusManager.instance.applyFocusChangesIfNeeded();
       });
-      if (_lent == null) return _motion.fold(moves);
       // Into it where it lies now, as the page may have changed under the menu.
-      final now = widget.from!();
-      _lend(now);
+      final RenderBox? now;
+      if (_lent == null) {
+        now = _ownBox;
+      } else {
+        final piece = widget.from!();
+        _lend(piece);
+        now = piece;
+      }
       if (now == null) return _motion.vanish(moves);
       _motion
         ..sourceSize = now.size
         ..fold(moves, to: placeOf(now, context).shift(-_inset));
     }
   }
+
+  RenderBox? get _ownBox =>
+      _place.currentContext?.findRenderObject() as RenderBox?;
+
+  // What it goes back into, while it does.
+  RenderBox? get _goesInto => widget.open || !_away
+      ? null
+      : _lent ?? (widget.from == null ? _ownBox : null);
 
   void _moved() {
     _pulled.anchor = _motion.anchor;
@@ -1377,19 +1390,24 @@ class _GlassUnfoldState extends State<GlassUnfold>
   // In place of a button of its own there is nothing, but words that are lent as they come home. Lent glass is drawn with the open glass.
   Widget _home() => KeyedSubtree(
     key: _place,
-    child: _Homing(
-      key: ObjectKey(_motion),
+    child: GoesWith(
       motion: _motion,
-      away: _away,
-      open: widget.open,
-      lent: true,
-      child: switch (_lent) {
-        null || GlassSourceBox() => null,
-        final words => FittedBox(
-          fit: BoxFit.fill,
-          child: SizedBox.fromSize(size: words.size, child: HeldBy(words)),
-        ),
-      },
+      piece: () => _goesInto,
+      from: () => Offset.zero,
+      child: _Homing(
+        key: ObjectKey(_motion),
+        motion: _motion,
+        away: _away,
+        open: widget.open,
+        lent: true,
+        child: switch (_lent) {
+          null || GlassSourceBox() => null,
+          final words => FittedBox(
+            fit: BoxFit.fill,
+            child: SizedBox.fromSize(size: words.size, child: HeldBy(words)),
+          ),
+        },
+      ),
     ),
   );
 
@@ -1454,45 +1472,50 @@ class _GlassUnfoldState extends State<GlassUnfold>
                 // The glass is laid out where the safe area of its button starts.
                 Positioned.fromRect(
                   rect: (_inset - overlayOrigin(context)) & room,
-                  child: ListenableBuilder(
-                    listenable: _motion,
-                    builder: (context, content) => UnfoldStage(
-                      motion: _motion,
-                      margin: EdgeInsets.all(widget.margin),
-                      alike: switch (_lent) {
-                        GlassSourceBox(look: final its) =>
-                          its.kind == pane.kind && its.dark == pane.dark,
-                        _ => true,
-                      },
-                      source: switch (_lent) {
-                        final GlassSourceBox glass => () => UnfoldSource(
-                          motion: _motion,
-                          source: glass,
-                        ),
-                        _ when widget.bare || widget.from != null => null,
-                        _ => () => _source(look, dpr, moves),
-                      },
-                      drop: () => _drop(pane, dpr, moves, content),
-                    ),
-                    // Folding back, nothing in it takes the focus.
-                    child: ExcludeFocus(
-                      excluding: !widget.open,
-                      child: Focus(
-                        focusNode: _inside,
-                        includeSemantics: false,
-                        child: ExcludeSemantics(
-                          excluding: !widget.open,
-                          child: RepaintBoundary(
-                            child: RowsScope(
-                              opened: _rows,
-                              label: widget.semanticLabel,
-                              // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
-                              // grows as the same menu does on a page.
-                              child: MediaQuery(
-                                data: MediaQuery.of(context).copyWith(
-                                  textScaler: glassScreenText(context),
+                  child: GoesWith(
+                    motion: _motion,
+                    piece: () => _goesInto,
+                    from: () => _motion.from.topLeft,
+                    child: ListenableBuilder(
+                      listenable: _motion,
+                      builder: (context, content) => UnfoldStage(
+                        motion: _motion,
+                        margin: EdgeInsets.all(widget.margin),
+                        alike: switch (_lent) {
+                          GlassSourceBox(look: final its) =>
+                            its.kind == pane.kind && its.dark == pane.dark,
+                          _ => true,
+                        },
+                        source: switch (_lent) {
+                          final GlassSourceBox glass => () => UnfoldSource(
+                            motion: _motion,
+                            source: glass,
+                          ),
+                          _ when widget.bare || widget.from != null => null,
+                          _ => () => _source(look, dpr, moves),
+                        },
+                        drop: () => _drop(pane, dpr, moves, content),
+                      ),
+                      // Folding back, nothing in it takes the focus.
+                      child: ExcludeFocus(
+                        excluding: !widget.open,
+                        child: Focus(
+                          focusNode: _inside,
+                          includeSemantics: false,
+                          child: ExcludeSemantics(
+                            excluding: !widget.open,
+                            child: RepaintBoundary(
+                              child: RowsScope(
+                                opened: _rows,
+                                label: widget.semanticLabel,
+                                // What opens takes the app's size of text, not the cap a bar puts on its own keys: a menu from a sidebar's head
+                                // grows as the same menu does on a page.
+                                child: MediaQuery(
+                                  data: MediaQuery.of(context).copyWith(
+                                    textScaler: glassScreenText(context),
+                                  ),
+                                  child: Builder(builder: widget.content),
                                 ),
-                                child: Builder(builder: widget.content),
                               ),
                             ),
                           ),
