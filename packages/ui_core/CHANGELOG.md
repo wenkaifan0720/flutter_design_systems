@@ -63,6 +63,11 @@
 
 ### Fixed
 
+- **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
+  `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
+  or an iPad they moved it as a finger that drags it does.
+- With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
+  there, and the page went against the fingers.
 - A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
   screen, but the reader never found it.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
