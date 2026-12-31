@@ -155,7 +155,7 @@ simulator.
 | `_SearchPlace` | strip_1224: 48.5 wide, the magnifier 16.5 square in its middle (ring 13.5, line 1.75), in the accent while chosen; chosen, it keeps the page shown |
 | `GlassSidebar.header` | Apple's: b6_1224 a_header, `tabViewSidebarHeader` with a title2 bold Text: its words, as the section headings', 36 in from the sidebar's edge and 16 into the places' capsules (ink 17), 8 under its top, 26.5 high, its baseline 14 above the first capsule; the first place 26.5 lower than without it. With a Mac's sizes 17: ours, no capture |
 | `_GlassNavigationBarState._soft` | b_bars, nav1, b_set_ic |
-| `_GlassNavigationBarState._small` | b_motion2, s_large, s_large_back |
+| `_GlassNavigationBarState._small`, `_largeRoom`, `_comes`, `_goes` | b_motion2, s_large, s_large_back; a page under a large title drawn slowly up and down by a finger, twice (iOS 27.2, own app, iPhone 17 Pro): the titles change places at 52.0 points both ways, the large one is gone in .16 s and back in .17, the small one .02 to .98 in .3 s and .98 to .1 in .37 |
 | `_GlassNavigationBarState` | sp3_L_all |
 | `_GlassNavigationBarState.build` | b5_l, sp2_L_all, in_L, sp2_P, b_photo_ic, nav1_photo, tool3_photo, b4_m |
 | `_GlassNavigationBarState.build`, an iPad's top | i11_bars_inline, i11_bars_large, i11_bars_inline_hide, i11_bars_large_hide (iPad Pro 11-inch M5); ia16_bars_inline, ia16_bars_large, ia16_bars_inline_hide (iPad A16) |
