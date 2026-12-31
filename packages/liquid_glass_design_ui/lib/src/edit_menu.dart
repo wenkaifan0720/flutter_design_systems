@@ -1,7 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
-import 'package:flutter/gestures.dart' show GestureBinding;
+import 'package:flutter/gestures.dart' show GestureBinding, kTouchSlop;
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -30,6 +29,8 @@ import 'run.dart';
 import 'sizes.dart' show GlassSizes;
 import 'tone.dart' show ColourOnGlass;
 import 'tones.dart';
+import 'squircle.dart';
+import 'soft.dart';
 
 /// One entry of a [GlassEditMenu]: one of Flutter's ([GlassEditMenuItem.button]), one of the app's, or a submenu of more of them.
 ///
@@ -452,28 +453,14 @@ class _GlassEditMenuState extends State<GlassEditMenu>
   OverlayState? _overlay;
   var _moves = Moves.all;
   ({double dark, double strong}) _tones = (dark: 0, strong: 0);
-  // The fingers on the screen: a field loses its focus, and so its menu, as a finger comes down outside it; on an iPhone the menu goes
-  // as that finger is lifted.
-  final _fingers = <int>{};
+  // A field loses its focus, and so its menu, as a finger comes down outside it; on an iPhone the menu goes as that finger is lifted.
+  final _fingers = _Fingers();
   // Which menu it is, settled as it comes: a Mac's (a pointer or the keys asked for it where the parts have a Mac's sizes), the whole menu
   // at once at the pointer (a pointer on an iPad), or the capsule (a finger, and a mouse on an iPhone).
   bool? _desk;
   bool _list = false;
   // What the glass showed last, for its ghost to carry away.
   Widget? _words;
-
-  void _finger(PointerEvent e) {
-    if (e is PointerDownEvent) _fingers.add(e.pointer);
-    if (e is PointerUpEvent || e is PointerCancelEvent) {
-      _fingers.remove(e.pointer);
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_finger);
-  }
 
   @override
   void didChangeDependencies() {
@@ -502,22 +489,21 @@ class _GlassEditMenuState extends State<GlassEditMenu>
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_finger);
-    _ghost();
+    if (!_ghost()) _fingers.dispose();
     _come.dispose();
     _clock.dispose();
     super.dispose();
   }
 
-  // The glass shrinks into the selection after the menu has gone: in the overlay, once this frame is done.
-  void _ghost() {
+  // The glass shrinks into the selection after the menu has gone: in the overlay, once this frame is done. Whether there is one.
+  bool _ghost() {
     final overlay = _overlay, rect = _seen.shown, at = _seen.origin;
     if (overlay == null ||
         rect == null ||
         at == null ||
         _moves == Moves.none ||
         !overlay.mounted) {
-      return;
+      return false;
     }
     final a = widget.anchors,
         to =
@@ -533,12 +519,12 @@ class _GlassEditMenuState extends State<GlassEditMenu>
       to: to,
       brightness: widget.brightness,
       calm: _moves == Moves.calm,
-      held: {..._fingers},
+      fingers: _fingers..menuGoes(),
       words: _words,
     );
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
-        if (!overlay.mounted) return;
+        if (!overlay.mounted) return ghost.fingers.dispose();
         late final OverlayEntry entry;
         entry = OverlayEntry(
           builder: (context) =>
@@ -547,6 +533,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
         overlay.insert(entry);
       })
       ..ensureVisualUpdate();
+    return true;
   }
 
   void _expand({GlassEditMenuItem? alone}) {
@@ -944,19 +931,12 @@ class _GlassEditMenuState extends State<GlassEditMenu>
     if (tau != null) {
       final t = tau - _born,
           words = ((tau - .08) / .09).clamp(0.0, 1.0),
-          blur = 5 * (1 - ((tau - .08) / .11).clamp(0.0, 1.0));
+          blur = Soft.points(5 * (1 - ((tau - .08) / .11).clamp(0.0, 1.0)));
       final size = _seen.drop?.size ?? Size.zero,
           radius = math.min(34.0, size.shortestSide / 2);
       Widget content = _Fit(natural: _seen.menuSize, child: menu);
       if (blur > .05) {
-        content = ImageFiltered(
-          imageFilter: ui.ImageFilter.blur(
-            sigmaX: blur,
-            sigmaY: blur,
-            tileMode: TileMode.decal,
-          ),
-          child: content,
-        );
+        content = ImageFiltered(imageFilter: Soft.filter(blur), child: content);
       }
       return Visibility.maintain(
         visible: t > 0,
@@ -1470,7 +1450,7 @@ class _Ghost {
     required this.to,
     required this.brightness,
     required this.calm,
-    required this.held,
+    required this.fingers,
     required this.words,
   });
 
@@ -1479,10 +1459,61 @@ class _Ghost {
   final Offset to;
   final Brightness? brightness;
   final bool calm;
-  // The fingers it waits for.
-  final Set<int> held;
+  final _Fingers fingers;
   // What the glass showed, which shrinks with it and fades in its first 75 ms.
   final Widget? words;
+}
+
+// The fingers that rest on the screen, from the menu's coming until its glass has gone: in a slow frame one is lifted after the menu went and before
+// its glass is there to wait for it. One that scrolls no longer rests.
+class _Fingers extends ChangeNotifier {
+  _Fingers() {
+    GestureBinding.instance.pointerRouter.addGlobalRoute(_heard);
+  }
+
+  bool _hears = true, _menuGone = false;
+
+  // It ends by itself then, as the glass may never be built.
+  void _stop() {
+    if (!_hears) return;
+    _hears = false;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_heard);
+  }
+
+  // How far each has gone.
+  final _rest = <int, Offset>{};
+  bool get none => _rest.isEmpty;
+
+  // From now on it tells as the last one is lifted, and waits for no other.
+  void menuGoes() {
+    _menuGone = true;
+    if (none) _stop();
+  }
+
+  void _heard(PointerEvent e) {
+    switch (e) {
+      case PointerDownEvent():
+        _menuGone ? _rest.clear() : _rest[e.pointer] = Offset.zero;
+      case PointerMoveEvent():
+        final gone = _rest[e.pointer];
+        if (gone == null) return;
+        final now = _rest[e.pointer] = gone + e.delta;
+        if (now.distance > kTouchSlop) _rest.remove(e.pointer);
+      case PointerUpEvent() || PointerCancelEvent():
+        _rest.remove(e.pointer);
+      default:
+        return;
+    }
+    if (!_menuGone || !none) return;
+    _stop();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
 }
 
 // The glass going, as Apple's does: after 75 ms, over .245 s, through these shares of its width (seconds, share).
@@ -1532,31 +1563,22 @@ class _GhostViewState extends State<_GhostView>
       )..addStatusListener((s) {
         if (s == AnimationStatus.completed) widget.done();
       });
-  late final _held = {...widget.ghost.held};
+  _Fingers get _fingers => widget.ghost.fingers;
 
-  void _finger(PointerEvent e) {
-    if (e is! PointerUpEvent && e is! PointerCancelEvent) return;
-    _held.remove(e.pointer);
-    if (_held.isNotEmpty) return;
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_finger);
+  void _go() {
+    _fingers.removeListener(_go);
     _t.forward();
   }
 
   @override
   void initState() {
     super.initState();
-    if (_held.isEmpty) {
-      _t.forward();
-    } else {
-      GestureBinding.instance.pointerRouter.addGlobalRoute(_finger);
-    }
+    _fingers.none ? _go() : _fingers.addListener(_go);
   }
 
   @override
   void dispose() {
-    if (_held.isNotEmpty) {
-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_finger);
-    }
+    _fingers.dispose();
     _t.dispose();
     super.dispose();
   }
@@ -1822,7 +1844,7 @@ class _Cell extends StatelessWidget {
       onPressed: onPressed,
       builder: (context, states, child) => DecoratedBox(
         decoration: ShapeDecoration(
-          shape: RoundedSuperellipseBorder(
+          shape: GlassRoundedSuperellipseBorder(
             borderRadius: BorderRadius.circular(20),
           ),
           color: ink.withValues(

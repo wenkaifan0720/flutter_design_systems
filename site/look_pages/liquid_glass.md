@@ -57,6 +57,8 @@ With this line in the `<head>` of `web/index.html` the page doesn't turn grey fo
 
 The first visit takes up to two seconds longer, while the browser prepares the glass.
 
+In Safari, and in every browser on an iPhone, the package loads a small script of its own, `programs_ahead.js` among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set `programsAhead = false` in a script before the app starts.
+
 These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:
 
 ```
@@ -196,6 +198,36 @@ GlassCard(
 ```
 
 `GlassContainerShape` lets them follow a box of your own.
+
+## Your own boxes and gradients in a browser
+
+An iPhone's browser pauses for up to a third of a second the first time a page draws a gradient, and a box or a picture with an iPhone's corners makes it scroll less smoothly. Draw your own with these classes, which avoid both:
+
+- `GlassLinearGradient`, `GlassRadialGradient` and `GlassSweepGradient`
+- `GlassRoundedSuperellipseBorder`
+- `GlassClipRSuperellipse`
+
+Each takes the place of the Flutter class with the same name without `Glass`, and has the same parameters:
+
+```dart
+DecoratedBox(
+  decoration: const ShapeDecoration(
+    shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(26))),
+    gradient: GlassLinearGradient(colors: [Color(0xFF3478F6), Color(0xFFFFB35C)]),
+  ),
+  child: GlassClipRSuperellipse(
+    borderRadius: const BorderRadius.all(Radius.circular(26)),
+    child: Image.asset('assets/ridge.jpg'),
+  ),
+)
+```
+
+Outside a browser they are Flutter's own. In a browser:
+
+- `GlassClipRSuperellipse` cuts plain round corners. On a card that is less than half a point off.
+- Don't clip to the border, with `ClipPath.shape`, the `clipBehavior` of a `Container` or the `image` of a `ShapeDecoration`. That is as slow as before.
+- A gradient with more than 64 colours is Flutter's own.
+- `RoundedSuperellipseBorder` draws a gradient in the wrong place, as of Flutter 3.50, and often only one of its colours shows. In a `GlassRoundedSuperellipseBorder` it is right.
 
 ## Speed
 

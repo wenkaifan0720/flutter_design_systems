@@ -9,6 +9,7 @@ import 'ring.dart';
 import 'sizes.dart';
 import 'swap.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 // The ground: the system's tertiary fill, as Apple lays under what is set apart on a page.
 const _ground = Tones(
@@ -168,7 +169,7 @@ class GlassCodeBlock extends StatelessWidget {
           builder: (context, details, child) => Ring(
             shown: details.isFocused,
             shape: GlassShape.rounded(round),
-            child: ClipRSuperellipse(
+            child: GlassClipRSuperellipse(
               borderRadius: BorderRadius.circular(round),
               child: ColoredBox(
                 color: _ground.at(dark, strong),

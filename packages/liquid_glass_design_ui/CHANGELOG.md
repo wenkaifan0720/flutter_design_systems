@@ -1,6 +1,50 @@
 ## 1.3.0
 
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
+- **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
+  long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
+- **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
+  none.
+- **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
+- **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
+- **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
+  tap to close it first.
+- **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
+  finger lifts, as on an iPhone. It chose none.
+- **With one row of a list swiped open, a swipe on another row opens that one at once.** The first swipe only closed the open row.
+- **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
+- **With a Mac's sizes a field keeps the keyboard, as a Mac's does.** A click on an empty place took it away, and so did Return. Now Return
+  chooses all the words of a field of one line, unless your `onSubmitted` goes on to something else. At such a click a `GlassNumberField` tells
+  its number and a `GlassComboBox` closes its list. If a click beside a field is to end it in your app, put an `Actions` for
+  `EditableTextTapOutsideIntent` above it.
+- **With a Mac's sizes a `GlassTagInput` goes on taking letters after its first tag.** The cursor blinked on, and what one typed went nowhere.
+
+## 1.2.0
+
+- **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
+  there, as a browser prepares a shader when something is first drawn with it. The package needs far fewer shaders now and has them prepared
+  while nobody touches the page. In Safari, and in every browser on an iPhone, the page goes on moving meanwhile.
+- **Beside something that never rests, the package no longer looks for a quiet moment without end.** In a browser it prepares its shaders while
+  nothing moves, and asked for that 20 times a second for as long as a page showed a spinner. Now it asks once a second after a minute, and
+  not at all after ten.
+- **In a phone's browser a page scrolls and a sheet follows the finger more smoothly.** The outline of a card, the round corners of a sheet and
+  some shadows were painted by the processor in every frame. Now the graphics chip draws them. What lies in a card or a sheet has plain round
+  corners in a browser, less than half a point off on a card.
+- **A page with much on it no longer fails with "Maximum call stack size exceeded"** as it first appears in an iPhone's browser.
+- **Memory no longer grows while a page scrolls or animates in a browser.** In an app built with Flutter 3.50 it grew by some 3 MB a second.
+- **Glass paints only as far as its shadow can be seen**, on every platform: about half the pixels of a button.
+- **A button keeps the keyboard, and a press goes on, as its `GlassBadge` comes or goes.** The button was built anew when a count began or
+  ended. In a place of a given size it is also as large with a badge as without.
+- **With a Mac's sizes cards, lists and boards show on the white page of an app that gives no `pageColor`.** They were white on it.
+- **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
+  while it still comes out of its button goes back into it.
+- **The Paste menu of a text field no longer stays on the screen.** If a finger beside the field was lifted within the frame in which the menu
+  went, the menu's glass stayed over every page, most often in a slow browser. It goes now, also as that finger scrolls. As on iOS, a menu
+  that is open goes for good when you scroll the page.
+- **New: `GlassLinearGradient`, `GlassRadialGradient`, `GlassSweepGradient`, `GlassRoundedSuperellipseBorder` and `GlassClipRSuperellipse`**,
+  for gradients, boxes and pictures of your own. They have the parameters of Flutter's classes without `Glass` in the name. With them an
+  iPhone's browser pauses much less and scrolls more smoothly. Outside a browser they are Flutter's own.
 
 ## 1.1.0
 

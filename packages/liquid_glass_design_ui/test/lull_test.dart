@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/around.dart';
 import 'package:liquid_glass_design_ui/src/lull.dart';
 
@@ -29,11 +30,12 @@ void main() {
     Widget child = const SizedBox.expand(),
     Around? around,
     Duration? most,
+    bool briefly = false,
   ]) async {
     await tester.pumpWidget(
       Directionality(textDirection: TextDirection.ltr, child: child),
     );
-    final lull = Lull(around, most);
+    final lull = Lull(around, most, briefly);
     addTearDown(lull.dispose);
     return lull;
   }
@@ -128,6 +130,105 @@ void main() {
       await tester.pump();
       expect(here, true);
     }
+  });
+
+  testWidgets('what is done beside the page waits for half a second, whatever '
+      'moves', (tester) async {
+    final spinner = AnimationController(
+      vsync: tester,
+      duration: const Duration(seconds: 1),
+    )..repeat();
+    final lull = await start(
+      tester,
+      RotationTransition(turns: spinner, child: const SizedBox.expand()),
+      null,
+      const Duration(seconds: 3),
+      true,
+    );
+    var come = 0;
+    Future<void> next() => lull.next(beside: true).then((_) => come++);
+    unawaited(next());
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(come, 1);
+    final finger = await tester.startGesture(const Offset(50, 50));
+    unawaited(next());
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(come, 1, reason: 'under a finger that rests');
+    await finger.up();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(come, 1);
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    expect(come, 2);
+    spinner.dispose();
+  });
+
+  testWidgets('gives up beside what never rests', (tester) async {
+    final spinner = AnimationController(
+      vsync: tester,
+      duration: const Duration(seconds: 1),
+    )..repeat();
+    final lull = await start(
+      tester,
+      RotationTransition(turns: spinner, child: const SizedBox.expand()),
+    );
+    var come = 0;
+    unawaited(lull.next().then((_) => come++));
+    Future<void> wait(int seconds) async {
+      for (var i = 0; i < seconds * 2; i++) {
+        await tester.pump(const Duration(milliseconds: 500));
+      }
+    }
+
+    // A pump of half a second lets one look by, so a minute of looks takes ten.
+    await wait(580);
+    expect((come, lull.over), (0, false));
+    await wait(700);
+    expect((come, lull.over), (1, true));
+    unawaited(lull.next().then((_) => come++));
+    unawaited(lull.settled().then((_) => come++));
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(come, 3, reason: 'and waits for nothing after that');
+    spinner.dispose();
+  });
+
+  testWidgets('counts from the last touch however seldom it looks', (
+    tester,
+  ) async {
+    final lull = await start(tester),
+        finger = await tester.startGesture(const Offset(50, 50));
+    var come = false;
+    unawaited(lull.next().then((_) => come = true));
+    Future<bool> wait(int ms) async {
+      for (var t = 0; t < ms; t += 50) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      return come;
+    }
+
+    // After a minute it looks once a second. The finger goes just before it does.
+    expect(await wait(62900), false);
+    await finger.up();
+    expect(await wait(900), false);
+    expect(await wait(1100), true);
+  });
+
+  testWidgets('can be ended, for all that wait', (tester) async {
+    final lull = await start(tester), other = Lull();
+    addTearDown(other.dispose);
+    await tester.startGesture(const Offset(50, 50));
+    var come = 0;
+    unawaited(lull.next().then((_) => come++));
+    unawaited(other.next(beside: true).then((_) => come++));
+    await tester.pump(const Duration(seconds: 3));
+    expect(come, 0);
+    Lull.end();
+    // No time goes by: a test that ends here has no timer left.
+    await tester.pump();
+    expect((come, lull.over, other.over), (2, true, true));
   });
 
   testWidgets('waits as long as something is pressed, and a second longer', (
@@ -346,6 +447,60 @@ void main() {
     expect(await other(10000), false);
     await tester.pumpWidget(const SizedBox.expand());
     expect(await other(100), true);
+  });
+
+  testWidgets('of what is brief one follows another beside a spinner too', (
+    tester,
+  ) async {
+    Lull.frames = true;
+    addTearDown(() => Lull.frames = false);
+    final lull = await start(
+          tester,
+          const _Spinner(),
+          null,
+          const Duration(seconds: 3),
+          true,
+        ),
+        after = watch(tester, lull, soon: true);
+    expect(await after(1500), false);
+    expect(await after(1000), true);
+    for (var i = 0; i < 5; i++) {
+      expect(await watch(tester, lull, soon: true)(20), true);
+    }
+    await tester.tapAt(const Offset(200, 200));
+    final next = watch(tester, lull, soon: true);
+    expect(await next(2500), false);
+    expect(await next(1000), true);
+  });
+
+  testWidgets('waits for the last of the words that arrive', (tester) async {
+    const words = 'A stop would be seen in words that are read as they come';
+    Widget answer(int count) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: GlassArrivingText(
+        words.split(' ').take(count).join(' '),
+        done: count == 12,
+        isNew: true,
+      ),
+    );
+    for (final briefly in [false, true]) {
+      final lull = await start(
+        tester,
+        answer(2),
+        null,
+        const Duration(seconds: 3),
+        briefly,
+      );
+      final after = watch(tester, lull, soon: true);
+      for (var i = 3; i <= 12; i++) {
+        expect(await after(500), false, reason: 'before word $i');
+        await tester.pumpWidget(answer(i));
+      }
+      // The last one takes a third of a second.
+      expect(await after(1200), false);
+      expect(await after(300), true);
+      await tester.pumpWidget(const SizedBox.expand());
+    }
   });
 
   testWidgets('waits while a spinner turns, however long', (tester) async {

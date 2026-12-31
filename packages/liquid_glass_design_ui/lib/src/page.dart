@@ -3,8 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'programs.dart';
+import 'soft.dart';
 import 'strips.dart';
 
 /// One thing the page drew: how to draw it again, and what makes it the same thing next frame.
@@ -160,7 +162,7 @@ abstract interface class SoftEdge implements Pane {
 }
 
 /// A layer that draws glass.
-abstract class PaneLayer extends ContainerLayer {
+abstract class PaneLayer extends ContainerLayer with OneFrame {
   /// Every glass it draws now, in the order they are painted.
   Iterable<Pane> panes(PageLayer page);
 
@@ -345,6 +347,60 @@ ui.Image _sceneImage(ui.Scene scene, int w, int h) {
   }
 }
 
+/// A layer that makes something anew each time it is drawn, and doesn't keep it as Flutter's layers keep their engine layers.
+///
+/// On the web an engine layer keeps the pictures in it until it is freed. Where nobody frees it the browser does, whenever it comes to it, and with
+/// Flutter 3.50 never: each frame of a page that scrolls would stay in memory.
+mixin OneFrame on Layer {
+  // What it made for the last capture, and where that was drawn.
+  final _captured = <VoidCallback>[];
+  WeakReference<Object>? _capture;
+
+  /// Begins [layer] in [builder], and frees it once the next frame is drawn: until then this one can still be on its way to the screen.
+  void forOneFrame(ui.SceneBuilder builder, ui.EngineLayer layer) {
+    final frames = SchedulerBinding.instance;
+    onceDrawn(
+      builder,
+      layer.dispose,
+      inFrame: () => frames.addPostFrameCallback((_) => layer.dispose()),
+    );
+  }
+
+  /// Calls [free] once the frame that [builder] draws is done, or [inFrame] instead.
+  ///
+  /// What is captured between frames, as an app does to share a picture of its page, has no frame. It is freed as this layer is next drawn, or
+  /// goes: just as Flutter's layers do with theirs.
+  void onceDrawn(
+    ui.SceneBuilder builder,
+    VoidCallback free, {
+    VoidCallback? inFrame,
+  }) {
+    final frames = SchedulerBinding.instance;
+    // It may be drawn more than once for the same: again for glass that sees it.
+    final to = builder is PageRecorder ? builder.page._drawing : builder;
+    if (!identical(_capture?.target, to)) {
+      _letGo();
+      _capture = WeakReference(to);
+    }
+    frames.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? frames.addPostFrameCallback((_) => (inFrame ?? free)())
+        : _captured.add(free);
+  }
+
+  void _letGo() {
+    for (final free in _captured) {
+      free();
+    }
+    _captured.clear();
+  }
+
+  @override
+  void dispose() {
+    _letGo();
+    super.dispose();
+  }
+}
+
 /// A picture of something on a glass that the glass itself bends. It is only made anew when that has changed.
 class Photo {
   ui.Image? _image;
@@ -465,8 +521,12 @@ class PageLayer extends ContainerLayer {
   @visibleForTesting
   Iterable<ui.Rect> get captured => _shots.map((s) => s.area);
 
+  // What it is drawn for now: a frame or a capture.
+  Object _drawing = Object();
+
   @override
   void addToScene(ui.SceneBuilder builder) {
+    _drawing = builder is PageRecorder ? builder.page._drawing : Object();
     final recorder = PageRecorder._(builder, this, _shots, _arranged());
     addChildrenToScene(recorder);
     final used = recorder._used;
@@ -543,6 +603,9 @@ class PageLayer extends ContainerLayer {
     super.dispose();
   }
 
+  // How many pixels a point has in the strip that is being drawn.
+  double _scale = 1;
+
   /// Draws [passes], each some of what was drawn, how many layers it leaves open and where it goes, again into a picture of [w] by [h] pixels:
   /// strips of the page, each of a part of it so many times smaller, and at a place.
   ui.Image _replay(
@@ -557,6 +620,7 @@ class PageLayer extends ContainerLayer {
     // below, or the pictures in it would keep the page drawn in them until the browser next collects its garbage.
     final layers = <ui.EngineLayer>[];
     for (final (part, by, at) in strips) {
+      _scale = dpr / by;
       layers.add(b.pushClipRect(at, clipBehavior: ui.Clip.hardEdge));
       for (final (ops, depth, to) in passes) {
         layers.add(
@@ -1034,6 +1098,7 @@ class PageRecorder implements ui.SceneBuilder {
     List<Object?> key,
     T? oldLayer,
     T Function(ui.SceneBuilder b, {bool real, T? old}) f, {
+    ui.EngineLayer Function(ui.SceneBuilder b)? again,
     Matrix4? move,
     bool spreads = false,
     bool mixes = false,
@@ -1043,7 +1108,7 @@ class PageRecorder implements ui.SceneBuilder {
     final around = _spaces.last, known = clip != null && !around.spread;
     _record(
       _Op(
-        (b) => f(b, real: false),
+        again ?? (b) => f(b, real: false),
         key,
         glass: _glass > 0,
         kind: _Op.begins,
@@ -1324,6 +1389,10 @@ class PageRecorder implements ui.SceneBuilder {
     oldLayer,
     (b, {real = false, old}) =>
         b.pushImageFilter(filter, offset: offset, oldLayer: old),
+    again: (b) => switch (Soft.on(page._scale, filter)) {
+      final its? => b.pushImageFilter(its, offset: offset),
+      null => b.pushOffset(offset.dx, offset.dy),
+    },
     move: Matrix4.translationValues(offset.dx, offset.dy, 0),
     spreads: true,
   );

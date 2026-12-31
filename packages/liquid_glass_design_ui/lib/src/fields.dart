@@ -18,6 +18,7 @@ import 'desk_menu.dart' show ShortcutKeySign;
 import 'edit_menu.dart' show GlassEditMenu, systemEditItems;
 import 'faint.dart';
 import 'field_error.dart';
+import 'field_keys.dart';
 import 'glass.dart';
 import 'ground.dart';
 import 'group.dart';
@@ -341,10 +342,11 @@ class GlassTextField extends StatefulWidget {
   /// Called on every change of its text.
   final ValueChanged<String>? onChanged;
 
-  /// Called by the keyboard's action key.
+  /// Called by the keyboard's action key. With a Mac's sizes the field then keeps the keyboard, all its words chosen, as a Mac's do, unless
+  /// this gives it to something else.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing is done.
+  /// Called when editing is done, before [onSubmitted].
   final VoidCallback? onEditingComplete;
 
   /// The name for a screen reader.
@@ -538,6 +540,13 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       brightness: widget.brightness,
       builder: (context, dark, strong) {
         final ink = pageInk(context).at(dark, strong);
+        final (:complete, :submitted) = FieldKeys.onReturn(
+          context,
+          _words,
+          action: widget.textInputAction,
+          complete: widget.onEditingComplete,
+          submitted: widget.onSubmitted,
+        );
         return RawTextField(
           controller: _words,
           textDirection: way,
@@ -557,8 +566,8 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
           minLines: widget.minLines,
           maxLength: widget.maxLength,
           onChanged: widget.onChanged,
-          onSubmitted: widget.onSubmitted,
-          onEditingComplete: widget.onEditingComplete,
+          onSubmitted: submitted,
+          onEditingComplete: complete,
           suggestion: widget.suggestion,
           suggestionStyle: TextStyle(color: _suggested.at(dark, strong)),
           suggestionButtonBuilder:
@@ -753,7 +762,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
             _inWords = true;
           }
         },
-        child: field,
+        child: FieldKeys(child: field),
       ),
     );
   }
@@ -1394,7 +1403,7 @@ class SearchPill extends StatefulWidget {
   /// What Escape does; it clears the words when null.
   final VoidCallback? onEscape;
 
-  /// What a touch outside it does; what one does to any field of Flutter's when null.
+  /// What a touch outside it does; as [FieldKeys] has it when null.
   final TapRegionCallback? onTapOutside;
 
   /// Lays out what is on the glass, the lens and the words with their button; side by side when null.
@@ -1429,7 +1438,7 @@ class SearchPill extends StatefulWidget {
   /// What the keyboard's key does.
   final TextInputAction action;
 
-  /// What it does with the keyboard; it goes when null.
+  /// What Return does with the keyboard; as [FieldKeys] has it when null.
   final VoidCallback? onEditingComplete;
 
   /// What tells that [hintLook] has changed.
@@ -1478,7 +1487,9 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
   }
 
   @override
-  Widget build(BuildContext context) => TonesChange(
+  Widget build(BuildContext context) => FieldKeys(child: _pill(context));
+
+  Widget _pill(BuildContext context) => TonesChange(
     brightness: widget.brightness,
     builder: (context, dark, strong) {
       final shade = clearTurnsDark(context, widget.kind);
@@ -1493,6 +1504,19 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
           hint =
               widget.hintText ??
               RawWidgetsLocalizations.of(context).searchFieldLabel;
+      final submitted = widget.onSubmitted == null
+              ? null
+              : (String text) => widget.onSubmitted!(_said(text)),
+          // A find bar goes on to the next place found, and its words stay as they are.
+          keys = widget.finds
+              ? (complete: widget.onEditingComplete, submitted: submitted)
+              : FieldKeys.onReturn(
+                  context,
+                  widget.controller,
+                  action: widget.action,
+                  complete: widget.onEditingComplete,
+                  submitted: submitted,
+                );
       final lens = ExcludeSemantics(
         child: _glyph(
           widget.finds ? _Glyph.fineLens : _Glyph.lens,
@@ -1591,10 +1615,9 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
                                   textCapitalization: widget.finds
                                       ? TextCapitalization.none
                                       : TextCapitalization.sentences,
-                                  onEditingComplete: widget.onEditingComplete,
+                                  onEditingComplete: keys.complete,
                                   onChanged: _changed,
-                                  onSubmitted: (text) =>
-                                      widget.onSubmitted?.call(_said(text)),
+                                  onSubmitted: keys.submitted,
                                   onTapOutside: widget.onTapOutside,
                                   style: _wordsIn(ink, body),
                                   cursorColor: !widget.caret
@@ -2176,17 +2199,21 @@ class GlassNumberField extends StatelessWidget {
       repeatDelay: _wait,
       repeatInterval: _pace,
       fieldBuilder: (context, field) => _InNumberField(
-        child: GlassTextField(
-          controller: field.controller,
-          focusNode: field.focusNode,
-          keyboardType: field.keyboardType,
-          inputFormatters: field.inputFormatters,
-          onEditingComplete: field.onEditingComplete,
-          hintText: hintText,
-          enabled: on,
-          fieldStyle: style,
-          textAlign: TextAlign.end,
-          brightness: brightness,
+        // A click beside it that leaves it the keyboard tells the number typed too: a button there reads the app's.
+        child: FieldKeys(
+          beside: field.onEditingComplete,
+          child: GlassTextField(
+            controller: field.controller,
+            focusNode: field.focusNode,
+            keyboardType: field.keyboardType,
+            inputFormatters: field.inputFormatters,
+            onEditingComplete: field.onEditingComplete,
+            hintText: hintText,
+            enabled: on,
+            fieldStyle: style,
+            textAlign: TextAlign.end,
+            brightness: brightness,
+          ),
         ),
       ),
       // The room between the field and the stepper lies in the boxes of the halves beside it, undrawn and taking no tap, so that a screen
@@ -4239,7 +4266,7 @@ class _GlassCommandPaletteState extends State<GlassCommandPalette> {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  field,
+                  FieldKeys(child: field),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: side),
                     child: SizedBox(

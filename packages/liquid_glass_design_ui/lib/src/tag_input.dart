@@ -15,6 +15,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'sizes.dart';
 import 'suggestions.dart';
 import 'tones.dart';
+import 'ramp.dart';
 
 // A tag's grey on a phone or an iPad: Apple's, and with more contrast deeper.
 const _grey = Tones(
@@ -272,13 +273,14 @@ class _Entry extends StatelessWidget {
                 ),
         );
         final remove = removeLast;
-        if (remove == null) return entry;
+        // Without a tag too: a field that is built anew under it loses the keyboard.
         return Focus(
           canRequestFocus: false,
           skipTraversal: true,
           includeSemantics: false,
           onKeyEvent: (node, event) {
-            if (event is KeyUpEvent ||
+            if (remove == null ||
+                event is KeyUpEvent ||
                 event.logicalKey != LogicalKeyboardKey.backspace ||
                 field.controller.text.isNotEmpty) {
               return KeyEventResult.ignored;
@@ -347,7 +349,7 @@ class _StripState extends State<_Strip> {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return ShaderMask(
       blendMode: BlendMode.dstIn,
-      shaderCallback: (box) => LinearGradient(
+      shaderCallback: (box) => GlassLinearGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: const [Color(0x00000000), Color(0xFF000000)],

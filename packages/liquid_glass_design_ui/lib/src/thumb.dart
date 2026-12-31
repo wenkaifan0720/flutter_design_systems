@@ -24,6 +24,8 @@ import 'scaled.dart';
 import 'sizes.dart';
 import 'style.dart';
 import 'tones.dart';
+import 'squircle.dart';
+import 'ramp.dart';
 
 // The thumb of a switch and of a slider: white at rest, and the same clear lens under a finger. It turns from one into the other by way of frosted glass.
 const Size _thumb = Size(37, 24);
@@ -505,12 +507,14 @@ void _paintLine(
 void _paintShade(Canvas canvas, LensMotion knob) {
   final shade = .15 * (1 - knob.glass);
   if (shade <= .002) return;
-  canvas.drawRSuperellipse(
-    knob.outline.shift(const Offset(0, 1)),
-    Paint()
-      ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-  );
+  final box = knob.outline.shift(const Offset(0, 1)),
+      paint = Paint()
+        ..color = Color.from(alpha: shade, red: 0, green: 0, blue: 0)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+  // In a browser as a rounded box, for whose blur Skia has a shader of its own.
+  Squircle.own
+      ? canvas.drawRRect(Squircle.rounded(box), paint)
+      : canvas.drawRSuperellipse(box, paint);
 }
 
 // Past its end the thumb gives way: less with each point, never by more than [most], and by the [share] of that its feel lets it.
@@ -563,7 +567,7 @@ class _Track extends StatelessWidget {
             outline: (size, {required round}) => motion.room == null
                 ? null
                 : outline?.call(size, round: round) ??
-                      (Path()..addRSuperellipse(motion.outline)),
+                      Squircle.path(motion.outline),
             follows: motion,
             child: outline != null
                 ? const SizedBox.expand()
@@ -583,7 +587,7 @@ class _Track extends StatelessWidget {
 
 /// A finger on [child] moves the thumb.
 class _Pulled extends StatelessWidget {
-  const _Pulled({required this.pull, required this.child});
+  const _Pulled({super.key, required this.pull, required this.child});
   final void Function(LensPull pull)? pull;
   final Widget child;
 
@@ -684,6 +688,10 @@ class _GlassSwitchState extends State<GlassSwitch>
   double? _base, _from; // the thumb is held: where it was, and the finger
   double? _far; // a pull has begun: from where the finger has to go over to turn the switch
   bool _turned = false;
+  // A mouse that went down on it is beside it now, seen from its place. A finger is never let go of.
+  bool _beside = false;
+  final _place = GlobalKey();
+  LensPull? _pull;
   // Drawn as a Mac's, which a pull turns as it passes the middle, and the share of its points it is drawn at.
   bool _mac = false;
   double _by = 1;
@@ -770,12 +778,18 @@ class _GlassSwitchState extends State<GlassSwitch>
     _from = at.dx;
     _far = null;
     _turned = false;
+    _beside = false;
     _motion.lift();
   }
 
   void _move(Offset at) {
     final room = _motion.room!, base = _base;
     if (base == null) return;
+    final box = _place.currentContext?.findRenderObject();
+    _beside =
+        _pull?.kind == PointerDeviceKind.mouse &&
+        box is RenderBox &&
+        !box.size.contains(at);
     final x = base + at.dx - _from!,
         first = room.middle(room.rtl ? 1 : 0),
         last = room.middle(room.rtl ? 0 : 1);
@@ -819,9 +833,10 @@ class _GlassSwitchState extends State<GlassSwitch>
     if (_base == null) return;
     _base = null;
     if (_mac) {
-      // A click turns a Mac's; a pull leaves it on the side it is let go on.
-      if (_far == null) _tick();
-      _turn(_far == null ? !_on : _on);
+      // A click turns a Mac's; a pull leaves it on the side it is let go on, and a press let go beside it leaves it as it was.
+      final click = _far == null && !_beside;
+      if (click) _tick();
+      _turn(click ? !_on : _on);
     } else {
       // Where it wasn't pulled over, any touch turns it.
       if (!_turned) _tick();
@@ -866,9 +881,10 @@ class _GlassSwitchState extends State<GlassSwitch>
         by: Sizes.of(context).track.toggle,
         child: RepaintBoundary(
           child: _Pulled(
+            key: _place,
             pull: change == null
                 ? null
-                : (r) => r
+                : (r) => (_pull = r)
                     ..leaves = false
                     ..onDown = _down
                     ..onMove = _move
@@ -1006,7 +1022,7 @@ class _SwitchTrack extends CustomPainter {
     final paint = Paint(), box = Offset.zero & size;
     if (change.isAnimating) {
       const steps = 6;
-      paint.shader = LinearGradient(
+      paint.shader = GlassLinearGradient(
         begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
         end: rtl ? Alignment.centerLeft : Alignment.centerRight,
         colors: [for (var i = 0; i <= steps; i++) _at(i / steps)],
@@ -1014,7 +1030,8 @@ class _SwitchTrack extends CustomPainter {
     } else {
       paint.color = _at(0);
     }
-    canvas.drawRSuperellipse(
+    Squircle.draw(
+      canvas,
       RSuperellipse.fromRectAndRadius(box, Radius.circular(size.height / 2)),
       paint,
     );
@@ -1407,6 +1424,8 @@ class _GlassSliderState extends State<GlassSlider>
       pull: !enabled
           ? null
           : (r) => r
+              // A finger on the knob has it, wherever it goes: pulled up quickly, the page stays (Apple's, iOS 27.2). Beside the knob it scrolls.
+              ..atOnce = !bare
               ..leaves = false
               ..rest = _rests
               ..reach = ((event) {
@@ -2169,6 +2188,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
           pull: !enabled
               ? null
               : (r) => r
+                  ..atOnce = true
                   ..leaves = false
                   ..rest = _rests
                   ..reach = ((event) =>
@@ -2233,9 +2253,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
                                   outline: (size, {required round}) =>
                                       on == null || _knobs[on].room == null
                                       ? null
-                                      : (Path()..addRSuperellipse(
-                                          _knobs[on].outline,
-                                        )),
+                                      : Squircle.path(_knobs[on].outline),
                                   follows: Listenable.merge(_knobs),
                                   child: child,
                                 ),

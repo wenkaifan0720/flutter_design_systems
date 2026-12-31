@@ -3,9 +3,10 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing, RawPalette;
 
 import 'glass.dart';
+import 'page.dart' show OneFrame;
 import 'tones.dart';
 
 /// How words on glass stand against it.
@@ -503,8 +504,16 @@ class Toned extends SingleChildRenderObjectWidget {
       renderObject.on = on;
 }
 
+/// Whether words in [it] take their tone from the glass under it: those can't be drawn on a layer apart from it.
+bool isToned(RenderObject it) {
+  if (it is GlassToned && it.on) return true;
+  var toned = false;
+  it.visitChildren((inner) => toned = toned || isToned(inner));
+  return toned;
+}
+
 /// Marks toned words to the glass they lie on while they are there; see [glassTextStyle].
-class GlassToned extends RenderProxyBox {
+class GlassToned extends RenderProxyBox implements RawPaintsNothing {
   /// Marks its child when [on].
   GlassToned({bool on = true}) : _on = on;
 
@@ -722,7 +731,7 @@ class GlassStepLayer extends GlassToneLayer {
 
 /// What lies on glass and draws all it holds itself while it moves or fades, as a menu's rows while the menu folds up. Toned words in it are
 /// part of that drawing: the glass doesn't take them out of it to add them alone, where they would show at their full strength.
-abstract class OwnWordsLayer extends ContainerLayer {
+abstract class OwnWordsLayer extends ContainerLayer with OneFrame {
   /// Whether it does so now; at rest its words lie on the glass as any do.
   bool get draws;
 
@@ -738,7 +747,7 @@ abstract class OwnWordsLayer extends ContainerLayer {
 }
 
 /// Toned words on glass; see [GlassToned].
-class GlassToneLayer extends ContainerLayer {
+class GlassToneLayer extends ContainerLayer with OneFrame {
   /// Whether toned words are left out where they are added, while the glass adds the rest of its words under a layer of their own.
   static bool hidden = false;
 
@@ -754,7 +763,9 @@ class GlassToneLayer extends ContainerLayer {
   void addToScene(ui.SceneBuilder builder) {
     if (hidden) return;
     final faded = strength < 1;
-    if (faded) builder.pushOpacity((255 * strength).round());
+    if (faded) {
+      forOneFrame(builder, builder.pushOpacity((255 * strength).round()));
+    }
     addChildrenToScene(builder);
     if (faded) builder.pop();
   }

@@ -155,8 +155,8 @@ class _GlassPasswordFieldState extends State<GlassPasswordField> {
   // The words of a wrong password stay until a character is typed.
   bool _told = false;
   String _last = '';
-  // Return leaves the field; a wrong password told after it brings the cursor back into the emptied field for the next try, as a Mac's
-  // password prompts keep theirs, unless something else has taken the focus meanwhile.
+  // With a finger's sizes Return leaves the field; a wrong password told after it brings the cursor back into the emptied field for the next
+  // try, as a Mac's password prompts keep theirs, unless something else has taken the focus meanwhile.
   bool _submitted = false;
 
   void _submit(String password) {

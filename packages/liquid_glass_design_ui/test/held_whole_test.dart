@@ -267,7 +267,7 @@ void main() {
         final tabs = find
             .ancestor(
               of: find.byType(LensPane),
-              matching: find.byType(ClipPath),
+              matching: find.bySubtype<ClipPath>(),
             )
             .first;
 

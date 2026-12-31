@@ -111,6 +111,13 @@ class RawArrivingText extends StatefulWidget {
   /// paragraph. A later change has no effect.
   final bool isNew;
 
+  static bool get _inBrowser => kDebugMode ? debugInBrowser ?? kIsWeb : kIsWeb;
+
+  /// Whether to draw as in a browser, for a test in debug mode. Set it back to
+  /// null at the end.
+  @visibleForTesting
+  static bool? debugInBrowser;
+
   @override
   State<RawArrivingText> createState() => _RawArrivingTextState();
 
@@ -568,6 +575,39 @@ class _RenderArriving extends RenderParagraph {
     ];
   }
 
+  // The whole plane round [holes], in upright boxes: what has arrived may draw
+  // beyond its own place, as a shadow does. A line of words takes one box more
+  // than it has holes. Holes may lie over each other, as those of tight lines do.
+  static List<Rect> _round(Iterable<Rect> holes) {
+    const all = Rect.largest;
+    final across = [...holes.where((hole) => !hole.isEmpty)]
+      ..sort((a, b) => a.left.compareTo(b.left));
+    final heights = [
+      all.top,
+      for (final hole in across) ...[hole.top, hole.bottom],
+      all.bottom,
+    ]..sort();
+    final parts = <Rect>[];
+    var top = heights.first;
+    for (final bottom in heights.skip(1)) {
+      // The end of one line and the start of the next can differ by a breath.
+      if (bottom - top < .01) continue;
+      final y = (top + bottom) / 2;
+      var x = all.left;
+      for (final hole in across) {
+        if (hole.top > y || hole.bottom < y) continue;
+        if (hole.left > x) parts.add(Rect.fromLTRB(x, top, hole.left, bottom));
+        x = math.max(x, hole.right);
+      }
+      parts.add(Rect.fromLTRB(x, top, all.right, bottom));
+      top = bottom;
+    }
+    return parts;
+  }
+
+  // Of how many holes a browser is given boxes: more cost it more than a mask.
+  static const _most = 48;
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final words = arrivals.words;
@@ -582,15 +622,34 @@ class _RenderArriving extends RenderParagraph {
       for (final w in words)
         (end: w.end, presence: arrivals.presenceOf(w), places: _placesOf(w)),
     ];
-    // What has arrived, without the words on their way.
-    canvas.save();
-    for (final w in coming) {
-      for (final place in w.places) {
-        canvas.clipRect(place.rect.shift(offset), clipOp: ui.ClipOp.difference);
-      }
+    final holes = [
+      for (final w in coming)
+        for (final place in w.places) place.rect.shift(offset),
+    ];
+    final boxes = RawArrivingText._inBrowser && holes.length <= _most;
+    // In boxes it is cut between whole pixels, where what stands beside it is cut
+    // as well.
+    void paintIn(Rect box) {
+      canvas
+        ..save()
+        ..clipRect(box, doAntiAlias: !boxes);
+      super.paint(letters, offset);
+      canvas.restore();
     }
-    super.paint(letters, offset);
-    canvas.restore();
+
+    // What has arrived, without the words on their way. To cut holes into it takes
+    // a browser a program for each number of holes, or a mask painted anew in every
+    // frame: there it is painted in boxes round them.
+    if (boxes) {
+      _round(holes).forEach(paintIn);
+    } else {
+      canvas.save();
+      for (final hole in holes) {
+        canvas.clipRect(hole, clipOp: ui.ClipOp.difference);
+      }
+      super.paint(letters, offset);
+      canvas.restore();
+    }
     var there = words.first.start;
     var moving = false;
     for (final w in coming) {
@@ -600,17 +659,9 @@ class _RenderArriving extends RenderParagraph {
       for (final place in w.places) {
         if (place.presence <= 0) continue;
         final box = place.rect.shift(offset);
-        void letter() {
-          canvas
-            ..save()
-            ..clipRect(box);
-          super.paint(letters, offset);
-          canvas.restore();
-        }
-
         // There, while the next line fills.
         if (place.presence >= 1 && w.presence < 1) {
-          letter();
+          paintIn(box);
           continue;
         }
         canvas.save();
@@ -620,7 +671,7 @@ class _RenderArriving extends RenderParagraph {
             box: box,
             presence: place.presence,
             textDirection: place.direction,
-            paint: letter,
+            paint: () => paintIn(box),
           ),
         );
         canvas.restore();

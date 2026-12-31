@@ -26,6 +26,16 @@ All in [glass.md](parts/glass.md).
 - `GlassSettings`: Another style, or no glass at all, for a part of the app. Needs `child`. Takes `tintAmount`, `glass`.
 - `DefaultGlassTextTone`: Words on glass in a first, second or third strength. Needs `tone`, `child`. Takes `opacity`.
 
+## Boxes, pictures and gradients of your own
+
+All in [boxes-pictures-and-gradients-of-your-own.md](parts/boxes-pictures-and-gradients-of-your-own.md).
+
+- `GlassRoundedSuperellipseBorder`: The shape of a box of your own. In an iPhone's browser it is faster than Flutter's. Takes `side`, `borderRadius`.
+- `GlassClipRSuperellipse`: Cuts a picture to that shape. In an iPhone's browser it is faster than Flutter's. Takes `borderRadius`, `clipper`, `clipBehavior`, `child`.
+- `GlassLinearGradient`: A gradient of your own. An iPhone's browser pauses as it first draws one of Flutter's. Needs `colors`. Takes `begin`, `end`, `stops`, `tileMode`, `transform`.
+- `GlassRadialGradient`: The same, from a middle outwards. Needs `colors`. Takes `center`, `radius`, `stops`, `tileMode`, `focal`, `focalRadius`, `transform`.
+- `GlassSweepGradient`: The same, round a middle. Needs `colors`. Takes `center`, `startAngle`, `endAngle`, `stops`, `tileMode`, `transform`.
+
 ## Bars
 
 All in [bars.md](parts/bars.md).

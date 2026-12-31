@@ -14,7 +14,7 @@ const buttonReach = RawPressReach.beyondEdge(70);
 const barReach = RawPressReach.beyondEdge(25);
 
 /// A row's or a cell's: let go at its own edge, as Apple's list rows are (SwiftUI's List and UITableView), so that a press slid on to
-/// the next row, or the next answer of an alert, chooses neither.
+/// the next row chooses neither. An alert's answers let go there too, and the answer the finger has slid on to is chosen instead.
 const rowReach = RawPressReach.beyondEdge(0);
 
 /// A part that follows the finger itself and chooses by where it is let go (the switch, the edit menu, the colour grid): its own

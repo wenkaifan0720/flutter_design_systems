@@ -15,6 +15,8 @@ import 'run.dart' show Moves;
 import 'slab.dart';
 import 'style.dart';
 import 'tone.dart' show GlassToneLayer;
+import 'squircle.dart';
+import 'soft.dart';
 
 /// Lets the glass inside it flow together where it comes close, like drops.
 ///
@@ -1201,7 +1203,9 @@ class GlassGroupLayer extends PaneLayer {
     final piece = _pieces[layer];
     if (piece == null) return;
     final turned = _turned;
-    if (turned != null) builder.pushTransform(turned.storage);
+    if (turned != null) {
+      forOneFrame(builder, builder.pushTransform(turned.storage));
+    }
     _drawDrop(builder, piece.drop, piece.toGroup);
     if (turned != null) builder.pop();
   }
@@ -1213,8 +1217,13 @@ class GlassGroupLayer extends PaneLayer {
     final alpha = (255 * drop.fade).round();
     if (alpha == 0) return;
     final moved = !toGroup.isIdentity();
-    if (moved) builder.pushTransform(Matrix4.inverted(toGroup).storage);
-    if (alpha < 255) builder.pushOpacity(alpha);
+    if (moved) {
+      forOneFrame(
+        builder,
+        builder.pushTransform(Matrix4.inverted(toGroup).storage),
+      );
+    }
+    if (alpha < 255) forOneFrame(builder, builder.pushOpacity(alpha));
     drop.slab.draw(builder);
     if (alpha < 255) builder.pop();
     if (moved) builder.pop();
@@ -1228,7 +1237,7 @@ class GlassGroupLayer extends PaneLayer {
   void _drawContent(ui.SceneBuilder builder, _Piece piece) {
     final alpha = (255 * piece.strength).round();
     if (alpha == 0) return;
-    final blur = piece.soft,
+    final blur = Soft.points(piece.soft),
         a = piece.rest,
         b = piece.now,
         by = math.min(b.width / a.width, b.height / a.height),
@@ -1244,21 +1253,27 @@ class GlassGroupLayer extends PaneLayer {
       final m = Matrix4.inverted(piece.toGroup),
           box = MatrixUtils.transformRect(m, cut.now),
           corner = Radius.circular(cut.radius / piece.scale);
-      if (cut.radius >= cut.now.shortestSide / 2 - .01) {
-        builder.pushClipRRect(
-          RRect.fromRectAndRadius(box, corner),
-          clipBehavior: Clip.antiAlias,
+      if (Squircle.round || cut.radius >= cut.now.shortestSide / 2 - .01) {
+        forOneFrame(
+          builder,
+          builder.pushClipRRect(
+            Squircle.edge(RRect.fromRectAndRadius(box, corner)),
+            clipBehavior: Clip.antiAlias,
+          ),
         );
       } else {
-        builder.pushClipRSuperellipse(
-          RSuperellipse.fromRectAndRadius(box, corner),
-          clipBehavior: Clip.antiAlias,
+        forOneFrame(
+          builder,
+          builder.pushClipRSuperellipse(
+            RSuperellipse.fromRectAndRadius(box, corner),
+            clipBehavior: Clip.antiAlias,
+          ),
         );
       }
       pushed++;
     }
     final faded = alpha < 255;
-    if (faded) builder.pushOpacity(alpha);
+    if (faded) forOneFrame(builder, builder.pushOpacity(alpha));
     final m = piece.toGroup,
         to = (a != b || k != 1) && !piece.handed && !piece.stays
             ? (Matrix4.inverted(m)
@@ -1273,7 +1288,7 @@ class GlassGroupLayer extends PaneLayer {
             : null;
     void moved(VoidCallback add) {
       if (to == null) return add();
-      builder.pushTransform(to.storage);
+      forOneFrame(builder, builder.pushTransform(to.storage));
       _turned = Matrix4.tryInvert(to);
       add();
       _turned = null;
@@ -1282,13 +1297,7 @@ class GlassGroupLayer extends PaneLayer {
 
     final blurred = blur > .05, apart = toned && (faded || blurred);
     if (blurred) {
-      builder.pushImageFilter(
-        ui.ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: ui.TileMode.decal,
-        ),
-      );
+      forOneFrame(builder, builder.pushImageFilter(Soft.filter(blur)));
     }
     moved(() => piece.layer.addContent(builder, withToned: !apart));
     if (blurred) builder.pop();

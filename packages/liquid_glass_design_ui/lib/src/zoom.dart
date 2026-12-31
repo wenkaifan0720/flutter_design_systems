@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter, TileMode;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
@@ -7,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'passage.dart';
 import 'run.dart';
 import 'source.dart';
+import 'soft.dart';
 
 /// What a [ZoomMotion] comes out of: a card, a button in the page, or one in a bar. A card is carried along with its picture; a button grows
 /// itself, and only what lies on it is carried.
@@ -369,19 +369,18 @@ class ZoomCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final blur = motion.out == ZoomFrom.card ? 0.0 : 4 * (1 - motion.card);
+    final scale = motion.rect.width / source.size.width,
+        blur = motion.out == ZoomFrom.card
+            ? 0.0
+            : Soft.points(4 * (1 - motion.card), scale);
     return Opacity(
       opacity: motion.card,
       child: Transform.scale(
-        scale: motion.rect.width / source.size.width,
+        scale: scale,
         alignment: Alignment.topLeft,
         child: ImageFiltered(
           enabled: blur > .1,
-          imageFilter: ImageFilter.blur(
-            sigmaX: blur,
-            sigmaY: blur,
-            tileMode: TileMode.decal,
-          ),
+          imageFilter: Soft.filter(blur, scale),
           child: SizedBox.fromSize(size: source.size, child: HeldBy(source)),
         ),
       ),

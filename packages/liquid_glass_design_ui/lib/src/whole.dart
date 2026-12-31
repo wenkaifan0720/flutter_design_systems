@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// Keeps the words of [child] whole: where its longest word has no room, all of it gets as much smaller as that takes.
 class WholeWords extends SingleChildRenderObjectWidget {
@@ -131,7 +132,7 @@ class _RenderWordRoom extends RenderProxyBox {
 }
 
 /// Lays out a [WholeWords].
-class RenderWholeWords extends RenderProxyBox {
+class RenderWholeWords extends RenderProxyBox implements RawPaintsNothing {
   /// Creates it.
   RenderWholeWords(this._group);
 

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -36,6 +35,7 @@ import 'run.dart' show Moves, Run, spring;
 import 'scroll_edge.dart' show GlassScrollEdge, GlassScrollEdgeStyle;
 import 'search_tokens.dart';
 import 'sizes.dart';
+import 'soft.dart';
 import 'tones.dart';
 import 'whole.dart' show WholeWords, WordGroup, WordRoom;
 
@@ -518,7 +518,7 @@ mixin _Searches<T extends StatefulWidget> on State<T> {
           onSubmitted: search.onSubmitted,
           onFocusChange: _focusChanged,
           onEscape: _end,
-          // Apple's: a touch on the page leaves it the keyboard. Flutter's fields let go of it in a browser.
+          // Apple's: a touch on the page leaves it the keyboard. Flutter's fields let go of it in a browser. With a Mac's sizes it does so itself.
           onTapOutside: GlassSizes.isDesktopOf(context) ? null : (_) {},
           glows: way.glows,
           hintWay: folds ? way : null,
@@ -1477,11 +1477,12 @@ class _Soft extends StatelessWidget {
           : field
           ? way.unfolded
           : way.folded;
+      final sigma = Soft.points(blur);
       return Opacity(
         opacity: strength,
         child: ImageFiltered(
-          enabled: strength > 0 && blur > .1,
-          imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          enabled: strength > 0 && sigma > .1,
+          imageFilter: Soft.filter(sigma),
           child: child,
         ),
       );

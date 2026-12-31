@@ -6,8 +6,10 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter/widgets.dart'
     show WidgetsBinding, WidgetsFlutterBinding;
 
+import 'ahead.dart';
 import 'around_none.dart' if (dart.library.js_interop) 'around_web.dart';
 import 'lull.dart';
+import 'ramp.dart';
 import 'warm_up.dart';
 
 /// The shader programs: the glass, the lens of a control, and the blur of the page behind them. Those a first touch asks for come first.
@@ -57,8 +59,13 @@ abstract final class GlassPrograms {
   /// Whether the app's first frame waits for the shaders it is drawn with, three seconds at most: under a [GlassHost], and after [loadGlass].
   static bool awaited = false;
 
+  /// How long an app waits for them at most before it shows its first frame without.
+  static const patience = Duration(seconds: 3);
+
+  /// Whether [loadGlass] has waited that long. Then no host waits once more.
+  static var late = false;
+
   /// Where they are. In the tests of this package itself they have another path.
-  @visibleForTesting
   static String folder = 'packages/liquid_glass_design_ui/shaders';
 
   /// [program], or null until it is there: then it is asked for.
@@ -133,10 +140,45 @@ abstract final class GlassPrograms {
           'liquid_glass_design_ui: this web build has no WebAssembly, so glass is a plain fill. To see glass: flutter run -d chrome --wasm',
         );
       }
+      // Its gradients and an app's are drawn there as well, as Flutter's own until it is there.
+      unawaited(Ramp.load());
       return;
     }
-    await bring(_first);
+    await Future.wait([
+      bring(_first),
+      _ramp(),
+      if (Ahead.may && byItself) _page ??= _firstPage(),
+    ]);
   }
+
+  // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
+  // Not in a test's own time, which would end with this wait still on.
+  static Future<void> _ramp() => Zone.root.run(
+    () => Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {}),
+  );
+
+  // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
+  static Future<void>? _page;
+  static Future<void> _firstPage() async {
+    pageWaits = true;
+    try {
+      unawaited(Ahead.ready());
+      await Future.wait([bring(_first), _ramp()]);
+      if (_first.every(has)) {
+        await Ahead.first();
+      } else {
+        // One that is late gets the ordinary warm-up.
+        await Ahead.ready();
+        Ahead.leave();
+      }
+    } finally {
+      pageWaits = false;
+      _news.tell();
+    }
+  }
+
+  /// Whether what the first page is drawn with is still being made.
+  static var pageWaits = false;
 
   /// Loads those of [programs] that aren't there. A failure is reported as Flutter reports errors, once, and they are asked for again until
   /// they come.
@@ -160,10 +202,37 @@ abstract final class GlassPrograms {
       _missed.clear();
       _news.tell();
     }
-    if (!_warmed && _first.every(has)) {
-      _warmed = true;
-      unawaited(_shown().then((_) => warm()));
-    }
+    _warmUp();
+  }
+
+  // How often the warm-up was begun or cut off, whether it is on its way or done, and whether it is done.
+  static var _turn = 0, _through = false, _hosts = 0;
+
+  /// Whether the warm-up begins by itself: in an app, and not in an app's own widget tests, whose clock stands still. A test may say so.
+  static var byItself = WidgetsBinding.instance is WidgetsFlutterBinding;
+
+  static void _warmUp() {
+    if (_warmed || !byItself || !_first.every(has)) return;
+    _warmed = true;
+    final turn = ++_turn;
+    unawaited(
+      _shown().then((_) async {
+        if (turn != _turn) return;
+        await _warm();
+        if (turn == _turn) _through = true;
+      }),
+    );
+  }
+
+  /// Tells that a host is [there], or that it goes. The warm-up ends with the last one, and begins again with the next if it wasn't through.
+  static void hosted({required bool there}) {
+    _hosts += there ? 1 : -1;
+    if (there) return _warmUp();
+    if (_hosts > 0 || _through) return;
+    _turn++;
+    _warmed = false;
+    Lull.end();
+    Ahead.leave();
   }
 
   static void _failed(GlassProgram program, Object error, StackTrace stack) {
@@ -193,30 +262,63 @@ abstract final class GlassPrograms {
     _wait = _wait * 2 < _latest ? _wait * 2 : _latest;
   }
 
-  /// What a host draws on its page, to have it compiled. Nothing of it is to be seen.
-  static final trial = ValueNotifier<void Function(ui.Canvas)?>(null);
+  /// What a host draws under its page, to have it compiled.
+  static final trial = Trial();
 
   // Comes back once [image] has been drawn, and frees it. One pixel is read back: that waits for all of it.
   static Future<void> _drawn(ui.Image image) async {
     final rec = ui.PictureRecorder();
     ui.Canvas(rec).drawImage(image, ui.Offset.zero, ui.Paint());
     final picture = rec.endRecording(), pixel = picture.toImageSync(1, 1);
-    await pixel.toByteData();
-    pixel.dispose();
-    picture.dispose();
-    image.dispose();
+    try {
+      await pixel.toByteData();
+    } finally {
+      pixel.dispose();
+      picture.dispose();
+      image.dispose();
+    }
   }
 
   // Once the first frame is on the screen. A browser hears of a frame's timings only with a later frame, and a page at rest draws none:
   // waiting for those timings, the warming waited for the first touch, and the first glass to open paid for it (100 ms programs in its
-  // frames). The first frame is laid out, painted and drawn in one task, so a timer that finds it laid out finds it drawn.
-  static Future<void> _shown() async {
+  // frames). The first frame is laid out, painted and drawn in one task, so it is drawn once its callbacks are called.
+  static Future<void> _shown() {
     final binding = WidgetsBinding.instance;
     if (!kIsWeb) return binding.waitUntilFirstFrameRasterized;
-    while (!binding.firstFrameRasterized &&
-        !(binding.sendFramesToEngine &&
-            binding.renderViews.any((view) => view.child?.hasSize ?? false))) {
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+    final done = Completer<void>();
+    void look([Duration? _]) {
+      if (binding.firstFrameRasterized ||
+          binding.sendFramesToEngine &&
+              binding.renderViews.any((view) => view.child?.hasSize ?? false)) {
+        done.complete();
+      } else {
+        binding.addPostFrameCallback(look);
+      }
+    }
+
+    look();
+    return done.future;
+  }
+
+  static Future<void> _warm() async {
+    try {
+      await warm();
+    } catch (error, stack) {
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stack,
+          library: 'liquid_glass_design_ui',
+          context: ErrorDescription(
+            'while drawing the shaders of the glass ahead',
+          ),
+          informationCollector: () => [
+            ErrorHint(
+              'Glass is drawn all the same. Something may take longer the first time it is shown.',
+            ),
+          ],
+        ),
+      );
     }
   }
 
@@ -230,6 +332,12 @@ abstract final class GlassPrograms {
   @visibleForTesting
   static Future<void> warm() async {
     if (!WarmUp.wanted) return;
+    // In WebKit they are made beside the page instead, where that is possible.
+    if (Ahead.may) {
+      final turn = _turn;
+      await _page;
+      if (await Ahead.rest(trial) || turn != _turn) return;
+    }
     // On the web the first use of a program costs a visitor a tenth of a second or two, as it is compiled then. The first frame compiles what
     // it shows. The others follow one by one, each in a moment in which nobody presses, scrolls or types: neither in the app nor in a page
     // around it. Where nothing can be heard of that page, they wait until somebody comes to the app.
@@ -246,58 +354,86 @@ abstract final class GlassPrograms {
         size = WarmUp.size,
         clock = Stopwatch()..start();
     void clear() => trial.value = null;
-    for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
-      // One on the page stays until the next takes its place, which saves the frame between them, or until somebody comes.
-      if (!onPage) clear();
-      // The last frame of what moved may still have to be drawn: it goes first.
-      if (await lull.next(
-            after: clock.elapsed,
-            soon: program == .lens || program == .glass,
-            waits: clear,
-          ) &&
-          WarmUp.web) {
-        await _drawn(page.toImageSync(1, 1));
+    try {
+      for (final (:program, :draw, :onPage) in WarmUp.drawings(image)) {
+        // One on the page stays until the next takes its place, which saves the frame between them, or until somebody comes.
+        if (!onPage) clear();
+        // Without a host there is no page to draw on.
+        if (onPage && !trial.watched) continue;
+        // The last frame of what moved may still have to be drawn: it goes first.
+        final waited = await lull.next(
+          after: clock.elapsed,
+          soon: program == .lens || program == .glass,
+          waits: clear,
+        );
+        if (lull.over) break;
+        if (waited && WarmUp.web) await _drawn(page.toImageSync(1, 1));
+        clock.reset();
+        if (program != null) {
+          await bring([program]);
+          if (!has(program)) continue;
+        }
+        if (onPage) {
+          // The host may have gone meanwhile, and no frame would come.
+          if (!trial.watched) continue;
+          trial.value = draw;
+          await WidgetsBinding.instance.endOfFrame;
+          // A frame that still waits to be drawn makes way for the next one.
+          await lull.settled();
+          if (lull.over) break;
+          await _drawn(page.toImageSync(1, 1));
+          continue;
+        }
+        final rec = ui.PictureRecorder();
+        draw(ui.Canvas(rec));
+        final picture = rec.endRecording();
+        try {
+          await _drawn(
+            picture.toImageSync(size.width.toInt(), size.height.toInt()),
+          );
+        } finally {
+          picture.dispose();
+        }
       }
-      clock.reset();
-      if (program != null) {
-        await bring([program]);
-        if (!has(program)) continue;
-      }
-      if (onPage) {
-        trial.value = draw;
-        await WidgetsBinding.instance.endOfFrame;
-        // A frame that still waits to be drawn makes way for the next one.
-        await lull.settled();
-        await _drawn(page.toImageSync(1, 1));
-        continue;
-      }
-      final rec = ui.PictureRecorder();
-      draw(ui.Canvas(rec));
-      final picture = rec.endRecording();
-      await _drawn(
-        picture.toImageSync(size.width.toInt(), size.height.toInt()),
-      );
-      picture.dispose();
+    } finally {
+      clear();
+      lull.dispose();
+      image.dispose();
+      page.dispose();
     }
-    clear();
-    lull.dispose();
-    image.dispose();
-    page.dispose();
   }
+}
+
+/// What a host draws under its page.
+class Trial extends ValueNotifier<void Function(ui.Canvas)?> {
+  /// Nothing yet.
+  Trial() : super(null);
+
+  /// Whether there is a host.
+  bool get watched => hasListeners;
 }
 
 /// Loads the glass shaders and has the app's first frame wait for those it is drawn with, as a [GlassHost] does by itself. For an app that has
 /// a [GlassScope] alone, before `runApp`.
 ///
-/// It never throws. If the shaders can't be loaded, that is reported through [FlutterError.onError], and glass is drawn as a plain fill until
-/// a later try brings them.
+/// It never throws, and in a browser it waits for three seconds at most. If the shaders can't be loaded, that is reported through
+/// [FlutterError.onError], and glass is drawn as a plain fill until a later try brings them.
 ///
-/// In a web build without WebAssembly it loads nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
+/// In a web build without WebAssembly it waits for nothing, and glass is drawn as with Reduce Transparency: that build is too slow for it. With
 /// [glassWithoutWasm] glass is drawn there too.
 Future<void> loadGlass({bool glassWithoutWasm = false}) {
   WidgetsFlutterBinding.ensureInitialized();
   GlassPrograms.awaited = true;
-  return GlassPrograms.load(anyway: glassWithoutWasm);
+  final loaded = GlassPrograms.load(anyway: glassWithoutWasm);
+  // Elsewhere they come with the app, and no connection can hold them up.
+  if (!kIsWeb) return loaded;
+  // Not in a test's own time, which stops when the test ends.
+  return Zone.root.run(
+    () => loaded.timeout(
+      GlassPrograms.patience,
+      onTimeout: () => GlassPrograms.late = true,
+    ),
+  );
 }
 
 class _News extends ChangeNotifier {

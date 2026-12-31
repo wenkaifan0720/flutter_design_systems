@@ -300,7 +300,7 @@ class _ThingsState extends State<_Things> {
                                 color: dark
                                     ? const Color(0xFF2C2C2E)
                                     : const Color(0xFFE8EEF6),
-                                shape: RoundedSuperellipseBorder(
+                                shape: GlassRoundedSuperellipseBorder(
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                               ),
@@ -374,7 +374,7 @@ class _Conversation extends StatelessWidget {
                   color: i.isEven
                       ? const Color(0x24787880)
                       : const Color(0xFF0088FF),
-                  shape: const RoundedSuperellipseBorder(
+                  shape: const GlassRoundedSuperellipseBorder(
                     borderRadius: BorderRadius.all(Radius.circular(18)),
                   ),
                 ),

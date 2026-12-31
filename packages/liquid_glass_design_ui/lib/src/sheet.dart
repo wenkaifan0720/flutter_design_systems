@@ -40,6 +40,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'source.dart';
+import 'squircle.dart';
 import 'status_bar.dart';
 import 'stays_under.dart';
 import 'tone.dart';
@@ -2081,8 +2082,8 @@ class _GlassSheetState extends State<GlassSheet>
                                                   ? Brightness.dark
                                                   : Brightness.light,
                                               panel: look.thin > 0,
-                                              child: ClipPath(
-                                                clipper: ShapeClip(shape),
+                                              child: ShapeCut(
+                                                shape: shape,
                                                 child: _carried(
                                                   ShapeHolder(
                                                     shape: rests,
@@ -2438,24 +2439,19 @@ class _Lifted extends CustomPainter {
     final share = motion.opaque * there;
     if (share <= 0) return;
     final rect = Offset.zero & size, wide = rect.inflate(_spread);
-    canvas
-      ..save()
-      // Both outlines in one path: round some outlines a browser fills the hole that Path.combine cuts.
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(rect.inflate(_spread + 4 * _blur))
-          ..addPath(shape.path(rect), Offset.zero),
-      )
+    LayerCut.outside(
+      canvas,
+      rect.inflate(_spread + 4 * _blur),
+      shape.path(rect),
       // As a rounded box, for whose blur the renderer has a shader of its own: another outline it blurs in passes, anew in every frame. In a
       // blur this wide no one tells the corners apart.
-      ..drawRRect(
+      () => canvas.drawRRect(
         shape.cornersOn(wide.size).toRRect(wide).scaleRadii(),
         Paint()
           ..color = Color.fromRGBO(0, 0, 0, (desk ? .132 : .08) * share)
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, _blur),
-      )
-      ..restore();
+      ),
+    );
   }
 
   @override

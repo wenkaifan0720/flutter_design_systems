@@ -549,6 +549,19 @@ class _PieceState extends State<_Piece> {
   }
 
   @override
+  void didUpdateWidget(_Piece old) {
+    super.didUpdateWidget(old);
+    if (!widget.details.exiting || old.details.exiting) return;
+    // Told to go while it still comes out of its anchor, it goes back into it.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final at = mounted ? _rect : null, flight = _toaster._flights[_id];
+      if (at != null && flight != null && flight.flying && !flight.back) {
+        _toaster._fold(_id, at);
+      }
+    });
+  }
+
+  @override
   void dispose() {
     // Gone from the toaster for good (its key keeps it while the toaster only wraps it anew): its flight, unless on its way back, goes too.
     final toaster = _toaster, id = _id;
@@ -586,7 +599,8 @@ class _PieceState extends State<_Piece> {
             child: Glass(
               key: _place,
               brightness: _toaster.widget.brightness,
-              shown: flight != null || (_shown && !d.exiting),
+              // Told to go, one that came out of its anchor fades as any other does.
+              shown: !d.exiting && (flight != null || _shown),
               child: _Inside(
                 toast: d.toast,
                 icon: from.icon,

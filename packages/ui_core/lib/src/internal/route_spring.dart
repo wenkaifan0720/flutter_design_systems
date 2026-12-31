@@ -4,10 +4,10 @@ library;
 
 import 'dart:async' show unawaited;
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
+import 'cancel_key.dart';
 import 'held_key.dart';
 import 'quiet_focus.dart';
 
@@ -247,14 +247,8 @@ class _EscapeClosesState extends State<_EscapeCloses> {
     final handled = _given?.call(node, event) ?? KeyEventResult.ignored;
     if (handled != KeyEventResult.ignored) return handled;
     if (_held.isFromBefore(event)) return KeyEventResult.handled;
-    final keyboard = HardwareKeyboard.instance;
     final route = _route;
-    if (event is! KeyDownEvent ||
-        event.logicalKey != LogicalKeyboardKey.escape ||
-        keyboard.isShiftPressed ||
-        keyboard.isControlPressed ||
-        keyboard.isAltPressed ||
-        keyboard.isMetaPressed ||
+    if (!pressesCancel(event) ||
         FocusManager.instance.primaryFocus != _scope ||
         route == null ||
         !route.isCurrent) {
@@ -280,6 +274,10 @@ class _EscapeClosesState extends State<_EscapeCloses> {
           ? CallbackAction<DismissIntent>(onInvoke: (_) => _close())
           : DoNothingAction(),
     },
-    child: widget.child,
+    child: Shortcuts(
+      shortcuts: commandPeriod,
+      includeSemantics: false,
+      child: widget.child,
+    ),
   );
 }

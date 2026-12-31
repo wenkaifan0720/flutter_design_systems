@@ -18,6 +18,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverTrigger;
 
 import 'bar.dart' show glassScreenText, inGlassBar;
+import 'beside_open.dart';
 import 'change.dart';
 import 'concentric.dart';
 import 'faint.dart';
@@ -37,7 +38,10 @@ import 'rows.dart';
 import 'run.dart';
 import 'shade.dart';
 import 'source.dart';
+import 'squircle.dart';
+import 'strips.dart';
 import 'tone.dart';
+import 'soft.dart';
 
 /// How what lies on a moving piece of glass looks.
 typedef WordsLook = ({
@@ -1331,10 +1335,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  child: GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    excludeFromSemantics: true,
-                    onTap: () => widget.onOpenChanged?.call(false),
+                  child: BesideOpen(
+                    onLeave: () => widget.onOpenChanged?.call(false),
                   ),
                 ),
                 // The glass is laid out where the safe area of its button starts.
@@ -1618,7 +1620,8 @@ class _RenderHoming extends RenderProxyBox {
         turn = Matrix4.translationValues(to.dx, to.dy, 0)
           ..scaleByDouble(scale, scale, 1, 1)
           ..translateByDouble(-middle.dx, -middle.dy, 0, 1),
-        share = look.share * (_motion.sourceShare?.words ?? 1);
+        share = look.share * (_motion.sourceShare?.words ?? 1),
+        blur = Soft.points(look.blur, scale);
     context.pushTransform(
       true,
       offset,
@@ -1631,14 +1634,10 @@ class _RenderHoming extends RenderProxyBox {
           true,
           offset,
           (Offset.zero & size).inflate(3 * look.blur + 1),
-          (context, offset) => look.blur > .05
+          (context, offset) => blur > .05
               ? context.pushLayer(
                   ImageFilterLayer(
-                    imageFilter: ui.ImageFilter.blur(
-                      sigmaX: look.blur,
-                      sigmaY: look.blur,
-                      tileMode: TileMode.decal,
-                    ),
+                    imageFilter: Soft.filter(blur, scale),
                     offset: offset,
                   ),
                   super.paint,
@@ -2041,7 +2040,10 @@ class _WordsLayer extends OwnWordsLayer {
   void _draw(ui.SceneBuilder builder) {
     final l = look;
     if (l.share < .002 || rect.isEmpty) return;
-    final program = builder is PageRecorder ? GlassPrograms.of(.words) : null;
+    // They read the blur's program too, and either may come first.
+    final program = builder is PageRecorder && GlassPrograms.ready
+        ? GlassPrograms.of(.words)
+        : null;
     if (builder is! PageRecorder || program == null) return _addPlain(builder);
     final room = (3 * l.blur).ceilToDouble() + 1,
         area = whole.inflate(room),
@@ -2051,28 +2053,25 @@ class _WordsLayer extends OwnWordsLayer {
           addChildrenToScene(builder);
           ColourOnGlass.apart = false;
         });
-    var picture = sharp;
+    var picture = sharp, by = 1.0;
+    var middle = (whole.center - area.topLeft - l.shift / l.scale) * dpr;
     if (l.blur > .05) {
-      final rec = ui.PictureRecorder();
-      ui.Canvas(rec).drawImage(
-        sharp,
-        Offset.zero,
-        ui.Paint()
-          // Nothing lies at its edge, which is as far away as the blur reaches: any tile mode looks the same, and this one has the browser
-          // compile no programs of its own.
-          ..imageFilter = ui.ImageFilter.blur(
-            sigmaX: l.blur * dpr,
-            sigmaY: l.blur * dpr,
-          ),
-      );
-      final p = rec.endRecording();
-      picture = p.toImageSync(sharp.width, sharp.height);
-      p.dispose();
+      // The blur of the glass itself: the engine's has a program for each of several widths, and a browser would compile them one after another
+      // as the words get sharp.
+      final strips = Strips.clear(sharp.clone())..hold(),
+          looks = strips.blurred(l.blur * dpr)..hold(),
+          spot = looks.at.single;
+      onceDrawn(builder, () {
+        looks.release();
+        strips.release();
+      });
+      picture = looks.image;
+      by = spot.by;
+      middle = spot.at.topLeft + (middle - spot.part.topLeft) / by;
     }
     final s = _shader ??= program.fragmentShader(),
         size = rect.size * dpr,
-        r = radius * dpr,
-        middle = (whole.center - area.topLeft - l.shift / l.scale) * dpr;
+        r = radius * dpr;
     final values = <double>[
       size.width, size.height, r, math.min(1.53 * r, size.shortestSide / 2), //
       for (final side in [size.width, size.height])
@@ -2083,7 +2082,7 @@ class _WordsLayer extends OwnWordsLayer {
       middle.dy,
       picture.width.toDouble(),
       picture.height.toDouble(),
-      1 / l.scale,
+      1 / l.scale / by,
       l.share,
       0,
       0, //
@@ -2099,30 +2098,36 @@ class _WordsLayer extends OwnWordsLayer {
     final drawn = rec.endRecording();
     builder.addPicture(rect.topLeft, drawn);
     // The page draws it again for glass that comes over it later in the frame (a sheet a row opens as the menu folds): it lasts the frame.
-    SchedulerBinding.instance.addPostFrameCallback((_) => drawn.dispose());
-    if (picture != sharp) picture.dispose();
+    onceDrawn(builder, drawn.dispose);
   }
 
   // Without the shaders the words fade and grow, but don't blur or bend.
   void _addPlain(ui.SceneBuilder builder) {
-    final to = rect.center, from = whole.center - look.shift / look.scale;
-    builder
-      ..pushOpacity((255 * look.share).round())
-      ..pushClipRRect(
-        RRect.fromRectAndRadius(rect, Radius.circular(radius)),
+    final to = rect.center,
+        from = whole.center - look.shift / look.scale,
+        alpha = (255 * look.share).round();
+    if (alpha < 255) forOneFrame(builder, builder.pushOpacity(alpha));
+    forOneFrame(
+      builder,
+      builder.pushClipRRect(
+        Squircle.edge(RRect.fromRectAndRadius(rect, Radius.circular(radius))),
         clipBehavior: Clip.antiAlias,
-      )
-      ..pushTransform(
+      ),
+    );
+    forOneFrame(
+      builder,
+      builder.pushTransform(
         (Matrix4.translationValues(to.dx, to.dy, 0)
               ..scaleByDouble(look.scale, look.scale, 1, 1)
               ..translateByDouble(-from.dx, -from.dy, 0, 1))
             .storage,
-      );
+      ),
+    );
     addChildrenToScene(builder);
     builder
       ..pop()
-      ..pop()
       ..pop();
+    if (alpha < 255) builder.pop();
   }
 
   @override

@@ -86,7 +86,7 @@ void main() {
     find
         .ancestor(
           of: find.bySemanticsLabel('Today'),
-          matching: find.byType(ClipPath),
+          matching: find.bySubtype<ClipPath>(),
         )
         .first,
   );

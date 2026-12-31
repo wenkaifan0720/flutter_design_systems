@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
 import 'mac_bezel.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 // Measured on Apple's stepper: a grey that lets the page through, over a photograph as well as over 242 and black (226 and 18 there): .914 of
@@ -92,6 +93,11 @@ class _StepPaneState extends State<StepPane> {
   bool? _up; // the half held down
   int _steps = 0; // how many times it has stepped
   Timer? _again;
+  _HoldRecognizer? _finger;
+
+  // Under a mouse a Mac's steps as AppKit's: at once as it is pressed, again after half a second, then ten times a second, on whichever half
+  // it is held.
+  bool get _quick => widget.upright && _finger?.kind == PointerDeviceKind.mouse;
 
   bool _can(bool up) =>
       widget.onStep != null && (up ? widget.can.up : widget.can.down);
@@ -112,15 +118,22 @@ class _StepPaneState extends State<StepPane> {
   void _hold(bool? up) {
     if (up == _up) return;
     _again?.cancel();
-    _again = up == null ? null : Timer(_pace, _repeat);
-    _steps = 0;
+    _again = null;
+    if (up == null || !_quick) _steps = 0;
     if (mounted) setState(() => _up = up);
+    if (up == null) return;
+    if (_quick) {
+      _repeat();
+    } else {
+      _again = Timer(_pace, _repeat);
+    }
   }
 
   void _repeat() {
     _steps++;
     _go(_up!);
-    if (_up != null) _again = Timer(_steps < _slow ? _pace : _fast, _repeat);
+    if (_up == null) return;
+    _again = Timer(_steps < (_quick ? 2 : _slow) ? _pace : _fast, _repeat);
   }
 
   // The finger is at [at]: the half under it is held, one that can go no further aside.
@@ -141,7 +154,7 @@ class _StepPaneState extends State<StepPane> {
   late final _gestures = <Type, GestureRecognizerFactory>{
     _HoldRecognizer: GestureRecognizerFactoryWithHandlers<_HoldRecognizer>(
       () => _HoldRecognizer(debugOwner: this),
-      (r) => r
+      (r) => (_finger = r)
         ..onMove = _move
         ..onLift = _lift
         ..onEnd = _stop,
@@ -234,6 +247,9 @@ class _HoldRecognizer extends PrimaryPointerGestureRecognizer {
   late ValueSetter<Offset> onMove;
   late VoidCallback onLift, onEnd;
 
+  // What came down last: a finger, a mouse or a pen.
+  PointerDeviceKind? kind;
+
   Offset _at = Offset.zero;
   bool _ours = false;
 
@@ -247,6 +263,7 @@ class _HoldRecognizer extends PrimaryPointerGestureRecognizer {
   void addAllowedPointer(PointerDownEvent event) {
     super.addAllowedPointer(event);
     _at = event.localPosition;
+    kind = event.kind;
   }
 
   @override
@@ -325,7 +342,7 @@ class _PanePainter extends CustomPainter {
       };
       canvas
         ..save()
-        ..clipRRect(pane)
+        ..clipRRect(Squircle.edge(pane))
         ..drawRect(half, Paint()..color = held)
         ..clipRect(half, clipOp: ClipOp.difference)
         ..drawRect(whole, Paint()..color = fill)

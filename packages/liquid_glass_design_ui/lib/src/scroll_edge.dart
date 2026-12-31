@@ -8,6 +8,7 @@ import 'page_beneath.dart';
 import 'programs.dart';
 import 'slab.dart' show wayUp;
 import 'strips.dart' show PageLook;
+import 'ramp.dart';
 
 /// How what scrolls under a bar at the top is veiled, as iOS's `scrollEdgeEffectStyle`.
 enum GlassScrollEdgeStyle {
@@ -385,7 +386,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     final paint = Paint();
     if (flat) {
       // With less transparency or more contrast, as measured: all but flat under a veil from .9 to .82.
-      paint.shader = ui.Gradient.linear(
+      paint.shader = Ramp.linear(
         to.topCenter,
         to.bottomCenter,
         [
@@ -402,12 +403,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       final (colors, stops) = _thinning(
         (share, _) => color.withValues(alpha: _cover * share),
       );
-      paint.shader = ui.Gradient.linear(
-        to.topCenter,
-        to.bottomCenter,
-        colors,
-        stops,
-      );
+      paint.shader = Ramp.linear(to.topCenter, to.bottomCenter, colors, stops);
     } else {
       paint.color = color.withValues(alpha: _cover);
     }
@@ -514,7 +510,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
               _rect,
               Paint()
                 ..blendMode = BlendMode.dstIn
-                ..shader = ui.Gradient.linear(
+                ..shader = Ramp.linear(
                   _rect.topCenter,
                   _rect.bottomCenter,
                   colors,
@@ -531,7 +527,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
             _rect,
             Paint()
               ..blendMode = BlendMode.dstIn
-              ..shader = ui.Gradient.linear(
+              ..shader = Ramp.linear(
                 Offset(0, _footAt - _over),
                 Offset(0, _rect.bottom),
                 const [Color(0xFF000000), Color(0x00000000)],

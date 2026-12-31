@@ -1,9 +1,9 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
 import 'motion.dart';
+import 'ramp.dart';
 
 /// What a pointer lays on glass that presses, and what a mouse's press makes of it: see [GlassMotion.shade].
 class PointerShade extends StatelessWidget {
@@ -63,7 +63,7 @@ class _ShadePainter extends CustomPainter {
       paint.color = left(0);
     } else {
       final pose = motion!.pose;
-      paint.shader = ui.Gradient.radial(
+      paint.shader = Ramp.radial(
         size.center(held == null ? pose.finger : Offset.zero),
         3 * pose.spread,
         [for (var i = 0; i <= 12; i++) left(i / 4)],

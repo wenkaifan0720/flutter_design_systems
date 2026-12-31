@@ -29,6 +29,7 @@ import 'row_picture.dart';
 import 'sizes.dart' show GlassSizes;
 import 'tones.dart';
 import 'menu_item.dart';
+import 'squircle.dart';
 
 const _fingers = {
   PointerDeviceKind.touch,
@@ -949,7 +950,7 @@ class _Row extends StatelessWidget {
                       : accent == GlassAccent.blue
                       ? (strong ? _strongAccent : _accent)
                       : accent.chosenRow.at(ink.r, strong ? 1 : 0),
-                  shape: RoundedSuperellipseBorder(
+                  shape: GlassRoundedSuperellipseBorder(
                     borderRadius: BorderRadius.circular(6),
                   ),
                 ),

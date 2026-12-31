@@ -5,9 +5,11 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'card_shape.dart';
 import 'glass.dart';
 import 'group.dart';
 import 'programs.dart';
+import 'squircle.dart';
 
 /// Says what outline a box of an app's own has, so that what lies in it can have corners that follow it: a [GlassConcentricClip], and glass,
 /// a button or a card with a [GlassShape.concentric]. It draws nothing.
@@ -17,7 +19,7 @@ import 'programs.dart';
 ///
 /// ```dart
 /// DecoratedBox(
-///   decoration: ShapeDecoration(color: tone, shape: RoundedSuperellipseBorder(borderRadius: BorderRadius.circular(40))),
+///   decoration: ShapeDecoration(color: tone, shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.circular(40))),
 ///   child: GlassContainerShape(
 ///     shape: const GlassShape.rounded(40),
 ///     // 12 points in, its corners are 28 round.
@@ -224,22 +226,74 @@ class ShapePlace extends ChangeNotifier {
 /// What tells that [shape] has another outline though it is the same shape; null for one that never does.
 Listenable? changesOf(GlassShape shape) => switch (shape) {
   PlacedShape(:final place) => place,
+  CardShape(:final shape) => changesOf(shape),
   _ => null,
 };
 
-/// Cuts what lies on a glass to its [shape].
-class ShapeClip extends CustomClipper<Path> {
+/// Cuts [child], what lies on a glass, to its [shape].
+class ShapeCut extends StatelessWidget {
   /// Cuts to [shape].
-  const ShapeClip(this.shape);
+  const ShapeCut({
+    super.key,
+    required this.shape,
+    this.clipBehavior = Clip.antiAlias,
+    this.child,
+  });
 
   /// The outline.
+  final GlassShape shape;
+
+  /// How it cuts.
+  final Clip clipBehavior;
+
+  /// What it cuts.
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) => Squircle.round
+      ? RoundClip(
+          clipper: _ShapeBox(shape),
+          clipBehavior: clipBehavior,
+          child: child,
+        )
+      : ClipPath(
+          clipper: _ShapeClip(shape),
+          clipBehavior: clipBehavior,
+          child: child,
+        );
+}
+
+class _ShapeClip extends CustomClipper<Path> {
+  _ShapeClip(this.shape) : super(reclip: changesOf(shape));
+
   final GlassShape shape;
 
   @override
   Path getClip(Size size) => shape.path(Offset.zero & size);
 
   @override
-  bool shouldReclip(ShapeClip old) => old.shape != shape;
+  bool shouldReclip(_ShapeClip old) => old.shape != shape;
+}
+
+class _ShapeBox extends CustomClipper<RRect> {
+  _ShapeBox(this.shape) : super(reclip: changesOf(shape));
+
+  final GlassShape shape;
+
+  @override
+  RRect getClip(Size size) => Squircle.rounded(
+    shape.cornersOn(size).toRSuperellipse(Offset.zero & size),
+  );
+
+  @override
+  bool shouldReclip(_ShapeBox old) => old.shape != shape;
+
+  // The widget makes one at every build.
+  @override
+  bool operator ==(Object other) => other is _ShapeBox && other.shape == shape;
+
+  @override
+  int get hashCode => shape.hashCode;
 }
 
 /// The outline of what holds [child], for the parts in it: null where it isn't known, as a screen's, and the parts then have their own. Its widgets
@@ -565,6 +619,14 @@ class _RenderConcentricClip extends RenderProxyBox with _Follows {
   @override
   Rect? describeApproximatePaintClip(RenderObject child) => Offset.zero & size;
 
+  final _cut = RoundCut();
+
+  @override
+  void dispose() {
+    _cut.clear();
+    super.dispose();
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     if (child == null) {
@@ -572,6 +634,15 @@ class _RenderConcentricClip extends RenderProxyBox with _Follows {
       return;
     }
     final box = Offset.zero & size, round = _corners;
+    if (GlassPrograms.withoutWasm || Squircle.round) {
+      return _cut.paint(
+        context,
+        offset,
+        round.toRRect(box),
+        super.paint,
+        composited: needsCompositing,
+      );
+    }
     layer = round == BorderRadius.zero
         ? context.pushClipRect(
             needsCompositing,
@@ -580,18 +651,6 @@ class _RenderConcentricClip extends RenderProxyBox with _Follows {
             super.paint,
             oldLayer: switch (layer) {
               final ClipRectLayer old => old,
-              _ => null,
-            },
-          )
-        : GlassPrograms.withoutWasm
-        ? context.pushClipRRect(
-            needsCompositing,
-            offset,
-            box,
-            round.toRRect(box),
-            super.paint,
-            oldLayer: switch (layer) {
-              final ClipRRectLayer old => old,
               _ => null,
             },
           )

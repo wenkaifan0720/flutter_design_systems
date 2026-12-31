@@ -16,6 +16,7 @@ import 'slab.dart';
 import 'strips.dart' show PageLook;
 import 'style.dart'
     show FeelSprings, GlassFeel, GlassOptics, GlassStyle, isGlass;
+import 'squircle.dart';
 
 /// How a lens bends, splits and shades what it shows near its rim. Lengths in points.
 @immutable
@@ -1087,17 +1088,20 @@ class LensPlaces extends SingleChildRenderObjectWidget {
   final LensRoom Function(Size size) make;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderPlaces(this);
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderLensPlaces(this);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderPlaces)
+      (renderObject as RenderLensPlaces)
         .._widget = this
         ..markNeedsLayout();
 }
 
-class _RenderPlaces extends RenderProxyBox {
-  _RenderPlaces(this._widget);
+/// What a lens is told its places by: its outline is one in here.
+class RenderLensPlaces extends RenderProxyBox {
+  /// Tells the lens of [_widget].
+  RenderLensPlaces(this._widget);
   LensPlaces _widget;
 
   @override
@@ -1212,7 +1216,7 @@ class _RenderLens extends RenderProxyBox {
   }
 
   final _lens = LayerHandle<_LensLayer>();
-  final _clip = LayerHandle<ClipPathLayer>();
+  final _clip = LayerHandle<ContainerLayer>();
   final _fade = LayerHandle<OpacityLayer>();
 
   @override
@@ -1267,7 +1271,8 @@ class _RenderLens extends RenderProxyBox {
 
   void _paintFlat(PaintingContext context, Offset offset) {
     final outline = _widget.motion.outline;
-    context.canvas.drawRSuperellipse(
+    Squircle.draw(
+      context.canvas,
       outline.shift(offset),
       Paint()
         ..color =
@@ -1292,19 +1297,35 @@ class _RenderLens extends RenderProxyBox {
             ? _widget.dark < .5
             : _widget.fill!.computeLuminance() > .4;
     if (tint > 0) {
-      context.canvas.drawRSuperellipse(
+      Squircle.draw(
+        context.canvas,
         outline.shift(offset),
         Paint()..color = pointed(light ? 0 : 1, tint),
       );
     }
-    _clip.layer = context.pushClipPath(
-      needsCompositing,
-      offset,
-      _widget.motion.rect,
-      Path()..addRSuperellipse(outline),
-      super.paint,
-      oldLayer: _clip.layer,
-    );
+    _clip.layer = Squircle.round
+        ? context.pushClipRRect(
+            needsCompositing,
+            offset,
+            _widget.motion.rect,
+            Squircle.edge(Squircle.rounded(outline)),
+            super.paint,
+            oldLayer: switch (_clip.layer) {
+              final ClipRRectLayer old => old,
+              _ => null,
+            },
+          )
+        : context.pushClipPath(
+            needsCompositing,
+            offset,
+            _widget.motion.rect,
+            Squircle.path(outline),
+            super.paint,
+            oldLayer: switch (_clip.layer) {
+              final ClipPathLayer old => old,
+              _ => null,
+            },
+          );
   }
 
   @override
@@ -1648,7 +1669,8 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
           Radius.circular(corner > 0 ? corner / _dpr : _rect.shortestSide / 2),
         ),
         rec = ui.PictureRecorder();
-    ui.Canvas(rec).drawRSuperellipse(
+    Squircle.draw(
+      ui.Canvas(rec),
       shape,
       Paint()
         ..color = Color.fromRGBO(
@@ -1661,7 +1683,12 @@ class _LensLayer extends PaneLayer implements Pane, PaneMark {
     _dropFlat();
     _wash = rec.endRecording();
     builder.addPicture(Offset.zero, _wash!);
-    _clip = builder.pushClipRSuperellipse(shape, clipBehavior: Clip.antiAlias);
+    _clip = Squircle.round
+        ? builder.pushClipRRect(
+            Squircle.edge(Squircle.rounded(shape)),
+            clipBehavior: Clip.antiAlias,
+          )
+        : builder.pushClipRSuperellipse(shape, clipBehavior: Clip.antiAlias);
     addChildrenToScene(builder);
     builder.pop();
   }

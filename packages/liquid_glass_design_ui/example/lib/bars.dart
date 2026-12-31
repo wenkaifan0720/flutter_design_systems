@@ -537,7 +537,7 @@ class _BarsState extends State<_Bars> {
   // The three photographs side by side, a page each, with dots over them.
   Widget _pages(List<String> photos) => Padding(
     padding: GlassListSection.marginOf(context).copyWith(top: 6, bottom: 18),
-    child: ClipRSuperellipse(
+    child: GlassClipRSuperellipse(
       borderRadius: BorderRadius.circular(22),
       child: SizedBox(
         height: 200,

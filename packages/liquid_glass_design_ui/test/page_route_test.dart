@@ -92,7 +92,7 @@ void main() {
           .renderObjectList<RenderClipRRect>(
             find.ancestor(
               of: find.text(page),
-              matching: find.byType(ClipRRect),
+              matching: find.bySubtype<ClipRRect>(),
             ),
           )
           .where((clip) => clip.clipBehavior != Clip.none)

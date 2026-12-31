@@ -13,11 +13,39 @@ import 'around.dart';
 class Lull {
   /// Starts to listen, also to the page [around] the app, whose lulls are longer unless the app is the main thing there. [dispose] ends it.
   /// What moves without an end, such as a spinner, holds a lull off for good, or for [_most] after the last touch where it is asked for soon.
-  Lull([this._around, this._most]) {
+  ///
+  /// [_briefly] is for much work of a moment each, whose programs are there already: one such follows another at once, also while something
+  /// moves, and waits for no news of the frames.
+  Lull([this._around, this._most, this._briefly = false]) {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_pointer);
     HardwareKeyboard.instance.addHandler(_key);
-    if (frames) SchedulerBinding.instance.addTimingsCallback(_tell);
-    _around?.listen(() => _quiet = _main ? 0 : _still - _reading);
+    if (frames && !_briefly) {
+      SchedulerBinding.instance.addTimingsCallback(_tell);
+    }
+    _around?.listen(() => _stir(_main ? 0 : _still - _reading));
+    _all.add(this);
+  }
+
+  static final _all = <Lull>{};
+
+  /// Tells that something comes in that is read as it does, such as the words of an answer. A stop would be seen there, so it counts as a touch.
+  static void read() {
+    for (final lull in _all) {
+      lull._stir(0);
+    }
+  }
+
+  /// Ends all that wait: there is nothing left to work for.
+  static void end() {
+    for (final lull in _all) {
+      lull
+        .._over = true
+        .._come()
+        .._timer?.cancel();
+      if (lull._looks case final looks? when !looks.isCompleted) {
+        looks.complete();
+      }
+    }
   }
 
   // Ours, in ms. A lull is a second with nobody doing anything: who taps or scrolls does so again before long. Who reads a page with examples
@@ -30,10 +58,38 @@ class Lull {
       _step = 50,
       _felt = 8,
       _frame = 17,
-      _news = 2;
+      _news = 2,
+      _beside = 500;
+
+  // It looks that often for a minute of waiting, then once a second, and after ten minutes no more: what never rests then goes without.
+  static const _often = 60000, _seldom = 1000, _longest = 600000;
+  var _waited = 0;
+
+  /// Whether it has given up. Then [next] and [settled] come back at once, and nothing should be done any more.
+  bool get over => _over;
+  var _over = false;
+
+  Timer? _timer;
+  Completer<void>? _looks;
+
+  Future<void> _wait(int milliseconds) {
+    final looks = _looks = Completer<void>();
+    _timer = Timer(Duration(milliseconds: milliseconds), looks.complete);
+    return looks.future;
+  }
+
+  // Waits until it looks again. What was still for all of that time has been so for that much longer.
+  Future<void> _look() async {
+    final step = _waited < _often ? _step : _seldom;
+    _stirred = false;
+    await _wait(step);
+    if (!_stirred) _quiet += step;
+    if ((_waited += step) >= _longest) _over = true;
+  }
 
   final Around? _around;
   final Duration? _most;
+  final bool _briefly;
 
   final _held = <int>{};
 
@@ -51,11 +107,19 @@ class Lull {
   // How long ago somebody last did something, in ms. Around an example it counts from below nothing, as its page is read for longer.
   late int _quiet = _main ? _still : _still - _reading;
 
+  // Whether somebody has done something since it last looked.
+  var _stirred = false;
+
+  void _stir(int quiet) {
+    _quiet = quiet;
+    _stirred = true;
+  }
+
   void _pointer(PointerEvent event) {
     _come();
     switch (event) {
       case PointerHoverEvent():
-        _quiet = math.min(_quiet, _still - _aiming);
+        _stir(math.min(_quiet, _still - _aiming));
         return;
       case PointerEnterEvent() ||
           PointerExitEvent() ||
@@ -68,21 +132,25 @@ class Lull {
         _held.remove(event.pointer);
       default:
     }
-    _quiet = 0;
+    _stir(0);
   }
 
   bool _key(KeyEvent event) {
     _come();
-    _quiet = 0;
+    _stir(0);
     return false;
   }
 
   bool get _moves => SchedulerBinding.instance.hasScheduledFrame;
 
-  bool _calm({required bool soon}) =>
+  bool _calm({required bool soon, required bool beside}) =>
       _held.isEmpty &&
-      _quiet >= _still &&
-      (!_moves || soon && _quiet >= (_most?.inMilliseconds ?? double.infinity));
+      (beside
+          ? _quiet >= _beside
+          : _quiet >= _still &&
+                (!_moves ||
+                    soon &&
+                        _quiet >= (_most?.inMilliseconds ?? double.infinity)));
 
   /// Whether to wait for each frame to be drawn. Flutter 3.47 shows an empty page on the web if a picture is read back while a frame is on
   /// its way. A test may ask for it.
@@ -96,15 +164,16 @@ class Lull {
   /// Whether the last frame has been drawn.
   bool get drawn =>
       !frames ||
+      _briefly ||
       !RendererBinding.instance.sendFramesToEngine ||
       _told == PlatformDispatcher.instance.frameData.frameNumber;
 
   /// Comes back once the last frame has been drawn. The browser keeps the news of a frame that follows another closely until the next one, so
   /// where none comes this asks for it.
   Future<void> settled() async {
-    for (var i = 1; !drawn; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: _step));
-      if (i % _news == 0) SchedulerBinding.instance.scheduleFrame();
+    for (var i = 1; !drawn && !_over; i++) {
+      await _look();
+      if (!_over && i % _news == 0) SchedulerBinding.instance.scheduleFrame();
     }
   }
 
@@ -113,6 +182,8 @@ class Lull {
   ///
   /// [soon] is for what can't wait for good: it is let through while something moves, a second at least after the last of its kind.
   ///
+  /// [beside] is for what is done beside the page: half a second after the last touch is enough, whatever moves.
+  ///
   /// [after] something that worked so long that it could be felt a frame has room in any case. On the web an app may draw on the page's own
   /// thread, and what is done there without a pause holds the page: it then hears of no touch and draws no frame.
   ///
@@ -120,30 +191,30 @@ class Lull {
   Future<bool> next({
     Duration after = Duration.zero,
     bool soon = false,
+    bool beside = false,
     VoidCallback? waits,
   }) async {
     var waited = false;
-    await Future<void>.delayed(
-      after.inMilliseconds < _felt
-          ? Duration.zero
-          : const Duration(milliseconds: _frame),
-    );
+    await _wait(after.inMilliseconds < _felt ? 0 : _frame);
     for (
       var i = 1;
-      !_calm(soon: soon) || !drawn || !(_around?.turn() ?? true);
+      !_over &&
+          (!_calm(soon: soon, beside: beside) ||
+              !drawn ||
+              !(_around?.turn() ?? true));
       i++
     ) {
       if (!waited) waits?.call();
-      await Future<void>.delayed(const Duration(milliseconds: _step));
-      _quiet += _step;
       waited = true;
-      if (!_calm(soon: soon)) {
+      await _look();
+      if (_over) break;
+      if (!_calm(soon: soon, beside: beside)) {
         _around?.rest();
       } else if (!drawn && i % _news == 0) {
         SchedulerBinding.instance.scheduleFrame();
       }
     }
-    if (_most case final most? when _moves) {
+    if (_most case final most? when _moves && !_briefly) {
       _quiet = math.min(_quiet, most.inMilliseconds - _still);
     }
     return waited;
@@ -153,7 +224,10 @@ class Lull {
   void dispose() {
     GestureBinding.instance.pointerRouter.removeGlobalRoute(_pointer);
     HardwareKeyboard.instance.removeHandler(_key);
-    if (frames) SchedulerBinding.instance.removeTimingsCallback(_tell);
+    if (frames && !_briefly) {
+      SchedulerBinding.instance.removeTimingsCallback(_tell);
+    }
     _around?.leave();
+    _all.remove(this);
   }
 }

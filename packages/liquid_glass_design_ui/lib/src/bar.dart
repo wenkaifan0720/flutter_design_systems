@@ -1,6 +1,6 @@
 import 'dart:async' show Timer;
 import 'dart:math' as math;
-import 'dart:ui' as ui show Image, ImageFilter, TileMode, lerpDouble;
+import 'dart:ui' as ui show Image, lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart'
@@ -54,6 +54,7 @@ import 'toolbar_search.dart'
         TitleField,
         TitleSearch;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
+import 'soft.dart';
 
 // Every number here is measured on Apple's own bars, iOS 27.2.
 
@@ -3341,20 +3342,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   Widget _rides(Widget bar) {
     if (_page == null) return bar;
     final ride = _ride.value, rise = _high * ride;
-    final soft = rise / _softBy;
+    final soft = Soft.points(rise / _softBy);
     Widget content = Opacity(
       opacity: 1 - math.pow(math.min(1.0, rise / _fadeBy), 1.3).toDouble(),
       child: bar,
     );
     if (soft > .05) {
-      content = ImageFiltered(
-        imageFilter: ui.ImageFilter.blur(
-          sigmaX: soft,
-          sigmaY: soft,
-          tileMode: ui.TileMode.decal,
-        ),
-        child: content,
-      );
+      content = ImageFiltered(imageFilter: Soft.filter(soft), child: content);
     }
     return Focus(
       focusNode: _within,

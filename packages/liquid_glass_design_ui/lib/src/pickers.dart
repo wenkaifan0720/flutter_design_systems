@@ -43,6 +43,8 @@ import 'strips.dart' show PageLook;
 import 'time_field.dart';
 import 'tone.dart';
 import 'tones.dart';
+import 'squircle.dart';
+import 'ramp.dart';
 
 // A stretch of days, as GlassCalendar.range takes it, and one with a name.
 export 'package:ui_core/ui_core.dart' show RawDateRange, RawNamedDateRange;
@@ -768,7 +770,7 @@ class _GlassCalendarState extends State<GlassCalendar>
             shape: shape,
             child: DecoratedBox(
               decoration: ShapeDecoration(
-                shape: RoundedSuperellipseBorder(
+                shape: GlassRoundedSuperellipseBorder(
                   borderRadius: BorderRadius.circular(high < 40 ? 6 : 12),
                 ),
                 color: states.contains(WidgetState.pressed)
@@ -1107,7 +1109,7 @@ class _GlassCalendarState extends State<GlassCalendar>
                         decoration: ShapeDecoration(
                           color: face,
                           shape: square
-                              ? const RoundedSuperellipseBorder(
+                              ? const GlassRoundedSuperellipseBorder(
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(13),
                                   ),
@@ -1417,22 +1419,23 @@ class _Wheels extends StatelessWidget {
   static const _height = 216.0, _lift = -.1, _gap = 5.0;
 
   // The rows fade between [fade] points from the middle: whole to there, gone at its end.
-  static LinearGradient _fading((double, double) fade) => LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: const [
-      Color(0x00FFFFFF),
-      Color(0xFFFFFFFF),
-      Color(0xFFFFFFFF),
-      Color(0x00FFFFFF),
-    ],
-    stops: [
-      (_height / 2 - fade.$2) / _height,
-      (_height / 2 - fade.$1) / _height,
-      (_height / 2 + fade.$1) / _height,
-      (_height / 2 + fade.$2) / _height,
-    ],
-  );
+  static GlassLinearGradient _fading((double, double) fade) =>
+      GlassLinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [
+          Color(0x00FFFFFF),
+          Color(0xFFFFFFFF),
+          Color(0xFFFFFFFF),
+          Color(0x00FFFFFF),
+        ],
+        stops: [
+          (_height / 2 - fade.$2) / _height,
+          (_height / 2 - fade.$1) / _height,
+          (_height / 2 + fade.$1) / _height,
+          (_height / 2 + fade.$2) / _height,
+        ],
+      );
 
   static final _widest = _kept();
 
@@ -2575,7 +2578,7 @@ class _WellPainter extends CustomPainter {
   final BorderSide edge;
   final bool wide;
 
-  static final _ring = SweepGradient(
+  static final _ring = GlassSweepGradient(
     colors: [..._hues, _hues.first],
     stops: [for (var i = 0; i <= _hues.length; i++) i / _hues.length],
   );
@@ -3039,7 +3042,7 @@ class _ColourGridState extends State<_ColourGrid> {
         outline: (size, {required round}) => _round(size, i),
         child: child,
       ),
-      child: ClipRSuperellipse(
+      child: GlassClipRSuperellipse(
         borderRadius: const BorderRadius.all(Radius.circular(10)),
         child: Stack(
           children: [
@@ -3138,7 +3141,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = GlassLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [for (final s in _hueStops) s.$2],
@@ -3148,7 +3151,7 @@ class _SpectrumPainter extends CustomPainter {
       ..drawRect(
         r,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = GlassLinearGradient(
             colors: [
               for (final s in _whiteStops) Color.fromRGBO(255, 255, 255, s.$2),
               for (final s in _blackStops) Color.fromRGBO(0, 0, 0, s.$2),
@@ -3400,7 +3403,7 @@ class _ColourSliderState extends State<_ColourSlider> {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                child: ClipRRect(
+                child: RoundClip(
                   borderRadius: BorderRadius.all(Radius.circular(height / 2)),
                   child: track,
                 ),
@@ -3622,7 +3625,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                           knob: value,
                           track: DecoratedBox(
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(
+                              gradient: GlassLinearGradient(
                                 begin: AlignmentDirectional.centerStart,
                                 end: AlignmentDirectional.centerEnd,
                                 colors: [
@@ -3663,7 +3666,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                       clipBehavior: Clip.none,
                       children: [
                         const Positioned.fill(
-                          child: ClipRSuperellipse(
+                          child: GlassClipRSuperellipse(
                             borderRadius: BorderRadius.all(Radius.circular(10)),
                             child: RepaintBoundary(
                               child: CustomPaint(painter: _SpectrumPainter()),
@@ -3855,7 +3858,7 @@ class _GlassColorPickerState extends State<GlassColorPicker> {
                                   ),
                                   child: DecoratedBox(
                                     decoration: BoxDecoration(
-                                      gradient: LinearGradient(
+                                      gradient: GlassLinearGradient(
                                         begin: AlignmentDirectional.centerStart,
                                         end: AlignmentDirectional.centerEnd,
                                         colors: [
@@ -4038,13 +4041,12 @@ class _ChosenPainter extends CustomPainter {
           const Radius.circular(16),
         ),
         opaque = colour.withValues(alpha: 1);
-    canvas
-      ..save()
-      ..clipRSuperellipse(shape)
-      ..drawRect(
-        Offset.zero & size,
-        Paint()..color = Color.alphaBlend(colour, const Color(0xFFFFFFFF)),
-      );
+    canvas.save();
+    Squircle.cut(canvas, shape);
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = Color.alphaBlend(colour, const Color(0xFFFFFFFF)),
+    );
     if (colour.a < 1) {
       canvas.drawPath(
         Path()
@@ -4059,7 +4061,7 @@ class _ChosenPainter extends CustomPainter {
     }
     canvas.restore();
     if (edge != BorderSide.none) {
-      canvas.drawRSuperellipse(shape.deflate(.5), edge.toPaint());
+      Squircle.draw(canvas, shape.deflate(.5), edge.toPaint());
     }
   }
 

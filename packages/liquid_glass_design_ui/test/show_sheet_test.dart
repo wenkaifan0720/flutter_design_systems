@@ -100,6 +100,42 @@ void main() {
     });
   }
 
+  testWidgets(
+    'Command-Period closes a sheet and cancels an alert as Escape does',
+    (t) async {
+      Future<void> cancel() async {
+        await t.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+        await t.sendKeyEvent(LogicalKeyboardKey.period);
+        await t.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+        await rest(t);
+      }
+
+      final told = await open(t);
+      await cancel();
+      expect(told, [null]);
+      expect(find.byKey(body), findsNothing);
+      final pressed = <String>[];
+      showGlassAlert(
+        t.element(find.text('Choose')),
+        title: 'Clear it?',
+        actions: [
+          for (final label in ['Cancel', 'Clear'])
+            GlassAlertAction(
+              label: label,
+              cancel: label == 'Cancel',
+              onPressed: () => pressed.add(label),
+            ),
+        ],
+      ).ignore();
+      await rest(t);
+      expect(find.text('Clear it?'), findsOneWidget);
+      await cancel();
+      expect(find.text('Clear it?'), findsNothing);
+      expect(pressed, ['Cancel']);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
+
   testWidgets('it has left the page when its route goes', (t) async {
     final told = await open(t);
     await t.tap(find.text('Red'));

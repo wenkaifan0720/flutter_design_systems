@@ -72,6 +72,7 @@ import 'row_picture.dart';
 import 'run.dart';
 import 'sheet.dart';
 import 'sizes.dart';
+import 'soft.dart';
 import 'tone.dart';
 import 'tones.dart';
 import 'traversal.dart';
@@ -79,6 +80,7 @@ import 'type.dart' show inSystemFont;
 import 'under_keyboard.dart';
 import 'unfold.dart' show UnfoldColumn;
 import 'web_focus.dart';
+import 'squircle.dart';
 
 // Apple's swipe actions: capsules 60 wide and up to 50 high, 10 apart and 10 from the row's edge, at least 4 from its top and foot, with
 // their names 4 under them in 13-point grey. Where 50 is high enough they are circles.
@@ -384,8 +386,8 @@ class GlassSwipeRow extends StatefulWidget {
   }
 }
 
-// The open row of each list: while one is open, a finger that comes down on another row of the list closes it and does nothing else, as on
-// iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does).
+// The open row of each list: while one is open, a finger that comes down on another row of the list closes it. As a tap it does nothing else, as
+// on iPhone, where the tap that closes an open row doesn't open the row it lands on (the next tap does); as a swipe it opens that row.
 final Expando<ValueNotifier<_GlassSwipeRowState?>> _openRows = Expando(
   'GlassSwipeRow open rows',
 );
@@ -643,7 +645,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       behavior: HitTestBehavior.translucent,
       // An app may take the row away under the finger, as a list that shows it is loading while it is pulled down.
       onPointerDown: (event) {
-        if (_other) return _list!.value!._controller.close();
+        if (_other) _list!.value!._controller.close();
         setState(() {
           _down = event.position;
           _held = true;
@@ -654,76 +656,74 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         });
         _measure();
       },
-      onPointerMove: (event) => !mounted || _other ? null : _moved(event),
+      onPointerMove: (event) => mounted ? _moved(event) : null,
       onPointerUp: (_) => _lift(true),
       onPointerCancel: (_) => _lift(false),
-      child: ValueListenableBuilder(
-        valueListenable: _list ?? _noList,
-        builder: (context, _, row) =>
-            IgnorePointer(ignoring: _other, child: row),
-        child: RawSwipeActions(
-          controller: _controller,
-          startActions: [for (final a in widget.startActions) raw(a, true)],
-          endActions: [for (final a in widget.endActions) raw(a, false)],
-          actionExtent: extent,
-          fullSwipe: widget.fullSwipe,
-          fullSwipeFraction: .75,
-          // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
-          openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
-          motion: _leaving ? _leave : _slide,
-          underlap: further,
-          onOpenChanged: (open) {
-            final list = _list;
-            if (open) {
-              if (!_staying) list?.value = this;
-            } else if (list?.value == this) {
-              list!.value = null;
+      child: RawSwipeActions(
+        controller: _controller,
+        startActions: [for (final a in widget.startActions) raw(a, true)],
+        endActions: [for (final a in widget.endActions) raw(a, false)],
+        actionExtent: extent,
+        fullSwipe: widget.fullSwipe,
+        fullSwipeFraction: .75,
+        // Let go 30 points out and the row opens (the finger still 35 points out; let go, it opened).
+        openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
+        motion: _leaving ? _leave : _slide,
+        underlap: further,
+        onOpenChanged: (open) {
+          final list = _list;
+          if (open) {
+            if (!_staying) list?.value = this;
+          } else if (list?.value == this) {
+            list!.value = null;
+          }
+          open ? _card.forward() : _card.reverse();
+          setState(() {
+            _open = open;
+            if (!open) _closing = true;
+          });
+          _note?.closing = !open;
+          if (!_staying) widget.onOpenChanged?.call(open);
+        },
+        actionBuilder: (context, action, details) {
+          final (glass, start) = action.data! as (GlassSwipeAction, bool);
+          if (details.index == 0) {
+            _arming(details.armed && glass.isDestructiveAction);
+            if (details.armed && glass.isDestructiveAction && _let) {
+              _gone(glass, details.reveal * details.count * extent);
             }
-            open ? _card.forward() : _card.reverse();
-            setState(() {
-              _open = open;
-              if (!open) _closing = true;
-            });
-            _note?.closing = !open;
-            if (!_staying) widget.onOpenChanged?.call(open);
-          },
-          actionBuilder: (context, action, details) {
-            final (glass, start) = action.data! as (GlassSwipeAction, bool);
-            if (details.index == 0) {
-              _arming(details.armed && glass.isDestructiveAction);
-              if (details.armed && glass.isDestructiveAction && _let) {
-                _gone(glass, details.reveal * details.count * extent);
-              }
-            }
-            return _Action(
-              row: this,
-              action: glass,
-              start: start,
-              details: details,
-              // A controller may open the side the last swipe didn't.
-              fit: start == _side
-                  ? fit
-                  : _ActionsFit(context, _of(start), _row),
-              calm: calm,
-              closing: _closing,
-              settling: _open && !_held,
-              tapped: details.index == _tapped,
-              taken: taken,
-              further: further,
-            );
-          },
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: _key,
-            child: Transform.translate(
-              offset: Offset(
-                _note?.aside == AxisDirection.left ? -further : further,
-                0,
-              ),
-              child: _Card(
-                card: _card,
-                brightness: widget.brightness,
+          }
+          return _Action(
+            row: this,
+            action: glass,
+            start: start,
+            details: details,
+            // A controller may open the side the last swipe didn't.
+            fit: start == _side ? fit : _ActionsFit(context, _of(start), _row),
+            calm: calm,
+            closing: _closing,
+            settling: _open && !_held,
+            tapped: details.index == _tapped,
+            taken: taken,
+            further: further,
+          );
+        },
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onKeyEvent: _key,
+          child: Transform.translate(
+            offset: Offset(
+              _note?.aside == AxisDirection.left ? -further : further,
+              0,
+            ),
+            child: _Card(
+              card: _card,
+              brightness: widget.brightness,
+              child: ValueListenableBuilder(
+                valueListenable: _list ?? _noList,
+                builder: (context, _, row) =>
+                    IgnorePointer(ignoring: _other, child: row),
                 child: widget.child,
               ),
             ),
@@ -1595,7 +1595,8 @@ class _Platter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final base = _lift.light.base + (_lift.dark.base - _lift.light.base) * dark,
-        keep = _lift.light.keep + (_lift.dark.keep - _lift.light.keep) * dark;
+        keep = _lift.light.keep + (_lift.dark.keep - _lift.light.keep) * dark,
+        blur = Soft.points(_blur * shown);
     const w = [.2126, .7152, .0722];
     final m = <double>[];
     for (var r = 0; r < 3; r++) {
@@ -1609,14 +1610,14 @@ class _Platter extends StatelessWidget {
         ..add(base * shown);
     }
     m.addAll([0, 0, 0, 1, 0]);
-    return ClipRSuperellipse(
+    return GlassClipRSuperellipse(
       borderRadius: const BorderRadius.all(Radius.circular(13)),
       child: BackdropFilter(
         filter: ImageFilter.compose(
           outer: ColorFilter.matrix(m),
           inner: ImageFilter.blur(
-            sigmaX: _blur * shown,
-            sigmaY: _blur * shown,
+            sigmaX: blur,
+            sigmaY: blur,
             tileMode: TileMode.mirror,
           ),
         ),
@@ -2639,7 +2640,7 @@ class GlassSidebar<T> extends StatelessWidget {
         ),
     ];
     // Growing out of a strip over the page, what lies on its glass is cut to it.
-    Widget cut(Widget child) => ClipRRect(
+    Widget cut(Widget child) => RoundClip(
       clipper: morph == null ? null : _MorphCut(morph.glass, morph.round),
       clipBehavior: morph == null ? Clip.none : Clip.antiAlias,
       child: child,
@@ -2797,7 +2798,7 @@ class GlassSidebar<T> extends StatelessWidget {
                   // The sidebar's own colour comes over the strip's glass as it grows, on the glass alone.
                   Positioned.fromRect(
                     rect: morph.glass,
-                    child: ClipRRect(
+                    child: RoundClip(
                       borderRadius: BorderRadius.circular(morph.round),
                       child: _Shade(
                         dark: dark,
@@ -2817,11 +2818,7 @@ class GlassSidebar<T> extends StatelessWidget {
                             opacity: morph.named,
                             child: ImageFiltered(
                               enabled: morph.namesBlur > .05,
-                              imageFilter: ImageFilter.blur(
-                                sigmaX: morph.namesBlur,
-                                sigmaY: morph.namesBlur,
-                                tileMode: TileMode.decal,
-                              ),
+                              imageFilter: Soft.filter(morph.namesBlur),
                               child: RawImage(
                                 image: words.image,
                                 fit: BoxFit.fill,
@@ -3794,7 +3791,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
                       color: fill,
-                      shape: RoundedSuperellipseBorder(
+                      shape: GlassRoundedSuperellipseBorder(
                         borderRadius: BorderRadius.circular(rows.round),
                       ),
                     ),
@@ -4591,7 +4588,7 @@ class _GlassSplitViewState extends State<GlassSplitView>
       places: places,
       blur: 8 * (1 - places),
       named: named,
-      namesBlur: 8 * (1 - named),
+      namesBlur: Soft.points(8 * (1 - named)),
       page: page,
     );
   }
@@ -5348,16 +5345,12 @@ class _Part extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final morph = _SideMorph.of(context)?.morph;
-    final blur = head ? 0.0 : morph?.blur ?? 0;
+    final blur = head ? 0.0 : Soft.points(morph?.blur ?? 0);
     return Opacity(
       opacity: morph == null ? 1 : (head ? morph.head : morph.places),
       child: ImageFiltered(
         enabled: blur > .05,
-        imageFilter: ImageFilter.blur(
-          sigmaX: blur,
-          sigmaY: blur,
-          tileMode: TileMode.decal,
-        ),
+        imageFilter: Soft.filter(blur),
         child: child,
       ),
     );

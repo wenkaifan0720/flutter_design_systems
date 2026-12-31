@@ -999,12 +999,30 @@ class GlassLaws {
     out + 3 * aroundBlur,
   );
 
-  /// How far outside its box the glass paints.
-  double reach() {
+  /// How far outside its box the glass paints beside it, over it and under it, where its shadow falls.
+  ({double beside, double over, double under}) get reach {
     final [amount, blur, drop] = shadow;
-    return math.max(
-      amount == 0 ? 2 : 2 + drop + 3 * blur,
-      tail == null ? 0 : tailed + 2,
+    final rim = tail == null ? 2.0 : tailed + 2;
+    // The shadow ends where it is a quarter of the least step of a colour (shadowAt in pane.glsl, solved in Newton's steps).
+    final faint = math.log(math.max(4 * 255 * amount - 1, 1));
+    var z = faint / 1.6;
+    for (var i = 0; i < 4; i++) {
+      z -= (1.6 * z + .1 * z * z * z - faint) / (1.6 + .3 * z * z);
+    }
+    double to(double drop) =>
+        faint == 0 ? rim : math.max(rim, 2 + z * blur + drop);
+    return (beside: to(0), over: to(-drop), under: to(drop));
+  }
+
+  /// The box of glass of [size] with all that it paints around it, in whole device pixels of [dpr] to a point.
+  ui.Rect painted(ui.Size size, double dpr) {
+    final (:beside, :over, :under) = reach;
+    double whole(double v) => (v * dpr).ceilToDouble();
+    return ui.Rect.fromLTRB(
+      -whole(beside),
+      -whole(over),
+      size.width * dpr + whole(beside),
+      size.height * dpr + whole(under),
     );
   }
 

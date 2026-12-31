@@ -113,10 +113,13 @@ void main() {
       expect(second.left, lessThan(frame.right), reason: 'the next one shows');
       expect(
         t.getRect(find.text('Place 0')).top -
-            t.getRect(find.byType(ClipRRect).first).bottom,
+            t.getRect(find.bySubtype<ClipRRect>().first).bottom,
         6,
       );
-      expect(t.getSize(find.byType(ClipRRect).first), const Size(200, 120));
+      expect(
+        t.getSize(find.bySubtype<ClipRRect>().first),
+        const Size(200, 120),
+      );
     },
   );
 
@@ -171,7 +174,7 @@ void main() {
           .widget<Ring>(
             find
                 .ancestor(
-                  of: find.byType(ClipRRect).at(i),
+                  of: find.bySubtype<ClipRRect>().at(i),
                   matching: find.byType(Ring),
                 )
                 .first,
@@ -202,12 +205,12 @@ void main() {
     await t.pumpWidget(_on(way: TextDirection.rtl));
     final frame = _frame(t);
     expect(
-      frame.right - t.getRect(find.byType(ClipRRect).first).right,
+      frame.right - t.getRect(find.bySubtype<ClipRRect>().first).right,
       closeTo(16, .5),
     );
     expect(
-      t.getRect(find.byType(ClipRRect).at(1)).right,
-      lessThan(t.getRect(find.byType(ClipRRect).first).left),
+      t.getRect(find.bySubtype<ClipRRect>().at(1)).right,
+      lessThan(t.getRect(find.bySubtype<ClipRRect>().first).left),
     );
   });
 
@@ -216,7 +219,10 @@ void main() {
     (t) async {
       await t.pumpWidget(_on(text: 2));
       expect(t.takeException(), isNull);
-      expect(t.getSize(find.byType(ClipRRect).first), const Size(200, 120));
+      expect(
+        t.getSize(find.bySubtype<ClipRRect>().first),
+        const Size(200, 120),
+      );
       expect(t.getSize(find.text('Place 0')).height, closeTo(2 * 15 * 1.3, 1));
       expect(
         t.getRect(find.text('Place 0')).bottom,
@@ -229,9 +235,9 @@ void main() {
     'on a narrow screen a picture is less wide, and the next one still shows',
     (t) async {
       await t.pumpWidget(_on(width: 200));
-      expect(t.getSize(find.byType(ClipRRect).first).width, 200 - 32 - 12);
+      expect(t.getSize(find.bySubtype<ClipRRect>().first).width, 200 - 32 - 12);
       expect(
-        t.getRect(find.byType(ClipRRect).at(1)).left,
+        t.getRect(find.bySubtype<ClipRRect>().at(1)).left,
         lessThan(_frame(t).right),
       );
     },

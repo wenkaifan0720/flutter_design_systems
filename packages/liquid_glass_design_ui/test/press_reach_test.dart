@@ -369,7 +369,7 @@ void main() {
   );
 
   testWidgets(
-    "an alert's answer is let go at its own edge: slid on to the answer beside it neither is chosen, and back on it, it is",
+    "an alert's answer is let go at its own edge: slid on to the answer beside it that one is chosen, and back on it, it is",
     (t) async {
       await ready(t);
       await t.pumpWidget(
@@ -392,7 +392,8 @@ void main() {
       final keep = t.getCenter(find.text('Keep')),
           discard = t.getCenter(find.text('Discard'));
       await slide(t, keep, [discard]);
-      expect(acted, isEmpty);
+      expect(acted, ['Discard']);
+      acted.clear();
       await slide(t, keep, [discard, keep]);
       expect(acted, ['Keep']);
     },

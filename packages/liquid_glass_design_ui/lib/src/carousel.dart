@@ -13,6 +13,7 @@ import 'hover.dart' show presentsAsDesktop;
 import 'nav.dart' show GlassPageDots, GlassPageDotsBackground;
 import 'ring.dart';
 import 'sizes.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 // The other pages' dots: the words' colour at 25 %, 40 % with more contrast.
@@ -178,7 +179,7 @@ class _GlassCarouselState extends State<GlassCarousel> {
                       Ring(
                         shown: _focused && i == _page,
                         shape: const GlassShape.rounded(14),
-                        child: ClipRRect(
+                        child: RoundClip(
                           borderRadius: BorderRadius.circular(14),
                           child: SizedBox.fromSize(
                             size: item,

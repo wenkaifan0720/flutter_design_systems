@@ -15,6 +15,7 @@ import 'row_picture.dart';
 import 'run.dart' show Moves;
 import 'sizes.dart';
 import 'tones.dart';
+import 'squircle.dart';
 
 const _white = Color(0xFFFFFFFF);
 
@@ -471,7 +472,7 @@ class _DeskRowState extends State<_DeskRow>
     final size = MediaQuery.textScalerOf(context).scale(Sizes.of(context).body),
         rtl = Directionality.of(context) == TextDirection.rtl,
         icon = widget.icon;
-    const shape = RoundedSuperellipseBorder(
+    const shape = GlassRoundedSuperellipseBorder(
       borderRadius: BorderRadius.all(Radius.circular(6)),
     );
     return TonesChange(

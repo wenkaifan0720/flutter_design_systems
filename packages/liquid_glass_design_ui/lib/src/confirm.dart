@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart' show GlassButtonSize;
 import 'check_mark.dart';
+import 'concentric.dart' show ShapeCut;
 import 'float.dart' show MenuChevron, menuRed;
 import 'glass.dart';
 import 'hover.dart';
@@ -19,6 +20,7 @@ import 'tone.dart' show GlassWords;
 import 'tones.dart';
 import 'whole.dart';
 import 'work_mark.dart';
+import 'ramp.dart';
 
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
@@ -487,7 +489,7 @@ class _LitState extends State<_Lit> with SingleTickerProviderStateMixin {
                         wide,
                         box.height,
                       );
-                  return LinearGradient(
+                  return GlassLinearGradient(
                     colors: [widget.color, widget.light, widget.color],
                   ).createShader(band.shift(box.topLeft));
                 },
@@ -729,15 +731,18 @@ class _GlassHoldToConfirmState extends State<GlassHoldToConfirm>
                         : const Duration(milliseconds: 250),
                     child: full == 0
                         ? null
-                        : ClipPath(
+                        : ClipRect(
                             clipper: _Full(full, Directionality.of(context)),
-                            child: ColoredBox(
-                              color: fill,
-                              child: Padding(
-                                padding: size.padding,
-                                child: WholeWords(
-                                  child: Center(
-                                    child: line(const Color(0xFFFFFFFF)),
+                            child: ShapeCut(
+                              shape: const GlassShape.capsule(),
+                              child: ColoredBox(
+                                color: fill,
+                                child: Padding(
+                                  padding: size.padding,
+                                  child: WholeWords(
+                                    child: Center(
+                                      child: line(const Color(0xFFFFFFFF)),
+                                    ),
                                   ),
                                 ),
                               ),
@@ -754,27 +759,21 @@ class _GlassHoldToConfirmState extends State<GlassHoldToConfirm>
   }
 }
 
-// The part of a capsule that is [full], from the start of the line.
-class _Full extends CustomClipper<Path> {
+// The part that is [full], from the start of the line.
+class _Full extends CustomClipper<Rect> {
   const _Full(this.full, this.way);
 
   final double full;
   final TextDirection way;
 
   @override
-  Path getClip(Size size) {
+  Rect getClip(Size size) {
     final wide = size.width * full;
-    return Path.combine(
-      PathOperation.intersect,
-      const GlassShape.capsule().path(Offset.zero & size),
-      Path()..addRect(
-        Rect.fromLTWH(
-          way == TextDirection.rtl ? size.width - wide : 0,
-          0,
-          wide,
-          size.height,
-        ),
-      ),
+    return Rect.fromLTWH(
+      way == TextDirection.rtl ? size.width - wide : 0,
+      0,
+      wide,
+      size.height,
     );
   }
 

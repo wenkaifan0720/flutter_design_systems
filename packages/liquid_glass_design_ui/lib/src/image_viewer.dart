@@ -26,6 +26,7 @@ import 'ring.dart';
 import 'run.dart';
 import 'scroll_edge.dart' show NoScrollEdge;
 import 'sizes.dart';
+import 'squircle.dart';
 import 'tones.dart';
 
 // Apple's Photos on an iPhone (iOS 27.2), measured on screen; doc/provenance.md has the list. What it doesn't show is ours, and says so there.
@@ -120,7 +121,7 @@ class GlassThumbnail extends StatelessWidget {
         shape: GlassShape.rounded(cornerRadius),
         // In a grid the next picture starts at its edge.
         lap: Ring.wide,
-        child: ClipRRect(
+        child: RoundClip(
           borderRadius: corners,
           child: Stack(
             fit: StackFit.passthrough,
@@ -771,7 +772,7 @@ class _StripState extends State<_Strip> with SingleTickerProviderStateMixin {
                           top: (_Strip.high - _tall) / 2,
                           width: _small + _opened(i) * _more,
                           height: _tall,
-                          child: ClipRRect(
+                          child: RoundClip(
                             borderRadius: BorderRadius.circular(3),
                             child: ColoredBox(
                               color: const Color(0x33787880),

@@ -18,10 +18,13 @@ import 'over_all.dart' show HostLook;
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
+import 'ramp.dart';
 import 'run.dart';
 import 'scroll_owner.dart';
 import 'sizes.dart';
 import 'source.dart' show Source, fillOf, placeIn, sourceIn;
+import 'squircle.dart';
+import 'staged.dart';
 import 'style.dart' show GlassSettings, GlassStyle;
 import 'toast.dart';
 import 'tones.dart' show GlassAccent, pageInk;
@@ -128,6 +131,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   @override
   void dispose() {
     MouseHeard.release();
+    GlassPrograms.hosted(there: false);
     _dim.dispose();
     super.dispose();
   }
@@ -138,6 +142,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     MouseHeard.hold();
     GlassPrograms.awaited = true;
     GlassPrograms.load(anyway: widget.glassWithoutWasm);
+    GlassPrograms.hosted(there: true);
   }
 
   @override
@@ -309,10 +314,17 @@ class _Ground extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    final page = Offset.zero & size;
     if (GlassPrograms.trial.value case final draw?) {
-      draw(canvas..scale(1 / dpr));
+      // Under the page's colour, and no further than the page: nothing of it is seen, whatever lies on the page.
+      canvas
+        ..save()
+        ..clipRect(page)
+        ..scale(1 / dpr);
+      draw(canvas);
+      canvas.restore();
     }
+    canvas.drawRect(page, Paint()..color = color);
   }
 
   @override
@@ -1117,7 +1129,9 @@ class GlassPageRoute<T> extends PageRoute<T> {
     child: RawStatusBarScrollToTop(
       child: PageGround(
         own: pageColor,
-        child: _bars.wrap(ScreenHolder(child: Builder(builder: builder))),
+        child: _bars.wrap(
+          ScreenHolder(child: Staged.of(Builder(builder: builder))),
+        ),
       ),
     ),
   );
@@ -1647,7 +1661,7 @@ class _PageMovesState extends State<_PageMoves> {
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
+                  gradient: GlassLinearGradient(
                     begin: AlignmentDirectional.centerStart,
                     end: AlignmentDirectional.centerEnd,
                     colors: [
@@ -1667,7 +1681,7 @@ class _PageMovesState extends State<_PageMoves> {
                   widget.animation.isCompleted || (zoom?.zooms ?? false)
                   ? null
                   : MediaQuery.displayCornerRadiiOf(context);
-              return ClipRRect(
+              return RoundClip(
                 clipper: _ScreenCorners(corners, MediaQuery.sizeOf(context)),
                 clipBehavior: corners == null ? Clip.none : Clip.antiAlias,
                 child: child,
