@@ -49,6 +49,7 @@ const examples = fs.readdirSync(components)
   .filter(page => fs.existsSync(new URL(`${page}/${LOOK}/`, components)))
   .filter(page => args.pages === undefined || args.pages.split(',').includes(page))
   .flatMap(page => Object.keys(JSON.parse(fs.readFileSync(new URL(`${page}/component.json`, components))).examples)
+    .filter(example => fs.existsSync(new URL(`${page}/${LOOK}/${example.replaceAll('-', '_')}.dart`, components)))
     .map(example => `${page}/${example}`));
 const themes = args.themes.split(',');
 const LOAD_MS = 90000;

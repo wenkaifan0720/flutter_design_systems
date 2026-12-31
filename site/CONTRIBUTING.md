@@ -28,6 +28,12 @@ Keep the entire contribution in `site/examples/lib/components/<component>/`. The
    "examplePreviewHeights": { "open-order": { "previewHeight": 360 }, "civic/open-order": { "previewHeight": 420 } }
    ```
 
+   An example of what only some looks can do, name with those looks. The pages of the others then leave it out, and need no file or reason for it. Each page's first example is for every look:
+
+   ```json
+   "examplesIn": { "jump-to-letter": ["liquid_glass"] }
+   ```
+
    A part that opens something over the page (a list, a dialog, a calendar, a tooltip) says how: `"opens": "click"` or `"hover"`. Its frame must hold it open as well as at rest, with nothing cut at the foot, and a check presses it to see. `"opensIn": ["ant"]` or `"opensNotIn"` names the looks where only some do, `"scrollsIn"` those whose list is long and scrolls, and `"opener": "select time"` the control's words where it isn't the first. A field that suggests only as you type names what to type, as the page tells the reader to (`"openText": "Li"`). A frame of a set height shows its example at the top, with the space below it for what opens; where that covers the whole frame, as an image viewer does, set `"align": "center"`.
 
 3. Add `content.md` with a `#` title and one sentence that says what the component is. Below it, a line that starts with `**Use it**` (`**Use them**` for a plural, such as Tabs) says what it is for, and a list under `**Use instead:**` names up to three components that are better in another case, each as `- [Title](../component/)` and when. Leave the list out when there is no real neighbour, make sure the neighbours’ pages agree, and write what is true in every look. For instance, this is the Popover page’s.
