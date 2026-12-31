@@ -13,6 +13,7 @@ void main() {
       actionLabel: action,
       onAction: () {},
     ),
+    showWithoutAction: showComicSnackBar,
   );
 
   for (final window in const [402.0, 1200.0]) {

@@ -10,10 +10,12 @@
 ///     actionLabel: action,
 ///     onAction: () {},
 ///   ),
+///   showWithoutAction: showPlannerToast,
 /// );
 /// ```
 library;
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -26,13 +28,43 @@ import 'package:ui_core/ui_core.dart';
 ///
 /// [oneWidth] returns whether all toasts have the same width in a window, such
 /// as `(window) => window < 600` for a bar across a phone.
+///
+/// [showWithoutAction] shows a toast with a message alone. With it, the test
+/// also checks that such a toast has as much room after its text as before its
+/// first part, an icon for instance.
 void testToast({
   required Widget Function(Widget home) app,
   required void Function(BuildContext context, String message, String action)
   show,
+  void Function(BuildContext context, String message)? showWithoutAction,
   bool Function(double window)? oneWidth,
 }) {
   for (final window in const [402.0, 1200.0]) {
+    if (showWithoutAction != null) {
+      testWidgets('a toast without an action has as much room after its text '
+          'as before it, in a window ${window.round()} wide', (tester) async {
+        tester.view
+          ..physicalSize = Size(window, 900)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(app(const SizedBox.expand(key: _page)));
+        await tester.pump();
+        showWithoutAction(tester.element(find.byKey(_page)), _short);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pump(const Duration(seconds: 1));
+        expect(tester.takeException(), isNull);
+        final (:before, :after) = _room(tester, _short);
+        expect(
+          after,
+          greaterThanOrEqualTo(before - .5),
+          reason:
+              'It has $before pixels before its first part and $after after '
+              'its text.',
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
     testWidgets('a toast is as wide as its words need, in a window '
         '${window.round()} wide', (tester) async {
       tester.view
@@ -74,7 +106,7 @@ void testToast({
         return (reach.width, high);
       }
 
-      final (short, line) = await shown('Kept');
+      final (short, line) = await shown(_short);
       final (long, lines) = await shown(_long);
       final (longest, _) = await shown('$_long. $_long');
       expect(lines, greaterThan(line), reason: 'Its words do not wrap.');
@@ -98,6 +130,8 @@ void testToast({
 
 const _page = ValueKey<String>('ui_core_test page');
 
+const _short = 'Kept';
+
 const _long =
     'The three new names stay in the field guide, and the captions are set '
     'anew this afternoon';
@@ -108,9 +142,14 @@ Finder _said(String message) => find.textContaining(
   findRichText: true,
 );
 
-// Round all words and keys of the toast that says [message].
-Rect _reach(WidgetTester tester, String message) {
-  // All toasts, the last pointer region under the toaster.
+Rect _rectOf(RenderBox box, [Rect? part]) => MatrixUtils.transformRect(
+  box.getTransformTo(null),
+  part ?? Offset.zero & box.size,
+);
+
+// All toasts, the last pointer region under the toaster, from the one that says
+// [message].
+Element _toasts(WidgetTester tester, String message) {
   Element? toasts;
   var under = false;
   tester.element(_said(message).last).visitAncestorElements((element) {
@@ -119,22 +158,62 @@ Rect _reach(WidgetTester tester, String message) {
     return !under;
   });
   expect(under, isTrue, reason: 'The toast stands under no RawToaster.');
+  return toasts!;
+}
+
+// The room in the toast that says [message], before the row its text is in, or
+// before the text, and after its last letter.
+({double before, double after}) _room(WidgetTester tester, String message) {
+  final words = tester.element(_said(message).last);
+  final text = words.renderObject! as RenderParagraph;
+  final letters = _rectOf(
+    text,
+    text
+        .getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: text.text.toPlainText().length,
+          ),
+        )
+        .map((box) => box.toRect())
+        .reduce((a, b) => a.expandToInclude(b)),
+  );
+  final toasts = _toasts(tester, message);
+  final toast = _rectOf(toasts.renderObject! as RenderBox);
+  var first = letters;
+  words.visitAncestorElements((element) {
+    if (element == toasts) return false;
+    final row = element.renderObject;
+    if (row is RenderFlex && row.direction == Axis.horizontal) {
+      first = _rectOf(row);
+    }
+    return true;
+  });
+  return switch (Directionality.of(words)) {
+    TextDirection.ltr => (
+      before: first.left - toast.left,
+      after: toast.right - letters.right,
+    ),
+    TextDirection.rtl => (
+      before: toast.right - first.right,
+      after: letters.left - toast.left,
+    ),
+  };
+}
+
+// Round all words and keys of the toast that says [message].
+Rect _reach(WidgetTester tester, String message) {
   var reach = tester.getRect(_said(message).last);
   void visit(Element element) {
     final box = element.renderObject;
     if (element.widget is RawButton || element.widget is RichText) {
       if (box is RenderBox && box.hasSize) {
-        reach = reach.expandToInclude(
-          MatrixUtils.transformRect(
-            box.getTransformTo(null),
-            Offset.zero & box.size,
-          ),
-        );
+        reach = reach.expandToInclude(_rectOf(box));
       }
     }
     element.visitChildren(visit);
   }
 
-  visit(toasts!);
+  visit(_toasts(tester, message));
   return reach;
 }

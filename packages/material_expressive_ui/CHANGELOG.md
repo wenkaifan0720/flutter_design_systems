@@ -63,7 +63,7 @@
 - TalkBack says whether a button that opens something is open, and can open and close it.
 - A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
 - The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
-- - `showExpressiveTimePicker` lets go of its controller when the page goes away while the dialog is open. It kept it in
+- `showExpressiveTimePicker` lets go of its controller when the page goes away while the dialog is open. It kept it in
   memory.
 
 ## 5.7.0

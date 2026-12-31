@@ -2066,6 +2066,7 @@ void _toast() {
       actionLabel: action,
       onAction: () {},
     ),
+    showWithoutAction: showPlannerToast,
   );
 }
 

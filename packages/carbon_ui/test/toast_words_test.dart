@@ -7,6 +7,7 @@ void main() {
     app: (home) => CarbonApp(home: home),
     show: (context, message, action) =>
         showCarbonToast(context, message, actionLabel: action, onAction: () {}),
+    showWithoutAction: showCarbonToast,
     oneWidth: (window) => true,
   );
 }

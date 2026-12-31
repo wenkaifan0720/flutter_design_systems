@@ -16,6 +16,8 @@ void main() {
   testToast(
     app: (home) => NeumorphicApp(home: home),
     show: show,
+    showWithoutAction: (context, message) =>
+        showNeumorphicSnackBar(context, message: message),
   );
 
   testWidgets('the action is as large as the words beside it', (tester) async {

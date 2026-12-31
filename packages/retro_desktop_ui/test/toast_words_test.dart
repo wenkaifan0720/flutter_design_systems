@@ -12,6 +12,7 @@ void main() {
       actionLabel: action,
       onAction: () {},
     ),
+    showWithoutAction: showRetroDesktopSnackBar,
   );
 
   testWidgets('it is as wide as its words on a tablet too', (tester) async {

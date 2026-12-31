@@ -11,6 +11,7 @@ void main() {
   testToast(
     app: (home) => ClayApp(home: home),
     show: show,
+    showWithoutAction: showClayToast,
   );
 
   testWidgets('the action is as large as the words beside it', (tester) async {

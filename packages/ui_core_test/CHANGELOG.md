@@ -68,6 +68,8 @@
   an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
   shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
   your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
+- `testToast` has `showWithoutAction`. With it, the test also checks that a toast without an action has as much room
+  after its text as before its icon or its text.
 
 ### Changed
 

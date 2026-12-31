@@ -11,5 +11,7 @@ void main() {
       actionLabel: Text(action),
       onAction: () {},
     ),
+    showWithoutAction: (context, message) =>
+        showWeToast(context, Text(message)),
   );
 }
