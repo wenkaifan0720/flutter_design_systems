@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="3955a799df17">
+<body tabindex="-1" data-root="../../" data-page="looks/liquid_glass" data-default-look="ant" data-fixed-look="liquid_glass" data-build="2589d604504c">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -518,6 +518,7 @@ _flutter.loader.load({
 <pre><code class="language-html">&lt;style&gt;html{-webkit-tap-highlight-color:transparent}&lt;/style&gt;
 </code></pre>
 <p>The first visit takes up to two seconds longer, while the browser prepares the glass.</p>
+<p>In Safari, and in every browser on an iPhone, the package loads a small script of its own, <code>programs_ahead.js</code> among its assets. With it shaders are prepared while the page goes on moving. It takes itself out again when they are ready. Where the page's content security policy refuses it, the app runs without it, and stands still for a moment when something is first shown. To leave it out, set <code>programsAhead = false</code> in a script before the app starts.</p>
 <p>These headers make Firefox up to twice as fast. Use them with Flutter 3.50 or later. The page can then only show pictures from other sites that allow it:</p>
 <pre><code>Cross-Origin-Opener-Policy: same-origin
 Cross-Origin-Embedder-Policy: require-corp
@@ -605,6 +606,31 @@ GlassSizes.touch(child: GlassApp(home: <span class="hljs-keyword">const</span> H
     ],
   ),
 )</code></pre><p><code>GlassContainerShape</code> lets them follow a box of your own.</p>
+</section>
+<section class="look-facts look-words"><h2>Your own boxes and gradients in a browser</h2>
+<p>An iPhone's browser pauses for up to a third of a second the first time a page draws a gradient, and a box or a picture with an iPhone's corners makes it scroll less smoothly. Draw your own with these classes, which avoid both:</p>
+<ul>
+<li><code>GlassLinearGradient</code>, <code>GlassRadialGradient</code> and <code>GlassSweepGradient</code></li>
+<li><code>GlassRoundedSuperellipseBorder</code></li>
+<li><code>GlassClipRSuperellipse</code></li>
+</ul>
+<p>Each takes the place of the Flutter class with the same name without <code>Glass</code>, and has the same parameters:</p>
+<pre tabindex="0"><code>DecoratedBox(
+  decoration: <span class="hljs-keyword">const</span> ShapeDecoration(
+    shape: GlassRoundedSuperellipseBorder(borderRadius: BorderRadius.all(Radius.circular(<span class="hljs-number">26</span>))),
+    gradient: GlassLinearGradient(colors: [Color(<span class="hljs-number">0xFF3478F6</span>), Color(<span class="hljs-number">0xFFFFB35C</span>)]),
+  ),
+  child: GlassClipRSuperellipse(
+    borderRadius: <span class="hljs-keyword">const</span> BorderRadius.all(Radius.circular(<span class="hljs-number">26</span>)),
+    child: Image.asset(<span class="hljs-string">'assets/ridge.jpg'</span>),
+  ),
+)</code></pre><p>Outside a browser they are Flutter's own. In a browser:</p>
+<ul>
+<li><code>GlassClipRSuperellipse</code> cuts plain round corners. On a card that is less than half a point off.</li>
+<li>Don't clip to the border, with <code>ClipPath<wbr>.shape</code>, the <code>clipBehavior</code> of a <code>Container</code> or the <code>image</code> of a <code>ShapeDecoration</code>. That is as slow as before.</li>
+<li>A gradient with more than 64 colours is Flutter's own.</li>
+<li><code>RoundedSuperellipseBorder</code> draws a gradient in the wrong place, as of Flutter 3.50, and often only one of its colours shows. In a <code>GlassRoundedSuperellipseBorder</code> it is right.</li>
+</ul>
 </section>
 <section class="look-facts look-words"><h2>Speed</h2>
 <p>An iPhone Air draws 119 to 120 frames a second in everything we tried, and a Pixel 10 102 to 117. When the page is painted again, all glass over it blurs again. So:</p>
