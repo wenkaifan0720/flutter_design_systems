@@ -74,6 +74,8 @@
 
 ### Fixed
 
+- On iOS a hold in a `RawTextField` that hasn't the focus puts the cursor where the finger is, inside the word, as Apple's
+  text fields do. It selected the word, and the next letter replaced it.
 - **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
   `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
   or an iPad they moved it as a finger that drags it does.
@@ -105,11 +107,6 @@
   open. Before, the item moved all the same as it was let go.
 - In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
   went to the button first.
-
-### Fixed
-
-- On iOS a hold in a `RawTextField` that hasn't the focus puts the cursor where the finger is, inside the word, as Apple's
-  text fields do. It selected the word, and the next letter replaced it.
 
 ## 3.23.0
 
