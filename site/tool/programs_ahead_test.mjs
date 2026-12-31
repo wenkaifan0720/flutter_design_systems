@@ -4,17 +4,22 @@
 // Each check runs in a page of its own, with the layer and without it. What WebGL answers and draws has to be the same.
 // The page has a context as Flutter's drawing engine has one, and in some a second renderer beside it.
 //
-// With --app it opens the built examples too: with the layer, without it, where the browser may not load it, and under
-// Trusted Types. The pictures have to be the same, and the layer has to be gone once all is made.
+// With --app it opens a built app of the look too: with the layer, without it, where the browser may not load it, and under
+// Trusted Types. The pictures have to be the same, and the layer has to be gone once all is made. It says so where a newer
+// Flutter's engine isn't found any more, where it waits for its programs all the same, and where it no longer needs the
+// layer, as it asks for them beside the page itself.
 //
 // Usage, from the repository root:
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install webkit
-//   node site/tool/programs_ahead_test.mjs [--app http://127.0.0.1:8000/docs/examples-wasm/] [--layer path/to/a/layer.js]
+//   node site/tool/programs_ahead_test.mjs [--app http://127.0.0.1:8000/] [--layer path/to/a/layer.js]
 //
-// --app needs `bash site/tool/build.sh` and `python3 site/tool/serve.py` before. GitHub runs the first part on a Mac, as
-// WebKit elsewhere has no way to make programs beside the page. There the test ends with 1 as well: nothing was checked.
+// For --app, before: `flutter build web --wasm --no-web-resources-cdn` in packages/liquid_glass_design_ui/example, and
+// `python3 -m http.server 8000 --directory build/web` there. A page that never rests can't be compared.
+//
+// GitHub runs all of it on a Mac, on this repository's Flutter and on the latest stable one. WebKit elsewhere has no way to
+// make programs beside the page; there the test fails too, as nothing was checked.
 import fs from 'node:fs';
 import http from 'node:http';
 import {parseArgs} from 'node:util';
@@ -336,9 +341,26 @@ async function open(how) {
   page.on('console', line => { if (line.type() === 'error') errors.push(line.text()); });
   await page.addInitScript(without => {
     if (without) window.programsAhead = false;
-    let last = 0;
-    const link = WebGL2RenderingContext.prototype.linkProgram;
-    WebGL2RenderingContext.prototype.linkProgram = function (p) { last = performance.now(); link.call(this, p); };
+    let last = 0, fresh = null;
+    const gl = WebGL2RenderingContext.prototype, {linkProgram, getProgramParameter} = gl;
+    // How many programs the engine makes, how many of them while it draws ahead, how many of these it waits for at once,
+    // and whether it asks by itself if one is there yet.
+    const seen = window.seen = {programs: 0, ahead: 0, waited: 0, itself: false};
+    gl.linkProgram = function (p) {
+      last = performance.now();
+      seen.programs++;
+      if (this.canvas.width === 1 && this.canvas.height === 3) {
+        seen.ahead++;
+        fresh = p;
+        queueMicrotask(() => { fresh = null; });
+      }
+      linkProgram.call(this, p);
+    };
+    gl.getProgramParameter = function (p, what) {
+      if (what === this.LINK_STATUS && p === fresh) seen.waited++;
+      if (what === 0x91B1) seen.itself = true;
+      return getProgramParameter.call(this, p, what);
+    };
     addEventListener('flutter-first-frame', () => { window.shown = last = performance.now(); });
     window.rests = () => window.shown && performance.now() - last > 4000 && !window.programsAhead?.on;
   }, how === 'without it');
@@ -352,8 +374,8 @@ async function open(how) {
   try {
     await page.goto(args.app);
     await page.waitForFunction(() => window.rests(), null, {timeout: 90000, polling: 250});
-    const taken = await page.evaluate(() => typeof window.programsAhead === 'object');
-    return {picture: (await page.screenshot()).toString('base64'), taken, errors};
+    const {taken, seen} = await page.evaluate(() => ({taken: typeof window.programsAhead === 'object', seen: window.seen}));
+    return {picture: (await page.screenshot()).toString('base64'), taken, seen, errors};
   } catch (error) {
     return {errors: [...errors, String(error).split('\n')[0]]};
   } finally {
@@ -377,11 +399,21 @@ async function apart(one, other) {
     await page.close();
   }
 }
+// How many programs the warm-up has made ahead at the least; it was a hundred.
+const MANY = 50;
 if (args.app) {
   const plain = await open('without it');
-  tell('the app without it', plain.errors.join('; '));
+  tell('the app without it', plain.errors.join('; ')
+    || (!plain.seen.programs && 'this Flutter draws without WebGL 2 on the page: look whether programs_ahead.js can go')
+    || (plain.seen.itself && 'this Flutter asks for its programs beside the page itself: programs_ahead.js can go'));
   for (const how of ['with it', 'where its script is refused', 'under Trusted Types']) {
     const got = await open(how), refused = how !== 'with it';
+    if (!refused && got.seen) {
+      const {ahead, waited} = got.seen;
+      tell('its programs are made beside the page', (ahead < MANY && `only ${ahead} are: this Flutter's engine isn't found by the reading any more`)
+        || (waited > ahead / 10 && `${waited} of ${ahead} are waited for: what they read isn't as plain as it was`));
+      console.log(`  ${ahead} of ${got.seen.programs}, ${waited} waited for`);
+    }
     const errors = got.errors.filter(error => !refused || !/programs_ahead|Failed to load resource|trusted/i.test(error));
     tell(`the app ${how}`, errors.join('; ') || (got.taken === refused && `the layer is ${got.taken ? '' : 'not '}there`)
       || (plain.picture && await apart(plain.picture, got.picture) > 2 && 'it looks other than without it'));

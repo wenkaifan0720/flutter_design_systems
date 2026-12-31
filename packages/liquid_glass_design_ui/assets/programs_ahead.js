@@ -1,5 +1,8 @@
 // Programs made beside the page, for Safari and every other browser on an iPhone.
 //
+// With each new Flutter: site/tool/programs_ahead_test.mjs --app says whether the engine is still found and its programs still come beside the page.
+// The file can go once the engine asks for its programs beside the page itself. The same test says so then.
+//
 // A browser makes a program (a pair of shaders) when something is first drawn with it, and in WebKit the page stands still meanwhile, as Flutter's
 // drawing engine (Skia) asks at once whether it is there. WebGL can make several beside the page (KHR_parallel_shader_compile), if nobody asks.
 //
