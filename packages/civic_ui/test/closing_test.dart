@@ -10,7 +10,7 @@ void main() => testClosing(
       builder: (context) => CivicButton(
         onPressed: () => showCivicDialog<void>(
           context: context,
-          builder: (context) => CivicDialog(title: const Text('Draft details')),
+          builder: (context) => const CivicDialog(title: Text('Draft details')),
         ),
         child: const Text('Details'),
       ),

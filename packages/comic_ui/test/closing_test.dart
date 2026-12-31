@@ -10,7 +10,7 @@ void main() => testClosing(
       builder: (context) => ComicButton(
         onPressed: () => showComicDialog<void>(
           context,
-          builder: (context) => ComicDialog(title: const Text('Draft details')),
+          builder: (context) => const ComicDialog(title: Text('Draft details')),
         ),
         child: const Text('Details'),
       ),
