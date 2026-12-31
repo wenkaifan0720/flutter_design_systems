@@ -63,6 +63,8 @@
 - Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
   opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
   already, the ring stays.
+- In a browser two fingers on a trackpad open the row of a `RawSwipeActions`, as they do in an app. The row stayed shut, and the browser could go
+  back a page. `onSwipingChanged` tells when a finger, or two on a trackpad, start to move the row and when they let go.
 
 ### Fixed
 

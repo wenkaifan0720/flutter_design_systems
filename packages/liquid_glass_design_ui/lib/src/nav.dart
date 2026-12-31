@@ -443,7 +443,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       _leaving = false,
       _let = false,
       _swept = false,
-      _staying = false;
+      _staying = false,
+      _two = false;
   int? _tapped; // which of the side's actions takes the row out
 
   // The row's size as of its last swipe: what the actions have room for.
@@ -468,6 +469,30 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     _card.dispose();
     _own.dispose();
     super.dispose();
+  }
+
+  void _take() {
+    if (_other) _list!.value!._controller.close();
+    setState(() {
+      _held = true;
+      _closing = false;
+      _note?.closing = false;
+      _let = false;
+      _swept = false;
+    });
+    _measure();
+  }
+
+  // Two fingers on a trackpad: the row hears nothing of them but this.
+  void _swiping(bool on) {
+    if (on && !_held) {
+      _down = null;
+      _two = true;
+      _take();
+    } else if (!on && _two) {
+      _two = false;
+      _lift(true);
+    }
   }
 
   // The side a finger takes the row to is known from its first move, before the row has gone far: each side opens as far as its own
@@ -590,9 +615,10 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       ..addListener(_noted);
     _card.forward();
     _tell(true);
-    // Opened by its controller, the row goes on to where its actions need it, known once they are measured.
+    // Opened by its controller, the row goes on to where its actions need it, known once they are measured. Two fingers don't say to which
+    // side they set off.
     SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _held) return;
+      if (!mounted || _held && !_two) return;
       final before = _fit.extent;
       setState(() => _start = start);
       _measure();
@@ -650,16 +676,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       behavior: HitTestBehavior.translucent,
       // An app may take the row away under the finger, as a list that shows it is loading while it is pulled down.
       onPointerDown: (event) {
-        if (_other) _list!.value!._controller.close();
-        setState(() {
-          _down = event.position;
-          _held = true;
-          _closing = false;
-          _note?.closing = false;
-          _let = false;
-          _swept = false;
-        });
-        _measure();
+        _down = event.position;
+        _take();
       },
       onPointerMove: (event) => mounted ? _moved(event) : null,
       onPointerUp: (_) => _lift(true),
@@ -675,6 +693,7 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
         openFraction: math.min(_opens / (fit.from(0) + _gap), 1.0),
         motion: _leaving ? _leave : _slide,
         underlap: further,
+        onSwipingChanged: _swiping,
         onOpenChanged: (open) {
           final list = _list;
           if (open) {
