@@ -19,7 +19,8 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
 
   // Drawing it takes most of a test's time, so only what is looked at is drawn.
   var _looks = false;
-  Size? _corner;
+  // How much of it, from the top left: in a whole test, and in one frame.
+  Size? _part, _corner;
 
   /// Where the layers that begin in the scene of each frame are noted, if anywhere.
   List<ui.EngineLayer>? begun;
@@ -28,11 +29,12 @@ class SceneBinding extends AutomatedTestWidgetsFlutterBinding {
   ui.SceneBuilder createSceneBuilder() =>
       _Builder(super.createSceneBuilder(), begun, (scene) {
         if (!_looks) return;
-        final view = platformDispatcher.implicitView!.physicalSize;
+        final view = platformDispatcher.implicitView!.physicalSize,
+            corner = _corner ?? _part ?? view;
         _seen?.dispose();
         final size = Size(
-          math.min(view.width, _corner?.width ?? view.width),
-          math.min(view.height, _corner?.height ?? view.height),
+          math.min(view.width, corner.width),
+          math.min(view.height, corner.height),
         );
         _seen = scene.toImageSync(size.width.round(), size.height.round());
       });
@@ -110,11 +112,19 @@ class Seen {
   }
 }
 
-/// Loads the shaders and makes a point one pixel.
-Future<void> ready(WidgetTester t, {Size size = const Size(440, 480)}) async {
+/// Loads the shaders and makes a point one pixel. [part] is the corner that [see] draws in this test where it is given none of its own.
+Future<void> ready(
+  WidgetTester t, {
+  Size size = const Size(440, 480),
+  Size? part,
+}) async {
   t.view
     ..devicePixelRatio = 1
     ..physicalSize = size;
+  if (part != null) {
+    SceneBinding.instance._part = part;
+    addTearDown(() => SceneBinding.instance._part = null);
+  }
   addTearDown(t.view.reset);
   await t.runAsync(() => GlassPrograms.bring(GlassProgram.values));
 }
