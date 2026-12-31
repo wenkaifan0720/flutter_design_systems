@@ -19,7 +19,8 @@
 // `python3 -m http.server 8000 --directory build/web` there. A page that never rests can't be compared.
 //
 // GitHub runs all of it on a Mac, in both browsers, on this repository's Flutter and on the latest stable one. WebKit
-// elsewhere has no way to make programs beside the page; there the test fails too, as nothing was checked.
+// elsewhere has no way to make programs beside the page; there the test fails too, as nothing was checked. Nor has Chromium
+// where it draws in software; there it says that nothing was checked, and passes.
 import fs from 'node:fs';
 import http from 'node:http';
 import {parseArgs} from 'node:util';
@@ -492,6 +493,20 @@ const LAYER = {
 const browser = args.browser === 'chromium'
   ? await chromium.launch({channel: 'chromium', args: ['--ignore-gpu-blocklist', '--enable-gpu']})
   : await webkit.launch();
+// Drawn in software Chromium has no way to make programs beside the page, so there is nothing to check.
+if (args.browser === 'chromium') {
+  const page = await browser.newPage(), drawn = await page.evaluate(() => {
+    const g = new OffscreenCanvas(1, 1).getContext('webgl2');
+    return g ? g.getParameter(g.getExtension('WEBGL_debug_renderer_info')?.UNMASKED_RENDERER_WEBGL ?? g.RENDERER) : 'no WebGL 2';
+  });
+  await page.close();
+  console.log(`Drawn by: ${drawn}`);
+  if (/swiftshader|llvmpipe|software|no WebGL/i.test(drawn)) {
+    console.log('NOT CHECKED: this machine draws Chromium in software, which makes no programs beside the page. Run it where Chromium has a graphics unit.');
+    await browser.close();
+    process.exit(0);
+  }
+}
 const server = http.createServer((_, reply) => { reply.setHeader('content-type', 'text/html'); reply.end('<!doctype html><title>Programs</title>'); }).listen(0);
 let failed = 0;
 const tell = (name, wrong) => {
