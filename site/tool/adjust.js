@@ -158,7 +158,7 @@ class AdjustSection {
       const note = element('small');
       note.id = 'adjust-note-' + setting.id;
       row.append(this[setting.kind](setting), note);
-      row.querySelector('[data-setting]').setAttribute('aria-describedby', note.id);
+      row.querySelector('[data-setting]').setAttribute('aria-describedby', [...row.querySelectorAll('.adjust-value[id]'), note].map(said => said.id).join(' '));
       return row;
     }));
   }
@@ -174,7 +174,7 @@ class AdjustSection {
     slider.classList.toggle('steps', Boolean(setting.names));
     slider.dataset.setting = setting.id;
     slider.setAttribute('aria-label', setting.name);
-    slider.addEventListener('input', () => this.set(setting, setting.values[slider.value], true));
+    slider.addEventListener('input', () => this.set(setting, setting.values[Math.round(slider.value)], true));
     slider.addEventListener('change', () => this.told(writeAdjust(this.values), false));
     field.append(element('span', '', setting.name), shown, slider);
     return field;
@@ -193,12 +193,15 @@ class AdjustSection {
     return frame;
   }
 
-  // Two or three stand in one segmented row, more as chips, as the styles do.
+  // Two or three stand in one segmented row, more as chips, as the styles do. What a style alone has stands beside the
+  // name, and none of them is marked.
   choice(setting) {
     const few = setting.values.length < 4;
     const field = element('div', 'adjust-choice');
     const name = element('span', '', setting.name);
     name.id = 'adjust-' + setting.id;
+    const own = element('span', 'adjust-value');
+    own.id = name.id + '-own';
     const group = element('div', few ? 'segc' : 'chips');
     group.dataset.setting = setting.id;
     group.setAttribute('role', 'radiogroup');
@@ -214,7 +217,7 @@ class AdjustSection {
       return option;
     }));
     onChoice(group, value => this.set(setting, value));
-    field.append(name, group);
+    field.append(name, own, group);
     return field;
   }
 
@@ -262,7 +265,7 @@ class AdjustSection {
   }
 
   words(setting, value) {
-    if (setting.names) return setting.names[setting.values.indexOf(value)];
+    if (setting.names) return setting.styleOnly?.[value]?.[0] ?? setting.names[setting.values.indexOf(value)];
     if (value === setting.values[0] && setting.first) return setting.first;
     if (value === setting.values.at(-1) && setting.last) return setting.last;
     return value + (setting.unit || '');
@@ -287,16 +290,20 @@ class AdjustSection {
       if (setting.kind === 'switch') {
         control.setAttribute('aria-pressed', value === 'on');
       } else if (setting.kind === 'slider') {
-        // A style's own number may lie between two stops.
-        const nearest = setting.names ? setting.values.indexOf(value) :
-          setting.values.reduce((best, stop, i, stops) => Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best, 0);
-        control.value = nearest;
-        control.style.setProperty('--at', nearest / (setting.values.length - 1));
+        // A style's own number may lie between two stops: the nearest is shown. What it alone has by name lies between two
+        // of them, on none.
+        const between = setting.styleOnly?.[value]?.[1];
+        const at = between ?? (setting.names ? setting.values.indexOf(value) :
+          setting.values.reduce((best, stop, i, stops) => Math.abs(stop - value) < Math.abs(stops[best] - value) ? i : best, 0));
+        control.step = between === undefined ? 1 : 'any';
+        control.value = at;
+        control.style.setProperty('--at', at / (setting.values.length - 1));
         const words = this.words(setting, value);
         control.setAttribute('aria-valuetext', words);
         row.querySelector('.adjust-value').textContent = words;
       } else {
         showChoice(control, value);
+        row.querySelector('.adjust-value').textContent = setting.values.includes(value) ? '' : this.words(setting, value);
       }
     }
     if (this.chosen.on && this.data) {

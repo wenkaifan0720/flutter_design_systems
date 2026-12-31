@@ -37,9 +37,12 @@ sealed class LookSetting<T> {
   /// goes away: how high a light stands with no light.
   final (String id, String value)? goneWith;
 
-  /// Every value it can have. The first and the last are its ends; all are
-  /// something an app could ship.
+  /// Every value a reader can give it. The first and the last are its ends; all
+  /// are something an app could ship.
   List<String> get values;
+
+  /// What a page writes for [value], as adjust.js does.
+  String words(String value);
 
   /// The value in a theme.
   String read(T theme);
@@ -84,6 +87,13 @@ final class LookSlider<T> extends LookSetting<T> {
   ];
 
   @override
+  String words(String value) => switch (value) {
+    _ when value == values.first => first ?? '$value$unit',
+    _ when value == values.last => last ?? '$value$unit',
+    _ => '$value$unit',
+  };
+
+  @override
   String read(T theme) => _shortNumber(_read(theme));
 
   @override
@@ -112,6 +122,9 @@ final class LookSwitch<T> extends LookSetting<T> {
   List<String> get values => const ['off', 'on'];
 
   @override
+  String words(String value) => value == 'on' ? 'On' : 'Off';
+
+  @override
   String read(T theme) => _read(theme) ? 'on' : 'off';
 
   @override
@@ -128,6 +141,7 @@ final class LookChoice<T> extends LookSetting<T> {
     required this._read,
     required this._set,
     this.inOrder = false,
+    this.styleOnly = const {},
     super.note,
     super.where,
     super.goneWith,
@@ -140,18 +154,29 @@ final class LookChoice<T> extends LookSetting<T> {
   /// stops of a slider then, each by its name.
   final bool inOrder;
 
+  /// Those of [options] that a style alone has, as a frame drawn for it: a page
+  /// says it by its name and offers it to nobody, so that none of the others
+  /// is marked. [inOrder], it lies between its neighbours.
+  final Set<String> styleOnly;
+
   final String Function(T theme) _read;
   final T Function(T theme, String value) _set;
 
   @override
-  List<String> get values => [...options.keys];
+  List<String> get values => [
+    for (final value in options.keys)
+      if (!styleOnly.contains(value)) value,
+  ];
+
+  @override
+  String words(String value) => options[value]!;
 
   @override
   String read(T theme) => _read(theme);
 
   @override
   T set(T theme, String value) =>
-      options.containsKey(value) ? _set(theme, value) : theme;
+      values.contains(value) ? _set(theme, value) : theme;
 }
 
 /// The settings of a design system the documentation offers.

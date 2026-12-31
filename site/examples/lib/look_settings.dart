@@ -269,8 +269,22 @@ class SiteLook<T> {
               'last': ?last,
             },
             LookSwitch() => const {},
-            LookChoice(:final options) => {
-              'names': [...options.values],
+            LookChoice(:final options, :final styleOnly) => {
+              'names': [for (final value in s.values) options[value]],
+              // By its name, and where it lies on a slider: half way on from
+              // the stop before it.
+              if (styleOnly.isNotEmpty)
+                'styleOnly': {
+                  for (final value in styleOnly)
+                    value: [
+                      options[value],
+                      options.keys
+                              .takeWhile((other) => other != value)
+                              .where(s.values.contains)
+                              .length -
+                          .5,
+                    ],
+                },
             },
           },
         },
