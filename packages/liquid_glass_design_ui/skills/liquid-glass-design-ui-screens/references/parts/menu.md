@@ -22,7 +22,7 @@ A menu is a list of commands or choices that opens from a button.
 - `bool fixedOrder = false`: Whether the rows are always in the order of `items` from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.
 - `required Widget child`: What is on the button.
 
-`GlassMenu.internal(…)`: The same, with what only this package's own parts set. Also takes `bool button = true`, `bool glass = true`, `double? below`, `double? over`, `bool underAsker = false`, `bool framed = false`, `bool? shown`, `ValueChanged<bool>? onShownChanged`, `bool keys = false`.
+`GlassMenu.internal(…)`: The same, with what only this package's own parts set. Also takes `bool button = true`, `bool glass = true`, `double? below`, `double? over`, `bool underAsker = false`, `bool framed = false`, `bool? shown`, `ValueChanged<bool>? onShownChanged`, `ValueGetter<Source?>? from`, `bool keys = false`.
 
 ## Its pieces
 

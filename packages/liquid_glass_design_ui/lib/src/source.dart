@@ -13,7 +13,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart' show OneFrame;
 
-/// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key].
+/// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key], and a menu that `showGlassMenu` opens from it.
 ///
 /// Glass needs no mark: a [GlassButton] or a [GlassButtonGroup] with a key is one by itself. While what grew out of it is open, its place is
 /// empty; it goes back into it as it closes.
@@ -61,11 +61,28 @@ class _Source extends SingleChildRenderObjectWidget {
       (renderObject as _RenderSource).shape = shape;
 }
 
+/// Marks words or a sign without glass, a plain button's, that a menu can come out of. Nothing finds it by a key. It has no layer of its own but
+/// while it is lent, as a list may have one in every row.
+class WordsSource extends SingleChildRenderObjectWidget {
+  /// Marks [child].
+  const WordsSource({super.key, super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderSource(const GlassShape.rounded(0), words: true);
+}
+
 class _RenderSource extends RenderProxyBox implements SourceBox {
-  _RenderSource(this.shape);
+  _RenderSource(this.shape, {this.words = false});
 
   @override
   GlassShape shape;
+
+  // See [WordsSource].
+  final bool words;
+
+  // Off the page for good, which what it was lent to hears only after.
+  bool _over = false;
 
   bool _lent = false;
   @override
@@ -75,6 +92,10 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
     if (value == _lent) return;
     _lent = value;
     _layer.layer?.lent = value;
+    if (!words || _over) return;
+    if (!value) _layer.layer = null;
+    markNeedsCompositingBitsUpdate();
+    markNeedsPaint();
   }
 
   final _layer = LayerHandle<_SourceLayer>();
@@ -82,7 +103,7 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
   ContainerLayer? get held => _layer.layer;
 
   @override
-  bool get isRepaintBoundary => true;
+  bool get isRepaintBoundary => !words || _lent;
 
   @override
   OffsetLayer updateCompositedLayer({
@@ -95,6 +116,7 @@ class _RenderSource extends RenderProxyBox implements SourceBox {
 
   @override
   void dispose() {
+    _over = true;
     _layer.layer = null;
     super.dispose();
   }
@@ -157,7 +179,8 @@ GlassSourceBox? loneGlassUnder(BuildContext? context) =>
 SourceBox? _loneUnder(RenderObject? box) {
   final all = <SourceBox>[];
   // A bar's group holds the button that takes its place where there is no room, which isn't painted.
-  void visit(RenderObject box) => box is SourceBox
+  void visit(RenderObject box) =>
+      box is SourceBox && !(box is _RenderSource && box.words)
       ? all.add(box)
       : box.visitChildren(
           (child) => box.paintsChild(child) ? visit(child) : null,
@@ -168,6 +191,29 @@ SourceBox? _loneUnder(RenderObject? box) {
 
 /// See [sourceOf]: the piece, and whether it is a button in a bar.
 typedef Source = ({SourceBox box, bool bar});
+
+/// What a menu that is asked for from a widget comes out of, by the [asker] that it lays out: the glass, the marked card or the plain button in
+/// it, where nothing else is. Null for a row with a button in it, say, which isn't what was pressed.
+SourceBox? sourceIsAll(RenderObject asker) {
+  final all = <SourceBox>[];
+  var more = false;
+  void visit(RenderObject box) {
+    if (box is SourceBox) return all.add(box);
+    var ends = true;
+    box.visitChildren((child) {
+      ends = false;
+      if (box.paintsChild(child)) visit(child);
+    });
+    more |= switch (box) {
+      RenderParagraph() || RenderEditable() || RenderImage() => true,
+      RenderDecoratedBox() || RenderCustomPaint() => ends,
+      _ => false,
+    };
+  }
+
+  visit(asker);
+  return more || all.length != 1 || !all.single.hasSize ? null : all.single;
+}
 
 /// The piece of the page with this [key] on the page of [context], as far as it can be seen: null where there is none, or where it has been
 /// scrolled away or lies on a tab that isn't shown. A key may be on several pages, but on one page only once.
