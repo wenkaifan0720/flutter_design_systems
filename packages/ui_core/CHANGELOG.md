@@ -2,6 +2,8 @@
 
 ### Added
 
+- `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
+  design system that has no parameter for it.
 - `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
   value, such as "3 files left".
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed

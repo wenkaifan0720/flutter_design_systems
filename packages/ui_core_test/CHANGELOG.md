@@ -2,6 +2,8 @@
 
 ### Added
 
+- `open_closed.dart` with `testOpenAndClosed` checks that a button that opens something, such as a select or a date
+  field, says for a screen reader whether that is open. It needs ui_core 3.24.0.
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
   an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
   purpose.

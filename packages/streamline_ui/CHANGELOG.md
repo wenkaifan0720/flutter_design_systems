@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- A screen reader says whether a `StreamlineMenu` is open, on the button that opens it.
 - The text in an empty `StreamlineTagInput` starts 18 px from the edge, like the text in a `StreamlineTextField`. It
   was 16.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `StreamlineApp` ends without a pending timer. The

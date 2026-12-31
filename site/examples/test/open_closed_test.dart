@@ -1,0 +1,729 @@
+// A button that opens something says whether it is open, in every look: a select, a
+// split button, and a date or a time picker that opens in place. Those that open a
+// dialog are left out, and so are menus and popovers.
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/open_closed.dart';
+import 'package:design_system_examples/components/date-picker/ant/set_due_date.dart'
+    as ant_date_picker;
+import 'package:design_system_examples/components/date-picker/appliance/set_due_date.dart'
+    as appliance_date_picker;
+import 'package:design_system_examples/components/date-picker/brutal/set_due_date.dart'
+    as brutal_date_picker;
+import 'package:design_system_examples/components/date-picker/carbon/set_due_date.dart'
+    as carbon_date_picker;
+import 'package:design_system_examples/components/date-picker/clay/set_due_date.dart'
+    as clay_date_picker;
+import 'package:design_system_examples/components/date-picker/cyberdeck/set_due_date.dart'
+    as cyberdeck_date_picker;
+import 'package:design_system_examples/components/date-picker/fluent2/set_due_date.dart'
+    as fluent2_date_picker;
+import 'package:design_system_examples/components/date-picker/gloss/set_due_date.dart'
+    as gloss_date_picker;
+import 'package:design_system_examples/components/date-picker/hologram/set_due_date.dart'
+    as hologram_date_picker;
+import 'package:design_system_examples/components/date-picker/hyper/set_due_date.dart'
+    as hyper_date_picker;
+import 'package:design_system_examples/components/date-picker/keycap/set_due_date.dart'
+    as keycap_date_picker;
+import 'package:design_system_examples/components/date-picker/lacquer/set_due_date.dart'
+    as lacquer_date_picker;
+import 'package:design_system_examples/components/date-picker/ledger/set_due_date.dart'
+    as ledger_date_picker;
+import 'package:design_system_examples/components/date-picker/minimal/set_due_date.dart'
+    as minimal_date_picker;
+import 'package:design_system_examples/components/date-picker/northern_lights/set_due_date.dart'
+    as northern_lights_date_picker;
+import 'package:design_system_examples/components/date-picker/nothing/set_due_date.dart'
+    as nothing_date_picker;
+import 'package:design_system_examples/components/date-picker/one_ui/set_due_date.dart'
+    as one_ui_date_picker;
+import 'package:design_system_examples/components/date-picker/pixel_art/set_due_date.dart'
+    as pixel_art_date_picker;
+import 'package:design_system_examples/components/date-picker/polariscope/set_due_date.dart'
+    as polariscope_date_picker;
+import 'package:design_system_examples/components/date-picker/sketch/set_due_date.dart'
+    as sketch_date_picker;
+import 'package:design_system_examples/components/date-picker/spectrum/set_due_date.dart'
+    as spectrum_date_picker;
+import 'package:design_system_examples/components/date-picker/streamline/set_due_date.dart'
+    as streamline_date_picker;
+import 'package:design_system_examples/components/date-picker/studio/set_due_date.dart'
+    as studio_date_picker;
+import 'package:design_system_examples/components/date-picker/terminal/set_due_date.dart'
+    as terminal_date_picker;
+import 'package:design_system_examples/components/date-picker/weui/set_due_date.dart'
+    as weui_date_picker;
+import 'package:design_system_examples/components/date-range-picker/ant/book_dates.dart'
+    as ant_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/appliance/book_dates.dart'
+    as appliance_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/brutal/book_dates.dart'
+    as brutal_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/carbon/book_dates.dart'
+    as carbon_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/civic/book_dates.dart'
+    as civic_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/clay/book_dates.dart'
+    as clay_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/cyberdeck/book_dates.dart'
+    as cyberdeck_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/gloss/book_dates.dart'
+    as gloss_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/hologram/book_dates.dart'
+    as hologram_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/hyper/book_dates.dart'
+    as hyper_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/keycap/book_dates.dart'
+    as keycap_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/lacquer/book_dates.dart'
+    as lacquer_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/ledger/book_dates.dart'
+    as ledger_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/minimal/book_dates.dart'
+    as minimal_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/northern_lights/book_dates.dart'
+    as northern_lights_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/nothing/book_dates.dart'
+    as nothing_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/one_ui/book_dates.dart'
+    as one_ui_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/pixel_art/book_dates.dart'
+    as pixel_art_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/polariscope/book_dates.dart'
+    as polariscope_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/sketch/book_dates.dart'
+    as sketch_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/spectrum/book_dates.dart'
+    as spectrum_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/streamline/book_dates.dart'
+    as streamline_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/studio/book_dates.dart'
+    as studio_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/terminal/book_dates.dart'
+    as terminal_date_range_picker;
+import 'package:design_system_examples/components/date-range-picker/weui/book_dates.dart'
+    as weui_date_range_picker;
+import 'package:design_system_examples/components/date-time-picker/ant/schedule_call.dart'
+    as ant_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/appliance/schedule_call.dart'
+    as appliance_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/brutal/schedule_call.dart'
+    as brutal_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/carbon/schedule_call.dart'
+    as carbon_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/civic/schedule_call.dart'
+    as civic_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/clay/schedule_call.dart'
+    as clay_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/cyberdeck/schedule_call.dart'
+    as cyberdeck_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/fluent2/schedule_call.dart'
+    as fluent2_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/gloss/schedule_call.dart'
+    as gloss_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/hologram/schedule_call.dart'
+    as hologram_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/hyper/schedule_call.dart'
+    as hyper_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/keycap/schedule_call.dart'
+    as keycap_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/lacquer/schedule_call.dart'
+    as lacquer_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/minimal/schedule_call.dart'
+    as minimal_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/northern_lights/schedule_call.dart'
+    as northern_lights_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/nothing/schedule_call.dart'
+    as nothing_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/one_ui/schedule_call.dart'
+    as one_ui_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/pixel_art/schedule_call.dart'
+    as pixel_art_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/polariscope/schedule_call.dart'
+    as polariscope_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/sketch/schedule_call.dart'
+    as sketch_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/spectrum/schedule_call.dart'
+    as spectrum_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/streamline/schedule_call.dart'
+    as streamline_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/studio/schedule_call.dart'
+    as studio_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/terminal/schedule_call.dart'
+    as terminal_date_time_picker;
+import 'package:design_system_examples/components/date-time-picker/weui/schedule_call.dart'
+    as weui_date_time_picker;
+import 'package:design_system_examples/components/select/ant/choose_paper.dart'
+    as ant_select;
+import 'package:design_system_examples/components/select/appliance/choose_paper.dart'
+    as appliance_select;
+import 'package:design_system_examples/components/select/brutal/choose_paper.dart'
+    as brutal_select;
+import 'package:design_system_examples/components/select/carbon/choose_paper.dart'
+    as carbon_select;
+import 'package:design_system_examples/components/select/civic/choose_paper.dart'
+    as civic_select;
+import 'package:design_system_examples/components/select/clay/choose_paper.dart'
+    as clay_select;
+import 'package:design_system_examples/components/select/comic/choose_paper.dart'
+    as comic_select;
+import 'package:design_system_examples/components/select/cyberdeck/choose_paper.dart'
+    as cyberdeck_select;
+import 'package:design_system_examples/components/select/fluent2/choose_paper.dart'
+    as fluent2_select;
+import 'package:design_system_examples/components/select/frosted/choose_paper.dart'
+    as frosted_select;
+import 'package:design_system_examples/components/select/gloss/choose_paper.dart'
+    as gloss_select;
+import 'package:design_system_examples/components/select/hologram/choose_paper.dart'
+    as hologram_select;
+import 'package:design_system_examples/components/select/hyper/choose_paper.dart'
+    as hyper_select;
+import 'package:design_system_examples/components/select/keycap/choose_paper.dart'
+    as keycap_select;
+import 'package:design_system_examples/components/select/lacquer/choose_paper.dart'
+    as lacquer_select;
+import 'package:design_system_examples/components/select/ledger/choose_paper.dart'
+    as ledger_select;
+import 'package:design_system_examples/components/select/minimal/choose_paper.dart'
+    as minimal_select;
+import 'package:design_system_examples/components/select/neumorphism/choose_paper.dart'
+    as neumorphism_select;
+import 'package:design_system_examples/components/select/northern_lights/choose_paper.dart'
+    as northern_lights_select;
+import 'package:design_system_examples/components/select/nothing/choose_paper.dart'
+    as nothing_select;
+import 'package:design_system_examples/components/select/one_ui/choose_paper.dart'
+    as one_ui_select;
+import 'package:design_system_examples/components/select/pixel_art/choose_paper.dart'
+    as pixel_art_select;
+import 'package:design_system_examples/components/select/polariscope/choose_paper.dart'
+    as polariscope_select;
+import 'package:design_system_examples/components/select/retro_desktop/choose_paper.dart'
+    as retro_desktop_select;
+import 'package:design_system_examples/components/select/sketch/choose_paper.dart'
+    as sketch_select;
+import 'package:design_system_examples/components/select/spectrum/choose_paper.dart'
+    as spectrum_select;
+import 'package:design_system_examples/components/select/streamline/choose_paper.dart'
+    as streamline_select;
+import 'package:design_system_examples/components/select/studio/choose_paper.dart'
+    as studio_select;
+import 'package:design_system_examples/components/select/terminal/choose_paper.dart'
+    as terminal_select;
+import 'package:design_system_examples/components/select/weui/choose_paper.dart'
+    as weui_select;
+import 'package:design_system_examples/components/split-button/ant/save_options.dart'
+    as ant_split_button;
+import 'package:design_system_examples/components/split-button/appliance/save_options.dart'
+    as appliance_split_button;
+import 'package:design_system_examples/components/split-button/brutal/save_options.dart'
+    as brutal_split_button;
+import 'package:design_system_examples/components/split-button/carbon/save_options.dart'
+    as carbon_split_button;
+import 'package:design_system_examples/components/split-button/civic/save_options.dart'
+    as civic_split_button;
+import 'package:design_system_examples/components/split-button/clay/save_options.dart'
+    as clay_split_button;
+import 'package:design_system_examples/components/split-button/comic/save_options.dart'
+    as comic_split_button;
+import 'package:design_system_examples/components/split-button/cyberdeck/save_options.dart'
+    as cyberdeck_split_button;
+import 'package:design_system_examples/components/split-button/fluent2/save_options.dart'
+    as fluent2_split_button;
+import 'package:design_system_examples/components/split-button/frosted/save_options.dart'
+    as frosted_split_button;
+import 'package:design_system_examples/components/split-button/gloss/save_options.dart'
+    as gloss_split_button;
+import 'package:design_system_examples/components/split-button/hologram/save_options.dart'
+    as hologram_split_button;
+import 'package:design_system_examples/components/split-button/hyper/save_options.dart'
+    as hyper_split_button;
+import 'package:design_system_examples/components/split-button/keycap/save_options.dart'
+    as keycap_split_button;
+import 'package:design_system_examples/components/split-button/lacquer/save_options.dart'
+    as lacquer_split_button;
+import 'package:design_system_examples/components/split-button/ledger/save_options.dart'
+    as ledger_split_button;
+import 'package:design_system_examples/components/split-button/material_expressive/save_options.dart'
+    as material_expressive_split_button;
+import 'package:design_system_examples/components/split-button/minimal/save_options.dart'
+    as minimal_split_button;
+import 'package:design_system_examples/components/split-button/neumorphism/save_options.dart'
+    as neumorphism_split_button;
+import 'package:design_system_examples/components/split-button/northern_lights/save_options.dart'
+    as northern_lights_split_button;
+import 'package:design_system_examples/components/split-button/nothing/save_options.dart'
+    as nothing_split_button;
+import 'package:design_system_examples/components/split-button/one_ui/save_options.dart'
+    as one_ui_split_button;
+import 'package:design_system_examples/components/split-button/pixel_art/save_options.dart'
+    as pixel_art_split_button;
+import 'package:design_system_examples/components/split-button/polariscope/save_options.dart'
+    as polariscope_split_button;
+import 'package:design_system_examples/components/split-button/retro_desktop/save_options.dart'
+    as retro_desktop_split_button;
+import 'package:design_system_examples/components/split-button/sketch/save_options.dart'
+    as sketch_split_button;
+import 'package:design_system_examples/components/split-button/spectrum/save_options.dart'
+    as spectrum_split_button;
+import 'package:design_system_examples/components/split-button/streamline/save_options.dart'
+    as streamline_split_button;
+import 'package:design_system_examples/components/split-button/studio/save_options.dart'
+    as studio_split_button;
+import 'package:design_system_examples/components/split-button/terminal/save_options.dart'
+    as terminal_split_button;
+import 'package:design_system_examples/components/split-button/weui/save_options.dart'
+    as weui_split_button;
+import 'package:design_system_examples/components/time-picker/ant/set_reminder.dart'
+    as ant_time_picker;
+import 'package:design_system_examples/components/time-picker/comic/set_reminder.dart'
+    as comic_time_picker;
+import 'package:design_system_examples/components/time-picker/fluent2/set_reminder.dart'
+    as fluent2_time_picker;
+import 'package:design_system_examples/components/time-picker/keycap/set_reminder.dart'
+    as keycap_time_picker;
+import 'package:design_system_examples/components/time-picker/minimal/set_reminder.dart'
+    as minimal_time_picker;
+import 'package:design_system_examples/components/toolbar/fluent2/format_note.dart'
+    as fluent2_toolbar;
+import 'package:design_system_examples/components/toolbar/streamline/format_note.dart'
+    as streamline_toolbar;
+import 'package:design_system_examples/ant/theme.dart' as ant;
+import 'package:design_system_examples/appliance/theme.dart' as appliance;
+import 'package:design_system_examples/brutal/theme.dart' as brutal;
+import 'package:design_system_examples/carbon/theme.dart' as carbon;
+import 'package:design_system_examples/civic/theme.dart' as civic;
+import 'package:design_system_examples/clay/theme.dart' as clay;
+import 'package:design_system_examples/comic/theme.dart' as comic;
+import 'package:design_system_examples/cyberdeck/theme.dart' as cyberdeck;
+import 'package:design_system_examples/fluent2/theme.dart' as fluent2;
+import 'package:design_system_examples/frosted/theme.dart' as frosted;
+import 'package:design_system_examples/gloss/theme.dart' as gloss;
+import 'package:design_system_examples/hologram/theme.dart' as hologram;
+import 'package:design_system_examples/hyper/theme.dart' as hyper;
+import 'package:design_system_examples/keycap/theme.dart' as keycap;
+import 'package:design_system_examples/lacquer/theme.dart' as lacquer;
+import 'package:design_system_examples/ledger/theme.dart' as ledger;
+import 'package:design_system_examples/material_expressive/theme.dart'
+    as material_expressive;
+import 'package:design_system_examples/minimal/theme.dart' as minimal;
+import 'package:design_system_examples/neumorphism/theme.dart' as neumorphism;
+import 'package:design_system_examples/northern_lights/theme.dart'
+    as northern_lights;
+import 'package:design_system_examples/nothing/theme.dart' as nothing;
+import 'package:design_system_examples/one_ui/theme.dart' as one_ui;
+import 'package:design_system_examples/pixel_art/theme.dart' as pixel_art;
+import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
+import 'package:design_system_examples/retro_desktop/theme.dart'
+    as retro_desktop;
+import 'package:design_system_examples/sketch/theme.dart' as sketch;
+import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
+import 'package:design_system_examples/streamline/theme.dart' as streamline;
+import 'package:design_system_examples/studio/theme.dart' as studio;
+import 'package:design_system_examples/terminal/theme.dart' as terminal;
+import 'package:design_system_examples/weui/theme.dart' as weui;
+
+typedef _Wrap = Widget Function(
+  Brightness,
+  String?,
+  String?,
+  GlobalKey<NavigatorState>,
+  TransitionBuilder,
+  Widget,
+);
+
+// The parts of each, and the names of those that open something only on a phone and
+// only in a window.
+final Map<
+  String,
+  (_Wrap, Map<String, ValueGetter<Widget>>, Set<String>, Set<String>)
+>
+_looks = {
+  'ant': (
+    ant.wrapLook,
+    {
+      'a select': ant_select.ChoosePaper.new,
+      'a date picker': ant_date_picker.SetDueDate.new,
+      'a date range picker': ant_date_range_picker.BookDates.new,
+      'a time picker': ant_time_picker.SetReminder.new,
+      'a date and time picker': ant_date_time_picker.ScheduleCall.new,
+      'a split button': ant_split_button.SaveOptions.new,
+    },
+    {},
+    {
+      'a date picker',
+      'a date range picker',
+      'a time picker',
+      'a date and time picker',
+    },
+  ),
+  'appliance': (
+    appliance.wrapLook,
+    {
+      'a select': appliance_select.ChoosePaper.new,
+      'a date picker': appliance_date_picker.SetDueDate.new,
+      'a date range picker': appliance_date_range_picker.BookDates.new,
+      'a date and time picker': appliance_date_time_picker.ScheduleCall.new,
+      'a split button': appliance_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'brutal': (
+    brutal.wrapLook,
+    {
+      'a select': brutal_select.ChoosePaper.new,
+      'a date picker': brutal_date_picker.SetDueDate.new,
+      'a date range picker': brutal_date_range_picker.BookDates.new,
+      'a date and time picker': brutal_date_time_picker.ScheduleCall.new,
+      'a split button': brutal_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'carbon': (
+    carbon.wrapLook,
+    {
+      'a select': carbon_select.ChoosePaper.new,
+      'a date picker': carbon_date_picker.SetDueDate.new,
+      'a date range picker': carbon_date_range_picker.BookDates.new,
+      'a date and time picker': carbon_date_time_picker.ScheduleCall.new,
+      'a split button': carbon_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'civic': (
+    civic.wrapLook,
+    {
+      'a select': civic_select.ChoosePaper.new,
+      'a date range picker': civic_date_range_picker.BookDates.new,
+      'a date and time picker': civic_date_time_picker.ScheduleCall.new,
+      'a split button': civic_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'clay': (
+    clay.wrapLook,
+    {
+      'a select': clay_select.ChoosePaper.new,
+      'a date picker': clay_date_picker.SetDueDate.new,
+      'a date range picker': clay_date_range_picker.BookDates.new,
+      'a date and time picker': clay_date_time_picker.ScheduleCall.new,
+      'a split button': clay_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'comic': (
+    comic.wrapLook,
+    {
+      'a select': comic_select.ChoosePaper.new,
+      'a time picker': comic_time_picker.SetReminder.new,
+      'a split button': comic_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'cyberdeck': (
+    cyberdeck.wrapLook,
+    {
+      'a select': cyberdeck_select.ChoosePaper.new,
+      'a date picker': cyberdeck_date_picker.SetDueDate.new,
+      'a date range picker': cyberdeck_date_range_picker.BookDates.new,
+      'a date and time picker': cyberdeck_date_time_picker.ScheduleCall.new,
+      'a split button': cyberdeck_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'fluent2': (
+    fluent2.wrapLook,
+    {
+      'a select': fluent2_select.ChoosePaper.new,
+      'a date picker': fluent2_date_picker.SetDueDate.new,
+      'a time picker': fluent2_time_picker.SetReminder.new,
+      'a date and time picker': fluent2_date_time_picker.ScheduleCall.new,
+      'a split button': fluent2_split_button.SaveOptions.new,
+      'a toolbar': fluent2_toolbar.FormatNote.new,
+    },
+    {'a toolbar'},
+    {},
+  ),
+  'frosted': (
+    frosted.wrapLook,
+    {
+      'a select': frosted_select.ChoosePaper.new,
+      'a split button': frosted_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'gloss': (
+    gloss.wrapLook,
+    {
+      'a select': gloss_select.ChoosePaper.new,
+      'a date picker': gloss_date_picker.SetDueDate.new,
+      'a date range picker': gloss_date_range_picker.BookDates.new,
+      'a date and time picker': gloss_date_time_picker.ScheduleCall.new,
+      'a split button': gloss_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'hologram': (
+    hologram.wrapLook,
+    {
+      'a select': hologram_select.ChoosePaper.new,
+      'a date picker': hologram_date_picker.SetDueDate.new,
+      'a date range picker': hologram_date_range_picker.BookDates.new,
+      'a date and time picker': hologram_date_time_picker.ScheduleCall.new,
+      'a split button': hologram_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'hyper': (
+    hyper.wrapLook,
+    {
+      'a select': hyper_select.ChoosePaper.new,
+      'a date picker': hyper_date_picker.SetDueDate.new,
+      'a date range picker': hyper_date_range_picker.BookDates.new,
+      'a date and time picker': hyper_date_time_picker.ScheduleCall.new,
+      'a split button': hyper_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'keycap': (
+    keycap.wrapLook,
+    {
+      'a select': keycap_select.ChoosePaper.new,
+      'a date picker': keycap_date_picker.SetDueDate.new,
+      'a date range picker': keycap_date_range_picker.BookDates.new,
+      'a time picker': keycap_time_picker.SetReminder.new,
+      'a date and time picker': keycap_date_time_picker.ScheduleCall.new,
+      'a split button': keycap_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'lacquer': (
+    lacquer.wrapLook,
+    {
+      'a select': lacquer_select.ChoosePaper.new,
+      'a date picker': lacquer_date_picker.SetDueDate.new,
+      'a date range picker': lacquer_date_range_picker.BookDates.new,
+      'a date and time picker': lacquer_date_time_picker.ScheduleCall.new,
+      'a split button': lacquer_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'ledger': (
+    ledger.wrapLook,
+    {
+      'a select': ledger_select.ChoosePaper.new,
+      'a date picker': ledger_date_picker.SetDueDate.new,
+      'a date range picker': ledger_date_range_picker.BookDates.new,
+      'a split button': ledger_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'material_expressive': (
+    material_expressive.wrapLook,
+    {'a split button': material_expressive_split_button.SaveOptions.new},
+    {},
+    {},
+  ),
+  'minimal': (
+    minimal.wrapLook,
+    {
+      'a select': minimal_select.ChoosePaper.new,
+      'a date picker': minimal_date_picker.SetDueDate.new,
+      'a date range picker': minimal_date_range_picker.BookDates.new,
+      'a time picker': minimal_time_picker.SetReminder.new,
+      'a date and time picker': minimal_date_time_picker.ScheduleCall.new,
+      'a split button': minimal_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'neumorphism': (
+    neumorphism.wrapLook,
+    {
+      'a select': neumorphism_select.ChoosePaper.new,
+      'a split button': neumorphism_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'northern_lights': (
+    northern_lights.wrapLook,
+    {
+      'a select': northern_lights_select.ChoosePaper.new,
+      'a date picker': northern_lights_date_picker.SetDueDate.new,
+      'a date range picker': northern_lights_date_range_picker.BookDates.new,
+      'a date and time picker':
+          northern_lights_date_time_picker.ScheduleCall.new,
+      'a split button': northern_lights_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'nothing': (
+    nothing.wrapLook,
+    {
+      'a select': nothing_select.ChoosePaper.new,
+      'a date picker': nothing_date_picker.SetDueDate.new,
+      'a date range picker': nothing_date_range_picker.BookDates.new,
+      'a date and time picker': nothing_date_time_picker.ScheduleCall.new,
+      'a split button': nothing_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'one_ui': (
+    one_ui.wrapLook,
+    {
+      'a select': one_ui_select.ChoosePaper.new,
+      'a date picker': one_ui_date_picker.SetDueDate.new,
+      'a date range picker': one_ui_date_range_picker.BookDates.new,
+      'a date and time picker': one_ui_date_time_picker.ScheduleCall.new,
+      'a split button': one_ui_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'pixel_art': (
+    pixel_art.wrapLook,
+    {
+      'a select': pixel_art_select.ChoosePaper.new,
+      'a date picker': pixel_art_date_picker.SetDueDate.new,
+      'a date range picker': pixel_art_date_range_picker.BookDates.new,
+      'a date and time picker': pixel_art_date_time_picker.ScheduleCall.new,
+      'a split button': pixel_art_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'polariscope': (
+    polariscope.wrapLook,
+    {
+      'a select': polariscope_select.ChoosePaper.new,
+      'a date picker': polariscope_date_picker.SetDueDate.new,
+      'a date range picker': polariscope_date_range_picker.BookDates.new,
+      'a date and time picker': polariscope_date_time_picker.ScheduleCall.new,
+      'a split button': polariscope_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'retro_desktop': (
+    retro_desktop.wrapLook,
+    {
+      'a select': retro_desktop_select.ChoosePaper.new,
+      'a split button': retro_desktop_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'sketch': (
+    sketch.wrapLook,
+    {
+      'a select': sketch_select.ChoosePaper.new,
+      'a date picker': sketch_date_picker.SetDueDate.new,
+      'a date range picker': sketch_date_range_picker.BookDates.new,
+      'a date and time picker': sketch_date_time_picker.ScheduleCall.new,
+      'a split button': sketch_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'spectrum': (
+    spectrum.wrapLook,
+    {
+      'a select': spectrum_select.ChoosePaper.new,
+      'a date picker': spectrum_date_picker.SetDueDate.new,
+      'a date range picker': spectrum_date_range_picker.BookDates.new,
+      'a date and time picker': spectrum_date_time_picker.ScheduleCall.new,
+      'a split button': spectrum_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'streamline': (
+    streamline.wrapLook,
+    {
+      'a select': streamline_select.ChoosePaper.new,
+      'a date picker': streamline_date_picker.SetDueDate.new,
+      'a date range picker': streamline_date_range_picker.BookDates.new,
+      'a date and time picker': streamline_date_time_picker.ScheduleCall.new,
+      'a split button': streamline_split_button.SaveOptions.new,
+      'a toolbar': streamline_toolbar.FormatNote.new,
+    },
+    {'a toolbar'},
+    {},
+  ),
+  'studio': (
+    studio.wrapLook,
+    {
+      'a select': studio_select.ChoosePaper.new,
+      'a date picker': studio_date_picker.SetDueDate.new,
+      'a date range picker': studio_date_range_picker.BookDates.new,
+      'a date and time picker': studio_date_time_picker.ScheduleCall.new,
+      'a split button': studio_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'terminal': (
+    terminal.wrapLook,
+    {
+      'a select': terminal_select.ChoosePaper.new,
+      'a date picker': terminal_date_picker.SetDueDate.new,
+      'a date range picker': terminal_date_range_picker.BookDates.new,
+      'a date and time picker': terminal_date_time_picker.ScheduleCall.new,
+      'a split button': terminal_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+  'weui': (
+    weui.wrapLook,
+    {
+      'a select': weui_select.ChoosePaper.new,
+      'a date picker': weui_date_picker.SetDueDate.new,
+      'a date range picker': weui_date_range_picker.BookDates.new,
+      'a date and time picker': weui_date_time_picker.ScheduleCall.new,
+      'a split button': weui_split_button.SaveOptions.new,
+    },
+    {},
+    {},
+  ),
+};
+
+void main() {
+  for (final MapEntry(key: look, value: (wrap, parts, onPhones, inWindows))
+      in _looks.entries) {
+    group(look, () {
+      testOpenAndClosed(
+        app: (home) => wrap(
+          Brightness.light,
+          null,
+          null,
+          GlobalKey<NavigatorState>(),
+          (context, child) => child!,
+          home,
+        ),
+        parts: parts,
+        onlyOnPhones: onPhones,
+        onlyInWindows: inWindows,
+      );
+    });
+  }
+}

@@ -20,6 +20,7 @@
 
 ### Fixed
 
+- A screen reader says whether the calendar of a `LacquerDateTimePicker` is open, on the button that opens it.
 - With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that
   in a `LacquerTextField` does. It was 2 px further in.
 - With a mouse the options in the lists of `LacquerSelect`, `LacquerCombobox` and `LacquerTagInput` start where the text

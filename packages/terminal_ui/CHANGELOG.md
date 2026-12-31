@@ -17,6 +17,7 @@
 
 ### Fixed
 
+- A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
 - The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.
   They were a cell further in.
 - Right to left, what is written in a `TermTextField` starts in the same column as its label and as the text in a

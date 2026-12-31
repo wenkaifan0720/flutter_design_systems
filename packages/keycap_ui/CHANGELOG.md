@@ -22,6 +22,7 @@
 
 ### Fixed
 
+- A screen reader says whether the calendar of a `KeycapDateTimePicker` is open, on the button that opens it.
 - With a mouse the text in an empty `KeycapTagInput` starts where that in a `KeycapTextField` does. It was 2 px
   further in.
 - The options in the list of a `KeycapSelect` start where the text on its key does. They were up to 2 px beside it.

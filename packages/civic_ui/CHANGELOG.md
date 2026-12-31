@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- A screen reader says whether the calendar of a `CivicDateRangePicker` or a `CivicDateTimePicker` is open, on the
+  button that opens it.
 - A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
 - In a theme with another border width the text in a `CivicSelect` starts where that in a `CivicTextField` does.
 - The options in the lists of `CivicSelect`, `CivicCombobox` and `CivicMultiSelect` start where the text in the field

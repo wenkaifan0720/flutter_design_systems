@@ -258,6 +258,7 @@ const List<Type> rawTypes = [
   RawOpenChangeReason,
   RawOpenChangeRequest,
   RawOpenChangeRequestCallback,
+  RawOpener,
   RawOptionBuilder,
   RawOptionSearch,
   RawOptionsSurfaceBuilder,

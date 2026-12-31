@@ -21,6 +21,8 @@
 
 ### Fixed
 
+- A screen reader says whether the calendar of a `Fluent2DateTimePicker` or the menu with the other buttons of a
+  `Fluent2Toolbar` is open, on the button that opens it.
 - A button or a row with a `Fluent2ProgressBar` in it is a button for a screen reader. It was a progress bar.
 - The text in a `Fluent2InputGroup` starts where that in a `Fluent2TextField` does. It was 2 px further out. In a
   theme with another `spacing` so does the text in a `Fluent2Select`, a `Fluent2Combobox` and a `Fluent2MultiSelect`.

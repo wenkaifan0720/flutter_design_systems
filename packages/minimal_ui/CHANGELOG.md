@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- A screen reader says whether a `MinimalSelect`, a `MinimalDatePicker`, a `MinimalDateRangePicker`, a
+  `MinimalTimePicker` or the calendar of a `MinimalDateTimePicker` is open.
 - The text in a `MinimalInputGroup`, in an empty `MinimalMultiSelect` and in the open list of a `MinimalMultiSelect`
   starts where that in a `MinimalTextField` does. It was up to 4 px further in.
 - An icon at the start of a `MinimalInputGroup` is 16 px, as in a `MinimalTextField`, unless you give it a size, and the

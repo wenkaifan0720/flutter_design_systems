@@ -19,6 +19,19 @@ List<Rect> controlsOn(WidgetTester tester) {
   return [...expands, ...others];
 }
 
+/// The controls that say whether what they open is open, with what each says.
+Map<Rect, bool> opensOn(WidgetTester tester) {
+  final opens = <Rect, bool>{};
+  _visit(tester, (node, data, rect) {
+    final expanded = data.flagsCollection.isExpanded;
+    if (expanded == Tristate.none || !data.hasAction(SemanticsAction.tap)) {
+      return;
+    }
+    opens[rect] = expanded == Tristate.isTrue;
+  });
+  return opens;
+}
+
 /// The middle of the first text field on the screen.
 Offset fieldOn(WidgetTester tester) {
   Offset? middle;

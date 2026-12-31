@@ -19,6 +19,8 @@
 
 ### Fixed
 
+- A screen reader says whether a `CyberdeckSelect`, a `CyberdeckDatePicker`, a `CyberdeckDateRangePicker` or the
+  calendar of a `CyberdeckDateTimePicker` is open.
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as
   high as the line of text, 22 px.
 - With a mouse the text in a `CyberdeckInputGroup`, a `CyberdeckSelect` and the pickers for a date, a range and a date
