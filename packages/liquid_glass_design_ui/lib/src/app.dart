@@ -842,9 +842,7 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
       _Pull.of(_scroll) != null ||
       // iOS's page gives however short it is.
-      position.axis == Axis.vertical &&
-          _scroll != null &&
-          _pages[_scroll] != null ||
+      position.axis == Axis.vertical && _markOn(_pages, _scroll) != null ||
       super.shouldAcceptUserOffset(position);
 
   @override
@@ -868,10 +866,8 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
     final toStart = offset > 0,
         step = offset.abs(),
         sign = offset.sign,
-        d = _length(position),
-        scroll = _scroll;
-    final large =
-        largeTitle || (scroll != null && _largeTitles[scroll] != null);
+        d = _length(position);
+    final large = largeTitle || _markOn(_largeTitles, _scroll) != null;
     final ahead = toStart
         ? position.minScrollExtent - position.pixels
         : position.pixels - position.maxScrollExtent;
@@ -933,7 +929,7 @@ bool bringsOut(ScrollPosition position) {
 // the part is out.
 abstract final class _Pull {
   static ComesOut? of(ScrollController? scroll) {
-    final part = scroll == null ? null : _comesOut[scroll];
+    final part = _markOn(_comesOut, scroll);
     return part != null && part.pulls ? part : null;
   }
 
@@ -1059,6 +1055,32 @@ class _PullPhysics extends ScrollPhysics {
 // The controllers of what scrolls as a page, and of those a large title rides on, each with how many parts mark it.
 final _pages = Expando<int>('pages'),
     _largeTitles = Expando<int>('large titles');
+
+// The controllers of bars that found their lists by themselves, each by the list's own controller.
+final _standsFor = Expando<ScrollController>('stands for');
+
+/// Says that a bar follows [list] with [found], a controller of its own, or no longer: what is marked on [found] then holds for the list. Not
+/// exported.
+void standsForList(ScrollPosition list, ScrollController? found) {
+  for (ScrollPhysics? p = list.physics; p != null; p = p.parent) {
+    final own = switch (p) {
+      GlassBouncingScrollPhysics() => p._scroll,
+      _PullPhysics() => p._scroll,
+      _ => null,
+    };
+    if (own != null) {
+      _standsFor[own] = found;
+      return;
+    }
+  }
+}
+
+// What [marks] has for the list of [scroll].
+T? _markOn<T extends Object>(Expando<T> marks, ScrollController? scroll) {
+  if (scroll == null) return null;
+  final found = _standsFor[scroll];
+  return marks[scroll] ?? (found == null ? null : marks[found]);
+}
 
 void _count(Expando<int> marks, ScrollController controller, bool on) {
   final n = (marks[controller] ?? 0) + (on ? 1 : -1);

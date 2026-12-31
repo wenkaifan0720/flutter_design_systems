@@ -86,6 +86,11 @@
   meanwhile, as on the search field of a title.
 - **The calendar and the wheels of a compact `GlassDatePicker` open and close as Apple's**: they fold out of the middle of their capsule and
   back into it, their foot cutting them off, and closing takes a third of a second instead of a sixth.
+- **A search under the title of a bar in a `GlassBarRoom` goes in as the page is scrolled, also without a `controller`**, and under a large title
+  it is hidden until the page is pulled down. Without a controller it was always there; `searchStays: true` keeps it so.
+- **In a `GlassBarRoom` the bar finds the page's list by itself**, so `GlassNavigationBar.controller` can stay away: the soft edge comes as the
+  page goes under the bar, a large title goes up with it, the bar hides, and a tap on the status bar takes the list to its top. Without a
+  controller the edge was there from the start, and nothing followed the page.
 
 ## 1.2.0
 
