@@ -22,7 +22,7 @@
 //                                   those the narrowest. Run all four by hand before a release of the site.
 //   --out report.json               every example with what was measured and how long it took
 import fs from 'node:fs';
-import {buildOf, errorsOf, examplesOf, lookData, manifests, start} from './browser_check.mjs';
+import {buildOf, errorsOf, examplesOf, lookData, manifests, PATIENCE_MS, start} from './browser_check.mjs';
 
 const {args, asked, base, browser, each, end, fault, looks} = await start({
   widths: {type: 'string', default: 'one'},
@@ -45,7 +45,7 @@ const ROOMY = 900;
 const LOAD_MS = 60000;
 // An example has settled when no file is on its way and it has kept its size this long.
 const STILL_MS = 250;
-// A part has opened when it shows itself within this time: a hover card or a tooltip waits 700 ms.
+// A part that shows nothing after this time is tried another way, if there is one: a hover card or a tooltip waits 700 ms.
 const OPEN_MS = 1500;
 // What a resting finger opens takes longer.
 const HOLD_MS = 4000;
@@ -156,7 +156,9 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
     if (anew || at.opened) {
       at.opened = null;
       await move(`/${look}/none`);
-      await tab.waitForFunction(() => !document.querySelector('[flt-semantics-identifier^="specimen-"]'), null, {timeout: LOAD_MS});
+      // An open dialog hides its example, too: gone it is once the empty page is there.
+      await tab.waitForFunction(() => document.querySelector('flutter-view').textContent.includes('Example not found') ||
+        document.querySelector('flutter-view [aria-label*="Example not found"]'), null, {timeout: LOAD_MS});
     }
     await move(url.split('#')[1]);
   }
@@ -318,9 +320,15 @@ async function open(at, item, width, height, top) {
     one.bottom > trigger.around.bottom + 2 || one.right > trigger.around.right + 2;
   const before = await screenNodes(tab);
   const news = async () => added(before, await screenNodes(tab));
-  // Whether something opens within [ms].
+  // Whether something opens within [ms], and within forty frames: a slow computer takes seconds to draw them.
   const opens = async (ms = OPEN_MS) => {
-    for (const until = Date.now() + ms; Date.now() < until; await tab.waitForTimeout(80)) if ((await news()).some(beyond)) return true;
+    let drawn = false;
+    tab.evaluate(() => new Promise(done => {
+      let left = 40;
+      const next = () => left-- ? requestAnimationFrame(next) : done();
+      next();
+    })).catch(() => {}).then(() => { drawn = true; });
+    for (const until = Date.now() + ms; Date.now() < until || !drawn; await tab.waitForTimeout(80)) if ((await news()).some(beyond)) return true;
     return false;
   };
   at.opened = item.page;
@@ -345,7 +353,12 @@ async function open(at, item, width, height, top) {
   if (!there && trigger.field) {
     if (item.openText) await tab.keyboard.type(item.openText);
     else await tab.keyboard.press('ArrowDown');
-    await opens();
+    there = await opens();
+    await look();
+  }
+  // In its tightest window it has to open, however long that takes.
+  for (const until = Date.now() + PATIENCE_MS; item.tightest && !there && !past && Date.now() < until;) {
+    there = await opens();
     await look();
   }
   const opened = await news();
