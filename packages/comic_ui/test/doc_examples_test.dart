@@ -2014,3 +2014,11 @@ void main() {
     ),
   );
 }
+
+/// An app's own words for one text, the others in the user's language.
+class AppTexts extends ComicLocalizationsEn {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get tryAgain => 'Once more';
+}

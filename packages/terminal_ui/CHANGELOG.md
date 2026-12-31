@@ -5,6 +5,10 @@
 - A finger or a mouse can push the block of a `TermSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
 - `TermSpring` has `follows`, for something under a finger: it is at its target at once.
+- An app can say one text of Terminal in other words and keep all others in the user's language. Extend
+  `DefaultTermLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -42,6 +46,8 @@
   a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says whether a `TermMenu` or a `TermPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
+- In another language than English, Arabic and German, a screen reader says "page 4" for a page's button. It said only
+  the number.
 
 ## 5.12.0
 
@@ -745,4 +751,3 @@ Run `dart fix --apply` first: it makes the renames below. Then:
 - First release; `TermThemeData.from(palette, accentSlot:, accent:)` holds the accent to 4.5:1 (`termReadable` pulls
   a colour until it does); `TermThemeData` with night, paper and monochrome presets, `copyWith`, `lerp` and value
   equality; tap floors on the lattice; open lists by the keys.
-

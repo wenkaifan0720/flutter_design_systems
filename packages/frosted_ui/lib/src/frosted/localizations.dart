@@ -10,23 +10,30 @@ import 'package:ui_core/ui_core.dart';
 import 'internal/texts.dart';
 
 /// The texts of Frosted's components, as Material's `MaterialLocalizations`.
-///
 /// They are in the 30 languages of `RawWidgetsLocalizations`, which has the
-/// common ones, such as Done, Back or the name of a month. For another text or
-/// another language make a subclass, and a delegate that loads it.
+/// common ones, such as Done, Back or the name of a month.
+///
+/// To change some of them and keep the others in the user's language, extend
+/// [FrostedLocalizationsEn] with [FrostedLocalizationsEn.forLocale]. Load your
+/// class with a `LocalizationsDelegate<FrostedLocalizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(
-///   localizationsDelegates: const [
-///     FrostedLocalizations.delegate,
-///     RawWidgetsLocalizations.delegate,
-///   ],
-///   home: home,
-/// )
+/// class AppTexts extends FrostedLocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get tryAgain => 'Once more';
+/// }
 /// ```
 abstract class FrostedLocalizations {
   /// For subclasses.
-  const FrostedLocalizations();
+  const FrostedLocalizations() : _translated = null;
+
+  const FrostedLocalizations._(this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final FrostedLocalizations? _translated;
 
   /// The texts at [context]: those of your app, or else Frosted's own in the
   /// reader's language.
@@ -42,6 +49,18 @@ abstract class FrostedLocalizations {
     return own.isEnglish
         ? const FrostedLocalizationsEn()
         : _FrostedLocalizationsShared(RawWidgetsLocalizations.of(context), own);
+  }
+
+  /// Frosted's own texts for [locale], the same that [of] gives without a
+  /// delegate.
+  static FrostedLocalizations forLocale(Locale locale) {
+    final own = RawTranslations.forLocale(locale, frostedTexts);
+    return own.isEnglish
+        ? const FrostedLocalizationsEn()
+        : _FrostedLocalizationsShared(
+            RawWidgetsLocalizations.forLocale(locale),
+            own,
+          );
   }
 
   /// Loads Frosted's texts for every language. Install it beside
@@ -168,7 +187,8 @@ abstract class FrostedLocalizations {
   String get remove;
 
   /// The button that removes the file called [name].
-  String removeFile(String name) => '$remove $name';
+  String removeFile(String name) =>
+      _translated?.removeFile(name) ?? '$remove $name';
 
   /// The value of a rating.
   String rating(num value, int max);
@@ -279,7 +299,8 @@ abstract class FrostedLocalizations {
 
   /// An avatar group for a screen reader: the [names] that it shows and how
   /// many [more] there are, as in "Ana, Kai and 3 more".
-  String namesAndMore(String names, int more) => '$names and $more more';
+  String namesAndMore(String names, int more) =>
+      _translated?.namesAndMore(names, more) ?? '$names and $more more';
 }
 
 /// The English texts.
@@ -287,150 +308,161 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   /// The English texts.
   const FrostedLocalizationsEn();
 
-  @override
-  String get done => 'Done';
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  FrostedLocalizationsEn.forLocale(Locale locale)
+    : super._(FrostedLocalizations.forLocale(locale));
 
   @override
-  String get tryAgain => 'Try again';
+  String get done => _translated?.done ?? 'Done';
 
   @override
-  String get sections => 'Sections';
+  String get tryAgain => _translated?.tryAgain ?? 'Try again';
 
   @override
-  String get profileAndSettings => 'Profile and settings';
+  String get sections => _translated?.sections ?? 'Sections';
 
   @override
-  String get notifications => 'Notifications';
+  String get profileAndSettings =>
+      _translated?.profileAndSettings ?? 'Profile and settings';
 
   @override
-  String get send => 'Send';
+  String get notifications => _translated?.notifications ?? 'Notifications';
 
   @override
-  String get stop => 'Stop';
+  String get send => _translated?.send ?? 'Send';
 
   @override
-  String get dictate => 'Dictate';
+  String get stop => _translated?.stop ?? 'Stop';
 
   @override
-  String get attach => 'Attach';
+  String get dictate => _translated?.dictate ?? 'Dictate';
 
   @override
-  String get message => 'Message';
+  String get attach => _translated?.attach ?? 'Attach';
 
   @override
-  String get askAnything => 'Ask anything';
+  String get message => _translated?.message ?? 'Message';
 
   @override
-  String get filters => 'Filters';
+  String get askAnything => _translated?.askAnything ?? 'Ask anything';
 
   @override
-  String get month => 'Month';
+  String get filters => _translated?.filters ?? 'Filters';
 
   @override
-  String get quickActions => 'Quick actions';
+  String get month => _translated?.month ?? 'Month';
 
   @override
-  String get icon => 'Icon';
+  String get quickActions => _translated?.quickActions ?? 'Quick actions';
 
   @override
-  String get balance => 'Balance';
+  String get icon => _translated?.icon ?? 'Icon';
 
   @override
-  String get name => 'Name';
+  String get balance => _translated?.balance ?? 'Balance';
 
   @override
-  String get moneyIn => 'Money in';
+  String get name => _translated?.name ?? 'Name';
 
   @override
-  String get spent => 'Spent';
+  String get moneyIn => _translated?.moneyIn ?? 'Money in';
 
   @override
-  String get kept => 'Kept';
+  String get spent => _translated?.spent ?? 'Spent';
 
   @override
-  String get unread => 'Unread';
+  String get kept => _translated?.kept ?? 'Kept';
 
   @override
-  String get selectAll => 'Select all';
+  String get unread => _translated?.unread ?? 'Unread';
 
   @override
-  String lower(String what) => 'Lower $what';
+  String get selectAll => _translated?.selectAll ?? 'Select all';
 
   @override
-  String raise(String what) => 'Raise $what';
+  String lower(String what) => _translated?.lower(what) ?? 'Lower $what';
+
+  @override
+  String raise(String what) => _translated?.raise(what) ?? 'Raise $what';
 
   @override
   String unreadNotifications(int count) =>
-      count > 0 ? 'Notifications, $count unread' : 'Notifications';
+      _translated?.unreadNotifications(count) ??
+      (count > 0 ? 'Notifications, $count unread' : 'Notifications');
 
   @override
-  String get working => 'Working…';
+  String get working => _translated?.working ?? 'Working…';
 
   @override
-  String backTo(String place) => 'Back to $place';
+  String backTo(String place) => _translated?.backTo(place) ?? 'Back to $place';
 
   @override
-  String get overBudget => 'Over budget';
+  String get overBudget => _translated?.overBudget ?? 'Over budget';
 
   @override
-  String partOf(String part, String whole) => '$part of $whole';
+  String partOf(String part, String whole) =>
+      _translated?.partOf(part, whole) ?? '$part of $whole';
 
   @override
-  String get dayComplete => 'kept';
+  String get dayComplete => _translated?.dayComplete ?? 'kept';
 
   @override
-  String get dayMissed => 'missed';
+  String get dayMissed => _translated?.dayMissed ?? 'missed';
 
   @override
-  String get dayCurrent => 'today';
+  String get dayCurrent => _translated?.dayCurrent ?? 'today';
 
   @override
-  String get dayUpcoming => 'to come';
+  String get dayUpcoming => _translated?.dayUpcoming ?? 'to come';
 
   @override
-  String get previous => 'Previous';
+  String get previous => _translated?.previous ?? 'Previous';
 
   @override
-  String get next => 'Next';
+  String get next => _translated?.next ?? 'Next';
 
   @override
-  String page(int page, int count) => 'Page $page of $count';
+  String page(int page, int count) =>
+      _translated?.page(page, count) ?? 'Page $page of $count';
 
   @override
-  String step(int step, int count) => 'Step $step of $count';
+  String step(int step, int count) =>
+      _translated?.step(step, count) ?? 'Step $step of $count';
 
   @override
-  String get remove => 'Remove';
+  String get remove => _translated?.remove ?? 'Remove';
 
   @override
-  String rating(num value, int max) => '$value of $max';
+  String rating(num value, int max) =>
+      _translated?.rating(value, max) ?? '$value of $max';
 
   @override
-  String get chooseFile => 'Choose a file';
+  String get chooseFile => _translated?.chooseFile ?? 'Choose a file';
 
   @override
-  String get dropFile => 'or drop it here';
+  String get dropFile => _translated?.dropFile ?? 'or drop it here';
 
   @override
-  String get selectDate => 'Select a date';
+  String get selectDate => _translated?.selectDate ?? 'Select a date';
 
   @override
-  String get selectTime => 'Select a time';
+  String get selectTime => _translated?.selectTime ?? 'Select a time';
 
   @override
-  String get select => 'Select';
+  String get select => _translated?.select ?? 'Select';
 
   @override
-  String get hour => 'Hour';
+  String get hour => _translated?.hour ?? 'Hour';
 
   @override
-  String get minute => 'Minute';
+  String get minute => _translated?.minute ?? 'Minute';
 
   @override
-  String get am => 'AM';
+  String get am => _translated?.am ?? 'AM';
 
   @override
-  String get pm => 'PM';
+  String get pm => _translated?.pm ?? 'PM';
 
   @override
   bool get alwaysUse24HourFormat => false;
@@ -461,14 +493,17 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
   ];
 
   @override
-  String monthName(int month) => _months[month - 1];
+  String monthName(int month) =>
+      _translated?.monthName(month) ?? _months[month - 1];
 
   @override
   String fullDate(DateTime date) =>
+      _translated?.fullDate(date) ??
       '${_days[date.weekday - 1]}, ${monthName(date.month)} ${date.day}, ${date.year}';
 
   @override
   String shortDate(DateTime date) =>
+      _translated?.shortDate(date) ??
       '${monthName(date.month).substring(0, 3)} ${date.day}, ${date.year}';
 
   @override
@@ -478,58 +513,70 @@ class FrostedLocalizationsEn extends FrostedLocalizations {
     required String last,
     required String high,
     required String low,
-  }) => '$name: $first to $last, high $high, low $low';
+  }) =>
+      _translated?.seriesSummary(
+        name: name,
+        first: first,
+        last: last,
+        high: high,
+        low: low,
+      ) ??
+      '$name: $first to $last, high $high, low $low';
 
   @override
-  String get noData => 'No data';
+  String get noData => _translated?.noData ?? 'No data';
 
   @override
-  String sliceShare(String name, int percent) => '$name, $percent%';
+  String sliceShare(String name, int percent) =>
+      _translated?.sliceShare(name, percent) ?? '$name, $percent%';
 
   @override
-  String get oneTimeCode => 'One-time code';
+  String get oneTimeCode => _translated?.oneTimeCode ?? 'One-time code';
 
   @override
-  String get searchCommands => 'Type a command or search';
+  String get searchCommands =>
+      _translated?.searchCommands ?? 'Type a command or search';
 
   @override
-  String get play => 'Play';
+  String get play => _translated?.play ?? 'Play';
 
   @override
-  String get pause => 'Pause';
+  String get pause => _translated?.pause ?? 'Pause';
 
   @override
-  String get reorder => 'Reorder';
+  String get reorder => _translated?.reorder ?? 'Reorder';
 
   @override
-  String get moveUp => 'Move up';
+  String get moveUp => _translated?.moveUp ?? 'Move up';
 
   @override
-  String get moveDown => 'Move down';
+  String get moveDown => _translated?.moveDown ?? 'Move down';
 
   @override
-  String get resize => 'Resize';
+  String get resize => _translated?.resize ?? 'Resize';
 
   @override
-  String get hue => 'Hue';
+  String get hue => _translated?.hue ?? 'Hue';
 
   @override
-  String get opacity => 'Opacity';
+  String get opacity => _translated?.opacity ?? 'Opacity';
 
   @override
-  String get hex => 'Hex';
+  String get hex => _translated?.hex ?? 'Hex';
 
   @override
-  String get selectRow => 'Select row';
+  String get selectRow => _translated?.selectRow ?? 'Select row';
 
   @override
-  String get pullToRefresh => 'Pull to refresh';
+  String get pullToRefresh => _translated?.pullToRefresh ?? 'Pull to refresh';
 
   @override
-  String get releaseToRefresh => 'Release to refresh';
+  String get releaseToRefresh =>
+      _translated?.releaseToRefresh ?? 'Release to refresh';
 
   @override
   String time(int hour, int minute) {
+    if (_translated case final words?) return words.time(hour, minute);
     final mm = minute.toString().padLeft(2, '0');
     if (alwaysUse24HourFormat) return '${hour.toString().padLeft(2, '0')}:$mm';
     final h = hour % 12 == 0 ? 12 : hour % 12;
@@ -718,7 +765,7 @@ class _FrostedLocalizationsShared extends FrostedLocalizationsEn {
   String get working => _shared.loadingLabel;
 
   @override
-  String backTo(String place) => _shared.backButtonTooltip;
+  String backTo(String place) => _shared.backToLabel(place);
 
   @override
   String get dayCurrent => _shared.currentDateLabel;

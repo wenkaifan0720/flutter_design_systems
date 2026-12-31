@@ -4,6 +4,10 @@
 
 - A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
+- An app can say one text of Comic in other words and keep all others in the user's language. Extend
+  `ComicLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 
@@ -53,6 +57,8 @@
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says whether a `ComicMenuAnchor` or a `ComicPopover` is open, on the button that opens it.
+- In another language than English, a screen reader says what a star of a `ComicRating` does, as "Mit 3 von 5 bewerten".
+  It said the same as for the rating, "3 von 5".
 
 ## 5.12.0
 

@@ -30,6 +30,20 @@ void main() {
     translated: {'_StudioLocalizationsShared'},
   );
 
+  testOneTextChanged<StudioLocalizations>(
+    source: 'lib/src/studio/words.dart',
+    english: {'StudioLocalizations', 'DefaultStudioLocalizations'},
+    translated: {'_StudioLocalizationsShared'},
+    app: _AppTexts.new,
+    of: StudioLocalizations.of,
+    texts: {
+      'dataTableEmptyLabel': (t) => t.dataTableEmptyLabel,
+      'cancelLabel': (t) => t.cancelLabel,
+      'rowCount': (t) => t.rowCount(3),
+      'stepOf': (t) => t.stepOf(2, 4),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.rowCount(3), '3 Zeilen');
@@ -38,4 +52,12 @@ void main() {
     expect(words.rowCount(1), '1 row');
     expect(words.stepperDecreaseLabel, 'Fewer');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends DefaultStudioLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get dataTableEmptyLabel => 'No files yet';
 }

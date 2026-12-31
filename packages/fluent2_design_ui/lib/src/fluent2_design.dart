@@ -148,7 +148,8 @@ export 'package:ui_core/ui_core.dart' show RawNamedPalette;
 export 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;
 export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 export 'package:ui_core/ui_core.dart' show RawTextField;
-export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+export 'package:ui_core/ui_core.dart'
+    show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 export 'package:ui_core/ui_core.dart'
     show SwipeBackPageTransitionsBuilder, rawSwipeBack;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;

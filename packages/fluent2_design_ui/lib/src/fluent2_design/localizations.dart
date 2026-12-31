@@ -6,18 +6,30 @@ import 'package:ui_core/ui_core.dart';
 
 import 'internal/texts.dart';
 
-/// The texts of the components, such as "Try again" and "Page 4 of 12".
+/// The texts of the components, such as "Try again" and "Page 4 of 12", in the
+/// 30 languages of [RawWidgetsLocalizations].
 ///
-/// They are in the 30 languages of [RawWidgetsLocalizations]. For another text
-/// or another language, extend [Fluent2LocalizationsEn] and add a delegate that
-/// loads your class, before [delegate].
+/// To change some of them and keep the others in the user's language, extend
+/// [Fluent2LocalizationsEn] with [Fluent2LocalizationsEn.forLocale]. Load your
+/// class with a `LocalizationsDelegate<Fluent2Localizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(localizationsDelegates: const [Fluent2Localizations.delegate], home: home)
+/// class AppTexts extends Fluent2LocalizationsEn {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get typeAMessage => 'Write to the team';
+/// }
 /// ```
 abstract class Fluent2Localizations {
   /// For subclasses.
-  const Fluent2Localizations();
+  const Fluent2Localizations() : _translated = null;
+
+  const Fluent2Localizations._(this._translated);
+
+  // The texts in another language, for a subclass that changes some of them.
+  final Fluent2Localizations? _translated;
 
   /// The texts in the language at [context].
   static Fluent2Localizations of(BuildContext context) {
@@ -28,12 +40,25 @@ abstract class Fluent2Localizations {
     if (words != null && !identical(words, const Fluent2LocalizationsEn())) {
       return words;
     }
-    final shared = RawWidgetsLocalizations.of(context);
-    final own = RawTranslations.of(context, fluent2Texts);
-    return own.isEnglish
-        ? Fluent2LocalizationsEn._time(shared)
-        : _Fluent2LocalizationsShared(shared, own);
+    return _in(
+      RawWidgetsLocalizations.of(context),
+      RawTranslations.of(context, fluent2Texts),
+    );
   }
+
+  /// Fluent 2's own texts for [locale], the same that [of] gives without a
+  /// delegate.
+  static Fluent2Localizations forLocale(Locale locale) => _in(
+    RawWidgetsLocalizations.forLocale(locale),
+    RawTranslations.forLocale(locale, fluent2Texts),
+  );
+
+  static Fluent2Localizations _in(
+    RawWidgetsLocalizations shared,
+    RawTranslations own,
+  ) => own.isEnglish
+      ? Fluent2LocalizationsEn._time(shared)
+      : _Fluent2LocalizationsShared(shared, own);
 
   /// Loads the texts that come with the package. [Fluent2App] already has it;
   /// in another app, add it to the `localizationsDelegates`.
@@ -328,10 +353,12 @@ abstract class Fluent2Localizations {
 
   /// A short date, such as "Mar 4, 2026".
   String shortDate(DateTime date) =>
+      _translated?.shortDate(date) ??
       '${monthsShort[date.month - 1]} ${date.day}, ${date.year}';
 
   /// A full date, such as "March 4, 2026".
   String fullDate(DateTime date) =>
+      _translated?.fullDate(date) ??
       '${months[date.month - 1]} ${date.day}, ${date.year}';
 
   /// A month with its year, such as "March 2026".
@@ -343,30 +370,37 @@ abstract class Fluent2Localizations {
   // plural form from it.
 
   /// "Rated [value] out of [max]", for a rating that is only shown.
-  String ratedOutOf(String value, int max) => 'Rated $value out of $max';
+  String ratedOutOf(String value, int max) =>
+      _translated?.ratedOutOf(value, max) ?? 'Rated $value out of $max';
 
   /// How many ratings there are, such as "1,204 ratings". [counted] is [count]
   /// as a text.
   String ratingsCount(int count, String counted) =>
-      count == 1 ? '$counted rating' : '$counted ratings';
+      _translated?.ratingsCount(count, counted) ??
+      (count == 1 ? '$counted rating' : '$counted ratings');
 
   /// "[value] of [max]", for a rating the user sets.
-  String ratingValue(String value, int max) => '$value of $max';
+  String ratingValue(String value, int max) =>
+      _translated?.ratingValue(value, max) ?? '$value of $max';
 
   /// "[names] and [more] more", for a group of avatars.
-  String namesAndMore(String names, int more) => '$names and $more more';
+  String namesAndMore(String names, int more) =>
+      _translated?.namesAndMore(names, more) ?? '$names and $more more';
 
   /// "[day], marked", for a day of a calendar with a dot.
-  String markedDay(String day) => '$day, marked';
+  String markedDay(String day) => _translated?.markedDay(day) ?? '$day, marked';
 
   /// "from [from] to [to]", for the first and the last value of a chart.
-  String fromTo(String from, String to) => 'from $from to $to';
+  String fromTo(String from, String to) =>
+      _translated?.fromTo(from, to) ?? 'from $from to $to';
 
   /// "[label], required", for a form field.
-  String requiredLabel(String label) => '$label, required';
+  String requiredLabel(String label) =>
+      _translated?.requiredLabel(label) ?? '$label, required';
 
   /// "[label], remove", for a tag.
-  String removeLabel(String label) => '$label, remove';
+  String removeLabel(String label) =>
+      _translated?.removeLabel(label) ?? '$label, remove';
 }
 
 /// The English texts. Extend this class to change some of them or to translate
@@ -382,80 +416,96 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   const Fluent2LocalizationsEn._time(RawWidgetsLocalizations shared)
     : _shared = shared;
 
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  Fluent2LocalizationsEn.forLocale(Locale locale)
+    : _shared = RawWidgetsLocalizations.forLocale(locale),
+      super._(Fluent2Localizations.forLocale(locale));
+
   /// Where the times and dates come from; English when null.
   final RawWidgetsLocalizations? _shared;
 
   @override
-  String backTo(String where) => 'Back to $where';
+  String backTo(String where) => _translated?.backTo(where) ?? 'Back to $where';
   @override
-  String get dismiss => 'Dismiss';
+  String get dismiss => _translated?.dismiss ?? 'Dismiss';
   @override
-  String get tryAgain => 'Try again';
+  String get tryAgain => _translated?.tryAgain ?? 'Try again';
   @override
-  String get send => 'Send';
+  String get send => _translated?.send ?? 'Send';
   @override
-  String get attachFile => 'Attach a file';
+  String get attachFile => _translated?.attachFile ?? 'Attach a file';
   @override
-  String get emoji => 'Emoji';
+  String get emoji => _translated?.emoji ?? 'Emoji';
   @override
-  String moreOptionsFor(String label) => 'More options for $label';
+  String moreOptionsFor(String label) =>
+      _translated?.moreOptionsFor(label) ?? 'More options for $label';
   @override
-  String get opensMenu => 'Opens a menu';
+  String get opensMenu => _translated?.opensMenu ?? 'Opens a menu';
   @override
-  String get opensList => 'Opens a list';
+  String get opensList => _translated?.opensList ?? 'Opens a list';
   @override
-  String get opensCalendar => 'Opens a calendar';
+  String get opensCalendar => _translated?.opensCalendar ?? 'Opens a calendar';
   @override
-  String get opensSearch => 'Opens search';
+  String get opensSearch => _translated?.opensSearch ?? 'Opens search';
   @override
-  String get filters => 'Filters';
+  String get filters => _translated?.filters ?? 'Filters';
   @override
-  String remove(String label) => 'Remove $label';
+  String remove(String label) => _translated?.remove(label) ?? 'Remove $label';
   @override
-  String get removeAction => 'Remove';
+  String get removeAction => _translated?.removeAction ?? 'Remove';
   @override
-  String informationAbout(String label) => 'Information about $label';
+  String informationAbout(String label) =>
+      _translated?.informationAbout(label) ?? 'Information about $label';
   @override
-  String get newItem => 'New';
+  String get newItem => _translated?.newItem ?? 'New';
   @override
-  String get selectAllRows => 'Select all rows';
+  String get selectAllRows => _translated?.selectAllRows ?? 'Select all rows';
   @override
-  String selectRow(String label) => 'Select $label';
+  String selectRow(String label) =>
+      _translated?.selectRow(label) ?? 'Select $label';
   @override
-  String get row => 'row';
+  String get row => _translated?.row ?? 'row';
   @override
-  String sortBy(String column) => 'Sort by $column';
+  String sortBy(String column) =>
+      _translated?.sortBy(column) ?? 'Sort by $column';
   @override
-  String get morePlaces => 'More places';
+  String get morePlaces => _translated?.morePlaces ?? 'More places';
   @override
-  String morePlacesCount(int count) => 'More places, $count';
+  String morePlacesCount(int count) =>
+      _translated?.morePlacesCount(count) ?? 'More places, $count';
   @override
-  String currentPage(String label) => '$label, current page';
+  String currentPage(String label) =>
+      _translated?.currentPage(label) ?? '$label, current page';
   @override
   String stepOf(int step, int steps) {
+    if (_translated case final words?) return words.stepOf(step, steps);
     return 'Step $step of $steps';
   }
 
   @override
-  String get notifications => 'Notifications';
+  String get notifications => _translated?.notifications ?? 'Notifications';
   @override
-  String accountSettings(String name) => '$name, profile and settings';
+  String accountSettings(String name) =>
+      _translated?.accountSettings(name) ?? '$name, profile and settings';
   @override
-  String get profileAndSettings => 'Profile and settings';
+  String get profileAndSettings =>
+      _translated?.profileAndSettings ?? 'Profile and settings';
   @override
-  String pageNumber(int page) => 'Page $page';
+  String pageNumber(int page) => _translated?.pageNumber(page) ?? 'Page $page';
   @override
-  String pageOf(int page, int count) => 'Page $page of $count';
+  String pageOf(int page, int count) =>
+      _translated?.pageOf(page, count) ?? 'Page $page of $count';
   @override
-  String get increase => 'Increase';
+  String get increase => _translated?.increase ?? 'Increase';
   @override
-  String get decrease => 'Decrease';
+  String get decrease => _translated?.decrease ?? 'Decrease';
   @override
-  String get chooseTime => 'Choose a time';
+  String get chooseTime => _translated?.chooseTime ?? 'Choose a time';
   @override
-  String get chooseDate => 'Choose a date';
+  String get chooseDate => _translated?.chooseDate ?? 'Choose a date';
   @override
-  String get chooseDates => 'Choose dates';
+  String get chooseDates => _translated?.chooseDates ?? 'Choose dates';
   @override
   String get hour => _shared?.timePickerHourLabel ?? 'Hour';
   @override
@@ -465,143 +515,155 @@ class Fluent2LocalizationsEn extends Fluent2Localizations {
   @override
   String get pm => _shared?.postMeridiemAbbreviation ?? 'PM';
   @override
-  String get dropFiles => 'Drag files here';
+  String get dropFiles => _translated?.dropFiles ?? 'Drag files here';
   @override
-  String get browseFiles => 'Browse files';
+  String get browseFiles => _translated?.browseFiles ?? 'Browse files';
   @override
-  String removeFile(String name) => 'Remove $name';
+  String removeFile(String name) =>
+      _translated?.removeFile(name) ?? 'Remove $name';
   @override
-  String get hexColor => 'Hex';
+  String get hexColor => _translated?.hexColor ?? 'Hex';
   @override
-  String get previousSlide => 'Previous slide';
+  String get previousSlide => _translated?.previousSlide ?? 'Previous slide';
   @override
-  String get nextSlide => 'Next slide';
+  String get nextSlide => _translated?.nextSlide ?? 'Next slide';
   @override
-  String get reorder => 'Reorder';
+  String get reorder => _translated?.reorder ?? 'Reorder';
   @override
-  String get cut => 'Cut';
+  String get cut => _translated?.cut ?? 'Cut';
   @override
-  String get copy => 'Copy';
+  String get copy => _translated?.copy ?? 'Copy';
   @override
-  String get paste => 'Paste';
+  String get paste => _translated?.paste ?? 'Paste';
   @override
-  String get selectAll => 'Select all';
+  String get selectAll => _translated?.selectAll ?? 'Select all';
   @override
-  String get lookUp => 'Look up';
+  String get lookUp => _translated?.lookUp ?? 'Look up';
   @override
-  String get searchWeb => 'Search the web';
+  String get searchWeb => _translated?.searchWeb ?? 'Search the web';
   @override
-  String get share => 'Share';
+  String get share => _translated?.share ?? 'Share';
   @override
-  String get scanText => 'Scan text';
+  String get scanText => _translated?.scanText ?? 'Scan text';
   @override
-  String get play => 'Play';
+  String get play => _translated?.play ?? 'Play';
   @override
-  String get pause => 'Pause';
+  String get pause => _translated?.pause ?? 'Pause';
   @override
-  String get other => 'Other';
+  String get other => _translated?.other ?? 'Other';
   @override
-  String get menu => 'Menu';
+  String get menu => _translated?.menu ?? 'Menu';
   @override
-  String get popover => 'Popover';
+  String get popover => _translated?.popover ?? 'Popover';
   @override
-  String get selectAnOption => 'Select an option';
+  String get selectAnOption =>
+      _translated?.selectAnOption ?? 'Select an option';
   @override
-  String get selectADate => 'Select a date...';
+  String get selectADate => _translated?.selectADate ?? 'Select a date...';
   @override
-  String get addPeople => 'Add people';
+  String get addPeople => _translated?.addPeople ?? 'Add people';
   @override
-  String get typeAMessage => 'Type a message';
+  String get typeAMessage => _translated?.typeAMessage ?? 'Type a message';
   @override
-  String get message => 'Message';
+  String get message => _translated?.message ?? 'Message';
   @override
-  String get toolbar => 'Toolbar';
+  String get toolbar => _translated?.toolbar ?? 'Toolbar';
   @override
-  String get breadcrumb => 'Breadcrumb';
+  String get breadcrumb => _translated?.breadcrumb ?? 'Breadcrumb';
   @override
-  String get progress => 'Progress';
+  String get progress => _translated?.progress ?? 'Progress';
   @override
-  String get trend => 'Trend';
+  String get trend => _translated?.trend ?? 'Trend';
   @override
-  String get create => 'Create';
+  String get create => _translated?.create ?? 'Create';
   @override
-  String get expandNavigation => 'Expand navigation';
+  String get expandNavigation =>
+      _translated?.expandNavigation ?? 'Expand navigation';
   @override
-  String get collapseNavigation => 'Collapse navigation';
+  String get collapseNavigation =>
+      _translated?.collapseNavigation ?? 'Collapse navigation';
   @override
-  String get gotIt => 'Got it';
+  String get gotIt => _translated?.gotIt ?? 'Got it';
   @override
-  String get teachingTip => 'Teaching tip';
+  String get teachingTip => _translated?.teachingTip ?? 'Teaching tip';
   @override
-  String notificationsUnread(int count) => 'Notifications, $count unread';
+  String notificationsUnread(int count) =>
+      _translated?.notificationsUnread(count) ?? 'Notifications, $count unread';
   @override
-  String get information => 'Information';
+  String get information => _translated?.information ?? 'Information';
   @override
-  String get success => 'Success';
+  String get success => _translated?.success ?? 'Success';
   @override
-  String get warning => 'Warning';
+  String get warning => _translated?.warning ?? 'Warning';
   @override
-  String get error => 'Error';
+  String get error => _translated?.error ?? 'Error';
   @override
-  String get hasEvents => 'Has events';
+  String get hasEvents => _translated?.hasEvents ?? 'Has events';
   @override
-  String get taskNotStarted => 'Not started';
+  String get taskNotStarted => _translated?.taskNotStarted ?? 'Not started';
   @override
-  String get taskInProgress => 'In progress';
+  String get taskInProgress => _translated?.taskInProgress ?? 'In progress';
   @override
-  String get taskDone => 'Done';
+  String get taskDone => _translated?.taskDone ?? 'Done';
   @override
-  String get taskAtRisk => 'At risk';
+  String get taskAtRisk => _translated?.taskAtRisk ?? 'At risk';
   @override
-  String get taskBlocked => 'Blocked';
+  String get taskBlocked => _translated?.taskBlocked ?? 'Blocked';
   @override
-  String get taskCancelled => 'Cancelled';
+  String get taskCancelled => _translated?.taskCancelled ?? 'Cancelled';
   @override
-  String get presenceAvailable => 'available';
+  String get presenceAvailable => _translated?.presenceAvailable ?? 'available';
   @override
-  String get presenceAway => 'away';
+  String get presenceAway => _translated?.presenceAway ?? 'away';
   @override
-  String get presenceBusy => 'busy';
+  String get presenceBusy => _translated?.presenceBusy ?? 'busy';
   @override
-  String get presenceDoNotDisturb => 'do not disturb';
+  String get presenceDoNotDisturb =>
+      _translated?.presenceDoNotDisturb ?? 'do not disturb';
   @override
-  String get presenceOffline => 'offline';
+  String get presenceOffline => _translated?.presenceOffline ?? 'offline';
   @override
-  String get presenceOutOfOffice => 'out of office';
+  String get presenceOutOfOffice =>
+      _translated?.presenceOutOfOffice ?? 'out of office';
   @override
-  String get presenceBlocked => 'blocked';
+  String get presenceBlocked => _translated?.presenceBlocked ?? 'blocked';
   @override
-  String get presenceUnknown => 'status unknown';
+  String get presenceUnknown =>
+      _translated?.presenceUnknown ?? 'status unknown';
   @override
-  List<String> get months => const [
-    'January',
-    'February',
-    'March',
-    'April',
-    'May',
-    'June',
-    'July',
-    'August',
-    'September',
-    'October',
-    'November',
-    'December',
-  ];
+  List<String> get months =>
+      _translated?.months ??
+      const [
+        'January',
+        'February',
+        'March',
+        'April',
+        'May',
+        'June',
+        'July',
+        'August',
+        'September',
+        'October',
+        'November',
+        'December',
+      ];
   @override
-  List<String> get monthsShort => const [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'May',
-    'Jun',
-    'Jul',
-    'Aug',
-    'Sep',
-    'Oct',
-    'Nov',
-    'Dec',
-  ];
+  List<String> get monthsShort =>
+      _translated?.monthsShort ??
+      const [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
   // The calendar words come from ui_core in the app's language, as the
   // calendar's and the date picker's do (their English is the same).
   @override
@@ -829,7 +891,7 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
       _own.text('markedDay', super.markedDay(day), {'day': day});
 
   @override
-  String backTo(String where) => _words.backButtonTooltip;
+  String backTo(String where) => _words.backToLabel(where);
 
   @override
   String get dismiss => _words.modalBarrierDismissLabel;
@@ -860,7 +922,7 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
   String pageOf(int page, int count) => _words.positionLabel(page, count);
 
   @override
-  String pageNumber(int page) => _words.formatDecimal(page);
+  String pageNumber(int page) => _words.pageNumberLabel(page);
 
   @override
   String stepOf(int step, int steps) => _words.tourStepLabel(step, steps);

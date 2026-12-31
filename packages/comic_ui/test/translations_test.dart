@@ -32,13 +32,37 @@ void main() {
     texts: comicTexts,
   );
 
+  testOneTextChanged<ComicLocalizations>(
+    source: 'lib/src/comic/localizations.dart',
+    english: {'ComicLocalizations', 'ComicLocalizationsEn'},
+    translated: {'_ComicLocalizationsShared'},
+    app: _AppTexts.new,
+    of: ComicLocalizations.of,
+    texts: {
+      'tryAgain': (t) => t.tryAgain,
+      'average': (t) => t.average,
+      'removeFile': (t) => t.removeFile('Plan.pdf'),
+      'send': (t) => t.send,
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.average, 'Durchschnitt');
     expect(words.removeFile('Plan.pdf'), 'Plan.pdf entfernen');
     expect(words.rangeFrom('Preis'), 'Preis, Minimum');
+    expect(words.rating(3, 5), '3 von 5');
+    expect(words.rate(3, 5), 'Mit 3 von 5 bewerten');
     words = await _in(tester, const Locale('en'));
     expect(words.average, 'Average');
     expect(words.rangeFrom('Price'), 'Price, from');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends ComicLocalizationsEn {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get tryAgain => 'Once more';
 }

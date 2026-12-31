@@ -154,7 +154,8 @@ void main() {
     final words = _words(tester);
     expect(words.where(_english.hasMatch), isEmpty, reason: '$words');
     expect(find.text('Okt'), findsOne);
-    expect(find.bySemanticsLabel('Okt 1'), findsOne);
+    // The app's months are German's own, so the date has German's order.
+    expect(find.bySemanticsLabel('1. Okt.'), findsOne);
     expect(find.text(_wednesday()), findsOne);
     expect(find.text('1,5 MB'), findsOne);
     semantics.dispose();
@@ -219,7 +220,7 @@ void main() {
     expect(words.selectAll, de.selectAllButtonLabel);
     expect(words.unreadNotifications(0), de.toasterRegionLabel);
     expect(words.working, de.loadingLabel);
-    expect(words.backTo('Konto'), de.backButtonTooltip);
+    expect(words.backTo('Konto'), 'Zurück zu Konto');
     expect(words.dayCurrent, de.currentDateLabel);
     expect(words.previous, de.previousPageTooltip);
     expect(words.next, de.nextPageTooltip);

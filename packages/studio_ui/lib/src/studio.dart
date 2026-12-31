@@ -15,6 +15,7 @@ export 'package:lucide_icons_flutter/lucide_icons.dart' show LucideIcons;
 // ui_core's types a page gives the parts, so that it needs no other import.
 export 'package:ui_core/ui_core.dart'
     show
+        DefaultRawWidgetsLocalizations,
         RawBranchBackBehavior,
         RawCarouselController,
         RawCorner,

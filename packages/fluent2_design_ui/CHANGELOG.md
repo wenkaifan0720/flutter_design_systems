@@ -4,6 +4,10 @@
 
 - A finger or a mouse can push the thumb of a `Fluent2Switch` to the other side. Letting go past the middle turns it,
   and so does a quick push. A tap turns it as before.
+- An app can say one text of Fluent in other words and keep all others in the user's language. Extend
+  `Fluent2LocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -51,6 +55,9 @@
   `Fluent2Toolbar` is open, on the button that opens it.
 - Letters that a widget test types in an open `Fluent2Menu` or `Fluent2Select` spell an entry, however long the list has
   been open. After a second without a frame each letter started over.
+- In another language than English, a back button names the page it goes back to, as "Zurück zu Projekte". It said only
+  "Zurück".
+- In another language than English, a screen reader says "Seite 4" for a page's button. It said only the number.
 
 ## 5.10.0
 

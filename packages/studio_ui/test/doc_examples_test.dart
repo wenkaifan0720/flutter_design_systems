@@ -1587,3 +1587,11 @@ void main() {
     wrap: _app,
   );
 }
+
+/// An app's own words for one text, the others in the user's language.
+class AppTexts extends DefaultStudioLocalizations {
+  AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get dataTableEmptyLabel => 'No files yet';
+}

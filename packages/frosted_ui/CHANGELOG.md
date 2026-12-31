@@ -7,6 +7,10 @@
 - A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
 - `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
+- An app can say one text of Frosted Glass in other words and keep all others in the user's language. Extend
+  `FrostedLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -52,6 +56,10 @@
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says whether a `FrostedPopover` is open, on the button that opens it.
+- In another language than English, a back button names the page it goes back to, as "Zurück zu Konto". It said only
+  "Zurück".
+- In an app with its own class of texts, a short date has the order of the language when the app's month names are the
+  usual ones: "1. Okt." in German. It was "Okt 1".
 
 ## 5.12.0
 

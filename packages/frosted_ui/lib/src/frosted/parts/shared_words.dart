@@ -16,6 +16,7 @@ class FrostedSharedLocalizations {
   const FrostedSharedLocalizations._(
     this._words,
     this._own,
+    this._translated,
     this._shared,
     this._english,
   );
@@ -26,35 +27,42 @@ class FrostedSharedLocalizations {
         FrostedLocalizations.of(context),
         Localizations.of<FrostedLocalizations>(context, FrostedLocalizations) ??
             _stock,
+        FrostedLocalizations.forLocale(
+          Localizations.maybeLocaleOf(context) ?? const Locale('en'),
+        ),
         RawWidgetsLocalizations.of(context),
         (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en',
       );
 
   // The app's texts or Frosted's in the reader's language, and the app's or
-  // else Frosted's English, from which this tells what the app has given.
-  final FrostedLocalizations _words, _own;
+  // else Frosted's English. An own text that is neither in Frosted's English
+  // nor in its translation is one that the app has given.
+  final FrostedLocalizations _words, _own, _translated;
   final RawWidgetsLocalizations _shared;
   final bool _english;
 
   static const _stock = FrostedLocalizationsEn();
 
-  String _say(String own, String stock, String Function() shared) =>
-      _english || own != stock ? own : shared();
+  String _say(
+    String Function(FrostedLocalizations words) word,
+    String Function() shared,
+  ) {
+    final own = word(_own);
+    return _english || own != word(_stock) && own != word(_translated)
+        ? own
+        : shared();
+  }
 
   /// The label of a button to finish.
-  String get done =>
-      _say(_own.done, _stock.done, () => _shared.doneButtonLabel);
+  String get done => _say((words) => words.done, () => _shared.doneButtonLabel);
 
   /// The label of a button to try again.
   String get tryAgain =>
-      _say(_own.tryAgain, _stock.tryAgain, () => _shared.retryButtonLabel);
+      _say((words) => words.tryAgain, () => _shared.retryButtonLabel);
 
   /// A date with its weekday and its year.
-  String fullDate(DateTime day) => _say(
-    _own.fullDate(day),
-    _stock.fullDate(day),
-    () => _shared.formatFullDate(day),
-  );
+  String fullDate(DateTime day) =>
+      _say((words) => words.fullDate(day), () => _shared.formatFullDate(day));
 
   /// The title of the dialog with the time picker. It is null in a language in
   /// which your app gives none, and the dialog has no title then.
@@ -75,15 +83,13 @@ class FrostedSharedLocalizations {
 
   /// The short name of a month, as "Nov".
   String shortMonth(DateTime day) => _say(
-    _short(_own.monthName(day.month)),
-    _short(_stock.monthName(day.month)),
+    (words) => _short(words.monthName(day.month)),
     () => _shared.formatShortMonth(day),
   );
 
   /// A date without its year, as "Nov 9".
   String shortDate(DateTime day) => _say(
-    '${_short(_own.monthName(day.month))} ${day.day}',
-    '${_short(_stock.monthName(day.month))} ${day.day}',
+    (words) => '${_short(words.monthName(day.month))} ${day.day}',
     () => _shared.formatShortMonthDay(day),
   );
 
@@ -121,8 +127,7 @@ class FrostedSharedLocalizations {
     }
 
     return _say(
-      told(_own),
-      told(_stock),
+      told,
       () => _shared.formatTimeOfDay(
         RawTimeOfDay(hour: hour, minute: minute),
         alwaysUse24HourFormat: use24,

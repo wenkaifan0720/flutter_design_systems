@@ -4,6 +4,10 @@
 
 - A quick push turns a `MinimalSwitch`, also when it ends before the middle.
 - `minimalChartPalette` takes a `count`: the colours for so many series, no two of them alike.
+- An app can say one text of Minimal in other words and keep all others in the user's language. Extend
+  `MinimalLocalizationsEn` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
