@@ -1,3 +1,8 @@
+## 1.5.0
+
+- **A long menu with checks opens at its top**, as Apple's. It opened with the first checked row in the middle, so that with larger text its first
+  rows were out of sight. A `GlassMenuPicker` still opens at its choice.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
