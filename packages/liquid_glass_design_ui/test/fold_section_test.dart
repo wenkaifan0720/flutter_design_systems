@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -250,6 +251,54 @@ void main() {
       402 - 16 - t.getCenter(find.byType(FoldChevron)).dx,
       moreOrLessEquals(25.15, epsilon: .1),
     );
+  });
+
+  testWidgets('the chevron turns round the middle of the words\' line', (
+    t,
+  ) async {
+    final all = GlobalKey();
+    // The middle of the box that its ink fills.
+    Future<Offset> ink(double turn, {bool mac = false}) async {
+      final chevron = FoldChevron(
+        side: 17,
+        line: 20,
+        turn: AlwaysStoppedAnimation(turn),
+        color: const Color(0xFF000000),
+      );
+      await t.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Center(
+            child: RepaintBoundary(
+              key: all,
+              child: mac
+                  ? GlassSizes.desktop(child: chevron)
+                  : GlassSizes.touch(child: chevron),
+            ),
+          ),
+        ),
+      );
+      final page =
+          all.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final data = (await t.runAsync(
+        () async => (await page.toImage(pixelRatio: 10)).toByteData(),
+      ))!;
+      var seen = Rect.zero;
+      for (var i = 0; i < 170 * 200; i++) {
+        if (data.getUint8(i * 4 + 3) < 128) continue;
+        final dot = Offset(i % 170, (i ~/ 170).toDouble()) & const Size(1, 1);
+        seen = seen == Rect.zero ? dot : seen.expandToInclude(dot);
+      }
+      return seen.center / 10;
+    }
+
+    // Apple's, shut: x 280 to 287, y 426 to 438 on an iPad, the words' capitals from 426. Open: 276.5 to 289, 429 to 436.5.
+    final shut = await ink(0), open = await ink(1);
+    expect(shut.dy, moreOrLessEquals(10, epsilon: .1));
+    expect(shut.dx - open.dx, moreOrLessEquals(.75, epsilon: .15));
+    expect(open.dy - shut.dy, moreOrLessEquals(.75, epsilon: .15));
+    // A Mac's stands a little higher.
+    expect((await ink(0, mac: true)).dy, moreOrLessEquals(9.25, epsilon: .1));
   });
 
   testWidgets(

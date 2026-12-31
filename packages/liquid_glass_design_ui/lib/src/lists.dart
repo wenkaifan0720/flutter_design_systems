@@ -1260,6 +1260,10 @@ class FoldChevron extends StatelessWidget {
               Directionality.of(context),
               turn: turn,
               tone: tone,
+              // Apple's in a heading: on the middle of the words' line (a Mac's half a point over it), .7 of a point after the one it turns
+              // round at 17.
+              low: GlassSizes.isDesktopOf(context) ? -.045 : 0,
+              after: .04,
             ),
           )
         : null,
@@ -3805,8 +3809,15 @@ class _Glyph extends StatelessWidget {
 }
 
 class _ChevronPainter extends CustomPainter {
-  _ChevronPainter(this.color, this.s, this.way, {this.turn, this.tone})
-    : super(repaint: turn);
+  _ChevronPainter(
+    this.color,
+    this.s,
+    this.way, {
+    this.turn,
+    this.tone,
+    this.low = 1 / 34,
+    this.after = 1 / 17,
+  }) : super(repaint: turn);
 
   final Color color;
 
@@ -3815,6 +3826,10 @@ class _ChevronPainter extends CustomPainter {
   final double s;
   final TextDirection way;
   final Animation<double>? turn;
+
+  // How far under the middle it stands, and how far after the point it turns round, in shares of [s]: Apple's in a row, half a point and a
+  // point at 17.
+  final double low, after;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -3826,10 +3841,9 @@ class _ChevronPainter extends CustomPainter {
       ..strokeWidth = t
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    // Apple's sits half a point under the row's middle.
     canvas
       ..save()
-      ..translate(0, s / 34);
+      ..translate(0, low * s);
     if (way == TextDirection.rtl) {
       canvas
         ..translate(size.width, 0)
@@ -3837,13 +3851,13 @@ class _ChevronPainter extends CustomPainter {
     }
     final Offset middle;
     if (turn case final turn?) {
-      // Round the middle of the square, the chevron's own middle a point after it.
+      // Round the middle of the square, the chevron's own middle a little after it.
       final pivot = size.center(Offset.zero);
       canvas
         ..translate(pivot.dx, pivot.dy)
         ..rotate(clampDouble(turn.value, 0, 1.2) * math.pi / 2)
         ..translate(-pivot.dx, -pivot.dy);
-      middle = pivot + Offset(s / 17, 0);
+      middle = pivot + Offset(after * s, 0);
     } else {
       middle = size.center(Offset.zero);
     }
@@ -3869,6 +3883,8 @@ class _ChevronPainter extends CustomPainter {
       old.s != s ||
       old.way != way ||
       old.turn != turn ||
+      old.low != low ||
+      old.after != after ||
       old.tone?.color != tone?.color ||
       old.tone?.blendMode != tone?.blendMode;
 }
