@@ -166,7 +166,14 @@ class RawLoop extends ChangeNotifier {
         ? _all.where((loop) => loop.together && loop.time == time).firstOrNull
         : null;
     _before = other?._before ?? _told;
-    _from = other?._from;
+    // Started in a frame it counts from that one, as an AnimationController.
+    final binding = SchedulerBinding.instance;
+    _from =
+        other?._from ??
+        switch (binding.schedulerPhase) {
+          SchedulerPhase.idle || SchedulerPhase.postFrameCallbacks => null,
+          _ => binding.currentFrameTimeStamp,
+        };
     _unread = false;
     _all.add(this);
     _go();

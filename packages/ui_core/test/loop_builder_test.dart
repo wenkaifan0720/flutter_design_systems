@@ -59,6 +59,12 @@ void main() {
     expect(off > .5 ? 1 - off : off, lessThan(.05));
   }
 
+  testWidgets('it counts from the frame it is built in', (tester) async {
+    await tester.pumpWidget(_bare(loop(into: seen)));
+    await tester.pump(_second ~/ 4);
+    expect(seen.last, closeTo(.25, .001));
+  });
+
   testWidgets('it builds each frame, from 0 to 1, and not its child', (
     tester,
   ) async {

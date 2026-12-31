@@ -3,6 +3,7 @@
 // ignore_for_file: prefer_const_constructors, prefer_const_literals_to_create_immutables
 import 'package:flutter_test/flutter_test.dart';
 import 'package:comic_ui/comic_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawLoopBuilder;
 
 import 'support.dart';
 
@@ -229,10 +230,10 @@ void main() {
       expect(
         find.descendant(
           of: boundary.first,
-          // An animated builder, or a painter that repaints on the animation itself (the skeleton's dots).
+          // A loop's builder, or a painter that repaints on the animation itself (the skeleton's dots).
           matching: find.byWidgetPredicate(
             (w) =>
-                w is AnimatedBuilder ||
+                w is RawLoopBuilder ||
                 w is FadeTransition ||
                 (w is CustomPaint && w.painter != null),
           ),
