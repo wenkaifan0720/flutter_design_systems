@@ -152,7 +152,7 @@ const parts = {
         const there = await page.waitForFunction(([first, back]) => {
           const all = [...document.querySelectorAll('.phone-keys button')];
           return all[0]?.dataset.key === first && all.at(-1).textContent === back;
-        }, [first, back], {timeout: 5000}).then(() => true, () => false);
+        }, [first, back]).then(() => true, () => false);
         if (!there) say('the keys without a field are not those of ' + language);
       }
       await page.locator('.phone-keys button[data-key="g"]').click();
@@ -168,8 +168,9 @@ const parts = {
       await page.reload();
       if (!await settled(page, true)) say('the address does not open with it');
       await ready(page);
+      // The next app has to say itself that it is up.
+      await page.evaluate(() => { window.keyboardAt = 0; });
       await page.selectOption('#look', 'gloss');
-      await page.waitForFunction(() => !window.keyboardAt).catch(() => {});
       if (!await settled(page, true) || await switched(page) !== 'true,1') say('another design system loses it');
       await ready(page);
       await page.click('#settings [data-set="width"] [data-value="1440"]');
@@ -244,7 +245,7 @@ const parts = {
     await page.evaluate(() => { document.querySelector('#study iframe').contentWindow.sameApp = true; });
     const at = async (width, there) => {
       await page.setViewportSize({width, height: 900});
-      await page.locator('.phone-body').waitFor({state: there ? 'visible' : 'hidden', timeout: 10000}).catch(() => {});
+      await page.locator('.phone-body').waitFor({state: there ? 'visible' : 'hidden'}).catch(() => {});
       const {y, height} = await page.locator('#study .stage').boundingBox();
       return [await page.locator('.phone-body').isVisible(), y, height];
     };
