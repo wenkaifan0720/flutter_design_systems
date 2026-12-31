@@ -105,4 +105,43 @@ void main() {
     expect(words.formatNumber(3.0), '3');
     expect(words.formatPercent(.4), '40%');
   });
+
+  testWidgets(
+    "without the package's delegate, dates and numbers are in the app's language",
+    (tester) async {
+      Future<NeumorphicLocalizations> read(
+        Locale locale, {
+        bool texts = true,
+      }) async {
+        late NeumorphicLocalizations words;
+        await tester.pumpWidget(
+          Localizations(
+            key: UniqueKey(),
+            locale: locale,
+            delegates: texts
+                ? RawWidgetsLocalizations.delegates
+                : const [DefaultWidgetsLocalizations.delegate],
+            child: Builder(
+              builder: (context) {
+                words = NeumorphicLocalizations.of(context);
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        return words;
+      }
+
+      final day = DateTime(2026, 11, 6);
+      final german = await read(const Locale('de'));
+    expect(german.localeName, 'de');
+      expect(german.formatFullDate(day), 'Freitag, 6. November 2026');
+      expect(german.formatNumber(1234.5), '1.234,5');
+      final british = await read(const Locale('en', 'GB'));
+      expect(british.formatFullDate(day), 'Friday, 6 November 2026');
+      // Without ui_core's delegate the texts are in English, and so are the dates.
+      final none = await read(const Locale('de'), texts: false);
+      expect(none.formatFullDate(day), 'Friday, November 6, 2026');
+    },
+  );
 }
