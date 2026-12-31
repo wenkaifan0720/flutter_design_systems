@@ -1303,6 +1303,12 @@ final Map<String, DocExample> _examples = {
       itemBuilder: (context, index) => Text('Row $index'),
     ),
   ),
+  'RawPageKeys': (context) => RawPageKeys(
+    child: ListView.builder(
+      itemCount: 50,
+      itemBuilder: (context, index) => Text('Row $index'),
+    ),
+  ),
   'RawHapticsScope': (context) =>
       const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet')),
   'RawPickerColumn': (context) => RawPickerColumn(

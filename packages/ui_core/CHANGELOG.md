@@ -19,6 +19,13 @@
   the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
   to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
   that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
+- `RawPageKeys` scrolls a page with Page Up, Page Down, Home and End, and in a browser with Space and the arrow keys. It
+  scrolls the list that the user pressed, scrolled or focused last, else the largest one. A control with the focus keeps
+  the keys that it uses, and nothing scrolls under a dialog, a sheet or a menu. `RawAdaptiveShell` and
+  `RawStatusBarScrollToTop` have it, so pages of a design system with one of them need nothing more. Before, these keys
+  did nothing on most pages until a control was focused. Put `RawPageKeys(enabled: false)` round an app to turn it off.
+- In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
+  quickly spell the start of a name.
 
 ### Changed
 
@@ -28,6 +35,10 @@
   is a button, or has a handle, they were on an element without a name.
 - The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
   in a `Stack` or a `Row`.
+- Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
+  button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
+  `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
+  popover Tab still goes round, unless `tabCloses` is true.
 
 ### Fixed
 

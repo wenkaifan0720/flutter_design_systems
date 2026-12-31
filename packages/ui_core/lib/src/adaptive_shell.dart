@@ -17,6 +17,7 @@ import 'internal/panes.dart';
 import 'internal/roving_focus.dart';
 import 'localizations.dart';
 import 'motion.dart';
+import 'page_keys.dart';
 import 'pressable.dart';
 import 'status_bar.dart';
 import 'toast.dart';
@@ -1188,14 +1189,16 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
           widget.branches!.length == widget.destinations.length,
       'one branch per destination',
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final width = constraints.hasBoundedWidth
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-        final modeFor = widget.modeForWidth ?? RawNavigationMode.fromWidth;
-        return _build(context, widget.mode ?? modeFor(width));
-      },
+    return RawPageKeys(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.hasBoundedWidth
+              ? constraints.maxWidth
+              : MediaQuery.sizeOf(context).width;
+          final modeFor = widget.modeForWidth ?? RawNavigationMode.fromWidth;
+          return _build(context, widget.mode ?? modeFor(width));
+        },
+      ),
     );
   }
 

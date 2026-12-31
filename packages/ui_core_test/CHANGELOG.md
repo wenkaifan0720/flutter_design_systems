@@ -27,6 +27,12 @@
 - `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
   swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
   finger holds, which needs ui_core 3.24.0.
+- `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
+  Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
+- `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
+  after its button, and that Shift+Tab goes back to the button. It needs ui_core 3.24.0.
+- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it,
+  and `testTreeLetters` that a letter typed in a tree goes to the row that does.
 
 ### Changed
 

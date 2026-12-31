@@ -20,11 +20,13 @@ import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
+import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
@@ -1236,6 +1238,25 @@ void _rowMoves() {
   );
 }
 
+/// The menu_tab library's example.
+void _menuTab() {
+  testTabLeavesMenu(
+    app: (home) => PlannerApp(home: home),
+    menus: {
+      'a menu': () =>
+          PlannerMenu(label: 'Sort', items: [('Name', () {}), ('Date', () {})]),
+    },
+  );
+}
+
+/// The page_keys library's example.
+void _pageKeys() {
+  testPageKeys(
+    app: (home) => PlannerApp(home: home),
+    page: (content) => PlannerPage(body: content),
+  );
+}
+
 /// The month_swipe library's example.
 void _monthSwipe() {
   testMonthSwipe(
@@ -1903,6 +1924,8 @@ void main() {
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_rowMoves, isNotNull);
+    expect(_menuTab, isNotNull);
+    expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
