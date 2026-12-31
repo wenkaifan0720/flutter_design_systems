@@ -41,6 +41,8 @@
 - No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
   palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
   needs ui_core 3.24.0.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.12.0
 

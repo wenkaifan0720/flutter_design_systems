@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawProgressSemantics;
 
 import '../parts/shape/graphics/graphics.dart';
 import '../parts/shape/library.dart';
@@ -344,12 +345,9 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
         child: indicator,
       );
     }
-    return Semantics(
-      label: widget.semanticLabel,
-      value: progress == null
-          ? null
-          : RawWidgetsLocalizations.of(context)
-                .formatPercent(progress.clamp(0.0, 1.0)),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel,
+      value: progress,
       child: indicator,
     );
   }

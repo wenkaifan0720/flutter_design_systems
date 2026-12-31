@@ -43,6 +43,8 @@
   tags. It was 32 x 32.
 - A dialog, a toast, and a sheet in the middle of a wide window, are gone as soon as their movement ends. They stood
   there for up to a sixth of a second longer.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.12.0
 

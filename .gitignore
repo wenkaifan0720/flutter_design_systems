@@ -10,6 +10,7 @@ pubspec.lock
 .DS_Store
 # What flutter writes when it crashes.
 flutter_*.log
+__pycache__/
 # The documentation site's generated routes, and a contributor's own overrides for trying unreleased packages.
 site/examples/lib/generated/
 site/examples/lib/main.dart

@@ -71,6 +71,9 @@
   scroll it into view, while the focus is in one of its rows. A text field in a row keeps both keys. On a Mac and an iPad
   they scroll, as they do there. No other list has this: in a plain or a grouped list they scroll the page.
 - A double click on the divider of a `RawSplitView` puts it back where it was at first. Two taps with a finger don't.
+- `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
+- `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
+  the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
 
 ### Changed
 
@@ -78,8 +81,6 @@
   glass of several sizes compiles fewer shader programs on the first visit.
 - In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row
   is a button, or has a handle, they were on an element without a name.
-- The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
-  in a `Stack` or a `Row`.
 - Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
   button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
   `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
@@ -106,9 +107,6 @@
   divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
   not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
-- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
-  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
-  `RawInputDecorator`.
 - Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
@@ -139,6 +137,11 @@
   screen, but the reader never found it.
 - In a `RawDataTable` the arrow keys, Home and End scroll to the row they go to. In a table higher than the window the
   focus went out of sight.
+- In a browser a screen reader no longer says the value of a progress bar twice, as in "Upload 40, 40 percent", and
+  reads the name of a `RawProgress` without a value as a text. Its element had a name but no role, which some screen
+  readers leave out.
+- A button with a `RawProgress` in it, such as a row for an upload, is a button for a screen reader again. It was a
+  progress bar.
 
 ## 3.23.0
 

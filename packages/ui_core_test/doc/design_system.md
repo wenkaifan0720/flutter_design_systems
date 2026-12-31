@@ -26,6 +26,7 @@ sizes for a finger and for a mouse.
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `slider_keys.dart` | `testSliderEscape` | Escape takes back the drag of a slider: its value is again what it was, `onChangeEnd` hears it once, and the pointer moves nothing more. |
+| `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. |
 | `row_actions.dart` | `testRowMoves`, `testSwipeActions` | A screen reader can move a row and take its swipe actions, and hears the row's name with them. Escape puts back a row that a finger holds. |
 | `month_swipe.dart` | `testMonthSwipe` | A finger's throw turns the month of a calendar, right to left the other way, and a mouse turns nothing. |
 | `switch_drag.dart` | `testSwitchDrag`, `testSwitchRowDrag` | A finger and a mouse push the thumb of a switch past the middle or with a throw, right to left the other way, and a tap still turns it; also in a row with a switch at its end. |

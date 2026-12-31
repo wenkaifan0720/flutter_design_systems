@@ -51,6 +51,8 @@
   also when there are more than the scheme has colours. It needs ui_core 3.24.0.
 - The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the entry they are at has the
   focus ring.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.7.0
 

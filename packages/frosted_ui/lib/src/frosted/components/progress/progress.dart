@@ -148,13 +148,10 @@ class _FrostedLinearProgressIndicatorState
               child: band,
             ),
           );
-    return Semantics(
-      label: widget.label,
-      value:
-          widget.valueLabel ??
-          (value == null
-              ? null
-              : RawWidgetsLocalizations.of(context).formatPercent(value)),
+    return RawProgressSemantics(
+      semanticLabel: widget.label,
+      value: value,
+      semanticValue: widget.valueLabel,
       child: SizedBox(
         height: h,
         child: FrostedGlass(
@@ -323,13 +320,11 @@ class _FrostedCircularProgressIndicatorState
             curve: motion.curve,
             builder: (context, v, _) => ring(v),
           );
-    return Semantics(
-      label: widget.label ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value:
-          widget.valueLabel ??
-          (value == null
-              ? null
-              : RawWidgetsLocalizations.of(context).formatPercent(value)),
+    return RawProgressSemantics(
+      semanticLabel:
+          widget.label ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: value,
+      semanticValue: widget.valueLabel,
       child: SizedBox.square(dimension: widget.size, child: face),
     );
   }

@@ -9,7 +9,9 @@ import 'package:flutter/widgets.dart';
 
 import 'internal/decimal.dart' show heldBetween;
 import 'internal/slider_track.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
+import 'pressable.dart' show RawButton;
 
 /// What a [RawProgress]'s builder gets to draw it.
 ///
@@ -259,22 +261,132 @@ class _RawProgressState extends State<RawProgress> {
         child: widget.builder(context, details),
       );
     }
-    final determinate = value != null;
-    final heard =
-        widget.semanticValue ??
-        (determinate ? '${(details.fraction! * 100).round()}' : null);
-    // A progress bar's value is a number (Flutter asserts it, with its
-    // range): words of the look's own make it a plain value.
-    final bar = determinate && heard != null && num.tryParse(heard) != null;
-    return Semantics(
-      label: widget.semanticLabel,
-      role: determinate
-          ? (bar ? SemanticsRole.progressBar : null)
-          : SemanticsRole.loadingSpinner,
-      minValue: bar ? '0' : null,
-      maxValue: bar ? '100' : null,
-      value: heard,
+    return RawProgressSemantics._everywhere(
+      value: details.fraction,
+      semanticLabel: widget.semanticLabel,
+      semanticValue: widget.semanticValue,
       child: ExcludeSemantics(child: widget.builder(context, details)),
+    );
+  }
+}
+
+/// Tells a screen reader the name of a progress bar or a ring that you draw
+/// yourself, and how far the work is. In a browser it is a progress bar there
+/// too; on a phone it is a text, such as "Upload, 40%".
+///
+/// A [RawProgress] has this already.
+///
+/// ```dart
+/// const RawProgressSemantics(
+///   value: 0.4,
+///   semanticLabel: 'Upload',
+///   child: SizedBox(
+///     width: 80,
+///     height: 4,
+///     child: ColoredBox(color: Color(0xFF2563EB)),
+///   ),
+/// )
+/// ```
+///
+/// {@category Controls}
+class RawProgressSemantics extends StatefulWidget {
+  /// Names [child], and says [value] as a percentage.
+  const RawProgressSemantics({
+    required this.child,
+    this.value,
+    this.semanticLabel,
+    this.semanticValue,
+    super.key,
+  }) : _onPhones = false;
+
+  // Has the role on phones too.
+  const RawProgressSemantics._everywhere({
+    required this.child,
+    required this.value,
+    required this.semanticLabel,
+    required this.semanticValue,
+  }) : _onPhones = true;
+
+  /// What shows the progress.
+  final Widget child;
+
+  /// How far the work is, from 0 to 1; null when that is unknown.
+  final double? value;
+
+  /// The name for a screen reader.
+  final String? semanticLabel;
+
+  /// What a screen reader hears as the value; null says the percentage. With a
+  /// text that isn't a number, such as "4 of 10 files", it isn't a progress bar
+  /// in a browser.
+  final String? semanticValue;
+
+  final bool _onPhones;
+
+  @override
+  State<RawProgressSemantics> createState() => _RawProgressSemanticsState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('value', value, ifNull: 'indeterminate'))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(StringProperty('semanticValue', semanticValue, defaultValue: null));
+  }
+}
+
+class _RawProgressSemanticsState extends State<RawProgressSemantics> {
+  // Whether it is read as part of a button or a row. Its role would become the
+  // role of the whole: a button with a bar in it would be a progress bar.
+  bool _inAnother = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _inAnother = false;
+    context.visitAncestorElements((element) {
+      final above = element.widget;
+      _inAnother = above is MergeSemantics || above is RawButton;
+      return !_inAnother && above is! Overlay;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final web = RawWebSemantics.inBrowser;
+    final value = widget.value?.clamp(0.0, 1.0);
+    final words = widget.semanticValue;
+    // Flutter asserts that a progress bar's value is a number.
+    final number = value == null ? null : words ?? '${(value * 100).round()}';
+    if ((web || widget._onPhones) &&
+        !_inAnother &&
+        number != null &&
+        num.tryParse(number) != null) {
+      RawWebSemantics.ensure();
+      return Semantics(
+        container: web,
+        role: SemanticsRole.progressBar,
+        label: widget.semanticLabel,
+        minValue: '0',
+        maxValue: '100',
+        value: number,
+        child: widget.child,
+      );
+    }
+    return Semantics(
+      // The web engine gives a loading spinner's name to an element without a
+      // role, where a screen reader may leave it out. A text is read.
+      role: widget._onPhones && !web && !_inAnother && value == null
+          ? SemanticsRole.loadingSpinner
+          : null,
+      label: widget.semanticLabel,
+      value:
+          words ??
+          (value == null
+              ? null
+              : RawWidgetsLocalizations.of(context).formatPercent(value)),
+      child: widget.child,
     );
   }
 }

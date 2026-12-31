@@ -643,78 +643,79 @@ class GlossProgressBar extends StatelessWidget {
       gel = gel.glazed(layered.backgroundColor!);
     }
     final known = value?.clamp(0.0, 1.0);
-    return Semantics(
-      label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
-      value: known == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(known),
-      excludeSemantics: true,
-      child: SizedBox(
-        height: height,
-        child: GlossSurface(
-          decoration: GlossSurfaceDecoration.well(c).copyWith(corners: groove),
-          child: Padding(
-            padding: const EdgeInsets.all(GlossMetrics.borderPadding),
-            child: known != null
-                ? LayoutBuilder(
-                    builder: (context, box) => Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TweenAnimationBuilder<double>(
-                        tween: Tween(end: known),
-                        duration: const Duration(milliseconds: 380),
-                        curve: Curves.easeOutCubic,
-                        builder: (context, t, _) => FractionallySizedBox(
-                          widthFactor: t,
-                          heightFactor: 1,
-                          child: t <= 0.001
-                              ? null
-                              : GlossSurface(
-                                  // Short of the groove's end, the gel's tip
-                                  // keeps its own round end.
-                                  decoration: gel.copyWith(
-                                    corners: glossFillCorners(
-                                      inner,
-                                      box.maxHeight,
-                                      (1 - t) * box.maxWidth,
+    return RawProgressSemantics(
+      semanticLabel:
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: known,
+      child: ExcludeSemantics(
+        child: SizedBox(
+          height: height,
+          child: GlossSurface(
+            decoration: GlossSurfaceDecoration.well(c)
+                .copyWith(corners: groove),
+            child: Padding(
+              padding: const EdgeInsets.all(GlossMetrics.borderPadding),
+              child: known != null
+                  ? LayoutBuilder(
+                      builder: (context, box) => Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween(end: known),
+                          duration: const Duration(milliseconds: 380),
+                          curve: Curves.easeOutCubic,
+                          builder: (context, t, _) => FractionallySizedBox(
+                            widthFactor: t,
+                            heightFactor: 1,
+                            child: t <= 0.001
+                                ? null
+                                : GlossSurface(
+                                    // Short of the groove's end, the gel's tip
+                                    // keeps its own round end.
+                                    decoration: gel.copyWith(
+                                      corners: glossFillCorners(
+                                        inner,
+                                        box.maxHeight,
+                                        (1 - t) * box.maxWidth,
+                                      ),
                                     ),
                                   ),
-                                ),
+                          ),
                         ),
                       ),
-                    ),
-                  )
-                : LayoutBuilder(
-                    builder: (context, box) => _Turning(
-                      period: const Duration(milliseconds: 1500),
-                      builder: (context, t) {
-                        final slug = box.maxWidth * 0.32;
-                        final eased = Curves.easeInOutCubic.transform(
-                          t == 0 ? 0.35 : t,
-                        );
-                        final x = -slug + (box.maxWidth + slug) * eased;
-                        return ClipRRect(
-                          borderRadius: BorderRadius.circular(height),
-                          clipper: inner == null
-                              ? null
-                              : GlossCornerClipper(
-                                  inner,
-                                  Directionality.of(context),
+                    )
+                  : LayoutBuilder(
+                      builder: (context, box) => _Turning(
+                        period: const Duration(milliseconds: 1500),
+                        builder: (context, t) {
+                          final slug = box.maxWidth * 0.32;
+                          final eased = Curves.easeInOutCubic.transform(
+                            t == 0 ? 0.35 : t,
+                          );
+                          final x = -slug + (box.maxWidth + slug) * eased;
+                          return ClipRRect(
+                            borderRadius: BorderRadius.circular(height),
+                            clipper: inner == null
+                                ? null
+                                : GlossCornerClipper(
+                                    inner,
+                                    Directionality.of(context),
+                                  ),
+                            child: Stack(
+                              children: [
+                                PositionedDirectional(
+                                  start: x,
+                                  top: 0,
+                                  bottom: 0,
+                                  width: slug,
+                                  child: GlossSurface(decoration: gel),
                                 ),
-                          child: Stack(
-                            children: [
-                              PositionedDirectional(
-                                start: x,
-                                top: 0,
-                                bottom: 0,
-                                width: slug,
-                                child: GlossSurface(decoration: gel),
-                              ),
-                            ],
-                          ),
-                        );
-                      },
+                              ],
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
+            ),
           ),
         ),
       ),

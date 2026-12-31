@@ -677,11 +677,9 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
       layered,
       const Size(double.infinity, LacquerProgressBar.height),
     );
-    return Semantics(
-      label: widget.semanticLabel,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(value),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel,
+      value: value,
       child: SizedBox(
         height: box.height,
         width: box.width,

@@ -554,11 +554,9 @@ class BrutalProgressBar extends StatelessWidget {
     final layered = RawStyleOf([style, theme.progressBarStyle], const {});
     final fill = color ?? layered.foregroundColor ?? c.foreground;
     final v = value?.clamp(0.0, 1.0);
-    return Semantics(
-      label: semanticLabel,
-      value: v == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
       child: SizedBox(
         height:
             height ??

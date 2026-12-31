@@ -31,6 +31,7 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
@@ -1245,6 +1246,39 @@ void _sliderKeys() {
   );
 }
 
+/// A progress bar.
+class PlannerProgressBar extends StatelessWidget {
+  /// A bar.
+  const PlannerProgressBar({
+    super.key,
+    required this.value,
+    required this.label,
+  });
+
+  /// How far the work is.
+  final double value;
+
+  /// The name for a screen reader.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => RawProgressSemantics(
+    value: value,
+    semanticLabel: label,
+    child: const SizedBox(height: 4),
+  );
+}
+
+/// The progress_bar library's example.
+void _progressBars() {
+  testProgressBars(
+    app: (home) => PlannerApp(home: home),
+    bars: {
+      'a bar': (value, label) => PlannerProgressBar(value: value, label: label),
+    },
+  );
+}
+
 /// A list whose rows can be moved.
 class PlannerReorderableList extends StatelessWidget {
   /// A list.
@@ -2036,6 +2070,7 @@ void main() {
     expect(_escape, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
+    expect(_progressBars, isNotNull);
     expect(_rowMoves, isNotNull);
     expect(_menuTab, isNotNull);
     expect(_pageKeys, isNotNull);

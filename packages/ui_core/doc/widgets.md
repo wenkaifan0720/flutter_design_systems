@@ -28,7 +28,7 @@ value that is dragged or changed with the keyboard.
 | One-time code | `RawOtpField` | |
 | Pagination (page buttons, back and next, gaps) | `RawPagination`, `RawPageWindow` | (none) |
 | Password reveal | `RawPasswordReveal` | |
-| Progress and meter | `RawProgress`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
+| Progress and meter | `RawProgress`, `RawProgressSemantics`, `RawMeter` | `LinearProgressIndicator`, `CircularProgressIndicator` |
 | Gauge (a meter on an arc, its angles and ticks) | `RawGauge` | (none) |
 | Stat (a number, its change as text, good or bad news; its units and footnote, a row aligned on the numbers, all in one size) | `RawStat`, `RawStatValue`, `RawStatGroup` | (none) |
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |

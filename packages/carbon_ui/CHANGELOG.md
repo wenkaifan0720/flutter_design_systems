@@ -25,6 +25,8 @@
   that were scrolled away.
 - A finger or a mouse hits the cross of a tag in a `CarbonTagInput` over 32 x 32 px, the size of a small icon button. It
   was 30 x 30.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.10.0
 

@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/typed_letters.dart';
@@ -62,5 +63,17 @@ void main() {
         onPressed: () {},
       ),
     ),
+  );
+
+  testProgressBars(
+    app: app,
+    bars: {
+      'a bar': (value, label) =>
+          NeumorphicLinearProgressIndicator(value: value, label: Text(label)),
+      'a ring': (value, label) => NeumorphicCircularProgressIndicator(
+        value: value,
+        semanticLabel: label,
+      ),
+    },
   );
 }

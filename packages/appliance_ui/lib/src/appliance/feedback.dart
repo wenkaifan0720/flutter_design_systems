@@ -105,11 +105,9 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // A style's sizes hold the slot: its height, and a width of its own.
     final box = layered.sizeOf(Size(double.infinity, widget.height));
-    return Semantics(
-      label: widget.semanticLabel,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(value),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel,
+      value: value,
       child: LimitedBox(
         maxWidth: box.width.isFinite ? box.width : 160,
         child: SizedBox(
@@ -289,11 +287,9 @@ class _ApplianceProgressRingState extends State<ApplianceProgressRing>
     final c = theme.colors;
     final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
     final value = widget.value;
-    return Semantics(
-      label: widget.semanticLabel,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(value),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel,
+      value: value,
       child: SizedBox.square(
         dimension: layered.squareOf(widget.size),
         child: AnimatedBuilder(

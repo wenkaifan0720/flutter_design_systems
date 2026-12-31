@@ -37,6 +37,8 @@
   Tab goes on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away. It does the same in a dialog and a sheet.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.11.0
 

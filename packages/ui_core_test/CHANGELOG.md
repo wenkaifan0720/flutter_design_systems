@@ -9,24 +9,16 @@
   where the text of the field does.
 - `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
-- `typed_letters.dart` with `testTypedLetters` checks that a letter typed in a menu goes to the item that starts with it.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them.
 - `toolbar_keys.dart` with `testToolbarKeys` checks that the keyboard reaches every control in a toolbar, also beside a
   text field or a slider. It needs ui_core 3.24.0.
-- `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
+- `testFieldOpensAgain` in `escape.dart` checks that a press on a combobox or a tag input opens its list again after
   Escape.
 - `no_english_left.dart` with `testNoEnglishLeft`: in Spanish, Arabic, Chinese and German no text from a design
   system's own code is left in English, shown or read out, also in what a button opens. `englishLeft` returns the texts
   that are, for a page of your own.
 - `testTextsTranslated` in the same library: every text of a design system's `…Localizations` has a translation, and
   its own table has each of them in all 30 languages of ui_core, with the same placeholders.
-- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
-  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
-- `row_actions.dart` with `testRowMoves` and `testSwipeActions` checks that a screen reader can move a row and take its
-  swipe actions, and hears the row's name with them. `testRowMoves` also checks that Escape puts back a row that a
-  finger holds, which needs ui_core 3.24.0.
 - `page_keys.dart` with `testPageKeys` checks that Page Up, Page Down, Home and End scroll a page of a design system, that
   Space still presses the focused button, and that nothing scrolls under a dialog. It needs ui_core 3.24.0.
 - `menu_tab.dart` with `testTabLeavesMenu` checks that Tab closes an open menu or select and goes on to the control
@@ -35,8 +27,6 @@
   and `testTreeLetters` that a letter typed in a tree goes to the row that does.
 - `switch_drag.dart` with `testSwitchDrag` checks that a finger and a mouse push the thumb of a switch, and that a tap
   still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
-- `tag_remove.dart` with `testTagRemove` checks that a finger and a mouse hit the button that removes a tag and don't
-  remove the tag beside it, and that a screen reader says which tag it removes.
 - `closing.dart` with `testClosing` checks that a menu, a popover or a dialog that opens with a movement also closes with
   one, and that it doesn't stand still before it goes. It needs ui_core 3.24.0.
 - `tag_input.dart` with `testTagInput` checks that a finger and a mouse hit the button that removes a tag and don't
@@ -57,6 +47,8 @@
 - `table_rows.dart` with `testTableRows` checks that a click with Shift, Control or Command chooses rows in a data table,
   and that Page Up, Page Down, Home and End move the focus in a long one, with the focused row in view. It needs ui_core
   3.24.0.
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
 
 ### Changed
 
