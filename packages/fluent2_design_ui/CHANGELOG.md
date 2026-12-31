@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Fixed
+
+- The arrow keys in a `Fluent2SegmentedButton` move the focus with the choice, and Home and End go to the first and the
+  last option. The ring stayed on the option before. Tab reaches the control once, at the chosen option.
+
 ## 5.11.0
 
 ### Added
