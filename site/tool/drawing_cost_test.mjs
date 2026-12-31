@@ -89,7 +89,8 @@ const PROGRAMS = {
   frosted: [14, 16],
   gloss: [3, 3],
   hologram: [4, 4],
-  hyper: [11, 27],
+  // 10 to 12 until it is open, by when its second picture comes; 26 with the scroll each time.
+  hyper: [13, 27],
   keycap: [2, 2],
   lacquer: [3, 3],
   ledger: [5, 5],
