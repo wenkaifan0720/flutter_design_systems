@@ -21,6 +21,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
     LeakTesting.enable();
     LeakTracking.warnForUnsupportedPlatforms = false;
+    // A check paints a field once more on a canvas that keeps no layers: those
+    // the field makes for its selection stay behind there.
+    LeakTesting.settings = LeakTesting.settings.withIgnored(
+      classes: ['LeaderLayer'],
+    );
   }
   answerTextActions();
   await testMain();

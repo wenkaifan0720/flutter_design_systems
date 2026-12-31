@@ -1,4 +1,4 @@
-# A file tagged `alone` reads what only the first to come sees, such as whether a typeface has been loaded: when a
-# package's files are run in one program (tool/test_package.dart), it keeps one of its own.
+# A file tagged `alone` has to come first, as one that reads whether a typeface has been loaded or that waits for a
+# shader: when a package's files are run in one program (tool/test_package.dart), it keeps one of its own.
 tags:
   alone: {}
