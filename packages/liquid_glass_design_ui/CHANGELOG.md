@@ -1,5 +1,8 @@
 ## 1.4.0
 
+- **New: the skill has a page on forms and one on components of your own**, each with a whole example. The second says how a control the package
+  doesn't have is made of its glass and answers a finger, a mouse and the keys as the others do.
+
 ## 1.3.0
 
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
