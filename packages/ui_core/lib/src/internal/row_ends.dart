@@ -13,7 +13,7 @@ class RowEnds extends StatelessWidget {
   /// Hears the keys for the list in [child].
   const RowEnds({super.key, required this.toEnd, required this.child});
 
-  /// Moves the focus to the first row, or to the [last]. Returns false if no
+  /// Moves the focus to the first row, or to the last one. Returns false if no
   /// row can have it.
   final bool Function({required bool last}) toEnd;
 

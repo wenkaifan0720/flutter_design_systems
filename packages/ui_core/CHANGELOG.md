@@ -28,7 +28,8 @@
   command highlighted. The arrow keys, Home, End and a typed letter move the highlight, Enter or Space chooses, and
   Escape closes the menu and leaves the selection as it was. The focus stays in the field all the time. A menu of your
   own has this too: a `RawButton` in it takes part by itself, and any other control with a `RawTextSelectionMenuControl`
-  round it. A Mac has no such key, and a browser that shows its own menu keeps it.
+  round it. A Mac has no such key, and a browser that shows its own menu keeps it. In a `RawOtpField` the key offers
+  Paste.
 - Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
   `RawDataTable`: as many on as can be seen, less one.
 - Home and End move the focus to the first and the last row of a `RawAnimatedRows` and of a `RawReorderableList`, and

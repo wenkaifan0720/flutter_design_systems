@@ -7,7 +7,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
+import 'internal/browser_menu.dart';
 import 'internal/decimal.dart' show digitValue;
+import 'internal/field_menu_keys.dart';
+import 'internal/key_owner.dart' show opensContextMenu;
 import 'internal/page_scrolls.dart';
 import 'localizations.dart';
 
@@ -310,8 +313,8 @@ class RawOtpField extends StatefulWidget {
   /// the button says, such as out of the field for Done.
   final VoidCallback? onEditingComplete;
 
-  /// Builds the menu of a long press or a right click, which offers Paste when
-  /// there is text to paste. Null shows none.
+  /// Builds the menu of a long press, a right click or the Menu key, which
+  /// offers Paste when there is text to paste. Null shows none.
   final RawOtpContextMenuBuilder? contextMenuBuilder;
 
   /// Called with the code when the user presses the action button.
@@ -506,6 +509,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
   @override
   void dispose() {
     _menu.remove();
+    _menuKeys.dispose();
     _controller.removeListener(_changed);
     _focus.removeListener(_focusChanged);
     _own?.dispose();
@@ -538,8 +542,37 @@ class _RawOtpFieldState extends State<RawOtpField> {
     }
   }
 
+  late final FieldMenuKeys _menuKeys = FieldMenuKeys(
+    isEmpty: () => false,
+    close: _menu.remove,
+  );
+
+  // The Menu key, or Shift with F10, as in a text field.
+  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+    if (_menuKeys.isOpen) return _menuKeys.onKeyEvent(event);
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    final field = context.findRenderObject();
+    if (apple ||
+        !opensContextMenu(event) ||
+        widget.contextMenuBuilder == null ||
+        RawBrowserMenu.isShown ||
+        field is! RenderBox) {
+      return KeyEventResult.ignored;
+    }
+    // Under the box that the next character goes to.
+    final box = (_controller.activeIndex + 0.5) / _controller.length;
+    final at = widget.textDirection == TextDirection.rtl ? 1 - box : box;
+    _openMenu(
+      field.localToGlobal(Offset(field.size.width * at, field.size.height)),
+      byKey: true,
+    );
+    return KeyEventResult.handled;
+  }
+
   /// Opens the menu at [position] on the screen, when there is text to paste.
-  Future<void> _openMenu(Offset position) async {
+  Future<void> _openMenu(Offset position, {bool byKey = false}) async {
     final builder = widget.contextMenuBuilder;
     if (builder == null || !widget.enabled) return;
     _focus.requestFocus();
@@ -557,6 +590,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
     _moves = Listenable.merge([
       for (final s in scrollablesRound(context)) s.position,
     ])..addListener(_menu.remove);
+    if (byKey) _menuKeys.opened();
     _menu.show(
       context: context,
       // A press on it is a press in the field, as on Flutter's own menu: it
@@ -566,10 +600,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            builder(
-              context,
-              TextSelectionToolbarAnchors(primaryAnchor: position),
-              items,
+            FieldMenu(
+              keys: _menuKeys,
+              child: builder(
+                context,
+                TextSelectionToolbarAnchors(primaryAnchor: position),
+                items,
+              ),
             ),
           ],
         ),
@@ -676,7 +713,13 @@ class _RawOtpFieldState extends State<RawOtpField> {
       backgroundCursorColor: clear,
       selectionColor: clear,
     );
-    final keyed = Actions(actions: _noLines, child: input);
+    final keyed = Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onKeyEvent: _onMenuKey,
+      child: Actions(actions: _noLines, child: input),
+    );
     // One node: the input's, with the code's name, its length and whether
     // it is wrong on it. Its tap is the field's own (the input's renderer
     // ignores the pointer, so it gives the node none): a screen reader's
