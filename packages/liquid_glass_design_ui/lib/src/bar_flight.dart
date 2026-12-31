@@ -59,6 +59,23 @@ class BarSlot extends InheritedWidget {
   bool updateShouldNotify(BarSlot old) => old.end != end || old.shown != shown;
 }
 
+// Knows whether it is on the page still: what the page has let go of in this frame is mounted until its end, and can't be asked any more.
+mixin _InTree<T extends StatefulWidget> on State<T> {
+  bool _inTree = true;
+
+  @override
+  void activate() {
+    super.activate();
+    _inTree = true;
+  }
+
+  @override
+  void deactivate() {
+    _inTree = false;
+    super.deactivate();
+  }
+}
+
 /// The groups of buttons in the bars of one page.
 class BarPage {
   /// Of the page that [shown] says is on a [navigator].
@@ -84,9 +101,11 @@ class BarPage {
   _BarTabsState? get _foot =>
       _tabs.where((tabs) => tabs._place != null).firstOrNull;
 
-  Rect? _at(State piece) {
+  Rect? _at(_InTree piece) {
     final page = _box,
-        box = piece.mounted ? piece.context.findRenderObject() : null;
+        box = piece.mounted && piece._inTree
+            ? piece.context.findRenderObject()
+            : null;
     if (page is! RenderBox ||
         !page.attached ||
         !page.hasSize ||
@@ -198,7 +217,7 @@ class _Before {
       },
       menus = {
         for (final piece in page._pieces)
-          if (piece._slot case final slot? when slot.shown)
+          if (piece._slot case final slot? when slot.shown && piece._inTree)
             if (GlassUnfold.anyOpenIn(piece.context)) slot.end,
       };
 
@@ -476,7 +495,7 @@ class BarTabs extends StatefulWidget {
   State<BarTabs> createState() => _BarTabsState();
 }
 
-class _BarTabsState extends State<BarTabs> {
+class _BarTabsState extends State<BarTabs> with _InTree {
   final _hidden = ValueNotifier(false);
   BarPage? _page;
 
@@ -497,7 +516,7 @@ class _BarTabsState extends State<BarTabs> {
   }
 
   _RenderLent? get _box =>
-      mounted ? context.findRenderObject() as _RenderLent? : null;
+      mounted && _inTree ? context.findRenderObject() as _RenderLent? : null;
 
   // Where it is on its page; null where it doesn't show there.
   Offset? get _place {
@@ -529,7 +548,7 @@ class BarTitle extends StatefulWidget {
   State<BarTitle> createState() => _BarTitleState();
 }
 
-class _BarTitleState extends State<BarTitle> {
+class _BarTitleState extends State<BarTitle> with _InTree {
   final _layer = GlobalKey();
   final _hidden = ValueNotifier(false);
   final _off = _Off();
@@ -795,7 +814,7 @@ class BarPiece extends StatefulWidget {
   State<BarPiece> createState() => _BarPieceState();
 }
 
-class _BarPieceState extends State<BarPiece> {
+class _BarPieceState extends State<BarPiece> with _InTree {
   BarPage? _page;
   BarSlot? _slot;
   final _signs = <int, _BarSignState>{};

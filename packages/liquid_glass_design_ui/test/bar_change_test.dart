@@ -101,6 +101,14 @@ void main() {
       ),
   ];
 
+  // The words that fly in the app that is up.
+  List<String?> flownOn(WidgetTester t) => [
+    for (final piece in BarFlight.of(
+      t.state(find.byType(Navigator).first),
+    ).flown)
+      for (final sign in piece.signs) (sign.label as Text?)?.data,
+  ];
+
   Rect groupOf(WidgetTester t, String label) => t.getRect(
     find.ancestor(
       of: find.text(label),
@@ -537,6 +545,51 @@ void main() {
       await t.pumpAndSettle();
     });
   }
+
+  testWidgets('a toolbar may go in the frame that builds the bar again', (
+    t,
+  ) async {
+    await ready(t);
+    var choosing = true;
+    await t.pumpWidget(
+      GlassApp(
+        debugShowCheckedModeBanner: false,
+        home: StatefulBuilder(
+          builder: (context, setState) {
+            set = setState;
+            return Stack(
+              children: [
+                if (choosing)
+                  Align(
+                    alignment: Alignment.bottomCenter,
+                    child: GlassToolbar(
+                      children: [
+                        group(['Remove']),
+                        const GlassBarStatus(child: Text('2 chosen')),
+                      ],
+                    ),
+                  ),
+                GlassNavigationBar(
+                  title: const Text('Coast'),
+                  trailing: [
+                    group([choosing ? 'Done' : 'Select']),
+                  ],
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    set(() => choosing = false);
+    await t.pump();
+    expect(t.takeException(), isNull);
+    expect(find.text('Remove'), findsNothing);
+    expect(flownOn(t), contains('Select'));
+    await t.pumpAndSettle();
+    expect(find.text('Select'), findsOneWidget);
+  });
 
   testWidgets('a sheet over the page stays over what changes in its bar', (
     t,
