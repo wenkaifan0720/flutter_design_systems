@@ -6,10 +6,10 @@ import 'package:flutter/widgets.dart';
 
 /// How long something that is held waits before it acts once more, after it has acted so many [times] in this hold.
 ///
-/// Apple's, by the clock of an app (SwiftUI's repeating button, iOS 27.2): .5 s after the touch and every .5 s, after the fifth time every .1 s
-/// and after the twentieth every .05 s.
-Duration againAfter(int times) => Duration(
-  milliseconds: times < 5
+/// Apple's, by the clock of an app (SwiftUI's repeating button and its stepper, iOS 27.2): .5 s after the touch and every .5 s, after the fifth
+/// time, a stepper's sixth ([slow]), every .1 s, and after the twentieth every .05 s.
+Duration againAfter(int times, {int slow = 5}) => Duration(
+  milliseconds: times < slow
       ? 500
       : times < 20
       ? 100

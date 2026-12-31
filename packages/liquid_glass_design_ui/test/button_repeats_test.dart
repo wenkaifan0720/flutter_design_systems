@@ -94,6 +94,42 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a stepper held by a finger goes six steps slowly, then as fast',
+    (t) async {
+      await t.pumpWidget(
+        GlassApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Center(
+              child: GlassStepper(
+                value: pressed.toDouble(),
+                max: 1000,
+                semanticLabel: 'Copies',
+                onChanged: (to) => setState(() => pressed = to.round()),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = t.getRect(find.byType(GlassStepper));
+      final hand = await t.startGesture(
+        box.centerRight - Offset(box.width / 6, 0),
+      );
+      expect(await after(t, [510, 2510, 2990, 3010, 3090, 3110]), [
+        1,
+        5,
+        5,
+        6,
+        6,
+        7,
+      ]);
+      expect(await after(t, [1300, 1350, 1400]), [20, 21, 22]);
+      await hand.up();
+      await t.pump(const Duration(seconds: 1));
+      expect(pressed, 22);
+    },
+  );
+
   testWidgets('slid off it stops, and back on it begins anew', (t) async {
     await t.pumpWidget(app());
     final hand = await t.startGesture(t.getCenter(more));
