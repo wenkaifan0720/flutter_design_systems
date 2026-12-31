@@ -35,6 +35,8 @@
   opened as the button was let go. **A click with Control opens it too**, and a field's menu; it pressed what was under it.
 - **With a Mac's sizes a menu closes as a Mac's.** The row chosen blinks once and the menu fades where it is, after Escape and a click beside it
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
+- **The second line of a menu's row has its grey from the first moment.** It was too dark while the menu opened, in the dark too dim, and jumped to
+  its right grey as the menu came to rest.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
