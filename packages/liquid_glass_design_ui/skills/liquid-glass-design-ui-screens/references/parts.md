@@ -62,6 +62,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - `showGlassSheet`: Brings a sheet up from code and hands back its answer. First `context`, without its name. Needs `builder`. Takes `from`, `heights`, `cardSize`, `margin`, `barrierColor`, `dismissible`, `grabber`, `grouped` and 1 more.
 - `GlassSheet`: What rises from the foot of a phone, and stands in the middle of a computer's window. Needs `open`, `content`, `child`. Takes `onOpenChanged`, `from`, `kind`, `shape`, `brightness`, `touch`, `margin`, `cardSize` and 8 more.
 - `showGlassMenu`: Opens a menu out of the widget that asks, as from a row's own key. First `context`, without its name. Takes `items`, `itemBuilder`, `fixedOrder`, `brightness`.
+- `GlassMenuItem`: One row of a menu, a submenu, a heading, a line between groups, or a few acts side by side. Needs `label`, `onPressed`. Takes `subtitle`, `icon`, `isDestructiveAction`, `checked`, `shortcut`, `closeOnActivate`.
 - `GlassToastAnchor`: The button a toast comes out of. Needs `tag`, `child`.
 - `GlassContextMenu`: Commands on a right click or a long press. Needs `items`, `child`. Takes `preview`, `previewShape`, `onPreviewTap`, `brightness`.
 - `GlassDraggable`: A thing a finger holds and carries off, by itself or out of its GlassContextMenu. Needs `data`, `child`. Takes `axis`, `feedback`, `childWhenDragging`, `feedbackOffset`, `shape`, `dragAnchorStrategy`, `onDragStarted`, `onDragUpdate` and 3 more.
