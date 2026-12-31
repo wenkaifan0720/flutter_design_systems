@@ -49,7 +49,9 @@ abstract final class Squircle {
   static ui.RRect edge(ui.RRect box) {
     if (!round || box.isRect) return box;
     ui.Radius less(ui.Radius r, double x, double y) =>
-        r.x <= _least ? ui.Radius.zero : ui.Radius.elliptical(r.x - x, r.y - y);
+        math.min(r.x, r.y) <= _least
+        ? ui.Radius.zero
+        : ui.Radius.elliptical(r.x - x, r.y - y);
     return ui.RRect.fromLTRBAndCorners(
       box.left,
       box.top,

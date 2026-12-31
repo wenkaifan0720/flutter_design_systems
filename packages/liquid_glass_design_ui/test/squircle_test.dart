@@ -377,8 +377,8 @@ void main() {
     }))!;
   }
 
-  // Corners too large for their box, on every side, on one alone, and one beside none.
-  const large = {
+  // Corners too large for their box, on every side, on one alone, and one beside none; and some without a height or a width, which are square.
+  const odd = {
     'all round': BorderRadius.all(Radius.circular(80)),
     'at the top': BorderRadius.vertical(top: Radius.circular(80)),
     'at the foot': BorderRadius.vertical(bottom: Radius.circular(80)),
@@ -387,32 +387,47 @@ void main() {
       bottom: Radius.circular(20),
     ),
     'at the left': BorderRadius.horizontal(left: Radius.circular(150)),
+    'without a height, one': BorderRadius.only(
+      topLeft: Radius.circular(12),
+      topRight: Radius.circular(12),
+      bottomLeft: Radius.elliptical(12, 0),
+      bottomRight: Radius.circular(12),
+    ),
+    'without a height, two': BorderRadius.vertical(
+      top: Radius.circular(12),
+      bottom: Radius.elliptical(12, 0),
+    ),
+    'without a width': BorderRadius.horizontal(
+      left: Radius.elliptical(0, 12),
+      right: Radius.circular(12),
+    ),
   };
-  for (final MapEntry(key: name, value: corners) in large.entries) {
-    testWidgets('squircle: corners too large $name shrink as Flutter\'s do', (
-      t,
-    ) async {
-      browser();
-      const card = SizedBox(
-        width: 200,
-        height: 40,
-        child: ColoredBox(color: Color(0xFF0000FF)),
-      );
-      final mine = await shown(
-        t,
-        GlassClipRSuperellipse(borderRadius: corners, child: card),
-      );
-      final flutters = await shown(
-        t,
-        ClipRRect(borderRadius: corners, child: card),
-      );
-      var most = 0;
-      for (var i = 0; i < mine.length; i++) {
-        most = math.max(most, (mine[i] - flutters[i]).abs());
-      }
-      // Of 255: it is cut in two steps, each of which smooths the edge.
-      expect(most, lessThan(32));
-    });
+  for (final MapEntry(key: name, value: corners) in odd.entries) {
+    testWidgets(
+      'squircle: corners too large or flat, $name, are cut as Flutter\'s',
+      (t) async {
+        browser();
+        const card = SizedBox(
+          width: 200,
+          height: 40,
+          child: ColoredBox(color: Color(0xFF0000FF)),
+        );
+        final mine = await shown(
+          t,
+          GlassClipRSuperellipse(borderRadius: corners, child: card),
+        );
+        final flutters = await shown(
+          t,
+          ClipRRect(borderRadius: corners, child: card),
+        );
+        var most = 0;
+        for (var i = 0; i < mine.length; i++) {
+          most = math.max(most, (mine[i] - flutters[i]).abs());
+        }
+        // Of 255: it is cut in two steps, each of which smooths the edge.
+        expect(most, lessThan(32));
+      },
+    );
   }
 
   testWidgets('squircle: with a clipper of its own it takes a tap where '
