@@ -17,7 +17,7 @@
 ### Changed
 
 - `testFieldHeight` also checks that a screen reader finds a text field as high as it is drawn. `border` says how thick
-  the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.23.0.
+  the border is that it may leave out: 2 pixels, unless you give another number. A tag input passes with ui_core 3.24.0.
 - `testSelectKeys` also checks that a letter typed in a select goes to the option that starts with it.
 - `DesignFieldSemanticsCheck` also checks date and time fields: a screen reader must reach the day, the month, the year
   and the calendar button one by one.

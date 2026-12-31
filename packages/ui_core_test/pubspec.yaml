@@ -29,7 +29,7 @@ dependencies:
   # dialogFrom of 3.19; tooltip.dart a tooltip that goes as a page opens over it, as those of 3.20 do;
   # select_beside_combobox.dart and field_line.dart lists and fields as 3.21 has them, even_gaps.dart the parts of a date
   # as 3.22 lays them out, message_in_view.dart its RawWholeInView.
-  ui_core: ">=3.23.0 <4.0.0"
+  ui_core: ">=3.24.0 <4.0.0"
 
 dev_dependencies:
   cupertino_ui: ^1.0.0

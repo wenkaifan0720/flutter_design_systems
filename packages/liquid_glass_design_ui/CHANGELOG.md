@@ -1,4 +1,4 @@
-## 1.2.0
+## 1.3.0
 
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 
