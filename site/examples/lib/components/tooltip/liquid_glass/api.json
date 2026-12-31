@@ -1,6 +1,6 @@
 {
   "widget": "GlassTooltip",
-  "keyboardNote": "Under Phone it never opens: an iPhone has no pointer to rest on a control. Choose Desktop to see it, a moment after the pointer rests on the button or when the keyboard reaches it.",
+  "keyboardNote": "It never opens under Phone: an iPhone has no pointer to rest on a button. Choose Desktop to see it.",
   "parameters": [
     "message",
     "child",

@@ -9,5 +9,5 @@
     "isFloating",
     "style"
   ],
-  "keyboardNote": "Each toggle is a `HyperIconButton` with `isSelected`. One that is on has the accent."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `isSelected`."
 }

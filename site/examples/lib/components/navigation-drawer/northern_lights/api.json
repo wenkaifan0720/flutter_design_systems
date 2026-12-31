@@ -8,5 +8,5 @@
     "header",
     "footer"
   ],
-  "keyboardNote": "In this design system the drawer is the navigation rail with `extended: true`. `AuroraScaffold` shows it in a wide window."
+  "keyboardNote": "The drawer is the navigation rail with `extended: true`. `AuroraScaffold` shows it in a wide window."
 }

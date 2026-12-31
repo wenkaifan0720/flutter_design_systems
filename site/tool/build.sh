@@ -71,15 +71,12 @@ if $unreleased; then
 fi
 echo "== the site on $built_on"
 flutter pub get
-# The colours the Style and Palette chips draw, read from each look's theme.
-(cd examples && flutter test --no-pub tool/site_swatches.dart \
-  --dart-define=out="$root/build/site-swatches.json")
-# What each preset changes, read from its theme.
-(cd examples && flutter test --no-pub tool/site_presets.dart \
-  --dart-define=out="$root/build/site-presets.json")
-# The settings under Adjust, read from each look's list.
-(cd examples && flutter test --no-pub tool/site_adjust.dart \
-  --dart-define=out="$root/build/site-adjust.json")
+# The colours the Style and Palette chips draw and what each preset changes, read from each look's theme, and the settings
+# under Adjust, read from its list. One run compiles the looks once for all three.
+(cd examples && flutter test --no-pub --concurrency=1 tool/site_swatches.dart tool/site_presets.dart tool/site_adjust.dart \
+  --dart-define=swatches="$root/build/site-swatches.json" \
+  --dart-define=presets="$root/build/site-presets.json" \
+  --dart-define=adjust="$root/build/site-adjust.json")
 dart tool/generate.dart "$stage/docs"
 # Every design system and Flutter's Material and Cupertino, or no build.
 dart tool/check_site_looks.dart "$stage/docs"

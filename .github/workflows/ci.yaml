@@ -70,19 +70,11 @@ jobs:
         if: matrix.shard == 0
         run: dart analyze --fatal-infos ${{ matrix.dir }}
       - name: Test
-        working-directory: ${{ matrix.dir }}
-        run: |
-          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
-          [ -z "$tests" ] || flutter test $tests
-      - name: Test the example
-        # The example app's own tests (its gallery and screens); the package's suite above does not run them. The parts
-        # of a package share them too.
-        working-directory: ${{ matrix.dir }}
-        run: |
-          [ -d example/test ] || exit 0
-          cd example
-          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
-          [ -z "$tests" ] || flutter test $tests
+        # The package's own tests and its example app's (its gallery and screens), in the parts that
+        # tool/test_times.json deals out.
+        run: >-
+          dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
+          --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }}
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
         if: matrix.shard == 0
@@ -197,31 +189,14 @@ jobs:
       - name: The READMEs' form
         run: dart tool/readmes.dart
 
-  previews:
-    # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs), at
-    # rest and, for a part that opens, opened: an example taller than its frame is cut at the foot. Each page is
-    # checked at its tightest width (the shortest frame, then the narrowest); all four widths are checked by hand
-    # before the site is deployed. On the same build, no page and no preview in it logs an error
-    # (site/tool/preview_errors_test.mjs), and nothing in a page's header or rows of tools wraps or is cut, from a
-    # small phone's width to a large screen's (site/tool/page_layout_test.mjs); two controls side by side are of one height
-    # and on one line (site/tool/neighbours_test.mjs). Stint, scrolled and typed in on a phone, takes a browser few passes
-    # and few pixels a frame, next to no pictures drawn on the processor, and no more shader programs than it did
-    # (site/tool/drawing_cost_test.mjs): each look as it comes, and once a week in every preset.
-    # Previews come from a slow server too, and one whose files fail offers to try again
-    # (site/tool/slow_server_test.mjs). The site is built on the packages in this commit while any of them has a version
-    # pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed. Each part builds the
-    # site and checks its looks; the part without looks checks what is no look's own.
-    name: Docs ${{ matrix.name }}
+  site:
+    # The documentation site, built once for the checks after it. It stands on the packages in this commit while any of them
+    # has a version pub.dev doesn't (a release on its way), and otherwise on the released ones, as it is deployed.
+    name: Docs built
     needs: changes
     if: needs.changes.outputs.previews != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 100
-    env:
-      LOOKS: ${{ matrix.looks }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.changes.outputs.previews) }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -231,51 +206,71 @@ jobs:
           cache: true
       - name: Build the site
         run: bash site/tool/build.sh --unreleased
+      - name: Pack it
+        run: tar --zstd -cf site.tar.zst build/site build/site-adjust.json site/examples/lib/generated
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site.tar.zst
+          compression-level: 0
+          retention-days: 1
+
+  previews:
+    # The browser checks of the site (site/tool); each says at its head what it looks for. tool/ci_pick.py deals them out: the
+    # examples of all design systems in shares, the pages in shares, and the rest; or, for a change to a few design systems,
+    # their examples and pages together. Once a week a frame of Stint is counted in every preset.
+    name: Docs ${{ matrix.name }}
+    needs: [changes, site]
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'schedule' && 100 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.previews) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+      - name: Unpack and serve the site
+        run: |
+          tar --zstd -xf site.tar.zst
+          python3 site/tool/serve.py --port 8000 &
+          until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
       - name: Install the browser
+        id: ready
         run: |
           npm --prefix site/tool install --no-audit --no-fund
           npx --prefix site/tool playwright-core install --with-deps chromium-headless-shell
-      - name: Serve the site
-        id: serve
-        run: |
-          python3 site/tool/serve.py --port 8000 &
-          until curl -sf http://127.0.0.1:8000/docs/ > /dev/null; do sleep 1; done
-      - name: Every example fits its frame
-        if: ${{ matrix.looks }}
-        run: node site/tool/preview_fit_test.mjs --widths one --looks "$LOOKS"
-      - name: No page or preview logs an error
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.looks }}
-        run: node site/tool/preview_errors_test.mjs --looks "$LOOKS"
-      - name: A preview gives the page its focus back
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/page_focus_test.mjs
-      - name: Previews come from a slow server, and a failed one tries again
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/slow_server_test.mjs
-      - name: A page and a script of two builds work together
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/mixed_builds_test.mjs
-      - name: The addresses of a discontinued look lead somewhere
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/old_addresses_test.mjs
-      - name: Every page keeps its rows at every width
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/page_layout_test.mjs
-      - name: What stands side by side is of one height
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/neighbours_test.mjs
-      - name: Stint makes room for a phone's keyboard
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && strategy.job-index == 0 }}
-        run: node site/tool/phone_keyboard_test.mjs
-      - name: Under Adjust a page shows what these examples show
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/adjust_acts.mjs --check
-      - name: What Adjust changes reaches the running app
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && !matrix.looks }}
-        run: node site/tool/adjust_page_test.mjs
+      - name: Every example fits its frame and logs no error
+        if: matrix.examples
+        run: node site/tool/preview_fit_test.mjs ${{ matrix.examples }}
+      - name: No page logs an error
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
+        run: node site/tool/preview_errors_test.mjs ${{ matrix.examples }}
       - name: Stint takes a phone's browser little to draw
-        if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.looks }}
-        run: node site/tool/drawing_cost_test.mjs --looks "$LOOKS" ${{ github.event_name == 'schedule' && '--presets' || '' }}
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.examples }}
+        run: node site/tool/drawing_cost_test.mjs ${{ matrix.examples }} ${{ github.event_name == 'schedule' && '--presets' || '' }}
+      - name: Every page keeps its rows at every width
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.pages }}
+        run: node site/tool/page_layout_test.mjs ${{ matrix.pages }}
+      - name: A preset's page and Adjust say the same
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.presets }}
+        run: node site/tool/adjust_page_test.mjs ${{ matrix.presets }}
+      - name: What stands side by side is of one height
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.neighbours }}
+        run: node site/tool/neighbours_test.mjs ${{ matrix.neighbours }}
+      - name: The focus, the keyboard, a slow server, old addresses, the settings
+        if: ${{ !cancelled() && steps.ready.outcome == 'success' && matrix.rest }}
+        run: |
+          failed=0
+          for check in page_focus modal_focus keyboard_entry slow_server mixed_builds old_addresses phone_keyboard stint_page adjust_page; do
+            echo "::group::$check"
+            node "site/tool/${check}_test.mjs" || { failed=1; echo "::error::${check}_test.mjs found a fault"; }
+            echo "::endgroup::"
+          done
+          node site/tool/adjust_acts.mjs --check || failed=1
+          exit $failed
 
   webkit:
     # What Liquid Glass sets between Flutter and WebGL in Safari while it has its shaders made (programs_ahead.js): WebGL
@@ -465,5 +460,4 @@ jobs:
       - name: Analyze
         run: dart analyze --fatal-infos packages/${{ matrix.package }}
       - name: Test
-        working-directory: packages/${{ matrix.package }}
-        run: flutter test
+        run: dart tool/test_package.dart packages/${{ matrix.package }}

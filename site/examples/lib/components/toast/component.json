@@ -2,6 +2,7 @@
   "order": 95,
   "group": "Overlays",
   "title": "Toast or snackbar",
+  "opens": "click",
   "examples": {
     "confirm-save": "Confirm a save"
   },

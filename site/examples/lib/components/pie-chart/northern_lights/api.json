@@ -7,6 +7,5 @@
     "size",
     "valueFormat",
     "onActiveSliceChanged"
-  ],
-  "keyboardNote": "Point at a part to light it up. The other parts stay grey."
+  ]
 }

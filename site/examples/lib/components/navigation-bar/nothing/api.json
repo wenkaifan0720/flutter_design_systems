@@ -5,5 +5,5 @@
     "selectedIndex",
     "onDestinationSelected"
   ],
-  "keyboardNote": "The bar shows icons only. A screen reader reads each label. The disc glides to the item you choose."
+  "keyboardNote": "The bar shows only icons; a screen reader reads the labels."
 }

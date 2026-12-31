@@ -15,6 +15,5 @@
     "focusNode",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "With the chart focused, the arrow keys step from share to share, Home and End go to the first and last; Escape lets go."
+  ]
 }

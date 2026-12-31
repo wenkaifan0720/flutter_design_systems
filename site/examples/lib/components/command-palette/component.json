@@ -2,6 +2,13 @@
   "order": 52,
   "group": "Navigation",
   "title": "Command palette",
+  "opens": "click",
+  "lookPreviewHeights": {
+    "civic": {
+      "previewHeight": 365,
+      "phonePreviewHeight": 365
+    }
+  },
   "examples": {
     "find-command": "Find a note command"
   },

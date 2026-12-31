@@ -15,21 +15,17 @@ Future<void> _show(WidgetTester t, double width, Widget body) async {
     WidgetsApp(
       color: const Color(0xFF0E7652),
       // A text field's selection floats on the app's overlay.
-      builder: (context, _) => Overlay(
-        initialEntries: [
-          OverlayEntry(
-            builder: (context) => GlossTheme(
-              data: testTheme('jade', Brightness.light),
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [body],
-                ),
-              ),
+      builder: (context, _) => Overlay.wrap(
+        child: GlossTheme(
+          data: testTheme('jade', Brightness.light),
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [body],
             ),
           ),
-        ],
+        ),
       ),
     ),
   );

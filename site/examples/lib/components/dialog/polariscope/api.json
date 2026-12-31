@@ -6,6 +6,5 @@
     "barrierDismissible",
     "isAlert",
     "semanticLabel"
-  ],
-  "keyboardNote": "The dialog rises on a raised plate and never fades; Escape closes it and focus returns to the key that opened it."
+  ]
 }

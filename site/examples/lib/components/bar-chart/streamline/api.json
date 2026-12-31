@@ -10,6 +10,5 @@
     "semanticSummary",
     "onActivePointChanged",
     "emptyLabel"
-  ],
-  "keyboardNote": "Picking a bar lights its glass from behind and the readout shows its value. The arrow keys move the pick."
+  ]
 }

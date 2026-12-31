@@ -4,5 +4,5 @@
     "hintText",
     "onTap"
   ],
-  "keyboardNote": "Activate Search titles to open the editor, then type a title."
+  "keyboardNote": "The field is folded into a button: press Search titles, then type."
 }

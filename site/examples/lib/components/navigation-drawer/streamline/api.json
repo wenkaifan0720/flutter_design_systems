@@ -8,5 +8,5 @@
     "header",
     "footer"
   ],
-  "keyboardNote": "Streamline's drawer is its rail extended: `StreamlineScaffold` shows it from 1024 px wide."
+  "keyboardNote": "The drawer is the navigation rail with `extended: true`. `StreamlineScaffold` shows it from a width of 1024."
 }

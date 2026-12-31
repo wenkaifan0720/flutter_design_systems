@@ -5,6 +5,5 @@
     "richMessage",
     "child",
     "style"
-  ],
-  "keyboardNote": "It shows on hover, on keyboard focus and on a long press, and Escape hides it."
+  ]
 }

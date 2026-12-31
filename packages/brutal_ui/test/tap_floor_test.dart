@@ -27,13 +27,8 @@ Future<void> _pump(
               width: width,
               // A tag input's entry takes focus under a press: its selection
               // stands in an overlay.
-              child: Overlay(
-                initialEntries: [
-                  OverlayEntry(
-                    builder: (_) =>
-                        Align(alignment: Alignment.topCenter, child: child),
-                  ),
-                ],
+              child: Overlay.wrap(
+                child: Align(alignment: Alignment.topCenter, child: child),
               ),
             ),
           ),

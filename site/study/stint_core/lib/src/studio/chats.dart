@@ -134,11 +134,11 @@ class _ChatPageState extends State<ChatPage> {
     host.about = null;
   }
 
-  Future<void> _more(BuildContext anchor, Agent? agent) async {
+  Widget _more(BuildContext context, Agent? agent) {
     final kit = context.kit, w = context.host.w, crew = context.host.crew;
-    final chosen = await kit.menu<int>(
-      anchor,
-      label: w.more,
+    return kit.moreButton<int>(
+      context,
+      w.more,
       choices: [
         if (agent != null)
           StudioChoice(
@@ -157,10 +157,12 @@ class _ChatPageState extends State<ChatPage> {
           danger: true,
         ),
       ],
+      onChosen: (chosen) {
+        if (!mounted) return;
+        if (chosen == 0) crew.pause(agent!.id);
+        if (chosen == 1) this.context.host.deleteChat(widget.talk);
+      },
     );
-    if (!mounted) return;
-    if (chosen == 0) crew.pause(agent!.id);
-    if (chosen == 1) context.host.deleteChat(widget.talk);
   }
 
   @override
@@ -190,14 +192,7 @@ class _ChatPageState extends State<ChatPage> {
             open: about && !beside ? 1 : 0,
             onChanged: (i) => setState(() => about = i == 1),
           ),
-          act: Builder(
-            builder: (anchor) => kit.signButton(
-              context,
-              StudioSign.more,
-              w.more,
-              () => _more(anchor, agent),
-            ),
-          ),
+          act: _more(context, agent),
           scroll: about && !beside,
           body: body,
         ),

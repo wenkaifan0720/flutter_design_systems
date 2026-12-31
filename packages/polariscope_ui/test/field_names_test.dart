@@ -17,7 +17,7 @@ final Map<String, _Part> _parts = {
       PolariscopeTextField(label: 'Title', helperText: help, errorText: error),
   'text field holding text': ({help, error}) => PolariscopeTextField(
     label: 'Title',
-    controller: TextEditingController(text: 'Proof the map'),
+    controller: _forThisTest(TextEditingController(text: 'Proof the map')),
     helperText: help,
     errorText: error,
   ),
@@ -169,6 +169,12 @@ void _expectNamed(WidgetTester tester, String hint, {required bool invalid}) {
       isNot(anyOf(contains('Help words'), contains('Too long'))),
     );
   }
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {

@@ -1,6 +1,6 @@
 {
   "widget": "GlassSegmentedControl",
-  "keyboardNote": "iOS shows a page’s sections with a segmented control; GlassTabBar.strip is the app’s own tabs along the top of an iPad.",
+  "keyboardNote": "iOS shows the sections of a page with a segmented control. `GlassTabBar.strip` has the tabs of the app along the top of an iPad.",
   "parameters": [
     {
       "value": "The chosen segment, a key of `children`."

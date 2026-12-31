@@ -6,6 +6,5 @@
     "semanticLabel",
     "width",
     "style"
-  ],
-  "keyboardNote": "Focus moves into the popover; Escape or a tap outside closes it and returns focus to its control."
+  ]
 }

@@ -9,5 +9,5 @@
     "helperText",
     "errorText"
   ],
-  "keyboardNote": "Each row is a push-latch: a press, Space or Enter flips it and the list stays open; Escape or a press outside closes it."
+  "keyboardNote": "A press on a row checks or clears it, and the list stays open until Escape or a press outside."
 }

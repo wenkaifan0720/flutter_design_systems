@@ -11,5 +11,5 @@
     "size",
     "expand"
   ],
-  "keyboardNote": "`WeButton.primary` is green and the one main action of a page; `WeButton.text` is words alone."
+  "keyboardNote": "`WeButton.primary` is green, for the one main action of a page; `WeButton.text` is a label alone."
 }

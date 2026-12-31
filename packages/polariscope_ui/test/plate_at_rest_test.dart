@@ -1,6 +1,9 @@
 // A plate at rest with nothing on it takes a short way through the program
 // (plate() in polariscope.frag). It has to end where the long way begins: as a
 // finger comes, the colour of the whole plate may not jump.
+@Tags(['alone'])
+library;
+
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 

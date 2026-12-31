@@ -15,8 +15,6 @@ and what they are to the run's summary. To see what it would pick for some chang
 
   python3 tool/ci_pick.py packages/gloss_ui/lib/gloss_ui.dart site/study/gloss_ui/lib/app.dart
 
-For one part of a package's tests: --tests <folder> <part, from 0> <parts> prints its files.
-
 To see which packages have not passed on GitHub with the code they have at HEAD (tool/release.sh waits until none is left):
 
   GITHUB_TOKEN="$(gh auth token)" python3 tool/ci_pick.py --untested gloss_ui ui_core
@@ -37,12 +35,15 @@ SKILL, SKILL_DIR = 'ui_core_design_system', 'tool/skill_evals/samples'
 STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
-PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 4, 'polariscope_ui': 2, 'comic_ui': 2,
-         'fluent2_design_ui': 2, 'neumorphism_ui': 2, 'frosted_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
+PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
+         'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2}
 
 # These start first, as GitHub starts a matrix in its order and the longest job decides how long the run takes.
-LONG = ['liquid_glass_design_ui', 'polariscope_ui', 'comic_ui', 'fluent2_design_ui', 'neumorphism_ui', 'frosted_ui',
-        'ledger_ui', 'material_expressive_ui', 'retro_desktop_ui', 'appliance_ui', 'ui_core']
+LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
+        'frosted_ui', 'comic_ui', 'hologram_ui', 'streamline_ui', 'package_skills', 'ledger_ui', 'retro_desktop_ui']
+
+# In how many parts the browser checks of the documentation's examples run.
+EXAMPLES = 8
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
@@ -151,18 +152,20 @@ class Pick:
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
-            shares = [list(systems)[share::5] for share in range(5)]
-            previews = [{'name': f'previews fit their frames and log no errors ({share + 1}/5)', 'looks': ','.join(looks)}
-                        for share, looks in enumerate(shares)]
-            previews.append({'name': 'pages keep their rows, their focus and their settings', 'looks': ''})
+            # The browser checks share the design systems themselves: Liquid Glass counts for four.
+            previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
+                         'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
+            previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
+                         {'name': 'pages keep their rows, their focus and their settings', 'pages': '--share 2/2', 'rest': 'yes'}]
             stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
                      for part in range(1, 5)]
             stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
                       for part in range(1, 9)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
-            previews = [{'name': 'previews of ' + ', '.join(chosen[at:at + 7]), 'looks': ','.join(chosen[at:at + 7])}
-                        for at in range(0, len(chosen), 7)]
+            previews = [{'name': 'pages of ' + ', '.join(some),
+                         **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
+                        for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
             editions = [systems[system] for system in chosen if system != 'liquid_glass']
             stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
                      for at in range(0, len(editions), 3)]
@@ -239,22 +242,7 @@ def changed_since(before):
     return git('diff', '--name-only', before, 'HEAD').splitlines() if before and known(before) else None
 
 
-def tests_of(folder, part, parts):
-    """The test files in [folder] that part number [part] of [parts] runs, the parts about equally long. Files stay whole,
-    as some tests need the ones before them in their file."""
-    files = [os.path.join(where, name) for where, _, names in os.walk(folder) for name in names if name.endswith('_test.dart')]
-    shares = [[0, []] for _ in range(parts)]
-    for file in sorted(files, key=lambda file: (-os.path.getsize(file), file)):
-        share = min(shares, key=lambda share: share[0])
-        share[0] += os.path.getsize(file)
-        share[1].append(file)
-    return sorted(shares[part][1])
-
-
 def main():
-    if sys.argv[1:2] == ['--tests']:
-        print('\n'.join(tests_of(sys.argv[2], int(sys.argv[3]), int(sys.argv[4]))))
-        return
     pick = Pick(Repository())
     event = os.environ.get('GITHUB_EVENT_NAME')
     if sys.argv[1:2] == ['--untested']:

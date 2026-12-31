@@ -7,5 +7,5 @@
     "divided",
     "style"
   ],
-  "keyboardNote": "The group is one white card, and glass over a picture. `HyperSliverListGroup` is the same card for a long list: it builds only the rows in view."
+  "keyboardNote": "`HyperSliverListGroup` is the same card for a long list: it builds only the rows in view."
 }

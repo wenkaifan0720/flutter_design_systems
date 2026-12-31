@@ -39,7 +39,9 @@ Future<(int, double)> _between(
         box,
         Paint()..shader = gradient.createShader(box, textDirection: way),
       );
-    final image = await recorder.endRecording().toImage(350, 200);
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(350, 200);
+    picture.dispose();
     final bytes = await image.toByteData();
     image.dispose();
     return bytes!.buffer.asUint8List();

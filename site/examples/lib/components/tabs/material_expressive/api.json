@@ -9,5 +9,5 @@
     "edgePadding",
     "style"
   ],
-  "keyboardNote": "Use Tab or Shift+Tab to move between tabs. Press Enter or Space to select the focused tab."
+  "keyboardNote": "Each tab is a Tab stop, and Enter or Space opens it."
 }

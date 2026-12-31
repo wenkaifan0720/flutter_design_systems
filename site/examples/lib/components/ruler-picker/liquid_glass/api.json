@@ -1,6 +1,6 @@
 {
   "widget": "GlassRulerPicker",
-  "keyboardNote": "In Liquid Glass it stops where a pull or a throw leaves it, as the scale in Photos does, and Page Up and Page Down go a tenth of the way.",
+  "keyboardNote": "It stops where a drag or a fling leaves it, as the scale in Photos does, and Page Up and Page Down move it by a tenth of the range.",
   "parameters": [
     "value",
     "onChanged",

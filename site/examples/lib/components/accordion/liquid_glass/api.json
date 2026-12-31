@@ -1,6 +1,6 @@
 {
   "widget": "GlassDisclosure",
-  "keyboardNote": "Liquid Glass has no accordion of its own: disclosure rows in a section, with an ExpansibleController each, open one at a time.",
+  "keyboardNote": "Liquid Glass has no accordion. The example is a section of disclosure rows, each with an `ExpansibleController`, and keeps one open at a time.",
   "parameters": [
     "title",
     "children",

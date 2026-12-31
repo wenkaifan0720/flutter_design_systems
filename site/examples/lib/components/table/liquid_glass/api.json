@@ -1,6 +1,6 @@
 {
   "widget": "GlassTable",
-  "keyboardNote": "On a phone the table shows its first column alone, as a list without titles. This example puts the cost under the name there.",
+  "keyboardNote": "On a phone the table shows its first column alone, as a list without headings. The example puts the cost below the name there.",
   "parameters": [
     "columns",
     "rows",

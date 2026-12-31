@@ -6,6 +6,5 @@
     "onChanged",
     "isScrollable",
     "semanticLabel"
-  ],
-  "keyboardNote": "The tabs are one tab stop: the arrow keys move the choice, Home and End go to the first and last."
+  ]
 }

@@ -6,24 +6,13 @@
 // - As the keyboard comes, a message's field stands whole over it. As it goes, the field is back in its place.
 // - The page behind the app has the app's own colour, light and dark.
 //
-//   python3 site/tool/serve.py --port 8000 &
-//   node site/tool/phone_keyboard_test.mjs [--base http://127.0.0.1:8000/docs/] [--browser <path>] [--looks a,b]
-import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium, devices} from 'playwright-core';
+// Without --looks it takes three design systems. How to run it is in browser_check.mjs.
+import {devices} from 'playwright-core';
+import {buildOf, start} from './browser_check.mjs';
 
-const {values: args} = parseArgs({
-  options: {
-    base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    browser: {type: 'string'},
-    looks: {type: 'string', default: 'liquid_glass,frosted,material'},
-  },
-});
-const looks = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url), 'utf8'));
+const {args, base, browser, each, end, fault, looks} = await start();
 const KEYBOARD = 330;
-const problems = [];
 
-const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
 const context = await browser.newContext({...devices['Pixel 7'], viewport: {width: 402, height: 780}, deviceScaleFactor: 1});
 await context.addInitScript(() => {
   let keyboard = 0;
@@ -37,15 +26,15 @@ await context.addInitScript(() => {
 
 async function open(look, address) {
   const page = await context.newPage();
-  await page.goto(args.base + (looks[look].wasm ? 'examples-wasm/' : 'examples/') + '?stint=' + look + '&a11y=1&page=chat&' + address);
-  await page.locator('textarea, input').first().waitFor({state: 'attached', timeout: 60000});
+  await page.goto(base + buildOf(look) + '?stint=' + look + '&a11y=1&page=chat&' + address);
+  await page.locator('textarea, input').first().waitFor({state: 'attached'});
   await page.waitForTimeout(1500);
   return page;
 }
 const filled = page => page.evaluate(() => document.body.getAttribute('flt-embedding') === 'full-page');
 
-for (const look of args.looks.split(',')) {
-  const wrong = what => problems.push(look + ': ' + what);
+await each(args.looks ? looks : ['liquid_glass', 'frosted', 'material'], async look => {
+  const wrong = what => fault(look, what);
 
   for (const theme of ['light', 'dark']) {
     const page = await open(look, 'theme=' + theme);
@@ -55,21 +44,27 @@ for (const look of args.looks.split(',')) {
       const {y, height} = await field.boundingBox();
       return {top: Math.round(y), foot: Math.round(y + height)};
     };
+    // Where the field stands once it is [right], or after ten seconds.
+    const stands = async right => {
+      await page.waitForTimeout(900);
+      for (let i = 0; i < 90 && !right(await box()); i++) await page.waitForTimeout(100);
+      return box();
+    };
+    const over = ({top, foot}) => foot <= 780 - KEYBOARD && top >= 0;
     const rest = await box();
     await field.tap();
     await page.evaluate(height => window.keyboard(height), KEYBOARD);
-    await page.waitForTimeout(900);
-    const typing = await box();
-    if (typing.foot > 780 - KEYBOARD || typing.top < 0) {
+    const typing = await stands(over);
+    if (!over(typing)) {
       wrong(theme + ': under the keyboard, which begins at ' + (780 - KEYBOARD) + ': the field is ' + typing.top + ' to ' + typing.foot);
     }
     await page.evaluate(() => {
       document.activeElement.blur();
       window.keyboard(0);
     });
-    await page.waitForTimeout(900);
-    const after = await box();
-    if (Math.abs(after.top - rest.top) > 1) wrong(theme + ': the keyboard gone, the field is at ' + after.top + ', not at ' + rest.top);
+    const back = ({top}) => Math.abs(top - rest.top) <= 1;
+    const after = await stands(back);
+    if (!back(after)) wrong(theme + ': the keyboard gone, the field is at ' + after.top + ', not at ' + rest.top);
 
     const [ground, scheme] = await page.evaluate(() => [getComputedStyle(document.documentElement).backgroundColor,
       document.documentElement.style.colorScheme]);
@@ -82,9 +77,5 @@ for (const look of args.looks.split(',')) {
   const width = await page.evaluate(() => document.querySelector('#preview')?.getBoundingClientRect().width);
   if (await filled(page) || width !== 390) wrong('asked for a width of 390 the app has ' + width);
   await page.close();
-}
-await browser.close();
-
-for (const problem of problems) console.error(problem);
-if (problems.length) process.exit(1);
-console.log('ok');
+});
+await end('a phone\'s keyboard');

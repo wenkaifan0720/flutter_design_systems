@@ -16,6 +16,5 @@
     "style",
     "calendarStyle",
     "namedRanges"
-  ],
-  "keyboardNote": "Enter or Space opens the calendar with the keys on its days: the arrows move the day, Page Up and Page Down the month, and Enter picks the first day, then the last. Escape closes it and gives focus back to the field."
+  ]
 }

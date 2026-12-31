@@ -1,71 +1,39 @@
-// Checks that the pages around the previews keep their rows: nothing in the header or in a row of tools wraps, touches
-// its neighbour, is cut or runs past the page, at any width from a small phone to a large screen.
+// Checks that the pages around the previews stand right from a small phone's width to a large screen's: nothing in the
+// header or in a row of tools wraps, touches its neighbour, is cut or runs past the page.
 //
-// Every kind of page is opened at each of WIDTHS, then Stint, the home page and a component page are dragged from wide to
-// narrow and back in one window, without a reload. On top of the rows it checks:
+// Every kind of page (PAGES) is opened at each of WIDTHS, and has its rows read at 834 and 1920 besides. The home page,
+// Stint and a component's page are also dragged from wide to narrow and back in one window. Beside the rows it checks what a
+// page alone can show, each rule beside its code:
 //
-// - The header is one row, on the page's own side margins, and its boxes are of one height.
-// - The first Tab of a page reaches "Skip to content" and the second "Screen reader mode", in view while they have the
-//   focus and out of it otherwise.
-// - The header's menu opens inside the window, and Escape closes it and gives the focus back. A narrow window has it on
-//   every page; Stint has none from 700 px up.
-// - Stint's app fills its place: an even margin at its sides and foot, the full-app link on its right edge, a scale
-//   named only when it isn't 100%. A tablet stands in the middle, or is drawn smaller where the place is narrower. In a
-//   window under 700 px it is the phone's version, whatever width the address asks for, until Desktop or Tablet is
-//   chosen there, and starts within 160 px of the top.
-// - Stint's bar is one row down to 700 px. Where the settings are folded away it has the devices and light and dark, as
-//   high as the menu beside them and always in step with the settings.
-// - Stint's settings are one column: every control as wide as it, segments and palettes of equal width, no name cut. The
-//   rows of the system and of accessibility are of one height, their controls of one size, in equal shares and on one
-//   start and one end edge, each with its middle on its name's; so they are in letters 4 percent wider. In text of one
-//   and a half and twice the size every control stays in its box, and the three devices on one line. Another device
-//   moves nothing.
-// - Copy page and the link beside it stand on one line and never take a line from the page's title. The button copies the
-//   page's text for the chosen look.
-// - The Presets page has six pictures on a line from 1200 px up and two on a phone, each the whole of a phone's screen in
-//   the drawn phone, whose proportions it keeps; its filter, its search (a kit's name too) and its Dark switch change what it shows, and the address keeps them.
-//   Copy code on a preset's page copies that preset's file, and its preview is drawn whole in the page: on the drawn
-//   phone, or a desktop's, from one to the other without starting again. A preset's old name leads to the preset.
-// - A look's page has its two apps on two drawn phones, side by side and whole, and each phone hears its own app alone.
-//   Its pictures of a phone, where it has some, stand in the drawn phone.
-// - The phone on the Stint page, its keyboard and its island (phone_test.mjs).
-// - The home page shows Stint in the look that is picked, and its sample, like a look's page's, has no line
-//   too long for it. Its command for the skill is the picked look's.
-// - Copy beside a command stays in the command's box and copies the whole of it.
+// - every page: the first stops of Tab, the menu, the copy buttons;
+// - Stint: the app in its place, the bar, the settings in wider letters and in larger text, the drawn phone (phone_test.mjs);
+// - Presets and a preset's page: the filter, the search, light and dark, the preview on a phone and on a desktop, the code;
+// - a design system's page: its two apps, each on a drawn phone;
+// - addresses: a preset's old name, day and night for light and dark.
 //
-//   npm --prefix site/tool install
-//   npx --prefix site/tool playwright-core install chromium-headless-shell
-//   python3 site/tool/serve.py &
-//   node site/tool/page_layout_test.mjs [--base URL] [--widths 360,1440] [--pages stint,home] [--browser path/to/chrome]
-//                                       [--shots dir] [--letters 104] [--css site/tool/site.css]
-//
-// Linux draws some words up to 3% wider than a Mac. --letters 104 draws every word 4% larger than it is, so that a page
-// that leans on a Mac's widths fails there too. --css tries a style sheet on a site that was built before it.
-//
-// It exits with 1 when a check fails, and names each as page, width and what is wrong. With --shots, each page is saved
-// there at each width.
+// How to run it is in browser_check.mjs; --share 1/2 does every second thing, and --looks gloss opens Stint, a component,
+// the page and a preset of that design system alone, at three widths. It has four options more: --widths 360,1440;
+// --shots dir saves each page at each width; --letters 104 draws every word 4% larger than it is. Linux draws some up to 3%
+// wider than a Mac, and a page that leans on a Mac's widths then fails there too. --css site/tool/site.css tries a style sheet
+// on a site that was built before it.
 import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium} from 'playwright-core';
-import {checkPhone} from './phone_test.mjs';
+import {lookData, PATIENCE_MS, start} from './browser_check.mjs';
+import {phoneParts} from './phone_test.mjs';
 
-const {values: args} = parseArgs({
-  options: {
-    base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    widths: {type: 'string', default: '360,402,485,640,768,834,1024,1160,1280,1440,1920,2560'},
-    pages: {type: 'string'},
-    browser: {type: 'string'},
-    shots: {type: 'string'},
-    letters: {type: 'string'},
-    css: {type: 'string'},
-  },
+const {args, asked, base, browser, each, end, fault, looks} = await start({
+  widths: {type: 'string'},
+  shots: {type: 'string'},
+  letters: {type: 'string'},
+  css: {type: 'string'},
 });
-const base = args.base.endsWith('/') ? args.base : args.base + '/';
-const WIDTHS = args.widths.split(',').map(Number);
+// Among them both sides of 700 and of 1200, where the pages change. That is no design system's own: for one, three are enough.
+const WIDTHS = (args.widths ?? (args.looks ? '360,1024,1440' : '360,402,640,699,700,768,1024,1199,1200,1280,1440,2560')).split(',').map(Number);
+// A page opened at the one width has its rows read at the other as well, without a reload.
+const PASSING = {768: 834, 2560: 1920};
 const heightFor = width => width < 700 ? 860 : width < 1100 ? 1000 : 900;
 
 // Each kind of page, in the looks with the longest names, styles and palettes.
-const PAGES = Object.entries({
+const KINDS = Object.entries({
   home: '?look=material_expressive',
   stint: 'stint/?look=ledger',
   'stint-tablet': 'stint/?look=civic&width=820',
@@ -87,7 +55,19 @@ const PAGES = Object.entries({
   'preset-piano': 'presets/gloss/grand_piano/',
   'preset-credit': 'presets/fluent2/high_contrast/',
   missing: 'no/such/page/',
-}).filter(([name]) => !args.pages || args.pages.split(',').includes(name));
+});
+// The pages a look has of its own, named by their kind and the look.
+const pagesOf = look => {
+  const [, preset] = Object.keys(lookData[look].styles ?? {});
+  return [
+    ['stint ' + look, `stint/?look=${look}`],
+    ['component ' + look, `button/?look=${look}`],
+    [(lookData[look].wasm ? 'look-pictures ' : preset ? 'look ' : 'look-reference ') + look, `looks/${look}/`],
+    ...(preset ? [['preset ' + look, `presets/${look}/${preset}/`]] : []),
+  ];
+};
+const kindOf = name => name.split(' ')[0];
+const PAGES = (args.looks ? looks.flatMap(pagesOf) : KINDS).filter(([name]) => asked(kindOf(name)));
 
 // Runs in the page: what is wrong with its rows, as sentences.
 function readRows() {
@@ -371,7 +351,6 @@ function readSettings(large) {
   return problems;
 }
 
-const browser = await chromium.launch(args.browser ? {executablePath: args.browser} : {});
 async function openTab(options) {
   const tab = await browser.newPage(options);
   if (args.letters || args.css) {
@@ -382,17 +361,16 @@ async function openTab(options) {
   }
   return tab;
 }
-// Until the drawer has come in, however long a busy computer takes over it.
-const still = tab => tab.evaluate(() => Promise.all(document.getAnimations()
-  .filter(moving => moving.effect.getComputedTiming().iterations !== Infinity).map(moving => moving.finished.catch(() => {}))).then(() => {}));
-const failures = [];
 let checks = 0;
 const check = (page, width, problems) => {
   checks++;
-  for (const problem of problems) {
-    failures.push(problem);
-    console.log(`FAIL ${page} at ${width}: ${problem}`);
-  }
+  for (const problem of problems) fault(`${page} at ${width}`, problem);
+};
+// Until the drawer with Stint's settings has come all the way, however long a busy computer takes over it.
+const stands = async page => {
+  await settled(page);
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter(moving => moving.effect.getComputedTiming().iterations !== Infinity).map(moving => moving.finished.catch(() => {}))).then(() => {}));
 };
 const settled = page => page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
 
@@ -400,195 +378,199 @@ async function open(tab, name, path) {
   await tab.goto(base + path, {waitUntil: 'load'});
   if (name.startsWith('stint')) {
     // The palettes come with the running app.
-    await tab.waitForFunction(() => document.querySelector('[data-set="accent"] [role="radio"]'), null, {timeout: 120000});
+    await tab.waitForFunction(() => document.querySelector('[data-set="accent"] [role="radio"]'), null, {timeout: PATIENCE_MS});
   } else if (name.startsWith('component')) {
-    await tab.waitForFunction(() => !document.querySelector('#specimens').hasAttribute('aria-busy'), null, {timeout: 60000});
+    await tab.waitForFunction(() => !document.querySelector('#specimens').hasAttribute('aria-busy'), null, {timeout: PATIENCE_MS});
   }
   await tab.evaluate(() => document.fonts.ready);
 }
 
-for (const [name, path] of PAGES) {
-  for (const width of WIDTHS) {
-    const tab = await openTab({viewport: {width, height: heightFor(width)}});
-    // Liquid Glass's pictures are looked at without its apps, which this browser would draw without a graphics card.
-    if (name === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
-    // What a page copies is read here, not put on the clipboard of whoever runs this.
-    await tab.addInitScript(() => {
-      navigator.clipboard.write = async ([item]) => {
-        window.copiedText = await (await item.getType('text/plain')).text();
-      };
-      navigator.clipboard.writeText = async text => { window.copiedText = text; };
-    });
-    try {
-      await open(tab, name, path);
-      check(name, width, await tab.evaluate(readRows));
-      if (name.startsWith('stint')) check(name, width, await tab.evaluate(readSettings));
-      if (args.shots) {
-        fs.mkdirSync(args.shots, {recursive: true});
-        await tab.screenshot({path: `${args.shots}/${name}_${width}.png`});
-      }
-
-      // The first two stops.
-      const stops = [];
-      for (let i = 0; i < 2; i++) {
-        await tab.keyboard.press('Tab');
-        stops.push(await tab.evaluate(() => {
-          const {top, left, right} = document.activeElement.getBoundingClientRect();
-          return document.activeElement.textContent.trim() + (top >= 0 && left >= 0 && right <= innerWidth ? '' : ' (out of view)');
-        }));
-      }
-      check(name, width, stops.join(', ') === 'Skip to content, Screen reader mode' ? [] : ['the first stops are ' + stops.join(', ')]);
-
-      // The menu.
-      if (await tab.locator('.menu-button').isVisible()) {
-        await tab.click('.menu-button');
-        const opened = await tab.evaluate(readRows);
-        const menu = await tab.evaluate(() => {
-          const {left, right, top, bottom} = document.querySelector('#sidebar').getBoundingClientRect();
-          return left >= 0 && right <= innerWidth && bottom <= innerHeight + 1 &&
-            Math.abs(top - document.querySelector('.mast').getBoundingClientRect().bottom) <= 1;
-        });
-        await tab.keyboard.press('Escape');
-        const back = await tab.evaluate(() => document.activeElement.matches('.menu-button') &&
-          !document.querySelector('#sidebar').getClientRects().length);
-        check(name + ' with its menu open', width, [...opened, ...(menu ? [] : ['the menu is not under the header, inside the window']),
-          ...(back ? [] : ['Escape does not close it and give the focus back'])]);
-      }
-
-      // Stint's drawer, and a larger device chosen in a narrow window.
-      if (name.startsWith('stint') && await tab.locator('#customise').isVisible()) {
-        await tab.click('#customise');
-        await still(tab);
-        check(name + ' with its settings open', width, [...await tab.evaluate(readRows), ...await tab.evaluate(readSettings)]);
-        if (width < 700) {
-          const [device, across, value] = name === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
-          await tab.keyboard.press('Escape');
-          await tab.click(`#view [data-set="width"] [data-value="${value}"]`);
-          await settled(tab);
-          const shown = () => tab.evaluate(() => document.querySelector('#study iframe').clientWidth);
-          const chosen = await shown() === across;
-          await tab.reload();
-          await settled(tab);
-          check(name, width, [...(chosen ? [] : [device + ', chosen in a narrow window, is not shown']),
-            ...(await shown() === across ? [] : [`a reload forgets the ${device} chosen in a narrow window`])]);
-        }
-      }
-      if (name === 'stint-tablet') {
-        if (width < 1200 && !await tab.locator('#settings.open').count()) await tab.click('#customise');
-        await still(tab);
-        const places = () => tab.evaluate(() => [...document.querySelectorAll('#settings :is(.sgroup, .s-row, .segc)')].map(e => JSON.stringify(e.getBoundingClientRect())).join());
-        const before = await places();
-        await tab.click('#settings [data-set="width"] [data-value="390"]');
-        await settled(tab);
-        check(name + ' with another device', width, await places() === before ? [] : ['the settings move']);
-        const wider = await tab.addStyleTag({content: '* { letter-spacing: .022em !important; }'});
-        check(name + ' in wider letters', width, await tab.evaluate(readSettings));
-        await wider.evaluate(style => style.remove());
-        // The text alone in another size, as a browser's text zoom draws it.
-        for (const size of [1.5, 2]) {
-          await tab.evaluate(async size => {
-            const all = [...document.querySelectorAll('body, body *')];
-            const sizes = all.map(e => parseFloat(e.dataset.size ??= parseFloat(getComputedStyle(e).fontSize)));
-            all.forEach((element, i) => { element.style.fontSize = sizes[i] * size + 'px'; });
-            await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
-          }, size);
-          check(name + ' in text of ' + size * 100 + '%', width, await tab.evaluate(readSettings, true));
-        }
-      }
-
-      // The home page's picture follows the look.
-      if (name === 'home') {
-        const other = 'polariscope';
-        if (await tab.locator('#start-look').isVisible()) await tab.selectOption('#start-look', other);
-        else await tab.click(`.look-chips [data-look="${other}"]`);
-        const follows = await tab.waitForFunction(look => {
-          const picture = document.querySelector('.study-card img');
-          return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
-        }, other, {timeout: 15000}).then(() => true, () => false);
-        const skill = await tab.evaluate(look => {
-          const step = document.querySelector('#start-skill');
-          const {skill} = document.querySelector(`[data-look="${look}"]`).dataset;
-          return skill ? !step.hidden && step.querySelector('code').textContent.endsWith(' ' + skill) : step.hidden;
-        }, other);
-        check(name, width, [
-          ...(follows ? [] : ['the picture is not of the picked look']),
-          ...(skill ? [] : ['the command for the skill is not the picked look\'s']),
-          ...await tab.evaluate(readRows),
-        ]);
-      }
-
-      // The commands, as the pages offer them.
-      for (const command of await tab.locator('.pub-add:visible').all()) {
-        const line = await command.locator('code').textContent();
-        await command.locator('.copy').click();
-        const copied = await tab.waitForFunction(text => window.copiedText === text, line, {timeout: 5000}).then(() => true, () => false);
-        const inside = await command.evaluate(box => {
-          const [frame, copy] = [box, box.querySelector('.copy')].map(e => e.getBoundingClientRect());
-          return copy.left >= frame.left && copy.right <= frame.right && frame.right <= innerWidth;
-        });
-        check(name, width, [
-          ...(copied ? [] : [`Copy does not copy "${line}"`]),
-          ...(inside ? [] : [`Copy runs out of the box of "${line}"`]),
-        ]);
-      }
-
-      if (name === 'presets') check(name, width, await presetsPage(tab, width));
-      if (name.startsWith('preset-') || name === 'preset') check(name, width, await presetPage(tab));
-      // Dark in light mode too, or at the foot alone: the phone's home bar is light on it.
-      if (name === 'preset-arcade' || name === 'preset-piano') {
-        check(name, width, await tab.evaluate(() =>
-          getComputedStyle(document.querySelector('.phone-home')).fill === 'rgb(255, 255, 255)' ? [] : ['the home bar is dark on a dark foot']));
-      }
-      if (name === 'look' || name === 'look-long') check(name, width, await lookPhones(tab));
-      // Where the labels stand beside their choices, the design system's stands in line with them.
-      if (name.startsWith('component')) {
-        check(name, width, await tab.evaluate(() => {
-          const row = [...document.querySelectorAll('.comp-bar .prow')].find(row => row.getClientRects().length);
-          if (!row || getComputedStyle(row).gridTemplateColumns.split(' ').length < 2) return [];
-          const off = document.querySelector('.comp-bar .look-select').getBoundingClientRect().left - row.querySelector('.chips').getBoundingClientRect().left;
-          return Math.abs(off) > 1 ? [`the design system stands ${off.toFixed(1)} px beside the choices under it`] : [];
-        }));
-        // Under Desktop every design system draws a desktop's parts, however narrow the place.
-        check(name, width, await tab.evaluate(() => {
-          const example = document.querySelector('.example'), app = example.querySelector('iframe'), place = example.querySelector('.viewport');
-          const drawn = app.getBoundingClientRect(), around = place.getBoundingClientRect();
-          return [
-            ...(example.querySelector('[data-width="1440"]').getAttribute('aria-pressed') === 'true' && app.contentWindow.innerWidth < 600 ?
-              [`Desktop shows an app ${app.contentWindow.innerWidth} px wide`] : []),
-            ...(Math.abs(drawn.width - around.width) > 1 || Math.abs(drawn.height - around.height) > 1 ? ['the preview does not fill its place'] : []),
-          ];
-        }));
-      }
-      if (name === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
-
-      // Copy page, on a component page in another look than the one it opened in.
-      if (await tab.locator('.copy-page').count()) {
-        if (name === 'component') {
-          await tab.selectOption('#look', 'frosted');
-          await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md'), null, {timeout: 15000}).catch(() => {});
-        }
-        const address = await tab.locator('#page-text').evaluate(link => link.href);
-        const text = await (await tab.request.get(address)).text();
-        // The note stays two seconds. The page writes down that it was there, so a busy computer can't look too late.
-        await tab.evaluate(() => {
-          const area = document.querySelector('.page-text');
-          new MutationObserver(() => {
-            window.copiedShown ||= area.querySelector('.copy-page.copied') !== null &&
-              area.querySelector('[role="status"]').textContent === 'Copied';
-          }).observe(area, {attributes: true, childList: true, characterData: true, subtree: true});
-        });
-        await tab.click('.copy-page');
-        const copied = await tab.waitForFunction(() => window.copiedShown, null, {timeout: 15000}).then(() => true, () => false);
-        const same = await tab.evaluate(() => window.copiedText) === text;
-        check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
-          ...(name === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
-          ...(copied ? [] : ['Copied is not shown and spoken'])]);
-      }
-    } catch (error) {
-      check(name, width, ['the check broke: ' + error.message.split('\n')[0]]);
-    } finally {
-      await tab.close();
+// Opens the page [name] at [width] and does there what a reader does.
+async function visit(name, path, width) {
+  const kind = kindOf(name);
+  const tab = await openTab({viewport: {width, height: heightFor(width)}});
+  // Liquid Glass's pictures are looked at without its apps, which this browser would draw without a graphics card.
+  if (kind === 'look-pictures') await tab.route('**/examples-wasm/**', route => route.abort());
+  // What a page copies is read here, not put on the clipboard of whoever runs this.
+  await tab.addInitScript(() => {
+    navigator.clipboard.write = async ([item]) => {
+      window.copiedText = await (await item.getType('text/plain')).text();
+    };
+    navigator.clipboard.writeText = async text => { window.copiedText = text; };
+  });
+  try {
+    await open(tab, name, path);
+    for (const wide of [PASSING[width], width].filter(Boolean)) {
+      await tab.setViewportSize({width: wide, height: heightFor(wide)});
+      await settled(tab);
+      check(name, wide, await tab.evaluate(readRows));
+      if (kind.startsWith('stint')) check(name, wide, await tab.evaluate(readSettings));
     }
+    if (args.shots) {
+      fs.mkdirSync(args.shots, {recursive: true});
+      await tab.screenshot({path: `${args.shots}/${name}_${width}.png`});
+    }
+
+    // The first two stops.
+    const stops = [];
+    for (let i = 0; i < 2; i++) {
+      await tab.keyboard.press('Tab');
+      stops.push(await tab.evaluate(() => {
+        const {top, left, right} = document.activeElement.getBoundingClientRect();
+        return document.activeElement.textContent.trim() + (top >= 0 && left >= 0 && right <= innerWidth ? '' : ' (out of view)');
+      }));
+    }
+    check(name, width, stops.join(', ') === 'Skip to content, Screen reader mode' ? [] : ['the first stops are ' + stops.join(', ')]);
+
+    // The menu.
+    if (await tab.locator('.menu-button').isVisible()) {
+      await tab.click('.menu-button');
+      const opened = await tab.evaluate(readRows);
+      const menu = await tab.evaluate(() => {
+        const {left, right, top, bottom} = document.querySelector('#sidebar').getBoundingClientRect();
+        return left >= 0 && right <= innerWidth && bottom <= innerHeight + 1 &&
+          Math.abs(top - document.querySelector('.mast').getBoundingClientRect().bottom) <= 1;
+      });
+      await tab.keyboard.press('Escape');
+      const back = await tab.evaluate(() => document.activeElement.matches('.menu-button') &&
+        !document.querySelector('#sidebar').getClientRects().length);
+      check(name + ' with its menu open', width, [...opened, ...(menu ? [] : ['the menu is not under the header, inside the window']),
+        ...(back ? [] : ['Escape does not close it and give the focus back'])]);
+    }
+
+    // Stint's drawer, and a larger device chosen in a narrow window.
+    if (kind.startsWith('stint') && await tab.locator('#customise').isVisible()) {
+      await tab.click('#customise');
+      await stands(tab);
+      check(name + ' with its settings open', width, [...await tab.evaluate(readRows), ...await tab.evaluate(readSettings)]);
+      if (width < 700) {
+        const [device, across, value] = kind === 'stint-tablet' ? ['Tablet', 820, 820] : ['Desktop', 1024, 1440];
+        await tab.keyboard.press('Escape');
+        await tab.click(`#view [data-set="width"] [data-value="${value}"]`);
+        await settled(tab);
+        const shown = () => tab.evaluate(() => document.querySelector('#study iframe').clientWidth);
+        const chosen = await shown() === across;
+        await tab.reload();
+        await settled(tab);
+        check(name, width, [...(chosen ? [] : [device + ', chosen in a narrow window, is not shown']),
+          ...(await shown() === across ? [] : [`a reload forgets the ${device} chosen in a narrow window`])]);
+      }
+    }
+    if (kind === 'stint-tablet') {
+      if (width < 1200 && !await tab.locator('#settings.open').count()) await tab.click('#customise');
+      await stands(tab);
+      const places = () => tab.evaluate(() => [...document.querySelectorAll('#settings :is(.sgroup, .s-row, .segc)')].map(e => JSON.stringify(e.getBoundingClientRect())).join());
+      const before = await places();
+      await tab.click('#settings [data-set="width"] [data-value="390"]');
+      await settled(tab);
+      check(name + ' with another device', width, await places() === before ? [] : ['the settings move']);
+      const wider = await tab.addStyleTag({content: '* { letter-spacing: .022em !important; }'});
+      check(name + ' in wider letters', width, await tab.evaluate(readSettings));
+      await wider.evaluate(style => style.remove());
+      // The text alone in another size, as a browser's text zoom draws it.
+      for (const size of [1.5, 2]) {
+        await tab.evaluate(async size => {
+          const all = [...document.querySelectorAll('body, body *')];
+          const sizes = all.map(e => parseFloat(e.dataset.size ??= parseFloat(getComputedStyle(e).fontSize)));
+          all.forEach((element, i) => { element.style.fontSize = sizes[i] * size + 'px'; });
+          await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+        }, size);
+        check(name + ' in text of ' + size * 100 + '%', width, await tab.evaluate(readSettings, true));
+      }
+    }
+
+    // The home page's picture follows the look.
+    if (kind === 'home') {
+      const other = 'polariscope';
+      if (await tab.locator('#start-look').isVisible()) await tab.selectOption('#start-look', other);
+      else await tab.click(`.look-chips [data-look="${other}"]`);
+      const follows = await tab.waitForFunction(look => {
+        const picture = document.querySelector('.study-card img');
+        return picture.src.includes('stint-' + look) && picture.naturalWidth > 0;
+      }, other, {timeout: 15000}).then(() => true, () => false);
+      const skill = await tab.evaluate(look => {
+        const step = document.querySelector('#start-skill');
+        const {skill} = document.querySelector(`[data-look="${look}"]`).dataset;
+        return skill ? !step.hidden && step.querySelector('code').textContent.endsWith(' ' + skill) : step.hidden;
+      }, other);
+      check(name, width, [
+        ...(follows ? [] : ['the picture is not of the picked look']),
+        ...(skill ? [] : ['the command for the skill is not the picked look\'s']),
+        ...await tab.evaluate(readRows),
+      ]);
+    }
+
+    // The commands, as the pages offer them.
+    for (const command of await tab.locator('.pub-add:visible').all()) {
+      const line = await command.locator('code').textContent();
+      await command.locator('.copy').click();
+      const copied = await tab.waitForFunction(text => window.copiedText === text, line, {timeout: 5000}).then(() => true, () => false);
+      const inside = await command.evaluate(box => {
+        const [frame, copy] = [box, box.querySelector('.copy')].map(e => e.getBoundingClientRect());
+        return copy.left >= frame.left && copy.right <= frame.right && frame.right <= innerWidth;
+      });
+      check(name, width, [
+        ...(copied ? [] : [`Copy does not copy "${line}"`]),
+        ...(inside ? [] : [`Copy runs out of the box of "${line}"`]),
+      ]);
+    }
+
+    if (kind === 'presets') check(name, width, await presetsPage(tab, width));
+    if (kind.startsWith('preset-') || kind === 'preset') check(name, width, await presetPage(tab));
+    // Dark in light mode too, or at the foot alone: the phone's home bar is light on it.
+    if (kind === 'preset-arcade' || kind === 'preset-piano') {
+      check(name, width, await tab.evaluate(() =>
+        getComputedStyle(document.querySelector('.phone-home')).fill === 'rgb(255, 255, 255)' ? [] : ['the home bar is dark on a dark foot']));
+    }
+    if (kind === 'look' || kind === 'look-long') check(name, width, await lookPhones(tab));
+    // Where the labels stand beside their choices, the design system's stands in line with them.
+    if (kind.startsWith('component')) {
+      check(name, width, await tab.evaluate(() => {
+        const row = [...document.querySelectorAll('.comp-bar .prow')].find(row => row.getClientRects().length);
+        if (!row || getComputedStyle(row).gridTemplateColumns.split(' ').length < 2) return [];
+        const off = document.querySelector('.comp-bar .look-select').getBoundingClientRect().left - row.querySelector('.chips').getBoundingClientRect().left;
+        return Math.abs(off) > 1 ? [`the design system stands ${off.toFixed(1)} px beside the choices under it`] : [];
+      }));
+      // Under Desktop every design system draws a desktop's parts, however narrow the place.
+      check(name, width, await tab.evaluate(() => {
+        const example = document.querySelector('.example'), app = example.querySelector('iframe'), place = example.querySelector('.viewport');
+        const drawn = app.getBoundingClientRect(), around = place.getBoundingClientRect();
+        return [
+          ...(example.querySelector('[data-width="1440"]').getAttribute('aria-pressed') === 'true' && app.contentWindow.innerWidth < 600 ?
+            [`Desktop shows an app ${app.contentWindow.innerWidth} px wide`] : []),
+          ...(Math.abs(drawn.width - around.width) > 1 || Math.abs(drawn.height - around.height) > 1 ? ['the preview does not fill its place'] : []),
+        ];
+      }));
+    }
+    if (kind === 'look-pictures') check(name, width, await tab.evaluate(phonePictures));
+
+    // Copy page, on a component page in another look than the one it opened in.
+    if (await tab.locator('.copy-page').count()) {
+      if (kind === 'component') {
+        await tab.selectOption('#look', 'frosted');
+        await tab.waitForFunction(() => document.querySelector('#page-text').href.endsWith('/frosted.md'), null, {timeout: 15000}).catch(() => {});
+      }
+      const address = await tab.locator('#page-text').evaluate(link => link.href);
+      const text = await (await tab.request.get(address)).text();
+      // The note stays two seconds. The page writes down that it was there, so a busy computer can't look too late.
+      await tab.evaluate(() => {
+        const area = document.querySelector('.page-text');
+        new MutationObserver(() => {
+          window.copiedShown ||= area.querySelector('.copy-page.copied') !== null &&
+            area.querySelector('[role="status"]').textContent === 'Copied';
+        }).observe(area, {attributes: true, childList: true, characterData: true, subtree: true});
+      });
+      await tab.click('.copy-page');
+      const copied = await tab.waitForFunction(() => window.copiedShown, null, {timeout: 15000}).then(() => true, () => false);
+      const same = await tab.evaluate(() => window.copiedText) === text;
+      check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
+        ...(kind === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
+        ...(copied ? [] : ['Copied is not shown and spoken'])]);
+    }
+  } catch (error) {
+    check(name, width, ['the check broke: ' + error.message.split('\n')[0]]);
+  } finally {
+    await tab.close();
   }
 }
 
@@ -631,7 +613,7 @@ async function lookPhones(tab) {
   const drawn = await tab.waitForFunction(() => {
     const apps = [...document.querySelectorAll('.mini-app')];
     return apps.length === 2 && apps.every(app => app.getAttribute('aria-busy') === 'false');
-  }, null, {timeout: 60000}).then(() => true, () => false);
+  }, null, {timeout: PATIENCE_MS}).then(() => true, () => false);
   if (!drawn) return ['its apps never start'];
   const problems = [];
   for (const place of await tab.locator('.mini-place').elementHandles()) {
@@ -709,7 +691,7 @@ async function presetsPage(tab, width) {
 // What is wrong with a preset's own page: its preview, and the code its button copies.
 async function presetPage(tab) {
   const problems = [];
-  const drawn = await tab.waitForFunction(() => document.querySelector('.preset-frame[aria-busy="false"]'), null, {timeout: 60000})
+  const drawn = await tab.waitForFunction(() => document.querySelector('.preset-frame[aria-busy="false"]'), null, {timeout: PATIENCE_MS})
     .then(() => true, () => false);
   if (!drawn) return ['its preview never starts'];
   await tab.evaluate(() => { document.querySelector('.preset-frame iframe').contentWindow.sameApp = true; });
@@ -739,30 +721,26 @@ async function presetPage(tab) {
 }
 
 // A preset's old name ("renamedStyles" in looks.json) still leads to it: its page, and a link to a page that shows it.
-for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
-  if (args.pages && !args.pages.split(',').includes('preset')) break;
-  for (const [old, now] of Object.entries(about.renamedStyles ?? {})) {
-    const tab = await openTab({viewport: {width: 1440, height: 900}});
-    const problems = [];
-    await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
-    await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
-      .catch(() => problems.push('its old page stays at ' + tab.url()));
-    for (const path of [`stint/?look=${look}&preset=${old}`, `looks/${look}/?preset=${old}`, `button/?look=${look}&preset=${old}`]) {
-      await tab.goto(base + path);
-      await tab.waitForFunction(now => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === now,
-        now, {timeout: 60000}).catch(() => problems.push(path + ' does not choose ' + now));
-    }
-    check(`${look}'s ${old}, now ${now}`, 1440, problems);
-    await tab.close();
+async function oldName(look, old, now) {
+  const tab = await openTab({viewport: {width: 1440, height: 900}});
+  const problems = [];
+  await tab.goto(`${base}presets/${look}/${old}/?theme=night`);
+  await tab.waitForURL(`**/presets/${look}/${now}/?theme=night`, {timeout: 15000})
+    .catch(() => problems.push('its old page stays at ' + tab.url()));
+  for (const path of [`stint/?look=${look}&preset=${old}`, `looks/${look}/?preset=${old}`, `button/?look=${look}&preset=${old}`]) {
+    await tab.goto(base + path);
+    await tab.waitForFunction(now => document.querySelector('[data-set="preset"] [aria-checked="true"]')?.dataset.value === now,
+      now, {timeout: PATIENCE_MS}).catch(() => problems.push(path + ' does not choose ' + now));
   }
+  check(`${look}'s ${old}, now ${now}`, 1440, problems);
+  await tab.close();
 }
 
 // A look's page opens on a style that one can tell from the default ("stylesAlike" in looks.json names the others), and
 // calls the first phone as its button is called.
-for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))) {
-  if (args.pages && !args.pages.split(',').includes('look')) break;
-  const [[, own], ...others] = Object.entries(about.styles ?? {x: ''});
-  if (!others.length) continue;
+async function opensOn(look, {styles = {x: ''}, stylesAlike}) {
+  const [[, own], ...others] = Object.entries(styles);
+  if (!others.length) return;
   const tab = await openTab({viewport: {width: 1440, height: 900}});
   await tab.route('**/examples*/**', route => route.abort());
   await tab.goto(`${base}looks/${look}/`);
@@ -771,7 +749,7 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
     document.querySelector('.preset-pair figcaption').textContent,
   ]);
   check(`${look}'s page`, 1440, [
-    ...(about.stylesAlike?.includes(shows[0]) && others.some(([style]) => !about.stylesAlike.includes(style)) ?
+    ...(stylesAlike?.includes(shows[0]) && others.some(([style]) => !stylesAlike.includes(style)) ?
       [`it opens on ${shows[0]}, which looks like the default`] : []),
     ...(shows[1] === own ? [] : [`its first phone is called "${shows[1]}", not "${own}"`]),
   ]);
@@ -779,9 +757,7 @@ for (const [look, about] of Object.entries(JSON.parse(fs.readFileSync(new URL('.
 }
 
 // An address says light and dark, and an old one that says day and night opens the same.
-for (const [path, held] of [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
-  ['stint/?look=minimal&brightness=night', '#look'], ['presets/?theme=dark', '.light-switch'], ['presets/minimal/bento/?theme=night', '.light-switch']]) {
-  if (args.pages && !args.pages.split(',').includes('address')) break;
+async function opensDark(path, held) {
   const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
   await tab.goto(base + path);
   await tab.waitForSelector(held);
@@ -794,12 +770,8 @@ for (const [path, held] of [['button/?look=minimal&theme=night', '#look'], ['loo
   await tab.close();
 }
 
-if (!args.pages || args.pages.split(',').includes('phone')) {
-  await checkPhone(browser, base, (part, problems) => check('phone', part, problems));
-}
-
 // One window, dragged narrow and wide again.
-for (const [name, path] of PAGES.filter(([name]) => ['home', 'stint-expressive', 'component'].includes(name))) {
+async function dragged(name, path) {
   const tab = await openTab({viewport: {width: 1600, height: 900}});
   await open(tab, name, path);
   const steps = [];
@@ -811,6 +783,19 @@ for (const [name, path] of PAGES.filter(([name]) => ['home', 'stint-expressive',
   }
   await tab.close();
 }
-await browser.close();
-console.log(failures.length ? `${failures.length} faults in ${checks} checks` : `${checks} checks, no faults`);
-process.exitCode = failures.length ? 1 : 0;
+
+const all = Object.entries(lookData).filter(([look]) => !args.looks || looks.includes(look));
+const others = !args.looks;
+const [part, parts] = args.share.split('/').map(Number);
+// The long ones first.
+await each([
+  ...(others && asked('phone') ? phoneParts(browser, base, (part, problems) => check('phone', part, problems)) : []),
+  ...PAGES.filter(([name]) => ['home', 'stint-expressive', 'component'].includes(name)).map(page => () => dragged(...page)),
+  ...PAGES.flatMap(page => WIDTHS.map(width => () => visit(...page, width))),
+  ...(asked('preset') ? all.flatMap(([look, {renamedStyles = {}}]) => Object.entries(renamedStyles).map(names => () => oldName(look, ...names))) : []),
+  ...(asked('look') ? all.map(([look, about]) => () => opensOn(look, about)) : []),
+  ...(others && asked('address') ? [['button/?look=minimal&theme=night', '#look'], ['looks/minimal/?brightness=dark', '#look-directory'],
+    ['stint/?look=minimal&brightness=night', '#look'], ['presets/?theme=dark', '.light-switch'],
+    ['presets/minimal/bento/?theme=night', '.light-switch']].map(address => () => opensDark(...address)) : []),
+].filter((_, i) => i % parts === part - 1), act => act());
+await end(`${checks} checks`);

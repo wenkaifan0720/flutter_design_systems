@@ -18,7 +18,6 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ledger_ui/ledger_parts.dart';
 
 import '../example/lib/gallery_pages.dart';
@@ -250,11 +249,7 @@ List<String> _brokenWords(WidgetTester t, String where) => [
 void main() {
   setUpAll(_loadFonts);
 
-  // A test per page, its leaks tracked without a creation stack per object. To leave out what the test helpers make,
-  // leak tracking keeps the stack every tracked object was made on, and in a walk of every page they outlive the
-  // test: 4.6 GB by the 99th page, against 0.6 GB untracked, so the walk outgrew a 7.75 GB Linux runner. The walk
-  // makes nothing of its own through the helpers, so it tracks theirs too.
-  final tracked = LeakTesting.settings.withTracked(createdByTestHelpers: true);
+  // A test per page.
   // Each page's everyday case is one of the four widths, turning over the pages; its other three are the sweep's
   // (tiers.dart).
   const widths = [390.0, 600.0, 1024.0, 1440.0];
@@ -264,18 +259,15 @@ void main() {
       'edge, and no word is broken',
       () {
         for (final (i, page) in galleryPages.indexed) {
-          testWidgets(
-            page.id,
-            experimentalLeakTesting: tracked,
-            tags: sweepUnless(width == turn(widths, i)),
-            (t) async {
-              addTearDown(t.view.reset);
-              await _open(t, page, Size(width, 900));
-              final where = '${page.id} ${width.round()}';
-              final found = [..._offEdge(t, where), ..._brokenWords(t, where)];
-              expect(found, isEmpty, reason: found.join('\n'));
-            },
-          );
+          testWidgets(page.id, tags: sweepUnless(width == turn(widths, i)), (
+            t,
+          ) async {
+            addTearDown(t.view.reset);
+            await _open(t, page, Size(width, 900));
+            final where = '${page.id} ${width.round()}';
+            final found = [..._offEdge(t, where), ..._brokenWords(t, where)];
+            expect(found, isEmpty, reason: found.join('\n'));
+          });
         }
       },
     );
@@ -283,17 +275,14 @@ void main() {
 
   group('no word is broken at 390 either, on any gallery page opened from Quill\'s index', () {
     for (final (i, page) in galleryPages.indexed) {
-      testWidgets(
-        page.id,
-        experimentalLeakTesting: tracked,
-        tags: sweepUnless(turn(widths, i) == 390),
-        (t) async {
-          addTearDown(t.view.reset);
-          await _open(t, page, const Size(390, 844));
-          final found = _brokenWords(t, '${page.id} 390');
-          expect(found, isEmpty, reason: found.join('\n'));
-        },
-      );
+      testWidgets(page.id, tags: sweepUnless(turn(widths, i) == 390), (
+        t,
+      ) async {
+        addTearDown(t.view.reset);
+        await _open(t, page, const Size(390, 844));
+        final found = _brokenWords(t, '${page.id} 390');
+        expect(found, isEmpty, reason: found.join('\n'));
+      });
     }
   });
 }
