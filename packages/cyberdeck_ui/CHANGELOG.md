@@ -4,6 +4,8 @@
 
 - A screen reader outlines the text of a `CyberdeckInputGroup` over the whole height of the group. The outline was as
   high as the line of text, 22 px.
+- Menus, selects, popovers, hover cards, date pickers and split buttons are gone as soon as you close them. They stood
+  there for a quarter of a second.
 
 ## 5.12.0
 

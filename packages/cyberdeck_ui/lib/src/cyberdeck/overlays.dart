@@ -1318,6 +1318,7 @@ class CyberdeckPopover extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
+      motion: RawMotion.none,
       controller: controller,
       placement: placement,
       semanticLabel: semanticLabel,
@@ -1429,6 +1430,7 @@ class CyberdeckHoverCard extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
+      motion: RawMotion.none,
       controller: controller,
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
@@ -1799,6 +1801,7 @@ class CyberdeckMenu extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 180;
     return RawPopover(
+      motion: RawMotion.none,
       controller: controller,
       placement: placement,
       arrowKeyNavigation: true,
@@ -2155,6 +2158,7 @@ class CyberdeckContextMenu extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 180;
     return RawContextMenu(
+      motion: RawMotion.none,
       menuChildren: entries,
       controller: controller,
       semanticLabel: semanticLabel,

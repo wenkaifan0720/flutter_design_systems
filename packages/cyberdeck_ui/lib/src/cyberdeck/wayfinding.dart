@@ -686,6 +686,7 @@ class CyberdeckMenuBar extends StatelessWidget {
     );
     final least = panel.minimumSize?.width ?? 180;
     return RawMenuBar(
+      motion: RawMotion.none,
       menus: menus,
       semanticLabel: semanticLabel,
       barBuilder: (context, items) => DecoratedBox(
