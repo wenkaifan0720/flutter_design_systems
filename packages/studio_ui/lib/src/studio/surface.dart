@@ -573,7 +573,8 @@ class StudioSheetSurface extends StatelessWidget {
   /// Whether the sheet stands on the screen's edge: its lower corners are square.
   final bool standing;
 
-  /// The corners of a style, in place of [radius]; null for the look's own.
+  /// The corners of a style, in place of [radius]. If null, those of the design
+  /// system.
   final CustomClipper<RRect>? clipper;
 
   /// The content.
