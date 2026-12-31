@@ -17,7 +17,7 @@ import 'internal/held_key.dart';
 ///     ButtonActivateIntent: RawPressAction<ButtonActivateIntent>(send),
 ///   },
 ///   child: face,
-/// );
+/// )
 /// ```
 ///
 /// The repeats are the control's too: they press or scroll nothing round it. In
@@ -51,9 +51,7 @@ class RawPressAction<T extends Intent> extends ContextAction<T> {
 /// keys and needs none.
 ///
 /// ```dart
-/// RawStepButtons(
-///   child: Row(children: [minus, Text('$guests'), plus]),
-/// );
+/// RawStepButtons(child: Row(children: [minus, Text('$guests'), plus]))
 /// ```
 ///
 /// {@category Forms & fields}

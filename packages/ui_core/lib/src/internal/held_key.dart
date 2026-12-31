@@ -25,8 +25,8 @@ class RawHeldKey {
     return false;
   }
 
-  /// Hears the keys from now on, before what has the focus does. A control that
-  /// asks for [repeats] calls it first; once is enough, more does no harm.
+  /// Starts to listen to the keyboard, before the focused widget hears of it.
+  /// Call it before you ask for [repeats]. Calling it again does no harm.
   static void listen() => HardwareKeyboard.instance
     ..removeHandler(_hear)
     ..addHandler(_hear);
