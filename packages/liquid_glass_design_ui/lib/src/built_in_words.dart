@@ -4,6 +4,8 @@ import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 /// The words the parts show and say on their own that [RawWidgetsLocalizations] doesn't have, in its languages. Not exported.
 class BuiltInWords {
   const BuiltInWords._({
+    required this.halfScreen,
+    required this.fullScreen,
     required this.rename,
     required this.showSidebar,
     required this.hideSidebar,
@@ -74,6 +76,9 @@ class BuiltInWords {
     'tl' => 'fil',
     final language => language,
   };
+
+  /// How much of the screen a sheet takes, as its grabber says it.
+  final String halfScreen, fullScreen;
 
   /// The first row of a title's menu.
   final String rename;
@@ -150,6 +155,8 @@ class BuiltInWords {
 
 const _all = <String, BuiltInWords>{
   'en': BuiltInWords._(
+    halfScreen: 'Half screen',
+    fullScreen: 'Full screen',
     rename: 'Rename',
     showSidebar: 'Show Sidebar',
     hideSidebar: 'Hide Sidebar',
@@ -194,6 +201,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tabs',
   ),
   'ar': BuiltInWords._(
+    halfScreen: 'نصف الشاشة',
+    fullScreen: 'ملء الشاشة',
     rename: 'إعادة التسمية',
     showSidebar: 'إظهار الشريط الجانبي',
     hideSidebar: 'إخفاء الشريط الجانبي',
@@ -232,6 +241,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'علامات التبويب: {}',
   ),
   'bn': BuiltInWords._(
+    halfScreen: 'অর্ধেক স্ক্রিন',
+    fullScreen: 'পূর্ণ স্ক্রিন',
     rename: 'নাম পরিবর্তন করুন',
     showSidebar: 'সাইডবার দেখান',
     hideSidebar: 'সাইডবার লুকান',
@@ -270,6 +281,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{}টি ট্যাব',
   ),
   'cs': BuiltInWords._(
+    halfScreen: 'Polovina obrazovky',
+    fullScreen: 'Celá obrazovka',
     rename: 'Přejmenovat',
     showSidebar: 'Zobrazit postranní panel',
     hideSidebar: 'Skrýt postranní panel',
@@ -308,6 +321,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Panely: {}',
   ),
   'de': BuiltInWords._(
+    halfScreen: 'Halber Bildschirm',
+    fullScreen: 'Ganzer Bildschirm',
     rename: 'Umbenennen',
     showSidebar: 'Seitenleiste einblenden',
     hideSidebar: 'Seitenleiste ausblenden',
@@ -346,6 +361,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} Tabs',
   ),
   'el': BuiltInWords._(
+    halfScreen: 'Μισή οθόνη',
+    fullScreen: 'Πλήρης οθόνη',
     rename: 'Μετονομασία',
     showSidebar: 'Εμφάνιση πλαϊνής στήλης',
     hideSidebar: 'Απόκρυψη πλαϊνής στήλης',
@@ -384,6 +401,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} καρτέλες',
   ),
   'es': BuiltInWords._(
+    halfScreen: 'Media pantalla',
+    fullScreen: 'Pantalla completa',
     rename: 'Cambiar nombre',
     showSidebar: 'Mostrar barra lateral',
     hideSidebar: 'Ocultar barra lateral',
@@ -422,6 +441,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} pestañas',
   ),
   'fa': BuiltInWords._(
+    halfScreen: 'نیمهٔ صفحه',
+    fullScreen: 'تمام‌صفحه',
     rename: 'تغییر نام',
     showSidebar: 'نمایش نوار کناری',
     hideSidebar: 'پنهان کردن نوار کناری',
@@ -460,6 +481,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} زبانه',
   ),
   'fil': BuiltInWords._(
+    halfScreen: 'Kalahating screen',
+    fullScreen: 'Buong screen',
     rename: 'Palitan ang pangalan',
     showSidebar: 'Ipakita ang sidebar',
     hideSidebar: 'Itago ang sidebar',
@@ -498,6 +521,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'fr': BuiltInWords._(
+    halfScreen: 'Moitié de l’écran',
+    fullScreen: 'Plein écran',
     rename: 'Renommer',
     showSidebar: 'Afficher la barre latérale',
     hideSidebar: 'Masquer la barre latérale',
@@ -536,6 +561,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} onglets',
   ),
   'he': BuiltInWords._(
+    halfScreen: 'חצי מסך',
+    fullScreen: 'מסך מלא',
     rename: 'שינוי שם',
     showSidebar: 'הצגת סרגל הצד',
     hideSidebar: 'הסתרת סרגל הצד',
@@ -574,6 +601,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} כרטיסיות',
   ),
   'hi': BuiltInWords._(
+    halfScreen: 'आधी स्क्रीन',
+    fullScreen: 'पूरी स्क्रीन',
     rename: 'नाम बदलें',
     showSidebar: 'साइडबार दिखाएं',
     hideSidebar: 'साइडबार छिपाएं',
@@ -612,6 +641,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} टैब',
   ),
   'id': BuiltInWords._(
+    halfScreen: 'Setengah layar',
+    fullScreen: 'Layar penuh',
     rename: 'Ganti nama',
     showSidebar: 'Tampilkan bilah samping',
     hideSidebar: 'Sembunyikan bilah samping',
@@ -650,6 +681,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'it': BuiltInWords._(
+    halfScreen: 'Metà schermo',
+    fullScreen: 'Schermo intero',
     rename: 'Rinomina',
     showSidebar: 'Mostra barra laterale',
     hideSidebar: 'Nascondi barra laterale',
@@ -688,6 +721,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} schede',
   ),
   'ja': BuiltInWords._(
+    halfScreen: '画面の半分',
+    fullScreen: '全画面',
     rename: '名前を変更',
     showSidebar: 'サイドバーを表示',
     hideSidebar: 'サイドバーを隠す',
@@ -726,6 +761,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{}個のタブ',
   ),
   'ko': BuiltInWords._(
+    halfScreen: '화면 절반',
+    fullScreen: '전체 화면',
     rename: '이름 변경',
     showSidebar: '사이드바 보기',
     hideSidebar: '사이드바 가리기',
@@ -764,6 +801,8 @@ const _all = <String, BuiltInWords>{
     tabs: '탭 {}개',
   ),
   'ms': BuiltInWords._(
+    halfScreen: 'Separuh skrin',
+    fullScreen: 'Skrin penuh',
     rename: 'Namakan semula',
     showSidebar: 'Tunjukkan bar sisi',
     hideSidebar: 'Sembunyikan bar sisi',
@@ -802,6 +841,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'nl': BuiltInWords._(
+    halfScreen: 'Half scherm',
+    fullScreen: 'Volledig scherm',
     rename: 'Naam wijzigen',
     showSidebar: 'Zijbalk tonen',
     hideSidebar: 'Zijbalk verbergen',
@@ -840,6 +881,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tabbladen',
   ),
   'pl': BuiltInWords._(
+    halfScreen: 'Pół ekranu',
+    fullScreen: 'Cały ekran',
     rename: 'Zmień nazwę',
     showSidebar: 'Pokaż pasek boczny',
     hideSidebar: 'Ukryj pasek boczny',
@@ -878,6 +921,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Karty: {}',
   ),
   'pt': BuiltInWords._(
+    halfScreen: 'Meia tela',
+    fullScreen: 'Tela cheia',
     rename: 'Renomear',
     showSidebar: 'Mostrar barra lateral',
     hideSidebar: 'Ocultar barra lateral',
@@ -916,6 +961,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} abas',
   ),
   'ro': BuiltInWords._(
+    halfScreen: 'Jumătate de ecran',
+    fullScreen: 'Ecran complet',
     rename: 'Redenumește',
     showSidebar: 'Afișați bara laterală',
     hideSidebar: 'Ascundeți bara laterală',
@@ -954,6 +1001,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'File: {}',
   ),
   'ru': BuiltInWords._(
+    halfScreen: 'Половина экрана',
+    fullScreen: 'Весь экран',
     rename: 'Переименовать',
     showSidebar: 'Показать боковую панель',
     hideSidebar: 'Скрыть боковую панель',
@@ -992,6 +1041,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Вкладки: {}',
   ),
   'sv': BuiltInWords._(
+    halfScreen: 'Halva skärmen',
+    fullScreen: 'Hela skärmen',
     rename: 'Byt namn',
     showSidebar: 'Visa sidofältet',
     hideSidebar: 'Dölj sidofältet',
@@ -1030,6 +1081,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} flikar',
   ),
   'th': BuiltInWords._(
+    halfScreen: 'ครึ่งหน้าจอ',
+    fullScreen: 'เต็มหน้าจอ',
     rename: 'เปลี่ยนชื่อ',
     showSidebar: 'แสดงแถบด้านข้าง',
     hideSidebar: 'ซ่อนแถบด้านข้าง',
@@ -1068,6 +1121,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} แท็บ',
   ),
   'tr': BuiltInWords._(
+    halfScreen: 'Yarım ekran',
+    fullScreen: 'Tam ekran',
     rename: 'Yeniden adlandır',
     showSidebar: 'Kenar çubuğunu göster',
     hideSidebar: 'Kenar çubuğunu gizle',
@@ -1106,6 +1161,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} sekme',
   ),
   'uk': BuiltInWords._(
+    halfScreen: 'Половина екрана',
+    fullScreen: 'Весь екран',
     rename: 'Перейменувати',
     showSidebar: 'Показати бічну панель',
     hideSidebar: 'Сховати бічну панель',
@@ -1144,6 +1201,8 @@ const _all = <String, BuiltInWords>{
     tabs: 'Вкладки: {}',
   ),
   'ur': BuiltInWords._(
+    halfScreen: 'آدھی اسکرین',
+    fullScreen: 'پوری اسکرین',
     rename: 'نام تبدیل کریں',
     showSidebar: 'سائیڈ بار دکھائیں',
     hideSidebar: 'سائیڈ بار چھپائیں',
@@ -1182,6 +1241,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} ٹیبز',
   ),
   'vi': BuiltInWords._(
+    halfScreen: 'Nửa màn hình',
+    fullScreen: 'Toàn màn hình',
     rename: 'Đổi tên',
     showSidebar: 'Hiện thanh bên',
     hideSidebar: 'Ẩn thanh bên',
@@ -1220,6 +1281,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} tab',
   ),
   'zh': BuiltInWords._(
+    halfScreen: '半屏',
+    fullScreen: '全屏',
     rename: '重命名',
     showSidebar: '显示边栏',
     hideSidebar: '隐藏边栏',
@@ -1258,6 +1321,8 @@ const _all = <String, BuiltInWords>{
     tabs: '{} 个标签页',
   ),
   'zh_TW': BuiltInWords._(
+    halfScreen: '半螢幕',
+    fullScreen: '全螢幕',
     rename: '重新命名',
     showSidebar: '顯示側邊欄',
     hideSidebar: '隱藏側邊欄',

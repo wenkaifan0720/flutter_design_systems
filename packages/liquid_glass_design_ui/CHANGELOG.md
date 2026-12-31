@@ -1,3 +1,8 @@
+## 1.5.0
+
+- **A sheet's grabber says how high the sheet stands in words**, "Half screen", as Apple's, or "Full screen", in the app's language. A screen
+  reader heard "50%" and "100%". Of another height it still says the share.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
