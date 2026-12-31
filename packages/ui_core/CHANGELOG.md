@@ -70,6 +70,11 @@
 
 ### Fixed
 
+- **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
+  `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
+  or an iPad they moved it as a finger that drags it does.
+- With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
+  there, and the page went against the fingers.
 - On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was
   under it, or put the caret there.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.

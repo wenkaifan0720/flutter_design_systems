@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'motion.dart';
 
@@ -270,6 +271,8 @@ class _RawScrollAreaState extends State<RawScrollArea> {
   // What is in the area shows its own focus.
   void _focusMoved() => _focus.onFocusChange(_node.hasPrimaryFocus);
   Timer? _hide;
+  // Two fingers on a trackpad that scroll with the pointer on the bar.
+  Drag? _fingers;
 
   ScrollPosition? get _position =>
       widget.controller.hasClients ? widget.controller.position : null;
@@ -375,6 +378,47 @@ class _RawScrollAreaState extends State<RawScrollArea> {
   static LogicalKeyboardKey _back(bool rtl) =>
       rtl ? LogicalKeyboardKey.arrowRight : LogicalKeyboardKey.arrowLeft;
 
+  // A wheel over the bar turns the page under it.
+  void _wheel(PointerSignalEvent event) {
+    final p = _position;
+    if (event is! PointerScrollEvent || p == null) return;
+    final way = widget.axis == Axis.vertical
+        ? event.scrollDelta.dy
+        : event.scrollDelta.dx;
+    if (way == 0 || !p.physics.shouldAcceptUserOffset(p)) return;
+    GestureBinding.instance.pointerSignalResolver.register(
+      event,
+      (_) => p.pointerScroll(
+        axisDirectionIsReversed(p.axisDirection) ? -way : way,
+      ),
+    );
+  }
+
+  // What two fingers on a trackpad do there, as they do on the page.
+  Widget _scrolls({required bool vertical, required Widget child}) {
+    void start(DragStartDetails d) =>
+        _fingers = _position?.drag(d, () => _fingers = null);
+    void update(DragUpdateDetails d) => _fingers?.update(d);
+    void end(DragEndDetails d) => _fingers?.end(d);
+    void cancel() => _fingers?.cancel();
+    return Listener(
+      onPointerSignal: _wheel,
+      child: GestureDetector(
+        supportedDevices: const {PointerDeviceKind.trackpad},
+        excludeFromSemantics: true,
+        onVerticalDragStart: vertical ? start : null,
+        onVerticalDragUpdate: vertical ? update : null,
+        onVerticalDragEnd: vertical ? end : null,
+        onVerticalDragCancel: vertical ? cancel : null,
+        onHorizontalDragStart: vertical ? null : start,
+        onHorizontalDragUpdate: vertical ? null : update,
+        onHorizontalDragEnd: vertical ? null : end,
+        onHorizontalDragCancel: vertical ? null : cancel,
+        child: child,
+      ),
+    );
+  }
+
   Widget _bar(BuildContext context, BoxConstraints box) {
     final p = _position;
     final vertical = widget.axis == Axis.vertical;
@@ -420,6 +464,7 @@ class _RawScrollAreaState extends State<RawScrollArea> {
     // actions and the area its name, so neither the thumb's drag nor the
     // track's page press adds a node of its own.
     final thumbBox = GestureDetector(
+      supportedDevices: controlDragDevices,
       excludeFromSemantics: true,
       onVerticalDragStart: vertical
           ? (_) => setState(() => _dragging = true)
@@ -440,27 +485,30 @@ class _RawScrollAreaState extends State<RawScrollArea> {
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        excludeFromSemantics: true,
-        onTapUp: (d) {
-          final at = vertical ? d.localPosition.dy : d.localPosition.dx;
-          final page = p.viewportDimension * 0.8;
-          if (at < offset) _to(p.pixels - page);
-          if (at > offset + thumb) _to(p.pixels + page);
-        },
-        child: Stack(
-          children: [
-            if (widget.trackBuilder != null)
-              Positioned.fill(child: widget.trackBuilder!(context, info)),
-            Positioned(
-              top: vertical ? offset : 0,
-              bottom: vertical ? track - offset - thumb : 0,
-              left: vertical ? 0 : offset,
-              right: vertical ? 0 : track - offset - thumb,
-              child: thumbBox,
-            ),
-          ],
+      child: _scrolls(
+        vertical: vertical,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTapUp: (d) {
+            final at = vertical ? d.localPosition.dy : d.localPosition.dx;
+            final page = p.viewportDimension * 0.8;
+            if (at < offset) _to(p.pixels - page);
+            if (at > offset + thumb) _to(p.pixels + page);
+          },
+          child: Stack(
+            children: [
+              if (widget.trackBuilder != null)
+                Positioned.fill(child: widget.trackBuilder!(context, info)),
+              Positioned(
+                top: vertical ? offset : 0,
+                bottom: vertical ? track - offset - thumb : 0,
+                left: vertical ? 0 : offset,
+                right: vertical ? 0 : track - offset - thumb,
+                child: thumbBox,
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/flutter_portal.dart';
 import 'internal/slider_track.dart';
 import 'range_slider.dart' show RawRangeSlider;
@@ -817,6 +818,7 @@ class _RawSliderState extends State<RawSlider> {
       void dragUpdate(DragUpdateDetails d) => _dragUpdate(context, d, size);
       void dragEnd(DragEndDetails _) => _end();
       slider = GestureDetector(
+        supportedDevices: controlDragDevices,
         behavior: HitTestBehavior.opaque,
         // The handle is the slider to a screen reader; the track's own taps
         // and drags stay out of its node.

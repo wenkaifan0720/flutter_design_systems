@@ -15,6 +15,7 @@ import 'chart_scale.dart';
 import 'date_field.dart' show RawTimeOfDay;
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
@@ -784,6 +785,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
                 if (_activeBy == PointerDeviceKind.mouse) clearPick();
               },
               child: GestureDetector(
+                supportedDevices: controlDragDevices,
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
                 // Left out, a tap or a drag goes on to what holds the chart.
