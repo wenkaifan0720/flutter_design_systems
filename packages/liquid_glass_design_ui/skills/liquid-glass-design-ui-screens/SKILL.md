@@ -52,8 +52,9 @@ words of every part. Put no other app widget around it. A brand's colour is `acc
 
 In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
 
-Icons are `Icon(LucideIcons.map)`, from the import above; any icon package will do. The examples of the parts take
-theirs from `cupertino_ui`: put a Lucide icon in their place.
+Icons are `Icon(LucideIcons.map)`, from the import above, by their names on lucide.dev written as one word (`trash2`,
+`wifiOff`); any icon package will do. The examples of the parts take theirs from `cupertino_ui`: put a Lucide icon in
+their place.
 
 ## A page
 
@@ -277,8 +278,9 @@ class _WalksPageState extends State<WalksPage> {
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
   `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar. The app's page colour is under
   it; one in another colour, as the grey under grouped lists, has the `pageColor:` of its `GlassPageRoute`.
-- A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
-  there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
+- A `GlassBarItem` is no widget and takes no key: a test finds its button with `find.bySemanticsLabel`.
+
+Read [references/form.md](references/form.md) before you write a page whose answers are sent together.
 
 ## Which part
 
@@ -303,7 +305,7 @@ class _WalksPageState extends State<WalksPage> {
 | Commands on one thing | `GlassContextMenu`, a `GlassMenu` on its button, or `showGlassMenu` from a row's own key | a row of buttons |
 | An answer that is needed before going on (delete, discard) | `showGlassAlert` | `GlassSheet`, `GlassToaster.show` |
 | A short task or form that leaves the page in place | `GlassSheet` | `showGlassAlert`: it is for one question |
-| A list and the details of one item, on a desktop | two `Expanded` in a `Row`; the main button is in the details | `GlassInspector`: it is for a short look at an item |
+| A list and the details of one item, on a desktop | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
 | A short look at an item, over the page | `GlassInspector` | `showGlassAlert` |
 | A few words or one small control beside what they explain | `GlassPopover` | `showGlassAlert` |
 | The name of an icon | `GlassTooltip` | `GlassPopover` |
@@ -315,8 +317,8 @@ class _WalksPageState extends State<WalksPage> {
 | A chat, a log or a feed that grows at its end | `GlassFollowEnd` round the list | scrolling to the end by hand |
 | Words that come in pieces | `GlassArrivingText` | a new text at every piece |
 | A list with nothing in it yet | `GlassEmptyState`, with the first act on it | a blank space |
-| A search or a filter that finds nothing | `GlassEmptyState` that names what was looked for, with a button that clears the search | a blank space, a plain text |
-| Something this person may not see or change | `GlassEmptyState` that says who can, with the next step on its button; a single setting stays in view, disabled, with the reason below it | `GlassEmptyState` with an error: nothing is broken |
+| A search or a filter that finds nothing | `GlassEmptyState.search` | a blank space |
+| Something this person may not see or change | `GlassEmptyState` that says who can, with the next step as its action; a single setting stays in its row, disabled, with the reason in the `footer:` of its `GlassListSection` | the words of an error: nothing is broken |
 | A list that is loading | `GlassRedacted` in rows as high as the real ones, so that the page doesn't jump | a `GlassSpinner` on an empty page |
 | A region that is loading or has failed | `GlassEmptyState`, or `GlassRedacted` in the shape of what comes | `GlassSpinner` alone |
 | How far a task has come | `GlassProgressBar` | `GlassMeter` |

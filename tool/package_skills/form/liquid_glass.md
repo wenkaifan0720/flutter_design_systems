@@ -1,0 +1,227 @@
+## In Liquid Glass
+
+- **The fields are the rows of a `GlassListSection`**: a `GlassTextField` with `fieldStyle: GlassTextFieldStyle.plain`, and
+  for anything else a `GlassListRow` with the control as its `trailing:`. What belongs together is in one section.
+- **The button that sends** is the last in the bar and the only `GlassButton` with a `tint:`. Its `onPressed:` is null until
+  every answer that is needed is there, as Apple does it, so an answer that may be left out has to say so.
+- **What is wrong** is the `errorText:` of a `GlassTextField`, a `GlassPasswordField` or a `GlassComboBox`. None has a
+  validator, so no `Form` is needed. What is wrong with a control at the end of a `GlassListRow` stands in the `footer:` of
+  its `GlassListSection`.
+- **While it is sent** the `GlassButton` has a `GlassSpinner` as its `icon:`, its words stay, and its `onPressed:` is null.
+  So is the `onChanged:` of each `GlassMenuPicker`; a `GlassTextField` has `enabled: false`.
+- **When it is sent** the page closes, and `GlassToaster.show` says so. When it fails the page stays, and a `GlassBanner`
+  over the fields says why.
+
+## One, whole
+
+A room is booked for a day.
+
+```dart
+import 'dart:math' as math;
+
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+typedef Booking = ({String purpose, String email, String room, DateTime day});
+
+/// Books a room. [onBook] sends the answers and throws when that fails.
+class BookingPage extends StatefulWidget {
+  const BookingPage({super.key, required this.onBook});
+
+  final Future<void> Function(Booking booking) onBook;
+
+  @override
+  State<BookingPage> createState() => _BookingPageState();
+}
+
+class _BookingPageState extends State<BookingPage> {
+  static const rooms = ['Library', 'Garden room', 'Workshop'];
+
+  final purpose = TextEditingController();
+  final email = TextEditingController();
+  final emailFocus = FocusNode();
+  final today = DateTime.now();
+  late DateTime day = today;
+  String room = rooms.first;
+  bool promised = false;
+
+  // The address is checked once its field has been left.
+  bool left = false;
+  bool sending = false;
+  bool failed = false;
+
+  bool get complete =>
+      purpose.text.trim().isNotEmpty && email.text.isNotEmpty && promised;
+
+  String? get emailError =>
+      left && !RegExp(r'^\S+@\S+\.\S+$').hasMatch(email.text.trim())
+      ? 'This is not an email address.'
+      : null;
+
+  @override
+  void initState() {
+    super.initState();
+    emailFocus.addListener(() {
+      if (!emailFocus.hasFocus && email.text.isNotEmpty) {
+        setState(() => left = true);
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    purpose.dispose();
+    email.dispose();
+    emailFocus.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    setState(() => left = true);
+    if (emailError != null) return emailFocus.requestFocus();
+    setState(() {
+      sending = true;
+      failed = false;
+    });
+    try {
+      await widget.onBook((
+        purpose: purpose.text.trim(),
+        email: email.text.trim(),
+        room: room,
+        day: day,
+      ));
+      if (!mounted) return;
+      GlassToaster.show(context, RawToast(message: '$room is booked'));
+      Navigator.of(context).pop();
+    } on Exception {
+      if (mounted) setState(() => failed = true);
+    } finally {
+      if (mounted) setState(() => sending = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final safe = MediaQuery.paddingOf(context);
+      final side = math.max(0.0, (box.maxWidth - safe.horizontal - 760) / 2);
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      return GlassBarRoom(
+        bar: GlassNavigationBar(
+          title: const Text('Book a room'),
+          leading: [
+            GlassButtonGroup(
+              items: [
+                GlassBarItem.back(
+                  onPressed: () => Navigator.of(context).maybePop(),
+                ),
+              ],
+            ),
+          ],
+          trailing: [
+            GlassButton(
+              tint: GlassScope.accentOf(context),
+              icon: sending ? const GlassSpinner() : null,
+              onPressed: sending || !complete ? null : _send,
+              child: const Text('Book'),
+            ),
+          ],
+        ),
+        builder: (context, top) => GlassList(
+          padding:
+              safe.copyWith(
+                top: top,
+                bottom: math.max(safe.bottom, keyboard) + 24,
+              ) +
+              EdgeInsets.symmetric(horizontal: side),
+          children: [
+            GlassBanner(
+              visible: failed,
+              margin: GlassListSection.marginOf(
+                context,
+              ).copyWith(top: 4, bottom: 8),
+              icon: const Icon(LucideIcons.circleAlert),
+              message: const Text(
+                'The room could not be booked. Your answers are still here.',
+              ),
+              actionLabel: const Text('Try again'),
+              onAction: complete ? _send : null,
+            ),
+            GlassListSection(
+              header: const Text('Your booking'),
+              children: [
+                GlassTextField(
+                  controller: purpose,
+                  fieldStyle: GlassTextFieldStyle.plain,
+                  semanticLabel: 'What for',
+                  hintText: 'What for',
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.next,
+                  enabled: !sending,
+                  onChanged: (_) => setState(() {}),
+                ),
+                GlassTextField(
+                  controller: email,
+                  focusNode: emailFocus,
+                  fieldStyle: GlassTextFieldStyle.plain,
+                  semanticLabel: 'Email',
+                  hintText: 'Email',
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  enabled: !sending,
+                  errorText: emailError,
+                  onChanged: (_) => setState(() {}),
+                ),
+              ],
+            ),
+            GlassListSection(
+              header: const Text('Where and when'),
+              children: [
+                GlassListRow(
+                  title: const Text('Room'),
+                  trailing: GlassMenuPicker<String>(
+                    semanticLabel: 'Room',
+                    value: room,
+                    options: rooms,
+                    onChanged: sending
+                        ? null
+                        : (next) => setState(() => room = next),
+                  ),
+                ),
+                GlassListRow(
+                  title: const Text('Day'),
+                  trailing: GlassDatePicker(
+                    semanticLabel: 'Day',
+                    value: day,
+                    firstDate: today,
+                    lastDate: today.add(const Duration(days: 90)),
+                    onChanged: sending
+                        ? null
+                        : (next) => setState(() => day = next),
+                  ),
+                ),
+              ],
+            ),
+            GlassListSection(
+              children: [
+                GlassListRow(
+                  title: const Text('I leave the room tidy'),
+                  trailing: GlassCheckbox(
+                    semanticLabel: 'I leave the room tidy',
+                    value: promised,
+                    onChanged: sending
+                        ? null
+                        : (next) => setState(() => promised = next),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    },
+  );
+}
+```

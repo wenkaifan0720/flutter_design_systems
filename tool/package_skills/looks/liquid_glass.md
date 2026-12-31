@@ -51,8 +51,9 @@ words of every part. Put no other app widget around it. A brand's colour is `acc
 
 In a browser run and build it with WebAssembly: `flutter run -d chrome --wasm`, `flutter build web --wasm`.
 
-Icons are `Icon(LucideIcons.map)`, from the import above; any icon package will do. The examples of the parts take
-theirs from `cupertino_ui`: put a Lucide icon in their place.
+Icons are `Icon(LucideIcons.map)`, from the import above, by their names on lucide.dev written as one word (`trash2`,
+`wifiOff`); any icon package will do. The examples of the parts take theirs from `cupertino_ui`: put a Lucide icon in
+their place.
 
 ## A page
 
@@ -276,8 +277,7 @@ class _WalksPageState extends State<WalksPage> {
 - Another page: `Navigator.of(context).push(GlassPageRoute<void>(builder: (context) => const WalksPage()))`, with
   `GlassBarItem.back` in the `leading:` of its `GlassNavigationBar`. An opened page covers the tab bar. The app's page colour is under
   it; one in another colour, as the grey under grouped lists, has the `pageColor:` of its `GlassPageRoute`.
-- A form is checked when it is sent: its Save has `onPressed: null` on its `GlassBarItem` until what is asked for is
-  there, and what is wrong stands under its field, in the `errorText:` of the `GlassTextField`.
+- A `GlassBarItem` is no widget and takes no key: a test finds its button with `find.bySemanticsLabel`.
 
 ## Choices
 
@@ -291,6 +291,9 @@ class _WalksPageState extends State<WalksPage> {
 | The one thing that matters most on a page | `tint:` on one `GlassButton` | `tint:` on several |
 | A form over the page | `showGlassSheet`: from the foot of a phone, in the middle of a computer's window | `showGlassAlert` with fields |
 | Commands on one thing | `GlassContextMenu`, a `GlassMenu` on its button, or `showGlassMenu` from a row's own key | a row of buttons |
+| A search or a filter that finds nothing | `GlassEmptyState.search` | a blank space |
+| Something this person may not see or change | `GlassEmptyState` that says who can, with the next step as its action; a single setting stays in its row, disabled, with the reason in the `footer:` of its `GlassListSection` | the words of an error: nothing is broken |
+| A list and the details of one item, on a desktop | `GlassSplitView`, the list as its `content:` and the page as its `detail:` | two columns by hand |
 | A control that is missing here: a player, a button held to record, a dock of tools, a price over a map | [references/components.md](references/components.md), on `Glass` with `touch:` | a half-clear `Container` |
 
 ## Rules
@@ -334,6 +337,9 @@ Each rule has a way to check it.
 ## Theme
 
 ## App in the test
+
+// Stands in for Apple's font, which a test can't load.
+textStyle: const TextStyle(fontFamily: 'Roboto'),
 
 ## More parts
 

@@ -57,7 +57,8 @@ A small title in a corner and three small signs in the middle look like somethin
    `Icon` a `size:`, here and in a `GlassSwap`.
 
 Between the rows 16, on a computer 12. No row is empty but for one small sign, and no more than four rows. The closed pill
-says what is there (a small picture and the title) and has the one button that is needed most.
+says what is there (a small picture and the title) and has the one button that is needed most. A pill with two lines, as
+words over a progress line, is higher than one with one: 12 above and below them, on a computer 8.
 
 ## How it answers
 
@@ -89,7 +90,8 @@ While something works, a `GlassSpinner` takes the place of the icon, the words s
   secondary, 14 before the end of the pane, which fades as the finger nears the point where it cancels. The button doesn't
   follow the finger: it stretches by itself. Who uses a keyboard or a screen reader can't hold: for them `onPressed:` starts,
   and the next press sends. So while it records the button shows a send icon, and its `semanticLabel:` says so. The button
-  that cancels, and Escape, end the recording at once, and nothing is sent.
+  that cancels, and Escape, end the recording at once, and nothing is sent. The time comes from a `Ticker` (`createTicker`,
+  with `SingleTickerProviderStateMixin`), which tells how long it has run: ticks of a `Timer`, added up, fall behind.
 - **Buttons in a row on one pane**: a `GlassButtonGroup` with a `GlassBarItem` for each, `selected:` for what is on. Its
   `kind:` stays regular: on clear glass small icons get lost in what is behind them. It is as wide as its buttons. On a
   picture it lies 12 from the edges, on a computer 8.

@@ -177,6 +177,8 @@ Widget _app(Widget screen, Brightness brightness, TextDirection direction) =>
       child: GlassApp(
         debugShowCheckedModeBanner: false,
         brightness: brightness,
+        // Stands in for Apple's font, which a test can't load.
+        textStyle: const TextStyle(fontFamily: 'Roboto'),
         builder: (context, child) =>
             Directionality(textDirection: direction, child: child!),
         home: screen,
