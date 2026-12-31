@@ -131,6 +131,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
   @override
   void dispose() {
     MouseHeard.release();
+    GlassPrograms.hosted(there: false);
     _dim.dispose();
     super.dispose();
   }
@@ -141,6 +142,7 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
     MouseHeard.hold();
     GlassPrograms.awaited = true;
     GlassPrograms.load(anyway: widget.glassWithoutWasm);
+    GlassPrograms.hosted(there: true);
   }
 
   @override
