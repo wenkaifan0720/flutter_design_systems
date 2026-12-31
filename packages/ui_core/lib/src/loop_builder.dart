@@ -29,8 +29,7 @@ import 'loop.dart';
 /// )
 /// ```
 ///
-/// Without [steps] it is a layer of its own, and only that is painted again. To
-/// repaint without a build, use a [RawLoop].
+/// To repaint without a build, use a [RawLoop].
 ///
 /// {@category Motion & haptics}
 class RawLoopBuilder extends StatefulWidget {
@@ -62,8 +61,8 @@ class RawLoopBuilder extends StatefulWidget {
   /// [time], as for something that breathes.
   final bool reverse;
 
-  /// In how many steps a round goes; null for a smooth motion. See
-  /// [RawLoop.steps].
+  /// In how many steps a round goes; null for a smooth motion, which gets a
+  /// layer of its own. See [RawLoop.steps].
   final int? steps;
 
   /// How large what turns in it is, in logical pixels; null where nothing
