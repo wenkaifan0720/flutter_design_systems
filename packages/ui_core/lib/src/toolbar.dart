@@ -16,19 +16,14 @@ import 'roving_focus_intent.dart';
 import 'toggle_group.dart' show RawSegmentedButton;
 
 /// A toolbar: Tab reaches it once, and the arrow keys move between the controls
-/// in [child].
+/// in [child], such as buttons, selects and a [RawSegmentedButton]. Disabled
+/// controls are passed over, and Tab comes back to the one that had the focus.
 ///
-/// Any control works in it, without a wrapper: buttons, selects, a
-/// [RawSegmentedButton]. Disabled controls are passed over, and Tab comes back
-/// to the control that had the focus last.
+/// Tab reaches a control that needs the arrow keys itself, such as a text field,
+/// a slider or a date, on its own and goes on to the next. Put a
+/// [RawArrowKeyControl] round a control of yours that uses the arrow keys.
 ///
-/// A text field, a slider, a rating, a radio group and the parts of a date need
-/// the arrow keys themselves. Tab reaches each of them on its own and goes on to
-/// the control after it: from a search field to the button beside it. Put a
-/// [RawArrowKeyControl] round a control of your own that uses the arrow keys.
-///
-/// It lays [child] out as it is. Use [RawToolbarOverflow] to move controls that
-/// don't fit into a menu.
+/// [RawToolbarOverflow] moves controls that don't fit into a menu.
 ///
 /// ```dart
 /// RawToolbar(
