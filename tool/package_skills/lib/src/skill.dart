@@ -156,11 +156,18 @@ Future<Map<String, String>> buildSkill(
     'references/drawing.md': _drawing(workspace, page, parts),
   };
 
-  final standing = {
-    for (final part in parts) ?part.widget?.split('.').first: part.slug,
+  // Where each class is described: on the first page about it.
+  final standing = <String, String>{
     for (final MapEntry(key: group, value: uses) in more.entries)
       for (final name in uses.keys) name.split('.').first: _slug(group),
   };
+  final described = <String, DocsPart>{};
+  for (final part in parts) {
+    if (part.widget case final widget?) {
+      described.putIfAbsent(widget, () => part);
+      standing.putIfAbsent(widget.split('.').first, () => part.slug);
+    }
+  }
   final except = {
     '${page.prefix}Style',
     '${page.prefix}Theme',
@@ -203,13 +210,18 @@ Future<Map<String, String>> buildSkill(
     if (widget == null) continue;
     final code = part.examples.map((e) => e.$3).join('\n');
     final others = instead(part);
+    final first = described[widget]!;
+    final made = first == part
+        ? '${library.describe(widget, notes: part.notes)}\n\n'
+              '${pieces([widget], part.slug, code: code)}'
+        : 'With the constructors and parameters on the page '
+              '[${first.title}](${first.slug}.md): it is the same component.\n\n';
     files['references/parts/${part.slug}.md'] = _tidy(
       '# ${part.title}: `$widget`\n\n${part.lead}\n\n'
       '${part.use}\n\n'
       '${others.isEmpty ? '' : '**Use instead:**\n\n$others\n\n'}'
       '## How it is made\n\n'
-      '${library.describe(widget, notes: part.notes)}\n\n'
-      '${pieces([widget], part.slug, code: code)}'
+      '$made'
       '${[for (final (heading, text, code) in part.examples) '## $heading\n\n$text\n\n```dart\n$code\n```\n'].join('\n')}',
     );
   }
@@ -375,7 +387,7 @@ String _index(
   final out = StringBuffer(
     '# The parts of ${page.package}\n\n'
     'Find the part, then read its file: how it is made, what each parameter '
-    'does, code that runs.\n',
+    'does and, for most, code that runs.\n',
   );
   for (final MapEntry(key: group, value: uses) in more.entries) {
     out.writeln(

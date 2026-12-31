@@ -214,8 +214,8 @@ Each rule has a way to check it.
 8. **A text style for each purpose.** `theme.textTheme.bodyStrong` for a title in a card, `theme.textTheme.body` for text,
    `theme.textTheme.secondary` for a note, `theme.textTheme.display` for one large number. Less important text has the colour
    `theme.colors.inkSoft`. *Check: no `TextStyle(`.*
-9. **The same spaces everywhere.** 20 between groups and between two columns, 12 in a card. *Check: no other number in a `SizedBox`,
-   a `Padding` or the `spacing:` of a `Row` or `Column`.*
+9. **The same spaces everywhere.** 20 between groups, between two columns and between the fields of a form, 12 in a card.
+   *Check: no other number in a `SizedBox`, a `Padding` or the `spacing:` of a `Row` or `Column`.*
 
 ## Never
 

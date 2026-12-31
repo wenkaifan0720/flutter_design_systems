@@ -8,6 +8,8 @@ description: >-
   package:terminal_ui/terminal_ui.dart and any screen, form, list, settings page, dialog, menu, chart, dashboard, navigation
   or theme is to be made, changed or reviewed.
 lists:
+  TermThemeData: theme.accent
+  TermGrid: context.termGrid.cellWidth
   TermTone: TermTone.success
   TermGlyphs: context.termGlyphs.check
 texts:
@@ -20,8 +22,7 @@ texts:
 ## Intro
 
 Terminal looks like a good terminal program: everything is on a grid of characters, frames are drawn in lines with the title in
-the top one, buttons are in brackets, the chosen row has its text and background colours exchanged, and every action shows its
-shortcut.
+the top one, buttons are in brackets, a chosen row is grey, and every action shows its shortcut.
 
 ## Set up
 
@@ -163,7 +164,7 @@ class _BackupsPageState extends State<BackupsPage> {
                 onPressed: running ? null : _run,
               ),
             ],
-            body: MediaQuery.sizeOf(context).width >= 1024
+            body: grid.colsIn(MediaQuery.sizeOf(context).width) >= 113
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -218,7 +219,7 @@ class _BackupsPageState extends State<BackupsPage> {
 | How full something is | `TermMeter`, with its number as `reading:` | `TermGauge` |
 | Values of a week | `TermBarChart`; `TermSparkline` in one line | `TermLineChart` for five numbers |
 | A question before something is deleted | `showTermConfirmDialog`: a yes or no question | `TermDialog` with buttons of your own |
-| Fields of a form | `TermTextField.inline`: label and value on one line, as in a config file; `TermFieldset` around others | `TermTextField` in several columns |
+| Fields of a form | `TermTextField`, one below the other; `TermFieldset` around others | `TermTextField` in several columns |
 | What is going on, and the shortcuts | `TermStatusLine` | a line of small text below the title |
 | All actions, for the keyboard | `TermCommandPalette` | a page of buttons |
 

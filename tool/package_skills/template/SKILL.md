@@ -15,8 +15,9 @@ metadata:
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too: the list alone does not say how a part is written.
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the file of a
+   part you add later too: the list alone does not say how a part is written. The examples there show only that. How a
+   page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -88,20 +89,25 @@ flutter test test/screens_test.dart
 ```
 
 `test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
-listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
-100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+listed in it. It draws each one as a phone, 360 wide, and as a computer, 1440 wide, in light and dark, left to right and
+right to left, with text at 100 % and 200 %, and fails when something overflows. The pictures are in `build/screens/`:
+one of the window and, where the page is longer, one of the whole page (`…_whole.png`). The test also prints two things
+to read: the words that are cut short or broken in two, and the controls in the order that Tab reaches them.
 
 - [ ] `flutter analyze` prints "No issues found".
 - [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme. So is what a painting takes from
       [references/drawing.md](references/drawing.md).)
-- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] The test passes for every screen in each of its states (loading, empty, failed), and for every sheet and dialog of
+      your own.
 - [ ] Light and dark: every word and every icon can be read.
-- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] No word is "broken in two" in what the test prints, and "cut short" stands only beside text that can be read whole
+      somewhere else. At 200 % no button or field covers another.
 - [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
       with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
 - [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
       window's width.
-- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Keyboard: the test prints every control, in reading order and with a name that says what it does. Enter or Space
+      works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of {{package}} it looks like one of them.
 {{check}}
