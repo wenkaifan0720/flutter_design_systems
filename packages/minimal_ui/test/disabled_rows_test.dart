@@ -20,19 +20,16 @@ double _fade(WidgetTester tester, Finder part) {
   return opacity;
 }
 
-/// A container that rules its foot.
+/// What draws the rule at the foot of a row.
 final Finder _ruled = find.byWidgetPredicate(
-  (w) =>
-      w is Container &&
-      w.foregroundDecoration is BoxDecoration &&
-      ((w.foregroundDecoration! as BoxDecoration).border as Border?)
-              ?.bottom
-              .width !=
-          null &&
-      ((w.foregroundDecoration! as BoxDecoration).border! as Border)
-              .bottom
-              .width >
-          0,
+  (w) => switch (w) {
+    DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: Border(:final bottom)),
+    ) =>
+      bottom.width > 0,
+    _ => false,
+  },
 );
 
 void main() {
