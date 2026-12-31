@@ -1,3 +1,10 @@
+## 5.12.0
+
+### Fixed
+
+- The menu of a `LacquerSplitButton` opens and closes with the movement of a `LacquerMenu`. It opened at once, and stood
+  there for a quarter of a second when you closed it.
+
 ## 5.11.0
 
 ### Added
