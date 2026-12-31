@@ -125,6 +125,33 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
     notice.closed.whenComplete(forget);
   }
 
+  // What Undo has just brought back, by ID.
+  var _back = const <String>{};
+
+  /// Says that [rows] are gone. [undo] brings them back, and the first of them that
+  /// is on the page has the focus then.
+  void sayGone(
+    BuildContext context,
+    String text, {
+    required Iterable<String> rows,
+    required VoidCallback undo,
+  }) => say(
+    context,
+    text,
+    undo: () {
+      _back = rows.toSet();
+      undo();
+      WidgetsBinding.instance.addPostFrameCallback((_) => _back = const {});
+    },
+  );
+
+  /// Whether [row] has just come back and takes the focus: one row does.
+  bool takesFocus(String row) {
+    if (!_back.contains(row)) return false;
+    _back = const {};
+    return true;
+  }
+
   /// Does what the button on the newest notice with a way back does. Whether there
   /// was one.
   bool takeBack() {
@@ -337,7 +364,12 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// Takes a chat out of the list, with a notice that puts it back.
   void deleteChat(Talk talk) {
     final title = crew.titleOf(talk), at = crew.removeChat(talk);
-    say(context, w.chatDeleted(title), undo: () => crew.restoreChat(talk, at));
+    sayGone(
+      context,
+      w.chatDeleted(title),
+      rows: [talk.id],
+      undo: () => crew.restoreChat(talk, at),
+    );
   }
 
   Future<void> newProject() async {

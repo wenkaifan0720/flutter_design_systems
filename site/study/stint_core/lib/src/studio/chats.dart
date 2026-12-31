@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import 'came_back.dart';
 import 'edges.dart';
 import 'faces.dart';
 import 'kit.dart';
@@ -92,28 +93,31 @@ class _ChatRow extends StatelessWidget {
       ),
       Message(:final text) => w.text(text),
     };
-    return kit.heldInList(
-      context,
-      label: crew.titleOf(talk),
-      choices: _talkChoices(context.host, talk),
-      child: kit.row(
+    return CameBack(
+      talk.id,
+      child: kit.heldInList(
         context,
-        leading: TalkFace(talk),
-        title: crew.titleOf(talk),
-        titleLines: 1,
-        facts: said.replaceAll('\n', ' '),
-        factLines: 1,
-        trailing: kit.ends([
-          if (last != null)
-            KitText(crew.stamp(last.at), style: kit.text(context).small),
-          if (talk.unread > 0)
-            kit.badge(talk.unread, w.unreadCount(talk.unread))
-          else if (talk.only case final who? when agentOf(who) != null)
-            if (crew.stateOf(who) case final state
-                when state != RawWorkState.waiting)
-              kit.state(state, size: 16, label: w.agentState(state)),
-        ]),
-        onPressed: () => crew.c.openChat(talk.id),
+        label: crew.titleOf(talk),
+        choices: _talkChoices(context.host, talk),
+        child: kit.row(
+          context,
+          leading: TalkFace(talk),
+          title: crew.titleOf(talk),
+          titleLines: 1,
+          facts: said.replaceAll('\n', ' '),
+          factLines: 1,
+          trailing: kit.ends([
+            if (last != null)
+              KitText(crew.stamp(last.at), style: kit.text(context).small),
+            if (talk.unread > 0)
+              kit.badge(talk.unread, w.unreadCount(talk.unread))
+            else if (talk.only case final who? when agentOf(who) != null)
+              if (crew.stateOf(who) case final state
+                  when state != RawWorkState.waiting)
+                kit.state(state, size: 16, label: w.agentState(state)),
+          ]),
+          onPressed: () => crew.c.openChat(talk.id),
+        ),
       ),
     );
   }

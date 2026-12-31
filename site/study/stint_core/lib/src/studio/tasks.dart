@@ -8,6 +8,7 @@ import '../../stint_core.dart';
 import '../closes_with_escape.dart';
 import '../kept_place.dart';
 import '../page_turn.dart';
+import 'came_back.dart';
 import 'faces.dart';
 import 'filters.dart';
 import 'kit.dart';
@@ -590,14 +591,17 @@ class TaskRow extends StatelessWidget {
               ),
       ),
     );
-    return hasMenu
-        ? kit.heldInList(
-            context,
-            label: w.text(task.title),
-            choices: c.selecting ? const [] : taskChoices(host, task),
-            child: row,
-          )
-        : row;
+    return CameBack(
+      task.id,
+      child: hasMenu
+          ? kit.heldInList(
+              context,
+              label: w.text(task.title),
+              choices: c.selecting ? const [] : taskChoices(host, task),
+              child: row,
+            )
+          : row,
+    );
   }
 }
 
@@ -702,9 +706,10 @@ List<({String name, StudioSign sign, VoidCallback run})> _actsOn(
       sign: StudioSign.delete,
       run: () => act(() {
         final removed = c.deleteTasks(ids);
-        host.say(
+        host.sayGone(
           host.context,
           w.deleted(removed.length),
+          rows: removed.map((task) => task.id),
           undo: () => c.undoDelete(removed),
         );
       }),
@@ -771,7 +776,7 @@ class TaskCard extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words;
     final stage = crew.stageOf(task);
     final late = !task.done && task.due.isBefore(studyToday);
-    return Column(
+    final card = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         KitText(w.text(task.title), style: text.row),
@@ -819,5 +824,6 @@ class TaskCard extends StatelessWidget {
         ),
       ],
     );
+    return still ? card : CameBack(task.id, inCard: true, child: card);
   }
 }
