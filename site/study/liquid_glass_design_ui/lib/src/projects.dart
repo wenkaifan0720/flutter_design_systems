@@ -118,7 +118,7 @@ class _ProjectTable extends StatelessWidget {
       rows: [
         // What is delivered comes last.
         for (final plan in [...plans.where((plan) => !plan.delivered), ...plans.where((plan) => plan.delivered)])
-          GlassTableRow(key: ValueKey(plan.project), onSelectChanged: (_) => context.host.openRoom(plan.project), cells: _cells(context, plan)),
+          GlassTableRow(key: ValueKey(plan.project), onActivate: () => context.host.openRoom(plan.project), cells: _cells(context, plan)),
       ],
     );
   }
@@ -187,7 +187,7 @@ class _TeamTable extends StatelessWidget {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
     GlassTableRow row(String who, String now, [String? said]) => GlassTableRow(
       key: ValueKey(who),
-      onSelectChanged: who == 'maya' ? null : (_) => host.message(who),
+      onActivate: who == 'maya' ? null : () => host.message(who),
       cells: [
         _Named(_Face(who, size: 22), c.personName(who)),
         // Heard each says what its column's title says.

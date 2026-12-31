@@ -2582,6 +2582,7 @@ class GlassListRow extends StatefulWidget {
     this.selected = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
     this.brightness,
   });
 
@@ -2624,6 +2625,9 @@ class GlassListRow extends StatefulWidget {
 
   /// What a screen reader reads instead of the text.
   final String? semanticLabel;
+
+  /// Its focus, while [onTap] is set. In a list whose rows the arrow keys choose, give it the one of its `RawListSelectionItem` of ui_core.
+  final FocusNode? focusNode;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
@@ -2833,6 +2837,7 @@ class _GlassListRowState extends State<GlassListRow>
         : RawButton(
             reach: rowReach,
             onPressed: tap == null ? null : _tap,
+            focusNode: widget.focusNode,
             selected: selected,
             semanticSelected: selected,
             semanticLabel: widget.semanticLabel,
@@ -3076,6 +3081,15 @@ class _Row extends StatelessWidget {
   // Whether it can't be used: an action's words go a faint grey.
   final bool off;
   final Brightness? brightness;
+
+  // Whether it stands in a list whose rows the arrow keys choose.
+  static bool _byArrows(BuildContext context) {
+    var found = false;
+    context.visitAncestorElements(
+      (e) => !(found = e.widget is RawListSelectionItem),
+    );
+    return found;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -3329,7 +3343,8 @@ class _Row extends StatelessWidget {
               );
         final held = this.held;
         return Ring(
-          shown: focused,
+          // In a list whose rows the arrow keys choose, the accent says it, as in a sidebar.
+          shown: focused && !(lit && _byArrows(context)),
           shape: place.shape(context),
           // Within the row: round it, it would lie on the rows beside it, or under a ground of theirs.
           lap: Ring.wide,
@@ -3902,6 +3917,7 @@ class GlassTableRow {
     required this.cells,
     this.selected = false,
     this.onSelectChanged,
+    this.onActivate,
     this.detail,
     this.expanded = false,
     this.onExpansionChanged,
@@ -3913,11 +3929,15 @@ class GlassTableRow {
   /// One widget a column, usually [Text]s; the first in the ink, the others in grey, each on one line.
   final List<Widget> cells;
 
-  /// Whether the row is chosen: on an accent capsule, or grey where only the first column shows.
+  /// Whether the row is chosen: on an accent capsule, or grey where only the first column shows. A table with [GlassTable.selected] goes by that.
   final bool selected;
 
-  /// Called with the new state when the row is tapped, or pressed with Enter or Space; null when it can't be chosen.
+  /// Called with the new state when the row is tapped, pressed with Enter or Space, or reached by an arrow key; null when it can't be chosen. A
+  /// table with [GlassTable.onSelectionChanged] calls that.
   final ValueChanged<bool>? onSelectChanged;
+
+  /// Opens what the row stands for: called by Return and a double click, and by a click where the row can't be chosen.
+  final VoidCallback? onActivate;
 
   /// What is inside the row, anything at all: it shows under it over the table's width while the row is [expanded]. Null: nothing is.
   final Widget? detail;
@@ -3943,8 +3963,15 @@ class GlassTableRow {
 /// Given a height, the rows scroll within it. Given none, as in a [Column] or straight on a page that scrolls, it is as tall as its rows.
 ///
 /// The table sorts nothing itself: a tap on a sorting title calls its [GlassTableColumn.onSort], and the app gives the rows in their new
-/// order with [sortColumnIndex] and [sortAscending] set; a chevron by that title points up or down. A tap on a row calls its
-/// [GlassTableRow.onSelectChanged] as the finger lifts, and the app chooses it, as a tap chooses a row of SwiftUI's at once.
+/// order with [sortColumnIndex] and [sortAscending] set; a chevron by that title points up or down.
+///
+/// To let people choose rows, give each a [GlassTableRow.key] and set [selected] and [onSelectionChanged]. Tab comes to the rows once, at the
+/// chosen one. Up and Down choose the row above and below, Option with them the first and the last, and a letter one whose first cell starts
+/// with it. With [multipleSelection] Shift with an arrow or a click chooses all rows up to there, Command with a click (on Windows and Linux
+/// Control) adds a row or takes it away, and Command-A chooses all. Return and a double click open a row ([GlassTableRow.onActivate]). Where the
+/// rows can only be opened a click does that, and the arrows only move the keyboard.
+///
+/// An app that keeps one chosen row itself can set [GlassTableRow.selected] and [GlassTableRow.onSelectChanged] on the rows instead.
 ///
 /// A row with a [GlassTableRow.detail] opens: an arrow stands before its words, or on a phone at its end, and what is inside comes out under
 /// it, a little further in, as the rows under it move down. The right arrow key opens the row that has the keyboard and the left one closes
@@ -3972,6 +3999,9 @@ class GlassTable extends StatelessWidget {
     required this.rows,
     this.sortColumnIndex,
     this.sortAscending = true,
+    this.selected,
+    this.onSelectionChanged,
+    this.multipleSelection = false,
     this.enabled = true,
     this.background,
     this.controller,
@@ -3989,6 +4019,15 @@ class GlassTable extends StatelessWidget {
 
   /// Whether the rows go up (the chevron points up) or down.
   final bool sortAscending;
+
+  /// The keys of the chosen rows; null where the rows say it themselves ([GlassTableRow.selected]).
+  final Set<LocalKey>? selected;
+
+  /// Called with the keys of the rows chosen by a click or a key.
+  final ValueChanged<Set<LocalKey>>? onSelectionChanged;
+
+  /// Whether several rows can be chosen.
+  final bool multipleSelection;
 
   /// Whether titles and rows take taps. Where it can't be used the titles turn a faint grey; the rows look as they do.
   final bool enabled;
@@ -4019,40 +4058,80 @@ class GlassTable extends StatelessWidget {
               chosen = accentRow(context, dark, strong);
           // Where one row opens, the words of all stand clear of its arrow.
           final opens = rows.any((row) => row.onExpansionChanged != null);
-          // Up and down choose the row before or after, as a Mac's table does, and the keyboard goes with the choice.
-          bool step(int from, int by) {
-            final to = from + by;
-            if (!enabled || to < 0 || to >= rows.length) return false;
-            final choose = rows[to].onSelectChanged;
-            if (choose == null) return false;
-            if (!rows[to].selected) choose(true);
-            return true;
+          final own = selected != null || onSelectionChanged != null;
+          assert(
+            !own || rows.every((row) => row.key != null),
+            'The rows of a table with selected or onSelectionChanged have keys.',
+          );
+          Object valueOf(int i) => rows[i].key ?? i;
+          bool chosenAt(int i) =>
+              own ? selected?.contains(rows[i].key) ?? false : rows[i].selected;
+          // The accent says where the keyboard is, unless it is on several rows.
+          final alone =
+              Iterable<int>.generate(rows.length).where(chosenAt).length == 1;
+          bool choosable(int i) =>
+              enabled &&
+              (own
+                  ? onSelectionChanged != null
+                  : rows[i].onSelectChanged != null);
+          final values = [
+            for (var i = 0; i < rows.length; i++)
+              if (choosable(i)) valueOf(i),
+          ];
+
+          Widget row(int i) {
+            final key = rows[i].key;
+            _TableRow face({VoidCallback? press, FocusNode? node}) => _TableRow(
+              row: rows[i],
+              chosen: chosenAt(i),
+              ringed: !(alone && chosenAt(i)),
+              chooses: own || rows[i].onSelectChanged != null,
+              press: press,
+              node: node,
+              compact: compact,
+              s: s,
+              // A chosen row hides the separator above it too; a list has none under its last row.
+              ruled:
+                  !desk &&
+                  !(chosenAt(i) ||
+                      (i + 1 < rows.length && chosenAt(i + 1)) ||
+                      (compact && i == rows.length - 1)),
+              enabled: enabled,
+              opens: opens,
+              tint: chosen,
+              dark: dark,
+              strong: strong,
+            );
+            final open = rows[i].onActivate;
+            if (!choosable(i)) {
+              return KeyedSubtree(
+                key: key,
+                child: open == null || !enabled || own
+                    ? face()
+                    : _Stop(
+                        builder: (node) => face(press: open, node: node),
+                      ),
+              );
+            }
+            final change = rows[i].onSelectChanged;
+            return RawListSelectionItem<Object>(
+              key: key,
+              value: valueOf(i),
+              builder: (context, on) => face(
+                press: own || open != null
+                    ? on.press
+                    : () => change!(!rows[i].selected),
+                node: on.focusNode,
+              ),
+            );
           }
 
-          Widget row(int i) => _TableRow(
-            key: rows[i].key,
-            row: rows[i],
-            step: (by) => step(i, by),
-            compact: compact,
-            s: s,
-            // A chosen row hides the separator above it too; a list has none under its last row.
-            ruled:
-                !desk &&
-                !(rows[i].selected ||
-                    (i + 1 < rows.length && rows[i + 1].selected) ||
-                    (compact && i == rows.length - 1)),
-            enabled: enabled,
-            opens: opens,
-            tint: chosen,
-            dark: dark,
-            strong: strong,
-          );
           // Within a page that scrolls, the page keeps the primary controller, so rows that fit leave a swipe to the page.
           final nested =
               controller == null && Scrollable.maybeOf(context) != null;
           // Given no height, it is as tall as its rows.
           final fits = !box.hasBoundedHeight;
-          final list = KeyboardList.builder(
+          Widget list = KeyboardList.builder(
             controller: controller,
             primary: nested || fits ? false : null,
             shrinkWrap: fits,
@@ -4061,6 +4140,40 @@ class GlassTable extends StatelessWidget {
             itemCount: rows.length,
             itemBuilder: (context, i) => row(i),
           );
+          if (values.isNotEmpty) {
+            int at(Object value) => value is int
+                ? value
+                : rows.indexWhere((row) => row.key == value);
+            list = RawListSelection<Object>(
+              values: values,
+              selected: {
+                for (var i = 0; i < rows.length; i++)
+                  if (chosenAt(i)) valueOf(i),
+              },
+              multiple: own && multipleSelection,
+              onChanged: (now) {
+                if (own) {
+                  onSelectionChanged!({for (final key in now) key as LocalKey});
+                } else if (rows[at(now.single)] case GlassTableRow(
+                  selected: false,
+                  :final onSelectChanged,
+                )) {
+                  onSelectChanged!(true);
+                }
+              },
+              labelOf: (value) => _words(rows[at(value)].cells.firstOrNull),
+              onActivate: rows.any((row) => row.onActivate != null)
+                  ? (value) => rows[at(value)].onActivate?.call()
+                  : null,
+              child: list,
+            );
+          } else if (enabled && rows.any((row) => row.onActivate != null)) {
+            list = RawRovingFocusGroup(
+              orientation: Axis.vertical,
+              loop: false,
+              child: list,
+            );
+          }
           final Widget table = compact
               ? list
               : Column(
@@ -4407,9 +4520,12 @@ class _SortPainter extends CustomPainter {
 // A Mac's: every column in the ink from 8 into its cell, no separator, the chosen row from 10 in with corners of 8, on a deeper accent, all white.
 class _TableRow extends StatefulWidget {
   const _TableRow({
-    super.key,
     required this.row,
-    required this.step,
+    required this.chosen,
+    required this.ringed,
+    required this.chooses,
+    required this.press,
+    required this.node,
     required this.compact,
     required this.s,
     required this.ruled,
@@ -4421,8 +4537,13 @@ class _TableRow extends StatefulWidget {
   });
 
   final GlassTableRow row;
-  // Chooses the row so many rows on; false where there is none to choose.
-  final bool Function(int by) step;
+  // Whether it is chosen, and whether rows like it can be.
+  final bool chosen, chooses;
+  // Whether the keyboard's ring shows on its capsule.
+  final bool ringed;
+  // Chooses or opens it, and the keyboard's place on it.
+  final VoidCallback? press;
+  final FocusNode? node;
   final bool compact, ruled, enabled;
   // Whether a row of the table opens: the words of each leave room for an arrow.
   final bool opens;
@@ -4490,10 +4611,10 @@ class _TableRowState extends State<_TableRow>
         side = desk ? _deskSide : sizes.inset,
         room = _arrowRoom(context);
     // A row that only opens is one button; the arrow of a row that can be chosen too is one of its own.
-    final alone = row.onSelectChanged == null;
+    final alone = widget.press == null;
     // An iPhone's arrow turns once the rows are still, a Mac's at once.
     final turned = desk || !_out.isAnimating ? row.expanded : !row.expanded;
-    final second = row.selected && !compact
+    final second = widget.chosen && !compact
         ? _white
         : _half.at(widget.dark, widget.strong);
     final words = RawWidgetsLocalizations.of(context);
@@ -4651,7 +4772,7 @@ class _TableRowState extends State<_TableRow>
     final w = widget,
         s = w.s,
         row = w.row,
-        chosen = row.selected,
+        chosen = w.chosen,
         sizes = Sizes.of(context),
         desk = GlassSizes.isDesktopOf(context),
         inset = sizes.inset,
@@ -4725,7 +4846,7 @@ class _TableRowState extends State<_TableRow>
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: side),
           child: Ring(
-            shown: _focused,
+            shown: _focused && w.ringed,
             shape: GlassShape.rounded(desk ? 8 : height / 2),
             lap: Ring.wide,
             child: desk
@@ -4781,7 +4902,7 @@ class _TableRowState extends State<_TableRow>
     );
     // A row that can't be chosen but opens does that at a press anywhere.
     final turn = row.onExpansionChanged,
-        tap = row.onSelectChanged ?? (turn == null ? null : (_) => _turn());
+        tap = w.press ?? (turn == null ? null : _turn);
     if (tap == null || !w.enabled) {
       return MergeSemantics(
         child: Semantics(selected: chosen, enabled: w.enabled, child: painted),
@@ -4789,12 +4910,11 @@ class _TableRowState extends State<_TableRow>
     }
     final button = RawButton(
       reach: rowReach,
-      onPressed: () => tap(!chosen),
+      focusNode: w.node,
+      onPressed: tap,
       selected: chosen,
-      semanticSelected: chosen,
-      expanded: turn != null && row.onSelectChanged == null
-          ? row.expanded
-          : null,
+      semanticSelected: w.chooses || chosen ? chosen : null,
+      expanded: turn != null && w.press == null ? row.expanded : null,
       onStatesChanged: (states) {
         final focused = states.contains(WidgetState.focused);
         if (focused != _focused) setState(() => _focused = focused);
@@ -4804,8 +4924,6 @@ class _TableRowState extends State<_TableRow>
     );
     return Shortcuts(
       shortcuts: const {
-        SingleActivator(LogicalKeyboardKey.arrowDown): _TableStep(1),
-        SingleActivator(LogicalKeyboardKey.arrowUp): _TableStep(-1),
         SingleActivator(LogicalKeyboardKey.arrowRight): _TableOpen(right: true),
         SingleActivator(LogicalKeyboardKey.arrowLeft): _TableOpen(right: false),
       },
@@ -4821,16 +4939,6 @@ class _TableRowState extends State<_TableRow>
                 return null;
               },
             ),
-          _TableStep: CallbackAction<_TableStep>(
-            onInvoke: (intent) {
-              if (!w.step(intent.by)) return null;
-              // The row there is the next one that way: the keyboard follows the choice, and the list scrolls to it.
-              FocusManager.instance.primaryFocus?.focusInDirection(
-                intent.by > 0 ? TraversalDirection.down : TraversalDirection.up,
-              );
-              return null;
-            },
-          ),
         },
         child: button,
       ),
@@ -4880,12 +4988,36 @@ class _TableOpen extends Intent {
   final bool right;
 }
 
-// A table's arrows: the row [by] rows on.
-class _TableStep extends Intent {
-  const _TableStep(this.by);
+// A row that only opens: the arrows bring the keyboard to it.
+class _Stop extends StatefulWidget {
+  const _Stop({required this.builder});
 
-  final int by;
+  final Widget Function(FocusNode node) builder;
+
+  @override
+  State<_Stop> createState() => _StopState();
 }
+
+class _StopState extends State<_Stop> {
+  final _node = FocusNode(debugLabel: 'GlassTable row');
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      RawRovingFocusItem(focusNode: _node, child: widget.builder(_node));
+}
+
+// The words of [cell], for a typed letter.
+String _words(Widget? cell) => switch (cell) {
+  Text(:final data?) => data,
+  Text(:final textSpan?) => textSpan.toPlainText(),
+  _ => '',
+};
 
 // Under a row: the chosen row's capsule (from 20 to the width less 20) or grey (the whole row), and the separator at the foot.
 class _TableRowPainter extends CustomPainter {

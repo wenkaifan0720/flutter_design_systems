@@ -1,4 +1,5 @@
 // What is this look's own: its sheets, its bar, and where things are heard and pressed.
+import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -198,6 +199,22 @@ void main() {
     expect(kept.snapshot.tasks, hasLength(before + 1));
     expect(words(tester), isNot(contains(w.createTask)));
   });
+
+  testWidgets('on a Mac the arrows go through the sidebar, whatever page comes', (tester) async {
+    await studio.open(tester, 'page=today', width: 1440, height: 900);
+    final side = find.byType(GlassSidebar<String>);
+    String? chosen() => tester.widget<GlassSidebar<String>>(side).value;
+    await tester.tap(find.descendant(of: side, matching: find.text(w.tasks)), kind: PointerDeviceKind.mouse);
+    await settle(tester);
+    final seen = [chosen()];
+    for (final key in [LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowDown, LogicalKeyboardKey.arrowUp]) {
+      await tester.sendKeyEvent(key);
+      await settle(tester);
+      seen.add(chosen());
+    }
+    expect(seen, ['tasks', 'time', startsWith('project:'), startsWith('project:'), startsWith('project:')]);
+    expect(seen[4], seen[2]);
+  }, variant: deviceAt(1440));
 
   testWidgets('what is written stays as the sidebar goes and comes back', (tester) async {
     await studio.open(tester, 'page=chat&id=quill', width: 1440, height: 900);

@@ -26,6 +26,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool selected = false`: Whether it is the list's choice, whose page shows beside it: in the accent with white words while its column is the one in use (`GlassSplitView.activeOf`), grey while another is, and no separator beside it.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, as Apple's.
 - `String? semanticLabel`: What a screen reader reads instead of the text.
+- `FocusNode? focusNode`: Its focus, while `onTap` is set.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces

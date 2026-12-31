@@ -16,6 +16,9 @@ A data table is a table whose rows people can sort.
 - `required List<GlassTableRow> rows`: The rows, in the order they show.
 - `int? sortColumnIndex`: The column the rows are sorted by, which shows a chevron; none when null.
 - `bool sortAscending = true`: Whether the rows go up (the chevron points up) or down.
+- `Set<LocalKey>? selected`: The keys of the chosen rows; null where the rows say it themselves (`GlassTableRow.selected`).
+- `ValueChanged<Set<LocalKey>>? onSelectionChanged`: Called with the keys of the rows chosen by a click or a key.
+- `bool multipleSelection = false`: Whether several rows can be chosen.
 - `bool enabled = true`: Whether titles and rows take taps.
 - `bool? background`: Whether it paints its page under the rows, white or black, dark grey with a Mac's sizes (`GlassSizes`).
 - `ScrollController? controller`: Scrolls the rows from outside.
@@ -32,7 +35,8 @@ A data table is a table whose rows people can sort.
 
 - `required List<Widget> cells`: One widget a column, usually `Text`s; the first in the ink, the others in grey, each on one line.
 - `bool selected = false`: Whether the row is chosen: on an accent capsule, or grey where only the first column shows.
-- `ValueChanged<bool>? onSelectChanged`: Called with the new state when the row is tapped, or pressed with Enter or Space; null when it can't be chosen.
+- `ValueChanged<bool>? onSelectChanged`: Called with the new state when the row is tapped, pressed with Enter or Space, or reached by an arrow key; null when it can't be chosen.
+- `VoidCallback? onActivate`: Opens what the row stands for: called by Return and a double click, and by a click where the row can't be chosen.
 - `Widget? detail`: What is inside the row, anything at all: it shows under it over the table's width while the row is `expanded`.
 - `bool expanded = false`: Whether the row is open.
 - `ValueChanged<bool>? onExpansionChanged`: Called with the new state when the row's arrow is pressed, or the arrow key that opens or closes it, and in a row that can't be chosen when the row is; null when it doesn't open, and then it has no arrow.
