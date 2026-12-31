@@ -263,7 +263,7 @@ void main() {
     },
   );
 
-  testWidgets('what moves sideways in a list takes a sideways finger only', (
+  testWidgets('a part of a list takes a sideways finger, a knob any', (
     t,
   ) async {
     var level = .5, day = 0;
@@ -331,17 +331,26 @@ void main() {
     expect(level, lessThan(.2));
     expect(pager.page, 1);
     expect(t.getTopLeft(find.byKey(const Key('row'))).dx, lessThan(-40));
-    // Mostly upright: the list's, and the part stays.
+    // Mostly upright: the list's, and the part stays. A slider's knob keeps the finger, as an iPhone's does; the line beside it doesn't.
     level = .5;
     set(() {});
     pager.jumpToPage(0);
     await t.pumpAndSettle();
-    for (final from in [knob, page]) {
+    for (final (from, scrolls) in [
+      (knob, false),
+      (knob - const Offset(100, 0), true),
+      (page, true),
+    ]) {
       list.jumpTo(0);
       await t.pumpAndSettle();
       final finger = await t.startGesture(from);
-      await move(t, finger, const Offset(-10, -80), 40, Duration.zero);
-      expect(list.offset, greaterThan(60), reason: '$from');
+      await move(t, finger, Offset(scrolls ? -10 : 0, -80), 40, Duration.zero);
+      expect(
+        list.offset,
+        scrolls ? greaterThan(60) : 0,
+        reason: 'a pull from $from',
+      );
+      expect(level, .5, reason: 'a pull from $from');
       await finger.up();
       await t.pumpAndSettle();
     }

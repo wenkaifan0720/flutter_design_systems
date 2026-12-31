@@ -16,6 +16,13 @@ void main() {
     skip: kIsWasm, // which shows glass
   );
 
+  testWidgets(
+    'an app that shows no glass can wait for it in the body of its test',
+    (t) async => loadGlass(),
+    skip: kIsWasm,
+    timeout: const Timeout(Duration(seconds: 20)),
+  );
+
   testWidgets('an app with glass that is seen once leaves no timer behind', (
     t,
   ) async {
