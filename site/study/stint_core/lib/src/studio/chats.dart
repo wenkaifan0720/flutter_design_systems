@@ -437,8 +437,10 @@ class _NewChatState extends State<NewChat> {
       return;
     }
     // The chat takes this page's place, and its field with it.
+    final host = context.host, writing = focus.hasFocus;
     field.clear();
-    crew.chatWith(members, text: text);
+    final talk = crew.chatWith(members, text: text);
+    if (writing) host.writesOn = talk.id;
   }
 
   @override

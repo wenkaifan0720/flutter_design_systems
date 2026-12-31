@@ -549,6 +549,31 @@ void checkCrew({
       await letWork(tester);
     });
 
+    testWidgets('whoever writes a first line goes on writing, $at', (
+      tester,
+    ) async {
+      await studio.open(tester, 'page=chat&id=new', width: width, height: 1000);
+      Finder field() => find.descendant(
+        of: find.byType(Writing).last,
+        matching: find.byType(EditableText),
+      );
+      // A name in the text says whom it is for.
+      await tester.tap(field());
+      tester.testTextInput.enterText('@No');
+      await settle(tester);
+      await press(tester, starting('Noor'));
+      await press(tester, starting(w.send));
+      final talk = tester.widget<TalkView>(find.byType(TalkView)).talk;
+      expect(talk.members, ['noor']);
+      expect(tester.testTextInput.isVisible, isTrue);
+      tester.testTextInput.enterText('And the map?');
+      await settle(tester);
+      final now = tester.widget<EditableText>(field());
+      expect(now.focusNode.hasFocus, isTrue);
+      expect(now.controller.text, 'And the map?');
+      await letWork(tester);
+    });
+
     testWidgets('a project is begun, with a plan by Pin, $at', (tester) async {
       final kept = await studio.open(
         tester,
