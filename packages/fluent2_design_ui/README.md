@@ -50,14 +50,22 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
-void main() => runApp(
-  const Fluent2App(
-    home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(title: Text('Books')),
-      body: Fluent2ListItem(title: Text('Middlemarch')),
+void main() => runApp(const Fluent2App(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Fluent2Scaffold(
+    topBar: const Fluent2AppBar(title: Text('Books')),
+    body: const Fluent2ListItem(title: Text('Middlemarch')),
+    footer: Fluent2Button(
+      appearance: Fluent2ButtonAppearance.primary,
+      onPressed: () => showFluent2Toast(context, 'Added'),
+      child: const Text('Add a book'),
     ),
-  ),
-);
+  );
+}
 ```
 
 `Fluent2App` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

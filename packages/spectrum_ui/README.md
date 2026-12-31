@@ -50,16 +50,25 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';
 
-void main() => runApp(
-  const SpectrumApp(
-    home: Column(
-      children: [
-        SpectrumAppBar(title: Text('Books')),
-        SpectrumListTile(title: Text('Middlemarch')),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const SpectrumApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const SpectrumAppBar(title: Text('Books')),
+      const SpectrumListTile(title: Text('Middlemarch')),
+      SpectrumButton(
+        variant: SpectrumButtonVariant.accent,
+        onPressed: () => showSpectrumToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `SpectrumApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

@@ -48,16 +48,24 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:streamline_ui/streamline_ui.dart';
 
-void main() => runApp(
-  const StreamlineApp(
-    home: Column(
-      children: [
-        StreamlineAppBar(title: Text('Books')),
-        StreamlineListTile(title: Text('Middlemarch')),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const StreamlineApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const StreamlineAppBar(title: Text('Books')),
+      const StreamlineListTile(title: Text('Middlemarch')),
+      StreamlineButton.primary(
+        onPressed: () => showStreamlineToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `StreamlineApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your

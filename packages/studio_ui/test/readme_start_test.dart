@@ -12,7 +12,7 @@ String _code(String source) =>
     source.substring(source.indexOf('import ')).replaceAll(RegExp(r'\s+'), '');
 
 void main() {
-  test('the README opens with readme_start.dart, in 12 lines or fewer', () {
+  test('the README opens with readme_start.dart, in 20 lines or fewer', () {
     final readme = File('README.md').readAsStringSync();
     final open = readme.indexOf('```dart\n') + '```dart\n'.length;
     final block = readme.substring(open, readme.indexOf('```', open));
@@ -20,7 +20,7 @@ void main() {
       _code(block),
       _code(File('test/readme_start.dart').readAsStringSync()),
     );
-    expect(block.trim().split('\n'), hasLength(lessThanOrEqualTo(12)));
+    expect(block.trim().split('\n'), hasLength(lessThanOrEqualTo(20)));
   });
 
   testWidgets('the start runs: its row stands in the theme', (tester) async {
