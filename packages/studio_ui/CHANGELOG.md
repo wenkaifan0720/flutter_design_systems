@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the switch in a `StudioListTile.toggle`.
+
 ### Changed
 
 - All texts of Studio are now in the 30 languages of ui_core, such as "3 rows", "Nothing to show" and "Type a command or
@@ -15,6 +19,8 @@
 - In a menu and a select, letters typed quickly spell the start of an item.
 - In a `StudioToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.9.0
 

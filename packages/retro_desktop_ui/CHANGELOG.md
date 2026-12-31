@@ -4,6 +4,9 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the lever of a `RetroDesktopSwitch` to the other side, also in a `RetroDesktopSwitchRow`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- Escape puts back a row of a `RetroDesktopReorderableListView` that a finger or the mouse holds.
 
 ### Changed
 
@@ -24,6 +27,8 @@
 - In a menu a typed letter goes to the next item that starts with it.
 - In a `RetroDesktopToolbar` the keyboard reaches the button after a search field, a slider or a segmented control:
   Tab goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away. It does the same in a dialog and a sheet.
 
 ## 5.11.0
 

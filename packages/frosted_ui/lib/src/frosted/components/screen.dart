@@ -76,8 +76,8 @@ class FrostedScaffold extends StatefulWidget {
   /// The greatest width of the content, with its padding, also for the bar and
   /// the footer; null uses the whole width.
   ///
-  /// The content is in the middle of the window, or next to the sidebar of a
-  /// [FrostedAppShell]. A form is easy to read at 720.
+  /// The content is in the middle of the page, beside the sidebar of a
+  /// [FrostedAppShell] too. A form is easy to read at 720.
   final double? maxWidth;
 
   /// The padding of the bar for the [footer].
@@ -158,15 +158,13 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     final measure = widget.maxWidth;
     if (measure == null) return _page(context, EdgeInsetsDirectional.zero);
     final side = FrostedSideInset.of(context);
-    final sidebar = side > 0 || FrostedShellFoot.sidebarBeside(context);
     return LayoutBuilder(
       builder: (context, box) {
         final past = box.maxWidth.isFinite
             ? math.max(0.0, box.maxWidth - side - measure)
             : 0.0;
-        // Beside the sidebar all of it stands at the column's end; without one
-        // half on either side, in whole pixels.
-        final start = sidebar ? 0.0 : (past / 2).floorToDouble();
+        // Half on either side, in whole pixels.
+        final start = (past / 2).floorToDouble();
         return _page(
           context,
           EdgeInsetsDirectional.only(start: start, end: past - start),

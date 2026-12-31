@@ -647,7 +647,19 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 }
 
 /// A switch at [value], without its label.
-Widget weSwitchFace(BuildContext context, WePart part, {required bool value}) {
+Widget weSwitchFace(
+  BuildContext context,
+  WePart part, {
+  required bool value,
+  required ValueChanged<bool>? onChanged,
+}) => RawSwitchDrag(
+  value: value,
+  onChanged: onChanged,
+  builder: (context, thumb) => _switchFace(context, part, thumb),
+);
+
+Widget _switchFace(BuildContext context, WePart part, RawSwitchThumb thumb) {
+  final value = thumb.isOn;
   final c = part.colors;
   final calm = rawReduceMotionOf(context);
   return Opacity(
@@ -663,8 +675,10 @@ Widget weSwitchFace(BuildContext context, WePart part, {required bool value}) {
         width: 52,
         height: 32,
         child: TweenAnimationBuilder<double>(
-          tween: Tween(end: value ? 1 : 0),
-          duration: calm ? Duration.zero : const Duration(milliseconds: 350),
+          tween: Tween(end: thumb.position),
+          duration: calm || thumb.isHeld
+              ? Duration.zero
+              : const Duration(milliseconds: 350),
           // Past its place and back.
           curve: const Cubic(0.4, 0.4, 0.25, 1.35),
           builder: (context, at, knob) => Stack(
@@ -756,7 +770,7 @@ class WeSwitch extends StatelessWidget {
         layers,
         states,
         label,
-        (part) => weSwitchFace(context, part, value: value),
+        (part) => weSwitchFace(context, part, value: value, onChanged: change),
         size: 32,
         after: true,
       ),

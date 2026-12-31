@@ -19,6 +19,7 @@ import 'package:ui_core/ui_core.dart'
         RawWidgetsLocalizations;
 
 import 'alert.dart' show glassDimDark, glassDimLight;
+import 'beside_open.dart';
 import 'button.dart' show GlassButtonSize;
 import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
@@ -560,6 +561,23 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
     final calm = Moves.of(context) != Moves.all, point = _point;
+    final dimmed = point != null
+        ? null
+        : AnimatedBuilder(
+            animation: _shown,
+            builder: (context, _) {
+              // The dim comes and goes a little behind what is lifted (.39 of it 57 ms into the lift, .57 at 87, .75 at 120;
+              // going, .29 gone at 66 ms, .53 at 100, .8 at 150).
+              final dim = dark ? glassDimDark : glassDimLight,
+                  v = _shown.value.clamp(0.0, 1.0),
+                  way = calm
+                      ? v
+                      : _going
+                      ? 1 - math.pow(1 - v, 2)
+                      : math.pow(v, 1.3);
+              return ColoredBox(color: dim.withValues(alpha: dim.a * way));
+            },
+          );
     return SizedBox.expand(
       child: Stack(
         clipBehavior: Clip.none,
@@ -576,32 +594,15 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                 child: Stack(
                   children: [
                     Positioned.fill(
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        excludeFromSemantics: true,
-                        onTap: _close,
-                        child: point != null
-                            ? null
-                            : AnimatedBuilder(
-                                animation: _shown,
-                                builder: (context, _) {
-                                  // The dim comes and goes a little behind what is lifted (.39 of it 57 ms into the lift, .57 at 87, .75 at 120;
-                                  // going, .29 gone at 66 ms, .53 at 100, .8 at 150).
-                                  final dim = dark
-                                          ? glassDimDark
-                                          : glassDimLight,
-                                      v = _shown.value.clamp(0.0, 1.0),
-                                      way = calm
-                                          ? v
-                                          : _going
-                                          ? 1 - math.pow(1 - v, 2)
-                                          : math.pow(v, 1.3);
-                                  return ColoredBox(
-                                    color: dim.withValues(alpha: dim.a * way),
-                                  );
-                                },
-                              ),
-                      ),
+                      // Pulled beside it, an iPad's goes and the page scrolls; an iPhone's stays, and only a tap closes it.
+                      child: wideMenus(context)
+                          ? BesideOpen(onLeave: _close, child: dimmed)
+                          : GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              excludeFromSemantics: true,
+                              onTap: _close,
+                              child: dimmed,
+                            ),
                     ),
                     Positioned.fill(
                       child: Focus(

@@ -946,7 +946,7 @@ class BrutalSwitch extends StatelessWidget {
         held:
             states.contains(WidgetState.pressed) &&
             !states.contains(WidgetState.disabled),
-        builder: (context, inked) {
+        builder: (context, turned) {
           final layered = RawStyleOf(
             [style, theme.switchStyle],
             {...states, if (value) WidgetState.selected},
@@ -981,53 +981,67 @@ class BrutalSwitch extends StatelessWidget {
               ),
             ),
           );
-          final thumbInk = inked ? layered.foregroundColor ?? c.paper : rule;
           return brutalTapTarget(
             context,
             layered,
-            child: SizedBox.fromSize(
-              size: size,
-              // Its two inks cut from one to the other and its thumb moves:
-              // a fade between them would pass through a grey that is
-              // neither.
-              child: BrutalRuledSurface(
-                states: states,
-                motion: RawMotion.none,
-                decoration: layered.form(
-                  BrutalSurfaceDecoration(
-                    fill: layered.backgroundColor ?? (inked ? rule : c.surface),
-                    border: rule,
-                    foreground: rule,
-                    focus: states.contains(WidgetState.focused)
-                        ? theme.focusColorOn(
+            child: RawSwitchDrag(
+              value: value,
+              onChanged: onChanged,
+              travel: size.width - padding.horizontal - thumb,
+              builder: (context, at) {
+                final inked = at.isHeld ? at.isOn : turned;
+                final thumbInk = inked
+                    ? layered.foregroundColor ?? c.paper
+                    : rule;
+                return SizedBox.fromSize(
+                  size: size,
+                  // Its two inks cut from one to the other and its thumb moves:
+                  // a fade between them would pass through a grey that is
+                  // neither.
+                  child: BrutalRuledSurface(
+                    states: states,
+                    motion: RawMotion.none,
+                    decoration: layered.form(
+                      BrutalSurfaceDecoration(
+                        fill:
                             layered.backgroundColor ??
-                                (inked ? rule : c.surface),
-                          )
-                        : c.foreground.withValues(alpha: 0),
-                  ),
-                ),
-                child: _Spring(
-                  value: value ? 1 : 0,
-                  motion: BrutalTheme.of(context).motion.move,
-                  builder: (context, t) => Padding(
-                    padding: padding,
-                    child: Align(
-                      alignment: AlignmentDirectional(t * 2 - 1, 0),
-                      child: SizedBox.square(
-                        dimension: thumb,
-                        child: nested == null
-                            ? ColoredBox(color: thumbInk)
-                            : DecoratedBox(
-                                decoration: ShapeDecoration(
-                                  color: thumbInk,
-                                  shape: nested,
-                                ),
-                              ),
+                            (inked ? rule : c.surface),
+                        border: rule,
+                        foreground: rule,
+                        focus: states.contains(WidgetState.focused)
+                            ? theme.focusColorOn(
+                                layered.backgroundColor ??
+                                    (inked ? rule : c.surface),
+                              )
+                            : c.foreground.withValues(alpha: 0),
+                      ),
+                    ),
+                    child: _Spring(
+                      value: at.position,
+                      motion: at.isHeld
+                          ? RawMotion.none
+                          : BrutalTheme.of(context).motion.move,
+                      builder: (context, t) => Padding(
+                        padding: padding,
+                        child: Align(
+                          alignment: AlignmentDirectional(t * 2 - 1, 0),
+                          child: SizedBox.square(
+                            dimension: thumb,
+                            child: nested == null
+                                ? ColoredBox(color: thumbInk)
+                                : DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      color: thumbInk,
+                                      shape: nested,
+                                    ),
+                                  ),
+                          ),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ),
+                );
+              },
             ),
           );
         },

@@ -1,6 +1,6 @@
 // testPageKeyboard on a page and a shell drawn as plainly as they can be: a
-// design system that adds nothing passes. testSheetKeyboard on ui_core's bare
-// sheet.
+// design system that adds only the order of Tab passes. testSheetKeyboard on
+// ui_core's bare sheet.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/page_keyboard.dart';
@@ -40,9 +40,13 @@ Widget _shell(Widget body, {bool resize = false}) => RawAdaptiveShell(
       SizedBox(height: 56, child: Center(child: Text(destination.label))),
   navigationBuilder: (context, details) => SafeArea(
     top: false,
-    child: Row(
-      children: [for (final d in details.destinations) Expanded(child: d)],
-    ),
+    child: details.mode == RawNavigationMode.bar
+        ? Row(
+            children: [
+              for (final d in details.destinations) Expanded(child: d),
+            ],
+          )
+        : SizedBox(width: 200, child: Column(children: details.destinations)),
   ),
   body: body,
 );
@@ -77,7 +81,12 @@ class _FieldState extends State<_Field> {
 
 Widget _app(Widget home) => WidgetsApp(
   color: const Color(0xFFFFFFFF),
-  builder: (context, _) => Overlay.wrap(child: home),
+  builder: (context, _) => Overlay.wrap(
+    child: FocusTraversalGroup(
+      policy: RawReadingOrderTraversalPolicy(),
+      child: home,
+    ),
+  ),
 );
 
 void main() {

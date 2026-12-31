@@ -64,12 +64,7 @@ void testRowMoves({
     final park = row('Park'), market = row('Market');
     final way = market.top - park.top;
     final list = tester.getCenter(find.byType(Scrollable).first).dx;
-    // A list whose rows can only be held at a handle has it at an end.
-    TestGesture? finger;
-    for (final x in [
-      park.center.dx,
-      for (var i = 6; i > -7; i--) list + i * 27,
-    ]) {
+    Future<TestGesture> hold(double x) async {
       final held = await tester.startGesture(Offset(x, park.center.dy));
       await tester.pump(const Duration(milliseconds: 600));
       for (var i = 0; i < 6; i++) {
@@ -77,19 +72,35 @@ void testRowMoves({
         await tester.pump(const Duration(milliseconds: 60));
       }
       await tester.pump(const Duration(milliseconds: 400));
-      if (row('Market').top < market.top - way / 2) {
-        finger = held;
+      return held;
+    }
+
+    // A list whose rows can only be held at a handle has it at an end.
+    double? handle;
+    for (final x in [
+      park.center.dx,
+      for (var i = 6; i > -7; i--) list + i * 27,
+    ]) {
+      await (await hold(x)).up();
+      await _rest(tester);
+      expect(
+        row('Park').top,
+        moreOrLessEquals(park.top, epsilon: 1),
+        reason: 'The list stays where a finger pulled it.',
+      );
+      if (moved != null) {
+        handle = x;
         break;
       }
-      await held.up();
-      await _rest(tester);
     }
-    expect(finger, isNotNull, reason: 'No finger can hold the row.');
+    expect(handle, isNotNull, reason: 'No finger can hold the row.');
+    moved = null;
+    final finger = await hold(handle!);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await _rest(tester);
     expect(row('Park').top, moreOrLessEquals(park.top, epsilon: 1));
     expect(row('Market').top, moreOrLessEquals(market.top, epsilon: 1));
-    await finger!.up();
+    await finger.up();
     await _rest(tester);
     expect(moved, isNull, reason: 'The row moved after Escape.');
   });

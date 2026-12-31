@@ -481,6 +481,7 @@ class SketchSwitch extends StatelessWidget {
         final face = SketchSwitchIndicator(
           states: states,
           value: value,
+          onChanged: change,
           seed: sketchSeed(semanticLabel),
           style: style,
         );

@@ -32,6 +32,7 @@ value that is dragged or changed with the keyboard.
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Switch (a finger or a mouse pushes its thumb; the press is `RawButton`'s) | `RawSwitchDrag`, `RawSwitchThumb` | `Switch` |
 | Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keyboard) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
@@ -74,6 +75,7 @@ value that is dragged or changed with the keyboard.
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |
 | A control of your own in a toolbar that uses the arrow keys itself, such as a dial | `RawArrowKeyControl` | (none) |
+| Tab goes through a page to its end before its footer | `RawReadingOrderTraversalPolicy` | `ReadingOrderTraversalPolicy` |
 | Tab to a control the page has been scrolled away from | `rawFocusInView`, a policy's `requestFocusCallback` | `FocusTraversalPolicy.defaultTraversalRequestFocusCallback` |
 | Adaptive shell (a bar, a rail, a sidebar or a header) | `RawAdaptiveShell`, `RawWindowSizeClass`, `RawNavigationMode` | `NavigationBar`, `NavigationRail`, `NavigationDrawer` |
 | List and detail | `RawListDetail` | |

@@ -1579,15 +1579,15 @@ class ComicSwitchRow extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: ComicSpace.near),
+              // It can be pushed; the row is what the keyboard and a screen
+              // reader find.
               ExcludeFocus(
-                child: IgnorePointer(
-                  child: ExcludeSemantics(
-                    child: ComicSwitch(
-                      style: comicMarkStyle(look.at(states)),
-                      value: value,
-                      onChanged: onChanged == null ? null : (_) {},
-                      semanticLabel: comicTextOf(label),
-                    ),
+                child: ExcludeSemantics(
+                  child: ComicSwitch(
+                    style: comicMarkStyle(look.at(states)),
+                    value: value,
+                    onChanged: onChanged,
+                    semanticLabel: comicTextOf(label),
                   ),
                 ),
               ),

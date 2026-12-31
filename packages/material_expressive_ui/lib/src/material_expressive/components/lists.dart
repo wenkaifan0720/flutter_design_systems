@@ -1670,8 +1670,7 @@ class ExpressiveDivider extends StatelessWidget {
 /// A list whose rows can be moved by dragging them.
 ///
 /// Every row needs a key. Put an [ExpressiveReorderHandle] at the end of a row
-/// to drag it by. The list doesn't scroll by itself, so put it in a page that
-/// does.
+/// to drag it by. In a page that scrolls the list is as tall as its rows.
 ///
 /// ```dart
 /// ExpressiveReorderableListView(itemCount: tasks.length, onReorder: move, itemBuilder: (context, i) => ExpressiveListTile(key: ValueKey(tasks[i]), title: Text(tasks[i]), trailing: ExpressiveReorderHandle(index: i)))
@@ -1712,44 +1711,40 @@ class ExpressiveReorderableListView extends StatelessWidget {
       items.every((item) => item.key != null),
       'a reorderable item needs a key',
     );
-    return ScrollConfiguration(
-      behavior: ScrollConfiguration.of(context)
-          .copyWith(physics: const NeverScrollableScrollPhysics()),
-      child: RawReorderableList<Widget>(
-        items: items,
-        keyOf: (item) => item.key!,
-        labelOf: (item) {
-          if (item is ExpressiveListTile) {
-            final label = item.semanticLabel;
-            if (label != null) return label;
-            final title = item.title;
-            if (title is Text) {
-              final text =
-                  title.semanticsLabel ??
-                  title.data ??
-                  title.textSpan?.toPlainText();
-              if (text != null) return text;
-            }
+    return RawReorderableList<Widget>(
+      items: items,
+      keyOf: (item) => item.key!,
+      labelOf: (item) {
+        if (item is ExpressiveListTile) {
+          final label = item.semanticLabel;
+          if (label != null) return label;
+          final title = item.title;
+          if (title is Text) {
+            final text =
+                title.semanticsLabel ??
+                title.data ??
+                title.textSpan?.toPlainText();
+            if (text != null) return text;
           }
-          return ExpressiveLocalizations.of(context).reorder;
-        },
-        shrinkWrap: true,
-        longPressToDrag: false,
-        onReorder: onReorder,
-        proxyDecorator: (child, index, animation) => _Dragged(child: child),
-        itemBuilder: (context, item, reorder) => Padding(
-          padding: EdgeInsets.only(
-            bottom: segmented && reorder.index < itemCount - 1
-                ? ExpressiveListTokens.segmentedGap
-                : 0,
-          ),
-          child: _Segment(
-            index: segmented ? reorder.index : null,
-            count: segmented ? itemCount : null,
-            reorder: reorder,
-            containerColor: containerColor,
-            child: item,
-          ),
+        }
+        return ExpressiveLocalizations.of(context).reorder;
+      },
+      shrinkWrap: true,
+      longPressToDrag: false,
+      onReorder: onReorder,
+      proxyDecorator: (child, index, animation) => _Dragged(child: child),
+      itemBuilder: (context, item, reorder) => Padding(
+        padding: EdgeInsets.only(
+          bottom: segmented && reorder.index < itemCount - 1
+              ? ExpressiveListTokens.segmentedGap
+              : 0,
+        ),
+        child: _Segment(
+          index: segmented ? reorder.index : null,
+          count: segmented ? itemCount : null,
+          reorder: reorder,
+          containerColor: containerColor,
+          child: item,
         ),
       ),
     );

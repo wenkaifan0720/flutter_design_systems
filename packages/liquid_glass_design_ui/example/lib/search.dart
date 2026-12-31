@@ -7,7 +7,12 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 /// used it shows the places to search in. It can stand under the page's title too, with suggestions and a kind of tree to search by. A tree opens a page of its own, and the
 /// bars' buttons become that page's.
 class SearchPage extends StatefulWidget {
-  const SearchPage({super.key, this.brightness, this.onClose});
+  const SearchPage({
+    super.key,
+    this.brightness,
+    this.button = false,
+    this.onClose,
+  });
 
   /// Whether the app was opened at the page's own address, `#/search`. It takes `?button`, `?title` or `?middle`, `stays`, `dark`, `rtl`,
   /// `big`, `calm` and `corners=62`, the radius of a screen's corners, which a browser doesn't know.
@@ -15,6 +20,9 @@ class SearchPage extends StatefulWidget {
 
   /// Light or dark at first; the platform's when null.
   final Brightness? brightness;
+
+  /// Whether the search is a round button at first, which the field comes out of.
+  final bool button;
 
   /// Called by the back button.
   final VoidCallback? onClose;
@@ -84,8 +92,12 @@ class _SearchPageState extends State<SearchPage> {
         child: host(
           Navigator(
             onGenerateRoute: (_) => GlassPageRoute<void>(
-              builder: (_) =>
-                  _Trees(color: page, focus: _focus, onClose: widget.onClose),
+              builder: (_) => _Trees(
+                color: page,
+                focus: _focus,
+                button: widget.button,
+                onClose: widget.onClose,
+              ),
             ),
           ),
         ),
@@ -99,10 +111,16 @@ enum _Place { foot, button, title, middle }
 
 // The list.
 class _Trees extends StatefulWidget {
-  const _Trees({required this.color, required this.focus, this.onClose});
+  const _Trees({
+    required this.color,
+    required this.focus,
+    required this.button,
+    this.onClose,
+  });
 
   final Color color;
   final FocusNode focus;
+  final bool button;
   final VoidCallback? onClose;
 
   @override
@@ -125,11 +143,11 @@ class _TreesState extends State<_Trees> {
   static const _always = GlassSearchToken('Evergreen');
 
   final _scroll = ScrollController(), _typed = TextEditingController();
-  _Place _place = _SearchPageState._says('title')
+  late _Place _place = _SearchPageState._says('title')
       ? _Place.title
       : _SearchPageState._says('middle')
       ? _Place.middle
-      : _SearchPageState._says('button')
+      : widget.button || _SearchPageState._says('button')
       ? _Place.button
       : _Place.foot;
   bool _green = false, _open = false;
@@ -235,19 +253,23 @@ class _TreesState extends State<_Trees> {
                   if (!desk)
                     GlassButtonGroup(
                       items: [
-                        GlassBarItem(
-                          label: Text(switch (_place) {
-                            _Place.foot => 'Button',
-                            _Place.button => 'Title',
-                            _Place.title when wide => 'Middle',
-                            _Place.title || _Place.middle => 'Field',
-                          }),
-                          // A phone's bar has no middle for it.
-                          onPressed: () => setState(
-                            () => _place =
-                                _Place.values[(_place.index + 1) %
-                                    (_Place.values.length - (wide ? 0 : 1))],
-                          ),
+                        GlassBarItem.menu(
+                          icon: const _Icon(_Sign.dots),
+                          semanticLabel: 'Where to search',
+                          menu: [
+                            for (final (place, name) in [
+                              (_Place.foot, 'Search field'),
+                              (_Place.button, 'Search button'),
+                              (_Place.title, 'Search under the title'),
+                              // A phone's bar has no middle for it.
+                              if (wide) (_Place.middle, 'Search in the middle'),
+                            ])
+                              GlassMenuItem(
+                                label: name,
+                                checked: _place == place,
+                                onPressed: () => setState(() => _place = place),
+                              ),
+                          ],
                         ),
                       ],
                     ),
@@ -454,7 +476,7 @@ class SearchIcon extends StatelessWidget {
   );
 }
 
-enum _Sign { lines, plus, lens, heart, bin, drop }
+enum _Sign { dots, lines, plus, lens, heart, bin, drop }
 
 class _Icon extends StatelessWidget {
   const _Icon(this.sign, [this.size = 24]);
@@ -491,6 +513,10 @@ class _SignPainter extends CustomPainter {
       case _Sign.lines:
         for (final (y, wide) in [(7.0, 9.0), (12.0, 6.0), (17.0, 3.0)]) {
           canvas.drawLine(Offset(12 - wide, y), Offset(12 + wide, y), line);
+        }
+      case _Sign.dots:
+        for (final x in [5.0, 12.0, 19.0]) {
+          canvas.drawCircle(Offset(x, 12), 1.8, Paint()..color = color);
         }
       case _Sign.plus:
         canvas

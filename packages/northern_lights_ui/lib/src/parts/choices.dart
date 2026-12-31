@@ -609,13 +609,23 @@ class AuroraSwitch extends StatelessWidget {
       mouseCursor: AuroraPart.cursor(layers, enabled: change != null),
       builder: (context, states, _) {
         final part = AuroraPart(context, layers, states);
-        return _labelled(part, label, _track(context, part), size: 28);
+        return _labelled(
+          part,
+          label,
+          RawSwitchDrag(
+            value: value,
+            onChanged: change,
+            builder: (context, thumb) => _track(context, part, thumb),
+          ),
+          size: 28,
+        );
       },
     );
   }
 
-  Widget _track(BuildContext context, AuroraPart part) {
+  Widget _track(BuildContext context, AuroraPart part, RawSwitchThumb thumb) {
     final c = part.colors;
+    final value = thumb.isOn;
     final solid = value && part.isPlain && !part.isDisabled;
     final AuroraFace face;
     if (solid) {
@@ -652,11 +662,11 @@ class AuroraSwitch extends StatelessWidget {
         width: 46,
         height: 28,
         child: AnimatedAlign(
-          duration: moves ? const Duration(milliseconds: 170) : Duration.zero,
+          duration: moves && !thumb.isHeld
+              ? const Duration(milliseconds: 170)
+              : Duration.zero,
           curve: Curves.easeOutCubic,
-          alignment: value
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
+          alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: AuroraSurface(

@@ -1,0 +1,226 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+
+import 'scene.dart';
+
+// With a column at the page's end, such as an inspector, the page's bar goes on over it, and the buttons there lie in the overlay, over the
+// column's glass.
+void main() {
+  SceneBinding.instance;
+  const size = Size(1440, 874), red = Color(0xFFE02020);
+  const sign = SizedBox.square(dimension: 16, child: ColoredBox(color: red));
+
+  // [moved] takes the whole page away from its place, as a page's way in does.
+  Future<void> page(
+    WidgetTester t, {
+    required Widget button,
+    required TargetPlatform platform,
+    bool open = true,
+    Widget Function(Widget page)? round,
+    double wide = 1440,
+    Offset moved = Offset.zero,
+    TextDirection way = TextDirection.ltr,
+  }) async {
+    await ready(t, size: Size(wide, size.height));
+    await t.pumpWidget(
+      RawPlatformScope(
+        platform: platform,
+        child: GlassApp(
+          debugShowCheckedModeBanner: false,
+          home: Directionality(
+            textDirection: way,
+            child: Transform.translate(
+              offset: moved,
+              child: (round ?? (page) => page)(
+                GlassInspector(
+                  open: open,
+                  inspector: const SizedBox.expand(),
+                  child: Stack(
+                    children: [
+                      const Positioned.fill(
+                        child: ColoredBox(color: Color(0xFFFFFFFF)),
+                      ),
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        top: 0,
+                        child: GlassNavigationBar(
+                          title: const Text('Coast'),
+                          trailing: [button],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  final more = GlassButtonGroup(
+    items: [
+      GlassBarItem.menu(
+        icon: sign,
+        semanticLabel: 'More',
+        menu: [
+          GlassMenuItem(label: 'Rename', onPressed: () {}),
+          GlassMenuItem.submenu(
+            label: 'Sort By',
+            items: [
+              for (final by in ['Date', 'Name'])
+                GlassMenuItem(label: by, onPressed: () {}),
+            ],
+          ),
+        ],
+      ),
+    ],
+  );
+
+  for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
+    final on = platform == TargetPlatform.iOS ? 'an iPad' : 'a Mac';
+
+    testWidgets('on $on a menu opens there as it does without the column', (
+      t,
+    ) async {
+      final at = <List<Rect>>[];
+      for (final open in [false, true]) {
+        await t.pumpWidget(const SizedBox());
+        await page(t, button: more, platform: platform, open: open);
+        await t.pumpAndSettle();
+        final seen = [t.getRect(find.bySemanticsLabel('More'))];
+        await t.tap(find.bySemanticsLabel('More'));
+        await t.pumpAndSettle();
+        seen.add(t.getRect(find.text('Rename')));
+        await t.tap(find.text('Sort By'));
+        await t.pumpAndSettle();
+        seen.add(t.getRect(find.text('Name')));
+        at.add(seen);
+      }
+      expect(at.last, at.first);
+    });
+  }
+
+  testWidgets('a popover opens there as it does without the column', (t) async {
+    final at = <Rect>[];
+    for (final open in [false, true]) {
+      await t.pumpWidget(const SizedBox());
+      await page(
+        t,
+        platform: TargetPlatform.iOS,
+        open: open,
+        button: GlassPopover(
+          open: true,
+          content: (_) => const SizedBox(
+            width: 200,
+            height: 120,
+            child: Center(child: Text('Filters')),
+          ),
+          child: const SizedBox.square(dimension: 44, child: sign),
+        ),
+      );
+      await t.pumpAndSettle();
+      at.add(t.getRect(find.text('Filters')));
+    }
+    expect(at.last, at.first);
+  });
+
+  // Where the sign's red is on the screen.
+  Rect reds(Seen seen) {
+    var box = Rect.zero;
+    for (var y = 0; y < 90; y++) {
+      for (var x = 0; x < seen.width; x++) {
+        final i = (y * seen.width + x) * 4, px = seen.rgba;
+        if (px[i] < 150 || px[i + 1] > 90 || px[i + 2] > 90) continue;
+        final it = Rect.fromLTWH(x.toDouble(), y.toDouble(), 1, 1);
+        box = box.isEmpty ? it : box.expandToInclude(it);
+      }
+    }
+    return box;
+  }
+
+  testWidgets('in each frame the buttons lie where the bar is', (t) async {
+    Future<Rect> at({
+      Offset moved = Offset.zero,
+      double wide = 1440,
+      TextDirection way = TextDirection.ltr,
+    }) async {
+      await page(
+        t,
+        button: more,
+        platform: TargetPlatform.iOS,
+        moved: moved,
+        wide: wide,
+        way: way,
+      );
+      return reds(await see(t));
+    }
+
+    await at();
+    await t.pumpAndSettle();
+    final rest = await at();
+    expect(rest.size, const Size.square(16));
+    // As the page comes in.
+    for (final x in [-90.0, -61.0, -20.0, 0.0]) {
+      expect(await at(moved: Offset(x, 0)), rest.shift(Offset(x, 0)));
+    }
+    // As the window gets smaller and larger.
+    for (final by in [-3.0, -40.0, -200.0, 0.0]) {
+      expect(await at(wide: 1440 + by), rest.shift(Offset(by, 0)));
+    }
+    // The other way round.
+    await at(way: TextDirection.rtl);
+    await t.pumpAndSettle();
+    expect(
+      (await at(way: TextDirection.rtl)).center.dx,
+      closeTo(1440 - rest.center.dx, .5),
+    );
+  });
+
+  for (final (how, hide) in <(String, Widget Function(Widget page, bool on))>[
+    ('offstage', (page, on) => Offstage(offstage: !on, child: page)),
+    (
+      'on a tab behind',
+      (page, on) => IndexedStack(
+        index: on ? 0 : 1,
+        children: [
+          page,
+          const SizedBox.expand(child: ColoredBox(color: Color(0xFFFFFFFF))),
+        ],
+      ),
+    ),
+    ('of no opacity', (page, on) => Opacity(opacity: on ? 1 : 0, child: page)),
+    (
+      'kept but not visible',
+      (page, on) => Visibility.maintain(visible: on, child: page),
+    ),
+  ]) {
+    testWidgets('a page that is $how has no buttons on the screen', (t) async {
+      Future<Seen> shows(bool on) async {
+        await page(
+          t,
+          button: more,
+          platform: TargetPlatform.iOS,
+          round: (page) => hide(page, on),
+        );
+        return see(t);
+      }
+
+      await shows(true);
+      await t.pumpAndSettle();
+      final rest = reds(await shows(true));
+      expect(rest.size, const Size.square(16));
+      // In the frame in which it goes, and in the one in which it comes back.
+      expect(reds(await shows(false)), Rect.zero);
+      await t.tapAt(rest.center);
+      await t.pumpAndSettle();
+      expect(find.text('Rename'), findsNothing);
+      expect(reds(await see(t)), Rect.zero);
+      expect(reds(await shows(true)), rest);
+    });
+  }
+}

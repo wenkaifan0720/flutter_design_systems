@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `CivicSwitch` to the other side. Letting go past the middle turns it, and
+  so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Civic are now in the 30 languages of ui_core, such as "Show all sections" and "You have 12 characters
@@ -14,6 +19,8 @@
 - A heading keeps the `semanticsLabel` of its `Text`.
 - In a `CivicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.10.0
 

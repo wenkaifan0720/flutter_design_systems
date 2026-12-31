@@ -9,6 +9,91 @@ import 'run.dart';
 import 'tone.dart';
 import 'soft.dart';
 
+/// Glass that goes back into a [piece] of the page goes with it, as the page scrolls on meanwhile: shows its child as far from its place as the
+/// piece lies from where it was, [from], when the glass turned back. That is found out as it is painted, once all of the page is laid out.
+class GoesWith extends SingleChildRenderObjectWidget {
+  /// Shows [child], which moves as [motion] says.
+  const GoesWith({
+    super.key,
+    required this.motion,
+    required this.piece,
+    required this.from,
+    super.child,
+  });
+
+  /// Tells of each step.
+  final Listenable motion;
+
+  /// What it goes back into; null where it doesn't.
+  final ValueGetter<RenderBox?> piece;
+
+  /// Where the top left corner of that was, as this one lies.
+  final ValueGetter<Offset> from;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderGoesWith(motion, piece, from);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderGoesWith)
+        ..motion = motion
+        ..piece = piece
+        ..from = from;
+}
+
+class _RenderGoesWith extends RenderProxyBox {
+  _RenderGoesWith(this._motion, this.piece, this.from);
+
+  ValueGetter<RenderBox?> piece;
+  ValueGetter<Offset> from;
+
+  Listenable _motion;
+  set motion(Listenable value) {
+    if (value == _motion) return;
+    if (attached) _motion.removeListener(markNeedsPaint);
+    _motion = value;
+    if (attached) value.addListener(markNeedsPaint);
+  }
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _motion.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _motion.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  Offset get _by => switch (piece()) {
+    final box? when box.attached && box.hasSize =>
+      MatrixUtils.transformPoint(box.getTransformTo(this), Offset.zero) -
+          from(),
+    _ => Offset.zero,
+  };
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    final by = _by;
+    transform.translateByDouble(by.dx, by.dy, 0, 1);
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintOffset(
+        offset: _by,
+        position: position,
+        hitTest: (result, at) => super.hitTestChildren(result, position: at),
+      );
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      super.paint(context, offset + _by);
+}
+
 /// Carries a sheet or a page out of what asked for it and back: out of the glass of a button, or out of a card. All rects are in the overlay.
 abstract class Passage extends ChangeNotifier {
   /// Whether it is asked to be open.

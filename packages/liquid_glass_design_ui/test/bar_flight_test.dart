@@ -882,6 +882,51 @@ void main() {
     },
   );
 
+  for (final what in ['a row of its menu', 'a tap as its menu goes']) {
+    testWidgets('$what opens a page and the buttons become its', (t) async {
+      void go() => navigator.currentState!.push(
+        GlassPageRoute<void>(builder: (_) => second()),
+      );
+      await open(
+        t,
+        home: page(
+          'Trees',
+          trailing: [
+            GlassButtonGroup(
+              items: [
+                item('Edit', tag: 2),
+                GlassBarItem.menu(
+                  icon: const SizedBox.square(dimension: 24),
+                  semanticLabel: 'More',
+                  menu: [GlassMenuItem(label: 'Open', onPressed: go)],
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+      await t.tapAt(last);
+      await t.pumpAndSettle();
+      if (what == 'a row of its menu') {
+        await t.tap(find.text('Open'));
+      } else {
+        await t.tapAt(const Offset(60, 400));
+        for (var n = 0; n < 12; n++) {
+          await t.pump(beat);
+        }
+        go();
+      }
+      await t.pump();
+      await t.pump(beat);
+      expect(flown(), isNotEmpty);
+      await t.pumpAndSettle();
+      expect(flown(), isEmpty);
+      await t.tapAt(last);
+      await t.pumpAndSettle();
+      expect(pressed, ['Done']);
+    });
+  }
+
   testWidgets('the navigator may go while they are on their way', (t) async {
     await open(t);
     await go(t, second());
