@@ -282,10 +282,11 @@ const parts = {
 // The parts as functions to call. Each hands what is wrong with it to [told].
 export const phoneParts = (browser, base, told) => Object.entries(parts).map(([name, part]) => async () => {
   const problems = [];
-  const contexts = [];
+  let context;
+  // Opens a page in place of the one before.
   const open = async (width, query, {height = 900, touch = false, path = 'stint/', look = LOOK} = {}) => {
-    const context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
-    contexts.push(context);
+    await context?.close();
+    context = await browser.newContext({viewport: {width, height}, hasTouch: touch, isMobile: touch});
     const page = await context.newPage();
     page.setDefaultTimeout(PATIENCE_MS);
     await page.addInitScript(() => {
@@ -302,6 +303,6 @@ export const phoneParts = (browser, base, told) => Object.entries(parts).map(([n
   } catch (error) {
     problems.push('the check broke: ' + error.message.split('\n')[0]);
   }
-  for (const context of contexts) await context.close();
+  await context?.close();
   told(name, problems);
 });
