@@ -6,6 +6,7 @@
 /// - A dialog: its title is its name. The engine makes it the description.
 /// - A progress bar: its name is only its label. The engine puts the value into
 ///   it too, which a screen reader would say twice.
+/// - A menu item with a check: a screen reader's click presses it.
 library;
 
 import 'package:flutter/foundation.dart';

@@ -73,6 +73,8 @@ class LedgerMenuItem<T> {
 
 /// A menu that chooses one of its [items], drawn in place.
 ///
+/// To tell a screen reader whether a sheet with the menu is open, put a [RawOpener] round the button that opens it.
+///
 /// ```dart
 /// LedgerMenu<int>(head: Text('Spent by month'), semanticLabel: 'Months', value: 10, onChanged: (month) {}, items: const [LedgerMenuItem(value: 10, label: 'October 2026', amount: 2486.12), LedgerMenuItem(value: 9, label: 'September 2026', amount: 2310.4)])
 /// ```
@@ -157,10 +159,8 @@ class LedgerMenu<T> extends StatelessWidget {
           _item(context, t, item, first: i == 0, larger: larger, ticks: ticks),
       ],
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawMenuSemantics(
+      semanticLabel: semanticLabel,
       child: Container(
         constraints: so.sized(
           BoxConstraints(minWidth: words ? _least : _width, maxWidth: _width),

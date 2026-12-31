@@ -92,6 +92,8 @@
   your own.
 - `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
   design system that has no parameter for it.
+- `RawMenuSemantics` tells a screen reader in a browser that a widget is a menu and that the buttons in it are its
+  items. It is for a menu in a route of your own.
 
 ### Changed
 
@@ -176,6 +178,8 @@
   is the popover's `toggle` or `open`.
 - A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
   1.5 pixels higher.
+- In a browser a `RawPopover` that Tab closes, the list of a `RawSelect` and a `RawMenuBar` are a menu with its items
+  for a screen reader. An item says whether it is checked, and can be pressed.
 
 ## 3.23.0
 

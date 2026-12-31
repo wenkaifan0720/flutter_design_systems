@@ -46,6 +46,8 @@
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says on the text field of a `PixelCombobox` or a `PixelTagInput` whether its list is open.
 - A screen reader says whether a `PixelMenu` or a `PixelPopover` is open, on the button that opens it.
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 
 ## 5.8.0
 

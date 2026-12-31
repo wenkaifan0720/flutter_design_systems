@@ -1261,66 +1261,73 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     final start = widget.textStart == null
         ? 12.0
         : math.max(6.0, widget.textStart! - inset);
+    // Only a menu with a choice says which it is.
+    final choosing = widget.items.any((item) => item.selected);
     // A raised menu stands on its plate over the page, and a long one scrolls inside its rim.
-    return _RaisedFrame(
-      style: widget.style,
-      theme: t.components.menuStyle,
-      disabled: widget.onSelected == null,
-      padding: const EdgeInsets.all(ComicSpace.tight),
-      plate: widget._raised,
-      scrolls: widget._raised,
-      // As wide as its words, unless an option is more than words: a drawn one may not say how wide it is.
-      hugs: widget.items.every(
-        (item) =>
-            item.labelWidget == null || comicTextOf(item.labelWidget) != null,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < widget.items.length; i++)
-            MouseRegion(
-              onEnter: (_) => _reach(i),
-              // Not a finger's hover: the web sends one as a finger lifts, and no
-              // exit follows it.
-              onHover: (e) {
-                if (e.kind != PointerDeviceKind.touch) _reach(i);
-              },
-              child: ComicPressable(
-                look: look,
-                focusNode: _nodes[i],
-                autofocus:
-                    widget.autofocus && i == first && widget.onSelected != null,
-                semanticLabel: widget.items[i].label,
-                selected: widget.items[i].selected,
-                onPressed: !widget.items[i].enabled || widget.onSelected == null
-                    ? null
-                    : () => widget.onSelected!(widget.items[i].value),
-                keys: (_, event) => _key(i, event),
-                outline: WidgetStatePropertyAll(row),
-                // The active row's shade and the keyboard's print are the menu's own, below: the shade follows the
-                // keys as well as the pointer, and the print marks the keys' row inside its outline, since a row
-                // lifted over the next would cover it.
-                tint: false,
-                ring: false,
-                builder: (context, states) => ComicOptionRow(
-                  label:
-                      widget.items[i].labelWidget ??
-                      Text(widget.items[i].label),
-                  icon: comicIconColumn(widget.items[i].icon, [
-                    for (final item in widget.items) item.icon,
-                  ]),
-                  chosen: widget.items[i].selected,
-                  lit: _active == i && states.enabled,
-                  keyed: states.focused && states.enabled && !_pointer,
-                  states: states,
-                  start: start,
-                  shape: row,
+    return RawMenuSemantics(
+      child: _RaisedFrame(
+        style: widget.style,
+        theme: t.components.menuStyle,
+        disabled: widget.onSelected == null,
+        padding: const EdgeInsets.all(ComicSpace.tight),
+        plate: widget._raised,
+        scrolls: widget._raised,
+        // As wide as its words, unless an option is more than words: a drawn one may not say how wide it is.
+        hugs: widget.items.every(
+          (item) =>
+              item.labelWidget == null || comicTextOf(item.labelWidget) != null,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < widget.items.length; i++)
+              MouseRegion(
+                onEnter: (_) => _reach(i),
+                // Not a finger's hover: the web sends one as a finger lifts, and no
+                // exit follows it.
+                onHover: (e) {
+                  if (e.kind != PointerDeviceKind.touch) _reach(i);
+                },
+                child: ComicPressable(
                   look: look,
+                  focusNode: _nodes[i],
+                  autofocus:
+                      widget.autofocus &&
+                      i == first &&
+                      widget.onSelected != null,
+                  semanticLabel: widget.items[i].label,
+                  selected: choosing ? widget.items[i].selected : null,
+                  onPressed:
+                      !widget.items[i].enabled || widget.onSelected == null
+                      ? null
+                      : () => widget.onSelected!(widget.items[i].value),
+                  keys: (_, event) => _key(i, event),
+                  outline: WidgetStatePropertyAll(row),
+                  // The active row's shade and the keyboard's print are the menu's own, below: the shade follows the
+                  // keys as well as the pointer, and the print marks the keys' row inside its outline, since a row
+                  // lifted over the next would cover it.
+                  tint: false,
+                  ring: false,
+                  builder: (context, states) => ComicOptionRow(
+                    label:
+                        widget.items[i].labelWidget ??
+                        Text(widget.items[i].label),
+                    icon: comicIconColumn(widget.items[i].icon, [
+                      for (final item in widget.items) item.icon,
+                    ]),
+                    chosen: widget.items[i].selected,
+                    lit: _active == i && states.enabled,
+                    keyed: states.focused && states.enabled && !_pointer,
+                    states: states,
+                    start: start,
+                    shape: row,
+                    look: look,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

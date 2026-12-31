@@ -42,6 +42,7 @@
 - A screen reader says whether a `CivicMenu` or a `CivicPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `CivicDateRangePicker` or a `CivicDateTimePicker` is open, on the
   button that opens it.
+- In a browser a screen reader finds a menu and the list of a select as a menu with its items, not as buttons.
 
 ## 5.10.0
 

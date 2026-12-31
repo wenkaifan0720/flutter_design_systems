@@ -63,6 +63,8 @@
 - TalkBack says whether a button that opens something is open, and can open and close it.
 - A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
 - The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 
 ## 5.7.0
 

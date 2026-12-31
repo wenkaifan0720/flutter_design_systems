@@ -36,6 +36,8 @@
 - A screen reader says whether a `OneMenu` or a `OnePopover` is open, on the button that opens it.
 - `showOneDialog` forgets the last press once the app it was in is gone. In widget tests a dialog could open beside a
   button of the test before.
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 
 ## 1.1.0
 

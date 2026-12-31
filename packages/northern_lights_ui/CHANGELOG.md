@@ -36,6 +36,8 @@
   a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says on the text field of an `AuroraCombobox` or an `AuroraTagInput` whether its list is open.
 - A screen reader says whether an `AuroraMenu` or an `AuroraPopover` is open, on the button that opens it.
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 
 ## 1.1.0
 

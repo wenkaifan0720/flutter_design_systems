@@ -299,6 +299,18 @@ class _MinimalPressableState extends State<MinimalPressable> {
         ],
       );
     }
+    // In a menu in a browser, an item of it.
+    final itemChecked = widget.checked ?? widget.toggled ?? widget.selected;
+    final item = tab != null
+        ? null
+        : RawMenuSemantics.itemRoleOf(
+            context,
+            checked: itemChecked,
+            isRadio:
+                widget.inMutuallyExclusiveGroup ||
+                widget.checked == null && widget.toggled == null,
+          );
+    final isItem = item != null;
     // The tap target is the outermost layer: laid out at the floor, so the
     // area a tap reaches is the box a screen reader outlines (the node
     // below spans it).
@@ -306,22 +318,25 @@ class _MinimalPressableState extends State<MinimalPressable> {
       container: true,
       // A switch, a checkbox or a radio is that control alone, as Flutter's
       // are; the rest are buttons, or links.
-      role: tab == null ? null : SemanticsRole.tab,
+      role: item ?? (tab == null ? null : SemanticsRole.tab),
       button:
-          tab == null &&
+          !isItem &&
+              tab == null &&
               !widget.link &&
               widget.checked == null &&
               widget.toggled == null &&
               !widget.inMutuallyExclusiveGroup
           ? true
           : null,
-      link: widget.link,
+      link: widget.link && !isItem,
       enabled: enabled,
-      selected: widget.selected ?? tab?.selected,
-      toggled: widget.toggled,
-      checked: widget.checked,
+      selected: isItem ? null : widget.selected ?? tab?.selected,
+      toggled: isItem ? null : widget.toggled,
+      checked: isItem ? itemChecked : widget.checked,
       mixed: widget.mixed ? true : null,
-      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
+      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup && !isItem
+          ? true
+          : null,
       validationResult: widget.invalid
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,

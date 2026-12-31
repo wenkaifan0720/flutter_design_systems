@@ -10,6 +10,8 @@ import 'package:flutter/widgets.dart';
 import 'anchored_overlay.dart';
 import 'internal/key_owner.dart';
 import 'internal/menu_items.dart';
+import 'internal/menu_scope.dart';
+import 'internal/web_semantics.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion;
 import 'pressable.dart';
@@ -339,25 +341,29 @@ class _RawMenuBarState extends State<RawMenuBar> {
     final items = <Widget>[
       for (var i = 0; i < widget.menus.length; i++) _top(context, i),
     ];
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label:
-          widget.semanticLabel ??
-          RawWidgetsLocalizations.of(context).menuBarLabel,
-      child: RawMenuAnchorGroup(
-        controller: _group,
-        child: FocusTraversalGroup(
-          policy: ReadingOrderTraversalPolicy(
-            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                ?.requestFocusCallback,
-          ),
-          child:
-              widget.barBuilder?.call(context, items) ??
-              Row(mainAxisSize: MainAxisSize.min, children: items),
+    final label =
+        widget.semanticLabel ??
+        RawWidgetsLocalizations.of(context).menuBarLabel;
+    final bar = RawMenuAnchorGroup(
+      controller: _group,
+      child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
         ),
+        child:
+            widget.barBuilder?.call(context, items) ??
+            Row(mainAxisSize: MainAxisSize.min, children: items),
       ),
     );
+    return RawWebSemantics.inBrowser
+        ? MenuNode(label: label, isBar: true, child: bar)
+        : Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: label,
+            child: bar,
+          );
   }
 
   Widget _top(BuildContext context, int i) {

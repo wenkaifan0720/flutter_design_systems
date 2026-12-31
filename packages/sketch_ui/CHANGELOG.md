@@ -44,6 +44,8 @@
 - A screen reader says on the text field of a `SketchCombobox` or a `SketchTagInput` whether its list is open.
 - A screen reader says whether a `SketchMenu` or a `SketchPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `SketchDateTimePicker` is open, on the button that opens it.
+- In a browser a screen reader finds a menu, the list of a select and a menu bar as a menu with its items, not as
+  buttons.
 
 ## 5.9.0
 

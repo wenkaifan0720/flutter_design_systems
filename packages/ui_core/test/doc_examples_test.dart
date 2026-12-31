@@ -868,6 +868,14 @@ final Map<String, DocExample> _examples = {
       child: const Text('Save'),
     ),
   ),
+  'RawMenuSemantics': (context) => RawMenuSemantics(
+    semanticLabel: 'Sort files',
+    child: RawMenuRow(
+      onPressed: () {},
+      semanticLabel: 'Name',
+      builder: (context, states) => const Text('Name'),
+    ),
+  ),
   'RawOpener': (context) => RawOpener(
     isOpen: false,
     child: RawButton(

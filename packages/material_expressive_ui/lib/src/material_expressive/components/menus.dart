@@ -331,7 +331,7 @@ class ExpressiveMenuSurface extends StatelessWidget {
     if (_LeadScope.read(context) == null) {
       menu = _LeadHost(initial: _Lead.keys, followsPointer: false, child: menu);
     }
-    return menu;
+    return RawMenuSemantics(child: menu);
   }
 
   @override
@@ -1204,8 +1204,8 @@ class _MenuEntryTileState extends State<_MenuEntryTile> {
         final forward = Directionality.of(context) == TextDirection.ltr
             ? ExpressiveSymbols.keyboardArrowRight
             : ExpressiveSymbols.keyboardArrowLeft;
-        return Semantics(
-          expanded: _submenuOpen,
+        return RawOpener(
+          isOpen: _submenuOpen,
           child: _MenuItemTile(
             style: entry.style,
             label: entry.label,

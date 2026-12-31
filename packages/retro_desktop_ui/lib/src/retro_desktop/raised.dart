@@ -1534,8 +1534,8 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
     final glyphs = widget.items.any((item) => item.icon != null);
     // A list with a choice keeps a column at the rows' end for the chosen one's tick.
     final marks = widget.items.any((item) => item.selected);
-    return Semantics(
-      label: widget.semanticLabel,
+    return RawMenuSemantics(
+      semanticLabel: widget.semanticLabel,
       child: _RaisedSurface(
         componentTheme: t.menuTheme,
         style: widget.style,
@@ -1572,7 +1572,8 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                           focusNode: _nodes[i],
                           autofocus: i == first,
                           label: widget.items[i].label,
-                          selected: widget.items[i].selected,
+                          // Only a menu with a choice says which it is.
+                          selected: marks ? widget.items[i].selected : null,
                           onPressed:
                               widget.items[i].enabled &&
                                   widget.onSelected != null

@@ -68,6 +68,8 @@
   an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
   shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
   your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
+- `menu_roles.dart` with `testMenuRoles` checks that a screen reader in a browser finds a menu with its items, without a
+  browser. It needs ui_core 3.24.0.
 
 ### Changed
 
