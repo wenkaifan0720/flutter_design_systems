@@ -16,13 +16,19 @@ void main() {
             child: Wrap(
               spacing: 8,
               children: [
-                HyperChip(label: const Text('Share'), onPressed: () => shared++),
+                HyperChip(
+                  label: const Text('Share'),
+                  onPressed: () => shared++,
+                ),
                 HyperChip(
                   label: const Text('Design'),
                   onPressed: () => shared += 10,
                   onDeleted: () => removed++,
                 ),
-                HyperChip(label: const Text('Lisbon'), onDeleted: () => removed++),
+                HyperChip(
+                  label: const Text('Lisbon'),
+                  onDeleted: () => removed++,
+                ),
                 HyperChip(
                   label: const Text('Paused'),
                   enabled: false,
@@ -35,10 +41,7 @@ void main() {
       );
       await t.pumpAndSettle();
       Finder chip(String name) => find.widgetWithText(HyperChip, name);
-      expect(
-        t.getSize(chip('Design')).height,
-        t.getSize(chip('Share')).height,
-      );
+      expect(t.getSize(chip('Design')).height, t.getSize(chip('Share')).height);
 
       await t.tap(find.text('Share'));
       expect((shared, removed), (1, 0));
