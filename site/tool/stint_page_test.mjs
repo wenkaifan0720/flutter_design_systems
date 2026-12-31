@@ -23,6 +23,7 @@ const NOTES = {
     'Larger tap targets: 40 by 40 under a finger; IBM Carbon sets no minimum of its own. Green meets it'],
   comic: plain('40 × 40', '40 × 40'),
   fluent2: raised('24 × 24', 'Fluent’s own '),
+  frosted: plain('40 × 40', '40 × 40'),
   hologram: raised('32 × 32'),
   hyper: plain('24 × 24', '44 × 44'),
   liquid_glass: raised('28 × 28'),

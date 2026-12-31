@@ -55,7 +55,7 @@ function share(part, parts) {
     least.looks.push(look);
     least.time += time;
   }
-  return dealt[part - 1].looks;
+  return Object.keys(lookData).filter(look => dealt[part - 1].looks.includes(look));
 }
 
 // Reads the options, a check's [own] among them, and starts the browser.
