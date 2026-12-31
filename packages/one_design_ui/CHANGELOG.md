@@ -1,5 +1,9 @@
 ## 1.2.0
 
+### Fixed
+
+- `showOneDialog` no longer fails while the widget with the focus is being removed.
+
 ## 1.1.0
 
 ### Added
