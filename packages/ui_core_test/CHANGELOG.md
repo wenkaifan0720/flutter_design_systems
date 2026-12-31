@@ -1,3 +1,10 @@
+## 2.14.0
+
+### Added
+
+- `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
+  finger, a mouse or a key opened it, and that the button that opened it has the focus then.
+
 ## 2.13.0
 
 ### Added
