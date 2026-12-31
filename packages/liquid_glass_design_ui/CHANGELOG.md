@@ -41,6 +41,8 @@
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
+- **In Chrome, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a page with one
+  the first menu stood still for about half a second, measured in Chrome on a Mac.
 
 ## 1.3.0
 
