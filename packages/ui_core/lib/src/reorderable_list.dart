@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/cancel_key.dart';
 import 'internal/row_actions.dart';
 import 'localizations.dart';
 import 'pressable.dart';
@@ -431,6 +432,7 @@ class _RawReorderableListState<T extends Object>
 
   @override
   void dispose() {
+    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
     for (final n in _groups.values) {
       n.dispose();
     }
@@ -488,13 +490,53 @@ class _RawReorderableListState<T extends Object>
   void _handleStarted(MultiDragGestureRecognizer recognizer, int pointer) {
     if (!widget.longPressToDrag) return;
     final router = GestureBinding.instance.pointerRouter;
+    late final VoidCallback letGo;
     void route(PointerEvent event) {
       if (event is! PointerUpEvent && event is! PointerCancelEvent) return;
-      router.removeRoute(pointer, route);
-      scheduleMicrotask(recognizer.dispose);
+      scheduleMicrotask(letGo);
     }
 
+    letGo = () {
+      if (!_handleDrags.remove(letGo)) return;
+      router.removeRoute(pointer, route);
+      recognizer.dispose();
+    };
+    _handleDrags.add(letGo);
     router.addRoute(pointer, route);
+  }
+
+  // What ends the drags that a press on a handle can start.
+  final Set<VoidCallback> _handleDrags = {};
+
+  // The key that put an item back, until it comes up.
+  LogicalKeyboardKey? _cancelledBy;
+
+  // Escape puts a held item back, wherever the focus is. Only that: a dialog
+  // round the list stays open, also while the key is held on.
+  KeyEventResult _escape(KeyEvent event) {
+    if (_dragging.value && pressesCancel(event)) {
+      _cancelledBy = event.logicalKey;
+      _putBack();
+      return KeyEventResult.handled;
+    }
+    if (event.logicalKey != _cancelledBy) return KeyEventResult.ignored;
+    if (event is KeyRepeatEvent) return KeyEventResult.handled;
+    _cancelledBy = null;
+    if (!_dragging.value) {
+      FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+    }
+    return event is KeyUpEvent
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
+  void _putBack() {
+    if (_holds case final list? when list.mounted) list.cancelReorder();
+    // The pointer that held it is still down.
+    for (final letGo in _handleDrags.toList()) {
+      letGo();
+    }
+    _dragging.value = false;
   }
 
   // The moves Flutter's list offers a screen reader on each item, which a
@@ -596,7 +638,14 @@ class _RawReorderableListState<T extends Object>
   // whatever cursors its own parts set. The region lies above the item and
   // lets the pointer through, so its parts still hear it and paint as they
   // did; after the drop, the parts under the pointer decide.
-  Widget _proxy(Widget child, int index, Animation<double> animation) => Stack(
+  Widget _proxy(Widget child, int index, Animation<double> animation) =>
+      _Lifted(
+        drag: _drag,
+        gone: _gone,
+        child: _lifted(child, index, animation),
+      );
+
+  Widget _lifted(Widget child, int index, Animation<double> animation) => Stack(
     fit: StackFit.passthrough,
     clipBehavior: Clip.none,
     children: [
@@ -669,9 +718,32 @@ class _RawReorderableListState<T extends Object>
     );
   }
 
-  void _started(int _) => _dragging.value = true;
+  // Counts the drags, so that one that is gone doesn't end the next.
+  int _drag = 0;
 
-  void _ended(int _) => _dragging.value = false;
+  // Flutter's list, while it holds an item.
+  SliverReorderableListState? _holds;
+
+  void _started(int index) {
+    final item = _groups[_keyOf(widget.items[index])]?.context;
+    _holds = item == null ? null : SliverReorderableList.maybeOf(item);
+    _drag++;
+    _dragging.value = true;
+    FocusManager.instance
+      ..removeEarlyKeyEventHandler(_escape)
+      ..addEarlyKeyEventHandler(_escape);
+  }
+
+  void _ended(int _) {
+    _dragging.value = false;
+    FocusManager.instance.removeEarlyKeyEventHandler(_escape);
+  }
+
+  // The lifted item is gone. Flutter's list tells nobody when the system took
+  // the finger away.
+  void _gone(int drag) {
+    if (mounted && drag == _drag && _dragging.value) _ended(0);
+  }
 
   Widget _list(BuildContext context) {
     Widget scrolling() => ReorderableList(
@@ -715,6 +787,30 @@ class _RawReorderableListState<T extends Object>
             ),
     );
   }
+}
+
+// The lifted item, which tells the list when it is gone.
+class _Lifted extends StatefulWidget {
+  const _Lifted({required this.drag, required this.gone, required this.child});
+
+  final int drag;
+  final void Function(int drag) gone;
+  final Widget child;
+
+  @override
+  State<_Lifted> createState() => _LiftedState();
+}
+
+class _LiftedState extends State<_Lifted> {
+  @override
+  void dispose() {
+    final _Lifted(:drag, :gone) = widget;
+    WidgetsBinding.instance.addPostFrameCallback((_) => gone(drag));
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// Slivers as high as their content, for a list in a page that scrolls.

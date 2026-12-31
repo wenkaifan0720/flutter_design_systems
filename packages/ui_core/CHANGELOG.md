@@ -43,6 +43,8 @@
 - In a `RawToolbar` the keyboard reaches the controls after a text field, a slider, a rating, a radio group or a date.
   Tab goes on from there to the next control. Before, it left the toolbar, and the arrow keys did not lead out of the
   field.
+- Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
+  open. Before, the item moved all the same as it was let go.
 - A press on the field of a `RawCombobox` or a `RawTagInput` opens its list again after Escape or a choice closed it.
   While the field kept the focus, only typing and the arrow keys did.
 - In Arabic, Hebrew, Persian and Urdu a name in Latin letters took the punctuation at its end to the other side, as
