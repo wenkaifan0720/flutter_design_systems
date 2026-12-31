@@ -20,7 +20,10 @@ const MENUS = {
 // Flutter's own widgets.
 const OTHERS = ['material', 'cupertino'];
 // A press that opened nothing after this time opens nothing.
-const OPEN_MS = 2500;
+const OPEN_MS = 6000;
+// How long the rows of an open menu have to be its items: a menu that fades in has its role once they show, and GitHub's
+// computers draw without a graphics card.
+const SETTLE_MS = 5000;
 const ITEMS = ['menuitem', 'menuitemradio', 'menuitemcheckbox'];
 const CONTROLS = ['button', 'checkbox', 'combobox', 'link', 'option', 'radio', 'switch', 'tab', ...ITEMS];
 
@@ -38,6 +41,25 @@ async function controlsOf(session) {
     while (round && (round.ignored || roleOf(round) !== 'menu')) round = byId.get(round.parentId);
     return {role: roleOf(node), name: String(node.name?.value ?? '').trim(), inMenu: Boolean(round)};
   });
+}
+
+// What is wrong with the open menu that has these [rows].
+function faultsOf(controls, {rows, acts}) {
+  const found = [];
+  for (const row of rows) {
+    const named = controls.filter(control => isNamed(control, row));
+    if (!named.length) found.push(`${row} is gone`);
+    for (const {role, inMenu} of named) {
+      if (!inMenu || !ITEMS.includes(role)) found.push(`${row} is a ${role}${inMenu ? '' : ' outside a menu'}, no item of a menu`);
+      else if (acts && role !== 'menuitem') found.push(`${row} only does something, but is a ${role}`);
+    }
+  }
+  for (const control of controls) {
+    if (control.inMenu && !ITEMS.includes(control.role) && !rows.some(row => isNamed(control, row))) {
+      found.push(`the menu holds a ${control.role} that is no item of it: ${control.name || '(no name)'}`);
+    }
+  }
+  return found;
 }
 
 const isNamed = (control, row) => control.name === row || /^\s/.test(control.name.slice(row.length)) && control.name.startsWith(row);
@@ -58,37 +80,29 @@ await each(work, async ({look, page, example, rows, acts}) => {
     };
     await open();
     const count = await pressable.count();
-    let found;
+    let isOpen = false;
     // The first control that opens the rows: of a split button it is the second.
-    for (let i = 0; i < count && !found; i++) {
+    for (let i = 0; i < count && !isOpen; i++) {
       if (i) await open();
       const box = await pressable.nth(i).boundingBox();
       if (!box) continue;
       await tab.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
-      for (const until = Date.now() + OPEN_MS; Date.now() < until && !found;) {
+      for (const until = Date.now() + OPEN_MS; Date.now() < until && !isOpen;) {
         const controls = await controlsOf(session);
-        if (rows.every(row => controls.some(control => isNamed(control, row)))) {
-          // Once it stands still: a menu that fades in gets its items as they show.
-          await tab.waitForTimeout(700);
-          found = await controlsOf(session);
-        } else {
-          await tab.waitForTimeout(100);
-        }
+        isOpen = rows.every(row => controls.some(control => isNamed(control, row)));
+        if (!isOpen) await tab.waitForTimeout(100);
       }
     }
-    if (!found) {
+    if (!isOpen) {
       fault(where, `no press opens a menu with ${rows.join(', ')}`);
     } else {
-      const wrong = found.filter(control => rows.some(row => isNamed(control, row)) && !(control.inMenu && ITEMS.includes(control.role)));
-      for (const {name, role, inMenu} of wrong) fault(where, `${name} is a ${role}${inMenu ? '' : ' outside a menu'}, no item of a menu`);
-      for (const {name, role} of found.filter(control => control.inMenu && !ITEMS.includes(control.role) && !wrong.includes(control))) {
-        fault(where, `the menu holds a ${role} that is no item of it: ${name || '(no name)'}`);
+      const until = Date.now() + SETTLE_MS;
+      let wrong = faultsOf(await controlsOf(session), {rows, acts});
+      while (wrong.length && Date.now() < until) {
+        await tab.waitForTimeout(200);
+        wrong = faultsOf(await controlsOf(session), {rows, acts});
       }
-      if (acts) {
-        for (const {name, role} of found.filter(control => ['menuitemradio', 'menuitemcheckbox'].includes(control.role) && rows.some(row => isNamed(control, row)))) {
-          fault(where, `${name} only does something, but is a ${role}`);
-        }
-      }
+      for (const what of wrong) fault(where, what);
     }
   } catch (error) {
     fault(where, `did not run: ${error.message.split('\n')[0]}`);
