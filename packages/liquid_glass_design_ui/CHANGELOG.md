@@ -16,6 +16,8 @@
   where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
   closes and the thing goes along. A mouse carries it off at once.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **What a `GlassContextMenu` holds can always be seen on its way back.** It was gone for a moment under Reduce Motion, where a scroll, a turned
+  screen or a new page had closed the menu, and as a page came back that another tab had hidden with the menu open.
 - **A finger on the knob of a `GlassSlider` or a `GlassRangeSlider` keeps it.** Pulled up or down quickly, it scrolled the page instead.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.

@@ -198,8 +198,6 @@ final _comes = SpringDescription.withDampingRatio(
       stiffness: 504,
       ratio: .82,
     );
-// Longer than what is lifted takes to go back.
-const _stays = RawMotion.spring(dampingRatio: 1, stiffness: 200);
 final _calm = SpringDescription.withDampingRatio(mass: 1, stiffness: 600);
 const _touch = {
   PointerDeviceKind.touch,
@@ -232,7 +230,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _layer = GlobalKey(debugLabel: 'GlassContextMenu layer');
   Timer? _soon;
   Afterimage? _left;
-  // Whether what is held is in the menu's layer, and whether the popover has closed and only waits for it to be back.
+  // Whether what is held is in the menu's layer, and whether the popover has closed before it was back: the rest of its way it goes in the layer
+  // in which it grew under the finger.
   bool _away = false,
       _ends = false,
       _going = false,
@@ -282,8 +281,20 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     super.dispose();
   }
 
+  // Kept, but not shown, as a tab behind another is: nothing moves there.
+  bool get _hidden => !TickerMode.valuesOf(context).enabled;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_ends || !_hidden) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _ends && _hidden) _closed();
+    });
+  }
+
   void _down(LongPressDownDetails details) {
-    if (_enabled && !_menu.isOpen && Moves.of(context) == Moves.all) {
+    if (_enabled && !_menu.isOpen && !_ends && Moves.of(context) == Moves.all) {
       _gone = false;
       _hold.forward();
     }
@@ -444,13 +455,15 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   @override
   void closeForResize() => _close();
 
-  // Closed by the popover itself, by a scroll, a turned screen or a route over it, it goes back as well.
+  // Closed by the popover itself, by a scroll, a turned screen or a route over it, it goes back as well, unless nobody sees it.
   void _closed() {
-    if (_away) {
-      _ends = true;
+    if (_away && !_hidden) {
+      _over.show();
+      setState(() => _ends = true);
       if (!_going) _back();
       return;
     }
+    if (_ends) _over.hide();
     _ends = false;
     _left?.remove();
     _left = null;
@@ -569,20 +582,22 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     null => null,
   };
 
+  // Whether it lies over the page and grows under the finger.
+  bool get _grows => _over.isShowing && !_ends;
+
   // What is held, in the page and in the menu's layer.
   Widget get _child => CarryScope(
     key: _held,
     carry: _enabled ? _carry : null,
     child: CustomPaint(
       // Off its card, a row has the card's colour under it.
-      painter: RowGroundPainter(
-        (_away || _over.isShowing) && !_gone ? _ground : null,
-      ),
+      painter: RowGroundPainter((_away || _grows) && !_gone ? _ground : null),
       child: widget.child,
     ),
   );
 
-  Widget _stage(BuildContext context) {
+  // Laid out from [corner].
+  Widget _stage(BuildContext context, Offset corner) {
     if (_desk && _deskAt != null) {
       return deskStage(
         context,
@@ -596,8 +611,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
         ),
       );
     }
-    final corner = _corner(context),
-        size = MediaQuery.sizeOf(context),
+    final size = MediaQuery.sizeOf(context),
         dark =
             (widget.brightness ?? MediaQuery.platformBrightnessOf(context)) ==
             Brightness.dark;
@@ -707,65 +721,70 @@ class _GlassContextMenuState extends State<GlassContextMenu>
         flip: false,
       ),
       positionDelegate: (c) => c.bounds.topLeft,
-      // Closed by itself, by a scroll, a turned screen or a route over it, it stays until what was lifted is back.
-      motion: _away ? _stays : RawMotion.none,
+      motion: RawMotion.none,
       // Escape, a press beside it, the system's back: it goes the way it came.
       onOpenChangeRequested: (request) {
         if (!request.open) _close();
         return false;
       },
       onOpenChanged: (on) => on ? null : _closed(),
-      overlayBuilder: (context, _) => OverScreen(builder: _stage),
+      overlayBuilder: (context, _) => _ends
+          ? const SizedBox()
+          : OverScreen(builder: (context) => _stage(context, _corner(context))),
       anchorBuilder: (context, _) {
         final held = _child;
         Widget region = OverlayPortal.overlayChildLayoutBuilder(
           controller: _over,
           overlayLocation: placeOver(context),
-          overlayChildBuilder: (context, page) => Stack(
-            children: [
-              if (_preview case final preview?)
-                Positioned.fill(
-                  child: LiftAhead(
-                    at: _rest.center,
-                    most: _Place.mostOf(
-                      _Place.boundsOf(context),
-                      wideMenus(context),
-                    ),
-                    child: ExcludeFocus(child: preview),
+          overlayChildBuilder: (context, page) => _ends
+              ? ExcludeFocus(
+                  child: OverScreen(
+                    builder: (context) => _stage(context, Offset.zero),
                   ),
-                ),
-              Transform(
-                transform: page.childPaintTransform,
-                child: Align(
-                  alignment: Alignment.topLeft,
-                  child: SizedBox.fromSize(
-                    size: page.childSize,
-                    // Its place in the page goes on hearing the fingers.
-                    child: IgnorePointer(
-                      child: AnimatedBuilder(
-                        animation: _hold,
-                        builder: (context, child) => Transform.scale(
-                          scale: 1 + (_press - 1) * _grown.value,
-                          child: child,
-                        ),
-                        child: CustomPaint(
-                          painter: HoldShadow(
-                            _gone ? kAlwaysDismissedAnimation : _grown,
-                            Squircle.border(widget.previewShape),
-                            Directionality.of(context),
+                )
+              : Stack(
+                  children: [
+                    if (_preview case final preview?)
+                      Positioned.fill(
+                        child: LiftAhead(
+                          at: _rest.center,
+                          most: _Place.mostOf(
+                            _Place.boundsOf(context),
+                            wideMenus(context),
                           ),
-                          child: held,
+                          child: ExcludeFocus(child: preview),
+                        ),
+                      ),
+                    Transform(
+                      transform: page.childPaintTransform,
+                      child: Align(
+                        alignment: Alignment.topLeft,
+                        child: SizedBox.fromSize(
+                          size: page.childSize,
+                          // Its place in the page goes on hearing the fingers.
+                          child: IgnorePointer(
+                            child: AnimatedBuilder(
+                              animation: _hold,
+                              builder: (context, child) => Transform.scale(
+                                scale: 1 + (_press - 1) * _grown.value,
+                                child: child,
+                              ),
+                              child: CustomPaint(
+                                painter: HoldShadow(
+                                  _gone ? kAlwaysDismissedAnimation : _grown,
+                                  Squircle.border(widget.previewShape),
+                                  Directionality.of(context),
+                                ),
+                                child: held,
+                              ),
+                            ),
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ),
-            ],
-          ),
-          child: _away || _over.isShowing
-              ? SizedBox.fromSize(size: _laid)
-              : held,
+          child: _away || _grows ? SizedBox.fromSize(size: _laid) : held,
         );
         region = RawGestureDetector(
           // A screen reader's long press is the one on the node below, with the child's words.
