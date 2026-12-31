@@ -3,6 +3,9 @@
 // ClayTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // ClayTheme alone does it, with no ClayApp above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:clay_ui/clay_ui.dart';

@@ -435,6 +435,7 @@ final Map<String, Widget? Function(String)> stateParts = {
           child: Builder(
             builder: (context) {
               final controller = ScrollController();
+              addTearDown(controller.dispose);
               return RetroDesktopScrollArea(
                 controller: controller,
                 semanticLabel: 'Files',

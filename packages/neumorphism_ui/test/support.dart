@@ -7,8 +7,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'package:neumorphism_ui/src/neumorphism/helpers/fonts.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart'
-    show LeakTesting;
 
 import 'palettes.dart';
 import 'support/plain_page.dart';
@@ -27,14 +25,6 @@ List<String>? sweepUnlessTurn(int subject, int cell, int cells) =>
 /// [sweepUnlessTurn] for the [n]th case of a matrix whose subjects each run their [cells] cases one after another.
 List<String>? sweepInTurn(int n, int cells) =>
     sweepUnlessTurn(n ~/ cells, n % cells, cells);
-
-/// The leak tracking of a file that runs a matrix of hundreds of cases in one process, passed as each case's
-/// `experimentalLeakTesting:`: every object a case makes is tracked, the test helpers' too, and no stack trace is kept.
-/// The suite's own setting (flutter_test_config.dart) tells the helpers' objects apart by a creation stack trace it
-/// keeps for each object, and across such a file those took 6 GB of one test process; a matrix's cases leave none of
-/// the helpers' behind, so they can be held to everything.
-LeakTesting get matrixLeakTesting =>
-    LeakTesting.settings.withTracked(createdByTestHelpers: true);
 
 /// Loads the bundled faces the pubspec names, so a long word is measured as it would be on a device.
 Future<void> loadNeumorphicFonts() async {

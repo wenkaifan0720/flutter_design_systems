@@ -488,7 +488,9 @@ void main() {
   setUpAll(() async {
     final recorder = ui.PictureRecorder();
     Canvas(recorder).drawPaint(Paint()..color = _picture);
-    square = await recorder.endRecording().toImage(16, 9);
+    final picture = recorder.endRecording();
+    square = await picture.toImage(16, 9);
+    picture.dispose();
   });
 
   tearDownAll(() => square.dispose());

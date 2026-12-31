@@ -93,6 +93,7 @@ void main() {
 
   test('hex in and out; greys keep the hue; nonsense changes nothing', () {
     final c = RawColorController(const Color(0xFF3366CC));
+    addTearDown(c.dispose);
     expect(c.hex, '#3366CC');
     expect(c.setHex('#f80'), isTrue);
     expect(c.hex, '#FF8800');

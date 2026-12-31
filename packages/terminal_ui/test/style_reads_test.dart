@@ -342,7 +342,7 @@ final List<_Part> _parts = [
     build: (s) => SizedBox(
       width: 360,
       child: TermColorPicker(
-        controller: RawColorController(const Color(0xFF3FB8C9)),
+        controller: _forThisTest(RawColorController(const Color(0xFF3FB8C9))),
         lines: 6,
         style: s,
       ),
@@ -530,6 +530,12 @@ Future<_Shot> _lifted(WidgetTester tester, TermStyle? style) async {
   await drag.up();
   await tester.pumpAndSettle();
   return shot;
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {

@@ -6,6 +6,9 @@
 // pointer shows what it may do; a label sits in its control, a face in its
 // frame, a shadow uncut; and the words keep their contrast. What a check
 // reads as a fault but Polariscope draws on purpose is in [_drawn], with why.
+//
+// Reading the pixels takes minutes, so three test files share the ways a sheet is
+// seen (shared_checks_light_test, _dark_test and _phone_test) and run side by side.
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -247,15 +250,21 @@ Iterable<String> _faults(
   ),
 );
 
-void main() {
-  setUpAll(() async {
-    await _fonts();
-    // The parts draw themselves anew once the material is there: loaded here,
-    // so that this never falls into the middle of a check.
-    expect(await PolariscopeMaterial.load(), isTrue);
-  });
+void _load() => setUpAll(() async {
+  await _fonts();
+  // The parts draw themselves anew once the material is there: loaded here,
+  // so that this never falls into the middle of a check.
+  expect(await PolariscopeMaterial.load(), isTrue);
+});
+
+/// Tests every sheet on a desk in [brightness], or on a phone when there is none.
+void testSheets(Brightness? brightness) {
+  _load();
+  final variants = _variants.where(
+    (v) => brightness == null ? !v.desk : v.desk && v.b == brightness,
+  );
   for (final sheet in _sheetNames) {
-    for (final v in _variants) {
+    for (final v in variants) {
       testWidgets(
         '$sheet, ${v.name}',
         (tester) async {
@@ -278,6 +287,11 @@ void main() {
       );
     }
   }
+}
+
+/// Tests what is seen in one way only.
+void testOnce() {
+  _load();
   // The words keep their contrast under each set of effects, in light and dark
   // mode, at twice the pixels, on the screen they matter most.
   for (final MapEntry(key: name, value: effects) in _presets.entries) {

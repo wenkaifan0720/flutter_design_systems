@@ -127,6 +127,11 @@ Future<void> _open(WidgetTester tester, {int at = 0}) async {
 }
 
 void main() {
+  tearDownAll(() {
+    _startFocus.dispose();
+    _searchFocus.dispose();
+    _addFocus.dispose();
+  });
   testWidgets('Next, Back and Done walk it; Skip shows until the last', (
     tester,
   ) async {

@@ -1,5 +1,8 @@
 // What an app on the web draws once, unseen, after its first picture stands, so
 // that a first touch doesn't wait for it.
+@Tags(['alone'])
+library;
+
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';

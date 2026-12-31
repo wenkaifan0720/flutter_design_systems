@@ -1,6 +1,7 @@
 // The parts the behaviour law (behaviour_law.dart) runs over, shared by its two files: behaviour_test.dart takes every
 // other part from the first, behaviour_more_test.dart the rest, so neither sets the run's floor.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 
 import 'behaviour_law.dart';
 
@@ -13,12 +14,18 @@ const _options = [Fluent2Option('a', 'First'), Fluent2Option('b', 'Second')];
 
 Widget _tall(Widget child) => SizedBox(height: 480, child: child);
 
-final _table = RawDataTableController<String>(
-  rows: const ['One', 'Two'],
-  columns: [RawDataColumn<String>(id: 'n', label: 'Name', sortKey: (s) => s)],
-);
+/// [made], disposed of when the test that asks for it is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
+}
 
-final _chat = ScrollController();
+RawDataTableController<String> _table() => _forThisTest(
+  RawDataTableController<String>(
+    rows: const ['One', 'Two'],
+    columns: [RawDataColumn<String>(id: 'n', label: 'Name', sortKey: (s) => s)],
+  ),
+);
 
 final _photos = [
   RawViewerImage.builder(
@@ -28,11 +35,13 @@ final _photos = [
   ),
 ];
 
-final _range = RawCalendarController(
-  firstDate: DateTime(2026, 6),
-  lastDate: DateTime(2026, 7, 31),
-  mode: RawCalendarMode.range,
-  currentDate: DateTime(2026, 6, 10),
+RawCalendarController _range() => _forThisTest(
+  RawCalendarController(
+    firstDate: DateTime(2026, 6),
+    lastDate: DateTime(2026, 7, 31),
+    mode: RawCalendarMode.range,
+    currentDate: DateTime(2026, 6, 10),
+  ),
 );
 
 /// Every part in the library that takes a callback, but the page patterns and the sign-in buttons, which the package
@@ -180,7 +189,7 @@ final behaviourParts = <String, LawPart>{
   ),
   'Fluent2DataGrid': LawPart(
     (hit) => Fluent2DataGrid<String>(
-      controller: _table,
+      controller: _table(),
       cell: (row, _) => row,
       onActivate: lawOn(hit),
     ),
@@ -197,7 +206,8 @@ final behaviourParts = <String, LawPart>{
     keys: false,
   ),
   'Fluent2DateRangePicker': LawPart(
-    (hit) => Fluent2DateRangePicker(controller: _range, onChanged: lawOn(hit)),
+    (hit) =>
+        Fluent2DateRangePicker(controller: _range(), onChanged: lawOn(hit)),
     keys: false,
     pressable: false,
     disables: false,
@@ -628,14 +638,17 @@ final behaviourParts = <String, LawPart>{
   // The list's own rows take the focus; the way back stands only while the
   // reader is away from the end.
   'Fluent2FollowEnd': LawPart(
-    (hit) => SizedBox(
-      height: 100,
-      child: Fluent2FollowEnd(
-        controller: _chat,
-        onFollowingChanged: lawOn(hit),
-        child: ListView(controller: _chat, children: const [Text('One')]),
-      ),
-    ),
+    (hit) {
+      final chat = _forThisTest(ScrollController());
+      return SizedBox(
+        height: 100,
+        child: Fluent2FollowEnd(
+          controller: chat,
+          onFollowingChanged: lawOn(hit),
+          child: ListView(controller: chat, children: const [Text('One')]),
+        ),
+      );
+    },
     keys: false,
     focus: false,
     pressable: false,

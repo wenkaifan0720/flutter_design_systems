@@ -1,5 +1,8 @@
 // A card that an app presses as a whole shows that the keyboard is on it: the tint
 // slides over its plate, as over a key.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';

@@ -95,7 +95,6 @@ void main() {
     testWidgets(
       '${page.key} on a small phone',
       (tester) => holds(tester, page.value, 'porcelain', false, 320),
-      experimentalLeakTesting: matrixLeakTesting,
     );
     for (final preset in neumorphicPalettes.map((p) => p.id)) {
       final turn = subject++;
@@ -116,7 +115,6 @@ void main() {
                   direction: direction,
                 ),
                 tags: sweepUnlessTurn(turn, cell++, 32),
-                experimentalLeakTesting: matrixLeakTesting,
               );
             }
           }

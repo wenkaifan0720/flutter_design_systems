@@ -214,10 +214,12 @@ final List<_Shaped> _parts = [
     name: 'data table',
     own: 24,
     build: (s) => ClayDataTable<_Habit>(
-      controller: ClayTableController<_Habit>(
-        rows: const [_Habit('Read')],
-        rowKey: (h) => h.name,
-        columns: [const ClayDataColumn(id: 'name', label: 'Habit')],
+      controller: _forThisTest(
+        ClayTableController<_Habit>(
+          rows: const [_Habit('Read')],
+          rowKey: (h) => h.name,
+          columns: [const ClayDataColumn(id: 'name', label: 'Habit')],
+        ),
       ),
       cell: (h, column) => h.name,
       style: s,
@@ -362,6 +364,12 @@ Future<double> _shown(
     await tester.pumpAndSettle();
   }
   return _outline(tester, part);
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {
