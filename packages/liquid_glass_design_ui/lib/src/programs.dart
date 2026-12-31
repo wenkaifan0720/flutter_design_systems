@@ -152,8 +152,10 @@ abstract final class GlassPrograms {
   }
 
   // The ramp before the first frame, or its gradients would be Flutter's own there. They will do where it takes long.
-  static Future<void> _ramp() =>
-      Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {});
+  // Not in a test's own time, which would end with this wait still on.
+  static Future<void> _ramp() => Zone.root.run(
+    () => Ramp.load().timeout(const Duration(seconds: 1), onTimeout: () {}),
+  );
 
   // In WebKit the programs of the first page are made while its first frame waits for the shaders anyway.
   static Future<void>? _page;

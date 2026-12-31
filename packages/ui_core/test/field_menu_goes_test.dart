@@ -52,11 +52,8 @@ void main() {
     await t.pumpWidget(
       WidgetsApp(
         color: const Color(0xFF000000),
-        builder: (_, _) => Overlay(
-          initialEntries: [
-            OverlayEntry(builder: (_) => round == null ? list : round(list)),
-          ],
-        ),
+        builder: (_, _) =>
+            Overlay.wrap(child: round == null ? list : round(list)),
       ),
     );
   }
