@@ -1261,7 +1261,7 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
   }
 }
 
-/// Lets the keys reach a control of your own in a [RawTextSelectionMenu].
+/// Lets the keyboard reach a control of your own in a [RawTextSelectionMenu].
 ///
 /// The Menu key opens the menu of a text field, and the arrow keys and Enter
 /// then choose in it while the focus stays in the field. A [RawButton] in the
@@ -1280,7 +1280,7 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
 ///
 /// {@category Forms & fields}
 class RawTextSelectionMenuControl extends StatefulWidget {
-  /// Puts the control that [builder] returns in the reach of the keys.
+  /// Puts the control that [builder] returns in the reach of the keyboard.
   const RawTextSelectionMenuControl({
     super.key,
     required this.onPressed,
@@ -1291,11 +1291,11 @@ class RawTextSelectionMenuControl extends StatefulWidget {
   /// Called when Enter or Space chooses it; null while it is disabled.
   final VoidCallback? onPressed;
 
-  /// The name that a screen reader says as the keys come to it; null uses the
-  /// text in it.
+  /// The name that a screen reader says as an arrow key comes to it; null uses
+  /// the text in it.
   final String? semanticLabel;
 
-  /// Builds the control, with whether the keys are at it.
+  /// Builds the control, with whether an arrow key has come to it.
   final Widget Function(BuildContext context, bool highlighted) builder;
 
   @override

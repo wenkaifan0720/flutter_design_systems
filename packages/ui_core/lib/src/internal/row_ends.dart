@@ -10,7 +10,7 @@ import 'page_of_rows.dart';
 /// first and its last row. Not in a text field, whose keys they are, and not on
 /// a Mac or an iPad, where they scroll.
 class RowEnds extends StatelessWidget {
-  /// Hears the keys for the list in [child].
+  /// Hears Home and End for the list in [child].
   const RowEnds({super.key, required this.toEnd, required this.child});
 
   /// Moves the focus to the first row, or to the last one. Returns false if no
