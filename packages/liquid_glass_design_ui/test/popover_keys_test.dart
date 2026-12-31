@@ -369,4 +369,66 @@ void main() {
       expect(typing.hasFocus, isFalse);
     });
   });
+
+  // A menu over a popover is on its own: a click beside it, or on a row, leaves the popover open.
+  testWidgets(
+    'on a Mac a click beside a menu opened in it closes the menu alone',
+    (t) async {
+      final chosen = <String>[], asked = <bool>[];
+      var shown = true;
+      await t.pumpWidget(
+        GlassApp(
+          home: Align(
+            alignment: Alignment.topCenter,
+            child: StatefulBuilder(
+              builder: (context, set) => GlassPopover(
+                open: shown,
+                onOpenChanged: (to) {
+                  asked.add(to);
+                  set(() => shown = to);
+                },
+                content: (context) => Padding(
+                  padding: const EdgeInsets.all(40),
+                  child: GlassMenu(
+                    items: [
+                      GlassMenuItem(
+                        label: 'Copy',
+                        onPressed: () => chosen.add('Copy'),
+                      ),
+                    ],
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: Text('More'),
+                    ),
+                  ),
+                ),
+                child: const Text('Filters'),
+              ),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> click(Offset at) async {
+        await t.tapAt(at, kind: PointerDeviceKind.mouse);
+        await t.pumpAndSettle();
+      }
+
+      final more = t.getCenter(find.text('More'));
+      const beside = Offset(40, 560);
+      await click(more);
+      expect(find.text('Copy'), findsOneWidget);
+      await click(beside);
+      expect(find.text('Copy'), findsNothing);
+      expect(asked, isEmpty, reason: 'beside the menu');
+      await click(more);
+      await click(t.getCenter(find.text('Copy')));
+      expect(chosen, ['Copy']);
+      expect(asked, isEmpty, reason: 'a row of the menu');
+      await click(beside);
+      expect(asked, [false]);
+      expect(find.text('More'), findsNothing);
+    },
+    variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+  );
 }

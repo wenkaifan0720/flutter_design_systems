@@ -1,3 +1,4 @@
+import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show internal, precisionErrorTolerance;
@@ -366,6 +367,16 @@ class _GlassPopoverState extends State<GlassPopover>
     return KeyEventResult.handled;
   }
 
+  // A click beside it with a Mac's sizes is heard twice, by [RawPopover] and by what lies over the page, and told once.
+  bool _left = false;
+
+  void _leave() {
+    if (_left || !widget.open) return;
+    _left = true;
+    scheduleMicrotask(() => _left = false);
+    widget.onOpenChanged?.call(false);
+  }
+
   @override
   BuildContext? get openPlace => widget.open ? _inside.context : null;
 
@@ -550,7 +561,11 @@ class _GlassPopoverState extends State<GlassPopover>
     positionDelegate: (c) => c.bounds.topLeft,
     // Escape, a press beside it, the system's back: the app decides.
     onOpenChangeRequested: (request) {
-      if (request.open != widget.open) widget.onOpenChanged?.call(request.open);
+      if (!request.open) {
+        _leave();
+      } else if (!widget.open) {
+        widget.onOpenChanged?.call(true);
+      }
       return false;
     },
     // Closed by the popover itself: the glass is gone with it.
@@ -581,17 +596,25 @@ class _GlassPopoverState extends State<GlassPopover>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's.
-          if (GlassSizes.isDesktopOf(context))
+          // On a Mac only its own button is covered: a click there closes it too, and one elsewhere is the page's as well. On a page that lies in
+          // a [GlassSheet], as an app's does, [RawPopover] doesn't hear of that one: all of the page counts as the sheet's.
+          if (GlassSizes.isDesktopOf(context)) ...[
+            if (!covered)
+              Positioned.fill(
+                child: Listener(
+                  behavior: HitTestBehavior.translucent,
+                  onPointerDown: (_) => _leave(),
+                ),
+              ),
             Positioned.fromRect(
               rect: info.anchorRect.shift(-overlayOrigin(context)),
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 excludeFromSemantics: true,
-                onTap: () => widget.onOpenChanged?.call(false),
+                onTap: _leave,
               ),
-            )
-          else
+            ),
+          ] else
             Positioned.fill(
               child: BesideOpen(
                 onLeave: () => widget.onOpenChanged?.call(false),
