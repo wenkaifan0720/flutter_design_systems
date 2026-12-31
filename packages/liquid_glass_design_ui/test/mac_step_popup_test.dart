@@ -463,7 +463,7 @@ void main() {
   );
 
   testWidgets(
-    'on a Mac a held half steps again and again as on an iPhone, and Up and Down step',
+    'a held half steps on: on an iPhone every half second, on a Mac as AppKit\'s; Up and Down step',
     (t) async {
       final steps = <bool, double>{};
       for (final mac in [false, true]) {
@@ -506,8 +506,57 @@ void main() {
         await t.pump();
         expect(value, was - 1, reason: mac ? 'a Mac' : 'an iPhone');
       }
-      expect(steps[false], greaterThan(1));
-      expect(steps[true], steps[false]);
+      expect(steps[false], 4);
+      // AppKit's, measured: at once, after .5 s, then every .1 s.
+      expect(steps[true], inInclusiveRange(15, 17));
+    },
+  );
+
+  testWidgets(
+    'on a Mac a mouse steps as it is pressed, the other way as it slides to the other half, and not off it',
+    (t) async {
+      var value = 20.0;
+      await show(
+        t,
+        StatefulBuilder(
+          builder: (context, set) => GlassStepper(
+            value: value,
+            min: 5,
+            max: 60,
+            onChanged: (v) => set(() => value = v),
+          ),
+        ),
+      );
+      final box = t.getRect(find.byType(GlassStepper)),
+          up = box.topCenter + const Offset(0, 6),
+          down = box.bottomCenter - const Offset(0, 6);
+      Future<void> wait(int tenths) async {
+        for (var i = 0; i < tenths * 2; i++) {
+          await t.pump(const Duration(milliseconds: 50));
+        }
+      }
+
+      final hold = await t.startGesture(up, kind: PointerDeviceKind.mouse);
+      await t.pump();
+      expect(value, 21, reason: 'at once');
+      await wait(8);
+      expect(value, inInclusiveRange(24, 25));
+      final high = value;
+      await hold.moveTo(down);
+      await wait(8);
+      expect(high - value, inInclusiveRange(7, 9), reason: 'no new wait');
+      await hold.moveTo(down + const Offset(0, 80));
+      await t.pump();
+      final off = value;
+      await wait(6);
+      expect(value, off, reason: 'off it');
+      await hold.up();
+      await t.pumpAndSettle();
+      expect(value, off, reason: 'let go');
+      // A click steps once, and one at the end not at all.
+      await t.tapAt(up, kind: PointerDeviceKind.mouse);
+      await t.pumpAndSettle();
+      expect(value, off + 1);
     },
   );
 

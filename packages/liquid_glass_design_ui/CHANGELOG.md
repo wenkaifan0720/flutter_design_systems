@@ -20,6 +20,7 @@
   while it still comes out of its button goes back into it.
 - **A button keeps the keyboard's focus, and a press on it goes on, as its `GlassBadge` comes and goes.** The button was built anew.
 - **A segmented control chooses the segment the press is let go on.** Pressed on one and dragged to another, it chose none.
+- **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
 
 ## 1.1.0
 
