@@ -149,9 +149,11 @@ Iterable<String> controlFaults(WidgetTester tester) sync* {
   final sideways = [
     for (final list in sidewaysLists(tester)) list.context.findRenderObject()!,
   ];
-  final handle = RawWidgetsLocalizations.of(
-    tester.element(find.byType(Navigator).first),
-  ).dragHandleLabel;
+  // A page without a navigator has no sheets.
+  final pages = find.byType(Navigator).evaluate().firstOrNull;
+  final handle = pages == null
+      ? null
+      : RawWidgetsLocalizations.of(pages).dragHandleLabel;
   final drawnBy = <SemanticsNode, RenderObject>{};
   // The presses each node has taken in.
   final presses = <SemanticsNode, List<RenderObject>>{};

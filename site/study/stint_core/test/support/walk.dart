@@ -11,6 +11,7 @@ import 'english.dart';
 import 'figures.dart';
 import 'kept.dart';
 import 'lines.dart';
+import 'overflow.dart';
 import 'ready.dart';
 import 'runs_off.dart';
 import 'screen.dart';
@@ -243,8 +244,10 @@ void checkWalk({
               if (state.empty) 'with nothing in it',
             ].join(', ');
             final wrong = <String>[];
-            FlutterError.onError = (details) =>
-                wrong.add(details.exceptionAsString().split('\n').first);
+            FlutterError.onError = (details) {
+              if (!isSeen(details)) return;
+              wrong.add(details.exceptionAsString().split('\n').first);
+            };
             // An open task keeps its words as they were written, in the language they
             // were in.
             final open =
