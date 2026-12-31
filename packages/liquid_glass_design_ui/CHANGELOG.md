@@ -8,6 +8,9 @@
 - **New: `onDontAskAgainChanged`, `dontAskAgainLabel` and `onHelp` on `GlassAlert` and `showGlassAlert`.** The first puts a checkbox above the answers,
   "Don't ask again" in the app's language or in words of your own, and tells your app when it is ticked. With `onHelp` an alert with a Mac's sizes has a
   round question mark in its corner. Both stand where a Mac's alert has them.
+- **With a Mac's sizes a `GlassConfirmationDialog` is an alert in the middle of the window**, as a Mac's is, and always has a Cancel: beside a single
+  action, under several, in your words or in the app's language. It came out of the button that asked, with no Cancel. A phone's and an iPad's are as
+  they were. For actions on one thing of the page, at that thing, there is `GlassMenu`.
 
 ## 1.4.0
 

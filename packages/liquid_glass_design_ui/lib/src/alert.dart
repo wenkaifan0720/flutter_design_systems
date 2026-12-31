@@ -1,3 +1,4 @@
+import 'dart:async' show unawaited;
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 
@@ -937,7 +938,8 @@ class GlassAlert extends StatelessWidget {
           ),
         );
         return RawAlertDialog(
-          title: title,
+          // A choice of actions may have none.
+          title: title.isEmpty ? null : title,
           titleBuilder: (context, title) => Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
               measures.words,
@@ -962,7 +964,7 @@ class GlassAlert extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.fromLTRB(
                           measures.words,
-                          measures.apart,
+                          title.isEmpty ? measures.top : measures.apart,
                           measures.words,
                           0,
                         ),
@@ -1227,50 +1229,23 @@ Future<Object?> showGlassAlert(
   required List<GlassAlertAction> actions,
   Brightness? brightness,
 }) async {
-  final (navigator, look) = navigatorOver(context);
-  // The tint under it greys while it comes and is there, and comes back as it starts to go.
-  final dim = TintDimScope.maybeOf(context);
   GlassAlertAction? chosen;
-  final route = RawModalDialogRoute<void>(
-    isAlert: true,
-    semanticLabel: title,
-    // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
-    barrierBuilder: (context, animation) =>
-        look(PageDim(animation: animation, brightness: brightness)),
-    motion: _comes,
-    closeMotion: _goes,
-    builder: (context, details) => look(
-      TintWhile(
-        dim: dim,
-        animation: details.animation,
-        child: _Shown(
-          animation: details.animation,
-          child: GlassAlert(
-            title: title,
-            message: message,
-            content: content,
-            onDontAskAgainChanged: onDontAskAgainChanged,
-            dontAskAgainLabel: dontAskAgainLabel,
-            onHelp: onHelp,
-            brightness: brightness,
-            actions: [
-              for (final a in actions)
-                GlassAlertAction(
-                  label: a.label,
-                  isDestructiveAction: a.isDestructiveAction,
-                  cancel: a.cancel,
-                  isDefaultAction: a.isDefaultAction,
-                  onPressed: a.onPressed == null
-                      ? null
-                      : () {
-                          chosen = a;
-                          details.close();
-                        },
-                ),
-            ],
-          ),
-        ),
-      ),
+  final (navigator, route) = _alertRoute(
+    context,
+    title: title,
+    brightness: brightness,
+    alert: (close) => GlassAlert(
+      title: title,
+      message: message,
+      content: content,
+      onDontAskAgainChanged: onDontAskAgainChanged,
+      dontAskAgainLabel: dontAskAgainLabel,
+      onHelp: onHelp,
+      brightness: brightness,
+      actions: _closing(actions, (a) {
+        chosen = a;
+        close();
+      }),
     ),
   );
   await navigator.push(route);
@@ -1278,6 +1253,56 @@ Future<Object?> showGlassAlert(
   answer?.onPressed?.call();
   return answer?.value;
 }
+
+// The route that shows [alert] over the page of [context], and the navigator it goes in; [alert] is given what puts it away.
+(NavigatorState, RawModalDialogRoute<void>) _alertRoute(
+  BuildContext context, {
+  required String? title,
+  required Brightness? brightness,
+  required Widget Function(VoidCallback close) alert,
+}) {
+  final (navigator, look) = navigatorOver(context);
+  // The tint under it greys while it comes and is there, and comes back as it starts to go.
+  final dim = TintDimScope.maybeOf(context);
+  return (
+    navigator,
+    RawModalDialogRoute<void>(
+      isAlert: true,
+      semanticLabel: title,
+      // Painted by itself: Flutter's own barrier eases its colour, which the spring already does.
+      barrierBuilder: (context, animation) =>
+          look(PageDim(animation: animation, brightness: brightness)),
+      motion: _comes,
+      closeMotion: _goes,
+      builder: (context, details) => look(
+        TintWhile(
+          dim: dim,
+          animation: details.animation,
+          child: _Shown(
+            animation: details.animation,
+            child: alert(details.close),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+// [actions] as an alert on a route has them: chosen, each tells [choose], and runs once the alert starts to go.
+List<GlassAlertAction> _closing(
+  List<GlassAlertAction> actions,
+  ValueChanged<GlassAlertAction> choose, {
+  bool suggests = true,
+}) => [
+  for (final a in actions)
+    GlassAlertAction(
+      label: a.label,
+      isDestructiveAction: a.isDestructiveAction,
+      cancel: a.cancel,
+      isDefaultAction: suggests && a.isDefaultAction,
+      onPressed: a.onPressed == null ? null : () => choose(a),
+    ),
+];
 
 // Apple's alert, frame by frame (the panel's edges on a row clear of words, the title's ink against the panel for how much of it shows).
 // Opening, the page dims along a critically damped spring of about 25 a second; the panel comes with it from 1.16 of its size, faint: 362
@@ -1359,6 +1384,10 @@ class _Grows extends StatelessWidget {
 /// one to a line. It comes and goes as a [GlassPopover] does, and so do the keyboard and a screen reader in it. The answer that
 /// [GlassAlertAction.cancel]s is not shown: a tap beside it, Escape or the system's back put it away and run that one.
 ///
+/// With a Mac's sizes it is an alert in the middle of the window, as a Mac's is, wherever [child] stands. Cancel is always there: yours, with its own
+/// words, or one in the app's language when [actions] has none; beside a single action, and under several. For actions on one thing of the page,
+/// shown where that thing is, use a [GlassMenu] or a [GlassContextMenu].
+///
 /// ```dart
 /// GlassConfirmationDialog(
 ///   open: asking,
@@ -1407,12 +1436,17 @@ class GlassConfirmationDialog extends StatelessWidget {
 
   void _close() => onOpenChanged?.call(false);
 
+  GlassAlertAction? get _cancel => actions.where((a) => a.cancel).firstOrNull;
+
   @override
-  Widget build(BuildContext context) => GlassPopover.internal(
+  Widget build(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? _Asked(asks: this) : _popover(context);
+
+  Widget _popover(BuildContext context) => GlassPopover.internal(
     open: open,
     onOpenChanged: (open) {
       onOpenChanged?.call(open);
-      if (!open) actions.where((a) => a.cancel).firstOrNull?.onPressed?.call();
+      if (!open) _cancel?.onPressed?.call();
     },
     shape: _Measures.of(context).shape,
     brightness: brightness,
@@ -1538,6 +1572,111 @@ class GlassConfirmationDialog extends StatelessWidget {
     ),
     child: child,
   );
+}
+
+// A choice of actions with a Mac's sizes: an alert in the middle of the window, as SwiftUI shows its confirmationDialog on macOS 27.3, with a
+// Cancel whether the app gives one or not, beside a single action and under several. SwiftUI's has room for four buttons and leaves out what is
+// more, its Cancel too; ours has them all.
+class _Asked extends StatefulWidget {
+  const _Asked({required this.asks});
+
+  final GlassConfirmationDialog asks;
+
+  @override
+  State<_Asked> createState() => _AskedState();
+}
+
+class _AskedState extends State<_Asked> {
+  late final _asks = ValueNotifier(widget.asks);
+  Route<void>? _route;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  @override
+  void didUpdateWidget(_Asked old) {
+    super.didUpdateWidget(old);
+    _follow();
+  }
+
+  @override
+  void dispose() {
+    final route = _route;
+    _route = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _take(route);
+      _asks.dispose();
+    });
+    super.dispose();
+  }
+
+  // A route can't be pushed or changed while the page is being built.
+  void _follow() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    final asks = _asks.value = widget.asks;
+    if (asks.open && _route == null) {
+      unawaited(_ask());
+    } else if (!asks.open && _route != null) {
+      final route = _route;
+      _route = null;
+      _take(route);
+    }
+  });
+
+  static void _take(Route<void>? route) {
+    if (route == null || !route.isActive) return;
+    route.isCurrent
+        ? route.navigator?.pop()
+        : route.navigator?.removeRoute(route);
+  }
+
+  Future<void> _ask() async {
+    GlassAlertAction? chosen;
+    final (navigator, route) = _alertRoute(
+      context,
+      title: widget.asks.title,
+      brightness: widget.asks.brightness,
+      alert: (close) => ValueListenableBuilder(
+        valueListenable: _asks,
+        builder: (context, asks, _) => GlassAlert(
+          title: asks.title ?? '',
+          message: asks.message,
+          brightness: asks.brightness,
+          actions: _closing(
+            [
+              ...asks.actions,
+              if (asks._cancel == null)
+                GlassAlertAction(
+                  label: RawWidgetsLocalizations.of(context).cancelButtonLabel,
+                  cancel: true,
+                  onPressed: () {},
+                ),
+            ],
+            (a) {
+              chosen = a;
+              close();
+            },
+            suggests: false,
+          ),
+        ),
+      ),
+    );
+    _route = route;
+    await navigator.push(route);
+    // The app has put it away by itself.
+    if (_route != route) return;
+    _route = null;
+    final asks = _asks.value;
+    asks._close();
+    (chosen ?? asks._cancel)?.onPressed?.call();
+    if (mounted) _follow();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.asks.child;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
