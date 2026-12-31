@@ -4,13 +4,17 @@
   By hand with packages=all     everything. A release waits for this run.
   By hand with packages=a,b     these packages, their pages of the documentation and their editions of Stint.
                                 "packages" is every package without them, "site" the whole documentation and every
-                                edition: the two halves of a run of everything. "published" is only what pub.dev makes
-                                of every package, its API docs and its archive.
+                                edition: the two halves of a run of everything, but for the tests named below.
+                                "published" is only what pub.dev makes of every package, its API docs and its archive.
   A pull request, a push        what it changes. If that is ui_core or ui_core_test, every package is analyzed too, and
                                 three design systems run their tests; the release's run has them all.
   A push to main                of what it changes, what has not passed yet with the code it has now.
   Every week                    the whole documentation and every edition of Stint, and Liquid Glass's shaders in WebKit on
                                 the latest Flutter; otherwise that runs before a release and when its files change.
+
+Tests tagged `sweep` go through every combination, such as each part on six platforms. The others test each part and each
+value once, so these run before a release: with packages=all, and in a package that is named by hand. Elsewhere the jobs of
+a package that has such tests leave them out and say so, as in "comic_ui (1/2), short", and don't count for a release.
 
 CI calls it without arguments: it reads the event from the environment, and writes the jobs' matrices to GITHUB_OUTPUT
 and what they are to the run's summary. To see what it would pick for some changed files:
@@ -41,6 +45,9 @@ STAND_INS = ['minimal_ui', 'civic_ui', 'frosted_ui']
 # In how many parts a package's tests run, where one runner would take too long or has too little memory.
 PARTS = {'liquid_glass_design_ui': 10, 'material_expressive_ui': 2, 'neumorphism_ui': 2, 'comic_ui': 2,
          'polariscope_ui': 2, 'retro_desktop_ui': 2, 'package_skills': 2, 'hologram_ui': 2, 'frosted_ui': 2}
+
+# What the name of a job ends with when it leaves out the tests tagged `sweep`.
+SHORT = ', short'
 
 # The jobs that make the API docs and the archives (tool/api_docs.sh, tool/stage.sh) of all packages picked that are published,
 # and the one that made both before.
@@ -96,12 +103,17 @@ class Repository:
         self.published = {name for name, folder in self.folders.items()
                           if not re.search(r'^publish_to: none', read(folder + '/pubspec.yaml'), flags=re.M)}
         self.systems = {system: entry['package'] for system, entry in json.loads(read('site/looks.json')).items()}
+        # Those with tests tagged `sweep`.
+        self.sweeping = {name for name, folder in self.folders.items()
+                         if os.path.exists(os.path.join(ROOT, folder, 'dart_test.yaml'))
+                         and re.search(r'^  sweep:', read(folder + '/dart_test.yaml'), flags=re.M)}
 
 
 class Pick:
     def __init__(self, repository):
         self.repository = repository
         self.packages = set()
+        self.whole = set()  # Those of them whose tests tagged `sweep` run too.
         self.published = set()  # Whose API docs and archive are checked besides those of the packages above.
         self.systems = set()  # Whose pages and edition of Stint are checked.
         self.site = False  # The whole documentation and every edition.
@@ -122,6 +134,7 @@ class Pick:
                 self.published.update(self.repository.published)
             elif name in self.repository.folders:
                 self.packages.add(name)
+                self.whole.add(name)
                 self.systems.update(system for system, package in self.repository.systems.items() if package == name)
             else:
                 sys.exit(f'No package named {name} in the workspace.')
@@ -170,9 +183,12 @@ class Pick:
         packages = []
         for name in sorted(self.packages, key=lambda name: (order.get(name, len(order)), name)):
             parts = PARTS.get(name, 1)
+            short = name in self.repository.sweeping - self.whole
             for part in range(parts):
+                label = f'{name} ({part + 1}/{parts})' if parts > 1 else name
                 packages.append({'package': name, 'dir': self.repository.folders[name], 'shard': part, 'shards': parts,
-                                 'label': f'{name} ({part + 1}/{parts})' if parts > 1 else name})
+                                 'label': label + SHORT if short else label,
+                                 'tests': '--exclude-tags sweep' if short else ''})
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
@@ -253,18 +269,18 @@ def reads(folder):
         folder, 'packages', 'site/examples/lib/components', 'site/looks.json', PICTURES]
 
 
-def untested(repository, packages):
+def untested(repository, packages, short=False):
     """Those of [packages] whose tests, in all their parts, no run has passed with the code they have at HEAD, or whose API
-    docs and archive none has."""
+    docs and archive none has. A run without the tests tagged `sweep` counts only if [short]."""
     tests = set(packages)
     published = {job: tests & repository.published for job in PUBLISHED}
     for commit, jobs in runs_with(SHARED):
         passed, picked = {}, set()
         for name, green in jobs.items():
-            label = re.fullmatch(r'(\w+)(?: \((\d+)/(\d+)\))?', name)
+            label = re.fullmatch(rf'(\w+)(?: \((\d+)/(\d+)\))?({SHORT})?', name)
             if label and label[1] in repository.folders:
                 picked.add(label[1])
-            if label and green:
+            if label and green and (short or not label[4]):
                 passed.setdefault((label[1], int(label[3] or 1)), set()).add(int(label[2] or 1))
         whole = {package for (package, parts), done in passed.items() if len(done) == parts}
 
@@ -307,7 +323,11 @@ def main():
         pick.changed(sys.argv[1:])
     elif event == 'workflow_dispatch':
         names = os.environ.get('ONLY', 'all').replace(' ', '')
-        pick.everything() if names in ('', 'all') else pick.named(filter(None, names.split(',')))
+        if names in ('', 'all'):
+            pick.everything()
+            pick.whole.update(pick.packages)
+        else:
+            pick.named(filter(None, names.split(',')))
     elif event == 'schedule':
         pick.site = pick.newest = True
     elif event == 'pull_request':
@@ -315,7 +335,7 @@ def main():
     else:
         files = changed_since(os.environ.get('BEFORE'))
         pick.everything() if files is None else pick.changed(files)
-        pick.packages = untested(pick.repository, pick.packages)
+        pick.packages = untested(pick.repository, pick.packages, short=True)
         pick.analysis = pick.analysis and 'ui_core' in pick.packages
         pick.newest = pick.newest and 'liquid_glass_design_ui' in pick.packages
         pick.site = pick.site and not site_tested()

@@ -135,7 +135,10 @@ class _Folder {
 
   static final _forBrowser = RegExp(r"^@TestOn\('browser'\)", multiLine: true);
 
-  bool isAlone(File file) =>
+  final _alone = <String, bool>{};
+
+  /// Whether [file] keeps a program of its own. The dealing asks for each file again and again.
+  bool isAlone(File file) => _alone[file.path] ??=
       !shared || _names(file.uri, RegExp(r"@Tags\(\[[^\]]*'alone'"));
 
   /// Whether a folder below test/ that [file] is in sets up its tests in its own way.

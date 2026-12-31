@@ -1,3 +1,0 @@
-# Exhaustive matrices carry `sweep`: everyday, `flutter test --exclude-tags sweep`.
-tags:
-  sweep: {}
