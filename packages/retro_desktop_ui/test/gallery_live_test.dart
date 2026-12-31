@@ -149,7 +149,11 @@ void main() {
       await pump(tester, entry.value());
       await tap(
         tester,
-        find.bySemanticsLabel(entry.key == 'bar' ? 'Places' : 'Settings').first,
+        find
+            .bySemanticsLabel(
+              RegExp('^${entry.key == 'bar' ? 'Places' : 'Settings'}\nTab 2 '),
+            )
+            .first,
       );
       final selected = entry.key == 'drawer'
           ? tester

@@ -140,9 +140,9 @@ void main() {
 
     await tester.pumpWidget(app(3));
     await tester.pumpAndSettle();
-    for (final name in names) {
+    for (final (i, name) in names.indexed) {
       expect(find.text(name), findsNothing);
-      expect(find.bySemanticsLabel(name), findsOneWidget);
+      expect(find.bySemanticsLabel('$name\nTab ${i + 1} of 5'), findsOneWidget);
     }
     await tester.pumpWidget(app(2));
     await tester.pumpAndSettle();

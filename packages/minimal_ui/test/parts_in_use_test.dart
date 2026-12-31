@@ -590,8 +590,8 @@ void main() {
       );
       await tester.tap(find.text('Settings'));
       expect(seen, [2]);
-      expect(_node(tester, 'Inbox'), isSemantics(isSelected: true));
-      expect(_node(tester, 'Home'), isSemantics(isSelected: false));
+      expect(_node(tester, 'Inbox\nTab 2 of 3'), isSemantics(isSelected: true));
+      expect(_node(tester, 'Home\nTab 1 of 3'), isSemantics(isSelected: false));
       handle.dispose();
     });
 
@@ -648,7 +648,10 @@ void main() {
       await tester.tap(find.text('Sign out'));
       expect(seen, [4]);
       expect(_node(tester, 'Account'), isSemantics(isHeader: true));
-      expect(_node(tester, 'Profile'), isSemantics(isSelected: true));
+      expect(
+        _node(tester, 'Profile\nTab 4 of 5'),
+        isSemantics(isSelected: true),
+      );
       handle.dispose();
     });
   });

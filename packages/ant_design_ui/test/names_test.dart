@@ -96,7 +96,7 @@ void main() {
       tester,
     ) async {
       await show(tester, part);
-      expect(heard(tester), 'Said');
+      expect(heard(tester), name == 'a place' ? 'Said\nTab 1 of 1' : 'Said');
     });
   }
 
