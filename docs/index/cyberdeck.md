@@ -67,17 +67,31 @@ A first app in [Cyberpunk](https://wenkaifan0720.github.io/flutter_design_system
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 
 void main() => runApp(
-  const CyberdeckApp(
-    home: CyberdeckScreen(
-      topBar: CyberdeckAppBar(
-        title: Text('Books'),
-      ),
-      body: CyberdeckListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const CyberdeckApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CyberdeckScreen(
+        topBar: const CyberdeckAppBar(
+          title: Text('Books'),
+        ),
+        body: const CyberdeckListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: CyberdeckButton.primary(
+          onPressed: () =>
+              showCyberdeckToast(
+                context,
+                const Text('Added'),
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="grouped-list" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="grouped-list" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -102,6 +102,8 @@
               <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">'Email'</span>, <span class="hljs-string">'Post'</span>])
                 SketchListTile(
                   title: Text(name),
+                  selected: channel == name,
+                  showChevron: <span class="hljs-keyword">false</span>,
                   onTap: () =&gt; setState(() =&gt; channel = name),
                 ),
             ],

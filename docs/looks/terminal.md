@@ -30,15 +30,30 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:terminal_ui/terminal_ui.dart';
 
 void main() => runApp(
-  const TermApp(
-    home: TermScreen(
-      title: Text('Books'),
-      body: TermListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const TermApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      TermScreen(
+        title: const Text('Books'),
+        body: const TermListTile(
+          title: Text('Middlemarch'),
+        ),
+        actions: [
+          TermButton.filled(
+            label: const Text('Add a book'),
+            onPressed: () => showTermToast(
+              context,
+              message: 'Added',
+            ),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -88,7 +103,8 @@ Icons are characters too, such as `✓` or `›`, so no icon package is needed.
 
 ## Languages and accessibility
 
-- Most texts of the components come in 30 languages, and dates and numbers follow. The few that only Terminal has are in English, Arabic and German; extend `DefaultTermLocalizations` for another language. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultTermLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<TermLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The cursor shows the focus: a block over the control.
 - Success, errors and warnings have a sign as well as a colour.

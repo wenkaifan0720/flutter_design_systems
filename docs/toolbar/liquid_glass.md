@@ -42,6 +42,7 @@ class _FormatNoteState extends State<FormatNote> {
               GlassBarItem(
                 label: const Text(
                   'B',
+                  semanticsLabel: '',
                   style: TextStyle(fontWeight: FontWeight.w700),
                 ),
                 semanticLabel: 'Bold',
@@ -51,6 +52,7 @@ class _FormatNoteState extends State<FormatNote> {
               GlassBarItem(
                 label: const Text(
                   'I',
+                  semanticsLabel: '',
                   style: TextStyle(fontStyle: FontStyle.italic),
                 ),
                 semanticLabel: 'Italic',
@@ -60,6 +62,7 @@ class _FormatNoteState extends State<FormatNote> {
               GlassBarItem(
                 label: const Text(
                   'U',
+                  semanticsLabel: '',
                   style: TextStyle(decoration: TextDecoration.underline),
                 ),
                 semanticLabel: 'Underline',

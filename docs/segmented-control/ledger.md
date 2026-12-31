@@ -32,10 +32,15 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LedgerSegmentedControl<String>(
-          options: const ['Week', 'Month'],
-          value: period,
-          onChanged: (next) => setState(() => period = next),
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: 'Reporting period',
+          child: LedgerSegmentedControl<String>(
+            options: const ['Week', 'Month'],
+            value: period,
+            onChanged: (next) => setState(() => period = next),
+          ),
         ),
         const SizedBox(height: 12),
         Text('Report period: $period'),

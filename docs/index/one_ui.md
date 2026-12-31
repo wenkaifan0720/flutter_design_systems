@@ -63,30 +63,7 @@ flutter pub add one_design_ui
 
 A first app in [One UI](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui.md):
 
-```dart
-import 'package:one_design_ui/one_design_ui.dart';
-
-void main() => runApp(
-  const OneApp(
-    home: OneScreen(
-      appBar: OneSliverAppBar(
-        title: Text('Books'),
-      ),
-      slivers: [
-        SliverToBoxAdapter(
-          child: OneListGroup(
-            children: [
-              OneListTile(
-                title: Text('Middlemarch'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/one_design_ui) shows it.
 
 ## 4. Give its skill to a coding agent
 

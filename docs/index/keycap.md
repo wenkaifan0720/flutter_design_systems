@@ -67,21 +67,34 @@ A first app in [Keycap](https://wenkaifan0720.github.io/flutter_design_systems/d
 import 'package:keycap_ui/keycap_ui.dart';
 
 void main() => runApp(
-  const KeycapApp(
-    home: KeycapScreen(
-      topBar: KeycapAppBar(
-        title: Text('Books'),
-      ),
-      body: KeycapListGroup(
-        children: [
-          KeycapListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const KeycapApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      KeycapScreen(
+        topBar: const KeycapAppBar(
+          title: Text('Books'),
+        ),
+        body: const KeycapListGroup(
+          children: [
+            KeycapListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: KeycapButton.accent(
+          onPressed: () => showKeycapToast(
+            context,
+            const Text('Added'),
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

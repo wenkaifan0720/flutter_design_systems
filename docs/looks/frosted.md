@@ -30,17 +30,31 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:frosted_ui/frosted_ui.dart';
 
 void main() => runApp(
-  const FrostedApp(
-    home: FrostedScaffold(
-      topBar: FrostedAppBar(
-        title: Text('Books'),
-      ),
-      body: FrostedListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const FrostedApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      FrostedScaffold(
+        topBar: const FrostedAppBar(
+          title: Text('Books'),
+        ),
+        body: const FrostedListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: FrostedButton(
+          onPressed: () =>
+              showFrostedSnackBar(
+                context,
+                const Text('Added'),
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## Build an app
@@ -98,6 +112,7 @@ For a panel of your own use a `FrostedSurface`. A browser blurs a `BackdropFilte
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `FrostedLocalizationsEn` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<FrostedLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The glass of a focused control clears and its edge lights up.
 - Pages work up to a text size of 200 %: controls get taller.

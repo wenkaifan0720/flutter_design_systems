@@ -72,6 +72,6 @@ API: [HologramMenu](https://pub.dev/documentation/hologram_ui/latest/hologram_ui
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In some design systems a letter goes to the next command that begins with it.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In most design systems a letter goes to the next command that begins with it.
 - **Screen readers.** Each command is read with its label. Name the button by what the menu is for.
 - **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

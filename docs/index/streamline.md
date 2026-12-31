@@ -67,19 +67,34 @@ A first app in [Streamline](https://wenkaifan0720.github.io/flutter_design_syste
 import 'package:streamline_ui/streamline_ui.dart';
 
 void main() => runApp(
-  const StreamlineApp(
-    home: Column(
-      children: [
-        StreamlineAppBar(
-          title: Text('Books'),
-        ),
-        StreamlineListTile(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const StreamlineApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const StreamlineAppBar(
+            title: Text('Books'),
+          ),
+          const StreamlineListTile(
+            title: Text('Middlemarch'),
+          ),
+          StreamlineButton.primary(
+            onPressed: () =>
+                showStreamlineToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

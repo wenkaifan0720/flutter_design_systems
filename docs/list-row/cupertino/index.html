@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,7 +56,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="cupertino" data-own><section class="example" id="read-message" data-example="read-message">
   <div class="section-title"><h2>Read a message</h2><a class="permalink" href="#read-message" aria-label="Link to Read a message">#</a></div>
-  <p>Activate the message row to mark it read. Activate it again to return it to Unread.</p>
+  <p>Press the message to mark it as read. Press it again to mark it as unread.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -117,13 +117,18 @@
     </div>
   </div>
 </section>
+<section class="without" id="read-beside">
+  <div class="section-title"><h2>Read beside the list</h2><a class="permalink" href="#read-beside" aria-label="Link to Read beside the list">#</a></div>
+  <p class="gap">Each row of Cupertino’s list is a Tab stop of its own, and the arrow keys don’t choose one.</p>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;cupertino_ui&#47;latest&#47;cupertino_ui&#47;CupertinoListTile-class.html">CupertinoListTile API ↗</a></div>
   <dl><div><dt><code>title</code></dt><dd>The row&#39;s main line.</dd></div><div><dt><code>subtitle</code></dt><dd>A second line under the title.</dd></div><div><dt><code>leading</code></dt><dd>A widget before the text, such as an Icon.</dd></div><div><dt><code>additional<wbr>Info</code></dt><dd>A value shown before the trailing widget.</dd></div><div><dt><code>trailing</code></dt><dd>A widget at the end, such as a CupertinoListTileChevron.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called on a tap; null leaves the row inert.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The row is one Tab stop. A control at its end, such as a switch, is another.</li>
+<li><strong>Keyboard and focus.</strong> A row is one Tab stop. A control at its end, such as a switch, is another.</li>
 <li><strong>Screen readers.</strong> The words of the row are read together, then a control at its end with a name of its own.</li>
+<li><strong>Rows chosen by keys.</strong> In a <code>RawListSelection</code> of ui_core the whole list is one Tab stop, at the chosen row. Up and Down choose the next row, and a typed letter a row that starts with it. With <code>arrowsSelect</code> off they only move, and Space or Enter chooses.</li>
 <li><strong>Direction and type.</strong> What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>

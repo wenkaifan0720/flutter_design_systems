@@ -1,6 +1,6 @@
 <section class="example" id="adjust-zoom" data-example="adjust-zoom">
   <div class="section-title"><h2>Adjust zoom</h2><a class="permalink" href="#adjust-zoom" aria-label="Link to Adjust zoom">#</a></div>
-  <p>Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.</p>
+  <p>Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -38,17 +38,22 @@
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      MinimalButtonGroup(
-        items: [
-          MinimalButtonGroupItem(
-            label: Text(<span class="hljs-string">'Out'</span>),
-            onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
-          ),
-          MinimalButtonGroupItem(
-            label: Text(<span class="hljs-string">'In'</span>),
-            onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
-          ),
-        ],
+      Semantics(
+        container: <span class="hljs-keyword">true</span>,
+        explicitChildNodes: <span class="hljs-keyword">true</span>,
+        label: <span class="hljs-string">'Zoom'</span>,
+        child: MinimalButtonGroup(
+          items: [
+            MinimalButtonGroupItem(
+              label: Text(<span class="hljs-string">'Out'</span>),
+              onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
+            ),
+            MinimalButtonGroupItem(
+              label: Text(<span class="hljs-string">'In'</span>),
+              onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
+            ),
+          ],
+        ),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(<span class="hljs-string">'Zoom: <span class="hljs-subst">$zoom</span>%'</span>),

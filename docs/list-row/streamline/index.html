@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="list-row" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,7 +56,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="streamline" data-own><section class="example" id="read-message" data-example="read-message">
   <div class="section-title"><h2>Read a message</h2><a class="permalink" href="#read-message" aria-label="Link to Read a message">#</a></div>
-  <p>Activate the message row to mark it read. Activate it again to return it to Unread.</p>
+  <p>Press the message to mark it as read. Press it again to mark it as unread.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -107,13 +107,99 @@
     </div>
   </div>
 </section>
+<section class="example" id="read-beside" data-example="read-beside">
+  <div class="section-title"><h2>Read beside the list</h2><a class="permalink" href="#read-beside" aria-label="Link to Read beside the list">#</a></div>
+  <p>Choose a sender to read the message beside the list. With the keyboard, Tab goes to the chosen row, and Up, Down or the first letter of a name chooses another.</p>
+
+  <p class="keyboard-note" hidden></p>
+  <div class="workbench">
+    <div class="example-tabs" role="tablist" aria-label="Read beside the list example">
+      <button type="button" role="tab" id="read-beside-preview-tab" aria-selected="true" aria-controls="read-beside-preview">Preview</button>
+      <button type="button" role="tab" id="read-beside-code-tab" aria-selected="false" aria-controls="read-beside-code" tabindex="-1">Code</button>
+    </div>
+    <div role="tabpanel" id="read-beside-preview" aria-labelledby="read-beside-preview-tab">
+    <div class="tools" aria-label="Preview settings">
+      <div class="frame-options" role="group" aria-label="Frame width"><button type="button" data-width="1440" aria-pressed="true" title="Use the available preview width"><i class="monitor" aria-hidden="true"></i>Desktop</button><button type="button" data-width="390" aria-pressed="false" title="390 px phone frame"><i class="phone" aria-hidden="true"></i>Phone</button></div>
+      <div class="environment">
+        <button type="button" data-setting="theme" aria-label="Dark theme" aria-pressed="false"><span aria-hidden="true" class="sun"></span><span data-value>Light</span></button>
+        <button type="button" data-setting="dir" aria-label="Right-to-left direction" aria-pressed="false"><span data-value>LTR</span></button>
+        <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
+      </div>
+    </div>
+    <div class="stage"><div class="viewport"><div class="frame"><iframe loading="lazy" title="Streamline List row interactive example"></iframe></div></div></div>
+    <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
+    </div>
+    <div class="source" role="tabpanel" id="read-beside-code" aria-labelledby="read-beside-code-tab" hidden>
+      <div class="source-head"><span class="filename"><span>components&#47;list-row&#47;streamline&#47;</span>read_beside.dart</span><button type="button" class="copy">Copy code</button></div>
+      <pre tabindex="0" aria-label="Dart source"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:streamline_ui/streamline_ui.dart'</span>;
+<span class="hljs-keyword">import</span> <span class="hljs-string">'package:ui_core/ui_core.dart'</span>;
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">ReadBeside</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatefulWidget</span> </span>{
+  <span class="hljs-keyword">const</span> ReadBeside({<span class="hljs-keyword">super</span>.key});
+  <span class="hljs-meta">@override</span>
+  State&lt;ReadBeside&gt; createState() =&gt; _ReadBesideState();
+}
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">_ReadBesideState</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">State</span>&lt;<span class="hljs-title">ReadBeside</span>&gt; </span>{
+  <span class="hljs-keyword">static</span> <span class="hljs-keyword">const</span> messages = {
+    <span class="hljs-string">'Ada'</span>: <span class="hljs-string">'The route has changed.'</span>,
+    <span class="hljs-string">'Ben'</span>: <span class="hljs-string">'Lunch at one?'</span>,
+    <span class="hljs-string">'Mia'</span>: <span class="hljs-string">'The photos are ready.'</span>,
+  };
+  <span class="hljs-built_in">String</span> sender = <span class="hljs-string">'Ada'</span>;
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt; ConstrainedBox(
+    constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">440</span>),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: RawListSelection&lt;<span class="hljs-built_in">String</span>&gt;(
+            values: [...messages.keys],
+            selected: {sender},
+            onChanged: (chosen) =&gt; setState(() =&gt; sender = chosen.single),
+            labelOf: (name) =&gt; name,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> messages.keys)
+                  RawListSelectionItem&lt;<span class="hljs-built_in">String</span>&gt;(
+                    value: name,
+                    builder: (context, row) =&gt; StreamlineListTile(
+                      title: Text(name),
+                      selected: row.selected,
+                      onTap: row.press,
+                      focusNode: row.focusNode,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        <span class="hljs-keyword">const</span> SizedBox(width: <span class="hljs-number">24</span>),
+        Expanded(child: Text(messages[sender]!)),
+      ],
+    ),
+  );
+}
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StreamlineApp(
+    home: Center(child: ReadBeside()),
+  ),
+);</code></pre>
+    </div>
+  </div>
+</section>
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;streamline_ui&#47;latest&#47;streamline_ui&#47;StreamlineListTile-class.html">StreamlineListTile API ↗</a></div>
-  <dl><div><dt><code>title</code></dt><dd>The main text of the row.</dd></div><div><dt><code>subtitle</code></dt><dd>A line under the title.</dd></div><div><dt><code>leading</code></dt><dd>A widget before the text, as a <code>StreamlineSocket</code>.</dd></div><div><dt><code>trailing</code></dt><dd>A widget after the text, as a value or a switch.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when the row is pressed; null for a row that can&#39;t be.</dd></div><div><dt><code>selected</code></dt><dd>Whether the row is the chosen one.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used.</dd></div></dl>
+  <dl><div><dt><code>title</code></dt><dd>The main text of the row.</dd></div><div><dt><code>subtitle</code></dt><dd>A line under the title.</dd></div><div><dt><code>leading</code></dt><dd>A widget before the text, as a <code>StreamlineSocket</code>.</dd></div><div><dt><code>trailing</code></dt><dd>A widget after the text, as a value or a switch.</dd></div><div><dt><code>on<wbr>Tap</code></dt><dd>Called when the row is pressed; null for a row that can&#39;t be.</dd></div><div><dt><code>selected</code></dt><dd>Whether the row is the chosen one.</dd></div><div><dt><code>enabled</code></dt><dd>Whether it can be used.</dd></div><div><dt><code>focus<wbr>Node</code></dt><dd>The focus node; null creates one.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> The row is one Tab stop. A control at its end, such as a switch, is another.</li>
+<li><strong>Keyboard and focus.</strong> A row is one Tab stop. A control at its end, such as a switch, is another.</li>
 <li><strong>Screen readers.</strong> The words of the row are read together, then a control at its end with a name of its own.</li>
+<li><strong>Rows chosen by keys.</strong> In a <code>RawListSelection</code> of ui_core the whole list is one Tab stop, at the chosen row. Up and Down choose the next row, and a typed letter a row that starts with it. With <code>arrowsSelect</code> off they only move, and Space or Enter chooses.</li>
 <li><strong>Direction and type.</strong> What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.</li>
 </ul>
 <a href="https://pub.dev/packages/ui_core">Read the ui_core documentation <span aria-hidden="true">↗</span></a></section>

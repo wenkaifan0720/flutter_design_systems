@@ -63,28 +63,7 @@ flutter pub add liquid_glass_design_ui
 
 A first app in [Liquid Glass](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/liquid_glass.md):
 
-```dart
-import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-
-void main() => runApp(
-  const GlassApp(
-    home: Column(
-      children: [
-        GlassNavigationBar(
-          title: Text('Books'),
-        ),
-        GlassListSection(
-          children: [
-            GlassListRow(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/liquid_glass_design_ui) shows it.
 
 ## 4. Give its skill to a coding agent
 

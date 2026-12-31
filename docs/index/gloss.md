@@ -67,21 +67,34 @@ A first app in [Gloss](https://wenkaifan0720.github.io/flutter_design_systems/do
 import 'package:gloss_ui/gloss_ui.dart';
 
 void main() => runApp(
-  const GlossApp(
-    home: GlossScreen(
-      topBar: GlossTopBar(
-        title: Text('Books'),
-      ),
-      body: GlossWell(
-        children: [
-          GlossListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const GlossApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      GlossScreen(
+        topBar: const GlossTopBar(
+          title: Text('Books'),
+        ),
+        body: const GlossWell(
+          children: [
+            GlossListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: GlossButton.filled(
+          onPressed: () => showGlossToast(
+            context,
+            const Text('Added'),
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

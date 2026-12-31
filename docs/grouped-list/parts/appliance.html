@@ -45,10 +45,14 @@
             children: [
               ApplianceListTile(
                 title: Text(<span class="hljs-string">'Email'</span>),
+                selected: channel == <span class="hljs-string">'Email'</span>,
+                showChevron: <span class="hljs-keyword">false</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
               ),
               ApplianceListTile(
                 title: Text(<span class="hljs-string">'Post'</span>),
+                selected: channel == <span class="hljs-string">'Post'</span>,
+                showChevron: <span class="hljs-keyword">false</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
               ),
             ],

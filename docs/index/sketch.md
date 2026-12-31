@@ -67,17 +67,30 @@ A first app in [Sketch](https://wenkaifan0720.github.io/flutter_design_systems/d
 import 'package:sketch_ui/sketch_ui.dart';
 
 void main() => runApp(
-  const SketchApp(
-    home: SketchScreen(
-      topBar: SketchAppBar(
-        title: Text('Books'),
-      ),
-      body: SketchListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const SketchApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      SketchScreen(
+        topBar: const SketchAppBar(
+          title: Text('Books'),
+        ),
+        body: const SketchListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: SketchButton.primary(
+          onPressed: () => showSketchToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

@@ -40,6 +40,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
                 for (final name in ['Email', 'Post'])
                   RetroDesktopListTile(
                     title: Text(name),
+                    selected: channel == name,
                     isFirst: name == 'Email',
                     onPressed: () => setState(() => channel = name),
                   ),

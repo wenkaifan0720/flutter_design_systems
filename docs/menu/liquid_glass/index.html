@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="menu" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,7 +56,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="liquid_glass" data-own><section class="example" id="sort-files" data-example="sort-files">
   <div class="section-title"><h2>Choose a sort order</h2><a class="permalink" href="#sort-files" aria-label="Link to Choose a sort order">#</a></div>
-  <p>Open Sort files and choose Date. The current order appears below the trigger. Open the menu again: it marks Date as the order in force. Choose Name to switch back.</p>
+  <p>Open Sort files and choose Date. The order is shown below the button. Open the menu again: Date is marked. Choose Name to go back.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -127,9 +127,15 @@
 <section class="reference" id="parameters">
   <div class="section-title"><h2>Parameters</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassMenu-class.html">GlassMenu API ↗</a></div>
   <dl><div><dt><code>items</code></dt><dd>The rows.</dd></div><div><dt><code>fixed<wbr>Order</code></dt><dd>Whether the rows are always in the order of <code>items</code> from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.</dd></div><div><dt><code>child</code></dt><dd>What is on the button.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>What a screen reader calls the button and the menu.</dd></div><div><dt><code>kind</code></dt><dd>Regular or clear glass for the button.</dd></div><div><dt><code>shape</code></dt><dd>The outline of the button.</dd></div><div><dt><code>Glass<wbr>Menu<wbr>Item</code></dt><dd>One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.</dd></div></dl>
+</section><section class="reference" id="parameters-2">
+  <div class="section-title"><h2>Parameters of GlassContextMenu</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassContextMenu-class.html">GlassContextMenu API ↗</a></div>
+  <dl><div><dt><code>items</code></dt><dd>The rows of the menu, in order.</dd></div><div><dt><code>child</code></dt><dd>What is held.</dd></div><div><dt><code>preview</code></dt><dd>What comes out of <code>child</code>, centred where <code>child</code> is; <code>child</code> itself, a little larger, when null.</dd></div><div><dt><code>preview<wbr>Shape</code></dt><dd>The outline of what is lifted: it is clipped to it, and its shadow follows it.</dd></div><div><dt><code>on<wbr>Preview<wbr>Tap</code></dt><dd>Called on a tap of what is lifted, once the menu has begun to close; a tap there only closes it when null.</dd></div><div><dt><code>semantic<wbr>Label</code></dt><dd>The name for a screen reader.</dd></div></dl>
+</section><section class="reference" id="parameters-3">
+  <div class="section-title"><h2>Parameters of GlassDraggable</h2><a class="api" href="https:&#47;&#47;pub.dev&#47;documentation&#47;liquid_glass_design_ui&#47;latest&#47;liquid_glass_design_ui&#47;GlassDraggable-class.html">GlassDraggable API ↗</a></div>
+  <dl><div><dt><code>data</code></dt><dd>What a <code>DragTarget</code> gets.</dd></div><div><dt><code>child</code></dt><dd>What can be carried off.</dd></div><div><dt><code>feedback</code></dt><dd>What goes with the finger; <code>child</code> in its own size, with a shadow round <code>shape</code>, when null.</dd></div><div><dt><code>child<wbr>When<wbr>Dragging</code></dt><dd>What stands in the place of <code>child</code> meanwhile; nothing, and the place stays as large as it is, when null.</dd></div><div><dt><code>axis</code></dt><dd>The way it can go, as <code>Draggable<wbr>.axis</code>; any when null.</dd></div><div><dt><code>on<wbr>Drag<wbr>Started</code></dt><dd>Called as it comes off the page.</dd></div><div><dt><code>on<wbr>Drag<wbr>End</code></dt><dd>Called as it is let go.</dd></div><div><dt><code>on<wbr>Draggable<wbr>Canceled</code></dt><dd>Called when it was let go where nothing takes it, as it sets off back to its place.</dd></div><div><dt><code>shape</code></dt><dd>The outline of the shadow under <code>child</code> on its way.</dd></div></dl>
 </section></div>
       <section class="behaviour" id="behaviour"><h2>Shared behaviour</h2><ul>
-<li><strong>Keyboard and focus.</strong> Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In some design systems a letter goes to the next command that begins with it.</li>
+<li><strong>Keyboard and focus.</strong> Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In most design systems a letter goes to the next command that begins with it.</li>
 <li><strong>Screen readers.</strong> Each command is read with its label. Name the button by what the menu is for.</li>
 <li><strong>Direction and type.</strong> The menu begins at the reading start of its button, and takes the side with room.</li>
 </ul>

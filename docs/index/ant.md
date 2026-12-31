@@ -63,29 +63,7 @@ flutter pub add ant_design_ui
 
 A first app in [Ant Design](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant.md):
 
-```dart
-import 'package:ant_design_ui/ant_design_ui.dart';
-
-void main() => runApp(
-  const AntApp(
-    home: AntLayout(
-      header: AntNavBar(
-        title: Text('Books'),
-      ),
-      navBar: AntNavBar(
-        title: Text('Books'),
-      ),
-      child: AntList(
-        children: [
-          AntListItem(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/ant_design_ui) shows it.
 
 ## 4. Give its skill to a coding agent
 

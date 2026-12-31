@@ -66,22 +66,37 @@ A first app in [WeUI](https://wenkaifan0720.github.io/flutter_design_systems/doc
 ```dart
 import 'package:we_design_ui/we_design_ui.dart';
 
-void main() => runApp(
-  const WeApp(
-    home: Column(
-      children: [
-        WeAppBar(title: Text('Books')),
-        WeListGroup(
-          children: [
-            WeListTile(
-              title: Text('Middlemarch'),
+void main() =>
+    runApp(const WeApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const WeAppBar(
+            title: Text('Books'),
+          ),
+          const WeListGroup(
+            children: [
+              WeListTile(
+                title: Text('Middlemarch'),
+              ),
+            ],
+          ),
+          WeButton.primary(
+            onPressed: () => showWeToast(
+              context,
+              const Text('Added'),
             ),
-          ],
-        ),
-      ],
-    ),
-  ),
-);
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

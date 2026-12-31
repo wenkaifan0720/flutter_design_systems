@@ -52,6 +52,9 @@ void main() => runApp(
 - `label`: The label.
 - `selected`: Whether it is on.
 - `onSelected`: Called with the new value.
+- `onPressed`: Called when pressed, for a chip that is a button.
+- `onDeleted`: Called by its remove button; null shows none.
+- `deleteLabel`: The name of the remove button for a screen reader; null is "Delete" in the app's language with the label.
 - `icon`: The icon before the label.
 - `style`: Its style, over `HyperThemeData.chipStyle`: the background, the outline, the text, the icon, the corners, the space inside, the smallest size and the mouse cursor.
 

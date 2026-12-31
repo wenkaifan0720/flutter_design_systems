@@ -67,17 +67,31 @@ A first app in [Frosted Glass](https://wenkaifan0720.github.io/flutter_design_sy
 import 'package:frosted_ui/frosted_ui.dart';
 
 void main() => runApp(
-  const FrostedApp(
-    home: FrostedScaffold(
-      topBar: FrostedAppBar(
-        title: Text('Books'),
-      ),
-      body: FrostedListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const FrostedApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      FrostedScaffold(
+        topBar: const FrostedAppBar(
+          title: Text('Books'),
+        ),
+        body: const FrostedListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: FrostedButton(
+          onPressed: () =>
+              showFrostedSnackBar(
+                context,
+                const Text('Added'),
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

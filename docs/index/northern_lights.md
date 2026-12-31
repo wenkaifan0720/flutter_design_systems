@@ -67,21 +67,38 @@ A first app in [Northern Lights](https://wenkaifan0720.github.io/flutter_design_
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
 void main() => runApp(
-  const AuroraApp(
-    home: Column(
-      children: [
-        AuroraAppBar(title: Text('Books')),
-        AuroraListGroup(
-          children: [
-            AuroraListTile(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
+  const AuroraApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const AuroraAppBar(
+            title: Text('Books'),
+          ),
+          const AuroraListGroup(
+            children: [
+              AuroraListTile(
+                title: Text('Middlemarch'),
+              ),
+            ],
+          ),
+          AuroraButton.primary(
+            onPressed: () =>
+                showAuroraToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

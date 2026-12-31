@@ -43,6 +43,70 @@ void main() => runApp(
 );
 ```
 
+## Read beside the list
+
+```dart
+import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class ReadBeside extends StatefulWidget {
+  const ReadBeside({super.key});
+  @override
+  State<ReadBeside> createState() => _ReadBesideState();
+}
+
+class _ReadBesideState extends State<ReadBeside> {
+  static const messages = {
+    'Ada': 'The route has changed.',
+    'Ben': 'Lunch at one?',
+    'Mia': 'The photos are ready.',
+  };
+  String sender = 'Ada';
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: RawListSelection<String>(
+            values: [...messages.keys],
+            selected: {sender},
+            onChanged: (chosen) => setState(() => sender = chosen.single),
+            labelOf: (name) => name,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final name in messages.keys)
+                  RawListSelectionItem<String>(
+                    value: name,
+                    builder: (context, row) => StudioListTile(
+                      title: Text(name),
+                      selected: row.selected,
+                      onTap: row.press,
+                      focusNode: row.focusNode,
+                      showChevron: false,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(child: Text(messages[sender]!)),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const StudioApp(
+    home: Center(child: ReadBeside()),
+  ),
+);
+```
+
 ## Parameters
 
 - `title`: The title.
@@ -56,6 +120,7 @@ void main() => runApp(
 - `isDestructiveAction`: Whether a press destroys something; the title is then in the danger colour.
 - `enabled`: Whether it can be used.
 - `semanticLabel`: The name for a screen reader; null uses the title.
+- `focusNode`: The focus node; null creates one.
 - `style`: Its style, over `StudioComponentThemes.listTile`.
 - `value`: Whether the switch is on or the checkbox checked.
 - `onChanged`: Called with the new value; null disables the switch or the checkbox.
@@ -64,6 +129,7 @@ API: [StudioListTile](https://pub.dev/documentation/studio_ui/latest/studio_ui/S
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
+- **Keyboard and focus.** A row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
+- **Rows chosen by keys.** In a `RawListSelection` of ui_core the whole list is one Tab stop, at the chosen row. Up and Down choose the next row, and a typed letter a row that starts with it. With `arrowsSelect` off they only move, and Space or Enter chooses.
 - **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

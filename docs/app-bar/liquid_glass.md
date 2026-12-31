@@ -62,7 +62,7 @@ void main() => runApp(
 
 ## Parameters
 
-- `title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`.
+- `title`: The title, mostly a `Text`: 17 points semibold, or 15 over a `subtitle`; 34 points bold when `large`, or 22 over a `subtitle` with `titleInRow`.
 - `subtitle`: A small grey text under the title, on one line.
 - `leading`: What is at the start: groups of buttons.
 - `trailing`: What is at the end: groups of buttons.

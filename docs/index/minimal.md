@@ -67,15 +67,31 @@ A first app in [Minimal](https://wenkaifan0720.github.io/flutter_design_systems/
 import 'package:minimal_ui/minimal_ui.dart';
 
 void main() => runApp(
-  const MinimalApp(
-    home: MinimalScaffold(
-      topBar: MinimalAppBar(title: 'Books'),
-      body: MinimalListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const MinimalApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      MinimalScaffold(
+        topBar: const MinimalAppBar(
+          title: 'Books',
+        ),
+        body: const MinimalListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: MinimalButton(
+          onPressed: () =>
+              showMinimalSnackBar(
+                context,
+                'Added',
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

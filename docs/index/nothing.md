@@ -67,21 +67,38 @@ A first app in [Nothing OS](https://wenkaifan0720.github.io/flutter_design_syste
 import 'package:nothing_ui/nothing_ui.dart';
 
 void main() => runApp(
-  const NothingApp(
-    home: Column(
-      children: [
-        NothingAppBar(title: Text('Books')),
-        NothingListGroup(
-          children: [
-            NothingListTile(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
+  const NothingApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const NothingAppBar(
+            title: Text('Books'),
+          ),
+          const NothingListGroup(
+            children: [
+              NothingListTile(
+                title: Text('Middlemarch'),
+              ),
+            ],
+          ),
+          NothingButton.primary(
+            onPressed: () =>
+                showNothingToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

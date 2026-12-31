@@ -74,7 +74,7 @@ void main() => runApp(
 - `required`: Whether it must be filled in.
 - `search`: Finds the options for the typed text, such as on a server, instead of `options`.
 - `debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
-- `tagStyle`: The style of the tags, over `WeThemeData.chipStyle`.
+- `tagStyle`: The style of the tags, over `foregroundColor`, `textStyle` and `iconColor` of `WeThemeData.chipStyle`.
 - `menuStyle`: The style of the list, over `WeThemeData.menuStyle`.
 
 API: [WeTagInput](https://pub.dev/documentation/we_design_ui/latest/we_design_ui/WeTagInput-class.html)

@@ -32,36 +32,17 @@ class _ChooseDeliveryState extends State<ChooseDelivery> {
     constraints: const BoxConstraints(maxWidth: 360),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('Delivery method'),
-            const SizedBox(height: 12),
-            RadioGroup<String>(
-              groupValue: delivery,
-              onChanged: (value) => setState(() => delivery = value!),
-              child: RawRadioGroupTraversal<String>(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    for (final name in const ['Pickup', 'Courier'])
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        children: [
-                          ClayRadio<String>(value: name, semanticLabel: name),
-                          // The radio already announces this visible label.
-                          ExcludeSemantics(child: Text(name)),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        // The group already announces its name.
+        const ExcludeSemantics(child: Text('Delivery method')),
+        const SizedBox(height: 12),
+        ClayRadioGroup<String>(
+          semanticLabel: 'Delivery method',
+          options: const ['Pickup', 'Courier'],
+          groupValue: delivery,
+          labelOf: (name) => name,
+          onChanged: (value) => setState(() => delivery = value),
         ),
         const SizedBox(height: 12),
         Text('Delivery: $delivery'),

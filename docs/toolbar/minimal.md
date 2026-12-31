@@ -43,6 +43,7 @@ class _FormatNoteState extends State<FormatNote> {
           MinimalIconButton(
             const Text(
               'B',
+              semanticsLabel: '',
               style: TextStyle(fontWeight: FontWeight.w700),
               textScaler: TextScaler.noScaling,
             ),
@@ -54,6 +55,7 @@ class _FormatNoteState extends State<FormatNote> {
           MinimalIconButton(
             const Text(
               'I',
+              semanticsLabel: '',
               style: TextStyle(fontStyle: FontStyle.italic),
               textScaler: TextScaler.noScaling,
             ),
@@ -65,6 +67,7 @@ class _FormatNoteState extends State<FormatNote> {
           MinimalIconButton(
             const Text(
               'U',
+              semanticsLabel: '',
               style: TextStyle(decoration: TextDecoration.underline),
               textScaler: TextScaler.noScaling,
             ),

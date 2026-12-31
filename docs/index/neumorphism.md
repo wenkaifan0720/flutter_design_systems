@@ -67,17 +67,31 @@ A first app in [Neumorphism](https://wenkaifan0720.github.io/flutter_design_syst
 import 'package:neumorphism_ui/neumorphism_ui.dart';
 
 void main() => runApp(
-  const NeumorphicApp(
-    home: NeumorphicScaffold(
-      topBar: NeumorphicAppBar(
-        title: Text('Books'),
-      ),
-      body: NeumorphicListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const NeumorphicApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      NeumorphicScaffold(
+        topBar: const NeumorphicAppBar(
+          title: Text('Books'),
+        ),
+        body: const NeumorphicListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: NeumorphicButton.filled(
+          onPressed: () =>
+              showNeumorphicSnackBar(
+                context,
+                message: 'Added',
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

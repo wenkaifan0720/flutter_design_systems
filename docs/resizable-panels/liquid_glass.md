@@ -13,7 +13,7 @@ Package: [`liquid_glass_design_ui`](https://pub.dev/packages/liquid_glass_design
 
 ## Resize the panes
 
-Not in Liquid Glass: Liquid Glass’s split view keeps the system’s column widths (see Navigation drawer); its panes are not dragged to size.
+Not in Liquid Glass: On a desktop the edge of the sidebar in Liquid Glass’s split view can be dragged (see Navigation drawer). Its other columns keep the system’s widths.
 
 ## Shared behaviour
 

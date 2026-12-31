@@ -67,21 +67,34 @@ A first app in [Claymorphism](https://wenkaifan0720.github.io/flutter_design_sys
 import 'package:clay_ui/clay_ui.dart';
 
 void main() => runApp(
-  const ClayApp(
-    home: ClayScreen(
-      topBar: ClayTopBar(
-        title: Text('Books'),
-      ),
-      body: ClayGroup(
-        children: [
-          ClayListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const ClayApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      ClayScreen(
+        topBar: const ClayTopBar(
+          title: Text('Books'),
+        ),
+        body: const ClayGroup(
+          children: [
+            ClayListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: ClayButton.filled(
+          onPressed: () => showClayToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

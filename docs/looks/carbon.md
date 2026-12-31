@@ -32,17 +32,30 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:carbon_ui/carbon_ui.dart';
 
 void main() => runApp(
-  const CarbonApp(
-    home: CarbonScreen(
-      topBar: CarbonAppBar(
-        title: Text('Books'),
-      ),
-      body: CarbonListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const CarbonApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CarbonScreen(
+        topBar: const CarbonAppBar(
+          title: Text('Books'),
+        ),
+        body: const CarbonListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: CarbonButton.primary(
+          onPressed: () => showCarbonToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## Build an app
@@ -115,6 +128,7 @@ To change more, copy a component's source into your app. What it is drawn with i
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A blue border inside the control shows the focus.
 - Controls have the same size on a touch screen as with a mouse, as in Carbon. `RawTapTargetScope` makes the area that takes a tap larger.

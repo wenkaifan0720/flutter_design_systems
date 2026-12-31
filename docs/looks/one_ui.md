@@ -28,30 +28,7 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 
 ## First app
 
-```dart
-import 'package:one_design_ui/one_design_ui.dart';
-
-void main() => runApp(
-  const OneApp(
-    home: OneScreen(
-      appBar: OneSliverAppBar(
-        title: Text('Books'),
-      ),
-      slivers: [
-        SliverToBoxAdapter(
-          child: OneListGroup(
-            children: [
-              OneListTile(
-                title: Text('Middlemarch'),
-              ),
-            ],
-          ),
-        ),
-      ],
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/one_design_ui) shows the first app.
 
 ## Build an app
 
@@ -107,6 +84,7 @@ The theme also takes a `density`, a `typeface` of your own and `bar: OneBarPlace
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A ring around the control shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.

@@ -40,13 +40,13 @@ class _FormatNoteState extends State<FormatNote> {
         semanticLabel: 'Text formatting',
         children: [
           PolariscopeIconButton(
-            icon: const Text('B'),
+            icon: const Text('B', semanticsLabel: ''),
             semanticLabel: 'Bold',
             selected: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
           PolariscopeIconButton(
-            icon: const Text('I'),
+            icon: const Text('I', semanticsLabel: ''),
             semanticLabel: 'Italic',
             selected: italic,
             onPressed: () => setState(() => italic = !italic),
@@ -54,6 +54,7 @@ class _FormatNoteState extends State<FormatNote> {
           PolariscopeIconButton(
             icon: const Text(
               'U',
+              semanticsLabel: '',
               style: TextStyle(decoration: TextDecoration.underline),
             ),
             semanticLabel: 'Underline',

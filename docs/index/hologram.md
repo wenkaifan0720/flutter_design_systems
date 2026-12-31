@@ -67,19 +67,34 @@ A first app in [Hologram](https://wenkaifan0720.github.io/flutter_design_systems
 import 'package:hologram_ui/hologram_ui.dart';
 
 void main() => runApp(
-  const HologramApp(
-    home: Column(
-      children: [
-        HologramAppBar(
-          title: Text('Books'),
-        ),
-        HologramListRow(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const HologramApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const HologramAppBar(
+            title: Text('Books'),
+          ),
+          const HologramListRow(
+            title: Text('Middlemarch'),
+          ),
+          HologramButton.primary(
+            onPressed: () =>
+                showHologramToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

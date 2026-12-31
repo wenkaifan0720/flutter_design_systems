@@ -29,6 +29,24 @@ class _FormatNoteState extends State<FormatNote> {
   bool italic = false;
   bool underline = false;
 
+  // A screen reader says "selected" for a letter that is on.
+  Widget _letter(
+    AntIconData icon,
+    String name, {
+    required bool on,
+    required VoidCallback onPressed,
+  }) => MergeSemantics(
+    child: Semantics(
+      selected: on,
+      child: AntButton.icon(
+        type: on ? AntButtonType.primary : AntButtonType.text,
+        icon: AntIcon(icon),
+        semanticLabel: name,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,
@@ -37,22 +55,22 @@ class _FormatNoteState extends State<FormatNote> {
       AntToolbar(
         semanticLabel: 'Text formatting',
         children: [
-          AntButton.icon(
-            type: bold ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.boldOutlined),
-            semanticLabel: 'Bold',
+          _letter(
+            AntIcons.boldOutlined,
+            'Bold',
+            on: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
-          AntButton.icon(
-            type: italic ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.italicOutlined),
-            semanticLabel: 'Italic',
+          _letter(
+            AntIcons.italicOutlined,
+            'Italic',
+            on: italic,
             onPressed: () => setState(() => italic = !italic),
           ),
-          AntButton.icon(
-            type: underline ? AntButtonType.primary : AntButtonType.text,
-            icon: const AntIcon(AntIcons.underlineOutlined),
-            semanticLabel: 'Underline',
+          _letter(
+            AntIcons.underlineOutlined,
+            'Underline',
+            on: underline,
             onPressed: () => setState(() => underline = !underline),
           ),
           const AntToolbarDivider(),

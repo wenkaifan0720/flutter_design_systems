@@ -53,6 +53,10 @@ void main() => runApp(
 );
 ```
 
+## Read beside the list
+
+Each row of Cupertino’s list is a Tab stop of its own, and the arrow keys don’t choose one.
+
 ## Parameters
 
 - `title`: The row's main line.
@@ -66,6 +70,7 @@ API: [CupertinoListTile](https://pub.dev/documentation/cupertino_ui/latest/cuper
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
+- **Keyboard and focus.** A row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
+- **Rows chosen by keys.** In a `RawListSelection` of ui_core the whole list is one Tab stop, at the chosen row. Up and Down choose the next row, and a typed letter a row that starts with it. With `arrowsSelect` off they only move, and Space or Enter chooses.
 - **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

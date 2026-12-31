@@ -67,21 +67,34 @@ A first app in [Brutalism](https://wenkaifan0720.github.io/flutter_design_system
 import 'package:brutal_ui/brutal_ui.dart';
 
 void main() => runApp(
-  const BrutalApp(
-    home: BrutalScreen(
-      topBar: BrutalAppBar(
-        title: Text('Books'),
-      ),
-      body: BrutalListGroup(
-        children: [
-          BrutalListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const BrutalApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      BrutalScreen(
+        topBar: const BrutalAppBar(
+          title: Text('Books'),
+        ),
+        body: const BrutalListGroup(
+          children: [
+            BrutalListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: BrutalButton.filled(
+          onPressed: () => showBrutalToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

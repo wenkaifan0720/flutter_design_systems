@@ -45,10 +45,12 @@
             rows: [
               Fluent2ListItem(
                 title: Text(<span class="hljs-string">'Email'</span>),
+                selected: channel == <span class="hljs-string">'Email'</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
               ),
               Fluent2ListItem(
                 title: Text(<span class="hljs-string">'Post'</span>),
+                selected: channel == <span class="hljs-string">'Post'</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
               ),
             ],

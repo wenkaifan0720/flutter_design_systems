@@ -28,29 +28,7 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 
 ## First app
 
-```dart
-import 'package:ant_design_ui/ant_design_ui.dart';
-
-void main() => runApp(
-  const AntApp(
-    home: AntLayout(
-      header: AntNavBar(
-        title: Text('Books'),
-      ),
-      navBar: AntNavBar(
-        title: Text('Books'),
-      ),
-      child: AntList(
-        children: [
-          AntListItem(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/ant_design_ui) shows the first app.
 
 ## Build an app
 
@@ -148,6 +126,7 @@ AntCard(
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A line around the control shows the focus.
 - Pages work up to a text size of 200 %: controls get taller.

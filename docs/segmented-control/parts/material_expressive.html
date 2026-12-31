@@ -39,13 +39,18 @@
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExpressiveSegmentedButton&lt;<span class="hljs-built_in">String</span>&gt;(
-          segments: <span class="hljs-keyword">const</span> [
-            ExpressiveButtonSegment(<span class="hljs-string">'Week'</span>, Text(<span class="hljs-string">'Week'</span>)),
-            ExpressiveButtonSegment(<span class="hljs-string">'Month'</span>, Text(<span class="hljs-string">'Month'</span>)),
-          ],
-          value: period,
-          onChanged: (next) =&gt; setState(() =&gt; period = next),
+        Semantics(
+          container: <span class="hljs-keyword">true</span>,
+          explicitChildNodes: <span class="hljs-keyword">true</span>,
+          label: <span class="hljs-string">'Reporting period'</span>,
+          child: ExpressiveSegmentedButton&lt;<span class="hljs-built_in">String</span>&gt;(
+            segments: <span class="hljs-keyword">const</span> [
+              ExpressiveButtonSegment(<span class="hljs-string">'Week'</span>, Text(<span class="hljs-string">'Week'</span>)),
+              ExpressiveButtonSegment(<span class="hljs-string">'Month'</span>, Text(<span class="hljs-string">'Month'</span>)),
+            ],
+            value: period,
+            onChanged: (next) =&gt; setState(() =&gt; period = next),
+          ),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Report period: <span class="hljs-subst">$period</span>'</span>),

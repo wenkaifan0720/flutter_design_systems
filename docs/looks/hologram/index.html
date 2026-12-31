@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/hologram" data-default-look="ant" data-fixed-look="hologram" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="looks/hologram" data-default-look="ant" data-fixed-look="hologram" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1143,6 +1143,7 @@ final List&lt;RawNamedPalette&gt; hologramPalettes = [
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>
 <li>The components have their texts in 30 languages, and dates and numbers follow. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. Names on this page that begin with <code>Raw</code> are from ui_core and come with the package.</li>
+<li>To say one text in other words and keep all others in the user's language, extend <code>HologramLocalizations</code> with its <code>forLocale</code> constructor. Load your class with a <code>LocalizationsDelegate&lt;HologramLocalizations&gt;</code> in <code>localizationsDelegates</code>.</li>
 <li>Give every control without text a <code>semanticLabel</code>.</li>
 <li>The focused control shines brighter.</li>
 <li>Reduce Motion stops all movement.</li>

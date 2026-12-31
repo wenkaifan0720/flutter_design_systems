@@ -30,17 +30,32 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
 
 void main() => runApp(
-  const RetroDesktopApp(
-    home: RetroDesktopScaffold(
-      appBar: RetroDesktopAppBar(
-        title: Text('Books'),
-      ),
-      body: RetroDesktopListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const RetroDesktopApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      RetroDesktopScaffold(
+        appBar: const RetroDesktopAppBar(
+          title: Text('Books'),
+        ),
+        body: const RetroDesktopListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: RetroDesktopButton(
+          const Text('Add a book'),
+          isDefaultAction: true,
+          onPressed: () =>
+              showRetroDesktopSnackBar(
+                context,
+                'Added',
+              ),
+        ),
+      );
+}
 ```
 
 ## Build an app
@@ -98,6 +113,7 @@ To change more, copy a component's source into your app. What it is drawn with i
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `RetroDesktopLocalizationsEn` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RetroDesktopLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A ring, or a dotted frame in Chisel, shows the focus.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.

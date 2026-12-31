@@ -28,28 +28,7 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 
 ## First app
 
-```dart
-import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
-
-void main() => runApp(
-  const GlassApp(
-    home: Column(
-      children: [
-        GlassNavigationBar(
-          title: Text('Books'),
-        ),
-        GlassListSection(
-          children: [
-            GlassListRow(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
-);
-```
+Its [README](https://pub.dev/packages/liquid_glass_design_ui) shows the first app.
 
 ## Build an app
 

@@ -58,6 +58,69 @@ void main() => runApp(
 );
 ```
 
+## Read beside the list
+
+```dart
+import 'package:flutter/widgets.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart';
+
+class ReadBeside extends StatefulWidget {
+  const ReadBeside({super.key});
+  @override
+  State<ReadBeside> createState() => _ReadBesideState();
+}
+
+class _ReadBesideState extends State<ReadBeside> {
+  static const messages = {
+    'Ada': 'The route has changed.',
+    'Ben': 'Lunch at one?',
+    'Mia': 'The photos are ready.',
+  };
+  String sender = 'Ada';
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 440),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: RawListSelection<String>(
+            values: [...messages.keys],
+            selected: {sender},
+            onChanged: (chosen) => setState(() => sender = chosen.single),
+            labelOf: (name) => name,
+            child: GlassListSection(
+              children: [
+                for (final name in messages.keys)
+                  RawListSelectionItem<String>(
+                    value: name,
+                    builder: (context, row) => GlassListRow(
+                      title: Text(name),
+                      selected: row.selected,
+                      onTap: row.press,
+                      focusNode: row.focusNode,
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(width: 24),
+        Expanded(child: Text(messages[sender]!)),
+      ],
+    ),
+  );
+}
+
+void main() => runApp(
+  const GlassApp(
+    home: Center(child: ReadBeside()),
+  ),
+);
+```
+
 ## Parameters
 
 - `title`: What the row is.
@@ -71,11 +134,13 @@ void main() => runApp(
 - `onTap`: Called when the row is tapped; the row is a button when it is set.
 - `enabled`: Whether it can be used: at half its strength when not, as Apple's.
 - `semanticLabel`: What a screen reader reads instead of the text.
+- `focusNode`: Its focus, while `onTap` is set.
 
 API: [GlassListRow](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassListRow-class.html)
 
 ## Shared behaviour
 
-- **Keyboard and focus.** The row is one Tab stop. A control at its end, such as a switch, is another.
+- **Keyboard and focus.** A row is one Tab stop. A control at its end, such as a switch, is another.
 - **Screen readers.** The words of the row are read together, then a control at its end with a name of its own.
+- **Rows chosen by keys.** In a `RawListSelection` of ui_core the whole list is one Tab stop, at the chosen row. Up and Down choose the next row, and a typed letter a row that starts with it. With `arrowsSelect` off they only move, and Space or Enter chooses.
 - **Direction and type.** What is at the start and at the end changes sides in right-to-left text. The row grows with larger text.

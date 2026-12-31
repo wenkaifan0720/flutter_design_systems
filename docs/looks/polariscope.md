@@ -30,19 +30,34 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 void main() => runApp(
-  const PolariscopeApp(
-    home: Column(
-      children: [
-        PolariscopeAppBar(
-          title: Text('Books'),
-        ),
-        PolariscopeListTile(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const PolariscopeApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const PolariscopeAppBar(
+            title: Text('Books'),
+          ),
+          const PolariscopeListTile(
+            title: Text('Middlemarch'),
+          ),
+          PolariscopeButton.primary(
+            onPressed: () =>
+                showPolariscopeToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -116,6 +131,7 @@ PolariscopeApp(
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The bands of a focused control become calm and take one colour.
 - With Reduce Motion the bands stay still.

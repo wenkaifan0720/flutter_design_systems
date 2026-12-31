@@ -30,21 +30,34 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:studio_ui/studio_ui.dart';
 
 void main() => runApp(
-  const StudioApp(
-    home: StudioScreen(
-      topBar: StudioAppBar(
-        title: Text('Books'),
-      ),
-      body: StudioListGroup(
-        children: [
-          StudioListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const StudioApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      StudioScreen(
+        topBar: const StudioAppBar(
+          title: Text('Books'),
+        ),
+        body: const StudioListGroup(
+          children: [
+            StudioListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: StudioButton.lit(
+          const Text('Add a book'),
+          onPressed: () => showStudioToast(
+            context,
+            'Added',
+          ),
+        ),
+      );
+}
 ```
 
 ## Build an app
@@ -116,9 +129,9 @@ To change more, copy a component's source into your app. What it is drawn with i
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultStudioLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<StudioLocalizations>` in `localizationsDelegates`.
 - An icon button's `tooltip` is also its name for a screen reader. Give other controls without text a `semanticLabel`.
 - The focused control's own light, or its edge, lights up.
-- The few texts that only Studio has are in English. Extend `DefaultStudioLocalizations` for another language.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(studioLoadFonts)`.

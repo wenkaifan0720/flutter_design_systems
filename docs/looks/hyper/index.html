@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/hyper" data-default-look="ant" data-fixed-look="hyper" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="looks/hyper" data-default-look="ant" data-fixed-look="hyper" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -860,6 +860,7 @@ HyperThemeData.light().copyWith(
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>
 <li>The components have their texts in 30 languages, and dates and numbers follow. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. Names on this page that begin with <code>Raw</code> are from ui_core and come with the package.</li>
+<li>To say one text in other words and keep all others in the user's language, extend <code>DefaultRawWidgetsLocalizations</code> with its <code>forLocale</code> constructor. Load your class with a <code>LocalizationsDelegate&lt;RawWidgetsLocalizations&gt;</code> in <code>localizationsDelegates</code>.</li>
 <li>Give every control without text a <code>semanticLabel</code>.</li>
 <li>A ring around the control shows the focus.</li>
 <li>The area that takes a tap is at least 40 by 40; <code>RawTapTargetScope</code> makes it larger.</li>

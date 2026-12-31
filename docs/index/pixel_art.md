@@ -67,17 +67,33 @@ A first app in [Pixel](https://wenkaifan0720.github.io/flutter_design_systems/do
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
 void main() => runApp(
-  const PixelApp(
-    home: Column(
-      children: [
-        PixelAppBar(title: Text('Books')),
-        PixelListTile(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const PixelApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const PixelAppBar(
+            title: Text('Books'),
+          ),
+          const PixelListTile(
+            title: Text('Middlemarch'),
+          ),
+          PixelButton.primary(
+            onPressed: () => showPixelToast(
+              context,
+              const Text('Added'),
+            ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

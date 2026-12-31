@@ -52,6 +52,9 @@ void main() => runApp(
 - `label`: The label.
 - `selected`: Whether it is on.
 - `onSelected`: Called with the new value.
+- `onPressed`: Called when pressed, for a chip that is a button.
+- `onDeleted`: Called by its remove button; null shows none.
+- `deleteLabel`: The name of the remove button for a screen reader; null is "Delete" in the app's language with the label.
 - `icon`: What is before the label: an icon, or a round picture 20 wide.
 
 API: [OneChip](https://pub.dev/documentation/one_design_ui/latest/one_design_ui/OneChip-class.html)

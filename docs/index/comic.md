@@ -67,21 +67,35 @@ A first app in [Comic](https://wenkaifan0720.github.io/flutter_design_systems/do
 import 'package:comic_ui/comic_ui.dart';
 
 void main() => runApp(
-  const ComicApp(
-    home: ComicScaffold(
-      topBar: ComicAppBar(
-        title: Text('Books'),
-      ),
-      body: ComicListSection(
-        children: [
-          ComicListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const ComicApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      ComicScaffold(
+        topBar: const ComicAppBar(
+          title: Text('Books'),
+        ),
+        body: const ComicListSection(
+          children: [
+            ComicListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: ComicButton.filled(
+          onPressed: () =>
+              showComicSnackBar(
+                context,
+                'Added',
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

@@ -32,21 +32,38 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:nothing_ui/nothing_ui.dart';
 
 void main() => runApp(
-  const NothingApp(
-    home: Column(
-      children: [
-        NothingAppBar(title: Text('Books')),
-        NothingListGroup(
-          children: [
-            NothingListTile(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
+  const NothingApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const NothingAppBar(
+            title: Text('Books'),
+          ),
+          const NothingListGroup(
+            children: [
+              NothingListTile(
+                title: Text('Middlemarch'),
+              ),
+            ],
+          ),
+          NothingButton.primary(
+            onPressed: () =>
+                showNothingToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -100,6 +117,7 @@ NothingCard(
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - An outline shows the focus.
 - Pages work up to a text size of 200 %: controls get taller.

@@ -72,8 +72,33 @@ void main() => runApp(
 
 API: [GlassMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassMenu-class.html)
 
+## Parameters of GlassContextMenu
+
+- `items`: The rows of the menu, in order.
+- `child`: What is held.
+- `preview`: What comes out of `child`, centred where `child` is; `child` itself, a little larger, when null.
+- `previewShape`: The outline of what is lifted: it is clipped to it, and its shadow follows it.
+- `onPreviewTap`: Called on a tap of what is lifted, once the menu has begun to close; a tap there only closes it when null.
+- `semanticLabel`: The name for a screen reader.
+
+API: [GlassContextMenu](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassContextMenu-class.html)
+
+## Parameters of GlassDraggable
+
+- `data`: What a `DragTarget` gets.
+- `child`: What can be carried off.
+- `feedback`: What goes with the finger; `child` in its own size, with a shadow round `shape`, when null.
+- `childWhenDragging`: What stands in the place of `child` meanwhile; nothing, and the place stays as large as it is, when null.
+- `axis`: The way it can go, as `Draggable.axis`; any when null.
+- `onDragStarted`: Called as it comes off the page.
+- `onDragEnd`: Called as it is let go.
+- `onDraggableCanceled`: Called when it was let go where nothing takes it, as it sets off back to its place.
+- `shape`: The outline of the shadow under `child` on its way.
+
+API: [GlassDraggable](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassDraggable-class.html)
+
 ## Shared behaviour
 
-- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In some design systems a letter goes to the next command that begins with it.
+- **Keyboard and focus.** Enter or Space opens the menu. Up and Down go through it, Enter runs a command, and Escape closes the menu. The focus goes back to the button. In most design systems a letter goes to the next command that begins with it.
 - **Screen readers.** Each command is read with its label. Name the button by what the menu is for.
 - **Direction and type.** The menu begins at the reading start of its button, and takes the side with room.

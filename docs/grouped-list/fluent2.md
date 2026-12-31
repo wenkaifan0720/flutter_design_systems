@@ -38,10 +38,12 @@ class _ChooseChannelState extends State<ChooseChannel> {
             rows: [
               Fluent2ListItem(
                 title: Text('Email'),
+                selected: channel == 'Email',
                 onTap: () => setState(() => channel = 'Email'),
               ),
               Fluent2ListItem(
                 title: Text('Post'),
+                selected: channel == 'Post',
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

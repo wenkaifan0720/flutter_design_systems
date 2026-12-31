@@ -67,17 +67,30 @@ A first app in [Art Deco](https://wenkaifan0720.github.io/flutter_design_systems
 import 'package:lacquer_ui/lacquer_ui.dart';
 
 void main() => runApp(
-  const LacquerApp(
-    home: LacquerScreen(
-      topBar: LacquerAppBar(
-        title: Text('Books'),
-      ),
-      body: LacquerListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const LacquerApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      LacquerScreen(
+        topBar: const LacquerAppBar(
+          title: Text('Books'),
+        ),
+        body: const LacquerListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: LacquerButton.primary(
+          onPressed: () => showLacquerToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

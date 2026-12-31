@@ -41,13 +41,21 @@ class _FormatNoteState extends State<FormatNote> {
         children: [
           // Letters for icons: they keep an icon's size at every text size.
           PixelIconButton(
-            icon: const Text('B', textScaler: TextScaler.noScaling),
+            icon: const Text(
+              'B',
+              semanticsLabel: '',
+              textScaler: TextScaler.noScaling,
+            ),
             semanticLabel: 'Bold',
             isSelected: bold,
             onPressed: () => setState(() => bold = !bold),
           ),
           PixelIconButton(
-            icon: const Text('I', textScaler: TextScaler.noScaling),
+            icon: const Text(
+              'I',
+              semanticsLabel: '',
+              textScaler: TextScaler.noScaling,
+            ),
             semanticLabel: 'Italic',
             isSelected: italic,
             onPressed: () => setState(() => italic = !italic),
@@ -55,6 +63,7 @@ class _FormatNoteState extends State<FormatNote> {
           PixelIconButton(
             icon: const Text(
               'U',
+              semanticsLabel: '',
               style: TextStyle(decoration: TextDecoration.underline),
               textScaler: TextScaler.noScaling,
             ),

@@ -47,9 +47,12 @@
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: <span class="hljs-number">4</span>,
         children: [
-          <span class="hljs-keyword">const</span> Text(
-            <span class="hljs-string">'Send me alerts about'</span>,
-            style: TextStyle(fontWeight: FontWeight.w600),
+          <span class="hljs-comment">// The group already announces its name.</span>
+          <span class="hljs-keyword">const</span> ExcludeSemantics(
+            child: Text(
+              <span class="hljs-string">'Send me alerts about'</span>,
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           GlassCheckbox(
             label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'All alerts'</span>),
@@ -57,20 +60,33 @@
             value: all ? <span class="hljs-keyword">true</span> : (alerts.isEmpty ? <span class="hljs-keyword">false</span> : <span class="hljs-keyword">null</span>),
             onChanged: (_) =&gt; setState(() =&gt; alerts = all ? {} : {..._options}),
           ),
-          <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> option <span class="hljs-keyword">in</span> _options)
-            Padding(
-              <span class="hljs-comment">// Each box begins under the words of the one they belong to.</span>
-              padding: EdgeInsetsDirectional.only(
-                start: GlassSizes.isDesktopOf(context) ? <span class="hljs-number">21</span> : <span class="hljs-number">30</span>,
-              ),
-              child: GlassCheckbox(
-                label: Text(option),
-                value: alerts.contains(option),
-                onChanged: (<span class="hljs-keyword">on</span>) =&gt; setState(
-                  () =&gt; <span class="hljs-keyword">on</span> == <span class="hljs-keyword">true</span> ? alerts.add(option) : alerts.remove(option),
-                ),
-              ),
+          Semantics(
+            container: <span class="hljs-keyword">true</span>,
+            explicitChildNodes: <span class="hljs-keyword">true</span>,
+            label: <span class="hljs-string">'Send me alerts about'</span>,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: <span class="hljs-number">4</span>,
+              children: [
+                <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> option <span class="hljs-keyword">in</span> _options)
+                  Padding(
+                    <span class="hljs-comment">// Each box begins under the words of the one they belong to.</span>
+                    padding: EdgeInsetsDirectional.only(
+                      start: GlassSizes.isDesktopOf(context) ? <span class="hljs-number">21</span> : <span class="hljs-number">30</span>,
+                    ),
+                    child: GlassCheckbox(
+                      label: Text(option),
+                      value: alerts.contains(option),
+                      onChanged: (<span class="hljs-keyword">on</span>) =&gt; setState(
+                        () =&gt; <span class="hljs-keyword">on</span> == <span class="hljs-keyword">true</span>
+                            ? alerts.add(option)
+                            : alerts.remove(option),
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
           <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">8</span>),
           Text(
             alerts.isEmpty

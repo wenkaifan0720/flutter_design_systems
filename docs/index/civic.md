@@ -67,21 +67,39 @@ A first app in [Civic](https://wenkaifan0720.github.io/flutter_design_systems/do
 import 'package:civic_ui/civic_ui.dart';
 
 void main() => runApp(
-  const CivicApp(
-    home: CivicScreen(
-      topBar: CivicTopBar(
-        title: Text('Books'),
-      ),
-      body: CivicListGroup(
-        children: [
-          CivicListRow(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const CivicApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CivicScaffold(
+        body: CivicPageBody(
+          title: const Text('Books'),
+          action: CivicButton(
+            onPressed: () =>
+                CivicToast.show(
+                  context,
+                  'Added',
+                ),
+            child: const Text('Add a book'),
+          ),
+          children: const [
+            CivicListGroup(
+              children: [
+                CivicListRow(
+                  title: Text(
+                    'Middlemarch',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

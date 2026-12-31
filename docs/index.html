@@ -12,7 +12,7 @@
   <script defer src="./navigation.js?v=b5486eb6c7248"></script>
   <script defer src="./home.js?v=68ed9dc0abc3e"></script>
 </head>
-<body tabindex="-1" data-root="./" data-page="home" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="./" data-page="home" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -43,498 +43,864 @@
             <section class="step"><h2 data-step="3">Build with its widgets</h2><p data-start-note hidden>Start with the design system’s app widget as its README shows, then use its components:</p><pre class="setup" data-setup="spectrum" hidden tabindex="0" aria-label="Adobe Spectrum setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:spectrum_ui/<wbr>spectrum_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> SpectrumApp(
-    home: Column(
-      children: [
-        SpectrumAppBar(
-          title: Text(<span class="hljs-string">'Books'</span>),
-        ),
-        SpectrumListTile(
-          title: Text(<span class="hljs-string">'Middlemarch'</span>),
-        ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="ant" hidden tabindex="0" aria-label="Ant Design setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ant_design_ui/<wbr>ant_design_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> SpectrumApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> AntApp(
-    home: AntLayout(
-      header: AntNavBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      navBar: AntNavBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      child: AntList(
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
         children: [
-          AntListItem(
+          <span class="hljs-keyword">const</span> SpectrumAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> SpectrumListTile(
             title: Text(<span class="hljs-string">'Middlemarch'</span>),
           ),
+          SpectrumButton(
+            variant: SpectrumButtonVariant
+                .accent,
+            onPressed: () =&gt;
+                showSpectrumToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
         ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="fluent2" hidden tabindex="0" aria-label="Fluent setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/<wbr>fluent2_design_ui.dart'</span>;
+      );
+}</code></pre><pre class="setup" data-setup="fluent2" hidden tabindex="0" aria-label="Fluent setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:fluent2_design_ui/<wbr>fluent2_design_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> Fluent2App(
-    home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: Fluent2ListItem(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
+  <span class="hljs-keyword">const</span> Fluent2App(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(
+    BuildContext context,
+  ) =&gt; Fluent2Scaffold(
+    topBar: <span class="hljs-keyword">const</span> Fluent2AppBar(
+      title: Text(<span class="hljs-string">'Books'</span>),
     ),
-  ),
-);</code></pre><pre class="setup" data-setup="frosted" hidden tabindex="0" aria-label="Frosted Glass setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/<wbr>frosted_ui.dart'</span>;
+    body: <span class="hljs-keyword">const</span> Fluent2ListItem(
+      title: Text(<span class="hljs-string">'Middlemarch'</span>),
+    ),
+    footer: Fluent2Button(
+      appearance:
+          Fluent2ButtonAppearance.primary,
+      onPressed: () =&gt; showFluent2Toast(
+        context,
+        <span class="hljs-string">'Added'</span>,
+      ),
+      child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+    ),
+  );
+}</code></pre><pre class="setup" data-setup="frosted" hidden tabindex="0" aria-label="Frosted Glass setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:frosted_ui/<wbr>frosted_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> FrostedApp(
-    home: FrostedScaffold(
-      topBar: FrostedAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: FrostedListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="hyper" hidden tabindex="0" aria-label="HyperOS setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:hyper_design_ui/<wbr>hyper_design_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> FrostedApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> HyperApp(
-    home: Column(
-      children: [
-        HyperAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        HyperListGroup(
-          children: [
-            HyperListTile(
-              title: Text(<span class="hljs-string">'Middlemarch'</span>),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="carbon" hidden tabindex="0" aria-label="IBM Carbon setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/<wbr>carbon_ui.dart'</span>;
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> CarbonApp(
-    home: CarbonScreen(
-      topBar: CarbonAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: CarbonListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="liquid_glass" hidden tabindex="0" aria-label="Liquid Glass setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:liquid_glass_design_ui/<wbr>liquid_glass_design_ui.dart'</span>;
-
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> GlassApp(
-    home: Column(
-      children: [
-        GlassNavigationBar(
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      FrostedScaffold(
+        topBar: <span class="hljs-keyword">const</span> FrostedAppBar(
           title: Text(<span class="hljs-string">'Books'</span>),
         ),
-        GlassListSection(
-          children: [
-            GlassListRow(
-              title: Text(<span class="hljs-string">'Middlemarch'</span>),
-            ),
-          ],
+        body: <span class="hljs-keyword">const</span> FrostedListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="material_expressive" hidden tabindex="0" aria-label="Material 3 Expressive setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/<wbr>material_expressive_ui.dart'</span>;
-
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> ExpressiveApp(
-    home: ExpressiveScaffold(
-      topBar: ExpressiveAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: ExpressiveListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="minimal" tabindex="0" aria-label="Minimal setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/<wbr>minimal_ui.dart'</span>;
-
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> MinimalApp(
-    home: MinimalScaffold(
-      topBar: MinimalAppBar(title: <span class="hljs-string">'Books'</span>),
-      body: MinimalListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="nothing" hidden tabindex="0" aria-label="Nothing OS setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:nothing_ui/<wbr>nothing_ui.dart'</span>;
-
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> NothingApp(
-    home: Column(
-      children: [
-        NothingAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        NothingListGroup(
-          children: [
-            NothingListTile(
-              title: Text(<span class="hljs-string">'Middlemarch'</span>),
-            ),
-          ],
+        footer: FrostedButton(
+          onPressed: () =&gt;
+              showFrostedSnackBar(
+                context,
+                <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="one_ui" hidden tabindex="0" aria-label="One UI setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:one_design_ui/<wbr>one_design_ui.dart'</span>;
+      );
+}</code></pre><pre class="setup" data-setup="hyper" hidden tabindex="0" aria-label="HyperOS setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:hyper_design_ui/<wbr>hyper_design_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> OneApp(
-    home: OneScreen(
-      appBar: OneSliverAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      slivers: [
-        SliverToBoxAdapter(
-          child: OneListGroup(
+  <span class="hljs-keyword">const</span> HyperApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> HyperAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> HyperListGroup(
             children: [
-              OneListTile(
+              HyperListTile(
                 title: Text(<span class="hljs-string">'Middlemarch'</span>),
               ),
             ],
           ),
-        ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="weui" hidden tabindex="0" aria-label="WeUI setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:we_design_ui/<wbr>we_design_ui.dart'</span>;
+          HyperButton.primary(
+            onPressed: () =&gt; showHyperToast(
+              context,
+              <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+            ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="carbon" hidden tabindex="0" aria-label="IBM Carbon setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:carbon_ui/<wbr>carbon_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> WeApp(
-    home: Column(
-      children: [
-        WeAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        WeListGroup(
+  <span class="hljs-keyword">const</span> CarbonApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      CarbonScreen(
+        topBar: <span class="hljs-keyword">const</span> CarbonAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> CarbonListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: CarbonButton.primary(
+          onPressed: () =&gt; showCarbonToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
+          ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="material_expressive" hidden tabindex="0" aria-label="Material 3 Expressive setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:material_expressive_ui/<wbr>material_expressive_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ExpressiveApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      ExpressiveScaffold(
+        topBar: <span class="hljs-keyword">const</span> ExpressiveAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> ExpressiveListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: ExpressiveFilledButton(
+          onPressed: () =&gt;
+              showExpressiveSnackBar(
+                context,
+                <span class="hljs-string">'Added'</span>,
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="minimal" tabindex="0" aria-label="Minimal setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:minimal_ui/<wbr>minimal_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> MinimalApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      MinimalScaffold(
+        topBar: <span class="hljs-keyword">const</span> MinimalAppBar(
+          title: <span class="hljs-string">'Books'</span>,
+        ),
+        body: <span class="hljs-keyword">const</span> MinimalListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: MinimalButton(
+          onPressed: () =&gt;
+              showMinimalSnackBar(
+                context,
+                <span class="hljs-string">'Added'</span>,
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="nothing" hidden tabindex="0" aria-label="Nothing OS setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:nothing_ui/<wbr>nothing_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> NothingApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> NothingAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> NothingListGroup(
+            children: [
+              NothingListTile(
+                title: Text(<span class="hljs-string">'Middlemarch'</span>),
+              ),
+            ],
+          ),
+          NothingButton.primary(
+            onPressed: () =&gt;
+                showNothingToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="weui" hidden tabindex="0" aria-label="WeUI setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:we_design_ui/<wbr>we_design_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt;
+    runApp(<span class="hljs-keyword">const</span> WeApp(home: BooksPage()));
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> WeAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> WeListGroup(
+            children: [
+              WeListTile(
+                title: Text(<span class="hljs-string">'Middlemarch'</span>),
+              ),
+            ],
+          ),
+          WeButton.primary(
+            onPressed: () =&gt; showWeToast(
+              context,
+              <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+            ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="appliance" hidden tabindex="0" aria-label="Appliance setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:appliance_ui/<wbr>appliance_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> ApplianceApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      ApplianceScreen(
+        topBar: <span class="hljs-keyword">const</span> ApplianceAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> ApplianceListGroup(
           children: [
-            WeListTile(
+            ApplianceListTile(
               title: Text(<span class="hljs-string">'Middlemarch'</span>),
             ),
           ],
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="appliance" hidden tabindex="0" aria-label="Appliance setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:appliance_ui/<wbr>appliance_ui.dart'</span>;
+        footer: ApplianceButton.filled(
+          onPressed: () =&gt;
+              showApplianceToast(
+                context,
+                <span class="hljs-string">'Added'</span>,
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="lacquer" hidden tabindex="0" aria-label="Art Deco setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/<wbr>lacquer_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> ApplianceApp(
-    home: ApplianceScreen(
-      topBar: ApplianceAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: ApplianceListGroup(
-        children: [
-          ApplianceListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+  <span class="hljs-keyword">const</span> LacquerApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      LacquerScreen(
+        topBar: <span class="hljs-keyword">const</span> LacquerAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> LacquerListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: LacquerButton.primary(
+          onPressed: () =&gt; showLacquerToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="lacquer" hidden tabindex="0" aria-label="Art Deco setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:lacquer_ui/<wbr>lacquer_ui.dart'</span>;
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="brutal" hidden tabindex="0" aria-label="Brutalism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/<wbr>brutal_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> LacquerApp(
-    home: LacquerScreen(
-      topBar: LacquerAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: LacquerListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="brutal" hidden tabindex="0" aria-label="Brutalism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:brutal_ui/<wbr>brutal_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> BrutalApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> BrutalApp(
-    home: BrutalScreen(
-      topBar: BrutalAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: BrutalListGroup(
-        children: [
-          BrutalListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      BrutalScreen(
+        topBar: <span class="hljs-keyword">const</span> BrutalAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> BrutalListGroup(
+          children: [
+            BrutalListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
+        ),
+        footer: BrutalButton.filled(
+          onPressed: () =&gt; showBrutalToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="civic" hidden tabindex="0" aria-label="Civic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/<wbr>civic_ui.dart'</span>;
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="civic" hidden tabindex="0" aria-label="Civic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:civic_ui/<wbr>civic_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> CivicApp(
-    home: CivicScreen(
-      topBar: CivicTopBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: CivicListGroup(
-        children: [
-          CivicListRow(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+  <span class="hljs-keyword">const</span> CivicApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      CivicScaffold(
+        body: CivicPageBody(
+          title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Books'</span>),
+          action: CivicButton(
+            onPressed: () =&gt;
+                CivicToast.<span class="hljs-keyword">show</span>(
+                  context,
+                  <span class="hljs-string">'Added'</span>,
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="clay" hidden tabindex="0" aria-label="Claymorphism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/<wbr>clay_ui.dart'</span>;
+          children: <span class="hljs-keyword">const</span> [
+            CivicListGroup(
+              children: [
+                CivicListRow(
+                  title: Text(
+                    <span class="hljs-string">'Middlemarch'</span>,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="clay" hidden tabindex="0" aria-label="Claymorphism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:clay_ui/<wbr>clay_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> ClayApp(
-    home: ClayScreen(
-      topBar: ClayTopBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: ClayGroup(
-        children: [
-          ClayListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+  <span class="hljs-keyword">const</span> ClayApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      ClayScreen(
+        topBar: <span class="hljs-keyword">const</span> ClayTopBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> ClayGroup(
+          children: [
+            ClayListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
+        ),
+        footer: ClayButton.filled(
+          onPressed: () =&gt; showClayToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="gloss" hidden tabindex="0" aria-label="Gloss setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/<wbr>gloss_ui.dart'</span>;
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="gloss" hidden tabindex="0" aria-label="Gloss setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:gloss_ui/<wbr>gloss_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> GlossApp(
-    home: GlossScreen(
-      topBar: GlossTopBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: GlossWell(
-        children: [
-          GlossListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+  <span class="hljs-keyword">const</span> GlossApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      GlossScreen(
+        topBar: <span class="hljs-keyword">const</span> GlossTopBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> GlossWell(
+          children: [
+            GlossListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
+        ),
+        footer: GlossButton.filled(
+          onPressed: () =&gt; showGlossToast(
+            context,
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="ledger" hidden tabindex="0" aria-label="Ledger setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/<wbr>ledger_ui.dart'</span>;
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="ledger" hidden tabindex="0" aria-label="Ledger setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:ledger_ui/<wbr>ledger_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
   <span class="hljs-keyword">const</span> LedgerApp(
     currency: <span class="hljs-string">'USD'</span>,
-    home: LedgerScreen(
-      topBar: LedgerTopBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: LedgerRows(
-        children: [
-          LedgerRow(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
-          ),
-        ],
-      ),
-    ),
+    home: BooksPage(),
   ),
-);</code></pre><pre class="setup" data-setup="neumorphism" hidden tabindex="0" aria-label="Neumorphism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/<wbr>neumorphism_ui.dart'</span>;
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> NeumorphicApp(
-    home: NeumorphicScaffold(
-      topBar: NeumorphicAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: NeumorphicListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="northern_lights" hidden tabindex="0" aria-label="Northern Lights setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:northern_lights_ui/<wbr>northern_lights_ui.dart'</span>;
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> AuroraApp(
-    home: Column(
-      children: [
-        AuroraAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        AuroraListGroup(
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      LedgerScreen(
+        topBar: <span class="hljs-keyword">const</span> LedgerTopBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> LedgerRows(
           children: [
-            AuroraListTile(
+            LedgerRow(
               title: Text(<span class="hljs-string">'Middlemarch'</span>),
             ),
           ],
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="comic" hidden tabindex="0" aria-label="Comic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/<wbr>comic_ui.dart'</span>;
-
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> ComicApp(
-    home: ComicScaffold(
-      topBar: ComicAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: ComicListSection(
-        children: [
-          ComicListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        footer: LedgerButton.filled(
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          onPressed: () =&gt; LedgerToast.<span class="hljs-keyword">show</span>(
+            context,
+            <span class="hljs-string">'Added'</span>,
           ),
-        ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="cyberdeck" hidden tabindex="0" aria-label="Cyberpunk setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/<wbr>cyberdeck_ui.dart'</span>;
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="neumorphism" hidden tabindex="0" aria-label="Neumorphism setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:neumorphism_ui/<wbr>neumorphism_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> CyberdeckApp(
-    home: CyberdeckScreen(
-      topBar: CyberdeckAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: CyberdeckListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="hologram" hidden tabindex="0" aria-label="Hologram setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:hologram_ui/<wbr>hologram_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> NeumorphicApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> HologramApp(
-    home: Column(
-      children: [
-        HologramAppBar(
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      NeumorphicScaffold(
+        topBar: <span class="hljs-keyword">const</span> NeumorphicAppBar(
           title: Text(<span class="hljs-string">'Books'</span>),
         ),
-        HologramListRow(
+        body: <span class="hljs-keyword">const</span> NeumorphicListTile(
           title: Text(<span class="hljs-string">'Middlemarch'</span>),
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="keycap" hidden tabindex="0" aria-label="Keycap setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/<wbr>keycap_ui.dart'</span>;
+        footer: NeumorphicButton.filled(
+          onPressed: () =&gt;
+              showNeumorphicSnackBar(
+                context,
+                message: <span class="hljs-string">'Added'</span>,
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="northern_lights" hidden tabindex="0" aria-label="Northern Lights setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:northern_lights_ui/<wbr>northern_lights_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> KeycapApp(
-    home: KeycapScreen(
-      topBar: KeycapAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: KeycapListGroup(
+  <span class="hljs-keyword">const</span> AuroraApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
         children: [
-          KeycapListTile(
-            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+          <span class="hljs-keyword">const</span> AuroraAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> AuroraListGroup(
+            children: [
+              AuroraListTile(
+                title: Text(<span class="hljs-string">'Middlemarch'</span>),
+              ),
+            ],
+          ),
+          AuroraButton.primary(
+            onPressed: () =&gt;
+                showAuroraToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
           ),
         ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="pixel_art" hidden tabindex="0" aria-label="Pixel setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/<wbr>pixel_art_ui.dart'</span>;
+      );
+}</code></pre><pre class="setup" data-setup="comic" hidden tabindex="0" aria-label="Comic setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:comic_ui/<wbr>comic_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> PixelApp(
-    home: Column(
-      children: [
-        PixelAppBar(title: Text(<span class="hljs-string">'Books'</span>)),
-        PixelListTile(
-          title: Text(<span class="hljs-string">'Middlemarch'</span>),
-        ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="polariscope" hidden tabindex="0" aria-label="Polariscope setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:polariscope_ui/<wbr>polariscope_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> ComicApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> PolariscopeApp(
-    home: Column(
-      children: [
-        PolariscopeAppBar(
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      ComicScaffold(
+        topBar: <span class="hljs-keyword">const</span> ComicAppBar(
           title: Text(<span class="hljs-string">'Books'</span>),
         ),
-        PolariscopeListTile(
-          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        body: <span class="hljs-keyword">const</span> ComicListSection(
+          children: [
+            ComicListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="retro_desktop" hidden tabindex="0" aria-label="Retro Desktop setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/<wbr>retro_desktop_ui.dart'</span>;
+        footer: ComicButton.filled(
+          onPressed: () =&gt;
+              showComicSnackBar(
+                context,
+                <span class="hljs-string">'Added'</span>,
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="cyberdeck" hidden tabindex="0" aria-label="Cyberpunk setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:cyberdeck_ui/<wbr>cyberdeck_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> RetroDesktopApp(
-    home: RetroDesktopScaffold(
-      appBar: RetroDesktopAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: RetroDesktopListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="sketch" hidden tabindex="0" aria-label="Sketch setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/<wbr>sketch_ui.dart'</span>;
+  <span class="hljs-keyword">const</span> CyberdeckApp(home: BooksPage()),
+);
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> SketchApp(
-    home: SketchScreen(
-      topBar: SketchAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: SketchListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="streamline" hidden tabindex="0" aria-label="Streamline setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:streamline_ui/<wbr>streamline_ui.dart'</span>;
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
 
-<span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> StreamlineApp(
-    home: Column(
-      children: [
-        StreamlineAppBar(
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      CyberdeckScreen(
+        topBar: <span class="hljs-keyword">const</span> CyberdeckAppBar(
           title: Text(<span class="hljs-string">'Books'</span>),
         ),
-        StreamlineListTile(
+        body: <span class="hljs-keyword">const</span> CyberdeckListTile(
           title: Text(<span class="hljs-string">'Middlemarch'</span>),
         ),
-      ],
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="studio" hidden tabindex="0" aria-label="Studio setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/<wbr>studio_ui.dart'</span>;
+        footer: CyberdeckButton.primary(
+          onPressed: () =&gt;
+              showCyberdeckToast(
+                context,
+                <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+              ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="hologram" hidden tabindex="0" aria-label="Hologram setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:hologram_ui/<wbr>hologram_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> StudioApp(
-    home: StudioScreen(
-      topBar: StudioAppBar(
-        title: Text(<span class="hljs-string">'Books'</span>),
-      ),
-      body: StudioListGroup(
+  <span class="hljs-keyword">const</span> HologramApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
         children: [
-          StudioListTile(
+          <span class="hljs-keyword">const</span> HologramAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> HologramListRow(
             title: Text(<span class="hljs-string">'Middlemarch'</span>),
           ),
+          HologramButton.primary(
+            onPressed: () =&gt;
+                showHologramToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
         ],
-      ),
-    ),
-  ),
-);</code></pre><pre class="setup" data-setup="terminal" hidden tabindex="0" aria-label="Terminal setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/<wbr>terminal_ui.dart'</span>;
+      );
+}</code></pre><pre class="setup" data-setup="keycap" hidden tabindex="0" aria-label="Keycap setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:keycap_ui/<wbr>keycap_ui.dart'</span>;
 
 <span class="hljs-keyword">void</span> main() =&gt; runApp(
-  <span class="hljs-keyword">const</span> TermApp(
-    home: TermScreen(
-      title: Text(<span class="hljs-string">'Books'</span>),
-      body: TermListTile(
-        title: Text(<span class="hljs-string">'Middlemarch'</span>),
-      ),
-    ),
-  ),
-);</code></pre><p><a data-start-readme href="https://pub.dev/packages/minimal_ui">Minimal on pub.dev</a> · <a data-start-page href="looks/minimal/">Minimal components</a></p></section>
+  <span class="hljs-keyword">const</span> KeycapApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      KeycapScreen(
+        topBar: <span class="hljs-keyword">const</span> KeycapAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> KeycapListGroup(
+          children: [
+            KeycapListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
+        ),
+        footer: KeycapButton.accent(
+          onPressed: () =&gt; showKeycapToast(
+            context,
+            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+          ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="pixel_art" hidden tabindex="0" aria-label="Pixel setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:pixel_art_ui/<wbr>pixel_art_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> PixelApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> PixelAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> PixelListTile(
+            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+          ),
+          PixelButton.primary(
+            onPressed: () =&gt; showPixelToast(
+              context,
+              <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+            ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="polariscope" hidden tabindex="0" aria-label="Polariscope setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:polariscope_ui/<wbr>polariscope_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> PolariscopeApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> PolariscopeAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> PolariscopeListTile(
+            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+          ),
+          PolariscopeButton.primary(
+            onPressed: () =&gt;
+                showPolariscopeToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="retro_desktop" hidden tabindex="0" aria-label="Retro Desktop setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:retro_desktop_ui/<wbr>retro_desktop_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> RetroDesktopApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      RetroDesktopScaffold(
+        appBar: <span class="hljs-keyword">const</span> RetroDesktopAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> RetroDesktopListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: RetroDesktopButton(
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          isDefaultAction: <span class="hljs-keyword">true</span>,
+          onPressed: () =&gt;
+              showRetroDesktopSnackBar(
+                context,
+                <span class="hljs-string">'Added'</span>,
+              ),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="sketch" hidden tabindex="0" aria-label="Sketch setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:sketch_ui/<wbr>sketch_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> SketchApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      SketchScreen(
+        topBar: <span class="hljs-keyword">const</span> SketchAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> SketchListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        footer: SketchButton.primary(
+          onPressed: () =&gt; showSketchToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
+          ),
+          child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="streamline" hidden tabindex="0" aria-label="Streamline setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:streamline_ui/<wbr>streamline_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StreamlineApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      Column(
+        spacing: <span class="hljs-number">16</span>,
+        children: [
+          <span class="hljs-keyword">const</span> StreamlineAppBar(
+            title: Text(<span class="hljs-string">'Books'</span>),
+          ),
+          <span class="hljs-keyword">const</span> StreamlineListTile(
+            title: Text(<span class="hljs-string">'Middlemarch'</span>),
+          ),
+          StreamlineButton.primary(
+            onPressed: () =&gt;
+                showStreamlineToast(
+                  context,
+                  <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Added'</span>),
+                ),
+            child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          ),
+        ],
+      );
+}</code></pre><pre class="setup" data-setup="studio" hidden tabindex="0" aria-label="Studio setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:studio_ui/<wbr>studio_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> StudioApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      StudioScreen(
+        topBar: <span class="hljs-keyword">const</span> StudioAppBar(
+          title: Text(<span class="hljs-string">'Books'</span>),
+        ),
+        body: <span class="hljs-keyword">const</span> StudioListGroup(
+          children: [
+            StudioListTile(
+              title: Text(<span class="hljs-string">'Middlemarch'</span>),
+            ),
+          ],
+        ),
+        footer: StudioButton.lit(
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+          onPressed: () =&gt; showStudioToast(
+            context,
+            <span class="hljs-string">'Added'</span>,
+          ),
+        ),
+      );
+}</code></pre><pre class="setup" data-setup="terminal" hidden tabindex="0" aria-label="Terminal setup"><code><span class="hljs-keyword">import</span> <span class="hljs-string">'package:terminal_ui/<wbr>terminal_ui.dart'</span>;
+
+<span class="hljs-keyword">void</span> main() =&gt; runApp(
+  <span class="hljs-keyword">const</span> TermApp(home: BooksPage()),
+);
+
+<span class="hljs-class"><span class="hljs-keyword">class</span> <span class="hljs-title">BooksPage</span> <span class="hljs-keyword">extends</span> <span class="hljs-title">StatelessWidget</span> </span>{
+  <span class="hljs-keyword">const</span> BooksPage({<span class="hljs-keyword">super</span>.key});
+
+  <span class="hljs-meta">@override</span>
+  Widget build(BuildContext context) =&gt;
+      TermScreen(
+        title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Books'</span>),
+        body: <span class="hljs-keyword">const</span> TermListTile(
+          title: Text(<span class="hljs-string">'Middlemarch'</span>),
+        ),
+        actions: [
+          TermButton.filled(
+            label: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Add a book'</span>),
+            onPressed: () =&gt; showTermToast(
+              context,
+              message: <span class="hljs-string">'Added'</span>,
+            ),
+          ),
+        ],
+      );
+}</code></pre><p><a data-start-readme href="https://pub.dev/packages/minimal_ui">Minimal on pub.dev</a> · <a data-start-page href="looks/minimal/">Minimal components</a></p></section>
             <section class="step" id="start-skill"><h2 data-step="4">Give its skill to a coding agent</h2><p>The package carries a skill for coding agents. With it an agent picks the right components, uses their real names and keeps to the design system.</p><div class="pub-add"><code>dart run skills@ get --skill <span>minimal-ui-screens</span></code><button type="button" class="copy">Copy</button></div></section>
           </div>
         </div>

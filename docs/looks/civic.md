@@ -30,21 +30,39 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:civic_ui/civic_ui.dart';
 
 void main() => runApp(
-  const CivicApp(
-    home: CivicScreen(
-      topBar: CivicTopBar(
-        title: Text('Books'),
-      ),
-      body: CivicListGroup(
-        children: [
-          CivicListRow(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const CivicApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CivicScaffold(
+        body: CivicPageBody(
+          title: const Text('Books'),
+          action: CivicButton(
+            onPressed: () =>
+                CivicToast.show(
+                  context,
+                  'Added',
+                ),
+            child: const Text('Add a book'),
+          ),
+          children: const [
+            CivicListGroup(
+              children: [
+                CivicListRow(
+                  title: Text(
+                    'Middlemarch',
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+}
 ```
 
 ## Build an app
@@ -135,6 +153,7 @@ To change more, copy a component's source into your app. What it is drawn with i
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `CivicLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<CivicLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The focused control is marked in yellow with a dark line, in light and dark mode.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.

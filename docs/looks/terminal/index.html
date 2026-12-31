@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/terminal" data-default-look="ant" data-fixed-look="terminal" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="looks/terminal" data-default-look="ant" data-fixed-look="terminal" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1362,7 +1362,8 @@ TermPalette _screen(
 </section>
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>
-<li>Most texts of the components come in 30 languages, and dates and numbers follow. The few that only Terminal has are in English, Arabic and German; extend <code>DefaultTermLocalizations</code> for another language. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. <code>RawWidgetsLocalizations</code> comes with the package.</li>
+<li>The components have their texts in 30 languages, and dates and numbers follow. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. <code>RawWidgetsLocalizations</code> comes with the package.</li>
+<li>To say one text in other words and keep all others in the user's language, extend <code>DefaultTermLocalizations</code> with its <code>forLocale</code> constructor. Load your class with a <code>LocalizationsDelegate&lt;TermLocalizations&gt;</code> in <code>localizationsDelegates</code>.</li>
 <li>Give every control without text a <code>semanticLabel</code>.</li>
 <li>The cursor shows the focus: a block over the control.</li>
 <li>Success, errors and warnings have a sign as well as a colour.</li>

@@ -1,6 +1,6 @@
 <section class="example" id="choose-delivery" data-example="choose-delivery">
   <div class="section-title"><h2>Choose a delivery method</h2><a class="permalink" href="#choose-delivery" aria-label="Link to Choose a delivery method">#</a></div>
-  <p>Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.</p>
+  <p>Choose Pickup or Courier. The line below names the one that is chosen.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -39,25 +39,18 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery method'</span>),
-            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-            RadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
-              groupValue: delivery,
-              onChanged: (value) =&gt; setState(() =&gt; delivery = value!),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
-                    LedgerRadio&lt;<span class="hljs-built_in">String</span>&gt;(value: name, label: Text(name)),
-                ],
-              ),
-            ),
-          ],
+        RadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+          groupValue: delivery,
+          onChanged: (value) =&gt; setState(() =&gt; delivery = value!),
+          child: LedgerFieldset(
+            labelText: <span class="hljs-string">'Delivery method'</span>,
+            children: [
+              <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
+                LedgerRadio&lt;<span class="hljs-built_in">String</span>&gt;(value: name, label: Text(name)),
+            ],
+          ),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),

@@ -33,18 +33,25 @@ class _ReadDeliveryNoteState extends State<ReadDeliveryNote> {
     open: open,
     onOpenChanged: (next) => setState(() => open = next),
     semanticLabel: 'Delivery note',
-    content: (context) => const Padding(
-      padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+    content: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          Text(
+          const Text(
             'Delivery note',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
-          Text('Leave the parcel at the side door.'),
+          const Text('Leave the parcel at the side door.'),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: GlassButton(
+              onPressed: () => setState(() => open = false),
+              child: const Text('Done'),
+            ),
+          ),
         ],
       ),
     ),

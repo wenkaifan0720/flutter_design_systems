@@ -14,7 +14,7 @@
   <script defer src="../../phone.js?v=aa4f31bd5a5d7"></script>
   <script defer src="../../gallery.js?v=b7d7d24dcaf95"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="looks/fluent2" data-default-look="ant" data-fixed-look="fluent2" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="looks/fluent2" data-default-look="ant" data-fixed-look="fluent2" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -1267,9 +1267,9 @@ const List&lt;Fluent2Palette&gt; fluent2Palettes = [
 <section class="look-facts look-words"><h2>Languages and accessibility</h2>
 <ul>
 <li>The components have their texts in 30 languages, and dates and numbers follow. Set <code>supportedLocales: RawWidgetsLocalizations<wbr>.supportedLocales</code>. Names on this page that begin with <code>Raw</code> are from ui_core and come with the package.</li>
+<li>To say one text in other words and keep all others in the user's language, extend <code>Fluent2LocalizationsEn</code> with its <code>forLocale</code> constructor. Load your class with a <code>LocalizationsDelegate&lt;Fluent2Localizations&gt;</code> in <code>localizationsDelegates</code>.</li>
 <li>Give every control without text a <code>semanticLabel</code>.</li>
 <li>A double ring shows the focus, on light and dark backgrounds.</li>
-<li>The few texts that only Fluent has are in English. Extend <code>Fluent2LocalizationsEn</code> for another language.</li>
 <li>The area that takes a tap is at least 40 by 40; <code>RawTapTargetScope</code> makes it larger.</li>
 </ul>
 <p>In a widget test that draws text, load the fonts first: <code>setUpAll(fluent2LoadFonts)</code>.</p>

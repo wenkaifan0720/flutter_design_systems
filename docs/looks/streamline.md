@@ -30,19 +30,34 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:streamline_ui/streamline_ui.dart';
 
 void main() => runApp(
-  const StreamlineApp(
-    home: Column(
-      children: [
-        StreamlineAppBar(
-          title: Text('Books'),
-        ),
-        StreamlineListTile(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const StreamlineApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const StreamlineAppBar(
+            title: Text('Books'),
+          ),
+          const StreamlineListTile(
+            title: Text('Middlemarch'),
+          ),
+          StreamlineButton.primary(
+            onPressed: () =>
+                showStreamlineToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -150,6 +165,7 @@ A browser pauses for a moment when it draws a new kind of gradient or shadow for
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A warm light around the control shows the focus.
 - A switch shows I and O as well as changing its colour.

@@ -80,6 +80,7 @@ void main() => runApp(
 - `canMove`: Whether a card may go to a place; null: anywhere.
 - `keyOf`: A card's key, unique on the board; null: the card itself.
 - `onActivate`: Called when a card is tapped, or Enter pressed on it; null: a tap does nothing.
+- `menuOf`: The rows of a card's menu; null, or a list with none: a held card is picked up at once.
 - `columnWidth`: How wide a column is where they don't all fit; null: 307 on a phone, 225 on an iPad and 200 with a Mac's sizes.
 - `padding`: The room round the columns, which scrolls with them.
 

@@ -67,17 +67,30 @@ A first app in [IBM Carbon](https://wenkaifan0720.github.io/flutter_design_syste
 import 'package:carbon_ui/carbon_ui.dart';
 
 void main() => runApp(
-  const CarbonApp(
-    home: CarbonScreen(
-      topBar: CarbonAppBar(
-        title: Text('Books'),
-      ),
-      body: CarbonListTile(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const CarbonApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      CarbonScreen(
+        topBar: const CarbonAppBar(
+          title: Text('Books'),
+        ),
+        body: const CarbonListTile(
+          title: Text('Middlemarch'),
+        ),
+        footer: CarbonButton.primary(
+          onPressed: () => showCarbonToast(
+            context,
+            'Added',
+          ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

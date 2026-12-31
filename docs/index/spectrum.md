@@ -67,19 +67,36 @@ A first app in [Adobe Spectrum](https://wenkaifan0720.github.io/flutter_design_s
 import 'package:spectrum_ui/spectrum_ui.dart';
 
 void main() => runApp(
-  const SpectrumApp(
-    home: Column(
-      children: [
-        SpectrumAppBar(
-          title: Text('Books'),
-        ),
-        SpectrumListTile(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const SpectrumApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const SpectrumAppBar(
+            title: Text('Books'),
+          ),
+          const SpectrumListTile(
+            title: Text('Middlemarch'),
+          ),
+          SpectrumButton(
+            variant: SpectrumButtonVariant
+                .accent,
+            onPressed: () =>
+                showSpectrumToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

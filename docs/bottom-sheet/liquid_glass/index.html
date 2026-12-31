@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="bottom-sheet" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="bottom-sheet" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -96,18 +96,25 @@
     open: open,
     onOpenChanged: (next) =&gt; setState(() =&gt; open = next),
     semanticLabel: <span class="hljs-string">'Delivery note'</span>,
-    content: (context) =&gt; <span class="hljs-keyword">const</span> Padding(
-      padding: EdgeInsets.fromLTRB(<span class="hljs-number">20</span>, <span class="hljs-number">24</span>, <span class="hljs-number">20</span>, <span class="hljs-number">32</span>),
+    content: (context) =&gt; Padding(
+      padding: <span class="hljs-keyword">const</span> EdgeInsets.fromLTRB(<span class="hljs-number">20</span>, <span class="hljs-number">24</span>, <span class="hljs-number">20</span>, <span class="hljs-number">32</span>),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: <span class="hljs-number">8</span>,
         children: [
-          Text(
+          <span class="hljs-keyword">const</span> Text(
             <span class="hljs-string">'Delivery note'</span>,
             style: TextStyle(fontSize: <span class="hljs-number">17</span>, fontWeight: FontWeight.w600),
           ),
-          Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
+          <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Leave the parcel at the side door.'</span>),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: GlassButton(
+              onPressed: () =&gt; setState(() =&gt; open = <span class="hljs-keyword">false</span>),
+              child: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Done'</span>),
+            ),
+          ),
         ],
       ),
     ),

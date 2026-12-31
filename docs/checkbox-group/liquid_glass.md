@@ -42,9 +42,12 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 4,
         children: [
-          const Text(
-            'Send me alerts about',
-            style: TextStyle(fontWeight: FontWeight.w600),
+          // The group already announces its name.
+          const ExcludeSemantics(
+            child: Text(
+              'Send me alerts about',
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           GlassCheckbox(
             label: const Text('All alerts'),
@@ -52,20 +55,33 @@ class _ChooseAlertsState extends State<ChooseAlerts> {
             value: all ? true : (alerts.isEmpty ? false : null),
             onChanged: (_) => setState(() => alerts = all ? {} : {..._options}),
           ),
-          for (final option in _options)
-            Padding(
-              // Each box begins under the words of the one they belong to.
-              padding: EdgeInsetsDirectional.only(
-                start: GlassSizes.isDesktopOf(context) ? 21 : 30,
-              ),
-              child: GlassCheckbox(
-                label: Text(option),
-                value: alerts.contains(option),
-                onChanged: (on) => setState(
-                  () => on == true ? alerts.add(option) : alerts.remove(option),
-                ),
-              ),
+          Semantics(
+            container: true,
+            explicitChildNodes: true,
+            label: 'Send me alerts about',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                for (final option in _options)
+                  Padding(
+                    // Each box begins under the words of the one they belong to.
+                    padding: EdgeInsetsDirectional.only(
+                      start: GlassSizes.isDesktopOf(context) ? 21 : 30,
+                    ),
+                    child: GlassCheckbox(
+                      label: Text(option),
+                      value: alerts.contains(option),
+                      onChanged: (on) => setState(
+                        () => on == true
+                            ? alerts.add(option)
+                            : alerts.remove(option),
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
           const SizedBox(height: 8),
           Text(
             alerts.isEmpty

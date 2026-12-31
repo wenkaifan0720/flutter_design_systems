@@ -67,21 +67,35 @@ A first app in [Appliance](https://wenkaifan0720.github.io/flutter_design_system
 import 'package:appliance_ui/appliance_ui.dart';
 
 void main() => runApp(
-  const ApplianceApp(
-    home: ApplianceScreen(
-      topBar: ApplianceAppBar(
-        title: Text('Books'),
-      ),
-      body: ApplianceListGroup(
-        children: [
-          ApplianceListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const ApplianceApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      ApplianceScreen(
+        topBar: const ApplianceAppBar(
+          title: Text('Books'),
+        ),
+        body: const ApplianceListGroup(
+          children: [
+            ApplianceListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: ApplianceButton.filled(
+          onPressed: () =>
+              showApplianceToast(
+                context,
+                'Added',
+              ),
+          child: const Text('Add a book'),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

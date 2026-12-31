@@ -89,7 +89,7 @@ void main() => runApp(
 
 - `sections`: Its places, in sections.
 - `value`: The place chosen; none when null.
-- `onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
+- `onChanged`: Called with the place a finger, a click or a key chooses, also for every arrow; nothing can be chosen when null.
 - `title`: Its title, in the middle of its head.
 - `actions`: Buttons at the end of the head of the sidebar.
 - `semanticLabel`: What a screen reader calls the list of places.

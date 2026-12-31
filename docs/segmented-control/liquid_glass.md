@@ -63,6 +63,7 @@ void main() => runApp(
 - `trackColor`: The colour of the track.
 - `semanticLabel`: The name for a screen reader.
 - `tabs`: Whether it changes what the page shows, such as its sections, rather than set a value.
+- `disabledChildren`: The keys of the `children` nobody can choose now.
 
 API: [GlassSegmentedControl](https://pub.dev/documentation/liquid_glass_design_ui/latest/liquid_glass_design_ui/GlassSegmentedControl-class.html)
 

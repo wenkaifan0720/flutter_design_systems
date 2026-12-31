@@ -67,17 +67,33 @@ A first app in [Fluent](https://wenkaifan0720.github.io/flutter_design_systems/d
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
 void main() => runApp(
-  const Fluent2App(
-    home: Fluent2Scaffold(
-      topBar: Fluent2AppBar(
-        title: Text('Books'),
-      ),
-      body: Fluent2ListItem(
-        title: Text('Middlemarch'),
-      ),
-    ),
-  ),
+  const Fluent2App(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => Fluent2Scaffold(
+    topBar: const Fluent2AppBar(
+      title: Text('Books'),
+    ),
+    body: const Fluent2ListItem(
+      title: Text('Middlemarch'),
+    ),
+    footer: Fluent2Button(
+      appearance:
+          Fluent2ButtonAppearance.primary,
+      onPressed: () => showFluent2Toast(
+        context,
+        'Added',
+      ),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 ## 4. Give its skill to a coding agent

@@ -39,6 +39,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
               for (final name in ['Email', 'Post'])
                 TermListTile(
                   title: Text(name),
+                  selected: channel == name,
                   onTap: () => setState(() => channel = name),
                 ),
             ],

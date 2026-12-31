@@ -45,10 +45,12 @@
             children: [
               CyberdeckListTile(
                 title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Email'</span>),
+                selected: channel == <span class="hljs-string">'Email'</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Email'</span>),
               ),
               CyberdeckListTile(
                 title: <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Post'</span>),
+                selected: channel == <span class="hljs-string">'Post'</span>,
                 showRule: <span class="hljs-keyword">false</span>,
                 onTap: () =&gt; setState(() =&gt; channel = <span class="hljs-string">'Post'</span>),
               ),

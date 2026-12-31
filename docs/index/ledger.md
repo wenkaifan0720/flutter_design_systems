@@ -69,20 +69,35 @@ import 'package:ledger_ui/ledger_ui.dart';
 void main() => runApp(
   const LedgerApp(
     currency: 'USD',
-    home: LedgerScreen(
-      topBar: LedgerTopBar(
-        title: Text('Books'),
-      ),
-      body: LedgerRows(
-        children: [
-          LedgerRow(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
+    home: BooksPage(),
   ),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      LedgerScreen(
+        topBar: const LedgerTopBar(
+          title: Text('Books'),
+        ),
+        body: const LedgerRows(
+          children: [
+            LedgerRow(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: LedgerButton.filled(
+          const Text('Add a book'),
+          onPressed: () => LedgerToast.show(
+            context,
+            'Added',
+          ),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

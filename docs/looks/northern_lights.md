@@ -30,21 +30,38 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
 void main() => runApp(
-  const AuroraApp(
-    home: Column(
-      children: [
-        AuroraAppBar(title: Text('Books')),
-        AuroraListGroup(
-          children: [
-            AuroraListTile(
-              title: Text('Middlemarch'),
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
+  const AuroraApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const AuroraAppBar(
+            title: Text('Books'),
+          ),
+          const AuroraListGroup(
+            children: [
+              AuroraListTile(
+                title: Text('Middlemarch'),
+              ),
+            ],
+          ),
+          AuroraButton.primary(
+            onPressed: () =>
+                showAuroraToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -134,6 +151,7 @@ With a mouse the light comes to the edge that you point at, and on a touch scree
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. `RawWidgetsLocalizations` comes with the package.
+- To say one text in other words and keep all others in the user's language, extend `DefaultRawWidgetsLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<RawWidgetsLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - A line of light on the edge shows the focus.
 - With Reduce Motion the light doesn't move.

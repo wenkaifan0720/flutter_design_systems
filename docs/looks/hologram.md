@@ -30,19 +30,34 @@ If your app has no folder for your agent yet, add `--agent` with its name: `clau
 import 'package:hologram_ui/hologram_ui.dart';
 
 void main() => runApp(
-  const HologramApp(
-    home: Column(
-      children: [
-        HologramAppBar(
-          title: Text('Books'),
-        ),
-        HologramListRow(
-          title: Text('Middlemarch'),
-        ),
-      ],
-    ),
-  ),
+  const HologramApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(
+        spacing: 16,
+        children: [
+          const HologramAppBar(
+            title: Text('Books'),
+          ),
+          const HologramListRow(
+            title: Text('Middlemarch'),
+          ),
+          HologramButton.primary(
+            onPressed: () =>
+                showHologramToast(
+                  context,
+                  const Text('Added'),
+                ),
+            child: const Text('Add a book'),
+          ),
+        ],
+      );
+}
 ```
 
 ## Build an app
@@ -126,6 +141,7 @@ _flutter.loader.load({
 ## Languages and accessibility
 
 - The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names on this page that begin with `Raw` are from ui_core and come with the package.
+- To say one text in other words and keep all others in the user's language, extend `HologramLocalizations` with its `forLocale` constructor. Load your class with a `LocalizationsDelegate<HologramLocalizations>` in `localizationsDelegates`.
 - Give every control without text a `semanticLabel`.
 - The focused control shines brighter.
 - Reduce Motion stops all movement.

@@ -67,21 +67,34 @@ A first app in [Studio](https://wenkaifan0720.github.io/flutter_design_systems/d
 import 'package:studio_ui/studio_ui.dart';
 
 void main() => runApp(
-  const StudioApp(
-    home: StudioScreen(
-      topBar: StudioAppBar(
-        title: Text('Books'),
-      ),
-      body: StudioListGroup(
-        children: [
-          StudioListTile(
-            title: Text('Middlemarch'),
-          ),
-        ],
-      ),
-    ),
-  ),
+  const StudioApp(home: BooksPage()),
 );
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) =>
+      StudioScreen(
+        topBar: const StudioAppBar(
+          title: Text('Books'),
+        ),
+        body: const StudioListGroup(
+          children: [
+            StudioListTile(
+              title: Text('Middlemarch'),
+            ),
+          ],
+        ),
+        footer: StudioButton.lit(
+          const Text('Add a book'),
+          onPressed: () => showStudioToast(
+            context,
+            'Added',
+          ),
+        ),
+      );
+}
 ```
 
 ## 4. Give its skill to a coding agent

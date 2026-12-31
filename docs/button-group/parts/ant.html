@@ -1,6 +1,6 @@
 <section class="example" id="adjust-zoom" data-example="adjust-zoom">
   <div class="section-title"><h2>Adjust zoom</h2><a class="permalink" href="#adjust-zoom" aria-label="Link to Adjust zoom">#</a></div>
-  <p>Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.</p>
+  <p>Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.</p>
 
   <p class="keyboard-note">It can also join a select, a text field and the button that sends them.</p>
   <div class="workbench">
@@ -38,19 +38,24 @@
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
     children: [
-      AntCompact(
-        children: [
-          AntButton.icon(
-            icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.zoomOutOutlined),
-            semanticLabel: <span class="hljs-string">'Zoom out'</span>,
-            onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
-          ),
-          AntButton.icon(
-            icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.zoomInOutlined),
-            semanticLabel: <span class="hljs-string">'Zoom in'</span>,
-            onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
-          ),
-        ],
+      Semantics(
+        container: <span class="hljs-keyword">true</span>,
+        explicitChildNodes: <span class="hljs-keyword">true</span>,
+        label: <span class="hljs-string">'Zoom'</span>,
+        child: AntCompact(
+          children: [
+            AntButton.icon(
+              icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.zoomOutOutlined),
+              semanticLabel: <span class="hljs-string">'Zoom out'</span>,
+              onPressed: zoom &gt; <span class="hljs-number">10</span> ? () =&gt; setState(() =&gt; zoom -= <span class="hljs-number">10</span>) : <span class="hljs-keyword">null</span>,
+            ),
+            AntButton.icon(
+              icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.zoomInOutlined),
+              semanticLabel: <span class="hljs-string">'Zoom in'</span>,
+              onPressed: () =&gt; setState(() =&gt; zoom += <span class="hljs-number">10</span>),
+            ),
+          ],
+        ),
       ),
       <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
       Text(<span class="hljs-string">'Zoom: <span class="hljs-subst">$zoom</span>%'</span>),

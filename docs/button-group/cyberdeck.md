@@ -33,6 +33,7 @@ class _AdjustZoomState extends State<AdjustZoom> {
     mainAxisSize: MainAxisSize.min,
     children: [
       CyberdeckButtonGroup(
+        semanticLabel: 'Zoom',
         children: [
           CyberdeckIconButton(
             icon: const Icon(LucideIcons.minus),

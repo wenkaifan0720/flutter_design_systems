@@ -13,7 +13,7 @@
   <script defer src="../../adjust.js?v=dbed349097072"></script>
   <script defer src="../../site.js?v=a17be297a0738"></script>
 </head>
-<body tabindex="-1" data-root="../../" data-page="radio-group" data-default-look="ant" data-fixed-look="" data-build="2589d604504c">
+<body tabindex="-1" data-root="../../" data-page="radio-group" data-default-look="ant" data-fixed-look="" data-build="e8dec45d7380">
   <a class="skip" href="#main">Skip to content</a>
   <button class="skip reader-mode" type="button" aria-pressed="false">Screen reader mode</button>
   <header class="mast">
@@ -56,7 +56,7 @@
       <div id="look-error" hidden><p role="status"></p><button type="button">Try again</button></div>
       <div id="specimens" data-look="clay" data-own><section class="example" id="choose-delivery" data-example="choose-delivery">
   <div class="section-title"><h2>Choose a delivery method</h2><a class="permalink" href="#choose-delivery" aria-label="Link to Choose a delivery method">#</a></div>
-  <p>Choose Pickup or Courier. Only one delivery method is current, and the confirmation repeats it.</p>
+  <p>Choose Pickup or Courier. The line below names the one that is chosen.</p>
 
   <p class="keyboard-note" hidden></p>
   <div class="workbench">
@@ -95,36 +95,17 @@
     constraints: <span class="hljs-keyword">const</span> BoxConstraints(maxWidth: <span class="hljs-number">360</span>),
     child: Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            <span class="hljs-keyword">const</span> Text(<span class="hljs-string">'Delivery method'</span>),
-            <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
-            RadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
-              groupValue: delivery,
-              onChanged: (value) =&gt; setState(() =&gt; delivery = value!),
-              child: RawRadioGroupTraversal&lt;<span class="hljs-built_in">String</span>&gt;(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>])
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: <span class="hljs-number">8</span>,
-                        children: [
-                          ClayRadio&lt;<span class="hljs-built_in">String</span>&gt;(value: name, semanticLabel: name),
-                          <span class="hljs-comment">// The radio already announces this visible label.</span>
-                          ExcludeSemantics(child: Text(name)),
-                        ],
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        <span class="hljs-comment">// The group already announces its name.</span>
+        <span class="hljs-keyword">const</span> ExcludeSemantics(child: Text(<span class="hljs-string">'Delivery method'</span>)),
+        <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
+        ClayRadioGroup&lt;<span class="hljs-built_in">String</span>&gt;(
+          semanticLabel: <span class="hljs-string">'Delivery method'</span>,
+          options: <span class="hljs-keyword">const</span> [<span class="hljs-string">'Pickup'</span>, <span class="hljs-string">'Courier'</span>],
+          groupValue: delivery,
+          labelOf: (name) =&gt; name,
+          onChanged: (value) =&gt; setState(() =&gt; delivery = value),
         ),
         <span class="hljs-keyword">const</span> SizedBox(height: <span class="hljs-number">12</span>),
         Text(<span class="hljs-string">'Delivery: <span class="hljs-subst">$delivery</span>'</span>),

@@ -46,6 +46,8 @@
               <span class="hljs-keyword">for</span> (<span class="hljs-keyword">final</span> name <span class="hljs-keyword">in</span> [<span class="hljs-string">'Email'</span>, <span class="hljs-string">'Post'</span>])
                 CarbonListTile(
                   title: Text(name),
+                  selected: channel == name,
+                  showChevron: <span class="hljs-keyword">false</span>,
                   onTap: () =&gt; setState(() =&gt; channel = name),
                 ),
             ],

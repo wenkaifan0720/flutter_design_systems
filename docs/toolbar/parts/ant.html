@@ -36,6 +36,24 @@
   <span class="hljs-built_in">bool</span> italic = <span class="hljs-keyword">false</span>;
   <span class="hljs-built_in">bool</span> underline = <span class="hljs-keyword">false</span>;
 
+  <span class="hljs-comment">// A screen reader says "selected" for a letter that is on.</span>
+  Widget _letter(
+    AntIconData icon,
+    <span class="hljs-built_in">String</span> name, {
+    required <span class="hljs-built_in">bool</span> <span class="hljs-keyword">on</span>,
+    required VoidCallback onPressed,
+  }) =&gt; MergeSemantics(
+    child: Semantics(
+      selected: <span class="hljs-keyword">on</span>,
+      child: AntButton.icon(
+        type: <span class="hljs-keyword">on</span> ? AntButtonType.primary : AntButtonType.text,
+        icon: AntIcon(icon),
+        semanticLabel: name,
+        onPressed: onPressed,
+      ),
+    ),
+  );
+
   <span class="hljs-meta">@override</span>
   Widget build(BuildContext context) =&gt; Column(
     mainAxisSize: MainAxisSize.min,
@@ -44,22 +62,22 @@
       AntToolbar(
         semanticLabel: <span class="hljs-string">'Text formatting'</span>,
         children: [
-          AntButton.icon(
-            type: bold ? AntButtonType.primary : AntButtonType.text,
-            icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.boldOutlined),
-            semanticLabel: <span class="hljs-string">'Bold'</span>,
+          _letter(
+            AntIcons.boldOutlined,
+            <span class="hljs-string">'Bold'</span>,
+            <span class="hljs-keyword">on</span>: bold,
             onPressed: () =&gt; setState(() =&gt; bold = !bold),
           ),
-          AntButton.icon(
-            type: italic ? AntButtonType.primary : AntButtonType.text,
-            icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.italicOutlined),
-            semanticLabel: <span class="hljs-string">'Italic'</span>,
+          _letter(
+            AntIcons.italicOutlined,
+            <span class="hljs-string">'Italic'</span>,
+            <span class="hljs-keyword">on</span>: italic,
             onPressed: () =&gt; setState(() =&gt; italic = !italic),
           ),
-          AntButton.icon(
-            type: underline ? AntButtonType.primary : AntButtonType.text,
-            icon: <span class="hljs-keyword">const</span> AntIcon(AntIcons.underlineOutlined),
-            semanticLabel: <span class="hljs-string">'Underline'</span>,
+          _letter(
+            AntIcons.underlineOutlined,
+            <span class="hljs-string">'Underline'</span>,
+            <span class="hljs-keyword">on</span>: underline,
             onPressed: () =&gt; setState(() =&gt; underline = !underline),
           ),
           <span class="hljs-keyword">const</span> AntToolbarDivider(),
