@@ -352,6 +352,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(_host.selection[0], 4);
     });
+
+    testWidgets('a tap beside the words of a row turns to it', (tester) async {
+      await tester.pumpWidget(harness(const _Host()));
+      await tester.pumpAndSettle();
+      final wheel = tester.getRect(find.byType(ListWheelScrollView).first);
+      final row = tester.getRect(find.text('April'));
+      expect(row.left, greaterThan(wheel.left + 20));
+      await tester.tapAt(Offset(wheel.left + 8, row.center.dy));
+      await tester.pumpAndSettle();
+      expect(_host.selection[0], 3);
+    });
   });
 
   testWidgets('a looping column wraps, and goes the short way round', (

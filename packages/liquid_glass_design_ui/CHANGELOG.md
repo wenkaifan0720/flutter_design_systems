@@ -80,6 +80,8 @@
   place as the menu folded back.
 - **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
   before. It was nowhere.
+- **A tap beside the words of a row turns a wheel to it**, as on an iPhone: in a `GlassPicker`, a `GlassDateWheel` and a wheel of times. Only the
+  words took the tap.
 
 ## 1.2.0
 

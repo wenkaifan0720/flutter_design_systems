@@ -88,6 +88,8 @@
   open. Before, the item moved all the same as it was let go.
 - In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
   went to the button first.
+- A tap beside the words of a row in a `RawPicker` turns the wheel to that row, as in iOS. Only the words took it, which on a
+  wheel of numbers is little.
 
 ## 3.23.0
 
