@@ -21,6 +21,7 @@ import 'package:ui_core_test/hint.dart';
 import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
 import 'package:ui_core_test/message_in_view.dart';
+import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
@@ -1235,6 +1236,34 @@ void _rowMoves() {
   );
 }
 
+/// The month_swipe library's example.
+void _monthSwipe() {
+  testMonthSwipe(
+    app: (home) => PlannerApp(home: home),
+    calendar: () =>
+        PlannerCalendar(value: DateTime(2026, 5, 6), onChanged: (_) {}),
+  );
+}
+
+/// A calendar.
+class PlannerCalendar extends StatelessWidget {
+  /// A calendar.
+  const PlannerCalendar({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
+
+  /// The selected day.
+  final DateTime value;
+
+  /// Called with the day the user selects.
+  final ValueChanged<DateTime> onChanged;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// The toolbar_keys library's example.
 void _toolbarKeys() {
   testToolbarKeys(
@@ -1874,6 +1903,7 @@ void main() {
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
     expect(_rowMoves, isNotNull);
+    expect(_monthSwipe, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_evenGaps, isNotNull);
     expect(_wholeNumbers, isNotNull);

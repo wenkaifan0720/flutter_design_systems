@@ -2,6 +2,8 @@
 
 ### Added
 
+- `month_swipe.dart` with `testMonthSwipe` checks that a finger's throw turns the month of a calendar, in both text
+  directions, and that a short pull or a mouse doesn't. It needs ui_core 3.24.0.
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
   an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
   purpose.

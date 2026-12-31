@@ -2,6 +2,10 @@
 
 ### Added
 
+- A finger turns the month of a `RawCalendarDatePicker` by pulling its days to the side: the next month comes in beside
+  the finger. A throw turns it, or a pull past the middle, and a shorter one comes back. The selected day stays. In right
+  to left it goes the other way, and with Reduce Motion the month changes at once. A mouse pulls nothing, and in a list
+  that scrolls sideways the list takes the pull. `swipeToTurn: false` turns it off.
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
