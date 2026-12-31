@@ -26,6 +26,8 @@
   theme's. They had no effect.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A finger hits the cross of a tag in a `LacquerTagInput` over 40 x 40 px, or 40 x 38 in one of several lines. It was 36
+  x 36.
 
 ## 5.11.0
 

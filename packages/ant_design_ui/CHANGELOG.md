@@ -22,6 +22,8 @@
   page.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- On a phone a finger hits the cross of a tag in an `AntMultiSelect` over 40 x 24 px, and a mouse hits it over 24 x 24.
+  It was 18 x 18.
 
 ## 1.3.0
 

@@ -226,11 +226,13 @@ class _SpectrumTagInputState<T extends Object>
             isHigh: false,
             onSubmitted: (_) => field.submit(),
           ),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _tag(
+              context,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           optionBuilder: (context, option, states) => SpectrumMenuRow(
             label: Text(widget.displayStringForOption(option)),

@@ -232,6 +232,8 @@ class _ChosenState extends State<_Chosen> {
     };
     return RawTapTargetPadding(
       minSize: civicTapTarget(context, RawStyleOf(widget.styles, const {})),
+      // The tag's own node says its words and removes it.
+      mergeSemantics: false,
       child: MouseRegion(
         cursor: enabled ? SystemMouseCursors.click : MouseCursor.defer,
         onEnter: (_) => setState(() => _hovered = true),

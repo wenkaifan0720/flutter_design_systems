@@ -21,6 +21,7 @@
   on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A screen reader finds the action that removes a tag in a `CivicMultiSelect` together with the tag's name.
 
 ## 5.10.0
 
