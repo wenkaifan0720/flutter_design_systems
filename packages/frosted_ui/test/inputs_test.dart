@@ -196,7 +196,8 @@ void main() {
       _node(t, 'Clear'),
       isSemantics(isLink: true, isEnabled: true, hasTapAction: true),
     );
-    // The 28 round stands 6 into the pill's inset, 10 from its end.
+    // The 28 round stands 6 into the pill's inset, 8 from its end, as above and
+    // below it.
     final pill = t.getRect(find.byType(FrostedSearchField));
     // The link itself spans the touch target; the round is drawn inside it.
     final clear = t.getRect(
@@ -210,7 +211,7 @@ void main() {
           .first,
     );
     expect(clear.width, 28);
-    expect(pill.right - clear.right, closeTo(10, 1));
+    expect(pill.right - clear.right, closeTo(8, 1));
     await t.tap(find.byKey(key));
     await t.pump();
     expect(cleared, 1);
