@@ -22,11 +22,13 @@ class _ChooseChannelState extends State<ChooseChannel> {
               StudioListTile(
                 title: Text('Email'),
                 selected: channel == 'Email',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Email'),
               ),
               StudioListTile(
                 title: Text('Post'),
                 selected: channel == 'Post',
+                showChevron: false,
                 onTap: () => setState(() => channel = 'Post'),
               ),
             ],

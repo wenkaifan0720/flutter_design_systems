@@ -23,6 +23,7 @@ class _ChooseChannelState extends State<ChooseChannel> {
                 SketchListTile(
                   title: Text(name),
                   selected: channel == name,
+                  showChevron: false,
                   onTap: () => setState(() => channel = name),
                 ),
             ],

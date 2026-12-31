@@ -6,6 +6,7 @@
     "leading",
     "trailing",
     "onTap",
-    "selected"
+    "selected",
+    "focusNode"
   ]
 }

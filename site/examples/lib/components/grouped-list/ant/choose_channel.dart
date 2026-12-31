@@ -25,11 +25,13 @@ class _ChooseChannelState extends State<ChooseChannel> {
               AntListItem(
                 title: const Text('Email'),
                 isSelected: channel == 'Email',
+                arrow: false,
                 onPressed: () => setState(() => channel = 'Email'),
               ),
               AntListItem(
                 title: const Text('Post'),
                 isSelected: channel == 'Post',
+                arrow: false,
                 onPressed: () => setState(() => channel = 'Post'),
               ),
             ],

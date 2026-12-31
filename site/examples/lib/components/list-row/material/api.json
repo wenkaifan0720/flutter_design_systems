@@ -7,5 +7,8 @@
     "trailing": "A widget after the text.",
     "onTap": "Called on a tap; null leaves the row inert.",
     "selected": "Whether the row is marked as chosen."
+  },
+  "without": {
+    "read-beside": "Each row of Material’s list is a Tab stop of its own, and the arrow keys don’t choose one."
   }
 }
