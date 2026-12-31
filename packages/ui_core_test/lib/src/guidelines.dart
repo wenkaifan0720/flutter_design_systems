@@ -164,8 +164,8 @@ const AccessibilityGuideline checkableRoleGuideline = DesignCheckGuideline(
 );
 
 /// A screen reader reaches each control in a field and reads the label once
-/// ([DesignFieldSemanticsCheck]). It checks only fields built with a
-/// `RawInputDecorator`.
+/// ([DesignFieldSemanticsCheck]). It checks fields built with a
+/// `RawInputDecorator`, and date and time fields.
 const AccessibilityGuideline fieldSemanticsGuideline = DesignCheckGuideline(
   description:
       "Each control inside a field has a node of its own that takes a tap, "
