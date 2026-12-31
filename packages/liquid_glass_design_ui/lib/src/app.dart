@@ -2008,7 +2008,6 @@ class _ScreenCorners extends CustomClipper<RRect> {
       old.radii != radii || old.screen != screen;
 }
 
-// A drag that starts only where the page may go.
 // Knows a finger that was taken away from one that was lifted.
 mixin _Losable on OneSequenceGestureRecognizer {
   bool lost = false;
@@ -2020,6 +2019,7 @@ mixin _Losable on OneSequenceGestureRecognizer {
   }
 }
 
+// A drag that starts only where the page may go.
 class _BackSwipe extends HorizontalDragGestureRecognizer with _Losable {
   _BackSwipe(this._allowed, {super.supportedDevices, super.debugOwner});
 

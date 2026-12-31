@@ -367,6 +367,65 @@ void main() {
       expect(scroll.offset, greaterThan(60));
     });
 
+    testWidgets(
+      'a finger in a field that has the keyboard, and one on a handle, keep it',
+      (t) async {
+        final words = TextEditingController(text: 'Heather grows on the moor');
+        addTearDown(words.dispose);
+        await push(
+          t,
+          (context) => ListView(
+            children: [
+              const SizedBox(height: 200),
+              GlassTextField(controller: words),
+              const SizedBox(height: 900),
+            ],
+          ),
+        );
+        await t.pumpAndSettle();
+        final field = find.byType(GlassTextField), box = t.getRect(field);
+        final text = t.state<EditableTextState>(find.byType(EditableText));
+        Offset letter(int at) {
+          final it = text.renderEditable;
+          return it.localToGlobal(
+            it.getLocalRectForCaret(TextPosition(offset: at)).center,
+          );
+        }
+
+        await t.tapAt(letter(1));
+        await t.pumpAndSettle();
+        words.selection = const TextSelection.collapsed(offset: 3);
+        await t.pump(const Duration(seconds: 1));
+        // From the caret on, which goes along.
+        await pull(t, letter(3), letter(15).dx - letter(3).dx);
+        expect(words.selection.isCollapsed, isTrue);
+        expect(words.selection.baseOffset, closeTo(15, 1));
+        expect(find.text('First'), findsNothing);
+        // From elsewhere in it.
+        await pull(t, letter(2), box.width * .6);
+        expect(find.text('First'), findsNothing);
+        // The handle at the end of a marked word.
+        words.selection = const TextSelection.collapsed(offset: 0);
+        await t.pump(const Duration(seconds: 1));
+        await t.tapAt(letter(2));
+        await t.pump(const Duration(milliseconds: 60));
+        await t.tapAt(letter(2));
+        await t.pumpAndSettle();
+        expect(words.selection.textInside(words.text), 'Heather');
+        final ends = text.renderEditable.getEndpointsForSelection(
+          words.selection,
+        );
+        final handle =
+            text.renderEditable.localToGlobal(ends.last.point) +
+            const Offset(0, 4);
+        await pull(t, handle, letter(16).dx - letter(7).dx);
+        expect(words.selection.start, 0);
+        expect(words.selection.end, greaterThan(12));
+        expect(find.text('First'), findsNothing);
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.iOS),
+    );
+
     testWidgets('right to left it goes the other way', (t) async {
       await push(t, list, way: TextDirection.rtl);
       await t.pumpAndSettle();
