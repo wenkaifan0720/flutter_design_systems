@@ -32,6 +32,11 @@
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus.
+- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 - `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
   frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
@@ -69,6 +74,11 @@
 
 ### Fixed
 
+- **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
+  `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
+  or an iPad they moved it as a finger that drags it does.
+- With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
+  there, and the page went against the fingers.
 - A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
   screen, but the reader never found it.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
@@ -79,6 +89,7 @@
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
   the focus. Nothing had it, and Tab began at the top of the page. This also works for a `PopupRoute` of your own.
+- In a `RawDataTable` a range chosen with Shift can be made smaller again. Rows that were in it once stayed selected.
 - In a `RawTextField` with one line, Up goes to the start of the text and Down to its end, also in text that is centred,
   at the end or right to left. There a debug build threw an error.
 - In a `RawOtpField` Up, Down, Page Up and Page Down do nothing. A debug build threw an error.

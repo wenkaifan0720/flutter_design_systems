@@ -401,7 +401,7 @@ void main() {
   );
 
   testWidgets(
-    'in a split view\'s sidebar Enter chooses the place the keyboard is on',
+    'in a split view\'s sidebar an arrow chooses the next place, and Enter the one the keyboard is on',
     (t) async {
       final chosen = <int>[];
       await pad(
@@ -432,8 +432,9 @@ void main() {
       await t.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await t.pump();
       expect(focused(), 'Tasks');
-      await t.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(chosen, [1]);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(chosen, [1, 1]);
     },
   );
 
