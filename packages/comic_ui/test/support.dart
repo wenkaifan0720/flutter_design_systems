@@ -55,37 +55,33 @@ Widget comicApp(
   );
 }
 
-/// Pumps [child] in a page-like column at each width, mode and direction, and fails on any overflow or exception.
-/// Every run takes a small phone by day left to right and a desk by night right to left, so each width, mode and
-/// direction is met; the sweep the other six.
+/// Pumps [child] in a page-like column at each width and direction, and fails on any overflow or exception: a small
+/// phone by day and a desk by night, as a mode changes no layout. Every run takes the phone left to right and the desk
+/// right to left; the sweep the other two.
 void check(String name, Widget Function() child) {
-  for (final width in const [320.0, 1440.0]) {
-    for (final dark in const [false, true]) {
-      for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
-        final everyday =
-            (width, dark, dir) == (320.0, false, TextDirection.ltr) ||
-            (width, dark, dir) == (1440.0, true, TextDirection.rtl);
-        testWidgets('$name @$width ${dark ? 'dark' : 'light'} ${dir.name}', (
-          tester,
-        ) async {
-          tester.view.physicalSize = Size(width, 1200);
-          tester.view.devicePixelRatio = 1;
-          addTearDown(tester.view.reset);
-          await tester.pumpWidget(
-            comicApp(
-              SingleChildScrollView(
-                child: Center(
-                  child: SizedBox(width: width - 40, child: child()),
-                ),
+  for (final (width, dark) in const [(320.0, false), (1440.0, true)]) {
+    for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
+      final everyday = dark == (dir == TextDirection.rtl);
+      testWidgets('$name @$width ${dark ? 'dark' : 'light'} ${dir.name}', (
+        tester,
+      ) async {
+        tester.view.physicalSize = Size(width, 1200);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await tester.pumpWidget(
+          comicApp(
+            SingleChildScrollView(
+              child: Center(
+                child: SizedBox(width: width - 40, child: child()),
               ),
-              dark: dark,
-              direction: dir,
             ),
-          );
-          await tester.pump();
-          expect(tester.takeException(), isNull);
-        }, tags: sweepUnless(everyday));
-      }
+            dark: dark,
+            direction: dir,
+          ),
+        );
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }, tags: sweepUnless(everyday));
     }
   }
 }
