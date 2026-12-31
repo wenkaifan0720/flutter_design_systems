@@ -30,6 +30,19 @@ void main() {
     translated: {'_ClayLocalizationsShared'},
   );
 
+  testOneTextChanged<ClayLocalizations>(
+    source: 'lib/src/clay/localizations.dart',
+    english: {'ClayLocalizations'},
+    translated: {'_ClayLocalizationsShared'},
+    app: _AppTexts.new,
+    of: ClayLocalizations.of,
+    texts: {
+      'chooseFilesLabel': (t) => t.chooseFilesLabel,
+      'newActionLabel': (t) => t.newActionLabel,
+      'newCount': (t) => t.newCount(3),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.newActionLabel, 'Erstellen');
@@ -37,4 +50,12 @@ void main() {
     words = await _in(tester, const Locale('en'));
     expect(words.newActionLabel, 'New');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends ClayLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get chooseFilesLabel => 'Browse';
 }

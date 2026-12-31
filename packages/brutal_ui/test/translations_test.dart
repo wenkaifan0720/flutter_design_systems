@@ -30,6 +30,19 @@ void main() {
     translated: {'_BrutalLocalizationsShared'},
   );
 
+  testOneTextChanged<BrutalLocalizations>(
+    source: 'lib/src/brutal/localizations.dart',
+    english: {'BrutalLocalizations'},
+    translated: {'_BrutalLocalizationsShared'},
+    app: _AppTexts.new,
+    of: BrutalLocalizations.of,
+    texts: {
+      'chooseFileLabel': (t) => t.chooseFileLabel,
+      'newActionTooltip': (t) => t.newActionTooltip,
+      'rowCount': (t) => t.rowCount(3),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.rowCount(1), '1 Zeile');
@@ -39,4 +52,12 @@ void main() {
     expect(words.rowCount(3), '3 rows');
     expect(words.newActionTooltip, 'New');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends BrutalLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get chooseFileLabel => 'Browse';
 }

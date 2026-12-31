@@ -320,8 +320,6 @@ class LedgerBack extends StatelessWidget {
         };
     final close = _close;
     final words = RawWidgetsLocalizations.of(context);
-    // "Back to Home" is Ledger's words; with none of the app's, another
-    // language says ui_core's Back.
     final spoken = close
         ? words.closeButtonLabel
         : ledgerTextOf(where) == null

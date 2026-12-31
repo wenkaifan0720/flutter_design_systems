@@ -6,6 +6,10 @@
   so does a quick push. A tap turns it as before.
 - `PixelFrames` has `heldAt`, for something under a finger: it shows the step for that place.
 - `PixelListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Pixel in other words and keep all others in the user's language. Extend
+  `PixelLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 

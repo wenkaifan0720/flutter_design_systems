@@ -17,43 +17,18 @@ export 'package:ui_core/ui_core.dart'
 /// The texts of the components that ui_core's [RawWidgetsLocalizations] doesn't
 /// have, in each of its languages.
 ///
-/// To change them, or for another language, give the texts to the constructor,
-/// and load them with a `LocalizationsDelegate<ExpressiveLocalizations>` of
-/// your own.
+/// To change some of them and keep the others in the user's language, extend
+/// this class with [ExpressiveLocalizations.forLocale]. Load your class with a
+/// `LocalizationsDelegate<ExpressiveLocalizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// import 'package:flutter/foundation.dart';
-/// import 'package:flutter/widgets.dart';
-/// import 'package:material_expressive_ui/material_expressive_ui.dart';
-///
-/// class FrenchWords extends DefaultRawWidgetsLocalizations {
-///   const FrenchWords();
+/// class AppTexts extends ExpressiveLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
 ///
 ///   @override
-///   String get cancelButtonLabel => 'Annuler';
+///   String get tryAgain => 'Once more';
 /// }
-///
-/// class French<T> extends LocalizationsDelegate<T> {
-///   const French(this.words);
-///
-///   final T words;
-///
-///   @override
-///   bool isSupported(Locale locale) => locale.languageCode == 'fr';
-///
-///   @override
-///   Future<T> load(Locale locale) => SynchronousFuture(words);
-///
-///   @override
-///   bool shouldReload(French<T> old) => false;
-/// }
-///
-/// const frenchDelegates = <LocalizationsDelegate<dynamic>>[
-///   French<RawWidgetsLocalizations>(FrenchWords()),
-///   French<ExpressiveLocalizations>(
-///     ExpressiveLocalizations(selectDate: 'Choisir une date'),
-///   ),
-/// ];
 /// ```
 @immutable
 class ExpressiveLocalizations {
@@ -138,6 +113,25 @@ class ExpressiveLocalizations {
   }) : _shared = const DefaultRawWidgetsLocalizations(),
        _time = null,
        _material = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  ExpressiveLocalizations.forLocale(Locale locale)
+    : this._inLanguage(
+        RawWidgetsLocalizations.forLocale(locale),
+        RawTranslations.forLocale(locale, expressiveTexts),
+      );
+
+  ExpressiveLocalizations._inLanguage(
+    RawWidgetsLocalizations words,
+    RawTranslations texts,
+  ) : this._bound(
+        english,
+        words,
+        words,
+        _MaterialWords(words, texts: texts, english: texts.isEnglish),
+        texts.isEnglish,
+      );
 
   /// The texts of [own], with those of the app's language where [own] is in
   /// English.
@@ -234,12 +228,7 @@ class ExpressiveLocalizations {
                max,
              ),
        ),
-       rate = _MaterialWords.pick(
-         material,
-         own.rate,
-         (l) =>
-             (index, max) => l.ratingValueLabel(index.toDouble(), max),
-       ),
+       rate = _MaterialWords.pick(material, own.rate, (l) => l.rateLabel),
        codeInput = material == null
            ? own.codeInput
            : ((length) => material.texts.text(
@@ -545,12 +534,14 @@ class ExpressiveLocalizations {
             ?.strings ??
         loaded ??
         english;
+    // Made for a language with [ExpressiveLocalizations.forLocale].
+    if (own._material != null) return own;
     final time = !identical(own, english)
         ? null
         : installed ??
               (loaded == null
                   ? null
-                  : _inLanguage(Localizations.localeOf(context)));
+                  : _wordsFor(Localizations.localeOf(context)));
     // Over [english], the pickers' words Material says too, in the app's
     // language as its RawWidgetsLocalizations say them under Material's
     // names, as Material's own pickers read them.
@@ -583,7 +574,7 @@ class ExpressiveLocalizations {
   }
 
   /// The shared texts for a [locale].
-  static RawWidgetsLocalizations _inLanguage(Locale locale) =>
+  static RawWidgetsLocalizations _wordsFor(Locale locale) =>
       _languages.putIfAbsent(
         locale.toLanguageTag(),
         () => RawWidgetsLocalizations.forLocale(locale),

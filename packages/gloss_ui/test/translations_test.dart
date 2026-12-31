@@ -30,10 +30,27 @@ void main() {
     translated: {'_GlossLocalizationsShared'},
   );
 
+  testOneTextChanged<GlossLocalizations>(
+    source: 'lib/src/gloss/localizations.dart',
+    english: {'GlossLocalizations'},
+    translated: {'_GlossLocalizationsShared'},
+    app: _AppTexts.new,
+    of: GlossLocalizations.of,
+    texts: {'chooseFilesLabel': (t) => t.chooseFilesLabel},
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.chooseFilesLabel, 'Dateien auswählen');
     words = await _in(tester, const Locale('en'));
     expect(words.chooseFilesLabel, 'Choose files');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends GlossLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get chooseFilesLabel => 'Browse';
 }

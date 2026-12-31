@@ -6,18 +6,43 @@ import 'components/week-strip/week_strip.dart' show LedgerDayMark;
 import 'internal/texts.dart';
 
 /// The texts that Ledger's components show when you give none, such as
-/// "Pending".
+/// "Pending". They are in the 30 languages of [RawWidgetsLocalizations], which
+/// has the common ones such as Cancel and Close.
 ///
-/// They are in the 30 languages of [RawWidgetsLocalizations], which has the
-/// common ones such as Cancel and Close. For another text or another language,
-/// extend this class and give your class to [delegateOf].
+/// To change some of them and keep the others in the user's language, extend
+/// this class with [LedgerLocalizations.forLocale]. Load your class with a
+/// `LocalizationsDelegate<LedgerLocalizations>` in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// MaterialApp(localizationsDelegates: [LedgerLocalizations.delegateOf(germanWords, isSupported: (l) => l.languageCode == 'de'), RawWidgetsLocalizations.delegate], home: const HomePage())
+/// class AppTexts extends LedgerLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get composerHint => 'Ask about your money';
+/// }
 /// ```
 class LedgerLocalizations {
   /// The English texts.
-  const LedgerLocalizations();
+  const LedgerLocalizations() : _translated = null;
+
+  /// The texts in the language of [locale], for a subclass that changes some of
+  /// them.
+  LedgerLocalizations.forLocale(Locale locale)
+    : _translated = _translation(locale);
+
+  // The texts in another language; null in English.
+  final LedgerLocalizations? _translated;
+
+  // The texts for [locale], or null if they are in English.
+  static LedgerLocalizations? _translation(Locale locale) {
+    final own = RawTranslations.forLocale(locale, ledgerTexts);
+    if (own.isEnglish) return null;
+    return _LedgerLocalizationsShared(
+      RawWidgetsLocalizations.forLocale(locale),
+      own,
+    );
+  }
 
   /// The texts at [context].
   ///
@@ -55,19 +80,19 @@ class LedgerLocalizations {
   String get savedAfter => 'Saved after';
 
   /// The hint of an empty [LedgerComposer].
-  String get composerHint => 'Write a message';
+  String get composerHint => _translated?.composerHint ?? 'Write a message';
 
   /// The send button of a [LedgerComposer].
-  String get send => 'Send';
+  String get send => _translated?.send ?? 'Send';
 
   /// The attach button of a [LedgerComposer].
-  String get attach => 'Attach';
+  String get attach => _translated?.attach ?? 'Attach';
 
   /// The stop button of a [LedgerComposer].
-  String get stop => 'Stop';
+  String get stop => _translated?.stop ?? 'Stop';
 
   /// The voice message button of a [LedgerComposer].
-  String get voiceMessage => 'Voice message';
+  String get voiceMessage => _translated?.voiceMessage ?? 'Voice message';
 
   /// The text "Card number".
   @Deprecated('No component of Ledger shows it.')
@@ -86,31 +111,36 @@ class LedgerLocalizations {
   String get nameOnCard => 'Name on card';
 
   /// The name of a [LedgerNetWorthChart] for a screen reader.
-  String get netWorthChart => 'Net worth by month';
+  String get netWorthChart =>
+      _translated?.netWorthChart ?? 'Net worth by month';
 
   /// The name of a [LedgerCumulativeChart] for a screen reader.
-  String get cumulativeChart => 'Spent through the month against the budget';
+  String get cumulativeChart =>
+      _translated?.cumulativeChart ??
+      'Spent through the month against the budget';
 
   /// The name of a [LedgerDayBars] for a screen reader.
-  String get dayBars => 'Spent per day';
+  String get dayBars => _translated?.dayBars ?? 'Spent per day';
 
   /// The name of a [LedgerMonthLine] for a screen reader.
-  String get monthLine => 'Balance through the month';
+  String get monthLine => _translated?.monthLine ?? 'Balance through the month';
 
   /// The name of a [LedgerMonthBars] for a screen reader.
-  String get monthBars => 'By month';
+  String get monthBars => _translated?.monthBars ?? 'By month';
 
   /// The name of a [LedgerStepTotal] for a screen reader.
-  String get stepTotal => 'Bills summed as they fall due';
+  String get stepTotal =>
+      _translated?.stepTotal ?? 'Bills summed as they fall due';
 
   /// The name of a [LedgerGoalChart] for a screen reader.
-  String get goalChart => 'Saved over time against the target';
+  String get goalChart =>
+      _translated?.goalChart ?? 'Saved over time against the target';
 
   /// The name of a [LedgerGauge] for a screen reader.
-  String get spent => 'Spent';
+  String get spent => _translated?.spent ?? 'Spent';
 
   /// The name of a [LedgerStackBar] for a screen reader.
-  String get allocation => 'Allocation';
+  String get allocation => _translated?.allocation ?? 'Allocation';
 
   /// The text "Budget".
   @Deprecated('No component of Ledger shows it.')
@@ -121,122 +151,131 @@ class LedgerLocalizations {
   String get saved => 'Saved';
 
   /// The tag of an unread [LedgerNoteRow].
-  String get unread => 'New';
+  String get unread => _translated?.unread ?? 'New';
 
   /// The title of a [LedgerSuggestion].
-  String get suggested => 'Suggested';
+  String get suggested => _translated?.suggested ?? 'Suggested';
 
   /// The button of a [LedgerSuggestion].
-  String get use => 'Use';
+  String get use => _translated?.use ?? 'Use';
 
   /// A [LedgerSuggestion] for a screen reader, such as "Use the suggested $40".
   String suggestionLabel(String action, String title, String figure) =>
+      _translated?.suggestionLabel(action, title, figure) ??
       '$action the ${title.toLowerCase()} $figure';
 
   /// The name of a [LedgerIconPicker] for a screen reader.
-  String get icon => 'Icon';
+  String get icon => _translated?.icon ?? 'Icon';
 
   /// The name of a [LedgerWays] for a screen reader.
-  String get waysToMoveMoney => 'Ways to move money';
+  String get waysToMoveMoney =>
+      _translated?.waysToMoveMoney ?? 'Ways to move money';
 
   /// What a [LedgerActionBar] says while it is busy.
-  String get working => 'Working…';
+  String get working => _translated?.working ?? 'Working…';
 
   /// What a [LedgerTransactionRow] says before the payment is booked.
-  String get pending => 'Pending';
+  String get pending => _translated?.pending ?? 'Pending';
 
   /// The hint of a [LedgerFileUpload].
-  String get attachHint => 'Attach a photo or a PDF';
+  String get attachHint => _translated?.attachHint ?? 'Attach a photo or a PDF';
 
   /// The label of a date field.
-  String get date => 'Date';
+  String get date => _translated?.date ?? 'Date';
 
   /// The name of a [LedgerWeekStrip] for a screen reader.
-  String get thisWeek => 'This week';
+  String get thisWeek => _translated?.thisWeek ?? 'This week';
 
   /// The hint of a [LedgerCommandPalette].
-  String get commandHint => 'Type a command or search';
+  String get commandHint =>
+      _translated?.commandHint ?? 'Type a command or search';
 
   /// The filter button of a [LedgerSearchEntry].
-  String get filters => 'Filters';
+  String get filters => _translated?.filters ?? 'Filters';
 
   /// The name of the avatar that opens the profile and the settings.
-  String get profileAndSettings => 'Profile and settings';
+  String get profileAndSettings =>
+      _translated?.profileAndSettings ?? 'Profile and settings';
 
   /// The name of a [LedgerPagination] or [LedgerPageDots] for a screen reader.
-  String get pages => 'Pages';
+  String get pages => _translated?.pages ?? 'Pages';
 
   /// The name of a [LedgerBreadcrumb] for a screen reader.
-  String get breadcrumb => 'Breadcrumb';
+  String get breadcrumb => _translated?.breadcrumb ?? 'Breadcrumb';
 
   /// The name of the menu that chooses a page of a table.
-  String get choosePage => 'Choose the page';
+  String get choosePage => _translated?.choosePage ?? 'Choose the page';
 
   /// What a screen reader offers in place of pulling down to refresh.
-  String get fetchAgain => 'Fetch again';
+  String get fetchAgain => _translated?.fetchAgain ?? 'Fetch again';
 
   /// What is shown while a pull to refresh is loading.
-  String get fetching => 'Fetching';
+  String get fetching => _translated?.fetching ?? 'Fetching';
 
   /// What a screen reader says when a pull to refresh is done.
-  String get fetched => 'Fetched';
+  String get fetched => _translated?.fetched ?? 'Fetched';
 
   /// What is shown while the page is pulled down.
-  String get pullToFetch => 'Pull to fetch';
+  String get pullToFetch => _translated?.pullToFetch ?? 'Pull to fetch';
 
   /// What is shown once letting go would refresh the page.
-  String get letGoToFetch => 'Let go to fetch';
+  String get letGoToFetch => _translated?.letGoToFetch ?? 'Let go to fetch';
 
   /// The button of a dialog that only informs.
-  String get gotIt => 'Got it';
+  String get gotIt => _translated?.gotIt ?? 'Got it';
 
   /// What a select shows before something is chosen.
-  String get chooseOne => 'Choose one';
+  String get chooseOne => _translated?.chooseOne ?? 'Choose one';
 
   /// What a screen reader adds to the last page of a [LedgerBreadcrumb].
-  String get currentPage => 'Current page';
+  String get currentPage => _translated?.currentPage ?? 'Current page';
 
   /// The minus button of the [LedgerStepper] called [label].
-  String lower(String label) => 'Lower $label';
+  String lower(String label) => _translated?.lower(label) ?? 'Lower $label';
 
   /// The plus button of the [LedgerStepper] called [label].
-  String raise(String label) => 'Raise $label';
+  String raise(String label) => _translated?.raise(label) ?? 'Raise $label';
 
   /// The label of the first day of a range.
-  String get rangeFrom => 'From';
+  String get rangeFrom => _translated?.rangeFrom ?? 'From';
 
   /// The label of the last day of a range.
-  String get rangeTo => 'To';
+  String get rangeTo => _translated?.rangeTo ?? 'To';
 
   /// How many [nights] a range of days has.
-  String nightsLabel(int nights) => '${_digits(nights)} nights';
+  String nightsLabel(int nights) =>
+      _translated?.nightsLabel(nights) ?? '${_digits(nights)} nights';
 
   /// A [day] of a [LedgerWeekStrip] for a screen reader, such as "Monday kept".
-  String dayMarkLabel(String day, LedgerDayMark mark) => switch (mark) {
-    LedgerDayMark.kept => '$day kept',
-    LedgerDayMark.missed => '$day missed',
-    LedgerDayMark.today => '$day today, still to do',
-    LedgerDayMark.upcoming => '$day to come',
-  };
+  String dayMarkLabel(String day, LedgerDayMark mark) =>
+      _translated?.dayMarkLabel(day, mark) ??
+      switch (mark) {
+        LedgerDayMark.kept => '$day kept',
+        LedgerDayMark.missed => '$day missed',
+        LedgerDayMark.today => '$day today, still to do',
+        LedgerDayMark.upcoming => '$day to come',
+      };
 
   /// What a screen reader says of a finished entry of a [LedgerTimeline].
-  String get timelineDone => 'done';
+  String get timelineDone => _translated?.timelineDone ?? 'done';
 
   /// What a screen reader says of the current entry of a [LedgerTimeline].
-  String get timelineUnderWay => 'under way';
+  String get timelineUnderWay => _translated?.timelineUnderWay ?? 'under way';
 
   /// What a screen reader says of a coming entry of a [LedgerTimeline].
-  String get timelineToCome => 'to come';
+  String get timelineToCome => _translated?.timelineToCome ?? 'to come';
 
   /// The name of the back button that leads to [place].
-  String backTo(String place) => 'Back to $place';
+  String backTo(String place) => _translated?.backTo(place) ?? 'Back to $place';
 
   /// The name of the button for [page] in a [LedgerPagination].
-  String pageLabel(int page, int count) => 'Page ${_digits(page)}';
+  String pageLabel(int page, int count) =>
+      _translated?.pageLabel(page, count) ?? 'Page ${_digits(page)}';
 
   /// The [names] of a [LedgerAvatarStack] for a screen reader, and how many
   /// [more] there are.
   String avatarsLabel(List<String> names, int more) {
+    if (_translated case final words?) return words.avatarsLabel(names, more);
     if (more > 0) return '${names.join(', ')} and ${_digits(more)} more';
     return names.length == 1
         ? names.first
@@ -244,34 +283,41 @@ class LedgerLocalizations {
   }
 
   /// The name of the logo that leads to the first page, with the app's [name].
-  String homeLabel(String name) => '$name, home';
+  String homeLabel(String name) =>
+      _translated?.homeLabel(name) ?? '$name, home';
 
   /// What a screen reader adds to an unread [LedgerNoteRow].
-  String get unreadState => 'unread';
+  String get unreadState => _translated?.unreadState ?? 'unread';
 
   /// A badge's [count] for a screen reader.
-  String unreadCount(int count) => '${_digits(count)} unread';
+  String unreadCount(int count) =>
+      _translated?.unreadCount(count) ?? '${_digits(count)} unread';
 
   /// What a day adds up to, from an [amount] that is already text.
-  String netLabel(String amount) => 'Net $amount';
+  String netLabel(String amount) =>
+      _translated?.netLabel(amount) ?? 'Net $amount';
 
   /// The button that removes the file called [name].
-  String removeFile(String name) => 'Remove $name';
+  String removeFile(String name) =>
+      _translated?.removeFile(name) ?? 'Remove $name';
 
   /// A [LedgerBell] with [unread] new notifications, for a screen reader.
   String notificationsLabel(int unread) =>
+      _translated?.notificationsLabel(unread) ??
       'Notifications, ${_digits(unread)} unread';
 
   /// How many filters of a search are on.
-  String filtersInForce(int count) => '${_digits(count)} in force';
+  String filtersInForce(int count) =>
+      _translated?.filtersInForce(count) ?? '${_digits(count)} in force';
 
   /// The text below the sum in the middle of a [LedgerPieChart]; null shows
   /// none.
-  String? get pieTotal => 'Total';
+  String? get pieTotal => _translated != null ? _translated.pieTotal : 'Total';
 
   // A count in the reader's digits: English's here, the reader's in another
   // language.
   String _digits(int n) =>
+      _translated?._digits(n) ??
       const DefaultRawWidgetsLocalizations().formatDecimal(n);
 }
 
@@ -442,7 +488,7 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
   String get timelineToCome => _shared.upcomingStepLabel;
 
   @override
-  String backTo(String place) => _shared.backButtonTooltip;
+  String backTo(String place) => _shared.backToLabel(place);
 
   @override
   String pageLabel(int page, int count) => _shared.positionLabel(page, count);

@@ -9,7 +9,6 @@ import 'package:civic_ui/src/civic/parts/segment_well.dart'
     show CivicDateSegment;
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 /// An app's dates, day first.
 class _DayFirst extends DefaultRawWidgetsLocalizations {

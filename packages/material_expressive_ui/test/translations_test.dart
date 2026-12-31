@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/date_layout.dart';
 import 'package:material_expressive_ui/src/material_expressive/internal/texts.dart';
+import 'package:ui_core_test/no_english_left.dart';
 
 Future<ExpressiveLocalizations> _in(WidgetTester tester, Locale locale) async {
   late ExpressiveLocalizations words;
@@ -115,6 +116,18 @@ void main() {
     }
   });
 
+  testOneTextChanged<ExpressiveLocalizations>(
+    app: _AppTexts.new,
+    of: ExpressiveLocalizations.of,
+    texts: {
+      'tryAgain': (t) => t.tryAgain,
+      'back': (t) => t.back,
+      'cancel': (t) => t.cancel,
+      for (final name in _said(ExpressiveLocalizations.english).keys)
+        name: (t) => _said(t)[name]!,
+    },
+  );
+
   test('every language has every text of the package', () {
     expect(expressiveTexts, hasLength(29));
     final names = expressiveTexts['de']!.keys.toSet();
@@ -158,4 +171,12 @@ void main() {
       expect(own.spaced(digits), own.text(day), reason: '$locale');
     }
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends ExpressiveLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get tryAgain => 'Once more';
 }

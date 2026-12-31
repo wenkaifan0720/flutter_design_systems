@@ -6,6 +6,10 @@
   and so does a quick push. A tap turns it as before.
 - `ApplianceSpringValue` has `follows`, for something under a finger: it is at its value at once.
 - `ApplianceListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Appliance in other words and keep all others in the user's language. Extend
+  `ApplianceLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 

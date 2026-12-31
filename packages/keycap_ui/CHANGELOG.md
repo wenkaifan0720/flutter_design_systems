@@ -8,6 +8,10 @@
   go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `keycapSeriesInks` in `keycap_parts.dart` takes a `count`: the colours for so many series, no two of them alike.
 - `KeycapListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+- An app can say one text of Keycap in other words and keep all others in the user's language. Extend
+  `KeycapLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same with
+  `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs ui_core
+  3.24.0.
 
 ### Changed
 

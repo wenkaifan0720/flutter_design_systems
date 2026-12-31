@@ -1548,45 +1548,21 @@ class TripPage extends StatelessWidget {
   );
 }
 
-// ExpressiveLocalizations's: French words for a host's delegates (its file
-// is skipped above, its imports being the test's own).
-class FrenchWords extends DefaultRawWidgetsLocalizations {
-  const FrenchWords();
+// ExpressiveLocalizations's: an app's text, the others in the language of the
+// locale.
+class AppTexts extends ExpressiveLocalizations {
+  AppTexts(super.locale) : super.forLocale();
 
   @override
-  String get cancelButtonLabel => 'Annuler';
+  String get tryAgain => 'Once more';
 }
-
-class French<T> extends LocalizationsDelegate<T> {
-  const French(this.words);
-
-  final T words;
-
-  @override
-  bool isSupported(Locale locale) => locale.languageCode == 'fr';
-
-  @override
-  Future<T> load(Locale locale) => SynchronousFuture(words);
-
-  @override
-  bool shouldReload(French<T> old) => false;
-}
-
-const frenchDelegates = <LocalizationsDelegate<dynamic>>[
-  French<RawWidgetsLocalizations>(FrenchWords()),
-  French<ExpressiveLocalizations>(
-    ExpressiveLocalizations(selectDate: 'Choisir une date'),
-  ),
-];
 
 // Files whose examples are a library's head, not code to run: the parts
-// library's imports, and the French words above (written out without the
-// imports they open with). And the media slot the package carries as its own
+// library's imports. And the media slot the package carries as its own
 // copy of ui_core_host's (internal, in no library): its example is
 // ui_core_host's.
 const Set<String> _heads = {
   'material_expressive_parts.dart',
-  'strings.dart',
   'media_slot.dart',
 };
 
@@ -1606,24 +1582,11 @@ void main() {
     _disposers.clear();
   });
 
-  testWidgets('the French words load for French', (tester) async {
-    await tester.pumpWidget(
-      WidgetsApp(
-        color: const Color(0xFF000000),
-        pageRouteBuilder: expressivePages,
-        locale: const Locale('fr'),
-        supportedLocales: const [Locale('en'), Locale('fr')],
-        localizationsDelegates: frenchDelegates,
-        builder: (context, app) => ExpressiveHost(child: app!),
-        home: Builder(
-          builder: (context) =>
-              Text(RawWidgetsLocalizations.of(context).cancelButtonLabel),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    tester.takeException();
-    expect(find.text('Annuler'), findsOneWidget);
+  test("the texts' example keeps the others in the reader's language", () {
+    final texts = AppTexts(const Locale('de'));
+    expect(texts.tryAgain, 'Once more');
+    expect(texts.cancel, 'Abbrechen');
+    expect(texts.quantity, isNot(ExpressiveLocalizations.english.quantity));
   });
 
   testDocExamples(

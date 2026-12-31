@@ -6,7 +6,6 @@
 // ignore_for_file: avoid_relative_lib_imports — the example app's words and screens are what this test counts in; example/ is not a dependency of the package.
 import 'package:appliance_ui/appliance_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 
 import '../example/lib/everyday_screens.dart';
 import '../example/lib/kit_gallery/larder/words.dart';

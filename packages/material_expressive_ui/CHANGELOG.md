@@ -5,6 +5,10 @@
 - `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
 - A quick push turns an `ExpressiveSwitch`, also when it ends before the middle. In an `ExpressiveSwitchRow` a finger or
   a mouse can push the switch too, and `ExpressiveSwitch.mark` has `onChanged` for a row of your own.
+- An app can say one text of Material 3 Expressive in other words and keep all others in the user's language. Extend
+  `ExpressiveLocalizations` with its new `forLocale` constructor. For a text of ui_core, such as "Cancel", do the same
+  with `DefaultRawWidgetsLocalizations`, which comes with this package. Before, all others became English. It needs
+  ui_core 3.24.0.
 
 ### Changed
 
@@ -63,6 +67,8 @@
 - TalkBack says whether a button that opens something is open, and can open and close it.
 - A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
 - The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
+- In another language than English, a screen reader says what a star of a rating does, as "Mit 3 von 5 bewerten". It
+  said the same as for the rating, "3 von 5".
 
 ## 5.7.0
 

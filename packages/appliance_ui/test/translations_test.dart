@@ -32,6 +32,20 @@ void main() {
     texts: applianceTexts,
   );
 
+  testOneTextChanged<ApplianceLocalizations>(
+    source: 'lib/src/appliance/localizations.dart',
+    english: {'ApplianceLocalizations'},
+    translated: {'_ApplianceLocalizationsShared'},
+    app: _AppTexts.new,
+    of: ApplianceLocalizations.of,
+    texts: {
+      'chooseFileLabel': (t) => t.chooseFileLabel,
+      'passwordLabel': (t) => t.passwordLabel,
+      'totalLabel': (t) => t.totalLabel,
+      'stepLabel': (t) => t.stepLabel('Tassen', up: true),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.totalLabel, 'Gesamt');
@@ -41,4 +55,12 @@ void main() {
     expect(words.totalLabel, 'Total');
     expect(words.stepLabel('cups', up: false), 'Fewer cups');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends ApplianceLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get chooseFileLabel => 'Browse';
 }

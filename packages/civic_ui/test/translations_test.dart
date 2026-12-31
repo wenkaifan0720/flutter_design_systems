@@ -32,6 +32,19 @@ void main() {
     texts: civicTexts,
   );
 
+  testOneTextChanged<CivicLocalizations>(
+    source: 'lib/src/civic/localizations.dart',
+    english: {'CivicLocalizations'},
+    translated: {'_CivicLocalizationsShared'},
+    app: _AppTexts.new,
+    of: CivicLocalizations.of,
+    texts: {
+      'pictureMissingLabel': (t) => t.pictureMissingLabel,
+      'showAllSectionsLabel': (t) => t.showAllSectionsLabel,
+      'characterCount': (t) => t.characterCount(12, 200),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.showAllSectionsLabel, 'Alle Abschnitte anzeigen');
@@ -40,4 +53,12 @@ void main() {
     words = await _in(tester, const Locale('en'));
     expect(words.showAllSectionsLabel, 'Show all sections');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends CivicLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get pictureMissingLabel => 'No picture';
 }

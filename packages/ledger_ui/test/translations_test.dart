@@ -32,6 +32,20 @@ void main() {
     texts: ledgerTexts,
   );
 
+  testOneTextChanged<LedgerLocalizations>(
+    source: 'lib/src/ledger/localizations.dart',
+    english: {'LedgerLocalizations'},
+    translated: {'_LedgerLocalizationsShared'},
+    app: _AppTexts.new,
+    of: LedgerLocalizations.of,
+    texts: {
+      'composerHint': (t) => t.composerHint,
+      'pending': (t) => t.pending,
+      'lower': (t) => t.lower('Menge'),
+      'nightsLabel': (t) => t.nightsLabel(3),
+    },
+  );
+
   testWidgets('in German, and in English as before', (tester) async {
     var words = await _in(tester, const Locale('de'));
     expect(words.pending, 'Vorgemerkt');
@@ -42,4 +56,12 @@ void main() {
     expect(words.nightsLabel(1), '1 nights');
     expect(words.pending, 'Pending');
   });
+}
+
+/// An app's own words for one text.
+class _AppTexts extends LedgerLocalizations {
+  _AppTexts(super.locale) : super.forLocale();
+
+  @override
+  String get composerHint => 'Ask about your money';
 }
