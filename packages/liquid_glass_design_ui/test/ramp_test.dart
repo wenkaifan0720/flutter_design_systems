@@ -32,6 +32,18 @@ void main() {
   setUp(() => Ramp.own = true);
   tearDown(() => Ramp.own = own);
 
+  // First of all, as the shader stays for all the others.
+  testWidgets('ramp: a gradient sees to its shader by itself', (t) async {
+    const it = GlassLinearGradient(colors: [_black, _white]);
+    expect(it.createShader(Offset.zero & _size), _flutters);
+    await t.runAsync(() async {
+      for (var i = 0; i < 100 && !Ramp.ready; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    });
+    expect(it.createShader(Offset.zero & _size), isNot(_flutters));
+  });
+
   // What the parts have: a veil, a light, a switch's track, a chart's fill, and more colours than it takes.
   final some = <String, (List<Color>, List<double>?)>{
     'two colours': (const [Color(0xFF102040), Color(0xFFE0D0B0)], null),
@@ -159,6 +171,22 @@ void main() {
     });
   });
 
+  // No angle leads to the point it turns round. A graphics chip gives that the middle of the gradient, as Skia's own shader has it.
+  testWidgets('ramp: a sweep has a colour in its very middle', (t) async {
+    await t.runAsync(() async {
+      await Ramp.load();
+      final all = await _drawn(
+        Ramp.sweep(const Offset(80.5, 40.5), const [
+          Color(0xFFC00000),
+          Color(0xFF00C000),
+          Color(0xFF0000C0),
+        ]),
+      );
+      final i = (40 * _size.width.toInt() + 80) * 4;
+      expect(all.sublist(i, i + 4), [0, closeTo(192, 1), 0, 255]);
+    });
+  });
+
   // Every kind, drawn here and by Flutter, which take the same.
   final kinds = <String, List<_Make>>{
     'along a line': [
@@ -260,6 +288,11 @@ void main() {
       Ramp.sweep(a, many),
       Ramp.linear(a, a, two),
       Ramp.radial(a, 0, two),
+      for (final space in [ui.ColorSpace.displayP3, ui.ColorSpace.extendedSRGB])
+        Ramp.linear(a, b, [
+          _black,
+          Color.from(alpha: 1, red: .9, green: .5, blue: .2, colorSpace: space),
+        ]),
       for (final matrix in [leaning, flat])
         Ramp.linear(a, b, two, null, TileMode.clamp, matrix),
     ]) {

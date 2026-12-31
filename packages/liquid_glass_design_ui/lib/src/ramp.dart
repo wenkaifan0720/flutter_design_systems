@@ -15,8 +15,8 @@ import 'programs.dart';
 /// that reads none a hundredth, and a page has a dozen of them: one for each way a gradient is cut and edged. These work the dithering out, and
 /// one shader draws them all. Each takes what the constructor of [ui.Gradient] with the same name takes.
 ///
-/// Outside a browser, and until the shader has loaded, they are Flutter's own. So is one of more than 64 colours, one whose ends lie in one
-/// place, and one laid out in perspective.
+/// Outside a browser, and until the shader has loaded, they are Flutter's own. So is one of more than 64 colours, one with a colour of another
+/// space than sRGB, one whose ends lie in one place, and one laid out in perspective.
 abstract final class Ramp {
   static const _most = 64;
 
@@ -27,12 +27,17 @@ abstract final class Ramp {
   static Future<void>? _coming;
 
   /// Whether the shader is there.
+  @visibleForTesting
   static bool get ready => own && _program != null;
 
   /// Loads the shader, once.
   static Future<void> load() async {
     if (own) await (_coming ??= _load());
   }
+
+  // An app may have a gradient of these and no glass, which would have it loaded. Asked for once: each frame would ask again for one that fails.
+  // Not in a test's own time, which stops when the test ends.
+  static final _asked = Zone.root.run(load);
 
   static Future<void> _load() async {
     final asset = '${GlassPrograms.folder}/ramp.frag';
@@ -167,11 +172,16 @@ abstract final class Ramp {
     Float64List? matrix4, [
     (double, double, double) how = (0, 0, 0),
   ]) {
-    final program = own ? _program : null, many = colors.length;
-    if (program == null ||
-        many < 2 ||
+    if (!own) return null;
+    final program = _program, many = colors.length;
+    if (program == null) {
+      unawaited(_asked);
+      return null;
+    }
+    if (many < 2 ||
         many > _most ||
-        stops != null && stops.length != many) {
+        stops != null && stops.length != many ||
+        colors.any((c) => c.colorSpace != ui.ColorSpace.sRGB)) {
       return null;
     }
     final back = _back(matrix4);
@@ -273,8 +283,7 @@ class GlassLinearGradient extends LinearGradient {
   });
 
   @override
-  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) =>
-      Ramp.ready
+  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) => Ramp.own
       ? Ramp.linear(
           begin.resolve(textDirection).withinRect(rect),
           end.resolve(textDirection).withinRect(rect),
@@ -330,8 +339,7 @@ class GlassRadialGradient extends RadialGradient {
   });
 
   @override
-  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) =>
-      Ramp.ready
+  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) => Ramp.own
       ? Ramp.radial(
           center.resolve(textDirection).withinRect(rect),
           radius * rect.shortestSide,
@@ -389,8 +397,7 @@ class GlassSweepGradient extends SweepGradient {
   });
 
   @override
-  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) =>
-      Ramp.ready
+  ui.Shader createShader(Rect rect, {TextDirection? textDirection}) => Ramp.own
       ? Ramp.sweep(
           center.resolve(textDirection).withinRect(rect),
           colors,
