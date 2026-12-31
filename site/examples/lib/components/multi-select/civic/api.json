@@ -7,6 +7,5 @@
     "labelText",
     "helperText",
     "deleteLabel"
-  ],
-  "keyboardNote": "Type to narrow the answers; the arrow keys move through them and Enter adds one. Each chosen answer has its own remove button."
+  ]
 }

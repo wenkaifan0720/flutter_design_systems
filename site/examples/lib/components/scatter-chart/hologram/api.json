@@ -13,6 +13,5 @@
     "focusNode",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "With the chart focused, Left and Right walk a series' points (mirrored right to left), Up and Down move to the next series, Home and End go to the first and last point; Escape lets go."
+  ]
 }

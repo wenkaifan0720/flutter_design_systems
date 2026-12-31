@@ -718,29 +718,22 @@ class RawBackdropBlurLayer extends ContainerLayer {
       picture.dispose();
     }
     final alpha = (opacity.clamp(0.0, 1.0) * 255).round();
+    // The old layer isn't handed on: it may be one of another kind.
     engineLayer = switch (outline) {
-      final Rect r => builder.pushClipRect(
-        r,
-        oldLayer: engineLayer as ui.ClipRectEngineLayer?,
-      ),
+      final Rect r => builder.pushClipRect(r),
       final RRect r => builder.pushClipRRect(
         r,
         // The web's own dart:ui asks for it.
         // ignore: avoid_redundant_argument_values
         clipBehavior: Clip.antiAlias,
-        oldLayer: engineLayer as ui.ClipRRectEngineLayer?,
       ),
       final RSuperellipse r => builder.pushClipRSuperellipse(
         r,
         // The web's own dart:ui asks for it.
         // ignore: avoid_redundant_argument_values
         clipBehavior: Clip.antiAlias,
-        oldLayer: engineLayer as ui.ClipRSuperellipseEngineLayer?,
       ),
-      final Path p => builder.pushClipPath(
-        p,
-        oldLayer: engineLayer as ui.ClipPathEngineLayer?,
-      ),
+      final Path p => builder.pushClipPath(p),
       _ => throw ArgumentError.value(
         outline,
         'outline',

@@ -1,6 +1,6 @@
 {
   "widget": "GlassThumbnail",
-  "keyboardNote": "A tap takes the bars away and leaves the picture alone on black. `showGlassImageViewer` opens the viewer from a button of your own and takes your own buttons for its bar.",
+  "keyboardNote": "A tap hides the bars and leaves the picture alone on black. `showGlassImageViewer` opens the viewer from a button of your own and takes your own buttons for its bar.",
   "parameters": [
     "images",
     {

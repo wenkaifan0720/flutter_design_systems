@@ -1,6 +1,6 @@
 {
   "widget": "GlassTextField",
-  "keyboardNote": "As in an iOS form, a field lies plain in its section’s card, named by the header above it; help or a fault goes in the footer.",
+  "keyboardNote": "As in an iOS form, a field is a row in the card of its section and gets its name from the header above. Help and errors go in the footer.",
   "parameters": [
     "fieldStyle",
     "hintText",

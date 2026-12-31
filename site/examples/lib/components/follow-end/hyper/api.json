@@ -8,6 +8,5 @@
     "onFollowingChanged",
     "child",
     "style"
-  ],
-  "keyboardNote": "The button back to the newest row says how many new rows there are."
+  ]
 }

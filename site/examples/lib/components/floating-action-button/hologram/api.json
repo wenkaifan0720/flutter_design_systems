@@ -7,5 +7,5 @@
     "label",
     "style"
   ],
-  "keyboardNote": "`HologramScaffold.action` floats it at the bottom end on a phone and moves it to the head of the rail on wider windows."
+  "keyboardNote": "`HologramScaffold.action` puts it at the lower end on a phone, and at the top of the rail in a wider window."
 }

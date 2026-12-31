@@ -9,5 +9,5 @@
     "onDismiss",
     "fillStyle"
   ],
-  "keyboardNote": "A screen reader says a negative alert by itself when it appears."
+  "keyboardNote": "A screen reader reads a negative alert as soon as it appears."
 }

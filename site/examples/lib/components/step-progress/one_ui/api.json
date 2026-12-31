@@ -3,6 +3,5 @@
   "parameters": [
     "steps",
     "currentStep"
-  ],
-  "keyboardNote": "Finished steps have a check, and the current step has the accent."
+  ]
 }

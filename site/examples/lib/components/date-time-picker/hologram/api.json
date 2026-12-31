@@ -16,6 +16,5 @@
     "focusNode",
     "style",
     "calendarStyle"
-  ],
-  "keyboardNote": "Enter or Space opens it with the keys on the calendar's days; Tab goes on to the time, then Cancel and OK. Enter in the time field gives the day and the time together; Escape drops them and closes it."
+  ]
 }

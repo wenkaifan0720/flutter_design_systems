@@ -10,6 +10,5 @@
     "errorText",
     "onChanged",
     "keyboardType"
-  ],
-  "keyboardNote": "A press anywhere on the window, the nameplates too, puts the caret in the line."
+  ]
 }

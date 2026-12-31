@@ -4,6 +4,5 @@
     "context",
     "commands",
     "hintText"
-  ],
-  "keyboardNote": "The palette slides in on a raised plate; typing filters the commands, arrows move through them, and Enter runs one after the palette closes."
+  ]
 }

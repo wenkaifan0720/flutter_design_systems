@@ -861,16 +861,18 @@ class _WriteState extends State<_Write> {
 
 /// [child] under a label, with what is said beside it and what is wrong with it.
 class _Labelled extends StatelessWidget {
-  const _Labelled(this.label, this.child, {this.aside, this.error});
+  const _Labelled(this.label, this.child, {this.aside, this.error, this.role});
 
   final String label;
   final Widget child;
   final String? aside, error;
+  final SemanticsRole? role;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     explicitChildNodes: true,
+    role: role,
     label: label,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

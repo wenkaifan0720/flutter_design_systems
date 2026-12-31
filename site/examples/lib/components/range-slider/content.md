@@ -21,4 +21,4 @@ The bars show how many rooms there are at each price. Move either end: the bars 
 
 - **Keyboard and focus.** Each end is a Tab stop, and the arrow keys move it by a step.
 - **Screen readers.** Each end is read with a name and its value. Give the value words where a number says too little, such as "40 euros".
-- **Direction and type.** The lowest value stands at the reading start, on the right in right-to-left text.
+- **Direction and type.** The lowest value is at the reading start, on the right in right-to-left text.

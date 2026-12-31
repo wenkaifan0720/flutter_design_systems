@@ -1,11 +1,13 @@
 // Adjust in a browser, on the built site: a slider starts from its style's own value, reaches the running app in place, stands
-// in the address, and is there again after a reload and after another look.
+// in the address, and is there again after a reload and after another look. What a preset's page says it changes is what
+// Adjust shows on it.
 //
 //   npm --prefix site/tool install
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
 //   python3 site/tool/serve.py &
 //   node site/tool/adjust_page_test.mjs [--base http://127.0.0.1:8000/docs/] [--browser path/to/chrome]
 import {strict as assert} from 'node:assert';
+import fs from 'node:fs';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
 
@@ -281,6 +283,67 @@ await check('A preset’s page: what is changed goes along to Stint', 'presets/m
   await page.click('.adjust-reset');
   await page.waitForFunction(() => !/adjust=/.test(document.querySelector('a[data-stint]').href));
   assert.equal(adjusted(page), null);
+});
+
+await check('What a style alone has is said, and nothing is marked until a reader chooses', 'presets/appliance/toy/', {}, async page => {
+  const own = id => page.locator('#adjust .adjust-row:has([data-setting="' + id + '"]) .adjust-value').textContent();
+  const marked = page.locator('#adjust [data-setting="surface"] [aria-checked="true"]');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="surface"]'));
+  assert.equal(await own('surface'), 'Stippled');
+  assert.equal(await marked.count(), 0);
+  await page.click('#adjust [data-value="grain"]');
+  assert.equal(await marked.textContent(), 'Grain');
+  assert.equal(await own('surface'), '');
+  await page.waitForFunction(() => new URLSearchParams(location.search).get('adjust') === 'surface-grain');
+  await page.click('.adjust-reset');
+  assert.equal(await own('surface'), 'Stippled');
+  assert.equal(await marked.count(), 0);
+  // On a slider it lies between two stops, and an arrow leads to the next.
+  await page.goto(args.base + 'presets/gloss/grand_piano/');
+  await page.waitForFunction(() => document.querySelector('#adjust [data-setting="shine"]'));
+  for (const [key, to] of [['ArrowRight', 'Candy'], ['ArrowLeft', 'Glossy']]) {
+    assert.deepEqual([await words(page, 'shine'), await slider(page, 'shine').inputValue()], ['Lacquer', '2.5']);
+    await press(page, 'shine', key);
+    assert.equal(await words(page, 'shine'), to);
+    await page.click('.adjust-reset');
+  }
+});
+
+const presets = Object.entries(JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url))))
+  .flatMap(([look, {styles = {}}]) => Object.keys(styles).map(style => 'presets/' + look + '/' + style + '/'));
+await check('A preset’s page: what it changes is what Adjust shows', 'presets/', {}, async page => {
+  await page.route(/\/examples(-wasm)?\//, route => route.abort());
+  let rows = 0;
+  const wrong = [];
+  for (const preset of presets) {
+    await page.goto(args.base + preset);
+    if (!await page.locator('#adjust').count()) continue;
+    await page.waitForFunction(() => document.querySelector('#adjust [data-setting]'));
+    for (const mode of ['day', 'night']) {
+      const light = page.locator('.light-switch [data-value="' + mode + '"]');
+      if (await light.count()) await light.click();
+      const read = await page.evaluate(() => {
+        const said = new Map([...document.querySelectorAll('.preset-about dl > div')]
+          .map(row => [row.querySelector('dt').textContent.toLowerCase(), row.querySelector('dd').lastChild.textContent.trim()]));
+        return [...document.querySelectorAll('#adjust .adjust-row')].filter(row => !row.hidden).map(row => {
+          const name = row.querySelector('span').textContent;
+          const pressed = row.querySelector('.toggle')?.getAttribute('aria-pressed');
+          const shown = pressed ? (pressed === 'true' ? 'On' : 'Off') :
+            [row.querySelector('.adjust-value')?.textContent, row.querySelector('[aria-checked=true]')?.textContent].filter(Boolean).join(' and ');
+          return [name, said.get(name.toLowerCase()), shown];
+        }).filter(([, table]) => table !== undefined);
+      });
+      rows += read.length;
+      for (const [name, table, shown] of read) {
+        // What is so in dark mode alone, as a tube's glow, isn't compared in light mode.
+        const nightOnly = table.endsWith(' in dark mode');
+        if (nightOnly && mode === 'day') continue;
+        if (table.replace(/ in dark mode$/, '') !== shown) wrong.push(preset + ' ' + mode + ', ' + name + ': "' + table + '", under Adjust "' + shown + '"');
+      }
+    }
+  }
+  assert.deepEqual(wrong, []);
+  assert.ok(rows > 200, 'only ' + rows + ' rows to compare');
 });
 
 await browser.close();

@@ -7,7 +7,7 @@
     "semanticLabel",
     "child"
   ],
-  "keyboardNote": "Use `AntSpin` where nobody knows how long it takes, and `AntProgress.circle` where the share is known.",
+  "keyboardNote": "Use `AntSpin` when nobody knows how long it takes, and `AntProgress.circle` when the share is known.",
   "also": [
     {
       "widget": "AntProgress.circle",

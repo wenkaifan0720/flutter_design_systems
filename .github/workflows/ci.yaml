@@ -14,7 +14,7 @@ on:
   workflow_dispatch:
     inputs:
       packages:
-        description: "all, or packages separated by commas; site is the whole documentation and Stint"
+        description: "all, or names separated by commas; packages is every package, site the documentation and Stint"
         default: all
 
 permissions:
@@ -72,17 +72,17 @@ jobs:
       - name: Test
         working-directory: ${{ matrix.dir }}
         run: |
-          if [ -d test ]; then
-            flutter test --total-shards ${{ matrix.shards }} --shard-index ${{ matrix.shard }}
-          fi
+          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
+          [ -z "$tests" ] || flutter test $tests
       - name: Test the example
         # The example app's own tests (its gallery and screens); the package's suite above does not run them. The parts
         # of a package share them too.
         working-directory: ${{ matrix.dir }}
         run: |
-          if [ -d example/test ]; then
-            cd example && flutter test --total-shards ${{ matrix.shards }} --shard-index ${{ matrix.shard }}
-          fi
+          [ -d example/test ] || exit 0
+          cd example
+          tests="$(python3 "$GITHUB_WORKSPACE/tool/ci_pick.py" --tests test ${{ matrix.shard }} ${{ matrix.shards }})"
+          [ -z "$tests" ] || flutter test $tests
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
         if: matrix.shard == 0

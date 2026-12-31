@@ -4,6 +4,5 @@
     "menus",
     "semanticLabel",
     "style"
-  ],
-  "keyboardNote": "The bar is one tab stop: the arrow keys move along it and Down opens a menu; Escape or a choice closes it."
+  ]
 }
