@@ -92,12 +92,13 @@ final _stepper = <String, Finder Function()>{
 /// Parts that do something of their own where the app wires nothing: a small picture opens the viewer.
 const _neverOff = {'RetroDesktopThumbnail'};
 
-/// The widths of the 2x type and RTL check, each with the platform it runs on every day (four platforms, once each).
-final _everydayAt = <double, TargetPlatform>{
-  390.0: TargetPlatform.android,
-  768.0: TargetPlatform.iOS,
-  1024.0: TargetPlatform.windows,
-  1440.0: TargetPlatform.macOS,
+/// The widths of the 2x type and RTL check, each with a platform for touch and one for a pointer, as a part has no
+/// other layouts, and the one it runs on every day first.
+final _layoutOn = <double, List<TargetPlatform>>{
+  390.0: [TargetPlatform.android, TargetPlatform.macOS],
+  768.0: [TargetPlatform.iOS, TargetPlatform.windows],
+  1024.0: [TargetPlatform.windows, TargetPlatform.iOS],
+  1440.0: [TargetPlatform.macOS, TargetPlatform.android],
 };
 
 /// The behaviour tests of every [parts]th interactive part, from the [part]th (0-based).
@@ -364,8 +365,8 @@ void behaviourTests({required int part, required int parts}) {
       }
 
       // Every day at one width a part, the parts taking the four widths in turn.
-      final widths = _everydayAt.keys.toList();
-      for (final width in widths) {
+      for (final (w, MapEntry(key: width, value: platforms))
+          in _layoutOn.entries.indexed) {
         testWidgetsAcross(
           '2x type and RTL at $width',
           (tester) async {
@@ -376,9 +377,10 @@ void behaviourTests({required int part, required int parts}) {
             await tester.pump();
             expect(tester.takeException(), isNull);
           },
-          everyday: width == widths[index % widths.length]
-              ? {_everydayAt[width]!}
+          everyday: w == index % _layoutOn.length
+              ? {platforms.first}
               : const {},
+          across: platforms.toSet(),
         );
       }
     });
