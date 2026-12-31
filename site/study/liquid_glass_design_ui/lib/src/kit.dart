@@ -352,7 +352,10 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget moreButton<T>(BuildContext context, String label, {required List<StudioChoice<T>> choices, required ValueChanged<T> onChosen}) =>
-      _MoreKey(label, items: _menuItems(choices, onChosen));
+      // On a Mac a menu lies beside its button and opens at once.
+      desk
+      ? super.moreButton<T>(context, label, choices: choices, onChosen: onChosen)
+      : _MoreKey(label, items: _menuItems(choices, onChosen));
 
   @override
   Widget rowMenu(BuildContext context, String label, {required Future<void> Function(BuildContext anchor) open}) =>
