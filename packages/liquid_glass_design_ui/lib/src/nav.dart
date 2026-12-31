@@ -313,7 +313,7 @@ class GlassSwipeAction {
 /// the action at the edge shows and the row stays open, its actions 10 points apart. Pulled on past them, the action at the edge stretches
 /// after the card and the others fade to half; pulled on past three quarters of the row, letting go runs it ([fullSwipe]). A tap on the
 /// open row closes it, as do scrolling and opening another row of the list; so does a tap on another row of the list, which does nothing
-/// else.
+/// else. In a `RawListSelectionItem` of ui_core whose list is edited there is no swipe.
 ///
 /// A screen reader gets the actions on the row; the arrow keys open a side and Escape closes it, as [RawSwipeActions] does.
 ///
@@ -438,6 +438,13 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Seen on Apple's: while a list is edited its rows answer no swipe. One that is open closes.
+    _edited = RawListSelectionItem.maybeOf(context)?.editing ?? false;
+    if (_edited && _open) {
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _edited && _open) _controller.close();
+      });
+    }
     final list = Scrollable.maybeOf(context);
     final group = list == null ? null : (_openRows[list] ??= _OpenRow(list));
     if (group == _list) return;
@@ -459,7 +466,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       _let = false,
       _swept = false,
       _staying = false,
-      _two = false;
+      _two = false,
+      _edited = false;
   int? _tapped; // which of the side's actions takes the row out
 
   // The row's size as of its last swipe: what the actions have room for.
@@ -649,6 +657,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
     final note = _note?..removeListener(_noted);
     SchedulerBinding.instance.addPostFrameCallback((_) {
       if (_out == 0) note?.aside = null;
+      // Once closed it answers no swipe while its list is edited.
+      if (mounted && _edited) setState(() {});
     });
     if (!mounted) return;
     _closing = false;
@@ -677,7 +687,8 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
             // How far the row has gone on from its rest by then.
             further =
             taken * math.max((_row?.width ?? 0) - fit.from(0) - _gap, 0),
-        calm = Moves.of(context) == Moves.none;
+        calm = Moves.of(context) == Moves.none,
+        still = _edited && !_open && !_closing;
     // Its side goes with it: the same action may be on both.
     RawSwipeAction raw(GlassSwipeAction a, bool start) => RawSwipeAction(
       label: a.label,
@@ -699,8 +710,14 @@ class _GlassSwipeRowState extends State<GlassSwipeRow>
       onPointerCancel: (_) => _lift(false),
       child: RawSwipeActions(
         controller: _controller,
-        startActions: [for (final a in widget.startActions) raw(a, true)],
-        endActions: [for (final a in widget.endActions) raw(a, false)],
+        startActions: [
+          if (!still)
+            for (final a in widget.startActions) raw(a, true),
+        ],
+        endActions: [
+          if (!still)
+            for (final a in widget.endActions) raw(a, false),
+        ],
         actionExtent: extent,
         fullSwipe: widget.fullSwipe,
         fullSwipeFraction: .75,

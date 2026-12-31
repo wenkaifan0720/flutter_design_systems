@@ -6,6 +6,8 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core/ui_core.dart'
+    show RawListSelection, RawListSelectionItem;
 
 import 'assistant.dart';
 import 'bars.dart' show menuOnly;
@@ -395,6 +397,26 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
   ];
   var _mail = [..._letters];
   int _fetched = 0;
+
+  static const _packed = [
+    'Boots',
+    'Tent',
+    'Stove',
+    'Gas',
+    'Map',
+    'Lamp',
+    'Rope',
+    'Cup',
+    'Socks',
+    'Soap',
+    'Towel',
+    'Matches',
+    'Knife',
+    'Whistle',
+    'Tape',
+  ];
+  bool _packing = false;
+  Set<String> _inBag = const {};
 
   String _stay = 'Kyoto';
   bool _remind = true, _up = true;
@@ -4261,6 +4283,73 @@ class _PartsState extends State<_Parts> with WidgetsBindingObserver {
                     onTap: () => setState(() => _mail = [..._letters]),
                     brightness: b,
                   ),
+              ],
+            ),
+          ),
+          _Tile(
+            'Choosing several rows',
+            'Tap Edit and draw a finger along the circles, back and forth and past the end; or go over the rows with two fingers.',
+            (photo) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          _inBag.isEmpty
+                              ? 'Nothing chosen'
+                              : '${_inBag.length} chosen',
+                        ),
+                      ),
+                      GlassButton(
+                        onPressed: () => setState(() {
+                          _packing = !_packing;
+                          if (!_packing) _inBag = const {};
+                        }),
+                        brightness: b,
+                        child: Text(_packing ? 'Done' : 'Edit'),
+                      ),
+                    ],
+                  ),
+                ),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: SizedBox(
+                    height: 340,
+                    child: RawListSelection<String>(
+                      values: _packed,
+                      selected: _inBag,
+                      multiple: true,
+                      editing: _packing,
+                      onEditingChanged: (on) => setState(() => _packing = on),
+                      onChanged: (now) => setState(() => _inBag = now),
+                      child: ListView(
+                        padding: EdgeInsets.zero,
+                        children: [
+                          GlassListSection(
+                            margin: EdgeInsets.zero,
+                            brightness: b,
+                            children: [
+                              for (final thing in _packed)
+                                RawListSelectionItem<String>(
+                                  key: ValueKey(thing),
+                                  value: thing,
+                                  builder: (context, row) => GlassListRow(
+                                    title: Text(thing),
+                                    focusNode: row.focusNode,
+                                    onTap: row.editing ? row.press : () {},
+                                    brightness: b,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),
