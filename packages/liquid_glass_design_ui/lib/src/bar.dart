@@ -19,6 +19,7 @@ import 'built_in_words.dart';
 import 'change.dart' show clearTurnsDark, lookOf;
 import 'chosen.dart';
 import 'style.dart' show isGlass;
+import 'fields.dart' show BarNameField, BarNameFieldState;
 import 'glass.dart';
 import 'group.dart' show GlassGroup;
 import 'found_scroll.dart';
@@ -41,6 +42,7 @@ import 'sizes.dart';
 import 'source.dart' show WordsSource;
 import 'status_bar.dart';
 import 'swap.dart';
+import 'title_menu.dart';
 import 'toggle_group.dart';
 import 'tone.dart' show GlassStepFill, Toned;
 import 'tones.dart';
@@ -57,6 +59,7 @@ import 'toolbar_search.dart'
         TitleEdge,
         TitleField,
         TitleSearch;
+import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
 
@@ -260,7 +263,9 @@ class GlassBarItem {
   /// end first, or into the group's own [GlassBarItem.menu]. Back, Show Sidebar and a menu button stay longest.
   final GlassBarItemPriority priority;
 
-  /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language.
+  /// What a screen reader calls it; when null its words, or Show Sidebar in the app's language, and for Back the title of the page it goes to
+  /// and the word: "Letters, Back". With a Mac's sizes a button without words also shows it to a mouse that rests on it, as a [GlassTooltip], so
+  /// write it as one reads it.
   final String? semanticLabel;
 
   /// The same on two pages, or on one before and after it changes its bar, for what is one button on both, as Edit is that becomes Done: it
@@ -275,6 +280,17 @@ class GlassBarItem {
       RawWidgetsLocalizations.of(context).backButtonTooltip;
   static String _showSidebar(BuildContext context) =>
       BuiltInWords.of(context).showSidebar;
+
+  // What a screen reader calls it. Back goes by the title of the page it goes to, as Apple's does. That it goes back, a trait of its own says
+  // of Apple's; here the word does.
+  String? _said(BuildContext context) {
+    final own = _ownLabel?.call(context);
+    if (semanticLabel != null || _ownLabel != _back) {
+      return semanticLabel ?? own;
+    }
+    final to = BarPage.titleBefore(context);
+    return to == null ? own : '$to, $own';
+  }
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
@@ -349,7 +365,7 @@ class _Place extends StatelessWidget {
   Widget build(BuildContext context) => _PlaceScope(
     place: place,
     child: RawPressReachScope(
-      reach: place == null ? buttonReach : barReach,
+      reach: place == null ? buttonReach(context) : barReach,
       child: child,
     ),
   );
@@ -1360,12 +1376,13 @@ class _ButtonState extends State<_Button>
     final down = _states.contains(WidgetState.pressed) && !_clicked,
         still = desk || Moves.of(context) == Moves.none || _turnedOn;
     _turnedOn = false;
-    final button = _press.wrap(
+    final name = item.semanticLabel ?? item._ownLabel?.call(context);
+    Widget button = _press.wrap(
       RawButton(
         onPressed: act,
         focusNode: _focus,
         autofocus: item.autofocus,
-        semanticLabel: item.semanticLabel ?? item._ownLabel?.call(context),
+        semanticLabel: item._said(context),
         semanticSelected: item._toggles || item.selected ? item.selected : null,
         onStatesChanged: _changed,
         builder: (context, states, _) => Ring.along(
@@ -1416,6 +1433,17 @@ class _ButtonState extends State<_Button>
         ),
       ),
     );
+    // A Mac names a button without words to a pointer that rests on it.
+    if (desk &&
+        label == null &&
+        name != null &&
+        Overlay.maybeOf(context) != null) {
+      button = GlassTooltip.internal(
+        message: name,
+        enabled: !off,
+        child: button,
+      );
+    }
     return item._toggles
         ? RawRovingFocusItem(
             focusNode: _focus,
@@ -2299,6 +2327,8 @@ class GlassNavigationBar extends StatefulWidget {
     super.key,
     this.title,
     this.subtitle,
+    this.titleMenu = const [],
+    this.rename,
     this.leading = const [],
     this.trailing = const [],
     this.large = false,
@@ -2321,6 +2351,8 @@ class GlassNavigationBar extends StatefulWidget {
   GlassNavigationBar._over(GlassNavigationBar bar, FoundScroll this.controller)
     : title = bar.title,
       subtitle = bar.subtitle,
+      titleMenu = bar.titleMenu,
+      rename = bar.rename,
       leading = bar.leading,
       trailing = bar.trailing,
       large = bar.large,
@@ -2345,6 +2377,21 @@ class GlassNavigationBar extends StatefulWidget {
   /// Words under the title in a soft grey, on one line: 12 points under the small title, 11 under a [large] one, which then stands a
   /// little lower in a bar a little higher, as iOS's navigation subtitle does.
   final Widget? subtitle;
+
+  /// What can be done with what the [title] names, a document or a project, in a menu that the title opens: a disc with an arrow stands after
+  /// it. As on iOS a [large] title has none; the small one that comes in its place has.
+  final List<GlassMenuItem> titleMenu;
+
+  /// Lets the title be renamed where it stands, by a row Rename at the head of its menu. On a phone the field takes the bar's whole row and
+  /// the buttons are away meanwhile; on an iPad and with a Mac's sizes it stands in the title's place beside them.
+  ///
+  /// ```dart
+  /// GlassNavigationBar(
+  ///   title: Text(project.name),
+  ///   rename: GlassRename(name: project.name, onRenamed: (name) => setState(() => project.name = name)),
+  /// )
+  /// ```
+  final GlassRename? rename;
 
   /// What lies at the start: groups of buttons.
   final List<Widget> leading;
@@ -2504,6 +2551,16 @@ class GlassNavigationBar extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
+      ..add(
+        IterableProperty(
+          'titleMenu',
+          titleMenu.map((item) => item.label),
+          ifEmpty: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<GlassRename>('rename', rename, defaultValue: null),
+      )
       ..add(FlagProperty('titleInRow', value: titleInRow, ifTrue: 'in the row'))
       ..add(
         FlagProperty('search', value: search != null, ifTrue: 'with a search'),
@@ -2573,7 +2630,35 @@ class _RenderHeard extends RenderProxyBox {
 }
 
 class _GlassNavigationBarState extends State<GlassNavigationBar>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, NamedBar {
+  // The first words in the title, whatever that is made of.
+  @override
+  String? get titleWords {
+    final title = widget.title;
+    String? words;
+    void read(Element element) {
+      if (words != null) return;
+      switch (element.widget) {
+        case Text(:final semanticsLabel?):
+          words = semanticsLabel;
+        case RichText(:final text):
+          words = text.toPlainText();
+        default:
+          element.visitChildren(read);
+      }
+    }
+
+    void find(Element element) {
+      if (words != null) return;
+      identical(element.widget, title)
+          ? read(element)
+          : element.visitChildren(find);
+    }
+
+    if (title != null) (context as Element).visitChildren(find);
+    return words?.trim();
+  }
+
   // The soft grey of a subtitle (138, 138, 142 on white, 141 on black; 99, 99, 105 and 164, 164, 171).
   static const _soft = Tones(
     Color(0x993C3C43),
@@ -2584,6 +2669,43 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
 
   // How much of the bar a search in it takes.
   final _searchRoom = SearchRoom();
+
+  // The field the title is renamed in: its own key each time, while it is there, and while it fades out. What it began with.
+  GlobalKey<BarNameFieldState>? _field;
+  bool _renaming = false;
+  String _named = '';
+  // Around the title, to give it the keyboard back.
+  final _titleKeys = FocusNode(
+    debugLabel: 'GlassNavigationBar title',
+    canRequestFocus: false,
+    skipTraversal: true,
+  );
+
+  void _rename() => setState(() {
+    _field = GlobalKey();
+    _renaming = true;
+    _named = widget.rename!.name;
+  });
+
+  // The app is told the name, and may build for it: not while it builds, as with another list under the bar.
+  void _keepName() {
+    void keep() => _field?.currentState?.keep();
+    final scheduler = SchedulerBinding.instance;
+    scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? scheduler.addPostFrameCallback((_) => keep())
+        : keep();
+  }
+
+  void _renamed(String? name, {required bool keys}) {
+    if (!mounted || !_renaming) return;
+    setState(() => _renaming = false);
+    if (name != null && name != _named) widget.rename?.onRenamed(name);
+    if (!keys) return;
+    // The title is there again from the next frame on.
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _titleKeys.traversalDescendants.firstOrNull?.requestFocus();
+    });
+  }
 
   // How far the small title has come in place of the large one. It comes in .33 s once the large title has gone under the buttons, and goes
   // back as quickly (from 10 to 98 % of its ink in .33 s, the page at 65 points; gone in .15 to .4 s). In the row of the buttons the one
@@ -2707,6 +2829,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       _mark(widget, true);
     }
     BarOwnFlight.before(context);
+    // Another document in the bar: what was typed was for the one before.
+    if (widget.rename?.name != old.rename?.name) _renaming = false;
     _scrolled();
     _followPage();
   }
@@ -2828,6 +2952,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     _page?.dispose();
     _ride.dispose();
     _within.dispose();
+    _titleKeys.dispose();
     _smallInRow.dispose();
     _small.dispose();
     _folding.dispose();
@@ -2837,10 +2962,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   void _scrolled() {
     final offset = _at, small = _isSmall, nothing = widget._overNothing;
     if (mounted && (offset != _offset || nothing != _nothing)) {
+      // As the page goes, the field does, and the name in it stays.
+      final gone = offset != _offset && _renaming;
       setState(() {
         _offset = offset;
         _nothing = nothing;
       });
+      if (gone) _keepName();
     }
     if (small ==
         (_small.status == AnimationStatus.forward ||
@@ -3065,10 +3193,16 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                       final double size = desk || subtitle != null ? 15 : 17,
                           second = desk ? 11 : 12;
                       final words = _LargeWords.of(context);
+                      final opens =
+                              bar.titleMenu.isNotEmpty || bar.rename != null,
+                              // On a phone the field takes the whole row.
+                              alone =
+                              _renaming && !pad && !desk;
                       Widget? middle, line;
                       if (title != null && (bar.smallTitle || !bar.large)) {
                         middle = Semantics(
-                          container: true,
+                          // With a menu it is one thing with what opens that.
+                          container: !opens,
                           header: true,
                           child: _TitleLines(
                             start: over != null,
@@ -3089,7 +3223,12 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 textAlign: subtitle != null
                                     ? TextAlign.start
                                     : TextAlign.center,
-                                child: title,
+                                child: opens
+                                    ? TitleWords(
+                                        title: title,
+                                        brightness: bar.brightness,
+                                      )
+                                    : title,
                               ),
                               if (subtitle != null)
                                 DefaultTextStyle.merge(
@@ -3108,13 +3247,35 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             ],
                           ),
                         );
+                        if (opens) {
+                          middle = _Away(
+                            on: _renaming,
+                            child: Focus(
+                              focusNode: _titleKeys,
+                              includeSemantics: false,
+                              child: TitleMenu(
+                                items: bar.titleMenu,
+                                onRename: bar.rename == null ? null : _rename,
+                                renaming: _renaming,
+                                brightness: bar.brightness,
+                                child: middle,
+                              ),
+                            ),
+                          );
+                        }
                         // With a large title the small one is there only once the large one has gone; a screen reader hears the one that shows.
                         if (bar.large) {
                           middle = ListenableBuilder(
                             listenable: _small,
-                            builder: (context, child) => ExcludeSemantics(
-                              excluding: _small.value < .5,
-                              child: child!,
+                            builder: (context, child) => IgnorePointer(
+                              ignoring: _small.value < .5,
+                              child: ExcludeFocus(
+                                excluding: _small.value < .5,
+                                child: ExcludeSemantics(
+                                  excluding: _small.value < .5,
+                                  child: child!,
+                                ),
+                              ),
                             ),
                             child: FadeTransition(
                               opacity: _smallSeen,
@@ -3142,6 +3303,8 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                               folds: trailing.any(_folds),
                               field: _searchRoom,
                               first: pad ? 10 : 0,
+                              alone: !pad && !desk,
+                              opens: opens,
                             ),
                             children: [
                               if (title != null && _inRow)
@@ -3159,7 +3322,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   child: BarSlot(
                                     end: BarEnd.leading,
                                     shown: shown,
-                                    child: _row(context, leading),
+                                    child: _besideName(
+                                      _row(context, leading),
+                                      alone,
+                                    ),
                                   ),
                                 ),
                               if (middle != null)
@@ -3194,15 +3360,26 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   child: BarSlot(
                                     end: BarEnd.trailing,
                                     shown: shown,
-                                    child: beyond > 0
-                                        ? _Lift(
-                                            child: _row(
-                                              context,
-                                              trailing,
-                                              end: true,
-                                            ),
-                                          )
-                                        : _row(context, trailing, end: true),
+                                    child: _besideName(
+                                      beyond > 0
+                                          ? _Lift(
+                                              child: _row(
+                                                context,
+                                                trailing,
+                                                end: true,
+                                              ),
+                                            )
+                                          : _row(context, trailing, end: true),
+                                      alone,
+                                    ),
+                                  ),
+                                ),
+                              if (bar.rename != null && title != null)
+                                LayoutId(
+                                  id: #field,
+                                  child: _nameField(
+                                    context,
+                                    alone: !pad && !desk,
                                   ),
                                 ),
                             ],
@@ -3392,6 +3569,39 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     );
   }
 
+  // Measured on Apple's: the buttons go at once, and the field comes in .3 s behind the menu as that folds. On its way out Apple's slips aside
+  // for a quarter of a second; ours fades where it stands.
+  Widget _nameField(BuildContext context, {required bool alone}) => Eased(
+    to: _renaming ? 1 : 0,
+    seconds: Moves.of(context) == Moves.none
+        ? 0
+        : _renaming
+        ? .3
+        : .25,
+    curve: Curves.easeInOut,
+    builder: (context, there, child) => there == 0 && !_renaming
+        ? const SizedBox.shrink()
+        : IgnorePointer(
+            ignoring: !_renaming,
+            child: ExcludeFocus(
+              excluding: !_renaming,
+              child: ExcludeSemantics(
+                excluding: !_renaming,
+                child: Opacity(opacity: there, child: child),
+              ),
+            ),
+          ),
+    child: _field == null
+        ? null
+        : BarNameField(
+            key: _field,
+            name: _named,
+            centred: alone,
+            brightness: widget.brightness,
+            onDone: _renamed,
+          ),
+  );
+
   // The large title, which goes up with the page and fades as the small one comes. In the row of the buttons it stays where it is, and is
   // drawn smaller where they leave it too little room.
   Widget _largeTitle({
@@ -3537,11 +3747,35 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     );
   }
 
+  // A bar's buttons, which are away while its name's field stands [alone] in the row.
+  Widget _besideName(Widget row, bool alone) =>
+      widget.rename == null ? row : _Away(on: alone, child: row);
+
   // Its title and buttons are gone once the page has gone this far, and soften by a point (the blur's sigma) for each this many.
   static const _fadeBy = 46.0, _softBy = 18.0;
 
   // Measured on Apple's: the edge's veil grows evenly over the first 6 points of the page that go under the bar.
   static const _edgeIn = 6.0;
+}
+
+// Leaves [child] its place but nothing of it to see, to touch or to hear while [on].
+class _Away extends StatelessWidget {
+  const _Away({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    ignoring: on,
+    child: ExcludeFocus(
+      excluding: on,
+      child: ExcludeSemantics(
+        excluding: on,
+        child: Opacity(opacity: on ? 0 : 1, child: child),
+      ),
+    ),
+  );
 }
 
 // Which groups of a bar's buttons have some in their menu now. While one has, the bar's title goes, as on iOS, where it gives way before a
@@ -3736,6 +3970,8 @@ class _TitleRow extends MultiChildLayoutDelegate {
     this.folds = true,
     this.field,
     this.first = 0,
+    this.alone = true,
+    this.opens = false,
   });
 
   final TextDirection way;
@@ -3761,6 +3997,15 @@ class _TitleRow extends MultiChildLayoutDelegate {
   // How much further in than the buttons a title at the start is where no button stands before it. Measured on Apple's: 20 points from the
   // side of an iPad, whose buttons are 10 from it.
   final double first;
+
+  // Whether a field the title is renamed in has the whole row, as a phone's; otherwise it stands where the title does.
+  final bool alone;
+
+  // Whether the title has a menu. Measured on Apple's: the disc after it keeps [beside] from the buttons at the end.
+  final bool opens;
+
+  // Measured on Apple's, on an iPad: the field is 280 wide, and its name starts 7 in, where the title's words did.
+  static const _named = 280.0, _nameIn = 7.0;
 
   // How close the title comes to the buttons.
   static const gap = 8.0;
@@ -3824,7 +4069,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
       this.from ?? 0,
     );
     end = math.max(
-      trail.width == 0 ? 0 : trail.width + gap,
+      trail.width == 0 ? 0 : trail.width + (opens ? beside : gap),
       keep == 0 ? 0 : keep + gap,
     );
     final clear = math.max(
@@ -3846,7 +4091,7 @@ class _TitleRow extends MultiChildLayoutDelegate {
     }
     // Measured on Apple's: with a search in the middle the title stands at the start, and the field fills the rest, 12 points from both; a long
     // title is cut short where the two are as wide.
-    var from = start;
+    var from = start, titleAt = start;
     if (hasChild(#title)) {
       final room = math.max(
         search == 0
@@ -3880,8 +4125,30 @@ class _TitleRow extends MultiChildLayoutDelegate {
               field.title,
             )!;
       if (title.width > 0) from = x + title.width + beside;
+      titleAt = x;
       if (rtl) x = size.width - x - title.width;
       positionChild(#title, Offset(x, (size.height - title.height) / 2));
+    }
+    if (hasChild(#field)) {
+      final least = alone ? 0.0 : start - _nameIn,
+          room = math.max(size.width - (alone ? 0 : clear) - least, 0.0),
+          field = layoutChild(
+            #field,
+            BoxConstraints(
+              maxWidth: alone ? room : math.min(room, _named),
+              maxHeight: size.height,
+            ),
+          ),
+          x = alone
+              ? 0.0
+              : (titleAt - _nameIn).clamp(least, least + room - field.width);
+      positionChild(
+        #field,
+        Offset(
+          rtl ? size.width - x - field.width : x,
+          (size.height - field.height) / 2,
+        ),
+      );
     }
     if (hasChild(#search)) {
       final field = layoutChild(
@@ -3908,7 +4175,9 @@ class _TitleRow extends MultiChildLayoutDelegate {
       old.between != between ||
       old.folds != folds ||
       old.field != field ||
-      old.first != first;
+      old.first != first ||
+      old.alone != alone ||
+      old.opens != opens;
 }
 
 // Whether [item] of a bar is a group whose buttons may go into a menu where they don't fit, or has one on its glass.

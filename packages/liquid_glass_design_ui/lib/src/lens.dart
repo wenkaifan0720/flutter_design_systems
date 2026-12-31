@@ -9,7 +9,6 @@ import 'package:flutter/widgets.dart';
 import 'change.dart' show GlassLook;
 import 'glass.dart'
     show GlassLayer, debugCheckHasGlassPage, glassPageOf, keepInside, pageRoom;
-import 'hover.dart';
 import 'page.dart';
 import 'programs.dart';
 import 'slab.dart';
@@ -633,15 +632,6 @@ class LensMotion extends ChangeNotifier {
 
   /// How far what it shows is blurred now, in points.
   double get frost => _room!.feel.frost * math.pow(1 - rise, .85);
-
-  /// How much of a pointer's tint lies on it, from 0 to 1: on a desktop a pointer tints it at once, as it does a button.
-  double get tint => _tint;
-  double _tint = 0;
-  set tint(double value) {
-    if (value == _tint) return;
-    _tint = value;
-    notifyListeners();
-  }
 
   /// Its size before it is stretched.
   Size get body {
@@ -1291,18 +1281,6 @@ class _RenderLens extends RenderProxyBox {
                     _widget.dark,
                   )!),
     );
-    // The pointer's tint is in the colour of words on the fill: black on a light knob, white on a dark one, whatever the page.
-    final tint = _widget.motion.tint,
-        light = _widget.fill == null
-            ? _widget.dark < .5
-            : _widget.fill!.computeLuminance() > .4;
-    if (tint > 0) {
-      Squircle.draw(
-        context.canvas,
-        outline.shift(offset),
-        Paint()..color = pointed(light ? 0 : 1, tint),
-      );
-    }
     _clip.layer = Squircle.round
         ? context.pushClipRRect(
             needsCompositing,

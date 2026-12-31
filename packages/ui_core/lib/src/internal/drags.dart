@@ -87,3 +87,52 @@ class RingPanRecognizer extends PanGestureRecognizer {
   @override
   String get debugDescription => 'ring pan';
 }
+
+/// A mouse's drag, which starts a little later than Flutter's: a click that
+/// slips by a pixel is a click.
+class SlopDragRecognizer extends MultiDragGestureRecognizer {
+  /// Creates a drag for [debugOwner] that starts after [slop] pixels.
+  SlopDragRecognizer({required super.debugOwner, this.slop = 5});
+
+  /// How far the mouse goes first.
+  final double slop;
+
+  @override
+  MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
+      _SlopPointer(slop, event.position, event.kind, gestureSettings);
+
+  @override
+  String get debugDescription => 'mouse drag';
+}
+
+class _SlopPointer extends MultiDragPointerState {
+  _SlopPointer(
+    this._slop,
+    super.initialPosition,
+    super.kind,
+    super.gestureSettings,
+  );
+
+  final double _slop;
+
+  // The press is the drag's as soon as nothing else wants it; the drag still
+  // waits for the hand to move.
+  GestureMultiDragStartCallback? _starter;
+
+  bool get _moved => pendingDelta!.distance > _slop;
+
+  @override
+  void checkForResolutionAfterMove() {
+    if (!_moved) return;
+    if (_starter case final start?) {
+      _starter = null;
+      start(initialPosition);
+    } else {
+      resolve(GestureDisposition.accepted);
+    }
+  }
+
+  @override
+  void accepted(GestureMultiDragStartCallback starter) =>
+      _moved ? starter(initialPosition) : _starter = starter;
+}

@@ -1,5 +1,51 @@
 ## 1.4.0
 
+- **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and
+  a disc after it says so, as on iOS. With a `GlassRename` the menu starts with Rename, which puts a field in the title's place.
+- **New: `GlassMenuItem.icons`, a few actions side by side in a menu**, as Copy, Share and Print at the top of Apple's. Two or three have their
+  labels under them, four stand without, and of more the rest are rows under them. With a Mac's sizes all of them stand in one line, and a mouse
+  that rests on one shows its label.
+- **New: `GlassMenuItem.heading`**, small and grey over a group of rows. The line that sets the group apart comes with it.
+- **New: `GlassMenuItem.closeOnActivate`.** With `false` the menu stays open after a row is chosen, for a check that one may want to try out or
+  several to set at once. A `GlassMenu`, a `GlassContextMenu` and a `GlassMenuBar` now show the rows your app gives them while they are open;
+  they kept those they had opened with. For `showGlassMenu` there is a new `itemBuilder`, which it asks again after such a row.
+  On an iPhone and an iPad all of this is laid out as Apple's. For a Mac's sizes the heights are Apple's, but we haven't seen such a menu on a
+  Mac's screen: its colours and what its keys do are ours.
+- **On an iPad a mouse and a trackpad open a menu as they press**, as in Apple's apps: a `GlassMenu`, the menu of a bar's button and of a
+  `GlassSplitButton`, and with the second button a `GlassContextMenu`. Kept down, moved on to a row and let go there, it chooses that row; a
+  click leaves the menu open. It opened only as the button was let go. A finger opens it as before.
+- **A screen reader hears where Back goes**: "Letters, Back" on a page that was opened from Letters, by the title in that page's
+  `GlassNavigationBar`, as Apple's Back is named. It said "Back" alone, and still does where the page before has no title. A `semanticLabel` of
+  your own is read as you give it.
+- **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
+  buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
+- **On a Mac the keyboard goes back to the field it was in** once a menu or a popover opened with the mouse has closed. It stayed on the button.
+- **On a desktop a mouse that rests on a switch or a slider marks nothing**, as on a Mac. The knob greyed a little.
+- **A field in an alert has the keyboard as the alert opens**, as Apple's has. It did only with `autofocus: true`.
+- **Right Arrow opens a `GlassDisclosure` and Left Arrow shuts it**, as a Mac's outline rows.
+- **On a Mac and an iPad Option opens a folder of a `GlassTree` with all that is in it**, with an arrow key or a click on its chevron, and closes
+  it so.
+- **In a browser two fingers on a trackpad open a `GlassSwipeRow`**, as they do in an app and in Apple's lists. The row stayed shut, and the
+  browser could go back a page.
+- **On an iPad a mouse does what it does in Apple's apps.** Slid from one answer of an alert to another, it chooses the one it is let go on. A
+  `GlassButton` still counts 25 points past its edge. A click on the line of a `GlassSlider` moves nothing, only the knob does. A wheel, or two
+  fingers on a trackpad, beside an open menu or popover scrolls the page and closes it. On a Mac all of this is as it was.
+- **A mouse drags a row of a `GlassReorderableSection` from anywhere on it**, as in a list on a Mac or an iPad, not by its grabber alone.
+- **On a Mac a `GlassContextMenu` opens as the right button comes down**, and held and moved on to a row it chooses that one, as a Mac's. It
+  opened as the button was let go. **A click with Control opens it too**, and a field's menu; it pressed what was under it.
+- **With a Mac's sizes a menu closes as a Mac's.** The row chosen blinks once and the menu fades where it is, after Escape and a click beside it
+  at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
+- A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
+  points first, as on a Mac.
+- On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
+- **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
+  was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
+- **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
+- **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
+  as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
+- **In Chrome, too, an app has its shaders ready beside a spinner or a work mark that never rests**, as since 1.2.0 in Safari. On a page with one
+  the first menu stood still for about half a second, measured in Chrome on a Mac.
+
 ## 1.3.0
 
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.

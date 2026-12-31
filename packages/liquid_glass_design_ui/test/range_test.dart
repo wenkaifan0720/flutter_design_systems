@@ -209,7 +209,7 @@ void main() {
   });
 
   testWidgets('a click on the line fetches the nearer knob', (t) async {
-    await t.pumpWidget(stage(one()));
+    await t.pumpWidget(GlassSizes.touch(child: stage(one())));
     final y = t.getCenter(it).dy,
         mouse = await t.startGesture(
           Offset(placeOf(t, .9), y),
@@ -227,7 +227,7 @@ void main() {
     expect(values.start, closeTo(.1, .01));
     await again.up();
     await t.pumpAndSettle();
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('the span\'s words show while a knob is pulled', (t) async {
     await t.pumpWidget(stage(one(words: true)));

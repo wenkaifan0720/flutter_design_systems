@@ -11,9 +11,9 @@ import 'lull.dart';
 import 'programs.dart';
 import 'warm_up.dart';
 
-/// Programs made ahead in WebKit, with nobody waiting for them.
+/// Programs made ahead in WebKit and Chromium, with nobody waiting for them.
 ///
-/// A browser compiles a program when something is first drawn with it, and WebKit has the page stand still meanwhile. Here what needs them is
+/// A browser compiles a program when something is first drawn with it, and the page stands still meanwhile. Here what needs them is
 /// drawn into a picture that nobody sees. The layer in `assets/programs_ahead.js` has the browser make them beside the page and leaves those
 /// draws out. Once they are there it goes, and each is drawn with once, for what the graphics card itself makes of it at its first drawing.
 ///

@@ -12,6 +12,7 @@ import 'haptics.dart';
 import 'internal/key_owner.dart';
 import 'internal/row_actions.dart';
 import 'internal/taken_pointer.dart';
+import 'internal/wheel_drag.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
@@ -177,6 +178,7 @@ class RawSwipeActions extends StatefulWidget {
     this.fullSwipeFraction = 0.6,
     this.openFraction = 0.5,
     this.onOpenChanged,
+    this.onSwipingChanged,
     this.initiallyOpen = false,
     this.underlap = 0,
     this.controller,
@@ -229,6 +231,10 @@ class RawSwipeActions extends StatefulWidget {
 
   /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
+
+  /// Called with true as a finger, or two fingers on a trackpad, start to move
+  /// the row, and with false as they let go.
+  final ValueChanged<bool>? onSwipingChanged;
 
   /// Whether it starts open, such as to show the user that it can be swiped. It
   /// shows [endActions], or [startActions] when there are none.
@@ -324,6 +330,12 @@ class RawSwipeActions extends StatefulWidget {
         ),
       )
       ..add(
+        ObjectFlagProperty<ValueChanged<bool>>.has(
+          'onSwipingChanged',
+          onSwipingChanged,
+        ),
+      )
+      ..add(
         FlagProperty(
           'initiallyOpen',
           value: initiallyOpen,
@@ -385,6 +397,16 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
   final TakenPointer _finger = TakenPointer();
   // Where the row was when a drag started: at its actions, or closed.
   double _from = 0;
+  late final WheelDrag _wheel = WheelDrag(
+    canStart: (way) {
+      if (_offset.value != 0) return true;
+      final start = (way > 0) != _rtl;
+      return (start ? widget.startActions : widget.endActions).isNotEmpty;
+    },
+    onStart: _take,
+    onUpdate: _moveBy,
+    onEnd: _letGo,
+  );
 
   @override
   void initState() {
@@ -454,6 +476,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     _group?.remove(this);
     _scrolling?.removeListener(_scrolled);
     if (widget.controller?._row == this) widget.controller!._row = null;
+    _wheel.dispose();
     _offset.dispose();
     _arm.dispose();
     _actionsScope.dispose();
@@ -561,7 +584,7 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 
   bool get _rtl => Directionality.of(context) == TextDirection.rtl;
 
-  void _dragStart(DragStartDetails d) {
+  void _take() {
     _width = context.size?.width ?? 0;
     _dragging = true;
     _from = !_open
@@ -570,10 +593,10 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
         ? _rest(true)
         : -_rest(false);
     _closeOthers();
+    widget.onSwipingChanged?.call(true);
   }
 
-  void _dragUpdate(DragUpdateDetails d) {
-    var delta = d.primaryDelta ?? 0;
+  void _moveBy(double delta) {
     if (_rtl) delta = -delta;
     var next = _offset.value + delta;
     if (widget.startActions.isEmpty && next > 0) next = 0;
@@ -588,20 +611,21 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
     _arming(armed);
   }
 
-  void _dragEnd(DragEndDetails d) {
+  void _cancelled() {
+    if (!_dragging) return;
     _dragging = false;
-    var v = d.primaryVelocity ?? 0;
+    widget.onSwipingChanged?.call(false);
+  }
+
+  void _letGo(double v) {
+    _dragging = false;
+    widget.onSwipingChanged?.call(false);
     if (_rtl) v = -v;
     final x = _offset.value;
     if (x == 0) return;
     final start = x > 0;
     final rest = _rest(start);
     final actions = start ? widget.startActions : widget.endActions;
-    // A call took the finger: nobody chose an action, and it stays as it was.
-    if (_finger.isTaken) {
-      _settle(_from);
-      return;
-    }
     if (_armed(x)) {
       final edge = actions.first;
       if (edge.isDestructiveAction) {
@@ -731,83 +755,96 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
       // The swipe, and the tap that closes an open row, are the pointer's: a
       // screen reader takes the actions from the row's custom actions, so
       // neither gesture adds an unlabelled node.
-      child: GestureDetector(
+      child: Listener(
         behavior: HitTestBehavior.translucent,
-        excludeFromSemantics: true,
-        onHorizontalDragStart: _dragStart,
-        onHorizontalDragUpdate: _dragUpdate,
-        onHorizontalDragEnd: _dragEnd,
-        onHorizontalDragCancel: () => _dragging = false,
-        child: _finger.listen(
-          AnimatedBuilder(
-            animation: Listenable.merge([_offset, _arm]),
-            builder: (context, child) {
-              final x = _offset.value;
-              final dx = rtl ? -x : x;
-              final behind = x == 0
-                  ? null
-                  : Positioned(
-                      top: 0,
-                      bottom: 0,
-                      left: dx > 0 ? 0 : null,
-                      right: dx < 0 ? 0 : null,
-                      width: x.abs() + widget.underlap,
-                      // Cut where the row uncovers them, at the strip's
-                      // start and end only: an action's shadow still
-                      // reaches past the row's top and bottom.
-                      child: ClipRect(
-                        clipper: const _AlongTheSwipe(),
-                        child: _actions(x > 0, x),
-                      ),
-                    );
-              // The row covers the whole area, so its visible strip
-              // takes the tap that closes it. Off its rest it is cut at
-              // its start and end, as the strip is: its words never run
-              // past the row onto what stands beside it (a well's wall,
-              // a card's padding), and a shadow still reaches past its
-              // top and bottom. At rest nothing is cut, so a focus ring
-              // round the row shows whole.
-              return ClipRect(
-                clipper: const _AlongTheSwipe(),
-                clipBehavior: x == 0 ? Clip.none : Clip.hardEdge,
-                child: Stack(
-                  fit: StackFit.passthrough,
-                  children: [
-                    ?behind,
-                    Transform.translate(
-                      offset: Offset(dx, 0),
-                      // While open, the row is one target that closes it,
-                      // and the pointer says so.
-                      child: MouseRegion(
-                        cursor: x == 0
-                            ? MouseCursor.defer
-                            : widget.mouseCursor == null
-                            ? SystemMouseCursors.click
-                            : WidgetStateProperty.resolveAs<MouseCursor>(
-                                widget.mouseCursor!,
-                                const {WidgetState.hovered},
+        onPointerSignal: _wheel.handle,
+        child: GestureDetector(
+          behavior: HitTestBehavior.translucent,
+          excludeFromSemantics: true,
+          onHorizontalDragStart: (_) => _take(),
+          onHorizontalDragUpdate: (d) => _moveBy(d.primaryDelta ?? 0),
+          onHorizontalDragEnd: (d) {
+            // A call took the finger: nobody chose an action, and it stays as it
+            // was.
+            if (_finger.isTaken) {
+              _cancelled();
+              if (_offset.value != 0) _settle(_from);
+            } else {
+              _letGo(d.primaryVelocity ?? 0);
+            }
+          },
+          onHorizontalDragCancel: _cancelled,
+          child: _finger.listen(
+            AnimatedBuilder(
+              animation: Listenable.merge([_offset, _arm]),
+              builder: (context, child) {
+                final x = _offset.value;
+                final dx = rtl ? -x : x;
+                final behind = x == 0
+                    ? null
+                    : Positioned(
+                        top: 0,
+                        bottom: 0,
+                        left: dx > 0 ? 0 : null,
+                        right: dx < 0 ? 0 : null,
+                        width: x.abs() + widget.underlap,
+                        // Cut where the row uncovers them, at the strip's
+                        // start and end only: an action's shadow still
+                        // reaches past the row's top and bottom.
+                        child: ClipRect(
+                          clipper: const _AlongTheSwipe(),
+                          child: _actions(x > 0, x),
+                        ),
+                      );
+                // The row covers the whole area, so its visible strip
+                // takes the tap that closes it. Off its rest it is cut at
+                // its start and end, as the strip is: its words never run
+                // past the row onto what stands beside it (a well's wall,
+                // a card's padding), and a shadow still reaches past its
+                // top and bottom. At rest nothing is cut, so a focus ring
+                // round the row shows whole.
+                return ClipRect(
+                  clipper: const _AlongTheSwipe(),
+                  clipBehavior: x == 0 ? Clip.none : Clip.hardEdge,
+                  child: Stack(
+                    fit: StackFit.passthrough,
+                    children: [
+                      ?behind,
+                      Transform.translate(
+                        offset: Offset(dx, 0),
+                        // While open, the row is one target that closes it,
+                        // and the pointer says so.
+                        child: MouseRegion(
+                          cursor: x == 0
+                              ? MouseCursor.defer
+                              : widget.mouseCursor == null
+                              ? SystemMouseCursors.click
+                              : WidgetStateProperty.resolveAs<MouseCursor>(
+                                  widget.mouseCursor!,
+                                  const {WidgetState.hovered},
+                                ),
+                          opaque: x != 0,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.translucent,
+                            excludeFromSemantics: true,
+                            onTap: x != 0 ? close : null,
+                            child: AbsorbPointer(
+                              absorbing: x != 0,
+                              // Open, the actions' own buttons are there.
+                              child: RawWebSemanticsActions(
+                                actions: x == 0 ? actions : const {},
+                                child: child!,
                               ),
-                        opaque: x != 0,
-                        child: GestureDetector(
-                          behavior: HitTestBehavior.translucent,
-                          excludeFromSemantics: true,
-                          onTap: x != 0 ? close : null,
-                          child: AbsorbPointer(
-                            absorbing: x != 0,
-                            // Open, the actions' own buttons are there.
-                            child: RawWebSemanticsActions(
-                              actions: x == 0 ? actions : const {},
-                              child: child!,
                             ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              );
-            },
-            child: row,
+                    ],
+                  ),
+                );
+              },
+              child: row,
+            ),
           ),
         ),
       ),

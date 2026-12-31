@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -37,6 +38,7 @@ import 'run.dart';
 import 'scroll_edge.dart';
 import 'search_tokens.dart' show TokenText;
 import 'sizes.dart';
+import 'squircle.dart' show GlassRoundedSuperellipseBorder;
 import 'step_pane.dart';
 import 'style.dart' show pageStyle;
 import 'tone.dart';
@@ -767,7 +769,7 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: widget.focusNode,
-      start: FieldWithError.startOf(context, style),
+      style: style,
       brightness: widget.brightness,
       child: Focus(
         canRequestFocus: false,
@@ -1842,6 +1844,213 @@ class _SearchPillState extends State<SearchPill> with _KeyRing {
       );
 }
 
+/// The field a bar's title is renamed in: the name in the title's weight on a flat grey, all of it marked, and a cross that takes it away.
+/// Not exported.
+class BarNameField extends StatefulWidget {
+  /// Starts with [name].
+  const BarNameField({
+    super.key,
+    required this.name,
+    required this.onDone,
+    required this.centred,
+    this.brightness,
+  });
+
+  /// What it starts with.
+  final String name;
+
+  /// Told once, as it is over, what is in it, or null for the old name: after Escape, or with nothing in it. [keys] says whether a key ended
+  /// it, and not a press beside it.
+  final void Function(String? name, {required bool keys}) onDone;
+
+  /// Whether the name stands in the middle, as in the whole width of a phone's bar.
+  final bool centred;
+
+  /// Light or dark; the platform's when null.
+  final Brightness? brightness;
+
+  /// How high it is: 34 on a phone and an iPad as Apple's, and 24 with a Mac's sizes.
+  static double heightOf(BuildContext context) =>
+      GlassSizes.isDesktopOf(context) ? 24 : 34;
+
+  @override
+  State<BarNameField> createState() => BarNameFieldState();
+}
+
+/// Ends the field from outside ([keep]).
+class BarNameFieldState extends State<BarNameField> {
+  // Marked from the end to the start, so that a name too long for the field shows its start.
+  late final _words = TextEditingController.fromValue(
+    TextEditingValue(
+      text: widget.name,
+      selection: TextSelection(baseOffset: widget.name.length, extentOffset: 0),
+    ),
+  );
+  final _focus = FocusNode(debugLabel: 'GlassNavigationBar name');
+  bool _had = false, _over = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(_moved);
+    // The menu it was chosen in gives the keyboard back to the title as it closes, at the end of this frame.
+    SchedulerBinding.instance
+      ..addPostFrameCallback(
+        (_) => SchedulerBinding.instance.addPostFrameCallback((_) {
+          if (mounted && !_over) _focus.requestFocus();
+        }),
+      )
+      ..scheduleFrame();
+  }
+
+  // Somebody went on elsewhere, and not to another app for a moment.
+  void _moved() {
+    if (_focus.hasFocus) {
+      _had = true;
+    } else if (_had &&
+        (WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed) ==
+            AppLifecycleState.resumed) {
+      keep();
+    }
+  }
+
+  /// Ends it with what is in it.
+  void keep({bool keys = false}) => _done(_words.text, keys: keys);
+
+  void _done(String? name, {required bool keys}) {
+    if (_over) return;
+    // The title stands there again at once: only the grey is left to fade.
+    setState(() => _over = true);
+    widget.onDone(
+      name == null || name.trim().isEmpty ? null : name,
+      keys: keys,
+    );
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    _words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: widget.brightness,
+    builder: (context, dark, strong) {
+      final desk = GlassSizes.isDesktopOf(context),
+          high = BarNameField.heightOf(context),
+          size = desk ? 15.0 : 17.0,
+          ink = pageInk(context).at(dark, strong),
+          accent = GlassScope.accentOf(context),
+          words = BuiltInWords.of(context);
+      return CallbackShortcuts(
+        bindings: {
+          const SingleActivator(LogicalKeyboardKey.escape): () =>
+              _done(null, keys: true),
+        },
+        // With the cross, a press on which isn't one beside the field.
+        child: TextFieldTapRegion(
+          child: DecoratedBox(
+            // Apple's tertiary fill: 227, 227, 233 on a page of 242, 242, 247. Its corners are 9.
+            decoration: ShapeDecoration(
+              color: _nameFill.at(dark, strong),
+              shape: GlassRoundedSuperellipseBorder(
+                borderRadius: BorderRadius.circular(desk ? 6 : 9),
+              ),
+            ),
+            child: SizedBox(
+              height: high,
+              child: Opacity(
+                opacity: _over ? 0 : 1,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Semantics(
+                        container: true,
+                        label: words.rename,
+                        child: RawTextField(
+                          controller: _words,
+                          focusNode: _focus,
+                          selectAllOnFocus: false,
+                          textAlign: widget.centred
+                              ? TextAlign.center
+                              : TextAlign.start,
+                          textInputAction: TextInputAction.done,
+                          textCapitalization: TextCapitalization.sentences,
+                          onEditingComplete: () {},
+                          onSubmitted: (_) => keep(keys: true),
+                          onTapOutside: (_) => keep(),
+                          style: _wordsIn(
+                            ink,
+                            size,
+                          ).copyWith(fontWeight: FontWeight.w600),
+                          cursorColor: accent,
+                          selectionControls: _knobs(context, accent),
+                          contextMenuBuilder: _editMenu(widget.brightness),
+                          cursorWidth: 2,
+                          cursorRadius: const Radius.circular(1),
+                          selectionColor: accent.withValues(alpha: .25),
+                          keyboardAppearance: dark > .5
+                              ? Brightness.dark
+                              : Brightness.light,
+                          builder: (context, details) => Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: math.max(0, (high - 1.2 * size) / 2),
+                            ),
+                            child: SystemLine(child: details.editableText),
+                          ),
+                        ),
+                      ),
+                    ),
+                    // The cross stands 15 in from the end, and its room stays without it: the name is in the middle of the rest.
+                    SizedBox(
+                      width: high + 1,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: ListenableBuilder(
+                          listenable: _words,
+                          builder: (context, _) => _ClearMark(
+                            shown: _words.text.isNotEmpty,
+                            label:
+                                words.clearText ??
+                                RawWidgetsLocalizations.of(context)
+                                    .clearButtonTooltip,
+                            onPressed: _words.clear,
+                            color: _nameCross.at(dark, strong),
+                            size: desk ? 14 : 17,
+                            box: desk ? 22 : 30,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
+
+// 182, 182, 186 on the fill in the light.
+const _nameCross = Tones(
+  Color(0x453C3C43),
+  Color(0x4CEBEBF5),
+  Color(0x993C3C43),
+  Color(0x99EBEBF5),
+);
+
+const _nameFill = Tones(
+  Color(0x1F767680),
+  Color(0x3D767680),
+  Color(0x33767680),
+  Color(0x52767680),
+);
+
 // Measured on Apple's: the round mark that clears a search is a quarter strong under a finger. It stays so for .15 s after the words have
 // gone, and shrinks away in .1. Where they go by themselves, as when the search ends, it is gone in .07.
 class _ClearMark extends StatefulWidget {
@@ -2347,16 +2556,16 @@ class GlassNumberField extends StatelessWidget {
         );
       },
     );
-    Widget told(double start, Widget child) => FieldWithError(
+    Widget told(GlassTextFieldStyle? style, Widget child) => FieldWithError(
       errorText: errorText,
       enabled: on,
       focusNode: focusNode,
-      start: start,
+      style: style,
       brightness: brightness,
       child: child,
     );
     if (label == null) {
-      return told(FieldWithError.startOf(context, style), input);
+      return told(style, input);
     }
     // The label as a row's words: the body's size, in ink, a faint grey when it can't be used. Where the field and the stepper don't fit
     // beside it, as with large text, they go under it, as Apple's rows of a form do. It stands outside the field's node, which a tap reaches
@@ -2372,7 +2581,7 @@ class GlassNumberField extends StatelessWidget {
       ),
     );
     return told(
-      0,
+      null,
       SizedBox(
         width: double.infinity,
         child: Wrap(

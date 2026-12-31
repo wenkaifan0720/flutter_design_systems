@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
 import 'internal/browser_menu.dart';
+import 'internal/control_click.dart';
 import 'internal/decimal.dart' show digitValue;
 import 'internal/field_menu_keys.dart';
 import 'internal/key_owner.dart' show opensContextMenu;
@@ -760,10 +761,15 @@ class _RawOtpFieldState extends State<RawOtpField> {
                       onSecondaryTapUp: widget.contextMenuBuilder == null
                           ? null
                           : (d) => _openMenu(d.globalPosition),
-                      child: Opacity(
-                        opacity: 0,
-                        alwaysIncludeSemantics: true,
-                        child: keyed,
+                      child: ControlClicks(
+                        onTapUp: widget.contextMenuBuilder == null
+                            ? null
+                            : (d) => _openMenu(d.globalPosition),
+                        child: Opacity(
+                          opacity: 0,
+                          alwaysIncludeSemantics: true,
+                          child: keyed,
+                        ),
                       ),
                     ),
                   ),

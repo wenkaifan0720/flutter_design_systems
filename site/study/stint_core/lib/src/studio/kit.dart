@@ -129,6 +129,7 @@ class StudioChoice<T> {
     this.leading,
     this.chosen = false,
     this.danger = false,
+    this.group,
   });
 
   final T value;
@@ -138,6 +139,10 @@ class StudioChoice<T> {
   /// Whether it is the one in force.
   final bool chosen;
   final bool danger;
+
+  /// Where it begins a group of a menu's choices, what the group is called, for
+  /// a look whose menus have headings.
+  final String? group;
 }
 
 /// The views of a page, and the one that is open.
@@ -584,6 +589,22 @@ abstract class StudioKit {
       act,
     ],
   );
+
+  /// [child], a list whose rows open beside it, where a system's arrow keys
+  /// choose a row of such a list: the [ids] of its rows from the top, the one
+  /// that is [open], what opens another, and what a row is called. Each row is an
+  /// [arrowsRow].
+  Widget arrowsList(
+    BuildContext context, {
+    required List<String> ids,
+    required String? open,
+    required ValueChanged<String> onOpen,
+    required String Function(String id) nameOf,
+    required Widget child,
+  }) => child;
+
+  /// The [row] of [id] in an [arrowsList], and [row] itself anywhere else.
+  Widget arrowsRow(BuildContext context, String id, Widget row) => row;
 
   /// A list of what is done, for a look that tells it apart from what is still
   /// to do.

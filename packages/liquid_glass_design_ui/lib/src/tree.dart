@@ -219,6 +219,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
     Set<WidgetState> states = const {},
     bool live = true,
     bool ruled = true,
+    VoidCallback? onTurn,
   }) {
     final c = widget.controller, node = row.node;
     final open = c.hasChildren(node) ? c.isExpanded(node) : null,
@@ -235,7 +236,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
         states: states,
         brightness: widget.brightness,
         onChoose: live ? () => _choose(node) : null,
-        onTurn: live && open != null ? () => c.toggle(node) : null,
+        onTurn: open == null ? null : onTurn,
       );
     }
     return TreeListRow(
@@ -296,6 +297,7 @@ class _GlassTreeState<T extends Object> extends State<GlassTree<T>>
               first: i == 0,
               last: i == c.rows.length - 1,
               states: item.states,
+              onTurn: item.toggle,
               ruled:
                   i + 1 == c.rows.length || !c.isSelected(c.rows[i + 1].node),
             ),

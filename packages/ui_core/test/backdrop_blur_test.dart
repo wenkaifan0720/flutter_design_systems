@@ -1039,6 +1039,56 @@ void main() {
     }
   });
 
+  testWidgets('it stays as it was at a page\'s end between two pixels', (
+    tester,
+  ) async {
+    _size(tester);
+    for (var end = 6.0; end < 7; end += .1) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(
+        Padding(
+          padding: EdgeInsets.only(bottom: end),
+          child: _app([
+            Row(
+              children: [
+                for (var i = 0; i < 200; i++)
+                  Expanded(
+                    child: ColoredBox(
+                      color: Color(i.isEven ? 0xFFFFE040 : 0xFF2040FF),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+              ],
+            ),
+            Positioned(
+              left: 100,
+              right: 100,
+              bottom: -20,
+              height: 100,
+              child: _glass(sigma: 2, colors: null, grouped: true),
+            ),
+          ]),
+        ),
+      );
+      // The last line of pixels that the page has a part of.
+      Future<Uint8List> line() async {
+        final width = (_window.width * 3).round(),
+            top = ((_window.height - end) * 3 - .001).floor();
+        return Uint8List.sublistView(
+          await _picture(tester),
+          (top * width + 330) * 4,
+          (top * width + 870) * 4,
+        );
+      }
+
+      final fresh = await line();
+      expect(RawBackdropScope.debugFrame.kept, 0);
+      await _frames(tester, 6);
+      expect(RawBackdropScope.debugFrame.kept, 1);
+      expect(_apart(await line(), fresh).$2, lessThan(1), reason: '$end');
+    }
+  });
+
   testWidgets('glass may change to a shape of another kind', (tester) async {
     _size(tester);
     const corners = BorderRadius.all(Radius.circular(20));

@@ -228,22 +228,24 @@ void main() {
 
   for (final desk in [false, true]) {
     testWidgets(
-      'a mouse ${desk ? "with a Mac's sizes" : 'with an iPad\'s'} lets a button go as it leaves it, and presses it again as it comes back',
+      'a mouse ${desk ? "with a Mac's sizes" : 'with an iPad\'s'} lets a button go ${desk ? 'as it leaves it' : 'over 25 past its edge'}, and presses it again as it comes back',
       (t) async {
         await ready(t, size: const Size(800, 600));
-        await t.pumpWidget(
-          stage(
-            Center(
-              child: desk ? GlassSizes.desktop(child: button()) : button(),
-            ),
-            size: const Size(800, 600),
-          ),
-        );
+        final page = stage(Center(child: button()), size: const Size(800, 600));
+        await t.pumpWidget(desk ? GlassSizes.desktop(child: page) : page);
         final b = box(t, save);
+        final far = desk ? 1.0 : 26.0;
         await slide(t, b.center, [
-          Offset(b.right + 1, b.center.dy),
+          Offset(b.right + far, b.center.dy),
         ], kind: PointerDeviceKind.mouse);
-        expect(acted, isEmpty, reason: 'let go 1 past its edge');
+        expect(acted, isEmpty, reason: 'let go $far past its edge');
+        if (!desk) {
+          await slide(t, b.center, [
+            Offset(b.right + 24, b.center.dy),
+          ], kind: PointerDeviceKind.mouse);
+          expect(acted, ['save'], reason: 'let go 24 past its edge');
+          acted.clear();
+        }
         await slide(t, b.center, [
           Offset(b.right + 30, b.center.dy),
           Offset(b.right - 2, b.center.dy),

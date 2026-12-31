@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
@@ -25,6 +26,7 @@ import 'button.dart' show GlassButtonSize;
 import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
 import 'draggable.dart' show Carry, CarryScope;
+import 'enter.dart' show giveBack, keyboardNow;
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
@@ -35,8 +37,10 @@ import 'nav.dart' show offWordsAt;
 import 'opened_by.dart' show openedByKeys;
 import 'over_all.dart';
 import 'resize.dart';
+import 'menu_icons.dart';
 import 'menu_item.dart';
 import 'menu_panels.dart';
+import 'menu_press.dart';
 import 'ring.dart';
 import 'row_picture.dart';
 import 'rows.dart';
@@ -56,8 +60,8 @@ import 'squircle.dart';
 /// dims as it does under an alert, [child] lifts to 1.14 times its size with a soft shadow under it, and the menu comes out from behind it,
 /// 20 below it where [child] is in the upper half of the screen, 20 above it in the lower half. The finger can go on into the rows and choose
 /// one by letting go there; a tap beside them, Escape or the system's back put it all away. Where lifted [child] and the menu don't fit
-/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer; Shift+F10 and the menu key lift [child] as
-/// a finger does, and so does a screen reader's "Show menu".
+/// together, [child] moves and the rows scroll. A right click shows the menu alone at the pointer, as the button comes down, and a row that it
+/// is let go on is chosen; Shift+F10 and the menu key lift [child] as a finger does, and so does a screen reader's "Show menu".
 ///
 /// To a screen reader [child] stays one thing. A row, a card or a button in it keeps its name and its tap, and has the long press, the [items]
 /// and "Show menu" as actions of its own.
@@ -70,7 +74,8 @@ import 'squircle.dart';
 /// On macOS, Windows and Linux a mouse, a trackpad, the keyboard and a screen reader get a desktop's menu instead, as a Mac draws it: at the
 /// pointer (or under [child] from the keys), nothing lifted, rows 24 high in 13-point words, a check column for [GlassMenuItem.checked], a
 /// shortcut column for [GlassMenuItem.shortcut], the row under the pointer or the arrows in an accent capsule, typed letters going to a
-/// row, and submenus beside their row on hover. A finger or a pen gets the menu above, everywhere.
+/// row, and submenus beside their row on hover. On a Mac it opens as the right button comes down, or the left one with Control, and a row the
+/// button is let go on is chosen. A finger or a pen gets the menu above, everywhere.
 ///
 /// The menu is 250 wide, its rows 42 high, 21 between groups, its labels 17 points; at the accessibility sizes it is as wide as the screen
 /// allows and has no icons. It stands under a [child] near the middle of the screen, under its trailing side when [child] is
@@ -245,6 +250,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _desk = false;
   DeskAnchor? _deskAt;
   Color? _ground;
+  FocusNode? _before; // what had the keyboard as a Mac's menu opened
+  final _opener = DeskHeld(); // the press that opened it, while it is down
   // Where it was in the page when it was lifted, and where that place is now.
   Rect _rest = Rect.zero, _home = Rect.zero;
 
@@ -254,7 +261,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   double _pressed = 1, _from = 1;
   List<GlassMenuItem> _items = const [];
 
-  bool get _enabled => widget.items.any((e) => e.label != null);
+  bool get _enabled => widget.items.any((e) => e.isRow || e.isIcons);
 
   // Gone from the page with its menu open: what was seen of both stays a moment, and fades.
   @override
@@ -282,7 +289,15 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _hold.dispose();
     _shown.dispose();
     _inside.dispose();
+    _opener.dispose();
     super.dispose();
+  }
+
+  // What it shows changes with the app's rows while it is open.
+  @override
+  void didUpdateWidget(GlassContextMenu old) {
+    super.didUpdateWidget(old);
+    if (_menu.isOpen && !_going && _enabled) _items = widget.items;
   }
 
   // Kept, but not shown, as a tab behind another is: nothing moves there.
@@ -329,6 +344,39 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       RawHaptics.of(context).longPress?.call();
       _open();
     });
+  }
+
+  // The mouse that opened it can go on to a row, as a finger can.
+  Offset _clicked = Offset.zero;
+
+  void _clickDown(Offset at) {
+    _open(at: at);
+    _clicked = at;
+  }
+
+  void _clickMove(Offset at) {
+    _slides = _slides || (at - _clicked).distance > 10;
+    if (_slides) _rows.point(at);
+  }
+
+  void _clickUp(Offset at) {
+    if (_slides) _rows.choose(at);
+    _slides = false;
+  }
+
+  // On a Mac it chooses by the row that it is let go on, once it has gone further than a step.
+  void _deskDown(Offset at) {
+    _openDesk(at: at);
+    _clicked = at;
+    _slides = false;
+  }
+
+  void _deskMove(Offset at) =>
+      _slides = _slides || (at - _clicked).distance > 4;
+
+  void _deskUp(Offset at) {
+    _opener.lift(moved: _slides);
+    _slides = false;
   }
 
   // The finger that opened it chooses a row only once it has gone on from where it was: letting go where it opened, over a row that has come
@@ -434,6 +482,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     final overlay = overlayOver(context).context.findRenderObject();
     if (overlay is! RenderBox) return;
     _items = widget.items;
+    if (!_desk) _before = keyboardNow();
     setState(() {
       _desk = true;
       _keys = keys;
@@ -449,6 +498,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   void _closeDesk() {
     if (!_desk) return;
+    giveBack(_before);
     _menu.close();
     setState(() {
       _desk = false;
@@ -602,6 +652,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           brightness: widget.brightness,
           label: widget.semanticLabel,
           keys: _keys,
+          held: _opener,
         ),
       );
     }
@@ -786,6 +837,17 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           // A screen reader's long press is the one on the node below, with the child's words.
           excludeFromSemantics: true,
           gestures: {
+            // On a desktop's sizes a mouse gets a desktop's menu.
+            if (enabled && !deskMenuFor(context, PointerDeviceKind.mouse))
+              MenuPress: GestureRecognizerFactoryWithHandlers<MenuPress>(
+                MenuPress.new,
+                (r) => r
+                  ..opens = ((event) => event.buttons == kSecondaryButton)
+                  ..onPress = _clickDown
+                  ..onMove = _clickMove
+                  ..onUp = _clickUp
+                  ..onLost = () => _slides = false,
+              ),
             if (enabled)
               _Hold: GestureRecognizerFactoryWithHandlers<_Hold>(
                 () => _Hold(duration: _holds, supportedDevices: _touch),
@@ -810,6 +872,24 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             child: region,
           ),
         );
+        if (enabled && deskMenuFor(context, PointerDeviceKind.mouse)) {
+          region = RawGestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            gestures: {
+              MenuPress: GestureRecognizerFactoryWithHandlers<MenuPress>(
+                MenuPress.new,
+                (r) => r
+                  ..opens = _asksOnMac
+                  ..onPress = _deskDown
+                  ..onMove = _deskMove
+                  ..onUp = _deskUp
+                  ..onLost = () => _slides = false,
+              ),
+            },
+            child: region,
+          );
+        }
         region = Focus(
           canRequestFocus: false,
           skipTraversal: true,
@@ -835,6 +915,14 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     );
   }
 }
+
+// The press that asks for a context menu on a Mac: the right button's, or the left one's with Control. AppKit opens the menu as it comes down,
+// other systems as it is let go.
+bool _asksOnMac(PointerDownEvent event) =>
+    defaultTargetPlatform == TargetPlatform.macOS &&
+    (event.buttons == kSecondaryButton ||
+        event.buttons == kPrimaryButton &&
+            HardwareKeyboard.instance.isControlPressed);
 
 // Shift+F10 or the menu key.
 bool _asksForMenu(KeyEvent event) {
@@ -1023,7 +1111,7 @@ class _LiftedState extends State<_Lifted>
   @override
   void didUpdateWidget(_Lifted old) {
     super.didUpdateWidget(old);
-    if (!widget.going) return;
+    if (!widget.going) return _renew(old.items, widget.items);
     subs = const [];
     _sub = null;
   }
@@ -1034,6 +1122,21 @@ class _LiftedState extends State<_Lifted>
     _given.dispose();
     _came.dispose();
     super.dispose();
+  }
+
+  // The rows have changed while it shows: a submenu that is open goes on with the ones in the same places.
+  void _renew(List<GlassMenuItem> was, List<GlassMenuItem> now) {
+    if (identical(was, now)) return;
+    renew(was, now);
+    for (final (i, item) in was.indexed) {
+      final key = _keys.remove(item);
+      if (key != null && i < now.length) _keys[now[i]] = key;
+    }
+    if (_sub case final sub?) {
+      final at = was.indexOf(sub);
+      _sub = at < 0 ? null : now.elementAtOrNull(at);
+      if (!(_sub?.opens ?? false)) _sub = null;
+    }
   }
 
   // Under a preview that hides part of it, also a menu whose rows all have room can be moved.
@@ -1068,6 +1171,12 @@ class _LiftedState extends State<_Lifted>
 
   void _shut() => setState(() => _sub = null);
 
+  VoidCallback? _does(GlassMenuItem e) => switch (e.onPressed) {
+    null => null,
+    final act when e.closeOnActivate => () => choose(act),
+    final act => () => stay(act),
+  };
+
   Widget _row(
     GlassMenuItem e, {
     required bool big,
@@ -1076,13 +1185,13 @@ class _LiftedState extends State<_Lifted>
     required TextStyle Function(double opacity) grey,
     bool heading = false,
   }) {
-    final more = e.items != null,
+    final more = e.opens,
         icon = big ? null : e.icon,
         act = heading
             ? _shut
-            : (more
-                  ? () => _open(e)
-                  : (e.onPressed == null ? null : () => choose(e.onPressed!)));
+            : more
+            ? () => _open(e)
+            : _does(e);
     return MenuRow(
       key: more && !heading ? _keys.putIfAbsent(e, GlobalKey.new) : null,
       label: e.label!,
@@ -1111,7 +1220,8 @@ class _LiftedState extends State<_Lifted>
     bool faded = false,
     Key? key,
   }) {
-    final checks = items.any((e) => e.checked != null);
+    final lines = menuLines(items, least: big ? 4 : 2),
+        checks = lines.any((e) => e.checked != null);
     // The rows scroll with the room over and under them, so that a long menu's foot is what is cut off.
     final rows = RowsScope(
       opened: widget.rows,
@@ -1124,27 +1234,37 @@ class _LiftedState extends State<_Lifted>
             : null,
         child: Padding(
           padding: const EdgeInsets.all(menuPad),
-          child: GlassRows(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (heading != null) ...[
-                  _row(
-                    heading,
-                    big: big,
-                    checks: checks,
-                    ink: ink,
-                    grey: grey,
-                    heading: true,
-                  ),
-                  MenuLine(ink: ink),
+          child: MenuArrows(
+            icons: lines.any((e) => e.isIcons),
+            child: GlassRows(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (heading != null) ...[
+                    _row(
+                      heading,
+                      big: big,
+                      checks: checks,
+                      ink: ink,
+                      grey: grey,
+                      heading: true,
+                    ),
+                    MenuLine(ink: ink),
+                  ],
+                  for (final e in lines)
+                    if (e.isRow)
+                      _row(e, big: big, checks: checks, ink: ink, grey: grey)
+                    else if (e.isDivider)
+                      MenuLine(ink: ink)
+                    else if (e.isHeading)
+                      MenuHeading(e.label!, checks: checks, grey: grey(1))
+                    else if (e.isIcons)
+                      MenuIcons(items: e.items!, ink: ink, onTap: _does)
+                    else
+                      SizedBox(height: menuIconsApart(wide: false)),
                 ],
-                for (final e in items)
-                  e.label == null
-                      ? MenuLine(ink: ink)
-                      : _row(e, big: big, checks: checks, ink: ink, grey: grey),
-              ],
+              ),
             ),
           ),
         ),
@@ -1705,14 +1825,12 @@ class MenuRow extends StatelessWidget {
     const places = MenuPlaces.phone;
     final scaler = MediaQuery.textScalerOf(context),
         size = scaler.scale(17),
-        shown = onTap == null ? color.withValues(alpha: color.a * .3) : color;
-    Widget inked(Widget Function(Color ink) build) => destructive
-        ? ColourOnGlass(
-            colour: menuRed,
-            opacity: onTap == null ? .3 : 1,
-            builder: build,
-          )
-        : build(shown);
+        shown = onTap == null ? color.withValues(alpha: color.a * .3) : color,
+        inked = menuInked(
+          ink: color,
+          destructive: destructive,
+          off: onTap == null,
+        );
     return GlassRow(
       onTap: onTap,
       child: MenuCheck(
