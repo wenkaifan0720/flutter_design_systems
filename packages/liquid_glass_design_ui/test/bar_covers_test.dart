@@ -163,6 +163,7 @@ void main() {
 
     final told = await gap(300);
     expect(told, 300);
-    expect(await gap(null), 116);
+    // At the foot of the bar's buttons, as Apple's.
+    expect(await gap(null), 106);
   });
 }

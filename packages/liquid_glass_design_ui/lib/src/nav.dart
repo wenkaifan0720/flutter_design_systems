@@ -1675,7 +1675,10 @@ class _Platter extends StatelessWidget {
 // is turned into iOS's. All of it goes by the list's height: on lists of 956, 874, 1210 and 834 points the refresh starts a fifth of the
 // height down (191, 175, 242 and 167 points; 335, 310, 455 and 290 of finger). The spokes start at the shares below and are full as the refresh
 // starts (each within 11 of 255 of an ease in and out).
-const _gapToSpinner = 40.0,
+// The spinner's middle is 146 down an iPhone 17 Pro (iOS 27.2), 30 under where a page begins below a small title: the gap opens at the foot of
+// the bar's buttons, [_barFoot] over that.
+const _barFoot = 10.0,
+    _gapToSpinner = 40.0,
     _spinAcross = 30.0,
     _spokeIn = 5.3,
     _spokeWide = 10 / 3,
@@ -1995,10 +1998,12 @@ class GlassRefreshControlState extends State<GlassRefreshControl>
 
   @override
   Widget build(BuildContext context) {
-    final edge =
+    final bar = RawScrollPadding.maybeOf(context),
+        edge =
             widget.edgeOffset ??
-            RawScrollPadding.maybeOf(context)?.scrolled.top ??
-            MediaQuery.paddingOf(context).top,
+            (bar == null
+                ? MediaQuery.paddingOf(context).top
+                : bar.scrolled.top - _barFoot),
         words = RawWidgetsLocalizations.of(context);
     return Semantics(
       container: true,
