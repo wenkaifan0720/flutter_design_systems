@@ -687,6 +687,7 @@ class _GlassKit extends StudioKit {
       sender: own ? null : sender,
       time: time,
       status: status,
+      menu: _copies(context, text),
     );
     final begins = position == RawChatRunPosition.single || position == RawChatRunPosition.first;
     if (own || sender == null || !begins) return said;
@@ -719,6 +720,7 @@ class _GlassKit extends StudioKit {
         position: run.position,
         sender: context.crew.c.personName(run.message.who),
         time: run.message.at,
+        menu: _copies(context, text),
         child: words,
       );
     },
