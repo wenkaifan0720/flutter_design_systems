@@ -235,9 +235,13 @@ class _RenderGlassScope extends RenderProxyBox {
     if (GlassPrograms.plain || GlassPrograms.complete) return;
     GlassPrograms.load();
     final binding = WidgetsBinding.instance;
-    if (!GlassPrograms.awaited || binding.firstFrameRasterized) return;
+    if (!GlassPrograms.awaited ||
+        GlassPrograms.late ||
+        binding.firstFrameRasterized) {
+      return;
+    }
     binding.deferFirstFrame();
-    _waits = Timer(const Duration(seconds: 3), _show);
+    _waits = Timer(GlassPrograms.patience, _show);
   }
 
   void _show() {

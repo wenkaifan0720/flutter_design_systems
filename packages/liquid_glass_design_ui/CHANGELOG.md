@@ -1,3 +1,8 @@
+## 1.3.0
+
+- **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
+  long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
+
 ## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
