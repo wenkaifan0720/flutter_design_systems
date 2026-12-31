@@ -239,9 +239,12 @@ void main() {
                 // the next turn of a name that others have too.
                 if (_turns(before, text) != _turns(after, text)) continue;
                 final by = start(now) - start(was) + (rtl ? more : 0);
-                // Terminal stands on whole cells.
+                // Terminal stands on whole cells. In Pixel the words beside the
+                // clock get wider until the estimate is whole.
                 final give = look == 'terminal'
                     ? 12
+                    : look == 'pixel_art' && pane == null && clocked
+                    ? 40
                     : pane == null && clocked
                     ? 8
                     : 1;

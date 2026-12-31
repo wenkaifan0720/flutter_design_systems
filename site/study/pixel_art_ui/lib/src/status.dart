@@ -29,9 +29,9 @@ class _Status extends StatelessWidget {
                 builder: (context, box) {
                   // How much of the bar's words there is room for.
                   final room = grid.floor(box.maxWidth) / context.readersSize;
-                  Widget timer(_Room room) => KeyedSubtree(
+                  Widget timer(_Room room, [double words = 0]) => KeyedSubtree(
                     key: context.game.timerSpot,
-                    child: _Timer(room),
+                    child: _Timer(room, words: words),
                   );
                   final some =
                       room >= 380 &&
@@ -50,17 +50,19 @@ class _Status extends StatelessWidget {
                       ],
                     );
                   }
+                  // What the companions' names leave the timer's words.
+                  final words =
+                      box.maxWidth -
+                      _Party.widthOf(context) -
+                      grid.art(12) -
+                      _Timer._besideWords(context);
                   final roomy =
-                      room >= 560 &&
-                      _Party.widthOf(context) +
-                              _Timer.widthOf(context, _Room.all) +
-                              grid.art(12) <=
-                          box.maxWidth;
+                      room >= 560 && words >= _Timer._least(context, _Room.all);
                   return Row(
                     children: [
                       _Party(named: roomy),
                       const Spacer(),
-                      timer(roomy ? _Room.all : _Room.some),
+                      timer(roomy ? _Room.all : _Room.some, words),
                     ],
                   );
                 },
@@ -201,33 +203,34 @@ class _Party extends StatelessWidget {
 /// How long Maya is at it, what it is, how much of its estimate is spent, and
 /// the keys that stop and turn it. Stopped, it shows the task it would start.
 class _Timer extends StatelessWidget {
-  const _Timer(this.room);
+  const _Timer(this.room, {this.words = 0});
 
   final _Room room;
 
-  /// How wide it is with the words it has in [room], all or some of them.
+  /// The room there is for its words where it can say all of them.
+  final double words;
+
+  /// How wide it is with the fewest words it has in [room], all or some of them.
   static double widthOf(BuildContext context, _Room room) =>
-      _wordsOf(context, room) +
+      _least(context, room) + _besideWords(context);
+
+  static double _least(BuildContext context, _Room room) => context.grid.art(
+    ((room == _Room.all ? 156 : 100) * context.readersSize).round(),
+  );
+
+  static double _besideWords(BuildContext context) =>
       widthOfTimer(context, context.px.textTheme.headline) +
       context.grid.art(16 + 18 + 4 + 18);
 
   // What is spent of an estimate takes more room in Spanish than in English.
-  static double _wordsOf(BuildContext context, _Room room) {
-    final grid = context.grid, c = context.crew.c;
-    final all = room == _Room.all;
-    final least = grid.art(((all ? 156 : 100) * context.readersSize).round());
-    final now = all ? c.estimateAt(c.repository.now()) : null;
-    if (now == null) return least;
-    final said = c.words.spentOfEstimate(now.spent, now.estimate);
-    return math.max(
-      least,
-      grid.ceilExtent(
-        widthOfAll(context, [
-          TextSpan(text: said),
-        ], context.kit.text(context).quiet),
-      ),
-    );
-  }
+  double _needs(BuildContext context, String said) => math.max(
+    _least(context, room),
+    context.grid.ceilExtent(
+      widthOfAll(context, [
+        TextSpan(text: said),
+      ], context.kit.text(context).quiet),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -370,15 +373,22 @@ class _Timer extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        spent(
-          (bar, said) => SizedBox(
-            width: _wordsOf(context, room),
+        spent((bar, said) {
+          final least = _least(context, room), needs = _needs(context, said);
+          // The estimate is said whole or by the bar alone.
+          final whole = roomy && needs <= words;
+          return SizedBox(
+            width: whole
+                ? needs
+                : roomy
+                ? math.max(least, words)
+                : least,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _set(name, text.row, lines: 1),
                 const PixelGapY(2),
-                if (roomy) ...[
+                if (whole) ...[
                   bar,
                   const PixelGapY(2),
                   _set(said, text.quiet, lines: 1),
@@ -386,8 +396,8 @@ class _Timer extends StatelessWidget {
                   Semantics(label: said, child: bar),
               ],
             ),
-          ),
-        ),
+          );
+        }),
         const PixelGapX(8),
         clock,
         const PixelGapX(8),
