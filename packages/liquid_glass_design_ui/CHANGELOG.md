@@ -1,3 +1,8 @@
+## 1.3.0
+
+- **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
+  reliably computed because of RenderFollowerLayer(s)".
+
 ## 1.2.0
 
 - **In a browser, above all on an iPhone, the first menu, sheet, page and tab open without a long pause.** The page stood still for seconds
