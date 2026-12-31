@@ -1,10 +1,12 @@
 // A press on a field opens its list again after Escape, in every look: a combobox
-// and a field for tags, with a finger and with a mouse. Material's is Flutter's own.
+// and a field for tags, with a finger and with a mouse. The field says whether the
+// list is open. Material's is Flutter's own.
 // The tags of Hologram and Streamline have no text field, and Liquid Glass's list
 // opens as words are typed.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/escape.dart';
+import 'package:ui_core_test/open_closed.dart';
 
 import 'package:design_system_examples/ant/theme.dart' as ant;
 import 'package:design_system_examples/appliance/theme.dart' as appliance;
@@ -389,17 +391,16 @@ final Map<String, (_Wrap, Map<String, ValueGetter<Widget>>)> _looks = {
 void main() {
   for (final MapEntry(key: look, value: (wrap, fields)) in _looks.entries) {
     group(look, () {
-      testFieldOpensAgain(
-        app: (home) => wrap(
-          Brightness.light,
-          null,
-          null,
-          GlobalKey<NavigatorState>(),
-          (context, child) => child!,
-          home,
-        ),
-        fields: fields,
+      Widget app(Widget home) => wrap(
+        Brightness.light,
+        null,
+        null,
+        GlobalKey<NavigatorState>(),
+        (context, child) => child!,
+        home,
       );
+      testFieldOpensAgain(app: app, fields: fields);
+      testFieldOpenAndClosed(app: app, fields: fields);
     });
   }
 }

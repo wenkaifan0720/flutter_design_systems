@@ -1180,6 +1180,15 @@ void _openAndClosed() {
       ),
     },
   );
+  testFieldOpenAndClosed(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a combobox': () => PlannerCombobox(
+        options: const ['Hall', 'Garden'],
+        onSelected: (_) {},
+      ),
+    },
+  );
 }
 
 /// A button with a menu.

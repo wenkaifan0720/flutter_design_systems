@@ -14,6 +14,7 @@
 
 ### Fixed
 
+- A screen reader says on the text field of a `OneCombobox` or a `OneTagInput` whether its list is open.
 - A screen reader says whether a `OneMenu` or a `OnePopover` is open, on the button that opens it.
 - `showOneDialog` no longer fails while the widget with the focus is being removed.
 - In a `OneToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it

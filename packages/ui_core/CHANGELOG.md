@@ -109,6 +109,8 @@
 
 ### Fixed
 
+- A screen reader says on the `RawTextField` of a `RawCombobox` or a `RawTagInput` whether the list is open. A field
+  that says it already with a `Semantics` round it stays as it is.
 - A screen reader says whether a `RawPopover` is open, on the `RawButton` that opens it, when the button's `onPressed`
   is the popover's `toggle` or `open`.
 - In a browser a screen reader says the name of a slider, of both ends of a range slider, of a rating, a wheel and a
