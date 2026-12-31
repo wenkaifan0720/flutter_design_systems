@@ -44,8 +44,8 @@
 - `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
   the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
   close a dialog.
-- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
-  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
+- `RawSelectKeys` opens a select of your own from the keyboard: Down, Up and Alt with Down open the list, a letter opens
+  it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 - `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
 - `RawPalette.seriesColor` gives the colours for the series of a chart: one that is nearly the same as another before it
   is darker or lighter, also when there are more series than colours.
