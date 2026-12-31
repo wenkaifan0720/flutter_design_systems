@@ -38,6 +38,8 @@
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
+- **A dark `GlassSheet` over a bright page that isn't dimmed (`undimmedUpTo`) is as dark as Apple's.** It got lighter with the page: over white it
+  was a mid grey, a good deal lighter than a menu or a popover there. Over a dimmed page a sheet looks as before.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 - **What is wrong with a `GlassMenuPicker`, a `GlassDatePicker` or a `GlassNumberField` at the end of a `GlassListRow` stands under the row**, as wide
   as the row, and nothing in the row moves as it comes. It pushed the control aside and touched the row's line.
