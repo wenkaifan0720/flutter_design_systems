@@ -3,7 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing, RawPalette;
 
 import 'glass.dart';
 import 'page.dart' show OneFrame;
@@ -513,7 +513,7 @@ bool isToned(RenderObject it) {
 }
 
 /// Marks toned words to the glass they lie on while they are there; see [glassTextStyle].
-class GlassToned extends RenderProxyBox {
+class GlassToned extends RenderProxyBox implements RawPaintsNothing {
   /// Marks its child when [on].
   GlassToned({bool on = true}) : _on = on;
 
