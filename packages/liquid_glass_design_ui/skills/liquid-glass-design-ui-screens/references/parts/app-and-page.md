@@ -101,6 +101,10 @@ A sidebar, a list and a page beside each other, for a wide window.
 - `String? showSidebarLabel`: What a screen reader says for Show Sidebar; the words of the app's language when null.
 - `String? hideSidebarLabel`: What a screen reader says for Hide Sidebar; the words of the app's language when null.
 - `String? backLabel`: What a screen reader says for Back, which goes back a column where the columns are a stack; the word of the app's language when null.
+- `double sidebarWidth = _deskWide`: How wide the sidebar is with a Mac's sizes (`GlassSizes`) until its edge is dragged, and again after a double click on the edge.
+- `double minSidebarWidth = _deskLeast`: The least width the sidebar can be dragged to with a Mac's sizes.
+- `double maxSidebarWidth = _deskMost`: The largest width the sidebar can be dragged to with a Mac's sizes.
+- `ValueChanged<double>? onSidebarWidthChanged`: Called with the sidebar's new width as its edge is dragged or moved by a key.
 
 `GlassSplitView.tabs(…)`: Creates the split view of an app's tabs: `sidebar`, a `GlassSidebar.tabs` or a widget of the app's own that builds one, beside `detail`, the page of the tab chosen. Without `content`, `backLabel`.
 
@@ -117,7 +121,7 @@ The app's places down the side of a wide window.
 - `Widget? title`: Its title, in the middle of its head.
 - `required List<GlassSidebarSection<T>> sections`: Its places, in sections.
 - `required T? value`: The place chosen; none when null.
-- `ValueChanged<T>? onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
+- `ValueChanged<T>? onChanged`: Called with the place a finger, a click or a key chooses, also for every arrow; nothing can be chosen when null.
 - `List<GlassBarItem> actions = const []`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar, except on a desktop, where its own stands at the head's start.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the list of places.

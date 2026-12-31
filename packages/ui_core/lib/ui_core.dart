@@ -64,6 +64,7 @@ export 'src/input_group.dart';
 export 'src/keyline_region.dart';
 export 'src/list_detail.dart';
 export 'src/list_row.dart';
+export 'src/list_selection.dart';
 export 'src/localizations.dart';
 export 'src/loop.dart';
 export 'src/marks.dart';

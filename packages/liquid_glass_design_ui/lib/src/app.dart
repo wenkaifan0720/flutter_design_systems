@@ -166,8 +166,9 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
       behavior: widget.scrollBehavior,
       child: Semantics(
         explicitChildNodes: true,
-        // Round the navigator, which takes the order for its routes.
-        child: PageOrder(child: widget.child),
+        // Round the navigator, which takes the order for its routes. The keys that scroll a page find it on any route, also one that is no
+        // [GlassPageRoute].
+        child: PageOrder(child: RawPageKeys(child: widget.child)),
       ),
     );
     // On a screen of its own in an app without glass, menus and popovers would open in the Navigator's overlay, off this page.

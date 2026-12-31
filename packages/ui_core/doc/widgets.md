@@ -40,6 +40,7 @@ value that is dragged or changed with the keyboard.
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |
 | A row's text with a value or a control at its end, or under it where there is no room | `RawBesideOrUnder` | `OverflowBar` |
+| The rows of a list chosen by keys, letters and clicks, one or several | `RawListSelection`, `RawListSelectionItem`, `RawListSelectionItemDetails` | (none) |
 | A label's letters drawn whole where it ends in an ellipsis | `RawWholeLetters` | `Text` |
 | Scroll area | `RawScrollArea` | `RawScrollbar` |
 | Side sheet | `RawSideSheetRoute` | |

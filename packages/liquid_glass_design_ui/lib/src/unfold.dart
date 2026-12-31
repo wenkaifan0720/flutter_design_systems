@@ -1749,6 +1749,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: !widget.pane,
+      // Until it is measured what Tab does in a menu of Apple's, it goes from row to row.
+      tabCloses: false,
       // Android's back closes what lies over the page first; elsewhere the page has its own way back beside a pane.
       holdsBack:
           !widget.pane || defaultTargetPlatform == TargetPlatform.android,

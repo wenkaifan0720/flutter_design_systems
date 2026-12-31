@@ -1,11 +1,27 @@
 ## 1.3.0
 
+- **Page Up, Page Down, Home and End scroll the page, and in a browser Space and the arrow keys too**, on every page under a `GlassHost` or a
+  `GlassApp`, also in a `GlassSplitView`. Before, they did nothing until a control had been used. A field, a slider and a list keep the keys they
+  use, and nothing scrolls under a menu, a popover, a sheet or an alert. Put `RawPageKeys(enabled: false)` of ui_core round your app to turn it off.
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.
 - **In a browser an app that awaits `loadGlass()` starts after three seconds at most.** Where the connection hung it waited for a shader for as
   long as that took. Until the shaders are there glass is a plain fill, as under a `GlassHost`.
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
   none.
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **With a Mac's sizes and on an iPad the one chosen row of a `GlassTable` has no ring on its accent**, as in a sidebar: the accent says where the
+  keyboard is. Where several rows are chosen the ring shows which one the keys go on from.
+- **New: `GlassListRow.focusNode`**, so that the rows of a list of your own can stand in ui_core's `RawListSelection`, where the arrow keys choose.
+- **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
+  Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
+  mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.
+- **With a Mac's sizes the edge of a `GlassSplitView`'s sidebar can be dragged**, by the mouse, a finger or the arrow keys. It stops at
+  `minSidebarWidth` and `maxSidebarWidth` (144 and 400), dragged well past the least it folds away, and a double click gives back
+  `sidebarWidth` (220, as until now). `onSidebarWidthChanged` tells the app, so that it can keep the width.
+- **New in `GlassTable`: `selected`, `onSelectionChanged` and `multipleSelection`**, for rows chosen as in a Mac's table: Tab comes to the rows once,
+  arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
+  `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
+  keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the
