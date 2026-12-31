@@ -17,10 +17,11 @@
 //   npx --prefix site/tool playwright-core install chromium-headless-shell
 //   python3 site/tool/serve.py &
 //   node site/tool/preview_errors_test.mjs [--base URL] [--looks a,b] [--pages p,q] [--jobs 4] [--out report.json]
-//                                          [--browser path/to/chrome]
+//                                          [--presets] [--browser path/to/chrome]
 //
-// The page called stint is Stint. It exits with 1 when a page logs an error, needs too many files or has a preview that
-// builds too many programs, and prints each as look and page, with what was logged.
+// The page called stint is Stint; --presets opens it in every preset, too. It exits with 1 when a page logs an error,
+// needs too many files or has a preview that builds too many programs, and prints each as look and page, with what was
+// logged.
 import fs from 'node:fs';
 import {parseArgs} from 'node:util';
 import {chromium} from 'playwright-core';
@@ -30,15 +31,17 @@ const {values: args} = parseArgs({
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
     looks: {type: 'string'},
     pages: {type: 'string'},
-    jobs: {type: 'string', default: '4'},
+    jobs: {type: 'string'},
     out: {type: 'string'},
+    presets: {type: 'boolean'},
     browser: {type: 'string'},
   },
 });
 
 const base = args.base.endsWith('/') ? args.base : args.base + '/';
 const site = new URL('../', import.meta.url);
-const looks = Object.keys(JSON.parse(fs.readFileSync(new URL('looks.json', site))))
+const lookData = JSON.parse(fs.readFileSync(new URL('looks.json', site)));
+const looks = Object.keys(lookData)
   .filter(look => !args.looks || args.looks.split(',').includes(look));
 const components = new URL('examples/lib/components/', site);
 const pages = fs.readdirSync(components)
@@ -63,9 +66,11 @@ function hasPage(look, page) {
   return !(fs.existsSync(api) && 'gap' in JSON.parse(fs.readFileSync(api)));
 }
 
-// What the page at [look]/[page] logs as it opens and its previews start: a list of strings, empty when it is clean.
-async function check(look, page) {
+// What the page at [look]/[page] logs as it opens, in [preset] when there is one, and its previews start: a list of
+// strings, empty when it is clean.
+async function check(look, page, preset) {
   const tab = await browser.newPage({viewport: {width: 1440, height: 900}});
+  tab.setDefaultTimeout(LOAD_MS);
   const logged = [];
   const files = new Set();
   tab.on('request', request => {
@@ -109,14 +114,16 @@ async function check(look, page) {
   });
   try {
     const [address, apps] = page === STINT
-      ? [`stint/?look=${look}`, '#study iframe']
+      ? [`stint/?look=${look}${preset ? `&preset=${preset}` : ''}`, '#study iframe']
       : [`${page}/${look}/`, '.example iframe'];
     await tab.goto(base + address);
     await tab.waitForSelector(apps, {state: 'attached', timeout: LOAD_MS});
     const count = await tab.locator(apps).count();
     for (let i = 0; i < count; i++) {
       const frame = tab.locator(apps).nth(i);
-      await frame.scrollIntoViewIfNeeded();
+      // By script: the browser's own call waits until the frame stands still, which on a machine without a graphics card
+      // it may not do for half a minute.
+      await frame.evaluate(element => element.scrollIntoView({block: 'center'}));
       await frame.contentFrame().locator('flutter-view').waitFor({state: 'attached', timeout: LOAD_MS});
     }
     await tab.waitForTimeout(SETTLE_MS);
@@ -137,19 +144,26 @@ async function check(look, page) {
 
 const stint = !args.pages || args.pages.split(',').includes(STINT) ? [STINT] : [];
 const work = looks.flatMap(look => [...pages.filter(page => hasPage(look, page)), ...stint].map(page => ({look, page})));
+// One preset of every look after the other, and two pages at a time: more of those made of glass side by side leave a
+// machine without a graphics card no time to start any.
+if (args.presets && stint.length) {
+  const presets = looks.map(look => Object.keys(lookData[look].styles ?? {}).filter(preset => preset !== 'default')
+    .map(preset => ({look, page: STINT, preset})));
+  for (let i = 0; presets.some(some => some.length > i); i++) work.push(...presets.flatMap(some => some[i] ?? []));
+}
 const failures = [];
 // The most files a page needed.
 let most = 0;
 let next = 0;
 let done = 0;
-await Promise.all(Array.from({length: Math.max(1, Number(args.jobs))}, async () => {
+await Promise.all(Array.from({length: Math.max(1, Number(args.jobs ?? (args.presets ? 2 : 4)))}, async () => {
   while (next < work.length) {
     const item = work[next++];
-    const logged = await check(item.look, item.page);
+    const logged = await check(item.look, item.page, item.preset);
     done++;
     if (logged.length) {
       failures.push({...item, logged});
-      console.log(`FAIL ${item.look} ${item.page}\n     ${logged.join('\n     ')}`);
+      console.log(`FAIL ${item.look} ${item.page}${item.preset ? ` ${item.preset}` : ''}\n     ${logged.join('\n     ')}`);
     }
     if (done % 100 === 0) console.log(`${done} of ${work.length} pages`);
   }
