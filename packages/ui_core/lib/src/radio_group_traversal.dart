@@ -1,4 +1,6 @@
 /// The keyboard in a group of radio buttons.
+///
+/// @docImport 'radio_button.dart';
 library;
 
 import 'package:flutter/services.dart';
@@ -11,34 +13,7 @@ import 'arrow_key_control.dart';
 ///
 /// Left and Right then follow right-to-left text, and Tab reaches the group
 /// also when the selected radio button is disabled. Draw each radio button with
-/// a [RawRadio]:
-///
-/// ```dart
-/// MergeSemantics(
-///   child: RawRadio<String>(
-///     value: 'Day',
-///     mouseCursor: WidgetStateMouseCursor.clickable,
-///     toggleable: false,
-///     focusNode: focusNode, // the caller's, else one its State owns
-///     autofocus: false,
-///     groupRegistry: RadioGroup.maybeOf<String>(context),
-///     enabled: true,
-///     builder: (context, radio) => Semantics(
-///       label: 'Day',
-///       child: ExcludeSemantics(
-///         child: radioBox({
-///           ...radio.states,
-///           if (radio.downPosition != null) WidgetState.pressed,
-///         }, radio.value ?? false),
-///       ),
-///     ),
-///   ),
-/// )
-/// ```
-///
-/// It takes a press only where something is drawn, so put a [Listener] with
-/// [HitTestBehavior.opaque] round that. To disable the group, disable each
-/// radio button:
+/// a [RawRadioButton]. To disable the group, disable each of them:
 ///
 /// ```dart
 /// RadioGroup<String>(

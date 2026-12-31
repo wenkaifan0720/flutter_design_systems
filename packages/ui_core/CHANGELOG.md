@@ -4,6 +4,8 @@
 
 - `transitionBuilder` on `showRawCommandPalette` opens and closes the palette with a movement of your own instead of a
   fade.
+- `RawRadioButton` is Flutter's `RawRadio` for a design system: its builder gets the states to draw, with `focused` only
+  while the focus should show, so after a key and not after a click.
 
 ## 3.24.0
 
