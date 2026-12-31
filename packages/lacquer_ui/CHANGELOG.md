@@ -4,6 +4,8 @@
 
 - With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that
   in a `LacquerTextField` does. It was 2 px further in.
+- With a mouse the options in the lists of `LacquerSelect`, `LacquerCombobox` and `LacquerTagInput` start where the text
+  in the field does. They were 2 px further in.
 
 ## 5.11.0
 

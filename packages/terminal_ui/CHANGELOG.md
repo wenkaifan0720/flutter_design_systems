@@ -1,5 +1,12 @@
 ## 5.13.0
 
+### Fixed
+
+- The options in the lists of `TermSelect`, `TermCombobox` and `TermTagInput` start where the text in the field does.
+  They were a cell further in.
+- Right to left, what is written in a `TermTextField` starts in the same column as its label and as the text in a
+  `TermSelect`. It was 1 px too near the edge.
+
 ## 5.12.0
 
 ### Added

@@ -3,6 +3,8 @@
 ### Fixed
 
 - The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
+- The options in the lists of `SketchSelect`, `SketchCombobox` and `SketchTagInput` start where the text in the field
+  does. They were 2 px further in.
 
 ## 5.9.0
 

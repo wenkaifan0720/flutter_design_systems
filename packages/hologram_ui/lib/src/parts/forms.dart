@@ -8,6 +8,7 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
+import 'field_rows.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
@@ -452,7 +453,7 @@ class _HologramTagInputState<T extends Object>
             style: widget.menuStyle,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 6),
-              child: list,
+              child: HologramFieldRows(child: list),
             ),
           ),
         ),
@@ -840,23 +841,25 @@ class HologramMultiSelect<T> extends StatelessWidget {
           animation: info.animation,
           buildDown: info.side == RawPopoverSide.below,
           style: menuStyle,
-          child: MenuColumn(
-            maxHeight: info.maxSize.height,
-            items: [
-              for (final o in options)
-                RawButton(
-                  onPressed: () => flip(o),
-                  checked: values.contains(o),
-                  semanticLabel: labelOf(o),
-                  excludeSemantics: true,
-                  builder: (context, states, _) => HologramMenuRow(
-                    label: Text(labelOf(o)),
-                    states: states,
-                    chosen: values.contains(o),
-                    style: menuStyle,
+          child: HologramFieldRows(
+            child: MenuColumn(
+              maxHeight: info.maxSize.height,
+              items: [
+                for (final o in options)
+                  RawButton(
+                    onPressed: () => flip(o),
+                    checked: values.contains(o),
+                    semanticLabel: labelOf(o),
+                    excludeSemantics: true,
+                    builder: (context, states, _) => HologramMenuRow(
+                      label: Text(labelOf(o)),
+                      states: states,
+                      chosen: values.contains(o),
+                      style: menuStyle,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

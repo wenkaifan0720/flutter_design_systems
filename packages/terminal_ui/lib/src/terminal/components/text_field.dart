@@ -391,11 +391,6 @@ class _TermTextFieldState extends State<TermTextField> {
     final rtl =
         (widget.textDirection ?? Directionality.of(context)) ==
         TextDirection.rtl;
-    // The one pixel Flutter still keeps after the last character (its
-    // caret's gap) is, right to left, before the first: the input stands a
-    // pixel further out and its hint a pixel back in, so the words and the
-    // hint both start on the cell the label does.
-    final gap = rtl ? 1.0 : 0.0;
     final hint = widget.hintText;
 
     // ui_core's field. Its style restates what Material's laid under
@@ -403,16 +398,13 @@ class _TermTextFieldState extends State<TermTextField> {
     // 0.5 apart, on the alphabetic baseline); every value the words set
     // wins, as they did over Material's.
     final fieldStyle = _materialBody.merge(words);
-    final hintLine = widget.hint != null || rtl && hint != null
-        ? Padding(
-            padding: EdgeInsetsDirectional.only(start: gap),
-            child: termLabel(
-              context,
-              widget.hint ?? Text(hint!),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.dimStyle,
-            ),
+    final hintLine = widget.hint != null
+        ? termLabel(
+            context,
+            widget.hint!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.dimStyle,
           )
         : hint == null
         ? null
@@ -478,9 +470,6 @@ class _TermTextFieldState extends State<TermTextField> {
                       : hintLine,
                 ),
         );
-        if (gap > 0) {
-          control = Transform.translate(offset: Offset(gap, 0), child: control);
-        }
         // The input of a field that opens a list (a combobox's, a tag input's)
         // says whether the list is up, as a select says it on its button.
         final open = TermListOpen.maybeOf(context);

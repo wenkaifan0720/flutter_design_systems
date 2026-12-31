@@ -11,15 +11,17 @@ void main() {
     loadFonts: () async {},
     app: (child) => WidgetsApp(
       color: const Color(0xFFFFFFFF),
-      builder: (context, _) => child,
+      builder: (context, _) => Overlay.wrap(child: child),
     ),
     onEdge: const {'text field with an end piece'},
     ownStart: const {'date field'},
+    lists: const {'combobox'},
     fields: {
       'text field': () => const _Field(text: 'Hall'),
       'text field with a button': () =>
           const _Field(text: 'Hall', end: _Button()),
       'select': () => const _Field(text: 'Loft'),
+      'combobox': () => const _WithList(),
       // Something is drawn before the text.
       'search field': () => const _Field(
         start: SizedBox(width: 40, height: 28, child: _ink),
@@ -81,6 +83,31 @@ class _Field extends StatelessWidget {
       ),
     );
   }
+}
+
+// A tap opens a list with two rows, one of them with a shortcut at its end.
+class _WithList extends StatelessWidget {
+  const _WithList();
+
+  @override
+  Widget build(BuildContext context) => RawPopover(
+    anchorBuilder: (context, anchor) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: anchor.toggle,
+      child: const _Field(text: 'Hall'),
+    ),
+    overlayBuilder: (context, info) => const Padding(
+      padding: EdgeInsetsDirectional.only(start: 12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(children: [Text('Kitchen'), Spacer(), Text('K')]),
+          Text('Loft'),
+        ],
+      ),
+    ),
+  );
 }
 
 // The area that can be pressed is 44 high, higher than a pointer's field.

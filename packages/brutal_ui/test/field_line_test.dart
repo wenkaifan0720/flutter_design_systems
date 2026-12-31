@@ -61,6 +61,7 @@ void _test(BrutalThemeData Function() theme) {
       'text field with a button of words',
       'message field with a button',
     },
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => BrutalTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -113,6 +114,7 @@ void _test(BrutalThemeData Function() theme) {
         lastDate: DateTime(2030),
       ),
       'tag input': () => BrutalTagInput<String>(
+        options: const ['Kitchen'],
         values: const [],
         onChanged: (_) {},
         displayStringForOption: (o) => o,

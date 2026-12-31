@@ -16,6 +16,7 @@ import 'shared/bare_field.dart';
 import 'shared/control_light.dart';
 import 'shared/corners.dart';
 import 'shared/field_frame.dart';
+import 'shared/field_rows.dart';
 import 'shared/glyphs.dart';
 import 'shared/option_row.dart';
 import 'shared/slot.dart';
@@ -47,7 +48,10 @@ ApplianceSurfaceDecoration _wellFace(
 // As far from its field as a select's, over it and under it.
 Widget _plate(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: ApplianceSpacing.tight + 2),
-  child: ApplianceMenuPlate(scroll: false, child: list),
+  child: ApplianceMenuPlate(
+    scroll: false,
+    child: ApplianceFieldRows(child: list),
+  ),
 );
 
 // An option of a list that opens under a field, as a select's.

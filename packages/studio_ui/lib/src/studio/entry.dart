@@ -25,6 +25,7 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
 import 'glyphs.dart';
+import 'parts/field_rows.dart';
 import 'pointer_light.dart';
 
 // A window's face for [states]: the glass, glowing from inside its recess
@@ -1256,7 +1257,7 @@ class StudioFormField extends StatelessWidget {
 // doesn't run against the field's.
 Widget _suggestions(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: StudioSpacing.tight),
-  child: StudioListBezel(child: list),
+  child: StudioListBezel(child: StudioFieldRows(child: list)),
 );
 
 /// A text field that suggests options as the user types. The arrow keys move through the list and Enter takes the

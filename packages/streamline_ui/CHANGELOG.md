@@ -11,6 +11,8 @@
   was 16.
 - A widget test in a browser (`flutter test --platform chrome`) of an app with `StreamlineApp` ends without a pending timer. The
   app waited for its shader, which never comes in a test.
+- The options in the lists of `StreamlineSelect`, `StreamlineCombobox` and `StreamlineTagInput` start where the text in
+  the field does. They were 2 px further in.
 
 ## 5.9.0
 

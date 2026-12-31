@@ -4,6 +4,8 @@
 
 - A screen reader outlines the text of an `ExpressiveInputGroup` over the whole height of the group, 56 px. The outline
   was 48 px high, and 24 px without a `semanticLabel`.
+- Right to left, the options in the list of an `ExpressiveSelect` and an `ExpressiveCombobox` start where the text in the
+  field does. They were 3 px nearer to the edge.
 
 ## 5.7.0
 

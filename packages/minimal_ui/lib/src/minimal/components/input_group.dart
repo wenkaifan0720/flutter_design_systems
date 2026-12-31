@@ -213,15 +213,15 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     final rest = RawStyleOf([widget.style, t.components.textField], const {});
     final room = rest.paddingIn(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    // Text at the edge of the group is where a text field's is. The border is
-    // drawn round this and then kept clear once more.
+    // Text or an icon at the edge of the group is where a text field's is. The
+    // border is drawn round this and then kept clear once more.
     final edge = math.max(
       0.0,
       minimalFieldTextStart(context, widget.style) -
           2 * rest.borderSide(t.border, t.borderWidth).width,
     );
     final startRoom = room == null
-        ? widget.leading == null && widget.prefixText == null
+        ? widget.prefixText == null
               ? edge
               : MinimalFieldMetrics.inset
         : (rtl ? room.right : room.left);
@@ -303,7 +303,14 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     }
     hold(SizedBox.square(dimension: startRoom));
     if (lead != null) {
-      hold(Center(child: lead));
+      hold(
+        Center(
+          child: IconTheme.merge(
+            data: IconThemeData(size: rest.iconSize ?? MinimalIconSize.i16),
+            child: lead,
+          ),
+        ),
+      );
       hold(const SizedBox.square(dimension: MinimalSpacing.s8));
     }
     final grow = cells.length;

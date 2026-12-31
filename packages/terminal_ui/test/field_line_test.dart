@@ -44,6 +44,7 @@ void _test(TermThemeData Function() theme) {
     onEdge: const {'time field'},
     // A frame of letters is drawn on both sides of the line where the input ends.
     border: 5,
+    lists: const {'select', 'combobox'},
     fields: {
       'text field': () => TermTextField(controller: _words('')),
       'text field with a sign': () =>

@@ -3,6 +3,8 @@
 ### Fixed
 
 - In a theme with another border width the text in a `CivicSelect` starts where that in a `CivicTextField` does.
+- The options in the lists of `CivicSelect`, `CivicCombobox` and `CivicMultiSelect` start where the text in the field
+  does. They were 1 px further out.
 
 ## 5.10.0
 

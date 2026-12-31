@@ -5,6 +5,8 @@
 - `testFieldHeight` also tests that the texts of all fields start on one line, in both text directions. A field with
   an icon before its text or called `… with a tag` is left out. `ownStart` names those that start elsewhere on
   purpose.
+- `testFieldHeight` has `lists`. Name the fields there that open a list of options, and it tests that the options start
+  where the text of the field does.
 
 ### Changed
 

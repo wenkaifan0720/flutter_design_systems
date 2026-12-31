@@ -861,7 +861,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
             padding:
                 look.padding(Directionality.of(context)) ??
                 EdgeInsetsDirectional.only(
-                  start: widget.leading.isEmpty ? edge : 12,
+                  start: edge,
                   end: last == null ? edge : 6,
                 ),
             after: after,

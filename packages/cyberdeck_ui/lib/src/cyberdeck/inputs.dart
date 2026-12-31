@@ -1540,7 +1540,8 @@ Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
   );
 }
 
-// A row of an open list, a select's or a suggestion's: the fill under the
+// A row of an open list, a select's or a suggestion's, its words on the field's
+// line: the fill under the
 // pointer and the keys, the style's `overlay` over the panel's ground where one
 // is given. The value's row stands on the fill, or in the theme's own mark, its
 // words bold and a tick at its end. [content] stands in place of all of that.
@@ -1592,8 +1593,8 @@ Widget _listRow(
         child: Padding(
           padding:
               row.padding(Directionality.of(context)) ??
-              const EdgeInsets.symmetric(
-                horizontal: CyberdeckSpacing.regular,
+              EdgeInsets.symmetric(
+                horizontal: cyberdeckFieldInset(theme),
                 vertical: CyberdeckSpacing.small,
               ),
           child: content != null

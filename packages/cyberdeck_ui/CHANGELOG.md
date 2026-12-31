@@ -6,6 +6,8 @@
   high as the line of text, 22 px.
 - With a mouse the text in a `CyberdeckInputGroup`, a `CyberdeckSelect` and the pickers for a date, a range and a date
   with a time starts where that in a `CyberdeckTextField` does. It was 2 px further in.
+- The options in the lists of `CyberdeckSelect`, `CyberdeckCombobox` and `CyberdeckTagInput` start where the text in the
+  field does. They were 4 px further in, or 6 with a mouse.
 
 ## 5.12.0
 

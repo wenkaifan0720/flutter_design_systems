@@ -70,6 +70,7 @@ void main() {
       'input group with a button',
       'multi-select with a tag',
     },
+    lists: const {'select', 'combobox', 'multi-select'},
     fields: {
       'text field': () => NeumorphicTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -117,8 +118,11 @@ void main() {
         ),
       ),
       'number field': () => NeumorphicNumberField(value: 2, onChanged: (_) {}),
-      'multi-select': () =>
-          NeumorphicMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'multi-select': () => NeumorphicMultiSelect<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'multi-select with a tag': () => NeumorphicMultiSelect<String>(
         values: const ['Hall'],
         onChanged: (_) {},

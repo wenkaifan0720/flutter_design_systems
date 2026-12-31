@@ -46,6 +46,7 @@ void _test(CivicThemeData Function() theme) {
     app: (child) => CivicApp(theme: theme(), home: child),
     // A unit is the field's end piece, as high as the field, as on GOV.UK.
     onEdge: const {'text field with a sign'},
+    lists: const {'select', 'combobox', 'multi-select'},
     fields: {
       'text field': () => CivicTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -53,8 +54,11 @@ void _test(CivicThemeData Function() theme) {
       'message field': () =>
           CivicTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
       'number field': () => CivicNumberField(value: 2, onChanged: (_) {}),
-      'multi-select': () =>
-          CivicMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'multi-select': () => CivicMultiSelect<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'combobox': () =>
           CivicCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
       'combobox with a value': () => CivicCombobox<String>(

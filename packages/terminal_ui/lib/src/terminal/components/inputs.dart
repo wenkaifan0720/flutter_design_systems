@@ -817,9 +817,9 @@ class TermCombobox<T extends Object> extends StatelessWidget {
         child: TermPane(
           raised: true,
           focused: true,
-          // A cell inside the frame each side, as a menu's: the keys' block
-          // stands as far from the frame's sides as from its top and bottom.
-          padding: context.termGrid.cells(1),
+          // The rows' own cell is all the room: their words stand in the
+          // column of the field's, and the keys' block a cell before them.
+          padding: EdgeInsets.zero,
           child: list,
         ),
       ),
@@ -1032,8 +1032,8 @@ class TermTagInput<T extends Object> extends StatelessWidget {
         list: TermPane(
           raised: true,
           focused: true,
-          // A cell inside the frame each side, as a menu's.
-          padding: context.termGrid.cells(1),
+          // The rows' own cell is all the room, as in a combobox's list.
+          padding: EdgeInsets.zero,
           child: list,
         ),
       ),
