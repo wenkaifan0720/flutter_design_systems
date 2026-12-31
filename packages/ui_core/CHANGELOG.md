@@ -92,6 +92,10 @@
   your own.
 - `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
   design system that has no parameter for it.
+- `DefaultRawWidgetsLocalizations.forLocale`: extend the class with this constructor to say one text in other words and
+  keep all others in the user's language. Before, all others became English.
+- `backToLabel` ("Back to Orders"), `pageNumberLabel` ("Page 4") and `rateLabel` ("Rate 3 of 5") in
+  `RawWidgetsLocalizations`, in all 30 languages.
 
 ### Changed
 

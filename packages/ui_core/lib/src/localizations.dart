@@ -30,8 +30,9 @@ bool get _onApple => _isApple(defaultTargetPlatform);
 /// is English.
 ///
 /// For the date formats of a region, such as `Locale('en', 'GB')`, add it to
-/// the app's `supportedLocales`. To change a text or a format, extend
-/// [DefaultRawWidgetsLocalizations] and put a delegate for it first.
+/// the app's `supportedLocales`. To change a text or a format and keep the
+/// others in the user's language, extend [DefaultRawWidgetsLocalizations] with
+/// its `forLocale` constructor.
 ///
 /// ```dart
 /// Localizations(
@@ -74,12 +75,15 @@ abstract class RawWidgetsLocalizations {
   /// The text for [locale], or English if there is no translation. An English
   /// region, such as `Locale('en', 'GB')`, gets its own dates, times and
   /// numbers.
-  static RawWidgetsLocalizations forLocale(Locale locale) {
+  static RawWidgetsLocalizations forLocale(Locale locale) =>
+      _translation(locale) ?? const DefaultRawWidgetsLocalizations();
+
+  // The text for [locale], or null for American English and for a language
+  // without a translation.
+  static DefaultRawWidgetsLocalizations? _translation(Locale locale) {
     final key = _key(locale);
     final data = rawLocaleData[key];
-    if (data == null || key == 'en') {
-      return const DefaultRawWidgetsLocalizations();
-    }
+    if (data == null || key == 'en') return null;
     return _TranslatedDesignLocalizations(data);
   }
 
@@ -887,6 +891,18 @@ abstract class RawWidgetsLocalizations {
   /// ("Remove Report.pdf").
   String removeForLabel(String name) => 'Remove $name';
 
+  /// The label of a button that goes back to [place], the title of the page
+  /// before ("Back to Orders").
+  String backToLabel(String place) => 'Back to $place';
+
+  /// The label of the button for a [page], counted from 1 ("Page 4").
+  String pageNumberLabel(int page) => 'Page ${formatDecimal(page)}';
+
+  /// The label of a button that gives a rating, such as a star ("Rate 3 of 5").
+  /// [ratingValueLabel] says what a rating is.
+  String rateLabel(int value, int count) =>
+      'Rate ${formatDecimal(value)} of ${formatDecimal(count)}';
+
   /// The label of the checkbox of a table's row ("Select row").
   String get selectRowLabel => 'Select row';
 
@@ -961,21 +977,42 @@ String _minutesIn(Duration time, String zero) =>
 
 /// The text in English, with American dates such as "Nov 9, 2026".
 ///
-/// Extend it to change a text or a format, and put a delegate for your class
-/// first in the app's `localizationsDelegates`:
+/// To change a text or a format, extend it with
+/// [DefaultRawWidgetsLocalizations.forLocale]. All others stay in the user's
+/// language. Load your class with a delegate of your own, first in the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
-/// const DefaultRawWidgetsLocalizations().carouselSlideLabel(0, 3)
+/// class AppTexts extends DefaultRawWidgetsLocalizations {
+///   AppTexts(super.locale) : super.forLocale();
+///
+///   @override
+///   String get searchFieldLabel => 'Find';
+/// }
 /// ```
 ///
 /// {@category Localization}
 class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   /// The text in English.
-  const DefaultRawWidgetsLocalizations() : _apple = null;
+  const DefaultRawWidgetsLocalizations() : _apple = null, _translated = null;
+
+  /// The text in the language of [locale], as [RawWidgetsLocalizations.forLocale]
+  /// gives it, for a subclass that changes some of it.
+  DefaultRawWidgetsLocalizations.forLocale(Locale locale)
+    : _apple = null,
+      _translated = RawWidgetsLocalizations._translation(locale);
 
   // English with the menu's words for Apple's platforms or the others, as a
   // RawPlatformScope chose.
-  const DefaultRawWidgetsLocalizations._on(bool this._apple);
+  const DefaultRawWidgetsLocalizations._on(bool this._apple)
+    : _translated = null;
+
+  // The text in another language; null in English.
+  final DefaultRawWidgetsLocalizations? _translated;
+
+  // Whether this is the text in English as it comes, not an app's subclass.
+  bool get _isEnglish =>
+      runtimeType == DefaultRawWidgetsLocalizations && _translated == null;
 
   // Whether the menu says Apple's words: the scope's choice, else the
   // device's.
@@ -987,6 +1024,7 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   // others. An app's subclass is its own, kept as it is.
   RawWidgetsLocalizations _on(bool apple) {
     if (runtimeType != DefaultRawWidgetsLocalizations) return this;
+    if (_translated case final words?) return words._on(apple);
     return apple
         ? const DefaultRawWidgetsLocalizations._on(true)
         : const DefaultRawWidgetsLocalizations._on(false);
@@ -1023,635 +1061,756 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   ];
 
   @override
-  String get cancelButtonLabel => 'Cancel';
+  String get cancelButtonLabel => _translated?.cancelButtonLabel ?? 'Cancel';
 
   @override
-  String get okButtonLabel => 'OK';
+  String get okButtonLabel => _translated?.okButtonLabel ?? 'OK';
 
   @override
-  String get closeButtonLabel => 'Close';
+  String get closeButtonLabel => _translated?.closeButtonLabel ?? 'Close';
 
   @override
-  String get clearButtonTooltip => 'Clear';
+  String get clearButtonTooltip => _translated?.clearButtonTooltip ?? 'Clear';
 
   @override
-  String get backButtonTooltip => 'Back';
+  String get backButtonTooltip => _translated?.backButtonTooltip ?? 'Back';
 
   @override
-  String get deleteButtonTooltip => 'Delete';
+  String get deleteButtonTooltip =>
+      _translated?.deleteButtonTooltip ?? 'Delete';
 
   @override
-  String get moreButtonTooltip => 'More';
+  String get moreButtonTooltip => _translated?.moreButtonTooltip ?? 'More';
 
   @override
-  String get showMenuTooltip => 'Show menu';
+  String get showMenuTooltip => _translated?.showMenuTooltip ?? 'Show menu';
 
   @override
-  String showMenuForLabel(String name) => 'Show menu for $name';
+  String showMenuForLabel(String name) =>
+      _translated?.showMenuForLabel(name) ?? 'Show menu for $name';
 
   @override
-  String get searchFieldLabel => 'Search';
+  String get searchFieldLabel => _translated?.searchFieldLabel ?? 'Search';
 
   @override
-  String get modalBarrierDismissLabel => 'Dismiss';
+  String get modalBarrierDismissLabel =>
+      _translated?.modalBarrierDismissLabel ?? 'Dismiss';
 
   @override
-  String get currentDateLabel => 'Today';
+  String get currentDateLabel => _translated?.currentDateLabel ?? 'Today';
 
   @override
-  String get previousMonthTooltip => 'Previous month';
+  String get previousMonthTooltip =>
+      _translated?.previousMonthTooltip ?? 'Previous month';
 
   @override
-  String get nextMonthTooltip => 'Next month';
+  String get nextMonthTooltip => _translated?.nextMonthTooltip ?? 'Next month';
 
   @override
-  String get previousPageTooltip => 'Previous page';
+  String get previousPageTooltip =>
+      _translated?.previousPageTooltip ?? 'Previous page';
 
   @override
-  String get nextPageTooltip => 'Next page';
+  String get nextPageTooltip => _translated?.nextPageTooltip ?? 'Next page';
 
   @override
-  String get collapsedIconTapHint => 'Expand';
+  String get collapsedIconTapHint =>
+      _translated?.collapsedIconTapHint ?? 'Expand';
 
   @override
-  String get expandedIconTapHint => 'Collapse';
+  String get expandedIconTapHint =>
+      _translated?.expandedIconTapHint ?? 'Collapse';
 
   @override
-  String get showMoreLabel => 'Show more';
+  String get showMoreLabel => _translated?.showMoreLabel ?? 'Show more';
 
   @override
-  String get showLessLabel => 'Show less';
+  String get showLessLabel => _translated?.showLessLabel ?? 'Show less';
 
   @override
-  String get selectedLabel => 'Selected';
+  String get selectedLabel => _translated?.selectedLabel ?? 'Selected';
 
   @override
-  String get loadingLabel => 'Loading';
+  String get loadingLabel => _translated?.loadingLabel ?? 'Loading';
 
   @override
-  String get noResultsLabel => 'No results';
+  String get noResultsLabel => _translated?.noResultsLabel ?? 'No results';
 
   @override
-  String get retryButtonLabel => 'Try again';
+  String get retryButtonLabel => _translated?.retryButtonLabel ?? 'Try again';
 
   @override
-  String get doneButtonLabel => 'Done';
+  String get doneButtonLabel => _translated?.doneButtonLabel ?? 'Done';
 
   @override
-  String get confirmButtonLabel => 'Confirm';
+  String get confirmButtonLabel => _translated?.confirmButtonLabel ?? 'Confirm';
 
   @override
-  String selectedRowCountTitle(int count) => switch (count) {
-    0 => 'No items selected',
-    1 => '1 item selected',
-    _ => '$count items selected',
-  };
+  String selectedRowCountTitle(int count) =>
+      _translated?.selectedRowCountTitle(count) ??
+      switch (count) {
+        0 => 'No items selected',
+        1 => '1 item selected',
+        _ => '$count items selected',
+      };
 
   @override
-  String positionLabel(int position, int count) => '$position of $count';
+  String positionLabel(int position, int count) =>
+      _translated?.positionLabel(position, count) ?? '$position of $count';
 
   @override
-  String get carouselLabel => 'Carousel';
+  String get carouselLabel => _translated?.carouselLabel ?? 'Carousel';
 
   @override
   String carouselSlideLabel(int index, int count) =>
+      _translated?.carouselSlideLabel(index, count) ??
       'Slide ${index + 1} of $count';
 
   @override
-  String get colorAreaLabel => 'Saturation and brightness';
+  String get colorAreaLabel =>
+      _translated?.colorAreaLabel ?? 'Saturation and brightness';
 
   @override
-  String colorChannelLabel(RawColorChannel channel) => switch (channel) {
-    RawColorChannel.hue => 'Hue',
-    RawColorChannel.saturation => 'Saturation',
-    RawColorChannel.brightness => 'Brightness',
-    RawColorChannel.alpha => 'Alpha',
-  };
+  String colorChannelLabel(RawColorChannel channel) =>
+      _translated?.colorChannelLabel(channel) ??
+      switch (channel) {
+        RawColorChannel.hue => 'Hue',
+        RawColorChannel.saturation => 'Saturation',
+        RawColorChannel.brightness => 'Brightness',
+        RawColorChannel.alpha => 'Alpha',
+      };
 
   @override
-  String get commandPaletteLabel => 'Commands';
+  String get commandPaletteLabel =>
+      _translated?.commandPaletteLabel ?? 'Commands';
 
   @override
-  String get commandPaletteBarrierLabel => 'Close commands';
+  String get commandPaletteBarrierLabel =>
+      _translated?.commandPaletteBarrierLabel ?? 'Close commands';
 
   @override
-  String commandPaletteResultsMessage(int count) => switch (count) {
-    0 => 'No results',
-    1 => '1 result',
-    _ => '$count results',
-  };
+  String commandPaletteResultsMessage(int count) =>
+      _translated?.commandPaletteResultsMessage(count) ??
+      switch (count) {
+        0 => 'No results',
+        1 => '1 result',
+        _ => '$count results',
+      };
 
   @override
   String dataTableSortedHint(RawSortDirection direction) =>
-      direction == RawSortDirection.ascending
-      ? 'sorted ascending'
-      : 'sorted descending';
+      _translated?.dataTableSortedHint(direction) ??
+      (direction == RawSortDirection.ascending
+          ? 'sorted ascending'
+          : 'sorted descending');
 
   @override
-  String formatFullDate(DateTime date) => _pattern(_valueData.fullDate, date);
+  String formatFullDate(DateTime date) =>
+      _translated?.formatFullDate(date) ?? _pattern(_valueData.fullDate, date);
 
   @override
-  String formatMonthYear(DateTime date) => _pattern(_valueData.monthYear, date);
+  String formatMonthYear(DateTime date) =>
+      _translated?.formatMonthYear(date) ??
+      _pattern(_valueData.monthYear, date);
 
   @override
   String formatMediumDate(DateTime date) =>
+      _translated?.formatMediumDate(date) ??
       _pattern(_valueData.mediumDate, date);
 
   @override
   String formatShortWeekday(int weekday) =>
+      _translated?.formatShortWeekday(weekday) ??
       _weekdays[weekday - 1].substring(0, 2);
 
   @override
-  int get firstDayOfWeek => DateTime.sunday;
+  int get firstDayOfWeek => _translated?.firstDayOfWeek ?? DateTime.sunday;
 
   @override
-  String get requiredHint => 'required';
+  String get requiredHint => _translated?.requiredHint ?? 'required';
 
   @override
-  String get cutButtonLabel => 'Cut';
+  String get cutButtonLabel => _translated?.cutButtonLabel ?? 'Cut';
 
   @override
-  String get copyButtonLabel => 'Copy';
+  String get copyButtonLabel => _translated?.copyButtonLabel ?? 'Copy';
 
   @override
-  String get pasteButtonLabel => 'Paste';
+  String get pasteButtonLabel => _translated?.pasteButtonLabel ?? 'Paste';
 
   @override
-  String get selectAllButtonLabel => _menuApple ? 'Select All' : 'Select all';
+  String get selectAllButtonLabel =>
+      _translated?.selectAllButtonLabel ??
+      (_menuApple ? 'Select All' : 'Select all');
 
   @override
-  String get lookUpButtonLabel => 'Look Up';
+  String get lookUpButtonLabel => _translated?.lookUpButtonLabel ?? 'Look Up';
 
   @override
-  String get searchWebButtonLabel => 'Search Web';
+  String get searchWebButtonLabel =>
+      _translated?.searchWebButtonLabel ?? 'Search Web';
 
   @override
-  String get shareButtonLabel => _menuApple ? 'Share...' : 'Share';
+  String get shareButtonLabel =>
+      _translated?.shareButtonLabel ?? (_menuApple ? 'Share...' : 'Share');
 
   @override
-  String get scanTextButtonLabel => 'Scan text';
+  String get scanTextButtonLabel =>
+      _translated?.scanTextButtonLabel ?? 'Scan text';
 
   @override
-  String get noSpellCheckReplacementsLabel => 'No Replacements Found';
+  String get noSpellCheckReplacementsLabel =>
+      _translated?.noSpellCheckReplacementsLabel ?? 'No Replacements Found';
 
   @override
-  String remainingTextFieldCharacterCount(int remaining) => switch (remaining) {
-    0 => 'No characters remaining',
-    1 => '1 character remaining',
-    _ => '$remaining characters remaining',
-  };
+  String remainingTextFieldCharacterCount(int remaining) =>
+      _translated?.remainingTextFieldCharacterCount(remaining) ??
+      switch (remaining) {
+        0 => 'No characters remaining',
+        1 => '1 character remaining',
+        _ => '$remaining characters remaining',
+      };
 
   @override
-  String get closeButtonTooltip => 'Close';
+  String get closeButtonTooltip => _translated?.closeButtonTooltip ?? 'Close';
 
   @override
-  String get popupMenuLabel => 'Popup menu';
+  String get popupMenuLabel => _translated?.popupMenuLabel ?? 'Popup menu';
 
   @override
-  String get scrimLabel => 'Scrim';
+  String get scrimLabel => _translated?.scrimLabel ?? 'Scrim';
 
   @override
-  String get dateRangePickerHelpText => 'Select range';
+  String get dateRangePickerHelpText =>
+      _translated?.dateRangePickerHelpText ?? 'Select range';
 
   @override
-  String get dateRangeStartLabel => 'Start Date';
+  String get dateRangeStartLabel =>
+      _translated?.dateRangeStartLabel ?? 'Start Date';
 
   @override
-  String get dateRangeEndLabel => 'End Date';
+  String get dateRangeEndLabel => _translated?.dateRangeEndLabel ?? 'End Date';
 
   @override
-  String get invalidDateRangeLabel => 'Invalid range.';
+  String get invalidDateRangeLabel =>
+      _translated?.invalidDateRangeLabel ?? 'Invalid range.';
 
   @override
-  String get unspecifiedDate => 'Date';
+  String get unspecifiedDate => _translated?.unspecifiedDate ?? 'Date';
 
   @override
-  String get selectYearSemanticsLabel => 'Select year';
+  String get selectYearSemanticsLabel =>
+      _translated?.selectYearSemanticsLabel ?? 'Select year';
 
   @override
-  String get calendarModeButtonLabel => 'Switch to calendar';
+  String get calendarModeButtonLabel =>
+      _translated?.calendarModeButtonLabel ?? 'Switch to calendar';
 
   @override
-  String get inputDateModeButtonLabel => 'Switch to input';
+  String get inputDateModeButtonLabel =>
+      _translated?.inputDateModeButtonLabel ?? 'Switch to input';
 
   @override
-  String get timePickerInputHelpText => 'Enter time';
+  String get timePickerInputHelpText =>
+      _translated?.timePickerInputHelpText ?? 'Enter time';
 
   @override
-  String get timePickerHourModeAnnouncement => 'Select hours';
+  String get timePickerHourModeAnnouncement =>
+      _translated?.timePickerHourModeAnnouncement ?? 'Select hours';
 
   @override
-  String get timePickerMinuteModeAnnouncement => 'Select minutes';
+  String get timePickerMinuteModeAnnouncement =>
+      _translated?.timePickerMinuteModeAnnouncement ?? 'Select minutes';
 
   @override
-  String get dialModeButtonLabel => 'Switch to dial picker mode';
+  String get dialModeButtonLabel =>
+      _translated?.dialModeButtonLabel ?? 'Switch to dial picker mode';
 
   @override
-  String get inputTimeModeButtonLabel => 'Switch to text input mode';
+  String get inputTimeModeButtonLabel =>
+      _translated?.inputTimeModeButtonLabel ?? 'Switch to text input mode';
 
   @override
-  String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
+  String formatNarrowWeekday(int weekday) =>
+      _translated?.formatNarrowWeekday(weekday) ?? _narrowWeekdays[weekday - 1];
 
   @override
-  String formatWeekday(int weekday) => _weekdays[weekday - 1];
+  String formatWeekday(int weekday) =>
+      _translated?.formatWeekday(weekday) ?? _weekdays[weekday - 1];
 
   @override
-  String workStateLabel(RawWorkState state) => switch (state) {
-    RawWorkState.waiting => 'Waiting',
-    RawWorkState.working => 'Working',
-    RawWorkState.needsYou => 'Needs you',
-    RawWorkState.paused => 'Paused',
-    RawWorkState.done => 'Done',
-    RawWorkState.failed => 'Failed',
-  };
+  String workStateLabel(RawWorkState state) =>
+      _translated?.workStateLabel(state) ??
+      switch (state) {
+        RawWorkState.waiting => 'Waiting',
+        RawWorkState.working => 'Working',
+        RawWorkState.needsYou => 'Needs you',
+        RawWorkState.paused => 'Paused',
+        RawWorkState.done => 'Done',
+        RawWorkState.failed => 'Failed',
+      };
 
   @override
-  String get followEndLabel => 'Go to the newest';
+  String get followEndLabel =>
+      _translated?.followEndLabel ?? 'Go to the newest';
 
   @override
-  String get showSidebarTooltip => 'Show the side list';
+  String get showSidebarTooltip =>
+      _translated?.showSidebarTooltip ?? 'Show the side list';
 
   @override
-  String get hideSidebarTooltip => 'Hide the side list';
+  String get hideSidebarTooltip =>
+      _translated?.hideSidebarTooltip ?? 'Hide the side list';
 
   @override
-  String newCountLabel(int count) => '${formatDecimal(count)} new';
+  String newCountLabel(int count) =>
+      _translated?.newCountLabel(count) ?? '${formatDecimal(count)} new';
 
   @override
-  String nightCountLabel(int count) => switch (count) {
-    1 => '${formatDecimal(count)} night',
-    _ => '${formatDecimal(count)} nights',
-  };
+  String nightCountLabel(int count) =>
+      _translated?.nightCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} night',
+        _ => '${formatDecimal(count)} nights',
+      };
 
   @override
-  String rowCountLabel(int count) => switch (count) {
-    1 => '${formatDecimal(count)} row',
-    _ => '${formatDecimal(count)} rows',
-  };
+  String rowCountLabel(int count) =>
+      _translated?.rowCountLabel(count) ??
+      switch (count) {
+        1 => '${formatDecimal(count)} row',
+        _ => '${formatDecimal(count)} rows',
+      };
 
   @override
-  String relativeDayLabel(int days) => switch (days) {
-    0 => 'Today',
-    1 => 'Tomorrow',
-    -1 => 'Yesterday',
-    > 1 => 'In ${formatDecimal(days)} days',
-    _ => '${formatDecimal(-days)} days ago',
-  };
+  String relativeDayLabel(int days) =>
+      _translated?.relativeDayLabel(days) ??
+      switch (days) {
+        0 => 'Today',
+        1 => 'Tomorrow',
+        -1 => 'Yesterday',
+        > 1 => 'In ${formatDecimal(days)} days',
+        _ => '${formatDecimal(-days)} days ago',
+      };
 
   @override
-  String get copiedLabel => 'Copied';
+  String get copiedLabel => _translated?.copiedLabel ?? 'Copied';
 
   @override
-  String get codeLineAddedLabel => 'Added';
+  String get codeLineAddedLabel => _translated?.codeLineAddedLabel ?? 'Added';
 
   @override
-  String get codeLineRemovedLabel => 'Removed';
+  String get codeLineRemovedLabel =>
+      _translated?.codeLineRemovedLabel ?? 'Removed';
 
   @override
-  String get voiceMessageLabel => 'Voice message';
+  String get voiceMessageLabel =>
+      _translated?.voiceMessageLabel ?? 'Voice message';
 
   @override
-  String get recordingLabel => 'Recording';
+  String get recordingLabel => _translated?.recordingLabel ?? 'Recording';
 
   @override
   String playbackPositionLabel(Duration position, Duration duration) =>
+      _translated?.playbackPositionLabel(position, duration) ??
       '${_minutesIn(position, formatDecimal(0))} of '
-      '${_minutesIn(duration, formatDecimal(0))}';
+          '${_minutesIn(duration, formatDecimal(0))}';
 
   @override
-  String get keepHoldingLabel => 'Keep holding';
+  String get keepHoldingLabel =>
+      _translated?.keepHoldingLabel ?? 'Keep holding';
 
   @override
-  String pressToConfirmLabel(String key) => 'Press $key to confirm';
+  String pressToConfirmLabel(String key) =>
+      _translated?.pressToConfirmLabel(key) ?? 'Press $key to confirm';
 
   @override
-  String get previousImageTooltip => 'Previous image';
+  String get previousImageTooltip =>
+      _translated?.previousImageTooltip ?? 'Previous image';
 
   @override
-  String get nextImageTooltip => 'Next image';
+  String get nextImageTooltip => _translated?.nextImageTooltip ?? 'Next image';
 
   @override
-  String get zoomInTooltip => 'Zoom in';
+  String get zoomInTooltip => _translated?.zoomInTooltip ?? 'Zoom in';
 
   @override
-  String get zoomOutTooltip => 'Zoom out';
+  String get zoomOutTooltip => _translated?.zoomOutTooltip ?? 'Zoom out';
 
   @override
-  String get imageErrorLabel => "The image can't be shown";
+  String get imageErrorLabel =>
+      _translated?.imageErrorLabel ?? "The image can't be shown";
 
   @override
-  String get boardPickedUpLabel => 'Picked up';
+  String get boardPickedUpLabel =>
+      _translated?.boardPickedUpLabel ?? 'Picked up';
 
   @override
-  String get boardPutDownLabel => 'Put down';
+  String get boardPutDownLabel => _translated?.boardPutDownLabel ?? 'Put down';
 
   @override
-  String get boardPutBackLabel => 'Put back';
+  String get boardPutBackLabel => _translated?.boardPutBackLabel ?? 'Put back';
 
   @override
-  String boardMoveToLabel(String column) => 'Move to $column';
+  String boardMoveToLabel(String column) =>
+      _translated?.boardMoveToLabel(column) ?? 'Move to $column';
 
   @override
   String boardItemHint(String key) =>
+      _translated?.boardItemHint(key) ??
       '$key picks it up, the arrow keys move it';
 
   @override
-  String suggestionLabel(String text) => 'Suggestion: $text';
+  String suggestionLabel(String text) =>
+      _translated?.suggestionLabel(text) ?? 'Suggestion: $text';
 
   @override
-  String get useSuggestionLabel => 'Use suggestion';
+  String get useSuggestionLabel =>
+      _translated?.useSuggestionLabel ?? 'Use suggestion';
 
   @override
-  String get breadcrumbLabel => 'Breadcrumb';
+  String get breadcrumbLabel => _translated?.breadcrumbLabel ?? 'Breadcrumb';
 
   @override
-  String get paginationLabel => 'Pages';
+  String get paginationLabel => _translated?.paginationLabel ?? 'Pages';
 
   @override
-  String get mainNavigationLabel => 'Main';
+  String get mainNavigationLabel => _translated?.mainNavigationLabel ?? 'Main';
 
   @override
-  String get tabBarLabel => 'Tabs';
+  String get tabBarLabel => _translated?.tabBarLabel ?? 'Tabs';
 
   @override
-  String get currentPageLabel => 'Current page';
+  String get currentPageLabel =>
+      _translated?.currentPageLabel ?? 'Current page';
 
   @override
-  String get currentStepLabel => 'Current';
+  String get currentStepLabel => _translated?.currentStepLabel ?? 'Current';
 
   @override
-  String get upcomingStepLabel => 'To come';
+  String get upcomingStepLabel => _translated?.upcomingStepLabel ?? 'To come';
 
   @override
-  String get notStartedLabel => 'Not started';
+  String get notStartedLabel => _translated?.notStartedLabel ?? 'Not started';
 
   @override
-  String get missedLabel => 'Missed';
+  String get missedLabel => _translated?.missedLabel ?? 'Missed';
 
   @override
-  String get playButtonLabel => 'Play';
+  String get playButtonLabel => _translated?.playButtonLabel ?? 'Play';
 
   @override
-  String get pauseButtonLabel => 'Pause';
+  String get pauseButtonLabel => _translated?.pauseButtonLabel ?? 'Pause';
 
   @override
-  String get sendButtonLabel => 'Send';
+  String get sendButtonLabel => _translated?.sendButtonLabel ?? 'Send';
 
   @override
-  String get stopButtonLabel => 'Stop';
+  String get stopButtonLabel => _translated?.stopButtonLabel ?? 'Stop';
 
   @override
-  String get dictateButtonLabel => 'Dictate';
+  String get dictateButtonLabel => _translated?.dictateButtonLabel ?? 'Dictate';
 
   @override
-  String get attachFileButtonLabel => 'Attach a file';
+  String get attachFileButtonLabel =>
+      _translated?.attachFileButtonLabel ?? 'Attach a file';
 
   @override
-  String get createButtonLabel => 'New';
+  String get createButtonLabel => _translated?.createButtonLabel ?? 'New';
 
   @override
-  String get filtersButtonLabel => 'Filters';
+  String get filtersButtonLabel => _translated?.filtersButtonLabel ?? 'Filters';
 
   @override
-  String get sortButtonLabel => 'Sort';
+  String get sortButtonLabel => _translated?.sortButtonLabel ?? 'Sort';
 
   @override
-  String get chooseButtonLabel => 'Choose';
+  String get chooseButtonLabel => _translated?.chooseButtonLabel ?? 'Choose';
 
   @override
-  String get gotItButtonLabel => 'Got it';
+  String get gotItButtonLabel => _translated?.gotItButtonLabel ?? 'Got it';
 
   @override
-  String get chooseFileButtonLabel => 'Choose a file';
+  String get chooseFileButtonLabel =>
+      _translated?.chooseFileButtonLabel ?? 'Choose a file';
 
   @override
-  String get chooseFilesButtonLabel => 'Choose files';
+  String get chooseFilesButtonLabel =>
+      _translated?.chooseFilesButtonLabel ?? 'Choose files';
 
   @override
-  String get increaseButtonLabel => 'Increase';
+  String get increaseButtonLabel =>
+      _translated?.increaseButtonLabel ?? 'Increase';
 
   @override
-  String get decreaseButtonLabel => 'Decrease';
+  String get decreaseButtonLabel =>
+      _translated?.decreaseButtonLabel ?? 'Decrease';
 
   @override
-  String increaseForLabel(String name) => 'Increase $name';
+  String increaseForLabel(String name) =>
+      _translated?.increaseForLabel(name) ?? 'Increase $name';
 
   @override
-  String decreaseForLabel(String name) => 'Decrease $name';
+  String decreaseForLabel(String name) =>
+      _translated?.decreaseForLabel(name) ?? 'Decrease $name';
 
   @override
-  String removeForLabel(String name) => 'Remove $name';
+  String removeForLabel(String name) =>
+      _translated?.removeForLabel(name) ?? 'Remove $name';
 
   @override
-  String get selectRowLabel => 'Select row';
+  String backToLabel(String place) =>
+      _translated?.backToLabel(place) ?? 'Back to $place';
 
   @override
-  String selectForLabel(String name) => 'Select $name';
+  String pageNumberLabel(int page) =>
+      _translated?.pageNumberLabel(page) ?? 'Page ${formatDecimal(page)}';
 
   @override
-  String get messageFieldLabel => 'Message';
+  String rateLabel(int value, int count) =>
+      _translated?.rateLabel(value, count) ??
+      'Rate ${formatDecimal(value)} of ${formatDecimal(count)}';
 
   @override
-  String get messageFieldHint => 'Write a message';
+  String get selectRowLabel => _translated?.selectRowLabel ?? 'Select row';
 
   @override
-  String get chooseOptionHint => 'Choose an option';
+  String selectForLabel(String name) =>
+      _translated?.selectForLabel(name) ?? 'Select $name';
 
   @override
-  String get commandPaletteHint => 'Type a command or search';
+  String get messageFieldLabel => _translated?.messageFieldLabel ?? 'Message';
 
   @override
-  String get dropFilesLabel => 'Drop files here';
+  String get messageFieldHint =>
+      _translated?.messageFieldHint ?? 'Write a message';
 
   @override
-  String get hexColorLabel => 'Hex';
+  String get chooseOptionHint =>
+      _translated?.chooseOptionHint ?? 'Choose an option';
 
   @override
-  String get newLabel => 'New';
+  String get commandPaletteHint =>
+      _translated?.commandPaletteHint ?? 'Type a command or search';
 
   @override
-  String get unreadLabel => 'Unread';
+  String get dropFilesLabel => _translated?.dropFilesLabel ?? 'Drop files here';
 
   @override
-  String get informationLabel => 'Information';
+  String get hexColorLabel => _translated?.hexColorLabel ?? 'Hex';
 
   @override
-  String get successLabel => 'Success';
+  String get newLabel => _translated?.newLabel ?? 'New';
 
   @override
-  String get warningLabel => 'Warning';
+  String get unreadLabel => _translated?.unreadLabel ?? 'Unread';
 
   @override
-  String get canceledLabel => 'Canceled';
+  String get informationLabel => _translated?.informationLabel ?? 'Information';
 
   @override
-  String priorityLabel(String level) => 'Priority: $level';
+  String get successLabel => _translated?.successLabel ?? 'Success';
 
   @override
-  String get noDataLabel => 'No data';
+  String get warningLabel => _translated?.warningLabel ?? 'Warning';
 
   @override
-  String get totalLabel => 'Total';
+  String get canceledLabel => _translated?.canceledLabel ?? 'Canceled';
 
   @override
-  String get iconLabel => 'Icon';
+  String priorityLabel(String level) =>
+      _translated?.priorityLabel(level) ?? 'Priority: $level';
 
   @override
-  String get profileAndSettingsLabel => 'Profile and settings';
+  String get noDataLabel => _translated?.noDataLabel ?? 'No data';
 
   @override
-  String get pullToRefreshLabel => 'Pull to refresh';
+  String get totalLabel => _translated?.totalLabel ?? 'Total';
 
   @override
-  String get releaseToRefreshLabel => 'Release to refresh';
+  String get iconLabel => _translated?.iconLabel ?? 'Icon';
+
+  @override
+  String get profileAndSettingsLabel =>
+      _translated?.profileAndSettingsLabel ?? 'Profile and settings';
+
+  @override
+  String get pullToRefreshLabel =>
+      _translated?.pullToRefreshLabel ?? 'Pull to refresh';
+
+  @override
+  String get releaseToRefreshLabel =>
+      _translated?.releaseToRefreshLabel ?? 'Release to refresh';
 
   @override
   String formProblemsMessage(int count) =>
-      count == 1 ? '1 field needs attention' : '$count fields need attention';
+      _translated?.formProblemsMessage(count) ??
+      (count == 1 ? '1 field needs attention' : '$count fields need attention');
 
   @override
-  String get showPasswordLabel => 'Show password';
+  String get showPasswordLabel =>
+      _translated?.showPasswordLabel ?? 'Show password';
 
   @override
-  String get hidePasswordLabel => 'Hide password';
+  String get hidePasswordLabel =>
+      _translated?.hidePasswordLabel ?? 'Hide password';
 
   @override
-  String get menuBarLabel => 'Menu bar';
+  String get menuBarLabel => _translated?.menuBarLabel ?? 'Menu bar';
 
   @override
-  String get refreshLabel => 'Refresh';
+  String get refreshLabel => _translated?.refreshLabel ?? 'Refresh';
 
   @override
-  String get refreshingMessage => 'Refreshing';
+  String get refreshingMessage =>
+      _translated?.refreshingMessage ?? 'Refreshing';
 
   @override
-  String get refreshedMessage => 'Refreshed';
+  String get refreshedMessage => _translated?.refreshedMessage ?? 'Refreshed';
 
   @override
-  String get rangeSliderStartLabel => 'Minimum';
+  String get rangeSliderStartLabel =>
+      _translated?.rangeSliderStartLabel ?? 'Minimum';
 
   @override
-  String get rangeSliderEndLabel => 'Maximum';
+  String get rangeSliderEndLabel =>
+      _translated?.rangeSliderEndLabel ?? 'Maximum';
 
   @override
   String reorderableListMovedMessage(String label, int position, int count) =>
+      _translated?.reorderableListMovedMessage(label, position, count) ??
       'Moved $label to position $position of $count';
 
   @override
-  String get sideSheetBarrierLabel => 'Close sheet';
+  String get sideSheetBarrierLabel =>
+      _translated?.sideSheetBarrierLabel ?? 'Close sheet';
 
   @override
-  String get splitButtonMenuLabel => 'More options';
+  String get splitButtonMenuLabel =>
+      _translated?.splitButtonMenuLabel ?? 'More options';
 
   @override
-  String get splitViewHandleLabel => 'Resize';
+  String get splitViewHandleLabel =>
+      _translated?.splitViewHandleLabel ?? 'Resize';
 
   @override
-  String get tagInputDeleteLabel => 'Remove';
+  String get tagInputDeleteLabel =>
+      _translated?.tagInputDeleteLabel ?? 'Remove';
 
   @override
-  String get toasterRegionLabel => 'Notifications';
+  String get toasterRegionLabel =>
+      _translated?.toasterRegionLabel ?? 'Notifications';
 
   @override
   String treeLevelHint(int level, int position, int count) =>
+      _translated?.treeLevelHint(level, position, count) ??
       'level $level, $position of $count';
 
   // A shortcut's keys (rawShortcutKeys).
 
   @override
-  String get keyboardKeyAlt => 'Alt';
+  String get keyboardKeyAlt => _translated?.keyboardKeyAlt ?? 'Alt';
 
   @override
-  String get keyboardKeyControl => 'Ctrl';
+  String get keyboardKeyControl => _translated?.keyboardKeyControl ?? 'Ctrl';
 
   @override
-  String get keyboardKeyShift => 'Shift';
+  String get keyboardKeyShift => _translated?.keyboardKeyShift ?? 'Shift';
 
   @override
-  String get keyboardKeyMeta => 'Meta';
+  String get keyboardKeyMeta => _translated?.keyboardKeyMeta ?? 'Meta';
 
   @override
-  String get keyboardKeyMetaWindows => 'Win';
+  String get keyboardKeyMetaWindows =>
+      _translated?.keyboardKeyMetaWindows ?? 'Win';
 
   @override
-  String get keyboardKeyMetaMacOs => 'Command';
+  String get keyboardKeyMetaMacOs =>
+      _translated?.keyboardKeyMetaMacOs ?? 'Command';
 
   @override
-  String get keyboardKeyBackspace => 'Backspace';
+  String get keyboardKeyBackspace =>
+      _translated?.keyboardKeyBackspace ?? 'Backspace';
 
   @override
-  String get keyboardKeyDelete => 'Del';
+  String get keyboardKeyDelete => _translated?.keyboardKeyDelete ?? 'Del';
 
   @override
-  String get keyboardKeyEnd => 'End';
+  String get keyboardKeyEnd => _translated?.keyboardKeyEnd ?? 'End';
 
   @override
-  String get keyboardKeyEscape => 'Esc';
+  String get keyboardKeyEscape => _translated?.keyboardKeyEscape ?? 'Esc';
 
   @override
-  String get keyboardKeyHome => 'Home';
+  String get keyboardKeyHome => _translated?.keyboardKeyHome ?? 'Home';
 
   @override
-  String get keyboardKeyInsert => 'Insert';
+  String get keyboardKeyInsert => _translated?.keyboardKeyInsert ?? 'Insert';
 
   @override
-  String get keyboardKeyPageDown => 'PgDown';
+  String get keyboardKeyPageDown =>
+      _translated?.keyboardKeyPageDown ?? 'PgDown';
 
   @override
-  String get keyboardKeyPageUp => 'PgUp';
+  String get keyboardKeyPageUp => _translated?.keyboardKeyPageUp ?? 'PgUp';
 
   @override
-  String get keyboardKeySpace => 'Space';
+  String get keyboardKeySpace => _translated?.keyboardKeySpace ?? 'Space';
 
   @override
-  String get keyboardKeyOption => 'Option';
+  String get keyboardKeyOption => _translated?.keyboardKeyOption ?? 'Option';
 
   @override
-  String get keyboardKeyEnter => 'Enter';
+  String get keyboardKeyEnter => _translated?.keyboardKeyEnter ?? 'Enter';
 
   @override
-  String get keyboardKeyTab => 'Tab';
+  String get keyboardKeyTab => _translated?.keyboardKeyTab ?? 'Tab';
 
   // A search that failed (RawCombobox.errorBuilder).
 
   @override
-  String get searchFailedMessage => "Couldn't load results";
+  String get searchFailedMessage =>
+      _translated?.searchFailedMessage ?? "Couldn't load results";
 
   // A one-time code field (RawOtpField).
 
   @override
-  String get oneTimeCodeLabel => 'One-time code';
+  String get oneTimeCodeLabel =>
+      _translated?.oneTimeCodeLabel ?? 'One-time code';
 
   // A chart's data table (RawChartTable.slices).
 
   @override
-  String get chartValueHeader => 'Value';
+  String get chartValueHeader => _translated?.chartValueHeader ?? 'Value';
 
   @override
-  String get chartShareHeader => 'Share';
+  String get chartShareHeader => _translated?.chartShareHeader ?? 'Share';
 
   @override
-  String get alertDialogLabel => 'Alert';
+  String get alertDialogLabel => _translated?.alertDialogLabel ?? 'Alert';
 
   @override
-  String get bottomSheetLabel => 'Bottom Sheet';
+  String get bottomSheetLabel =>
+      _translated?.bottomSheetLabel ?? 'Bottom Sheet';
 
   @override
-  String get dialogLabel => 'Dialog';
+  String get dialogLabel => _translated?.dialogLabel ?? 'Dialog';
 
   @override
-  String get drawerLabel => 'Navigation menu';
+  String get drawerLabel => _translated?.drawerLabel ?? 'Navigation menu';
 
   @override
-  String get dragHandleLabel => 'Drag handle';
+  String get dragHandleLabel => _translated?.dragHandleLabel ?? 'Drag handle';
 
   @override
   String tabLabel({required int tabIndex, required int tabCount}) =>
+      _translated?.tabLabel(tabIndex: tabIndex, tabCount: tabCount) ??
       'Tab $tabIndex of $tabCount';
 
   // The data the numbers, dates and times read: English's here, a
   // translation's own in _TranslatedDesignLocalizations.
-  RawLocaleData get _valueData => rawLocaleData['en']!;
+  RawLocaleData get _valueData =>
+      _translated?._valueData ?? rawLocaleData['en']!;
 
   decimal.DecimalSymbols get _symbols => decimal.DecimalSymbols.of(_valueData);
 
@@ -1664,61 +1823,75 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   );
 
   @override
-  String get anteMeridiemAbbreviation => 'AM';
+  String get anteMeridiemAbbreviation =>
+      _translated?.anteMeridiemAbbreviation ?? 'AM';
 
   @override
-  String get postMeridiemAbbreviation => 'PM';
+  String get postMeridiemAbbreviation =>
+      _translated?.postMeridiemAbbreviation ?? 'PM';
 
   @override
-  String get timePickerHourLabel => 'Hour';
+  String get timePickerHourLabel => _translated?.timePickerHourLabel ?? 'Hour';
 
   @override
-  String get timePickerMinuteLabel => 'Minute';
+  String get timePickerMinuteLabel =>
+      _translated?.timePickerMinuteLabel ?? 'Minute';
 
   /// The title of a date picker ("Select date").
-  String get datePickerHelpText => 'Select date';
+  String get datePickerHelpText =>
+      _translated?.datePickerHelpText ?? 'Select date';
 
   /// The title of a time picker ("Select time").
-  String get timePickerDialHelpText => 'Select time';
+  String get timePickerDialHelpText =>
+      _translated?.timePickerDialHelpText ?? 'Select time';
 
   /// Says that a chat message is being sent ("Sending").
-  String get chatMessageSendingLabel => 'Sending';
+  String get chatMessageSendingLabel =>
+      _translated?.chatMessageSendingLabel ?? 'Sending';
 
   /// Says that a chat message was sent ("Sent").
-  String get chatMessageSentLabel => 'Sent';
+  String get chatMessageSentLabel =>
+      _translated?.chatMessageSentLabel ?? 'Sent';
 
   /// Says that a chat message was delivered ("Delivered").
-  String get chatMessageDeliveredLabel => 'Delivered';
+  String get chatMessageDeliveredLabel =>
+      _translated?.chatMessageDeliveredLabel ?? 'Delivered';
 
   /// Says that a chat message was read ("Read").
-  String get chatMessageReadLabel => 'Read';
+  String get chatMessageReadLabel =>
+      _translated?.chatMessageReadLabel ?? 'Read';
 
   /// Says that a chat message couldn't be sent ("Not sent").
-  String get chatMessageFailedLabel => 'Not sent';
+  String get chatMessageFailedLabel =>
+      _translated?.chatMessageFailedLabel ?? 'Not sent';
 
   /// The sender of the user's own chat messages ("You").
-  String get chatMessageFromYouLabel => 'You';
+  String get chatMessageFromYouLabel =>
+      _translated?.chatMessageFromYouLabel ?? 'You';
 
   /// Says that a number went up by [change], which is already formatted ("up
   /// 12%").
-  String statIncreaseLabel(String change) => 'up $change';
+  String statIncreaseLabel(String change) =>
+      _translated?.statIncreaseLabel(change) ?? 'up $change';
 
   /// Says that a number went down by [change], which is already formatted
   /// ("down 3%").
-  String statDecreaseLabel(String change) => 'down $change';
+  String statDecreaseLabel(String change) =>
+      _translated?.statDecreaseLabel(change) ?? 'down $change';
 
   /// Says that a number didn't change ("no change").
-  String get statNoChangeLabel => 'no change';
+  String get statNoChangeLabel => _translated?.statNoChangeLabel ?? 'no change';
 
   /// The step of a tour ("Step 2 of 5").
   String tourStepLabel(int step, int count) =>
+      _translated?.tourStepLabel(step, count) ??
       'Step ${formatDecimal(step)} of ${formatDecimal(count)}';
 
   /// The label of a tour's button to the next step ("Next").
-  String get tourNextButtonLabel => 'Next';
+  String get tourNextButtonLabel => _translated?.tourNextButtonLabel ?? 'Next';
 
   /// The label of the button that ends a tour ("Skip").
-  String get tourSkipButtonLabel => 'Skip';
+  String get tourSkipButtonLabel => _translated?.tourSkipButtonLabel ?? 'Skip';
 
   /// Writes the size of a file in the app's language ("240 kB", or "1.5 MB"
   /// with one decimal below 10). A kB has 1000 bytes, or 1024 if [binary] is
@@ -1731,75 +1904,90 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   // [size], already written in the reader's digits, in [unit]: 0 for bytes,
   // 1 for kilobytes, up to 4 for terabytes.
   String _fileSizeIn(int unit, String size) =>
+      _translated?._fileSizeIn(unit, size) ??
       '$size ${const ['B', 'kB', 'MB', 'GB', 'TB'][unit]}';
 
   @override
-  String get dateFieldYearLabel => 'Year';
+  String get dateFieldYearLabel => _translated?.dateFieldYearLabel ?? 'Year';
 
   @override
-  String get dateFieldMonthLabel => 'Month';
+  String get dateFieldMonthLabel => _translated?.dateFieldMonthLabel ?? 'Month';
 
   @override
-  String get dateFieldDayLabel => 'Day';
+  String get dateFieldDayLabel => _translated?.dateFieldDayLabel ?? 'Day';
 
   @override
-  String get timeFieldSecondLabel => 'Second';
+  String get timeFieldSecondLabel =>
+      _translated?.timeFieldSecondLabel ?? 'Second';
 
   @override
-  String get timeFieldDayPeriodLabel => 'AM/PM';
+  String get timeFieldDayPeriodLabel =>
+      _translated?.timeFieldDayPeriodLabel ?? 'AM/PM';
 
   @override
-  String get dateFieldYearPlaceholder => 'yyyy';
+  String get dateFieldYearPlaceholder =>
+      _translated?.dateFieldYearPlaceholder ?? 'yyyy';
 
   @override
-  String get dateFieldMonthPlaceholder => 'mm';
+  String get dateFieldMonthPlaceholder =>
+      _translated?.dateFieldMonthPlaceholder ?? 'mm';
 
   @override
-  String get dateFieldDayPlaceholder => 'dd';
+  String get dateFieldDayPlaceholder =>
+      _translated?.dateFieldDayPlaceholder ?? 'dd';
 
   @override
-  String get dateOutOfRangeLabel => 'Out of range.';
+  String get dateOutOfRangeLabel =>
+      _translated?.dateOutOfRangeLabel ?? 'Out of range.';
 
   @override
-  String get emptyValueLabel => 'Empty';
+  String get emptyValueLabel => _translated?.emptyValueLabel ?? 'Empty';
 
   @override
-  String get errorLabel => 'Error';
+  String get errorLabel => _translated?.errorLabel ?? 'Error';
 
   @override
-  String get ratingLabel => 'Rating';
+  String get ratingLabel => _translated?.ratingLabel ?? 'Rating';
 
   @override
   String ratingValueLabel(double value, int count) =>
+      _translated?.ratingValueLabel(value, count) ??
       '${formatDecimal(value)} of ${formatDecimal(count)}';
 
   @override
-  String chartSeriesCountLabel(int count) => '${formatDecimal(count)} series';
+  String chartSeriesCountLabel(int count) =>
+      _translated?.chartSeriesCountLabel(count) ??
+      '${formatDecimal(count)} series';
 
   @override
   String chartPointCountLabel(int count) =>
+      _translated?.chartPointCountLabel(count) ??
       '${formatDecimal(count)} ${count == 1 ? 'point' : 'points'}';
 
   @override
   String chartSliceCountLabel(int count) =>
+      _translated?.chartSliceCountLabel(count) ??
       '${formatDecimal(count)} ${count == 1 ? 'slice' : 'slices'}';
 
   @override
-  String chartRangeLabel(String from, String to) => '$from to $to';
+  String chartRangeLabel(String from, String to) =>
+      _translated?.chartRangeLabel(from, to) ?? '$from to $to';
 
   @override
   String chartExtremesLabel(String lowest, String highest) =>
+      _translated?.chartExtremesLabel(lowest, highest) ??
       'lowest $lowest, highest $highest';
 
   @override
   String chartPointLabel(String x, String series, String y) =>
-      '$x, $series: $y';
+      _translated?.chartPointLabel(x, series, y) ?? '$x, $series: $y';
 
   @override
-  String get chartShowTableLabel => 'Show data table';
+  String get chartShowTableLabel =>
+      _translated?.chartShowTableLabel ?? 'Show data table';
 
   @override
-  String get listSeparator => ', ';
+  String get listSeparator => _translated?.listSeparator ?? ', ';
 
   @override
   String formatDecimal(num value, {int? fractionDigits}) =>
@@ -2242,7 +2430,7 @@ class RawTranslations {
       locale == null ||
           locale.languageCode == 'en' ||
           words == null ||
-          words.runtimeType == DefaultRawWidgetsLocalizations
+          words is DefaultRawWidgetsLocalizations && words._isEnglish
       ? const RawTranslations._(null, isEnglish: true)
       : RawTranslations._(
           languages[RawWidgetsLocalizations._key(locale)],
@@ -3295,6 +3483,21 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String removeForLabel(String name) =>
       _message('removeForLabel', super.removeForLabel(name), {'name': name});
+
+  @override
+  String backToLabel(String place) =>
+      _message('backToLabel', super.backToLabel(place), {'name': place});
+
+  @override
+  String pageNumberLabel(int page) =>
+      _message('pageNumberLabel', super.pageNumberLabel(page), {'page': page});
+
+  @override
+  String rateLabel(int value, int count) => _message(
+    'rateLabel',
+    super.rateLabel(value, count),
+    {'value': value, 'count': count},
+  );
 
   @override
   String get selectRowLabel => _word('selectRowLabel', super.selectRowLabel);
