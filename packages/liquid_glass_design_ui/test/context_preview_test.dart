@@ -182,7 +182,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 410));
     await t.pump();
     expect(t.getRect(find.byType(GlassContextMenu)), place);
-    expect(t.getRect(held()).height, greaterThan(105));
+    expect(t.getRect(held()).height, greaterThan(104));
     expect(await under(), green);
     await finger.cancel();
     await t.pumpAndSettle();

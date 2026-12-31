@@ -368,7 +368,7 @@ void main() {
     });
 
     testWidgets(
-      'a finger in a field that has the keyboard, and one on a handle, keep it',
+      'a finger on the caret or a handle of a field keeps it, one elsewhere in the field takes it',
       (t) async {
         final words = TextEditingController(text: 'Heather grows on the moor');
         addTearDown(words.dispose);
@@ -401,9 +401,6 @@ void main() {
         expect(words.selection.isCollapsed, isTrue);
         expect(words.selection.baseOffset, closeTo(15, 1));
         expect(find.text('First'), findsNothing);
-        // From elsewhere in it.
-        await pull(t, letter(2), box.width * .6);
-        expect(find.text('First'), findsNothing);
         // The handle at the end of a marked word.
         words.selection = const TextSelection.collapsed(offset: 0);
         await t.pump(const Duration(seconds: 1));
@@ -422,6 +419,11 @@ void main() {
         expect(words.selection.start, 0);
         expect(words.selection.end, greaterThan(12));
         expect(find.text('First'), findsNothing);
+        // Apple's page goes under a finger that began elsewhere in it (iOS 27.2, with the keyboard and without).
+        words.selection = const TextSelection.collapsed(offset: 0);
+        await t.pump(const Duration(seconds: 1));
+        await pull(t, letter(8), box.width * .65);
+        expect(find.text('First'), findsOneWidget);
       },
       variant: TargetPlatformVariant.only(TargetPlatform.iOS),
     );

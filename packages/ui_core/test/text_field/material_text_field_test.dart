@@ -36,6 +36,17 @@ import 'process_text_utils.dart';
 import 'semantics_tester.dart';
 import 'test_app.dart';
 
+// Marks the word at [at]. On iOS a hold in a field that hasn't the focus only
+// puts the caret there.
+Future<void> _markWord(WidgetTester tester, Offset at) async {
+  if (defaultTargetPlatform != TargetPlatform.iOS) {
+    return tester.longPressAt(at);
+  }
+  await tester.tapAt(at);
+  await tester.pump(const Duration(milliseconds: 50));
+  await tester.tapAt(at);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   final mockClipboard = MockClipboard();
@@ -11692,7 +11703,7 @@ void main() {
         find.byType(RawTextField),
       );
 
-      await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
+      await _markWord(tester, textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.
@@ -11775,7 +11786,7 @@ void main() {
       expect(renderEditable.selectionStartInViewport.value, false);
       expect(renderEditable.selectionEndInViewport.value, false);
 
-      await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
+      await _markWord(tester, textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.
@@ -11935,7 +11946,7 @@ void main() {
         find.byType(RawTextField),
       );
 
-      await tester.longPressAt(textfieldStart + const Offset(50.0, 9.0));
+      await _markWord(tester, textfieldStart + const Offset(50.0, 9.0));
       await tester.pumpAndSettle();
 
       // Long press should select word at position and show toolbar.

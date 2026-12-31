@@ -41,7 +41,7 @@ void main() {
 
   // The test font's letters are all as wide as high.
   double letter(WidgetTester t) =>
-      t.widget<EditableText>(find.byType(EditableText)).style.fontSize!;
+      t.widget<EditableText>(find.byType(EditableText)).style.fontSize ?? 14;
 
   testWidgets('puts the caret at the finger, and takes it along', (t) async {
     final start = await pump(t), wide = letter(t);

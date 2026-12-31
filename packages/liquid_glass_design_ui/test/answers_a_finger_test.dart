@@ -747,7 +747,7 @@ void main() {
         final far = await thrown(t, 10);
         expect(far, greaterThan(150));
         page.jumpTo(0);
-        expect(await thrown(t, 120), closeTo(far, 5));
+        expect(await thrown(t, 100), closeTo(far, 5));
         page.jumpTo(0);
         expect(await thrown(t, 200), 0);
       },
