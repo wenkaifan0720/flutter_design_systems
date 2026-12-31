@@ -240,12 +240,12 @@ class _BarTitleState extends State<BarTitle> {
 }
 
 // How much of [part] shows in [box]: a button that has gone into the group's menu is there, but isn't painted, and one on glass that opens or
-// closes is on its way.
+// closes is on its way, or not in [box] at all while that glass flies over the page.
 double _shownOf(RenderObject part, RenderObject box) {
   var shown = 1.0;
   for (var it = part; it != box;) {
-    final parent = it.parent!;
-    if (!parent.paintsChild(it)) return 0;
+    final parent = it.parent;
+    if (parent == null || !parent.paintsChild(it)) return 0;
     if (parent is RenderOpacity) shown *= parent.opacity;
     it = parent;
   }
