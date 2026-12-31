@@ -94,6 +94,7 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(IterableProperty<T>('values', values))
       ..add(IterableProperty<T>('selected', selected))
       ..add(FlagProperty('multiple', value: multiple, ifTrue: 'multiple'))
       ..add(
@@ -102,7 +103,9 @@ class RawListSelection<T extends Object> extends StatefulWidget {
           value: onChanged == null,
           ifTrue: 'nothing can be chosen',
         ),
-      );
+      )
+      ..add(ObjectFlagProperty.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('onActivate', onActivate));
   }
 }
 
