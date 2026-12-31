@@ -282,11 +282,11 @@ class Pick:
                               'examples': f'{looks} --share {part}/{parts}',
                               **{check: looks for check, its in dealt.items() if its == part}}
                              for part in range(1, parts + 1)]
-            # A job for two editions; Liquid Glass alone takes two.
+            # A job for two editions, and two for one alone: a push of one package would wait for its Stint longest of all.
             editions = [systems[system] for system in chosen]
-            parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
-            stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
-                      'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
+            parts = max((len(editions) + 1) // 2, 2)
+            stint = [{'name': f"{', '.join(editions)} ({part}/{parts})", 'run': f"--part {part}/{parts} {' '.join(editions)}"}
+                     for part in range(1, parts + 1)]
         # On a Mac, of which GitHub has few and loses some: the latest Flutter, the empty one, only weekly and before a release.
         weekly = self.newest and self.site
         webkit = ['3.47.0'] * (weekly or 'liquid_glass_design_ui' in self.packages) + [''] * self.newest

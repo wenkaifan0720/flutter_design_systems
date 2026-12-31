@@ -166,7 +166,7 @@ class Pick(unittest.TestCase):
     def test_a_design_system_brings_back_its_pages_and_its_edition(self):
         for file in ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/a.dart']:
             self.pick([(NEW, self.all)], {NEW: [file]})
-            self.assertEqual((self.docs, self.stint), (['pages of gloss'], ['gloss_ui']), file)
+            self.assertEqual((self.docs, self.stint), (['pages of gloss'], ['gloss_ui (1/2)', 'gloss_ui (2/2)']), file)
         for file in ['packages/gloss_ui/test/a_test.dart', 'packages/gloss_ui/CHANGELOG.md', 'packages/gloss_ui/README.md']:
             self.pick([(NEW, self.all)], {NEW: [file]})
             self.assertEqual((self.docs, self.stint), ([], []), file)
@@ -206,6 +206,14 @@ class Pick(unittest.TestCase):
                 self.assertEqual([job[check] for job in jobs if check in job], [f'--looks {system}'], check)
             # Nothing but its examples and Stint is left to the first of several.
             self.assertEqual(len(jobs[0]), 2 if parts > 1 else 5)
+
+    def test_a_few_editions_take_a_job_for_two_and_never_fewer_than_two(self):
+        for some, parts in [(['frosted_ui'], 2), (['clay_ui', 'gloss_ui'], 2), (sorted(self.repository.systems.values())[:7], 4)]:
+            self.pick([(NEW, self.all)], {NEW: [f'packages/{name}/lib/src/a.dart' for name in some]})
+            self.assertEqual([job['run'].split(' ', 2)[:2] for job in self.jobs['stint']],
+                             [['--part', f'{part}/{parts}'] for part in range(1, parts + 1)])
+            for job in self.jobs['stint']:
+                self.assertEqual(sorted(job['run'].split()[2:]), some)
 
     def test_what_every_page_is_made_from_brings_them_all_back(self):
         docs, stint = ci_pick.EXAMPLES + 2, ci_pick.STINT
@@ -247,7 +255,7 @@ class Pick(unittest.TestCase):
     def test_a_push_tests_what_was_red(self):
         red = next(name for name in self.all if name.startswith('Stint, '))
         jobs = self.pushed(self.all | {red: False}, ['packages/gloss_ui/lib/src/a.dart', 'site/study/gloss_ui/lib/app.dart'])
-        self.assertEqual([job['name'] for job in jobs['stint']], ['gloss_ui'])
+        self.assertEqual([job['name'] for job in jobs['stint']], ['gloss_ui (1/2)', 'gloss_ui (2/2)'])
         self.assertEqual((jobs['packages'], jobs['published']), ([], ''))
         jobs = self.pushed(self.all | {'gloss_ui': False}, ['packages/gloss_ui/lib/src/a.dart'])
         self.assertEqual([job['package'] for job in jobs['packages']], ['gloss_ui'])
