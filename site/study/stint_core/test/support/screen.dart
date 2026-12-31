@@ -77,11 +77,12 @@ TestVariant<Object?> deviceAt(double width) => width < 1000
     ? const DefaultTestVariant()
     : TargetPlatformVariant.only(TargetPlatform.macOS);
 
-/// Gives a window [width] wide the mouse of a computer, at rest in the corner.
+/// Gives a window [width] wide the mouse of a computer, at rest beside the window:
+/// in its corner a key may stand, whose tip then lies over the page.
 Future<void> mouseOn(WidgetTester tester, double width) async {
   if (width < 1000) return;
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-  await mouse.addPointer(location: Offset.zero);
+  await mouse.addPointer(location: const Offset(-1, -1));
   addTearDown(mouse.removePointer);
 }
 
