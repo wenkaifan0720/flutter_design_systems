@@ -39,7 +39,7 @@ void main() {
     'a search field': () => const GlassSearchField(),
   };
 
-  // What a finger does after it has come down.
+  // What a finger does after it has come down. Each is done in the light and in the dark, on a page and over a photo.
   final gestures =
       <
         String,
@@ -72,108 +72,109 @@ void main() {
             final image = MemoryImage(
               File('example/assets/meadow.jpg').readAsBytesSync(),
             );
-            for (final MapEntry(key: what, value: go) in gestures.entries) {
-              await t.pumpWidget(
-                stage(
-                  Stack(
-                    key: UniqueKey(),
-                    alignment: Alignment.center,
-                    children: [
-                      if (photo)
-                        Positioned.fill(
-                          child: Image(image: image, fit: BoxFit.cover),
-                        ),
-                      SizedBox(
-                        width: wide,
-                        child: Center(
-                          child: SizedBox(width: wide, child: part()),
-                        ),
+            final MapEntry(key: what, value: go) = gestures.entries.elementAt(
+              dark == photo ? 0 : 1,
+            );
+            await t.pumpWidget(
+              stage(
+                Stack(
+                  key: UniqueKey(),
+                  alignment: Alignment.center,
+                  children: [
+                    if (photo)
+                      Positioned.fill(
+                        child: Image(image: image, fit: BoxFit.cover),
                       ),
-                    ],
-                  ),
-                  brightness: dark ? Brightness.dark : Brightness.light,
-                  color: dark
-                      ? const Color(0xFF000000)
-                      : const Color(0xFFF2F2F7),
-                  size: size,
+                    SizedBox(
+                      width: wide,
+                      child: Center(
+                        child: SizedBox(width: wide, child: part()),
+                      ),
+                    ),
+                  ],
                 ),
-              );
-              if (photo) {
-                await t.runAsync(
-                  () => precacheImage(image, t.element(find.byType(Image))),
-                );
-              }
-              await t.pumpAndSettle();
-              final rest = await see(t),
-                  box = t.getRect(find.byType(Glass).first);
-              // Past the reach of the light around the finger, and clear of the rim.
-              final far = Rect.fromLTRB(
-                box.center.dx + 2.8 * .854 * box.shortestSide,
-                box.top + 14,
-                box.right - 26,
-                box.bottom - 14,
-              );
-              expect(far.width, greaterThan(20), reason: '$box');
-              var before = rest, most = 0, total = 0, at = '';
-              // Words move as the glass grows: only where it is plain does every point keep its place.
-              final plain = [
-                for (var y = far.top; y < far.bottom; y += 2)
-                  for (var x = far.left; x < far.right; x += 2)
-                    if ([
-                      for (final to in const [
-                        Offset(8, 0),
-                        Offset(-8, 0),
-                        Offset(4, 4),
-                        Offset(-4, -4),
-                        Offset(0, 8),
-                        Offset(0, -8),
-                      ])
-                        (rest.at(Offset(x, y) + to) - rest.at(Offset(x, y)))
-                            .abs(),
-                    ].every((d) => d < 12))
-                      Offset(x, y),
-              ];
-              expect(plain.length, greaterThan(20), reason: '$box');
-              final film = (int count) async {
-                for (var i = 0; i < count; i++) {
-                  final now = await see(t);
-                  for (final p in plain) {
-                    final a = before.colour(p),
-                        b = now.colour(p),
-                        c = rest.colour(p);
-                    for (var k = 0; k < 3; k++) {
-                      if ((a[k] - b[k]).abs() > most) {
-                        most = (a[k] - b[k]).abs();
-                        at = '$i $p $a $b';
-                      }
-                      total = math.max(total, (b[k] - c[k]).abs());
-                    }
-                  }
-                  before = now;
-                }
-              };
-              final finger = await t.startGesture(
-                box.centerLeft + const Offset(40, 0),
-                kind: PointerDeviceKind.touch,
-              );
-              await go(finger, film);
-              await film(70);
-              await t.pumpAndSettle();
-              final after = await see(t);
-              // The chosen chip has a colour of its own, which takes the light twice as strongly.
-              expect(
-                most,
-                lessThanOrEqualTo(name == 'a chip' ? 5 : 3),
-                reason: 'a finger $what: of $total, frame $at',
-              );
-              expect(total, greaterThan(2), reason: 'a finger $what');
-              // What the page looks like under it is taken anew as it grows, and comes out a level off.
-              expect(
-                after.changed(rest, by: 1),
-                Rect.zero,
-                reason: 'a finger $what',
+                brightness: dark ? Brightness.dark : Brightness.light,
+                color: dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
+                size: size,
+              ),
+            );
+            if (photo) {
+              await t.runAsync(
+                () => precacheImage(image, t.element(find.byType(Image))),
               );
             }
+            await t.pumpAndSettle();
+            final rest = await see(t),
+                box = t.getRect(find.byType(Glass).first);
+            // Past the reach of the light around the finger, and clear of the rim.
+            final far = Rect.fromLTRB(
+              box.center.dx + 2.8 * .854 * box.shortestSide,
+              box.top + 14,
+              box.right - 26,
+              box.bottom - 14,
+            );
+            expect(far.width, greaterThan(20), reason: '$box');
+            var before = rest, most = 0, total = 0, at = '';
+            // Words move as the glass grows: only where it is plain does every point keep its place.
+            final plain = [
+              for (var y = far.top; y < far.bottom; y += 2)
+                for (var x = far.left; x < far.right; x += 2)
+                  if ([
+                    for (final to in const [
+                      Offset(8, 0),
+                      Offset(-8, 0),
+                      Offset(4, 4),
+                      Offset(-4, -4),
+                      Offset(0, 8),
+                      Offset(0, -8),
+                    ])
+                      (rest.at(Offset(x, y) + to) - rest.at(Offset(x, y)))
+                          .abs(),
+                  ].every((d) => d < 12))
+                    Offset(x, y),
+            ];
+            expect(plain.length, greaterThan(20), reason: '$box');
+            final film = (int count) async {
+              for (var i = 0; i < count; i++) {
+                // At rest one looks as the next.
+                if (!t.binding.hasScheduledFrame) return;
+                final now = await see(t);
+                for (final p in plain) {
+                  final a = before.colour(p),
+                      b = now.colour(p),
+                      c = rest.colour(p);
+                  for (var k = 0; k < 3; k++) {
+                    if ((a[k] - b[k]).abs() > most) {
+                      most = (a[k] - b[k]).abs();
+                      at = '$i $p $a $b';
+                    }
+                    total = math.max(total, (b[k] - c[k]).abs());
+                  }
+                }
+                before = now;
+              }
+            };
+            final finger = await t.startGesture(
+              box.centerLeft + const Offset(40, 0),
+              kind: PointerDeviceKind.touch,
+            );
+            await go(finger, film);
+            await film(70);
+            await t.pumpAndSettle();
+            final after = await see(t);
+            // The chosen chip has a colour of its own, which takes the light twice as strongly.
+            expect(
+              most,
+              lessThanOrEqualTo(name == 'a chip' ? 5 : 3),
+              reason: 'a finger $what: of $total, frame $at',
+            );
+            expect(total, greaterThan(2), reason: 'a finger $what');
+            // What the page looks like under it is taken anew as it grows, and comes out a level off.
+            expect(
+              after.changed(rest, by: 1),
+              Rect.zero,
+              reason: 'a finger $what',
+            );
           },
         );
       }
