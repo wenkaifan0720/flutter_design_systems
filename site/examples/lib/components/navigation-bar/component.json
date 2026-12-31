@@ -10,5 +10,10 @@
     "open-more": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "open-more": {
+      "phonePreviewHeight": 288
+    }
   }
 }

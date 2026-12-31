@@ -13,8 +13,12 @@
     {
       "widget": "GlassMenuItem",
       "parameters": [
-        "GlassMenuItem.icons",
-        "GlassMenuItem.heading",
+        {
+          "GlassMenuItem.icons": "Makes a row of a few actions side by side, shown by their icons."
+        },
+        {
+          "GlassMenuItem.heading": "Makes a small grey heading over the rows after it."
+        },
         "checked",
         "closeOnActivate"
       ]

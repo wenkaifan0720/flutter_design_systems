@@ -16,5 +16,10 @@
     "rename-note": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "rename-note": {
+      "phonePreviewHeight": 288
+    }
   }
 }

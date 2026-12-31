@@ -21,5 +21,11 @@
     "fold-section": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "fold-section": {
+      "previewHeight": 370,
+      "phonePreviewHeight": 370
+    }
   }
 }

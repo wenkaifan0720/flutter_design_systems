@@ -11,5 +11,11 @@
     "jump-to-letter": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "jump-to-letter": {
+      "previewHeight": 420,
+      "phonePreviewHeight": 420
+    }
   }
 }

@@ -12,5 +12,11 @@
     "choose-view": [
       "liquid_glass"
     ]
+  },
+  "examplePreviewHeights": {
+    "choose-view": {
+      "previewHeight": 400,
+      "phonePreviewHeight": 400
+    }
   }
 }
