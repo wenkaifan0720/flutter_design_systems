@@ -1,3 +1,8 @@
+## 1.5.0
+
+- **A `GlassRefreshControl` and a `GlassListIndex` under a `GlassBarRoom` know its bar by themselves.** Without an `edgeOffset` the spinner stood
+  behind the bar. For lists of your own, `RawScrollPadding` of `ui_core` says how much the bar covers.
+
 ## 1.4.0
 
 - **New: `GlassNavigationBar.titleMenu` and `rename`.** The title opens a menu with what can be done with the document or the project it names, and

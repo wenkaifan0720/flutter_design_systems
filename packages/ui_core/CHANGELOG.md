@@ -1,3 +1,8 @@
+## 3.26.0
+
+- `RawScrollPadding` tells the lists of a page how much of them its bars cover: at the top of the page, once it has scrolled, and now, while a
+  large title goes. `RawScrollPadding.freeOf` is the part of a list that is free. A `RawListIndex` under one needs no `padding`.
+
 ## 3.25.0
 
 ### Added
