@@ -285,6 +285,7 @@ void main() {
         'Move to Done',
         'Rename',
         'Label, Red',
+        'Delete',
       ]);
       node.owner!.performAction(
         node.id,
