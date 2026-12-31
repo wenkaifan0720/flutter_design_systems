@@ -38,6 +38,15 @@ void main() {
       'next call loads it', (tester) async {
     final (asked, errors) = await _load(tester, blockFirst: true);
     expect('${errors.single.context}', contains(asked.first));
+    expect(
+      {for (final file in asked) file.split('/').last},
+      {
+        'JetBrainsMonoNL-Regular.ttf',
+        'JetBrainsMonoNL-Bold.ttf',
+        'LiberationMono-Regular.ttf',
+        'LiberationMono-Bold.ttf',
+      },
+    );
     // What has loaded isn't asked for again.
     final (again, none) = await _load(tester);
     expect(again, {asked.first});

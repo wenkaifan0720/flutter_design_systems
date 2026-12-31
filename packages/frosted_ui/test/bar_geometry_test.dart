@@ -105,10 +105,11 @@ Future<(Uint8List, int)> _pixels(WidgetTester t) async {
   final image = await t.runAsync(
     () => boundary.toImage(pixelRatio: t.view.devicePixelRatio),
   );
+  addTearDown(image!.dispose);
   final bytes = await t.runAsync(
-    () => image!.toByteData(format: ui.ImageByteFormat.rawRgba),
+    () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
   );
-  return (bytes!.buffer.asUint8List(), image!.width);
+  return (bytes!.buffer.asUint8List(), image.width);
 }
 
 /// How far in along [path] (device pixels from 6 outside the slab's laid-out

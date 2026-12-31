@@ -38,6 +38,20 @@ void main() {
       'next call loads it', (tester) async {
     final (asked, errors) = await _load(tester, blockFirst: true);
     expect('${errors.single.context}', contains(asked.first));
+    // The icons that Retro Desktop's parts draw are Lucide's, from its package.
+    expect(RetroDesktopGlyphs.book.fontPackage, 'lucide_icons_flutter');
+    expect(asked, contains('packages/lucide_icons_flutter/assets/lucide.ttf'));
+    for (final (face, files) in const [
+      ('Jersey15', 1),
+      ('AtkinsonNext', 4),
+      ('AtkinsonMono', 3),
+    ]) {
+      expect(
+        asked.where((file) => file.contains('/$face-')),
+        hasLength(files),
+        reason: face,
+      );
+    }
     // What has loaded isn't asked for again.
     final (again, none) = await _load(tester);
     expect(again, {asked.first});

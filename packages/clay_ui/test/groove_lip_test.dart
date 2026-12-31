@@ -53,6 +53,7 @@ Future<({double mark, double lip})> _groove(
   );
   final bytes = (await tester.runAsync(() async {
     final image = await boundary.toImage();
+    addTearDown(image.dispose);
     return image.toByteData(format: ui.ImageByteFormat.rawRgba);
   }))!;
   Color at(int y) {
