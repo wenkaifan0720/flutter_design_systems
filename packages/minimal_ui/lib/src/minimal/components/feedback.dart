@@ -652,10 +652,8 @@ class _PartsMeter extends StatelessWidget {
     );
   }
 
-  Color _colorOf(MinimalThemeData t, RawPartsMeterDetails details, int i) {
-    final own = minimalChartPalette(t);
-    return details.parts[i].color ?? own[i % own.length];
-  }
+  Color _colorOf(MinimalThemeData t, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? minimalChartPalette(t, count: i + 1).last;
 
   Widget _track(
     BuildContext context,

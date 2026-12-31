@@ -11,16 +11,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'cut.dart';
+import 'hud_marks.dart' show cyberdeckSeriesInks;
 import 'label.dart';
 import 'theme.dart';
-
-List<Color> _seriesPalette(CyberdeckColors c) => [
-  c.brightness == Brightness.dark ? c.fill : c.fillEdge,
-  c.lineText,
-  c.mark,
-  c.info,
-  c.success,
-];
 
 /// Values over time or over categories, as lines.
 ///
@@ -422,7 +415,7 @@ class CyberdeckDonutChart extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.chartStyle], const {});
-    final inks = _seriesPalette(c);
+    final inks = cyberdeckSeriesInks(c, slices.length);
     final total = slices.fold<double>(0, (sum, s) => sum + s.value);
     final Widget readout = centerLabel ?? Text(_sayIn(context)(total));
     final words = cyberdeckTextOf(
@@ -713,7 +706,7 @@ class _DeckCartesianChart extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    final inks = _seriesPalette(c);
+    final inks = cyberdeckSeriesInks(c, series.length);
     final words = cyberdeckTextOf(
       theme.textTheme.mono.copyWith(
         fontSize: 11,

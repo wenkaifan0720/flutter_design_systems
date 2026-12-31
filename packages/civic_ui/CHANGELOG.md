@@ -20,6 +20,9 @@
 - A heading keeps the `semanticsLabel` of its `Text`.
 - In a `CivicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. The fifth slice of a pie had the colour and the pattern of the first; it has another pattern now. One that is
+  like another is darker or lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 5.10.0
 

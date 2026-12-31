@@ -104,8 +104,7 @@ class FrostedScatter extends StatelessWidget {
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     final palette = [
-      for (var i = 0; i < series.length; i++)
-        (c.isDark ? c.hue(i).a : c.hue(i).foreground),
+      for (var i = 0; i < series.length; i++) frostedSeriesInk(t, i),
     ];
     String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
     String writtenY(double v) =>

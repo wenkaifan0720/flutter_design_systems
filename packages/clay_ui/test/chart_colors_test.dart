@@ -2,6 +2,7 @@
 // itself, and every other piece, bar and line is its pastel's hue at the
 // accent's OKLCH lightness and chroma (as much chroma as sRGB holds at that
 // hue), so none says it matters more; each is told from the next by its hue.
+// Peach is the accent's own hue, so it is lighter or darker.
 // No contrast target: legends, labels and values carry the data. By night the
 // accent leads and the pastels follow, chalky, as before.
 import 'dart:math' as math;
@@ -42,7 +43,7 @@ void main() {
 
   test('by day every other series has the accent\'s lightness and chroma', () {
     final (lightness, chroma, _) = _lch(day.accent);
-    for (var i = 1; i < 7; i++) {
+    for (var i = 1; i < 6; i++) {
       final (l, c, _) = _lch(claySliceColor(day, i));
       expect(l, closeTo(lightness, 0.01), reason: 'series $i lightness');
       // As much of the accent's chroma as sRGB holds at the pastel's hue:
@@ -51,6 +52,9 @@ void main() {
       expect(c, greaterThan(chroma - 0.035), reason: 'series $i chroma');
       expect(claySeriesColor(day, i), claySliceColor(day, i));
     }
+    final (peach, _, _) = _lch(claySliceColor(day, 6));
+    expect((peach - lightness).abs(), greaterThan(0.08));
+    expect(claySeriesColor(day, 6), claySliceColor(day, 6));
   });
 
   test('by day each series keeps its pastel\'s hue', () {

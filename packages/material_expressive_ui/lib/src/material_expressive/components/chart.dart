@@ -740,10 +740,9 @@ class ExpressiveChart extends StatelessWidget {
     ExpressiveThemeData theme,
     List<ExpressiveChartPoint> points,
   ) {
-    final cycle = expressivePartColors(theme.colors);
     return <Color>[
       for (var i = 0; i < points.length; i++)
-        points[i].color ?? cycle[i % cycle.length],
+        points[i].color ?? expressivePartColor(theme.colors, i),
     ];
   }
 

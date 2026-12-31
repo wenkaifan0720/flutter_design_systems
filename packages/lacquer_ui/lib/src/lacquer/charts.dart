@@ -32,7 +32,7 @@ typedef LacquerPieSlice = RawPieSlice;
 /// The colour of the series or the slice at [index].
 Color lacquerSeriesColor(LacquerColors c, int index) {
   final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.textMuted];
-  return tones[index % tones.length];
+  return RawPalette.seriesColor(tones, index, on: [c.surface], ratio: 3);
 }
 
 // The axes' words: 11.5 at the reader's own text size, grown with it.

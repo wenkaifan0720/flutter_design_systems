@@ -391,7 +391,7 @@ class _PartsMeter extends StatelessWidget {
       dash: own.dash,
       mark: own.mark,
       // From the fifth on a colour comes again, with another hatching.
-      hatch: CivicSeriesLook.of(t, i + i ~/ 4).hatch,
+      hatch: own.hatch,
     );
   }
 

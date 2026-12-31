@@ -29,6 +29,9 @@
   showed only while the file drop was disabled or had an error.
 - A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
   theme's. They had no effect.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.11.0
 

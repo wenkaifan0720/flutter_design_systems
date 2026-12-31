@@ -3,15 +3,21 @@
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../options.dart';
 import '../surface.dart' show brutalPaintPattern;
 import '../theme.dart';
 
 /// The colour of the series at [index]: blue, pink, that of the most important
-/// card, violet, the accent colour, and then from the first again.
-Color brutalSeriesColor(BrutalColors c, int index) =>
-    [c.blue, c.pink, c.lead, c.violet, c.signal][index % 5];
+/// card, violet, the accent colour, and then from the first again. One that is
+/// like another is darker or lighter.
+Color brutalSeriesColor(BrutalColors c, int index) => RawPalette.seriesColor(
+  [c.blue, c.pink, c.lead, c.violet, c.signal],
+  index,
+  on: [c.surface],
+  ratio: 3,
+);
 
 /// Draws the theme's hard shadow for the shape [outline], [by] further away
 /// than usual.

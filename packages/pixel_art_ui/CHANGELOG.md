@@ -20,6 +20,9 @@
 - A screen reader says whether a `PixelIconButton` with `isSelected` is on.
 - In a `PixelToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
   left the toolbar.
+- No two series of a `PixelBarChart` or slices of a `PixelDonutChart` look the same. With colours of one ink, as in the
+  Handheld preset of the example, they were all alike: each has its own pattern of dots now, also in the legend. Two
+  lines of a chart with nearly the same colour take another shade.
 
 ## 5.8.0
 

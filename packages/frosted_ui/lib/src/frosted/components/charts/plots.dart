@@ -443,13 +443,15 @@ class _XYChart extends StatelessWidget {
       for (var i = 0; i < series.length; i++)
         lone && kind == _Kind.bar ? t.hues.iris : t.hue(i),
     ];
-    // A series in its hue's ink in light mode; in dark mode in its pastel mark,
-    // as the ink is lifted toward white for words there and every series read
-    // the same near-white.
-    Color seriesInk(FrostedHue hue) => t.isDark ? hue.a : hue.foreground;
     final inks = <Color?>[
       for (final (i, s) in series.indexed)
-        s.color ?? (lone && kind != _Kind.bar ? null : seriesInk(hues[i])),
+        s.color ??
+            switch ((lone, kind)) {
+              (true, _Kind.bar) =>
+                t.isDark ? t.hues.iris.a : t.hues.iris.foreground,
+              (true, _) => null,
+              _ => frostedSeriesInk(t, i),
+            },
     ];
     final n = series.fold<int>(
       labels.length,
@@ -586,7 +588,7 @@ class _XYChart extends StatelessWidget {
                               inks[i] ??
                                   (lone && kind != _Kind.bar
                                       ? t.charts.endDot
-                                      : seriesInk(hues[i])),
+                                      : frostedSeriesInk(t, i)),
                               '${s.label} ${fmt(s.values[at]!)}',
                             ),
                       ],
@@ -623,7 +625,7 @@ class _XYChart extends StatelessWidget {
               child: _Legend(
                 entries: [
                   for (final (i, s) in series.indexed)
-                    (s.label, inks[i] ?? seriesInk(hues[i]), null),
+                    (s.label, inks[i] ?? frostedSeriesInk(t, i), null),
                 ],
               ),
             ),
@@ -1174,7 +1176,10 @@ class FrostedPieChart extends StatelessWidget {
     final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
     final total = slices.fold<double>(0, (a, s) => a + s.value);
-    final inks = [for (final (i, s) in slices.indexed) s.color ?? t.hue(i).a];
+    final inks = [
+      for (final (i, s) in slices.indexed)
+        s.color ?? frostedSeriesInk(t, i, pastel: true),
+    ];
     int pct(double v) => total == 0 ? 0 : (v / total * 100).round();
     final digits = RawWidgetsLocalizations.of(context);
     String share(double v) => digits.formatPercent(pct(v) / 100);

@@ -288,6 +288,109 @@ abstract final class RawPalette {
     return best;
   }
 
+  /// Returns the colour of the series at [index] in a chart, or of a slice in a
+  /// pie: one of [colors] in their order, which starts again after the last.
+  ///
+  /// A colour that is nearly the same as one before it is made darker or
+  /// lighter, only as far as needed, so that no two in a chart look alike: also
+  /// when there are more series than colours, or an app's accent is like another
+  /// of [colors]. On every colour in [on] it keeps a contrast of [ratio], or its
+  /// own if that is lower.
+  ///
+  /// ```dart
+  /// final second = RawPalette.seriesColor(
+  ///   [accent, blue, green],
+  ///   1,
+  ///   on: [page],
+  ///   ratio: 3,
+  /// );
+  /// ```
+  static Color seriesColor(
+    List<Color> colors,
+    int index, {
+    required Iterable<Color> on,
+    required double ratio,
+  }) {
+    assert(colors.isNotEmpty, 'seriesColor needs a colour');
+    final key = _SeriesKey([...colors], [...on], ratio);
+    // A chart asks for each colour in every frame that it paints. While a theme
+    // changes there are new ones all the time.
+    final found = _series.remove(key) ?? [];
+    _series[key] = found;
+    if (_series.length > 32) _series.remove(_series.keys.first);
+    for (var i = found.length; i <= index; i++) {
+      found.add(_unlike(colors[i % colors.length], found, key.on, ratio));
+    }
+    return found[index];
+  }
+
+  // The colours found, the ones asked for last at the end.
+  static final Map<_SeriesKey, List<Color>> _series = {};
+
+  // [color], or the tone of it nearest to its own that is unlike all in
+  // [others]. If there is none it is the one that is most unlike them.
+  static Color _unlike(
+    Color color,
+    List<Color> others,
+    List<Color> grounds,
+    double ratio,
+  ) {
+    double apart(Color from) => others.fold(
+      double.infinity,
+      (least, other) => math.min(least, _difference(from, other)),
+    );
+    if (apart(color) >= _alike) return color;
+    final needed = grounds.isEmpty
+        ? 1.0
+        : math.min(ratio, _worst(color, grounds));
+    final own = RawHct.fromColor(color);
+    var best = color;
+    var most = -1.0;
+    for (var step = 1; step < 100; step++) {
+      for (final tone in [own.tone - step, own.tone + step]) {
+        if (tone < 0 || tone > 100) continue;
+        final next = own.withTone(tone).toColor().withValues(alpha: color.a);
+        if (grounds.isNotEmpty && _worst(next, grounds) < needed) continue;
+        final distance = apart(next);
+        if (distance >= _alike) return next;
+        if (distance > most) {
+          best = next;
+          most = distance;
+        }
+      }
+    }
+    return best;
+  }
+
+  // Colours nearer to each other than this in OKLab look alike in a chart.
+  static const double _alike = 0.1;
+
+  // How far two colours are from each other in OKLab, where black and white are
+  // 1 apart.
+  static double _difference(Color a, Color b) {
+    final (al, aa, ab) = _okLab(a);
+    final (bl, ba, bb) = _okLab(b);
+    return math.sqrt(
+      math.pow(al - bl, 2) + math.pow(aa - ba, 2) + math.pow(ab - bb, 2),
+    );
+  }
+
+  static (double, double, double) _okLab(Color color) {
+    double linear(double v) => v <= 0.04045
+        ? v / 12.92
+        : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+    final r = linear(color.r), g = linear(color.g), b = linear(color.b);
+    double root(double v) => math.pow(v, 1 / 3).toDouble();
+    final l = root(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    final m = root(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    final s = root(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return (
+      0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+      1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s,
+      0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s,
+    );
+  }
+
   /// The colour of text at [t] between [a] and [b], while the background
   /// changes from [onA] to [onB].
   ///
@@ -334,6 +437,29 @@ abstract final class RawPalette {
   // How [color] reads on the ground it reads worst on.
   static double _worst(Color color, List<Color> grounds) =>
       grounds.map((g) => contrastRatio(color, g)).reduce(math.min);
+}
+
+// What the colours of a chart's series are made from.
+class _SeriesKey {
+  _SeriesKey(this.colors, this.on, this.ratio);
+
+  final List<Color> colors;
+  final List<Color> on;
+  final double ratio;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SeriesKey &&
+      listEquals(other.colors, colors) &&
+      listEquals(other.on, on) &&
+      other.ratio == ratio;
+
+  @override
+  late final int hashCode = Object.hash(
+    Object.hashAll(colors),
+    Object.hashAll(on),
+    ratio,
+  );
 }
 
 /// What [RawPalette.accentFill] can change.

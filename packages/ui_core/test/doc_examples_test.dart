@@ -2029,6 +2029,19 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawPalette.seriesColor': (context) {
+    const accent = Color(0xFF1F3A68);
+    const blue = Color(0xFF2563EB);
+    const green = Color(0xFF16803C);
+    const page = Color(0xFFFFFFFF);
+    final second = RawPalette.seriesColor(
+      [accent, blue, green],
+      1,
+      on: [page],
+      ratio: 3,
+    );
+    return ColoredBox(color: second);
+  },
   'RawPalette.lerpForeground': (context) {
     const card = Color(0xFFFFFFFF), text = Color(0xFF16181D);
     const brand = Color(0xFF1F3A68), onBrand = Color(0xFFFFFFFF);

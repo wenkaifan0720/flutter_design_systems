@@ -5,26 +5,36 @@ import 'package:ui_core/ui_core.dart';
 import '../cap.dart';
 import '../theme.dart';
 
-/// The colours for the values of a chart, in order.
-List<Color> keycapSeriesInks(KeycapColors c) => [
-  c.accentText,
-  c.text,
-  c.textMuted,
-  c.success,
-  c.dangerText,
-];
+/// The colours for the lines of [count] series in a chart, in order.
+List<Color> keycapSeriesInks(KeycapColors c, {int count = 5}) {
+  final inks = [c.accentText, c.text, c.textMuted, c.success, c.dangerText];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(inks, i, on: [c.background], ratio: 3),
+  ];
+}
 
 /// The colours of a bar or a point of the values number [index]: those of the
 /// main button for the first, and [given] or one of [keycapSeriesInks] for the
 /// others.
 KeycapCapColors keycapSeriesCap(KeycapColors c, int index, Color? given) {
   if (given == null && index == 0) return c.accent;
-  final inks = keycapSeriesInks(c);
-  final at = index % inks.length;
   // Plastic in the muted ink takes a step to the case, or it looks like the
   // legends' own beside it.
   final ink =
-      given ?? (at == 2 ? Color.lerp(inks[at], c.background, .4)! : inks[at]);
+      given ??
+      RawPalette.seriesColor(
+        [
+          c.accent.top,
+          c.text,
+          Color.lerp(c.textMuted, c.background, .4)!,
+          c.success,
+          c.dangerText,
+        ],
+        index,
+        on: [c.background],
+        ratio: 3,
+      );
   return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
 }
 

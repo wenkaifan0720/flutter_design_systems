@@ -1284,7 +1284,7 @@ class CyberdeckMeter extends StatelessWidget {
 
 // The colour of a meter's part: its own, or the chart's.
 Color _inkOf(CyberdeckColors c, RawMeterPartDetails part, int i) =>
-    part.color ?? cyberdeckSeriesInks(c)[i % cyberdeckSeriesInks(c).length];
+    part.color ?? cyberdeckSeriesInks(c, i + 1).last;
 
 // Upright segments along [box] in [color], from the side a line starts at. From the
 // sixth part on, where the colours come round again, they are cut in two, so that no

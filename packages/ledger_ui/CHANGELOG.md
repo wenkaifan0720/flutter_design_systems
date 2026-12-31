@@ -32,6 +32,8 @@
 - In a `LedgerMenu` a typed letter goes to the next entry that starts with it.
 - In a `LedgerToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
   on to it. Before, it left the toolbar.
+- The slices of a `LedgerPieChart` can be told apart in every style and palette, also by people who confuse red and
+  green. The second and the third had the same green.
 
 ## 5.9.0
 

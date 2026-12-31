@@ -23,6 +23,9 @@
   Tab goes on to it. Before, it left the toolbar.
 - The arrow of a `Fluent2Combobox` and a `Fluent2MultiSelect` opens the list again after Escape closed it. It took the
   focus out of the field.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.10.0
 

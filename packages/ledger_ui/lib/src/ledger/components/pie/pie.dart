@@ -121,13 +121,7 @@ class LedgerPieChart extends StatelessWidget {
     final t = context.ledgerTheme;
     final whole = LedgerLocalizations.of(context).pieTotal;
     final word = totalLabel ?? (whole == null ? null : Text(whole));
-    final inks = [
-      t.textPrimary,
-      t.moneyIn,
-      t.accent,
-      t.textTertiary,
-      t.borderStrong,
-    ];
+    final inks = _inks(t);
     final total = shares.fold<double>(0, (a, s) => a + s.value);
     String part(double v) =>
         RawWidgetsLocalizations.of(context)
@@ -307,6 +301,30 @@ class LedgerPieChart extends StatelessWidget {
       ),
     );
   }
+
+  // The colours of the shares: five tones from the text's to one that still
+  // stands on the paper, every second one in the accent's hue. So a share
+  // differs from every other by its tone, in each palette and also for somebody
+  // who confuses red and green, and from the ones beside it by its hue, too.
+  static List<Color> _inks(LedgerThemeData t) {
+    final ink = RawHct.fromColor(t.textPrimary);
+    final accent = RawHct.fromColor(t.accent);
+    final paper = RawHct.fromColor(t.background);
+    final grey = RawHct.fromColor(Color.lerp(t.textPrimary, t.background, .5)!);
+    final light = paper.tone > ink.tone;
+    final step = (paper.tone - ink.tone - (light ? _last : -_last)) / 4;
+    return [
+      t.textPrimary,
+      accent.withTone(ink.tone + step).toColor(),
+      grey.withTone(ink.tone + step * 2).toColor(),
+      // A red is darker to who can't see red.
+      accent.withTone(ink.tone + step * (light ? 3.2 : 3)).toColor(),
+      grey.withTone(ink.tone + step * 4).toColor(),
+    ];
+  }
+
+  // How far in tone the last share's colour is from the paper.
+  static const double _last = 18;
 
   static const double _across = 168;
   static const double _swatch = 10;

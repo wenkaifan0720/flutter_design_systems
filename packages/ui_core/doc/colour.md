@@ -7,7 +7,8 @@ tones in: `readableTone` walks a colour in its own hue until it reads on every b
 on-primary does, or keeping the named colour as the fill, by `RawAccentRule`), and `RawNeutralTones` gives the tones of a tinted background, a cream's dark mode
 a charcoal, never brown. `mostReadable` picks the foreground of a few that reads best on a background, and `lerpForeground`
 fades words with a background that changes under them, without the moment half way in which both are the same
-colour. ui_core holds no contrast
+colour. `seriesColor` gives the series of a chart or the slices of a pie their colours, no two of them alike, whatever
+accent an app sets. ui_core holds no contrast
 number of its own and never moves a colour an app sets: `readableTone` and `accentFill` take the ratio the caller
 chose. ui_core_test's `DesignContrastCheck` measures a screen on request, a report with no default minimum.
 

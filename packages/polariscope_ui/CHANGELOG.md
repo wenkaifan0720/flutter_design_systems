@@ -20,6 +20,9 @@
 - A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
 - In a `PolariscopeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
   Before, it left the toolbar.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.9.0
 

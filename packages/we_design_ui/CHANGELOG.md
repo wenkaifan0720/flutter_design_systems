@@ -21,6 +21,9 @@
 - A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
 - The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
   Only the colour did.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. With a blue, an indigo or an orange accent two were the same. One that is like another is darker or lighter
+  now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 1.1.0
 

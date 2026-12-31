@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../surface/face.dart';
 import '../surface/surface.dart';
@@ -16,7 +17,7 @@ Color weSeriesColor(WeColors c, int index, int count) {
       ? const Color(0xFF2AAE67)
       : c.accent;
   final all = [green, c.indigo, c.warning, c.purple, c.blue, c.yellow];
-  return all[index % all.length];
+  return RawPalette.seriesColor(all, index, on: [c.card], ratio: 3);
 }
 
 /// The style of the small texts around a chart.

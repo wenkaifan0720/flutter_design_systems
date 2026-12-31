@@ -711,7 +711,6 @@ class _PartsMeter extends StatelessWidget {
     const states = <WidgetState>{};
     final ink = visual.foregroundColor?.resolve(states);
     final typography = visual.textStyle?.resolve(states);
-    final cycle = expressivePartColors(c);
     final given = meter.parts!;
     final nameStyle = t.type.bodyLarge
         .merge(typography)
@@ -728,7 +727,7 @@ class _PartsMeter extends StatelessWidget {
             RawMeterPart(
               part.label,
               part.value,
-              color: part.color ?? cycle[i % cycle.length],
+              color: part.color ?? expressivePartColor(c, i),
             ),
         ],
         total: meter.total,

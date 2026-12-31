@@ -4,6 +4,7 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
 
 ### Changed
 
@@ -27,6 +28,9 @@
 - In a `FrostedSlider` Page Up and Page Down move the value by a tenth of the range, and Home and End go to the ends.
 - In a `RawToolbar` of ui_core the keyboard reaches the control after a `FrostedSlider`: Tab goes on to it. Before, it
   left the toolbar.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 5.12.0
 

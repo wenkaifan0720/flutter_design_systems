@@ -10,14 +10,20 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'theme.dart';
 
-/// The colours of the series, in their order.
-List<Color> cyberdeckSeriesInks(CyberdeckColors c) => [
-  c.brightness == Brightness.dark ? c.fill : c.fillEdge,
-  c.lineText,
-  c.mark,
-  c.info,
-  c.success,
-];
+/// The colours of [count] series, in their order.
+List<Color> cyberdeckSeriesInks(CyberdeckColors c, int count) {
+  final inks = [
+    c.brightness == Brightness.dark ? c.fill : c.fillEdge,
+    c.lineText,
+    c.mark,
+    c.info,
+    c.success,
+  ];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(inks, i, on: [c.surface], ratio: 3),
+  ];
+}
 
 /// [s] as a label is written: in the capitals of [locale], if the theme has
 /// them.

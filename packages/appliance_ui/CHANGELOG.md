@@ -21,6 +21,9 @@
 - In a select, letters typed quickly spell the start of an option.
 - In an `ApplianceToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. The fifth slice of a pie had the colour of the first. One that is like another is darker or lighter now, also
+  when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 5.10.0
 

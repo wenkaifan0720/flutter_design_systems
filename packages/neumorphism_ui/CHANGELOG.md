@@ -29,6 +29,8 @@
 - In a menu the same letter typed again goes to the next item that starts with it.
 - In a `NeumorphicToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
+- The fifth and the sixth slice of a `NeumorphicPieChart` are filled a little inside their outline. Before, the last
+  three looked nearly the same.
 
 ## 5.11.0
 

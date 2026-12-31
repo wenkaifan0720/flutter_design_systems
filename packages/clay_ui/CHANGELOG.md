@@ -15,6 +15,9 @@
 
 - A screen reader outlines the text of a `ClaySearchField`, and of a `ClayInputGroup` with a button in it, over the
   whole height of the field. The outline was as high as the line of text, 24 px.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. With the sky palette the first two were the same. One that is like another is darker or lighter now, also
+  when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 5.10.0
 

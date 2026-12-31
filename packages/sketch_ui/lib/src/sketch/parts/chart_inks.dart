@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../pencil.dart';
 import '../theme.dart';
@@ -12,7 +13,7 @@ import '../theme.dart';
 /// the theme.
 Color sketchSeriesColor(SketchColors c, int index) {
   final tones = [c.accent, c.info, c.success, c.danger, c.warning, c.textMuted];
-  return tones[index % tones.length];
+  return RawPalette.seriesColor(tones, index, on: [c.surface], ratio: 3);
 }
 
 /// The angle of each series' lines, so that they differ without colour.

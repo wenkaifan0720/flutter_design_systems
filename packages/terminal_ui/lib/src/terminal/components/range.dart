@@ -12,6 +12,7 @@ import '../primitives/pointer.dart';
 import '../primitives/words.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/series_color.dart';
 import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
@@ -687,20 +688,12 @@ const List<String> _asciiFills = ['#', '=', '/', '+', '%', 'o'];
   int i,
   Color? given,
 ) {
-  final slots = [
-    theme.accent,
-    TermAnsi.magenta.of(theme.palette),
-    TermAnsi.yellow.of(theme.palette),
-    TermAnsi.green.of(theme.palette),
-    TermAnsi.blue.of(theme.palette),
-    TermAnsi.red.of(theme.palette),
-  ];
   final full = theme.bars.full;
   final plain = full != null && full.codeUnits.every((unit) => unit < 128);
   final fills = plain ? _asciiFills : _fills;
   return (
     glyph: fills[i % fills.length],
-    color: given ?? slots[i % slots.length],
+    color: given ?? termSeriesColor(theme, i),
   );
 }
 

@@ -21,6 +21,8 @@
 - `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
   list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 - `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
+- `RawPalette.seriesColor` gives the colours for the series of a chart: one that is nearly the same as another before it
+  is darker or lighter, also when there are more series than colours.
 
 ### Changed
 

@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- `minimalChartPalette` takes a `count`: the colours for so many series, no two of them alike.
+
 ### Changed
 
 - All texts of Minimal are now in the 30 languages of ui_core, such as "Send message", "Drop files here" and the names
@@ -25,6 +29,9 @@
   goes on to it. Before, it left the toolbar.
 - In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
 - Escape held down in a `MinimalSearchField` clears it and no more. It also closed the dialog round it.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. In several styles the second and the third were the same grey. One that is like another is darker or lighter
+  now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 5.9.0
 
