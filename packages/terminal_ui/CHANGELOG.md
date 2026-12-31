@@ -42,6 +42,7 @@
   a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 - A screen reader says whether a `TermMenu` or a `TermPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `TermDateTimePicker` is open, on the button that opens it.
+- A selected `TermListTile` keeps a faint background while the keyboard is on it.
 
 ## 5.12.0
 
