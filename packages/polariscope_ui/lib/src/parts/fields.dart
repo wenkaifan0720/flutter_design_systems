@@ -547,11 +547,13 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
               onSubmitted: (_) => field.submit(),
             ),
           ),
-          tagBuilder: (context, value, tag) => _Tag(
-            label: displayStringForOption(value),
-            focused: tag.focused,
-            enabled: enabled,
-            onDeleted: tag.onDeleted,
+          tagBuilder: (context, value, tag) => tag.withRemoveTarget(
+            _Tag(
+              label: displayStringForOption(value),
+              focused: tag.focused,
+              enabled: enabled,
+              onDeleted: tag.onDeleted,
+            ),
           ),
           optionBuilder: (context, option, states) => PolariscopeMenuItem(
             label: displayStringForOption(option),

@@ -33,6 +33,8 @@
   took `filledButtonStyle`.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A finger or a mouse hits the cross of a tag in a `ComicMultiSelect` over 40 x 36 px, or 40 x 40 between two lines of
+  tags. It was 32 x 32.
 
 ## 5.12.0
 

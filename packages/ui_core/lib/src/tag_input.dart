@@ -4,7 +4,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/semantics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -17,6 +17,7 @@ import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart';
+import 'tap_target.dart';
 
 // A search's view while a search that found nothing closes the list: no
 // suggestions show.
@@ -42,6 +43,101 @@ class RawTagDetails {
 
   /// Its place among the tags, from 0.
   final int index;
+
+  /// Gives the small remove button at the end of [tag] a larger area for a
+  /// press.
+  ///
+  /// The end of the tag then removes it, over the size that the nearest
+  /// [RawTapTargetScope] asks for, or over [minSize]. The area reaches above and
+  /// below the tag as far as the field does, but never closer to another tag than
+  /// to this one, and not into the area of the text. The tag looks the same and takes no more
+  /// space.
+  Widget withRemoveTarget(Widget tag, {Size? minSize}) =>
+      _RemoveTarget(onPressed: onDeleted, minSize: minSize, tag: tag);
+}
+
+// A tag whose end removes it.
+class _RemoveTarget extends StatelessWidget {
+  const _RemoveTarget({
+    required this.onPressed,
+    required this.minSize,
+    required this.tag,
+  });
+
+  final VoidCallback onPressed;
+  final Size? minSize;
+  final Widget tag;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = minSize ?? RawTapTargets.of(context).sizeOn();
+    return RawFieldWordsRemove(
+      size: size,
+      child: _RemoveStack(
+        fit: StackFit.passthrough,
+        clipBehavior: Clip.none,
+        children: [
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            bottom: 0,
+            width: size.width,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                // A screen reader removes the tag with the tag's own action.
+                excludeFromSemantics: true,
+                onTap: onPressed,
+              ),
+            ),
+          ),
+          tag,
+        ],
+      ),
+    );
+  }
+}
+
+// A stack in which a press meets the tag and the target under it. The button in
+// the tag comes first, so it keeps its own states.
+class _RemoveStack extends Stack {
+  const _RemoveStack({super.fit, super.clipBehavior, super.children});
+
+  @override
+  RenderStack createRenderObject(BuildContext context) => _RenderRemoveStack(
+    alignment: alignment,
+    textDirection: Directionality.maybeOf(context),
+    fit: fit,
+    clipBehavior: clipBehavior,
+  );
+}
+
+class _RenderRemoveStack extends RenderStack {
+  _RenderRemoveStack({
+    super.alignment,
+    super.textDirection,
+    super.fit,
+    super.clipBehavior,
+  });
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    var met = false;
+    for (var child = lastChild; child != null; child = childBefore(child)) {
+      final tested = child;
+      final at = (tested.parentData! as StackParentData).offset;
+      met =
+          result.addWithPaintOffset(
+            offset: at,
+            position: position,
+            hitTest: (result, position) =>
+                tested.hitTest(result, position: position),
+          ) ||
+          met;
+    }
+    return met;
+  }
 }
 
 /// Builds a tag.

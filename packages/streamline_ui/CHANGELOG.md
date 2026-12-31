@@ -21,6 +21,7 @@
   Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away. It does the same in each pane of a `StreamlineSplitView`.
+- A finger hits the cross of a tag in a `StreamlineTagInput` over 36 x 36 px. It was 26 x 26.
 
 ## 5.9.0
 

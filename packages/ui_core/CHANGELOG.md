@@ -39,6 +39,8 @@
 - `RawMenuRoute` lets Tab leave a menu that you show with a route of your own: it closes the menu and goes on to the
   control after the button that opened it, and Shift+Tab goes back to that button. The menus of a `RawPopover` do this
   already.
+- `RawTagDetails.withRemoveTarget` gives the small button at the end of a tag in a `RawTagInput` a larger area for a
+  press. The tag looks the same and takes no more space. A press nearer to another tag or to the text doesn't remove it.
 
 ### Changed
 
