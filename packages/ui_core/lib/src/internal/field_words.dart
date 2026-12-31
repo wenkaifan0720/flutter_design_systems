@@ -512,19 +512,27 @@ class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
 
   @override
   bool hitTest(BoxHitTestResult result, {required Offset position}) {
-    if (super.hitTest(result, position: position)) return true;
-    if (!size.contains(position)) return false;
+    final before = result.path.length;
+    final hit = super.hitTest(result, position: position);
+    if (!size.contains(position)) return hit;
     final entry = _entry();
-    if (entry == null || !entry.hasSize || !entry.attached) return false;
-    // Something between the two that lets a press through, a MouseRegion with
-    // `opaque: false`, answers false for an entry that has it already.
-    if (result.path.any((met) => identical(met.target, entry))) return true;
+    if (entry == null || !entry.hasSize || !entry.attached) return hit;
+    // What the press met in here. Something that lets it through, a MouseRegion
+    // with `opaque: false`, answers false for an entry that has it already.
+    final met = [for (final e in result.path.skip(before)) e.target];
+    if (met.any((target) => identical(target, entry))) return true;
+    // A box painted round the tags and the entry answers true for its padding;
+    // the press is the entry's all the same, unless a button has it.
+    if (hit &&
+        met.any((t) => t is RenderObject && RenderFieldWordsEntry._acts(t))) {
+      return true;
+    }
     final toRoom = entry.getTransformTo(this);
     if (!MatrixUtils.transformRect(toRoom, entry.reach).contains(position)) {
-      return false;
+      return hit;
     }
     final toEntry = Matrix4.copy(toRoom);
-    if (toEntry.invert() == 0) return false;
+    if (toEntry.invert() == 0) return hit;
     // Onto the entry's middle row, where its text line stands, across from
     // the tap.
     final at = MatrixUtils.transformPoint(toEntry, position);
@@ -533,9 +541,10 @@ class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
       entry.size.height / 2,
     );
     return result.addWithRawTransform(
-      transform: toEntry,
-      position: position,
-      hitTest: (result, _) => entry.hitTest(result, position: onEntry),
-    );
+          transform: toEntry,
+          position: position,
+          hitTest: (result, _) => entry.hitTest(result, position: onEntry),
+        ) ||
+        hit;
   }
 }

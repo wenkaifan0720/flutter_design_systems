@@ -681,7 +681,8 @@ void main() {
     // out in a Wrap [pad] in from the field's edges; [floor] the look's
     // touch target, [lane] the look's own node round the line (as tall as
     // it, more above and below), if any. [lets]: the look has a region that
-    // lets a press through round them.
+    // lets a press through round them. [painted]: it paints a box behind them,
+    // which a press doesn't go through, with a small button on its corner.
     Future<void> pumpField(
       WidgetTester tester,
       List<String> tags, {
@@ -690,6 +691,8 @@ void main() {
       Size? floor,
       double? lane,
       bool lets = false,
+      bool painted = false,
+      VoidCallback? onCleared,
       List<String>? removed,
     }) {
       Widget entryLine(Widget text) => SizedBox(
@@ -734,6 +737,27 @@ void main() {
                 children: [...tags, entry],
               ),
             );
+            if (painted) {
+              return ColoredBox(
+                color: const Color(0xFFEEEEEE),
+                child: Stack(
+                  children: [
+                    laid,
+                    Positioned(
+                      left: 0,
+                      top: 0,
+                      child: RawButton(
+                        onPressed: onCleared,
+                        semanticLabel: 'Clear',
+                        minimumSize: const Size.square(10),
+                        builder: (context, states, _) =>
+                            const SizedBox.square(dimension: 10),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }
             return lets ? MouseRegion(opaque: false, child: laid) : laid;
           },
           optionBuilder: (context, option, states) => Text(option),
@@ -828,6 +852,49 @@ void main() {
             reason: '${tags.length} tags, $at',
           );
         }
+      }
+      semantics.dispose();
+    });
+
+    testWidgets('a painted box round them: a tap on its padding reaches the '
+        'line, and a tap on its button only the button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      bool isOnLine(Offset at) => tester
+          .hitTestOnBinding(at)
+          .path
+          .any((entry) => entry.target is RenderEditable);
+      for (final tags in [
+        const <String>[],
+        const ['Red'],
+      ]) {
+        var cleared = 0;
+        await pumpField(
+          tester,
+          tags,
+          painted: true,
+          onCleared: () => cleared++,
+        );
+        final line = tester.getRect(find.byKey(entryKey));
+        final box = room(tester);
+        expect(node(tester).top, box.top, reason: '${tags.length} tags');
+        expect(node(tester).bottom, box.bottom, reason: '${tags.length} tags');
+        for (final at in [
+          Offset(line.center.dx, box.top + 1),
+          Offset(line.center.dx, box.bottom - 1),
+        ]) {
+          expect(isOnLine(at), isTrue, reason: '${tags.length} tags, $at');
+          await tester.tapAt(at);
+          await tester.pumpAndSettle();
+          expect(tester.testTextInput.hasAnyClients, isTrue, reason: '$at');
+          FocusManager.instance.primaryFocus!.unfocus();
+          await tester.pumpAndSettle();
+        }
+        final button = tester.getCenter(find.bySemanticsLabel('Clear'));
+        expect(isOnLine(button), isFalse);
+        await tester.tapAt(button);
+        await tester.pumpAndSettle();
+        expect(cleared, 1);
+        expect(tester.testTextInput.hasAnyClients, isFalse);
       }
       semantics.dispose();
     });
