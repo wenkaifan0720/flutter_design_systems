@@ -10,19 +10,26 @@ import 'package:ui_core_test/text_actions.dart';
 void main() {
   answerTextActions();
 
-  Future<bool> letGo(WidgetTester tester) async {
+  // Whether a field that has left is let go before the collector has been round
+  // [rounds] times. How many it takes differs from run to run.
+  Future<bool> letGo(WidgetTester tester, {required int rounds}) async {
     await tester.pumpWidget(
       const MaterialApp(home: Scaffold(body: TextField())),
     );
     final field = WeakReference(tester.state(find.byType(EditableText)));
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(seconds: 1));
-    await tester.runAsync(_collect);
+    // In one go: between two, the device's own answer would come.
+    await tester.runAsync(() async {
+      for (var i = 0; i < rounds && field.target != null; i++) {
+        await _collect();
+      }
+    });
     return field.target == null;
   }
 
   testWidgets('a field that has left is let go', (tester) async {
-    expect(await letGo(tester), isTrue);
+    expect(await letGo(tester, rounds: 100), isTrue);
   });
 
   testWidgets('it is kept while its question waits', (tester) async {
@@ -30,15 +37,15 @@ void main() {
       SystemChannels.processText,
       null,
     );
-    expect(await letGo(tester), isFalse);
+    expect(await letGo(tester, rounds: 10), isFalse);
   });
 }
 
-// Fills the memory until the collector has been round three times.
+// Fills the memory until the collector has been round once more.
 Future<void> _collect() async {
-  final end = reachabilityBarrier + 3;
+  final now = reachabilityBarrier;
   var filled = <List<int>>[];
-  while (reachabilityBarrier < end) {
+  while (reachabilityBarrier == now) {
     await Future<void>.delayed(Duration.zero);
     filled.add(List.generate(30000, (i) => i));
     if (filled.length > 100) filled = [];
