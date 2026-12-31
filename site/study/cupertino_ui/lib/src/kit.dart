@@ -828,18 +828,20 @@ class _CupertinoKit extends StudioKit {
   }) => open
       ? _Labelled(
           label,
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final (option, name) in options)
-                _Capsule(
-                  name,
-                  on: option == value,
-                  onPressed: () => onChanged(option),
-                ),
-            ],
+          StintOneChoice<T>(
+            value: value,
+            options: options,
+            onChanged: onChanged,
+            button: (option, name, focusNode) => _Capsule(
+              name,
+              on: option == value,
+              focusNode: focusNode,
+              onPressed: () => onChanged(option),
+            ),
+            layout: (buttons) =>
+                Wrap(spacing: 8, runSpacing: 8, children: buttons),
           ),
+          role: SemanticsRole.radioGroup,
         )
       : Builder(
           builder: (anchor) => _Opens(

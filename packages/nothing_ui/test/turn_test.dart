@@ -143,6 +143,8 @@ final Map<String, (Widget Function(bool on), Finder)> _pieces = {
 };
 
 void main() {
+  tearDownAll(_folders.dispose);
+
   for (final MapEntry(key: name, value: (piece, words)) in _pieces.entries) {
     for (final dark in const [false, true]) {
       testWidgets('$name, ${dark ? 'dark' : 'light'}', (tester) async {

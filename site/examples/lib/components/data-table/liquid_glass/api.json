@@ -1,8 +1,8 @@
 {
   "widget": "GlassTable",
   "keyboardNote": {
-    "sort-stock": "On a phone the table shows its first column alone, as a list without titles to tap. This example puts the units under the name there, and a menu sorts the rows.",
-    "open-order": "On a phone the table shows its first column alone, with the arrow at the end of the row; this example puts the total under the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`."
+    "sort-stock": "On a phone the table shows its first column alone, as a list without headings to press. The example puts the units below the name there, and a menu sorts the rows.",
+    "open-order": "On a phone the table shows its first column alone, with the arrow at the end of the row. The example puts the total below the order there. Your code keeps which rows are open, with `expanded` and `onExpansionChanged`."
   },
   "parameters": [
     "columns",

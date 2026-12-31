@@ -4,5 +4,5 @@
     "semanticLabel",
     "children"
   ],
-  "keyboardNote": "The bold, italic and underline keys are Keycap icon keys that latch down while on (`isSelected`)."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `isSelected`."
 }

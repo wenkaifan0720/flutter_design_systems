@@ -15,6 +15,5 @@
     "focusNode",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "With the grid focused, the arrow keys move from cell to cell (mirrored right to left), Home and End go to the row's ends, with Control or Command the grid's; Escape lets go."
+  ]
 }

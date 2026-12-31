@@ -9,6 +9,6 @@
     "detailBuilder"
   ],
   "keyboardNote": {
-    "sort-stock": "TermPagination counts pages from one. This example converts its page number to the table controller’s zero-based index."
+    "sort-stock": "`TermPagination` counts pages from 1 and the table’s controller from 0; the example converts between them."
   }
 }

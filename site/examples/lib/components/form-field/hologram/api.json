@@ -8,5 +8,5 @@
     "required",
     "mergeSemantics"
   ],
-  "keyboardNote": "A tap on the label focuses the control. `HologramTextField` takes the same label, help and error itself."
+  "keyboardNote": "`HologramTextField` takes the same label, help and error itself."
 }

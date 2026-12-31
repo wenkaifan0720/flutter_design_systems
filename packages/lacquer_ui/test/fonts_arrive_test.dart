@@ -3,6 +3,9 @@
 // LacquerTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // LacquerTheme alone does it, with no LacquerApp above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';

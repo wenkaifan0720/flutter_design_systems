@@ -7,5 +7,5 @@
     "onSeek",
     "semanticLabel"
   ],
-  "keyboardNote": "What has been heard is green. `WeSoundBars.recording` draws a recording as it is made."
+  "keyboardNote": "`WeSoundBars.recording` draws a recording while it is made."
 }

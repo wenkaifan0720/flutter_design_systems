@@ -3,6 +3,7 @@
   "group": "Actions",
   "title": "Split button",
   "opens": "click",
+  "opener": "options",
   "examples": {
     "save-options": "Choose how to save"
   }

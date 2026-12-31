@@ -902,6 +902,20 @@ abstract class StudioKit {
     (int, String)? badge,
   });
 
+  /// The dots on a page's bar, whose menu [choices] are; [onChosen] hears the one
+  /// that is taken.
+  Widget moreButton<T>(
+    BuildContext context,
+    String label, {
+    required List<StudioChoice<T>> choices,
+    required ValueChanged<T> onChosen,
+  }) => Builder(
+    builder: (anchor) => signButton(context, StudioSign.more, label, () async {
+      final chosen = await menu<T>(anchor, label: label, choices: choices);
+      if (chosen != null) onChosen(chosen);
+    }),
+  );
+
   /// The key of a row's menu, which [open] opens at it: its dots alone, and the
   /// look's own button under a pointer, with the keyboard's focus and while the
   /// menu is open.

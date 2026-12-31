@@ -8,36 +8,22 @@
 // - The page doesn't have the look yet: it shows its own.
 // - The page names other styles than the script: its own count.
 //
-// Usage, from the repository root, after `bash site/tool/build.sh` (page_layout_test.mjs says how to install the
-// browser):
-//
-//   python3 site/tool/serve.py &
-//   node site/tool/mixed_builds_test.mjs [--base URL] [--browser path/to/chrome]
-import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium} from 'playwright-core';
+// How to run it is in browser_check.mjs.
+import {lookData as looks, start} from './browser_check.mjs';
 
-const {values: args} = parseArgs({
-  options: {
-    base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    browser: {type: 'string'},
-  },
-});
-const base = args.base.endsWith('/') ? args.base : args.base + '/';
-const looks = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
+const {base, browser, end, fault} = await start();
 // Two looks with several styles: the page's own, and the one that only one of the two files knows.
 const [own, other] = Object.keys(looks).filter(id => Object.keys(looks[id].styles ?? {}).length > 1);
 const style = Object.keys(looks[other].styles)[1];
 const names = id => Object.values(looks[id].styles).join(', ');
 
-const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
-const faults = [];
+let pages = 0;
 
 // Opens [address] with its table of looks changed by [script] and the page by [html]; [check] gets what it shows.
 async function open(what, address, {script = text => text, html = text => text}, check) {
   const context = await browser.newContext({viewport: {width: 1440, height: 900}});
   const tab = await context.newPage();
-  tab.on('pageerror', error => faults.push(what + ': ' + error.message));
+  tab.on('pageerror', error => fault(what, error.message));
   const change = (pattern, by) => tab.route(pattern, async route => {
     const response = await route.fetch();
     const text = await response.text();
@@ -53,7 +39,7 @@ async function open(what, address, {script = text => text, html = text => text},
   const opened = await tab.waitForFunction(selector => document.querySelector(selector)?.src, app, {timeout: 15000})
     .then(() => true, () => false);
   if (!opened) {
-    faults.push(what + ': no preview is opened');
+    fault(what, 'no preview is opened');
     await context.close();
     return;
   }
@@ -63,9 +49,9 @@ async function open(what, address, {script = text => text, html = text => text},
   })));
   await check({row: rows[0], src: decodeURIComponent(await frame.getAttribute('src')), title: await tab.title()});
   await context.close();
-  console.log(what);
+  pages++;
 }
-const expect = (what, right, found) => { if (!right) faults.push(what + ': ' + JSON.stringify(found)); };
+const expect = (what, right, found) => { if (!right) fault(what, JSON.stringify(found)); };
 
 const table = /^const lookAppearances = .*;$/m;
 const without = id => text => {
@@ -99,6 +85,4 @@ for (const address of ['button/' + own + '/', 'stint/']) {
     html: text => text.replace('<option value="' + other + '"', start => start + ' data-styles="' + styles + '"'),
   }, found => expect(what, found.row.names === 'Default, As it was', found));
 }
-await browser.close();
-for (const fault of faults) console.log('FAULT ' + fault);
-process.exitCode = faults.length ? 1 : 0;
+await end(`${pages} pages`);

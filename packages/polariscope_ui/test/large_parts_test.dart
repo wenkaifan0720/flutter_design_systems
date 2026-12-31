@@ -1,4 +1,7 @@
 // The large parts as Polariscope draws them: they behave as in every design system.
+@Tags(['alone'])
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 import 'package:polariscope_ui/src/material/program.dart';

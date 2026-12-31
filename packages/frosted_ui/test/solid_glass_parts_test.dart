@@ -154,6 +154,7 @@ Future<ByteData> _over(
 }
 
 void main() {
+  tearDownAll(_stock.dispose);
   for (final MapEntry(key: name, value: (part, word)) in _parts.entries) {
     testWidgets('$name lets nothing through with solid glass', (tester) async {
       tester.view.physicalSize = const Size(440, 480);

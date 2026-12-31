@@ -1,6 +1,6 @@
 {
   "widget": "GlassCodeBlock",
-  "keyboardNote": "On an iPhone, an iPad and a Mac the code is in the system’s own fixed-width font. For a browser, name one your app ships in `style`.",
+  "keyboardNote": "On an iPhone, an iPad and a Mac the code is in the system’s own monospaced font. For a browser, name one your app ships in `style`.",
   "parameters": [
     "lines",
     "label",

@@ -11,5 +11,5 @@
     },
     "style"
   ],
-  "keyboardNote": "`HyperButton.primary` is for the main action and has the accent. `HyperButton.text` has no background until you point at it."
+  "keyboardNote": "`HyperButton.primary` is for the main action and has the accent colour. `HyperButton.text` has no background until the pointer is on it."
 }

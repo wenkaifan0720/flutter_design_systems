@@ -4,6 +4,5 @@
     "destinations",
     "selectedIndex",
     "onDestinationSelected"
-  ],
-  "keyboardNote": "The chosen item lights up from its lower edge, and the light moves along when you choose another."
+  ]
 }

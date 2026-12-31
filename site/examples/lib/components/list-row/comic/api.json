@@ -16,5 +16,5 @@
     "selected",
     "subtitle"
   ],
-  "keyboardNote": "Comic uses the row’s title as its default accessible name. The example supplies label so a screen reader also gets the updated read status."
+  "keyboardNote": "A screen reader reads the title. The example sets `label` as well, so that it also reads whether the message is read."
 }

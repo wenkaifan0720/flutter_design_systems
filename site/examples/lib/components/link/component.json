@@ -2,6 +2,7 @@
   "order": 9,
   "group": "Actions",
   "title": "Link",
+  "opens": "click",
   "examples": {
     "read-guide": "Read the guide"
   }

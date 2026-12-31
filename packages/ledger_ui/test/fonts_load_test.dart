@@ -1,5 +1,8 @@
 // ledgerLoadFonts: every file it names is in the package, and one that can't be fetched is reported by name while the rest
 // load, so an app that waits for it before runApp always starts.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 
 import 'package:ledger_ui/ledger_ui.dart';

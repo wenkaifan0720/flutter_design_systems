@@ -10,5 +10,5 @@
     "icon",
     "emphasized"
   ],
-  "keyboardNote": "Put several in a `SpectrumTagGroup`, which gives them a label and lets them wrap."
+  "keyboardNote": "Put several in a `SpectrumTagGroup`, which gives them a label and wraps them."
 }

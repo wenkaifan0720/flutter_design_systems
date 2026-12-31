@@ -73,10 +73,10 @@ void main() {
       TermBoxSet.light,
       const Color(0x80000000),
     ).paint(Canvas(recorder), size);
-    final image = await recorder.endRecording().toImage(
-      size.width.ceil(),
-      size.height.ceil(),
-    );
+    final picture = recorder.endRecording();
+    final image = await picture.toImage(size.width.ceil(), size.height.ceil());
+    picture.dispose();
+    addTearDown(image.dispose);
     final bytes = (await image.toByteData())!;
     int ink(double x, double y) =>
         bytes.getUint8((y.floor() * image.width + x.floor()) * 4 + 3);

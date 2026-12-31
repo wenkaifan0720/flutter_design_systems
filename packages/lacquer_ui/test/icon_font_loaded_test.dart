@@ -3,6 +3,9 @@
 // frame and never comes up as an empty box. A family that was never loaded
 // falls back to the test font, whose glyphs are filled squares; once Lucide
 // is loaded, its minus is a thin bar.
+@Tags(['alone'])
+library;
+
 import 'dart:ui' as ui;
 
 import 'package:lacquer_ui/lacquer_ui.dart';

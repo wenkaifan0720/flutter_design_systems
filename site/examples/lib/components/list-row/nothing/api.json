@@ -13,5 +13,5 @@
     "onChanged",
     "isMain"
   ],
-  "keyboardNote": "`NothingListTile.toggle` is a row with a switch. Give it `onTap` as well and a thin line stands between the two: the words open the page, the switch only switches."
+  "keyboardNote": "`NothingListTile.toggle` is a row with a switch. With `onTap` as well, a thin line is between the two: the text opens the page, and only the switch switches."
 }

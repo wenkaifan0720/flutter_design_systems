@@ -6,6 +6,5 @@
     "isAlert",
     "barrierDismissible",
     "semanticLabel"
-  ],
-  "keyboardNote": "Focus moves into the dialog and stays there; Escape closes it and returns focus to the key that opened it."
+  ]
 }

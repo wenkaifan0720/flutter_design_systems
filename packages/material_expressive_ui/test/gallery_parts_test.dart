@@ -6,9 +6,7 @@ import 'dart:ui' show CheckedState, Tristate;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 
-import 'flutter_test_config.dart' show pageWalkLeakTesting;
 import 'gallery_support.dart';
 import 'support/tiers.dart';
 
@@ -109,7 +107,6 @@ String describe(SemanticsData d) {
 }
 
 void main() {
-  LeakTesting.settings = pageWalkLeakTesting;
   setUpAll(() async {
     await loadExpressiveFonts();
     await loadBundledFonts();

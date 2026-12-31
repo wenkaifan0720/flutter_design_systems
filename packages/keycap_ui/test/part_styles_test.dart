@@ -200,9 +200,11 @@ final _cases = <_Case>[
     'tree',
     (t, s) => t.copyWith(treeStyle: s),
     (s) => KeycapTree<String>(
-      controller: RawTreeController<String>(
-        roots: const ['Projects', 'Archive'],
-        childrenOf: (_) => const [],
+      controller: _forThisTest(
+        RawTreeController<String>(
+          roots: const ['Projects', 'Archive'],
+          childrenOf: (_) => const [],
+        ),
       ),
       labelOf: (n) => n,
       style: s,
@@ -238,7 +240,7 @@ final _cases = <_Case>[
     'scroll area',
     (t, s) => t.copyWith(scrollAreaStyle: s),
     (s) {
-      final scroll = ScrollController();
+      final scroll = _forThisTest(ScrollController());
       return SizedBox(
         width: 300,
         height: 300,
@@ -405,7 +407,7 @@ final _cases = <_Case>[
     (s) => SizedBox(
       width: 320,
       child: KeycapColorPicker(
-        controller: RawColorController(const Color(0xFF2F59CF)),
+        controller: _forThisTest(RawColorController(const Color(0xFF2F59CF))),
         style: s,
       ),
     ),
@@ -486,6 +488,12 @@ int _differ(ByteData a, ByteData b) {
     }
   }
   return differ;
+}
+
+/// [made], disposed of when the test is over.
+T _forThisTest<T extends ChangeNotifier>(T made) {
+  addTearDown(made.dispose);
+  return made;
 }
 
 void main() {

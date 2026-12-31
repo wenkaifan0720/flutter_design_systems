@@ -3,6 +3,9 @@
 // they are drawn now, and TermTheme builds what reads it again when the
 // platform's fonts change, so a part sized on widthOf (a window list) is
 // sized again on the face that arrived.
+@Tags(['alone'])
+library;
+
 import 'dart:io';
 
 import 'package:flutter/services.dart';

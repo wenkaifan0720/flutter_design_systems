@@ -281,25 +281,25 @@ class _NewTask extends StatelessWidget {
 /// Opens a menu of [choices] out of [anchor], for a button that isn't the menu's own.
 Future<T?> _menuAt<T>(BuildContext anchor, {required String label, required List<StudioChoice<T>> choices}) async {
   T? chosen;
-  await showGlassMenu(
-    anchor,
-    semanticLabel: label,
-    items: [for (final choice in choices) _menuItem(choice, () => chosen = choice.value)],
-  );
+  await showGlassMenu(anchor, semanticLabel: label, items: _menuItems(choices, (value) => chosen = value));
   return chosen;
 }
 
-GlassMenuItem _menuItem(StudioChoice<Object?> choice, VoidCallback onPressed) => GlassMenuItem(
-  label: choice.label,
-  // The words say it.
-  icon: switch (choice.leading) {
-    final sign? => ExcludeSemantics(child: sign),
-    null => null,
-  },
-  checked: choice.chosen ? true : null,
-  isDestructiveAction: choice.danger,
-  onPressed: onPressed,
-);
+/// The rows of a menu of [choices]; [onChosen] hears the one that is taken.
+List<GlassMenuItem> _menuItems<T>(List<StudioChoice<T>> choices, ValueChanged<T> onChosen) => [
+  for (final choice in choices)
+    GlassMenuItem(
+      label: choice.label,
+      // The words say it.
+      icon: switch (choice.leading) {
+        final sign? => ExcludeSemantics(child: sign),
+        null => null,
+      },
+      checked: choice.chosen ? true : null,
+      isDestructiveAction: choice.danger,
+      onPressed: () => onChosen(choice.value),
+    ),
+];
 
 /// Asks one of [answers] on an alert.
 Future<T?> _ask<T>(BuildContext context, {required String title, String? message, required List<(T?, String, StudioAct)> answers}) async =>

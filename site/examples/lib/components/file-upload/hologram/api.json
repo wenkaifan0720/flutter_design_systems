@@ -8,6 +8,5 @@
     "labelText",
     "message",
     "style"
-  ],
-  "keyboardNote": "The frame is one key: Enter or Space opens the picker. The app opens the platform's own picker."
+  ]
 }

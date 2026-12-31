@@ -867,17 +867,16 @@ class _LedgerKit extends StudioKit {
     required ValueChanged<T> onChanged,
   }) {
     if (open) {
-      return LedgerFieldset(
-        labelText: label,
-        children: [
-          for (final (option, name) in options)
-            LedgerRadio<T>(
-              value: option,
-              groupValue: value,
-              label: Text(name),
-              onChanged: (v) => onChanged(v!),
-            ),
-        ],
+      return RadioGroup<T>(
+        groupValue: value,
+        onChanged: (v) => onChanged(v!),
+        child: LedgerFieldset(
+          labelText: label,
+          children: [
+            for (final (option, name) in options)
+              LedgerRadio<T>(value: option, label: Text(name)),
+          ],
+        ),
       );
     }
     final names = {for (final (value, name) in options) value: name};

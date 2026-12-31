@@ -2,6 +2,9 @@
 // whole month and kept. On the web, the font for numbers the look doesn't bundle
 // (Arabic's, Bengali's) arrives after the first frame: the month measures them
 // again in it, rather than holding them to the first font's width.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
