@@ -27,12 +27,13 @@
 /// ```
 library;
 
-import 'dart:ui' show PointerDeviceKind, Tristate;
+import 'dart:ui' show PointerDeviceKind;
 
-import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'src/internal/opened.dart';
 
 /// Tests that Escape closes what a button opens, whether a finger, a mouse or a key pressed the button, and that the
 /// button has the focus then.
@@ -61,25 +62,25 @@ void testEscapeCloses({
         final typing = press == _fingerWhileTyping;
         Future<Set<String>> show() async {
           await tester.pumpWidget(const SizedBox());
-          await _rest(tester);
+          await restOf(tester);
           await tester.pumpWidget(app(_Page(field: field, part: part())));
-          await _rest(tester);
+          await restOf(tester);
           if (typing) {
             field.requestFocus();
-            await _rest(tester);
+            await restOf(tester);
           }
-          return _said(tester);
+          return saidOn(tester).keys.toSet();
         }
 
         var before = await show();
-        final controls = _controls(tester);
+        final controls = [for (final rect in controlsOn(tester)) rect.center];
         TestGesture? hand;
         Offset? button;
         for (final at in controls) {
           if (at != controls.first) before = await show();
           hand = await press(tester, at);
-          await _rest(tester);
-          if (_said(tester).difference(before).isNotEmpty) {
+          await restOf(tester);
+          if (saidOn(tester).keys.toSet().difference(before).isNotEmpty) {
             button = at;
             break;
           }
@@ -87,9 +88,9 @@ void testEscapeCloses({
         }
         expect(button, isNotNull, reason: 'Nothing in it opens anything.');
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await _rest(tester);
+        await restOf(tester);
         expect(
-          _said(tester).difference(before),
+          saidOn(tester).keys.toSet().difference(before),
           isEmpty,
           reason: 'It is still open after Escape.',
         );
@@ -103,7 +104,7 @@ void testEscapeCloses({
         );
         if (hand != null && press == _mouse) await hand.removePointer();
         await tester.pumpWidget(const SizedBox());
-        await _rest(tester);
+        await restOf(tester);
         semantics.dispose();
       }, variant: TargetPlatformVariant({platform}));
     }
@@ -134,19 +135,19 @@ void testFieldOpensAgain({
         await tester.pumpWidget(
           app(Align(alignment: Alignment.topCenter, child: field())),
         );
-        await _rest(tester);
+        await restOf(tester);
         final entry = find.byType(EditableText).first;
         Future<Set<String>> pressed() async {
-          final hand = await press(tester, _fieldOf(tester));
-          await _rest(tester);
+          final hand = await press(tester, fieldOn(tester));
+          await restOf(tester);
           await hand?.removePointer();
-          return _said(tester);
+          return saidOn(tester).keys.toSet();
         }
 
         final open = await pressed();
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await _rest(tester);
-        final list = open.difference(_said(tester));
+        await restOf(tester);
+        final list = open.difference(saidOn(tester).keys.toSet());
         expect(list, isNotEmpty, reason: 'Escape closed nothing.');
         expect(
           tester.widget<EditableText>(entry).focusNode.hasFocus,
@@ -159,7 +160,7 @@ void testFieldOpensAgain({
           reason: 'The press opened nothing.',
         );
         await tester.pumpWidget(const SizedBox());
-        await _rest(tester);
+        await restOf(tester);
         semantics.dispose();
       }, variant: TargetPlatformVariant({platform}));
     }
@@ -204,7 +205,7 @@ Future<TestGesture?> _key(WidgetTester tester, Offset at) async {
     final focus = FocusManager.instance.primaryFocus;
     if (focus is! FocusScopeNode && (focus?.rect.contains(at) ?? false)) break;
   }
-  await _rest(tester);
+  await restOf(tester);
   await tester.sendKeyEvent(LogicalKeyboardKey.enter);
   return null;
 }
@@ -254,65 +255,4 @@ class _FieldState extends State<_Field> {
       backgroundCursorColor: const Color(0xFF000000),
     ),
   );
-}
-
-// Where the controls are, first those that say whether they are expanded.
-List<Offset> _controls(WidgetTester tester) {
-  final expands = <Offset>[], others = <Offset>[];
-  _visit(tester, (node, data, rect) {
-    if (!data.hasAction(SemanticsAction.tap)) return;
-    (data.flagsCollection.isExpanded == Tristate.none ? others : expands).add(
-      rect.center,
-    );
-  });
-  return [...expands, ...others];
-}
-
-// The middle of the first text field.
-Offset _fieldOf(WidgetTester tester) {
-  Offset? middle;
-  _visit(tester, (node, data, rect) {
-    if (data.flagsCollection.isTextField) middle ??= rect.center;
-  });
-  expect(middle, isNotNull, reason: 'It has no text field.');
-  return middle!;
-}
-
-// All that a screen reader finds on the screen.
-Set<String> _said(WidgetTester tester) {
-  final said = <String>{};
-  _visit(tester, (node, data, _) => said.add(data.label));
-  return said..remove('');
-}
-
-void _visit(
-  WidgetTester tester,
-  void Function(SemanticsNode node, SemanticsData data, Rect rect) see,
-) {
-  void visit(SemanticsNode node, Matrix4 above) {
-    final transform = node.transform;
-    final to = transform == null ? above : above.multiplied(transform);
-    if (!node.isMergedIntoParent) {
-      final data = node.getSemanticsData();
-      if (!data.flagsCollection.isHidden) {
-        see(node, data, MatrixUtils.transformRect(to, node.rect));
-      }
-    }
-    node.visitChildren((child) {
-      visit(child, to);
-      return true;
-    });
-  }
-
-  for (final view in tester.binding.renderViews) {
-    final root = view.owner?.semanticsOwner?.rootSemanticsNode;
-    if (root != null) visit(root, Matrix4.identity());
-  }
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 500));
-  }
 }

@@ -22,6 +22,7 @@
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
 - A finger hits the cross of a tag in a `PolariscopeTagInput` over 32 x 32 px. It was 24 x 24.
+- A dialog and a command palette are gone as soon as they have moved away. They stood still for a moment first.
 
 ## 5.9.0
 

@@ -2183,7 +2183,7 @@ Future<void> showPixelCommandPalette(
   final dressed = pixelRouteTheme(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<RawCommand>(
-        RawModalDialogRoute<RawCommand>(
+        PixelModalRoute<RawCommand>(
           motion: theme.motion.travel(4),
           semanticLabel: l.commandPaletteLabel,
           barrierBuilder: (context, animation) => dressed(

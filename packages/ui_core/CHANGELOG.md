@@ -41,6 +41,10 @@
   already.
 - `RawTagDetails.withRemoveTarget` gives the small button at the end of a tag in a `RawTagInput` a larger area for a
   press. The tag looks the same and takes no more space. A press nearer to another tag or to the text doesn't remove it.
+- `motion` and `closeMotion` on `RawCombobox`, `RawTagInput` and `RawMentions` open and close the list with a movement.
+  Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
+  opens and closes at once, as before.
+- `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
 
 ### Changed
 
@@ -60,6 +64,7 @@
 - Escape no longer shows the focus. After a dialog, a menu or a popover that a finger or a mouse opened, the button that
   opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
   already, the ring stays.
+- The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
 
 ### Fixed
 
@@ -91,6 +96,8 @@
   went to the button first.
 - In a browser a screen reader says the title of a dialog or an alert as its name. Flutter's web engine makes it the
   description, and some screen readers leave that out. On a phone nothing changes.
+- A `RawPopover` that closes is gone as soon as nothing more of its movement can be seen. It stood there for up to a
+  sixth of a second longer.
 
 ## 3.23.0
 

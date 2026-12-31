@@ -35,6 +35,8 @@
   that were scrolled away.
 - A finger or a mouse hits the cross of a tag in a `ComicMultiSelect` over 40 x 36 px, or 40 x 40 between two lines of
   tags. It was 32 x 32.
+- A dialog, a toast, and a sheet in the middle of a wide window, are gone as soon as their movement ends. They stood
+  there for up to a sixth of a second longer.
 
 ## 5.12.0
 

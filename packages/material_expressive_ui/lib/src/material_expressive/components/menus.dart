@@ -2471,10 +2471,7 @@ class _RenderMenuPlacement extends RenderBox
     );
     _offset = Offset(x, y);
     final placed = _offset & menu;
-    _origin = Offset(
-      _pivot(a.left, a.right, placed.left, placed.right) * menu.width,
-      _pivot(a.top, a.bottom, placed.top, placed.bottom) * menu.height,
-    );
+    _origin = expressiveMenuOrigin(a, placed);
   }
 
   /// The places above and below [a], the wanted one first.
@@ -2534,22 +2531,6 @@ class _RenderMenuPlacement extends RenderBox
     }
     if (extent >= space - 2 * margin) return (space - extent) / 2;
     return clampDouble(candidates.last, margin, space - margin - extent);
-  }
-
-  /// The point from which it grows, from 0 to 1.
-  static double _pivot(
-    double anchorStart,
-    double anchorEnd,
-    double menuStart,
-    double menuEnd,
-  ) {
-    if (menuStart >= anchorEnd) return 0;
-    if (menuEnd <= anchorStart) return 1;
-    final extent = menuEnd - menuStart;
-    if (extent == 0) return 0;
-    final middle =
-        (math.max(anchorStart, menuStart) + math.min(anchorEnd, menuEnd)) / 2;
-    return (middle - menuStart) / extent;
   }
 
   Matrix4 get _transform {

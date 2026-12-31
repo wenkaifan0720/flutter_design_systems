@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import '../anchored_overlay.dart';
 import '../menu_row.dart';
 import '../menubar.dart';
+import '../motion.dart' show RawMotion;
 import 'surface_focus.dart';
 
 /// The builders that draw a menu, passed on to its submenus.
@@ -23,7 +24,15 @@ class RawMenuPainters {
     this.onKeyNavigation,
     this.highlightFollowsPointer = true,
     this.mouseCursor,
+    this.motion,
+    this.closeMotion,
   });
+
+  /// How a submenu opens and closes: as the menu it is in.
+  final RawMotion? motion;
+
+  /// How a submenu closes; null uses [motion].
+  final RawMotion? closeMotion;
 
   /// The mouse cursor over an item; null uses [RawMenuRow]'s.
   final MouseCursor? mouseCursor;
@@ -239,6 +248,8 @@ class _SubmenuState extends State<_Submenu> {
       includeSemantics: false,
       onKeyEvent: _key,
       child: RawPopover(
+        motion: painters.motion,
+        closeMotion: painters.closeMotion,
         controller: _menu,
         trigger: RawPopoverTrigger.manual,
         arrowKeyNavigation: true,

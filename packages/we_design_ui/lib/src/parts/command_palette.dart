@@ -282,9 +282,10 @@ class _WeCommandPaletteState extends State<WeCommandPalette> {
 
 // That the list round here is open over the page.
 class _OpenPalette extends InheritedWidget {
-  const _OpenPalette({required this.animation, required super.child});
+  const _OpenPalette({this.animation, required super.child});
 
-  final Animation<double> animation;
+  /// How visible it is; null where all of the page fades.
+  final Animation<double>? animation;
 
   static _OpenPalette? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_OpenPalette>();
@@ -319,11 +320,14 @@ Future<void> showWeCommandPalette(
           motion: weOpeningMotion,
           semanticLabel: RawWidgetsLocalizations.of(context)
               .commandPaletteLabel,
-          barrierColor: theme.colors.scrim,
+          // On a phone the list is a page of its own.
+          barrierColor: weIsPhone(context)
+              ? const Color(0x00000000)
+              : theme.colors.scrim,
           builder: (context, details) => dressed(
             RawAboveKeyboard(
               child: _OpenPalette(
-                animation: details.animation,
+                animation: weIsPhone(context) ? null : details.animation,
                 child: Builder(
                   builder: (context) {
                     final list = WeCommandPalette(
@@ -334,14 +338,17 @@ Future<void> showWeCommandPalette(
                           Navigator.of(context).pop(command),
                     );
                     return weIsPhone(context)
-                        ? ColoredBox(
-                            color:
-                                WePart(context, [
-                                  style,
-                                  theme.commandPaletteStyle,
-                                ], const {}).look.backgroundColor ??
-                                theme.colors.card,
-                            child: SafeArea(child: list),
+                        ? FadeTransition(
+                            opacity: details.animation,
+                            child: ColoredBox(
+                              color:
+                                  WePart(context, [
+                                    style,
+                                    theme.commandPaletteStyle,
+                                  ], const {}).look.backgroundColor ??
+                                  theme.colors.card,
+                              child: SafeArea(child: list),
+                            ),
                           )
                         : SafeArea(
                             child: _PalettePlace(

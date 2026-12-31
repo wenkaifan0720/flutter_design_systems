@@ -15,6 +15,7 @@ import 'common.dart';
 import 'dropdown.dart';
 import 'field.dart';
 import 'input.dart';
+import 'opening.dart';
 import 'options.dart';
 
 /// A field to select several options, which it shows as tags. The user types to
@@ -219,6 +220,7 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
             states: antOptionStates(states),
             style: widget.popupStyle,
           ),
+          motion: antPopoverMotion,
           surfaceBuilder: (context, list) =>
               AntOptionsPiece(style: widget.popupStyle, child: list),
           layoutBuilder: (context, tags, field) => ListenableBuilder(

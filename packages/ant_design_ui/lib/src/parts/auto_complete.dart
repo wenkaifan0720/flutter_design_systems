@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'dropdown.dart';
 import 'field.dart';
 import 'input.dart';
+import 'opening.dart';
 import 'options.dart';
 
 /// A text field that shows the options that match the typed text.
@@ -183,6 +184,7 @@ class AntAutoComplete<T extends Object> extends StatelessWidget {
       states: antOptionStates(states),
       style: popupStyle,
     ),
+    motion: antPopoverMotion,
     surfaceBuilder: (context, list) =>
         AntOptionsPiece(style: popupStyle, child: list),
   );

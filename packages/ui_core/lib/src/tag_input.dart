@@ -13,10 +13,12 @@ import 'combobox.dart';
 import 'internal/field_words.dart';
 import 'internal/focus_visible.dart';
 import 'internal/key_owner.dart';
+import 'internal/list_going.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
 import 'localizations.dart';
+import 'motion.dart' show RawMotion;
 import 'tap_target.dart';
 
 // A search's view while a search that found nothing closes the list: no
@@ -213,6 +215,8 @@ class RawTagInput<T extends Object> extends StatefulWidget {
     this.debounceDuration,
     this.loadingBuilder,
     this.errorBuilder,
+    this.motion,
+    this.closeMotion,
   }) : assert(maxTags == null || maxTags > 0),
        assert(optionsMaxHeight > 0);
 
@@ -305,6 +309,16 @@ class RawTagInput<T extends Object> extends StatefulWidget {
   /// [RawSearchError.retry]. Null closes the list and reports the error with
   /// [FlutterError.reportError].
   final RawSearchErrorBuilder? errorBuilder;
+
+  /// How the list opens and closes; null shows and hides it at once.
+  ///
+  /// [surfaceBuilder] draws the movement, with [RawCombobox.animationOf]. The
+  /// field has the focus and the chosen option as soon as the list begins to
+  /// close, and what still shows of the list takes no press and no key.
+  final RawMotion? motion;
+
+  /// How the list closes; null uses [motion].
+  final RawMotion? closeMotion;
 
   @override
   State<RawTagInput<T>> createState() => _RawTagInputState<T>();
@@ -425,6 +439,16 @@ class RawTagInput<T extends Object> extends StatefulWidget {
         ObjectFlagProperty<RawSearchErrorBuilder>.has(
           'errorBuilder',
           errorBuilder,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
         ),
       );
   }
@@ -754,6 +778,9 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
 
   bool _enabled(T option) => widget.isOptionEnabled?.call(option) ?? true;
 
+  RawOptionsSurfaceBuilder? get _surfaceBuilder =>
+      rawListSurface(widget.surfaceBuilder, motion: widget.motion);
+
   @override
   Widget build(BuildContext context) {
     // The words of a RawInputDecorator round it, which the entry carries.
@@ -859,32 +886,43 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
                   }
                 },
                 child: RawListSideScope(
-                  side: _above ? RawPopoverSide.above : RawPopoverSide.below,
-                  child:
-                      options.length == 1 &&
-                          identical(options.single, _searching)
-                      ? RawSearchScope(
-                          run: _run,
-                          child: ListenableBuilder(
-                            listenable: _run,
-                            builder: (context, _) {
-                              final view = _searchView(context, onSelected);
-                              return identical(view, _nothing)
-                                  ? view
-                                  : _keys.surface(view);
-                            },
+                  side: _side,
+                  child: RawListPlace(
+                    child:
+                        options.length == 1 &&
+                            identical(options.single, _searching)
+                        ? RawSearchScope(
+                            run: _run,
+                            child: ListenableBuilder(
+                              listenable: _run,
+                              builder: (context, _) {
+                                final view = _searchView(context, onSelected);
+                                return identical(view, _nothing)
+                                    ? view
+                                    : _keys.surface(view);
+                              },
+                            ),
+                          )
+                        : _keys.surface(
+                            _list(options.cast<T>().toList(), onSelected),
                           ),
-                        )
-                      : _keys.surface(
-                          _list(options.cast<T>().toList(), onSelected),
-                        ),
+                  ),
                 ),
               ),
             ),
       ),
     );
-    return field;
+    return rawListMoved(
+      field,
+      motion: widget.motion,
+      closeMotion: widget.closeMotion,
+      side: _side,
+      surfaceBuilder: widget.surfaceBuilder,
+    );
   }
+
+  RawPopoverSide get _side =>
+      _above ? RawPopoverSide.above : RawPopoverSide.below;
 
   // A search's states, as the list shows them.
   Widget _searchView(
@@ -895,7 +933,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
     final pending = _run.loading || _run.dropped;
     final loading = widget.loadingBuilder;
     if (pending && loading != null) {
-      return rawSearchLoading(context, loading, widget.surfaceBuilder);
+      return rawSearchLoading(context, loading, _surfaceBuilder);
     }
     final error = _run.error;
     final failed = widget.errorBuilder;
@@ -906,7 +944,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
         stackTrace: _run.stackTrace,
         retry: _run.retry,
         builder: failed,
-        surfaceBuilder: widget.surfaceBuilder,
+        surfaceBuilder: _surfaceBuilder,
       );
     }
     final shown = error != null && !pending
@@ -945,7 +983,7 @@ class _RawTagInputState<T extends Object> extends State<RawTagInput<T>> {
       focusedByKeysOnly: widget.focusedByKeysOnly,
       displayStringForOption: widget.displayStringForOption,
       optionBuilder: widget.optionBuilder,
-      surfaceBuilder: widget.surfaceBuilder,
+      surfaceBuilder: _surfaceBuilder,
       maxHeight: widget.optionsMaxHeight,
       padding: widget.optionsPadding,
       semanticLabel: widget.semanticLabel,

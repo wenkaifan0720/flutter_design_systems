@@ -24,6 +24,8 @@
   that were scrolled away.
 - A finger hits the cross of a tag in a `PixelTagInput` over 32 x 32 px. It was 24 x 24. A screen reader finds the
   action that removes a tag together with the tag's name.
+- When a dialog or a command palette closes, the bar at the end stands as long as every other step. It stood more than
+  twice as long.
 
 ## 5.8.0
 

@@ -189,7 +189,7 @@ Future<T?> showPixelDialog<T>({
   final theme = PixelTheme.of(context);
   final dressed = pixelRouteTheme(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawModalDialogRoute<T>(
+    PixelModalRoute<T>(
       motion: theme.motion.travel(4),
       isAlert: isAlert,
       semanticLabel: semanticLabel,

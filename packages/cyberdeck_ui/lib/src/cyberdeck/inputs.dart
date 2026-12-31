@@ -1148,6 +1148,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
     final named = labelText ?? cyberdeckSemanticLabelOf(label) ?? hintWords;
     final shownHint = hint ?? (hintText == null ? null : Text(hintText!));
     final select = RawPopover(
+      motion: RawMotion.none,
       arrowKeyNavigation: true,
       semanticLabel: named,
       placement: const RawPopoverPlacement(

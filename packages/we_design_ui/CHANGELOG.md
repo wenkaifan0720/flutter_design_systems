@@ -21,6 +21,8 @@
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
 - A finger hits the cross of a tag in a `WeTagInput` over 44 x 44 px. It was 28 x 28.
+- In a wide window an action sheet fades out when it closes. It was gone at once.
+- On a phone the whole page of a command palette fades in and out. Only its text did.
 
 ## 1.1.0
 

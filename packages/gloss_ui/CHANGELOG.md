@@ -17,6 +17,8 @@
 - The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- The menu of a `GlossSplitButton` opens and closes with the movement of a `GlossMenu`. It opened at once, and stood
+  there for a quarter of a second when you closed it.
 
 ## 5.9.0
 

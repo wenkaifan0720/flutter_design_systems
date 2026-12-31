@@ -36,6 +36,8 @@
   that were scrolled away.
 - A finger no longer pulls an `ExpressiveReorderableListView` out of its place. In a box of its own height the list
   followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
+- The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
+  once.
 
 ## 5.7.0
 

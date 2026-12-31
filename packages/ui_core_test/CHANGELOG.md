@@ -37,6 +37,8 @@
   still turns it. `testSwitchRowDrag` does the same in a row with a switch at its end. They need ui_core 3.24.0.
 - `tag_remove.dart` with `testTagRemove` checks that a finger and a mouse hit the button that removes a tag and don't
   remove the tag beside it, and that a screen reader says which tag it removes.
+- `closing.dart` with `testClosing` checks that a menu, a popover or a dialog that opens with a movement also closes with
+  one, and that it doesn't stand still before it goes. It needs ui_core 3.24.0.
 
 ### Changed
 

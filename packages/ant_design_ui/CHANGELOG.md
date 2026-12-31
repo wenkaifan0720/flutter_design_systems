@@ -24,6 +24,8 @@
   that were scrolled away.
 - On a phone a finger hits the cross of a tag in an `AntMultiSelect` over 40 x 24 px, and a mouse hits it over 24 x 24.
   It was 18 x 18.
+- The lists of `AntAutoComplete`, `AntMultiSelect` and `AntMentions` close with the movement of Ant Design's select.
+  They were gone at once.
 
 ## 1.3.0
 

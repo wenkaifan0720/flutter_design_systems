@@ -12,6 +12,7 @@ import 'button.dart';
 import 'fonts.dart';
 import 'shared/menu.dart';
 import 'shared/radio.dart';
+import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
@@ -687,6 +688,10 @@ class ClaySplitButton extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: _inset),
           child: RawSplitButton(
+            motion: RawMotion.spring(
+              dampingRatio: theme.motion.panelSpring.dampingRatio,
+              stiffness: theme.motion.panelSpring.stiffness,
+            ),
             label: clayTextOf(label) ?? '',
             onPressed: onPressed,
             actions: actions,
@@ -753,8 +758,10 @@ class ClaySplitButton extends StatelessWidget {
             },
             itemBuilder: (context, action, states) =>
                 ClayMenuRow(label: Text(action.label), states: states),
-            surfaceBuilder: (context, info, items) =>
-                clayMenuPanel(context, items),
+            surfaceBuilder: (context, info, items) => ClayMenuReveal(
+              info: info,
+              child: clayMenuPanel(context, items),
+            ),
           ),
         ),
       ),
