@@ -2,7 +2,7 @@
 // and in every look. On the web a field is then an element of the page, and the
 // browser gives one it hasn't seen as empty: a field that changes its node as a
 // button comes beside it, or as it is emptied, loses the letter. Stint's two
-// searches are stint_typing_heard_test.dart's.
+// searches are stint_typing_heard_checks.dart's.
 import 'package:design_system_examples/generated/typed.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';

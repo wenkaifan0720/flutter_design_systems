@@ -1,5 +1,5 @@
 // The phone on the Stint page and its keyboard: what the page draws and what the app makes of it. page_layout_test.mjs runs
-// these parts under the name phone. The app's own side is in site/examples/test/stint_phone_test.dart.
+// these parts under the name phone. The app's own side is in site/examples/test/stint_phone_checks.dart.
 //
 // - size, elsewhere, edge: it stands whole in the middle of its place wherever that has room, and nowhere else.
 // - keyboard, search, narrow: a field brings the keyboard up, its keys type, and leaving the field takes it down.

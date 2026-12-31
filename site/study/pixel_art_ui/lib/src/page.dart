@@ -61,10 +61,17 @@ class _Page extends StatelessWidget {
       final sides = box.maxWidth > most ? room : inset;
       // The same for each view of a page: what stands over them keeps its place.
       final bodyTop = grid.art(3);
+      // In large type and large pixels a talk has only the height that its page's
+      // head leaves it: the head is the name alone then.
+      final low =
+          bleeds &&
+          !phone &&
+          grid.floor(box.maxHeight) / context.readersSize < 160;
       // Enlarged, what can be done stands under the name.
       final under =
           acts.isNotEmpty &&
           !phone &&
+          !low &&
           context.readersSize > 1 &&
           box.maxWidth / context.readersSize < 560;
       final name = Semantics(
@@ -94,7 +101,7 @@ class _Page extends StatelessWidget {
                   const PixelGapX(6),
                 ],
                 Expanded(
-                  child: facts.isEmpty
+                  child: facts.isEmpty || low
                       ? name
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

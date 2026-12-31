@@ -27,6 +27,24 @@ class StudioTester {
     double width = 402,
     double height = 874,
     StintRepository? repository,
+    int step = 50,
+  }) async => (await start(
+    tester,
+    query,
+    width: width,
+    height: height,
+    repository: repository,
+    step: step,
+  )).$1;
+
+  /// [open], with the settings, which change while the page stands.
+  Future<(StintRepository, StintSettings)> start(
+    WidgetTester tester,
+    String query, {
+    double width = 402,
+    double height = 874,
+    StintRepository? repository,
+    int step = 50,
   }) async {
     resize(tester, width, height);
     addTearDown(tester.view.reset);
@@ -43,8 +61,8 @@ class StudioTester {
         child: app(launch.sharing(settings), kept),
       ),
     );
-    await settle(tester);
-    return kept;
+    await settle(tester, 900, step);
+    return (kept, settings);
   }
 
   void resize(WidgetTester tester, double width, [double height = 874]) {
@@ -68,11 +86,16 @@ Future<void> mouseOn(WidgetTester tester, double width) async {
 }
 
 /// Lets a page come to rest. An agent's mark turns for as long as it works,
-/// so the page never does by itself.
-Future<void> settle(WidgetTester tester, [int milliseconds = 900]) async {
+/// so the page never does by itself. A frame each [step]: where only the page at
+/// rest is looked at, few are enough.
+Future<void> settle(
+  WidgetTester tester, [
+  int milliseconds = 900,
+  int step = 50,
+]) async {
   await tester.pump();
-  for (var at = 0; at < milliseconds; at += 50) {
-    await tester.pump(const Duration(milliseconds: 50));
+  for (var at = 0; at < milliseconds; at += step) {
+    await tester.pump(Duration(milliseconds: step));
   }
 }
 
@@ -133,11 +156,11 @@ FinderBase<SemanticsNode> control(
 RegExp starting(String label) => RegExp('^${RegExp.escape(label)}');
 
 /// Presses the control [label], as a screen reader does.
-Future<void> press(WidgetTester tester, Pattern label) async {
+Future<void> press(WidgetTester tester, Pattern label, {int step = 50}) async {
   final found = control(label);
   expect(found, findsAtLeast(1), reason: '$label in\n${words(tester)}');
   tester.semantics.tap(found.last);
-  await settle(tester);
+  await settle(tester, 900, step);
 }
 
 /// Opens the question [asks] on Today, where a look shows the ones that wait
@@ -261,3 +284,20 @@ void fits(WidgetTester tester, String page) {
     fail('$page: ${fault is FlutterError ? fault.toStringDeep() : fault}');
   }
 }
+
+/// What goes sideways under a finger: a row of tabs, the board's stages.
+List<ScrollableState> sidewaysLists(WidgetTester tester) => [
+  for (final list in tester.stateList<ScrollableState>(find.byType(Scrollable)))
+    if (axisDirectionToAxis(list.axisDirection) == Axis.horizontal &&
+        list.context.findAncestorWidgetOfExactType<EditableText>() == null)
+      list,
+];
+
+final _stacks = <Type, bool>{};
+
+/// The parts in [part] that are drawn: a page that another covers wholly is kept, but
+/// not drawn.
+void visitDrawn(RenderObject part, RenderObjectVisitor visit) =>
+    (_stacks[part.runtimeType] ??= '${part.runtimeType}' == '_RenderTheater')
+    ? part.visitChildrenForSemantics(visit)
+    : part.visitChildren(visit);

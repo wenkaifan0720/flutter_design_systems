@@ -1,9 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:stint_core/stint_core.dart';
-import 'package:stint_core/studio.dart';
 
-import 'screen.dart';
 import 'words_on.dart';
 
 // Where a line may end: at a space, after a hyphen or a stroke.
@@ -63,7 +60,12 @@ Iterable<String> lineFaults(WidgetTester tester, {required bool phone}) sync* {
           yield 'a line ends inside "${word[0]}" of "$said"';
         }
       }
-      if (_cut(words) case final by when by > 1) {
+      // The page under a sheet or another page may stand a little aside.
+      final inSight = tester
+          .hitTestOnBinding(place.center)
+          .path
+          .any((entry) => entry.target == words);
+      if (_cut(words) case final by when by > 1 && inSight) {
         yield '"$said" is cut off by ${by.toStringAsFixed(1)}';
       }
       if (list == null &&
@@ -131,81 +133,5 @@ Iterable<String> footFaults(
         '"$said" ${size.toStringAsFixed(1)}',
     ];
     yield 'the names of a bar have ${sizes.length} sizes: ${each.join(', ')}';
-  }
-}
-
-/// A small phone, 360 wide, and a small laptop or a tablet on its side, 1024 wide:
-/// no line ends inside a word, no head is cut short, and the places at the foot
-/// stand in one row, all in one size.
-///
-/// [unless] holds what a look does otherwise on purpose: a piece of the line that
-/// says it, and the reason.
-void checkLines(StudioTester studio, {Map<String, String> unless = const {}}) {
-  for (final (width, height) in [(360.0, 740.0), (1024.0, 768.0)]) {
-    for (final language in [StintLanguage.en, StintLanguage.es]) {
-      testWidgets('no line ends inside a word at ${width.round()}, '
-          '${language.name}', (tester) async {
-        final w = StintWords(language), faults = <String>{};
-        void note(String page, Iterable<String> found) {
-          for (final fault in found) {
-            final whole = '$page: $fault';
-            if (!unless.keys.any(whole.contains)) faults.add(whole);
-          }
-        }
-
-        void look(String page) =>
-            note(page, lineFaults(tester, phone: width < 600));
-
-        for (final page in [
-          'today',
-          'tasks',
-          'tasks&layout=list',
-          'detail',
-          'comments',
-          'projects',
-          'team',
-          'chats',
-          'chat&id=quill',
-          'chat&id=tally',
-          'chat&id=pin',
-          'time',
-          'report',
-          'settings',
-        ]) {
-          await studio.open(
-            tester,
-            'page=$page&lang=${language.name}',
-            width: width,
-            height: height,
-          );
-          look(page);
-          if (page == 'today' && width < 600) {
-            note(
-              page,
-              footFaults(tester, [
-                for (final place in Place.tabs) w.nameOf(place),
-              ], height),
-            );
-          }
-        }
-        for (final view in RoomView.values) {
-          await studio.open(
-            tester,
-            'page=today&lang=${language.name}',
-            width: width,
-            height: height,
-          );
-          tester
-                .widget<StudioScope>(find.byType(StudioScope).first)
-                .host
-                .currentState!
-            ..roomViews['guide'] = view
-            ..openRoom('guide');
-          await settle(tester);
-          look('a project, ${view.name}');
-        }
-        expect(faults, isEmpty, reason: faults.join('\n'));
-      }, variant: deviceAt(width));
-    }
   }
 }

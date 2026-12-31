@@ -189,7 +189,8 @@ class _Transport extends StatelessWidget {
       if (tall) {
         return Text(
           all,
-          maxLines: 2,
+          // Large type wraps the line rather than lose the estimate.
+          maxLines: largeText(context) ? 4 : 2,
           overflow: TextOverflow.ellipsis,
           style: style,
         );

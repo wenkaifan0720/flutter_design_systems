@@ -28,7 +28,7 @@ The documentation lets a reader change up to three settings of a design system w
 - Add `siteSettings.on(context, …)` round the theme in `siteThemeOn`, and the look to `lookSettings` in `site/examples/lib/look_settings.dart`. Where the look’s app or its component previews take their theme from `siteTheme`, let them take it from `siteThemeOn`.
 - A corner radius reaches every control, round ends too, through the scale’s `fullMaxRadius`. Where a reader would miss what another setting does, its `note` says so in a few words: Clearest in dark mode. Where it is seen only in some places, its `where` names them, for Stint and the presets’ pages: Under menus and dialogs. A component’s page shows only what is seen there, by measure: run `node tool/adjust_acts.mjs` in `site` once the list stands ([README](../README.md#what-is-where)).
 
-`flutter test test/look_settings_test.dart` in `site/examples` fails if a value changes nothing or cuts a word, or if a style’s own value isn’t among them, and `test/corner_setting_test.dart` if a control keeps its corners. On a built site `site/tool/adjust_page_test.mjs` changes them on the pages. [Sketch’s settings](sketch_ui/lib/design/settings.dart) · [An app that takes settings and no theme](liquid_glass_design_ui/lib/design/settings.dart)
+`flutter test test/look_settings_checks.dart` in `site/examples` fails if a value changes nothing or cuts a word, or if a style’s own value isn’t among them, and `test/corner_setting_test.dart` if a control keeps its corners. On a built site `site/tool/adjust_page_test.mjs` changes them on the pages. [Sketch’s settings](sketch_ui/lib/design/settings.dart) · [An app that takes settings and no theme](liquid_glass_design_ui/lib/design/settings.dart)
 
 ## Five places and their shell
 
@@ -47,27 +47,22 @@ Paint `RawAdaptiveShell` as phone tabs, a tablet rail and desktop side navigatio
 
 Run `flutter pub get` in `site/`. From the look’s app directory, run `flutter test` and `flutter run -d chrome`. Run the shared model tests in `stint_core`. Build and serve the integrated [documentation site](../README.md) to try the frame and full-window app.
 
-Check Today, Tasks, task detail, Time and Settings at 390 and 1440 pixels, in both themes, in English and Arabic, and at 100% and 200% text. At 800 pixels check the navigation rail. At 1920 and 2560 pixels the side navigation stays at the window’s edge, a page keeps the width it has at 1440 and stands in the middle of its room, a form is at most 760 wide, and a list beside a task or project keeps its width. `StintPane.body`, `WidePage` and `WideBar` in `stint_core` do the measuring. [Shared check](../examples/test/stint_wide_test.dart) Standalone launch parameters let you reopen a specific screen. [Launch parameters](README.md)
+Check Today, Tasks, task detail, Time and Settings at 390 and 1440 pixels, in both themes, in English and Arabic, and at 100% and 200% text. At 800 pixels check the navigation rail. At 1920 and 2560 pixels the side navigation stays at the window’s edge, a page keeps the width it has at 1440 and stands in the middle of its room, a form is at most 760 wide, and a list beside a task or project keeps its width. `StintPane.body`, `WidePage` and `WideBar` in `stint_core` do the measuring. [Shared check](../examples/test/stint_wide_checks.dart) Standalone launch parameters let you reopen a specific screen. [Launch parameters](README.md)
 
 - Navigate by keyboard, open and dismiss a menu, open the command palette from search and save an edit. Listen for control names, selection, chart values and validation errors with a screen reader.
 - Search to zero results and clear the query. Combine filters, sort, select multiple tasks, delete them and restore them with Undo. Open `?page=tasks&state=error` and use Retry. Check the empty and loading states.
 - Edit on a phone and resize before saving. Check invalid fields, the date picker, assignee search, reminder time and unsaved changes. Add a time entry and check the week and total. Change language and appearance in Settings, then try both sign-out actions.
 
-## Parts check
+## The shared checks
 
-Register `checkParts` in the edition’s `parts_test.dart`. It finds every control by what a screen reader hears, so it reads the same in every look: the weekly target, the days that fold, an entry’s start, filters of several choices, the commands on picked tasks, comments, the report and the tour. It also opens each of them at 390, 820 and 1440 pixels in English, Arabic at 200%, Spanish at 150% and compact Chinese, and fails on anything that overflows. An edition whose library has no such part names it in `without`, as Material and Cupertino do. [Shared check](stint_core/test/support/parts.dart) · [Appliance example](appliance_ui/test/parts_test.dart) · [Material example](material_ui/test/parts_test.dart)
+An edition’s tests are one file, `test/stint_test.dart`, which runs its `*_checks.dart` one after the other. Each of them hands the app and its font loader to a check in `stint_core/test/support`, which finds every control by what a screen reader hears, so it reads the same in every look:
 
-## Today alignment
-
-Register `checkTodayAlignment` in the edition’s `today_test.dart`. Pass the public app constructor, its font loader and its timer composition. The shared check rasterizes the keyed subtrees at 390, 768, 1024, 1280 and 1440 logical pixels in English and Arabic. Put each `ValueKey<String>` on the visible surface, glyph, text or group of marks it identifies. Padding or an empty box can have the right layout bounds while its contents paint elsewhere. [Shared check](stint_core/test/support/today_alignment.dart) · [Appliance example](appliance_ui/test/today_test.dart)
-
-| Keys | What they identify |
+| Check | What it asks |
 | --- | --- |
-| `today-timer-card`, `today-timer-title`, `today-timer-digits` | Key the timer’s face, task group and elapsed reading. At 1024, 1280 and 1440 px, a timer strip places the clock on the leading edge of the Open tasks tile below, even after switching tasks. Keep the controls on the trailing edge and centre the three groups vertically. Mirror the grid in RTL. |
-| `today-timer-well` | Editions with a console key the recessed display at the top of the timer column. |
-| `today-timer-lamp`, `today-timer-label` | A console with a timer lamp passes `hasTimerLamp: true`. Key the indicator light and the adjacent running or stopped label. The whole light sits inside the recessed display, on the leading side of the label and on its centre line. |
-| `today-action-first`, `today-action-last` | The running timer’s Stop and Switch task faces in reading order. Console keys share the well’s width equally. |
-| `today-stat-tasks`, `today-stat-hours`, `today-chart` | Two equal stat tiles over the chart. Their outside edges meet the chart edges. The weekly duration keeps its localized units and fits inside its painted tile, including when it wraps. When the summary sits beside the timer, the stat tops meet the timer top and the chart bottom meets the key bottoms. |
-| `today-day-slot-<i>`, `today-day-label-<i>` | The painted bar, point or rest mark and its weekday, indexed Monday 0 through Sunday 6 in both languages. Use the same position for the mark and its label. |
-| `today-plan-lead-<taskId>`, `today-plan-lead-all`, `today-later-lead-<taskId>` | Key the plan’s reorderable list `today-plan`, in a `FocusTraversalGroup` so Tab walks it whole, and the section or card that frames it `today-plan-face`. Its rows and the later task rows key their leading marks. A “View all tasks” row in the plan uses `all` and shares the checkbox centre and task-title edge. |
-| `today-blocks-lead-<i>`, `today-team-lead-<personId>`, `today-feed`, `today-feed-lead-<i>` | Each time block’s leading mark or stamp, teammate avatar, and activity mark or stamp. Indices follow display order, starting at zero. A feed drawn as your look’s timeline is keyed `today-feed` and keys no marks: the timeline draws its own on one rail. |
+| `checkWalk` | Opens every page and what opens over it, and asks of each that nothing overflows, no word breaks, no figure is cut, nothing is said in English in another language, every control answers at its middle, and what can be pressed is still there in large letters. Windows, text sizes, languages, light and dark, density, styles and palettes are dealt out, so that any two of them come together. |
+| `checkPages` | Sizes and edges that agree, columns, what changes as a page or a view does, fields, entries, the keyboard. |
+| `checkCrew` | Projects, chats, agents, files and the board, from their first press to their last. |
+| `checkPhone` | The status bar’s room, swipes, the keyboard. |
+| `checkResize` | No page keeps asking for frames once its window is still. |
+
+What is the design system’s own goes into `look_checks.dart`. What a look does otherwise on purpose is named with its reason (`sizesUnless`, `columnsUnless`), and a reason that is no longer needed fails. What is asked of all editions alike is in `site/examples/test/stint_test.dart`; `flutter test --dart-define=LOOKS=gloss,civic test/stint_test.dart` asks it of two. A new edition gets a line in `site/tool/stint_times.txt`, which says how long its tests take: CI deals them out by it. [Walk](stint_core/test/support/walk.dart) · [Example](minimal_ui/test/stint_test.dart)
