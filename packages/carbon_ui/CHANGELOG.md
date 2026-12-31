@@ -1,5 +1,10 @@
 ## 5.12.0
 
+### Changed
+
+- A letter in an open `CarbonMenu` goes to the next item that begins with it, as in a `CarbonContextMenu` and a
+  `CarbonMenuBar`.
+
 ### Fixed
 
 - The focus border in a `CarbonCalendar` goes round the whole day, and in a `CarbonMenuBar` round the whole menu. It was
