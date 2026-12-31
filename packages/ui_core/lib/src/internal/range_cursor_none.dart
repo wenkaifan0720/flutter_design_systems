@@ -2,4 +2,4 @@
 library;
 
 /// Does nothing.
-void addRangeCursorRule() {}
+void mendRangeInputs() {}

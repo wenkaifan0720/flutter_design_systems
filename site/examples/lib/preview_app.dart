@@ -137,7 +137,7 @@ class _PreviewState extends State<Preview> {
             ? Alignment.topCenter
             : Alignment.center;
         final app = _OneAppAtATime(
-          app: (_lookId, example == null),
+          app: (_lookId, _navigator, example == null),
           child: example == null
               ? MaterialApp(
                   debugShowCheckedModeBanner: false,
@@ -187,18 +187,18 @@ class _PreviewState extends State<Preview> {
   }
 }
 
-/// [child], with a blank frame between one app and the next.
+/// [child], with a blank frame between one app or example and the next.
 ///
-/// As a route appears, Flutter's web engine focuses its first text field
-/// while the frame's semantics are sent, and the framework then looks for the
-/// view's first focus. If the outgoing app went in the same frame, its
-/// elements are deactivated but not yet unmounted: their focus nodes are still
-/// in the tree with detached render objects, and the search throws. A blank
-/// frame unmounts the outgoing app first.
+/// As a route appears, Flutter's web engine focuses its first control while the
+/// frame's semantics are sent, and the framework then looks for the view's
+/// first focus. What went in the same frame is deactivated but not yet
+/// unmounted: its focus nodes are still in the tree with detached render
+/// objects, and the search throws (flutter/flutter#194056). A blank frame
+/// unmounts it first.
 class _OneAppAtATime extends StatefulWidget {
   const _OneAppAtATime({required this.app, required this.child});
 
-  /// Which app [child] is; a change shows a blank frame first.
+  /// Which app and example [child] is; a change shows a blank frame first.
   final Object app;
 
   final Widget child;

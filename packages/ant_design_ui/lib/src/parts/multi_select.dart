@@ -205,13 +205,16 @@ class _AntMultiSelectState<T extends Object> extends State<AntMultiSelect<T>> {
           focusNode: _focus,
           semanticLabel: name,
           fieldBuilder: (context, field) => _entry(layers, own, field),
-          tagBuilder: (context, value, tag) => _tag(
-            context,
-            own,
-            widget.displayStringForOption(value),
-            focused: tag.focused,
-            onDeleted: tag.onDeleted,
-          ),
+          tagBuilder: (context, value, tag) {
+            final drawn = _tag(
+              context,
+              own,
+              widget.displayStringForOption(value),
+              focused: tag.focused,
+              onDeleted: tag.onDeleted,
+            );
+            return _enabled ? tag.withRemoveTarget(drawn) : drawn;
+          },
           optionBuilder: (context, option, states) => AntRow(
             label: Text(widget.displayStringForOption(option)),
             states: antOptionStates(states),

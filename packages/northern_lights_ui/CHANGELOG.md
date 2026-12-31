@@ -15,6 +15,8 @@
   it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A finger hits the cross of a tag in an `AuroraTagInput` over 44 x 44 px, or 44 x 40 in one of several lines. It was 28
+  x 28.
 
 ## 1.1.0
 

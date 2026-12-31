@@ -24,6 +24,8 @@
   twice as long.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A finger hits the cross of a tag in a `PixelTagInput` over 32 x 32 px. It was 24 x 24. A screen reader finds the
+  action that removes a tag together with the tag's name.
 
 ## 5.8.0
 

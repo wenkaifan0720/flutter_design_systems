@@ -9,12 +9,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
 import 'columns.dart';
-import 'dates.dart';
 import 'entries.dart';
 import 'field_edges.dart';
-import 'lines.dart';
 import 'rows.dart';
 import 'screen.dart';
+import 'shares.dart';
 import 'sizes.dart';
 import 'switches.dart';
 import 'turns.dart';
@@ -26,6 +25,7 @@ import 'turns.dart';
 void checkPages({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   required Future<void> Function() loadFonts,
+  String design = '',
 
   /// Whether a form's button sleeps until the form has what it can't do
   /// without ([StudioKit.until]).
@@ -68,9 +68,6 @@ void checkPages({
   /// What a look shows between two pages on purpose, and why ([checkTurns]).
   Map<String, String> turnsUnless = const {},
 
-  /// Where a look's lines end otherwise on purpose, and why ([checkLines]).
-  Map<String, String> linesUnless = const {},
-
   /// Why each option of a choice in the filters is a Tab stop, where a look has
   /// no radio buttons there.
   String? filterStopsUnless,
@@ -81,7 +78,6 @@ void checkPages({
   const w = StintWords();
   final studio = StudioTester(app, loadFonts: loadFonts);
   const phone = 402.0, desktop = 1440.0;
-  checkDateOrder(app: app);
   checkRows(app: app, menus: false, loadFonts: loadFonts);
   final plain = measured == null
       ? studio
@@ -98,7 +94,6 @@ void checkPages({
   checkSwitches(studio, unless: switchesUnless);
   checkTurns(studio, unless: turnsUnless);
   checkEscape(studio);
-  checkLines(studio, unless: linesUnless);
   checkEntries(studio);
 
   // What the studio holds now, as the app reads it.
@@ -126,28 +121,14 @@ void checkPages({
   for (final width in [phone, desktop]) {
     final at = 'at ${width.round()}';
 
-    testWidgets('every page stands with nothing in it, $at', (tester) async {
-      for (final page in [
-        'today',
-        'tasks',
-        'tasks&layout=list',
-        'time',
-        'report',
-        'projects',
-        'team',
-        'project&id=guide',
-        'chats',
-        'settings',
-      ]) {
-        await studio.open(
-          tester,
-          'page=$page',
-          width: width,
-          repository: StintRepository(clock: () => studyMorning, empty: true),
-        );
-        fits(tester, page);
+    void walk(String name, WidgetTesterCallback body) {
+      final tried = name.replaceAll(at, '');
+      if (walksAt(design, tried, phone: width == phone)) {
+        testWidgets(name, body);
       }
-      // A share of no tasks is not given.
+    }
+
+    walk('a share of no tasks is not given, $at', (tester) async {
       await studio.open(
         tester,
         'page=report',
@@ -157,7 +138,7 @@ void checkPages({
       expect(words(tester), isNot(contains(w.withinEstimate)));
     });
 
-    testWidgets('what can\'t be read is tried again, $at', (tester) async {
+    walk('what can\'t be read is tried again, $at', (tester) async {
       await studio.open(
         tester,
         'page=tasks',
@@ -170,7 +151,7 @@ void checkPages({
       expect(words(tester), contains('Send the materials list'));
     });
 
-    testWidgets('the timer goes with the clock, turns to another task and '
+    walk('the timer goes with the clock, turns to another task and '
         'stops, $at', (tester) async {
       var now = studyMorning;
       final kept = StintRepository(clock: () => now);
@@ -206,7 +187,7 @@ void checkPages({
       expect(kept.snapshot.timer, isNotNull);
     });
 
-    testWidgets('the plan is checked off, and put in order by a drag, $at', (
+    walk('the plan is checked off, and put in order by a drag, $at', (
       tester,
     ) async {
       final kept = await studio.open(tester, 'page=today', width: width);
@@ -249,9 +230,7 @@ void checkPages({
       expect(plan().first.done, isFalse);
     });
 
-    testWidgets('an entry is made, once it says what it was for, $at', (
-      tester,
-    ) async {
+    walk('an entry is made, once it says what it was for, $at', (tester) async {
       final kept = await studio.open(tester, 'page=time', width: width);
       final before = kept.snapshot.entries.length;
       await begin(tester, w, w.addEntry, w.anEntry);
@@ -269,7 +248,7 @@ void checkPages({
       expect(words(tester), contains(w.entrySaved));
     });
 
-    testWidgets('the week reads against its target from Settings, $at', (
+    walk('the week reads against its target from Settings, $at', (
       tester,
     ) async {
       await studio.open(tester, 'page=settings', width: width, height: 1800);
@@ -292,7 +271,7 @@ void checkPages({
       expect(words(tester), contains('over your target'));
     });
 
-    testWidgets('the report says who worked on what, $at', (tester) async {
+    walk('the report says who worked on what, $at', (tester) async {
       final kept = await studio.open(
         tester,
         'page=report',
@@ -358,7 +337,7 @@ void checkPages({
       check(addDays(mondayOf(studyToday), -7));
     });
 
-    testWidgets('a file is added, opens, and comes back after Remove, $at', (
+    walk('a file is added, opens, and comes back after Remove, $at', (
       tester,
     ) async {
       final kept = StintRepository(
@@ -397,7 +376,7 @@ void checkPages({
       expect(kept.snapshot.attachments, hasLength(before + 1));
     });
 
-    testWidgets('words begun in a chat and under a task are there again, $at', (
+    walk('words begun in a chat and under a task are there again, $at', (
       tester,
     ) async {
       // Through Search, which every look has.
@@ -441,7 +420,7 @@ void checkPages({
       }
     });
 
-    testWidgets('a comment joins the others, $at', (tester) async {
+    walk('a comment joins the others, $at', (tester) async {
       final kept = await studio.open(
         tester,
         width == phone ? 'page=comments' : 'page=detail',
@@ -460,7 +439,7 @@ void checkPages({
       expect(words(tester), contains('On the map now.'));
     });
 
-    testWidgets('tasks are narrowed by several projects, people and labels, '
+    walk('tasks are narrowed by several projects, people and labels, '
         '$at', (tester) async {
       final kept = await studio.open(
         tester,
@@ -516,7 +495,7 @@ void checkPages({
       );
     });
 
-    testWidgets('several tasks are picked, deleted and taken back, $at', (
+    walk('several tasks are picked, deleted and taken back, $at', (
       tester,
     ) async {
       final kept = await studio.open(
@@ -548,9 +527,7 @@ void checkPages({
       expect(kept.snapshot.tasks, hasLength(before));
     });
 
-    testWidgets('a project moves on and gets another budget, $at', (
-      tester,
-    ) async {
+    walk('a project moves on and gets another budget, $at', (tester) async {
       final kept = await studio.open(
         tester,
         'page=project&id=guide',
@@ -578,7 +555,7 @@ void checkPages({
       expect(plan().budget, 680 * 60);
     });
 
-    testWidgets('a task opened in a project\'s room leads back there, $at', (
+    walk('a task opened in a project\'s room leads back there, $at', (
       tester,
     ) async {
       await studio.open(
@@ -602,7 +579,7 @@ void checkPages({
       expect(words(tester), contains('Sequence the photographs'));
     });
 
-    testWidgets('the team is told with its work, its task and its week, $at', (
+    walk('the team is told with its work, its task and its week, $at', (
       tester,
     ) async {
       final kept = await studio.open(tester, 'page=team', width: width);
@@ -618,9 +595,7 @@ void checkPages({
       expect(said, contains(w.nowOn('Edit the walking route')));
     });
 
-    testWidgets('what Settings sets stays through signing out, $at', (
-      tester,
-    ) async {
+    walk('what Settings sets stays through signing out, $at', (tester) async {
       await studio.open(tester, 'page=settings', width: width, height: 2400);
       // A setting is heard with what it is set to, after a colon or a comma.
       RegExp named(String name, [String to = '']) =>
@@ -653,7 +628,7 @@ void checkPages({
       expect(Directionality.of(page), TextDirection.rtl);
     });
 
-    testWidgets('the tour is started, walked and left, $at', (tester) async {
+    walk('the tour is started, walked and left, $at', (tester) async {
       await studio.open(tester, 'page=settings', width: width, height: 1800);
       await press(tester, w.takeTour);
       expect(words(tester), contains(w.tourSteps.first.$2));

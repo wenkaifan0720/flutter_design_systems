@@ -26,6 +26,8 @@ import os
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,6 +52,9 @@ LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'p
 
 # In how many parts the browser checks of the documentation's examples run.
 EXAMPLES = 8
+
+# In how many parts Stint's tests run, those of every edition.
+STINT = 13
 
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
@@ -174,20 +179,17 @@ class Pick:
                          'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
             previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
                          {'name': 'pages keep their rows, their focus and their settings', 'pages': '--share 2/2', 'rest': 'yes'}]
-            stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
-                     for part in range(1, 5)]
-            stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
-                      for part in range(1, 9)]
+            stint = [{'name': f'every look ({part}/{STINT})', 'run': f'--part {part}/{STINT}'} for part in range(1, STINT + 1)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
             previews = [{'name': 'pages of ' + ', '.join(some),
                          **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
                         for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
-            editions = [systems[system] for system in chosen if system != 'liquid_glass']
-            stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
-                     for at in range(0, len(editions), 3)]
-        if self.site or 'liquid_glass' in self.systems:
-            stint += [{'name': f'Liquid Glass ({part}/3)', 'run': f'--part liquid_glass:{part}/3'} for part in range(1, 4)]
+            # A job for two editions; Liquid Glass alone takes two.
+            editions = [systems[system] for system in chosen]
+            parts = max((len(editions) + 1) // 2, 2 if 'liquid_glass' in chosen else 1)
+            stint = [{'name': ', '.join(editions) + (f' ({part}/{parts})' if parts > 1 else ''),
+                      'run': f"--part {part}/{parts} {' '.join(editions)}"} for part in range(1, parts + 1)]
         # On a Mac, of which GitHub has few: the latest Flutter only where it can tell something new. An empty one is the latest.
         webkit = ['3.47.0', ''] if self.newest else ['3.47.0'] if 'liquid_glass_design_ui' in self.packages else []
         published = sorted((self.packages | self.published) & self.repository.published)
@@ -201,8 +203,24 @@ def github(path):
     request = urllib.request.Request(
         f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}/repos/{repository}/{path}",
         headers={'Accept': 'application/vnd.github+json', 'Authorization': f"Bearer {os.environ['GITHUB_TOKEN']}"})
-    with urllib.request.urlopen(request, timeout=30) as answer:
-        return json.load(answer)
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(request, timeout=30) as answer:
+                return json.load(answer)
+        except urllib.error.HTTPError as error:
+            if error.code < 500 or attempt == 3:
+                raise
+            time.sleep(5 * 2 ** attempt)
+
+
+def jobs_of(run):
+    """The jobs of a run, 25 at a time: GitHub answers 502 when it is asked for all of a large run at once."""
+    jobs = []
+    while True:
+        some = github(f'actions/runs/{run}/jobs?per_page=25&page={len(jobs) // 25 + 1}')['jobs']
+        jobs += some
+        if len(some) < 25:
+            return jobs
 
 
 def known(commit):
@@ -224,8 +242,7 @@ def runs_with(paths):
         commit = run['head_sha']
         # A pull request is tested merged with its base, which is another commit than the run names.
         if run['event'] != 'pull_request' and known(commit) and same_code(commit, paths) and set(flutter(commit)) == set(flutter('HEAD')):
-            jobs = github(f"actions/runs/{run['id']}/jobs?per_page=100")['jobs']
-            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs}
+            yield commit, {job['name']: job['conclusion'] == 'success' for job in jobs_of(run['id'])}
 
 
 def reads(folder):

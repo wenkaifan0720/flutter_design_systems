@@ -26,6 +26,7 @@
   focus out of the field.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
+- A mouse hits a tag in a `Fluent2MultiSelect` over 24 px of height. It was 20.
 
 ## 5.10.0
 

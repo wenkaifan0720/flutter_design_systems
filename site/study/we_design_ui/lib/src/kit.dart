@@ -391,6 +391,15 @@ class _WeKit extends StudioKit {
     };
   }
 
+  /// The key goes under the words where a word would break beside it.
+  @override
+  Widget over(Widget words, Widget act) => RawBesideOrUnder(
+    spacing: along(12),
+    underSpacing: down(8),
+    end: act,
+    child: words,
+  );
+
   @override
   Widget list(
     BuildContext context, {
@@ -465,6 +474,8 @@ class _WeKit extends StudioKit {
       leading: face(context, who),
       title: title,
       facts: facts,
+      // Large type wraps the line rather than lose how far it is.
+      factLines: 5,
       trailing: time,
       onPressed: onPressed,
     );
