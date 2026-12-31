@@ -1,0 +1,441 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+// Counts how often what is in it is laid out.
+class _Counted extends SingleChildRenderObjectWidget {
+  const _Counted(this.laid, {super.child});
+  final VoidCallback laid;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderCounted(laid);
+}
+
+class _RenderCounted extends RenderProxyBox {
+  _RenderCounted(this.laid);
+  final VoidCallback laid;
+  @override
+  void performLayout() {
+    laid();
+    super.performLayout();
+  }
+}
+
+void main() {
+  const plain = [
+    RawTableColumn(id: 'name'),
+    RawTableColumn(id: 'date'),
+    RawTableColumn(id: 'size'),
+    RawTableColumn(id: 'kind'),
+  ];
+  late RawTableLayout layout;
+  late List<RawTableLayout> told;
+  late int builds, layouts;
+  late ScrollController sideways, down;
+
+  setUp(() {
+    layout = const RawTableLayout();
+    told = [];
+    builds = layouts = 0;
+    sideways = ScrollController();
+    down = ScrollController();
+  });
+  tearDown(() {
+    sideways.dispose();
+    down.dispose();
+  });
+
+  Future<void> show(
+    WidgetTester t, {
+    List<RawTableColumn> columns = plain,
+    int rows = 1000,
+    double width = 600,
+    TextDirection way = TextDirection.ltr,
+    bool takes = true,
+    bool changes = true,
+  }) async {
+    Widget cell(String word) => _Counted(
+      () => layouts++,
+      child: Builder(
+        builder: (context) {
+          builds++;
+          return Text(word, softWrap: false);
+        },
+      ),
+    );
+    await t.pumpWidget(
+      Directionality(
+        textDirection: way,
+        child: MediaQuery(
+          data: const MediaQueryData(size: Size(800, 600)),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: Focus(
+              autofocus: true,
+              child: SizedBox(
+                width: width,
+                height: 420,
+                child: StatefulBuilder(
+                  builder: (context, set) => RawTableColumns(
+                    columns: columns,
+                    layout: layout,
+                    controller: sideways,
+                    onLayoutChanged: !changes
+                        ? null
+                        : (now) {
+                            told.add(now);
+                            if (takes) set(() => layout = now);
+                          },
+                    child: Column(
+                      children: [
+                        RawTableLine(
+                          child: SizedBox(
+                            height: 20,
+                            child: RawTableHeadings(
+                              children: [
+                                for (final column in columns) Text(column.id),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Expanded(
+                          child: ListView.builder(
+                            controller: down,
+                            itemExtent: 20,
+                            itemCount: rows,
+                            itemBuilder: (context, row) => RawTableLine(
+                              child: RawTableCells(
+                                children: [
+                                  for (final column in columns)
+                                    cell('${column.id} $row'),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Where the column [id] is, by its cell in the first row and by its heading, which agree.
+  Rect column(WidgetTester t, String id) {
+    Rect box(Finder text) => t.getRect(text);
+    final cell = box(find.text('$id 0')), head = box(find.text(id));
+    expect((head.left, head.width), (cell.left, cell.width));
+    return cell;
+  }
+
+  Map<String, double> widths(WidgetTester t, [List<RawTableColumn>? of]) => {
+    for (final c in of ?? plain) c.id: column(t, c.id).width,
+  };
+
+  Future<TestGesture> take(WidgetTester t, Offset at) =>
+      t.startGesture(at, kind: PointerDeviceKind.mouse);
+
+  testWidgets('columns share the room, and one keeps the width it is given', (
+    t,
+  ) async {
+    await show(t);
+    expect(widths(t).values, everyElement(150));
+    await show(
+      t,
+      columns: const [
+        RawTableColumn(id: 'name', minWidth: 300),
+        RawTableColumn(id: 'date', width: 90),
+        RawTableColumn(id: 'size', maxWidth: 60),
+        RawTableColumn(id: 'kind'),
+      ],
+    );
+    expect(widths(t).values, [300, 90, 60, 150]);
+  });
+
+  testWidgets('a drag builds no cell and lays out only what is on the screen', (
+    t,
+  ) async {
+    await show(t);
+    down.jumpTo(9000);
+    await t.pump();
+    final edge = t.getRect(find.text('name')).topRight + const Offset(-1, 9);
+    final finger = await take(t, edge);
+    builds = layouts = 0;
+    for (var i = 1; i <= 60; i++) {
+      await finger.moveBy(const Offset(2, 0));
+      await t.pump(const Duration(microseconds: 16667));
+      expect(t.getRect(find.text('name')).width, 150 + 2.0 * i);
+    }
+    expect(builds, 0);
+    // A cell a row in the one column that changes, for the 20 rows in sight and those kept ready round them.
+    expect(layouts / 60, inInclusiveRange(20, 50));
+    expect(told, isEmpty);
+    await finger.up();
+    expect(told.single.widths, {
+      'name': 270,
+      'date': 150,
+      'size': 150,
+      'kind': 150,
+    });
+    await t.pump();
+    expect(t.getRect(find.text('name')).width, 270);
+  });
+
+  testWidgets('sideways the headings go with the rows, and nothing is built', (
+    t,
+  ) async {
+    layout = const RawTableLayout(
+      widths: {'name': 400, 'date': 200, 'size': 200, 'kind': 200},
+      room: 600,
+    );
+    await show(t);
+    expect(sideways.position.maxScrollExtent, 400);
+    builds = layouts = 0;
+    sideways.jumpTo(250);
+    await t.pump();
+    expect(column(t, 'date').left, 150);
+    expect((builds, layouts), (0, 0));
+    // The rows scroll down as ever, under headings that stay.
+    await t.dragFrom(const Offset(300, 200), const Offset(0, -300));
+    await t.pumpAndSettle();
+    expect(down.offset, greaterThan(200));
+    expect(sideways.offset, 250);
+    expect(t.getRect(find.text('date')).left, 150);
+    expect(t.getRect(find.text('date')).top, 3);
+  });
+
+  testWidgets('the others keep their widths and move along', (t) async {
+    await show(t);
+    final finger = await take(t, const Offset(301, 9));
+    await finger.moveBy(const Offset(-50, 0));
+    await finger.moveBy(const Offset(-20, 0));
+    await finger.up();
+    await t.pump();
+    expect(widths(t).values, [150, 80, 150, 150]);
+    expect(column(t, 'size').left, 230);
+    expect(sideways.position.maxScrollExtent, 0);
+  });
+
+  testWidgets('at a limit the edge waits for the pointer', (t) async {
+    const columns = [
+      RawTableColumn(id: 'name', minWidth: 100, maxWidth: 180),
+      RawTableColumn(id: 'date'),
+    ];
+    await show(t, columns: columns, width: 300);
+    double name() => column(t, 'name').width;
+    MouseCursor? cursor() =>
+        RendererBinding.instance.mouseTracker.debugDeviceActiveCursor(1);
+    final mouse = await t.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: const Offset(149, 9));
+    addTearDown(mouse.removePointer);
+    await t.pump();
+    expect(cursor(), SystemMouseCursors.resizeColumn);
+    await mouse.down(const Offset(149, 9));
+    for (final (by, width, look) in [
+      (-90.0, 100.0, SystemMouseCursors.resizeRight),
+      (30.0, 100.0, SystemMouseCursors.resizeRight),
+      (30.0, 120.0, SystemMouseCursors.resizeColumn),
+      (90.0, 180.0, SystemMouseCursors.resizeLeft),
+    ]) {
+      await mouse.moveBy(Offset(by, 0));
+      await t.pump();
+      expect(name(), width);
+      expect(cursor(), look);
+    }
+    await mouse.up();
+  });
+
+  testWidgets('right to left the edges are at the left', (t) async {
+    await show(t, way: TextDirection.rtl);
+    expect(column(t, 'name'), const Rect.fromLTWH(450, 23, 150, 14));
+    final finger = await take(t, const Offset(451, 9));
+    await finger.moveBy(const Offset(-200, 0));
+    await finger.up();
+    await t.pump();
+    expect(column(t, 'name'), const Rect.fromLTWH(250, 23, 350, 14));
+    expect(sideways.position.maxScrollExtent, 200);
+    sideways.jumpTo(200);
+    await t.pump();
+    expect(column(t, 'kind').left, 0);
+  });
+
+  testWidgets('a double click makes a column as wide as its widest cell', (
+    t,
+  ) async {
+    await show(t);
+    down.jumpTo(19000);
+    await t.pump();
+    final wide = t
+        .renderObject<RenderBox>(find.text('size 960'))
+        .getMaxIntrinsicWidth(double.infinity);
+    final at = t.getRect(find.text('size')).topRight + const Offset(-1, 9);
+    await t.tapAt(at, kind: PointerDeviceKind.mouse);
+    await t.pump(const Duration(milliseconds: 80));
+    await t.tapAt(at, kind: PointerDeviceKind.mouse);
+    await t.pump();
+    expect(told.single.widths['size'], wide);
+    expect(t.getRect(find.text('size')).width, wide);
+  });
+
+  testWidgets(
+    'columns that filled the table fill a wider and a narrower one, others stay',
+    (t) async {
+      layout = const RawTableLayout(
+        widths: {'name': 300, 'date': 100, 'size': 100, 'kind': 100},
+        room: 600,
+      );
+      await show(t);
+      expect(widths(t).values, [300, 100, 100, 100]);
+      await show(t, width: 800);
+      expect(widths(t).values, [350, 150, 150, 150]);
+      await show(t, width: 340);
+      // None gets narrower than its least width.
+      expect(widths(t).values, [220, 40, 40, 40]);
+      layout = const RawTableLayout(
+        widths: {'name': 200, 'date': 100, 'size': 100, 'kind': 100},
+        room: 600,
+      );
+      await show(t, width: 800);
+      expect(widths(t).values, [200, 100, 100, 100]);
+    },
+  );
+
+  testWidgets('Escape puts a held edge back, and the app hears nothing', (
+    t,
+  ) async {
+    await show(t);
+    final finger = await take(t, const Offset(149, 9));
+    await finger.moveBy(const Offset(60, 0));
+    await t.pump();
+    expect(column(t, 'name').width, 210);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(column(t, 'name').width, 150);
+    // The pointer that held it is still down.
+    await finger.moveBy(const Offset(60, 0));
+    await finger.up();
+    await t.pump();
+    expect(column(t, 'name').width, 150);
+    expect(told, isEmpty);
+  });
+
+  testWidgets('a layout the app sets waits while an edge is held', (t) async {
+    await show(t);
+    final finger = await take(t, const Offset(149, 9));
+    await finger.moveBy(const Offset(60, 0));
+    layout = const RawTableLayout(
+      order: ['size', 'name'],
+      widths: {'name': 90, 'date': 90, 'size': 90, 'kind': 90},
+    );
+    await show(t);
+    expect(widths(t).values, [210, 150, 150, 150]);
+    await finger.moveBy(const Offset(10, 0));
+    await t.pump();
+    expect(column(t, 'name'), const Rect.fromLTWH(0, 23, 220, 14));
+    await finger.up();
+    await t.pump();
+    expect(widths(t).values, [220, 150, 150, 150]);
+    expect(told.single.order, ['name', 'date', 'size', 'kind']);
+    // Put back by Escape, the edge gives way to the app's.
+    final other = await take(t, const Offset(219, 9));
+    await other.moveBy(const Offset(60, 0));
+    layout = const RawTableLayout(widths: {'name': 90, 'date': 90});
+    await show(t);
+    expect(column(t, 'name').width, 280);
+    await t.sendKeyEvent(LogicalKeyboardKey.escape);
+    await t.pump();
+    expect(column(t, 'name').width, 90);
+    await other.up();
+  });
+
+  testWidgets('held past the side of the table an edge scrolls it along', (
+    t,
+  ) async {
+    layout = const RawTableLayout(
+      widths: {'name': 150, 'date': 150, 'size': 150, 'kind': 140},
+    );
+    await show(t);
+    final finger = await take(t, const Offset(589, 9));
+    await finger.moveTo(const Offset(610, 9));
+    for (var i = 0; i < 61; i++) {
+      await t.pump(const Duration(microseconds: 16667));
+    }
+    // The first frame begins it.
+    expect(sideways.offset, moreOrLessEquals(160, epsilon: 5));
+    expect(
+      t.getRect(find.text('kind')).right,
+      moreOrLessEquals(611, epsilon: 3),
+    );
+    // Back in the table it stops there.
+    await finger.moveTo(const Offset(580, 9));
+    await t.pump();
+    final at = sideways.offset;
+    await t.pump(const Duration(seconds: 1));
+    expect(sideways.offset, at);
+    await finger.up();
+    await t.pump();
+    expect(told.single.widths['kind'], moreOrLessEquals(290, epsilon: 5));
+  });
+
+  testWidgets('an app that keeps nothing gets the widths it gave', (t) async {
+    await show(t, takes: false);
+    final finger = await take(t, const Offset(149, 9));
+    await finger.moveBy(const Offset(60, 0));
+    await t.pump();
+    expect(column(t, 'name').width, 210);
+    await finger.up();
+    await t.pump();
+    expect(told, hasLength(1));
+    expect(column(t, 'name').width, 150);
+    // Without anyone to tell, an edge can't be taken.
+    await show(t, changes: false);
+    final other = await take(t, const Offset(149, 9));
+    await other.moveBy(const Offset(60, 0));
+    await t.pump();
+    expect(column(t, 'name').width, 150);
+    await other.up();
+  });
+
+  testWidgets('an order shows, to a screen reader too', (t) async {
+    final semantics = t.ensureSemantics();
+    layout = const RawTableLayout(order: ['gone', 'kind', 'name', 'size']);
+    await show(t, rows: 1);
+    // One the layout doesn't know stands after the one the app gives before it.
+    final shown = ['kind', 'name', 'date', 'size'];
+    expect([for (final id in shown) column(t, id).left], [0, 150, 300, 450]);
+    expect(
+      t.getSemantics(find.text('kind 0')).label,
+      [for (final id in shown) '$id 0'].join('\n'),
+    );
+    semantics.dispose();
+  });
+
+  test(
+    'a layout is read as it was written, and what is unknown is passed over',
+    () {
+      const all = RawTableLayout(
+        order: ['size', 'name'],
+        widths: {'name': 210.5, 'size': 80},
+        room: 600,
+      );
+      expect(RawTableLayout.fromJson(all.toJson()), all);
+      expect(RawTableLayout.fromJson(const {}), const RawTableLayout());
+      expect(
+        RawTableLayout.fromJson(const {
+          'order': ['size', 3, 'name'],
+          'widths': {'name': 210.5, 'size': 80, 'date': 'wide', 'kind': -4},
+          'room': 600,
+          'hidden': ['date'],
+        }),
+        all,
+      );
+    },
+  );
+}
