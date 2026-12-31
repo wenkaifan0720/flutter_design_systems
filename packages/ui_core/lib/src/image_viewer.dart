@@ -278,10 +278,6 @@ class _RawThumbnailState extends State<RawThumbnail> {
         autofocus: widget.autofocus,
         enabled: widget.onPressed != null,
         onPressed: widget.onPressed,
-        // Space held on as it closes the viewer does not open it again.
-        onKeyEvent: (_, event) => event is KeyRepeatEvent
-            ? KeyEventResult.handled
-            : KeyEventResult.ignored,
         semanticLabel:
             widget.semanticLabel ??
             image.semanticLabel ??

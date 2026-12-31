@@ -894,7 +894,7 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
       final day = _dayAt(cursor);
-      if (_isOpen(day)) _change(day);
+      if (event is KeyDownEvent && _isOpen(day)) _change(day);
       return KeyEventResult.handled;
     }
     return KeyEventResult.ignored;

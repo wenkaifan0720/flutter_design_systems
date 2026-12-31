@@ -1,6 +1,7 @@
 // Letters typed in a menu, the keys of a slider and of lists, and what a screen reader can do with a row.
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/list_keys.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -105,5 +106,35 @@ void main() {
         onTap: () {},
       ),
     ),
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => GlassButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => GlassCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => GlassSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => GlassListRow(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => GlassNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
+      'stepper': (act) => GlassStepper(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
+    },
   );
 }

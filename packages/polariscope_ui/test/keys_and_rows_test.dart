@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:polariscope_ui/polariscope_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -61,6 +62,33 @@ void main() {
     bars: {
       'a bar': (value, label) =>
           PolariscopeProgressBar(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          PolariscopeButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => PolariscopeCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => PolariscopeSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          PolariscopeListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => PolariscopeNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

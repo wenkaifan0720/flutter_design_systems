@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 - Enter in a `HyperCombobox` or a `HyperTagInput` chooses an option and leaves the focus in the field, so that you can
   type the next one. The field lost the focus and the keyboard.
 

@@ -7,9 +7,16 @@
   `expandAll` and `collapseAll` of `RawTreeController` take `under` for one node.
 - `transitionBuilder` on `showRawCommandPalette` opens and closes the palette with a movement of your own instead of a
   fade.
+- `RawPressAction` is the action for a control that you build with a `FocusableActionDetector` of your own: Space or
+  Enter presses it once, however long the key is held.
+- `RawStepButtons` round the plus and the minus of a stepper lets them go on while the key is held.
 
 ### Fixed
 
+- Space or Enter held down presses a `RawButton` once, as in an app on a Mac. It pressed it again with each repeat of
+  the key, so that a form could be sent ten times. The same goes for a day of a `RawCalendarDatePicker`, a node of a
+  `RawTree`, a row of a `RawDataTable` and Enter in a `RawDateField`. A key that is still down as a dialog opens doesn't
+  press the dialog's button either. The arrow keys go on while they are held, as before.
 - In a browser two fingers on a trackpad open the row of a `RawSwipeActions`, as they do in an app. The row stayed shut, and the browser could go
   back a page. `onSwipingChanged` tells when a finger, or two on a trackpad, start to move the row and when they let go.
 - On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was

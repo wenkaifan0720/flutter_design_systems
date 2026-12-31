@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 - A button, a switch, a row of a list and everything else that changes its colour goes straight from the one to the
   other. Between a transparent grey and a colour it turned dark grey for a moment. The icon of a button changes with its
   text; it had the new colour at once, and white on white it couldn't be seen.

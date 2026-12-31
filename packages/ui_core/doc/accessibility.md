@@ -4,6 +4,8 @@ Controls expose their label, value, role and available actions to assistive tech
 
 A part shows its focus as a browser's `:focus-visible` decides: after a key, not after a press or a click, until the next key. A design system's own pressable on a bare `FocusableActionDetector` shows it the same way through `RawFocusShown`, given the detector's `onFocusChange`; Flutter's highlight mode alone, which a mouse leaves traditional, keeps a ring on a row a click focused, and the detector's `onShowFocusHighlight` never comes on a touch platform once a mouse has connected before any input (Flutter reads the mode as the detector is built).
 
+Such a pressable of your own takes a `RawPressAction` for its `ActivateIntent` and `ButtonActivateIntent`: Space or Enter presses it once, however long the key is held. Round the plus and the minus of a stepper put `RawStepButtons`, so that they go on while the key is held.
+
 Put a `FocusTraversalGroup` with a `RawReadingOrderTraversalPolicy` round the app's pages, under the app's own `builder`, so that an app with a policy of its own keeps it. Tab then goes through a page to its end before it goes to the footer; with Flutter's own policy it goes to the footer before the fields that are scrolled away. Tab also scrolls to the control it goes to, as on a web page. For another policy, `rawFocusInView` as its `requestFocusCallback` does that: Flutter's own scrolls only in the direction of the key, so after a turn of the wheel the focus can be on a control above the view. A part with a group of its own hands on the callback of the group round it, as ui_core's do.
 
 ## Tap targets, density and spacing

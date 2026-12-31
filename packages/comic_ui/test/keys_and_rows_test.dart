@@ -1,5 +1,7 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:comic_ui/comic_ui.dart';
+import 'package:flutter/services.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -66,5 +68,28 @@ void main() {
       'a ring': (value, label) =>
           ComicCircularProgressIndicator(value: value, semanticLabel: label),
     },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => ComicButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => ComicCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => ComicSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => ComicListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) =>
+          ComicNumberField(value: 2, onChanged: (_) => act()),
+    },
+    keys: const {'number field': LogicalKeyboardKey.space},
   );
 }

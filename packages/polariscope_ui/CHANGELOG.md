@@ -1,5 +1,9 @@
 ## 5.11.0
 
+### Fixed
+
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times.
 ### Added
 
 - `PolariscopeTextField.onEditingComplete`, as in Flutter's `TextField`: with it the field keeps the focus after Enter.

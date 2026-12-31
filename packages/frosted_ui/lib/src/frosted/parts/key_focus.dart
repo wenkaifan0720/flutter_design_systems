@@ -70,6 +70,12 @@ class FrostedKeyFocus extends StatefulWidget {
 }
 
 class _FrostedKeyFocusState extends State<FrostedKeyFocus> {
+  static final _presses = {
+    LogicalKeyboardKey.enter,
+    LogicalKeyboardKey.numpadEnter,
+    LogicalKeyboardKey.space,
+  };
+
   bool _hovered = false;
   late final RawFocusShown _focus;
 
@@ -104,7 +110,10 @@ class _FrostedKeyFocusState extends State<FrostedKeyFocus> {
         }
         final action = widget.keys[event.logicalKey];
         if (!widget.enabled || action == null) return KeyEventResult.ignored;
-        action();
+        // Held down, Enter and Space press once. An arrow goes on.
+        if (event is KeyDownEvent || !_presses.contains(event.logicalKey)) {
+          action();
+        }
         return KeyEventResult.handled;
       },
       // The frost clears while the keyboard holds it, a little under a

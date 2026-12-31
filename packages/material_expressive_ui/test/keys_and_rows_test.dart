@@ -1,5 +1,7 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:flutter/services.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -83,5 +85,34 @@ void main() {
       'a shape': (value, label) =>
           ExpressiveLoadingIndicator(progress: value, semanticLabel: label),
     },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          ExpressiveFilledButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => ExpressiveCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => ExpressiveSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          ExpressiveListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => ExpressiveNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
+      ),
+    },
+    // Its plus and minus are buttons.
+    keys: const {'number field': LogicalKeyboardKey.space},
   );
 }

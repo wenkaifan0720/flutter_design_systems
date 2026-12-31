@@ -30,6 +30,7 @@ sizes for a finger and for a mouse.
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
 | `list_keys.dart` | `testListKeys` | In a list or sidebar with a selection a click gives it the keyboard, Up and Down select, a letter goes to a row, and Tab leaves it. |
+| `held_keys.dart` | `testHeldKeys` | A button, a checkbox, a switch or a row acts once however long Space or Enter is held. A stepper, a number field, a slider and a button that repeats on purpose go on. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `slider_keys.dart` | `testSliderEscape` | Escape takes back the drag of a slider: its value is again what it was, `onChangeEnd` hears it once, and the pointer moves nothing more. |
 | `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. A button with a bar in it stays a button. |

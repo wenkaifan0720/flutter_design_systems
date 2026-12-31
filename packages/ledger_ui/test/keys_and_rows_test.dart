@@ -1,5 +1,7 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:flutter/services.dart';
 import 'package:ledger_ui/ledger_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -64,5 +66,29 @@ void main() {
       'a ring': (value, label) =>
           LedgerProgressRing(value: value, label: Text(label), showValue: true),
     },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => LedgerButton(const Text('Send'), onPressed: act),
+      'checkbox': (act) => LedgerCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => LedgerSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => LedgerRow(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'stepper': (act) =>
+          LedgerStepper(value: 2, onChanged: (_) => act(), labelText: 'Guests'),
+    },
+    // Its plus and minus are buttons.
+    keys: const {'stepper': LogicalKeyboardKey.space},
   );
 }

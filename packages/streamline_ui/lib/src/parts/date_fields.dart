@@ -653,8 +653,13 @@ class _TimeDrums extends StatelessWidget {
 Widget _commits(VoidCallback? commit, Widget child) => CallbackShortcuts(
   bindings: {
     if (commit != null) ...{
-      const SingleActivator(LogicalKeyboardKey.enter): commit,
-      const SingleActivator(LogicalKeyboardKey.numpadEnter): commit,
+      // Not as it repeats: Enter may still be down from opening the wheels.
+      const SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
+          commit,
+      const SingleActivator(
+        LogicalKeyboardKey.numpadEnter,
+        includeRepeats: false,
+      ): commit,
     },
   },
   child: child,

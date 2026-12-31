@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:lacquer_ui/lacquer_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -67,6 +68,32 @@ void main() {
           LacquerProgressBar(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           LacquerSpinner(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          LacquerButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => LacquerCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => LacquerSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => LacquerListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => LacquerNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

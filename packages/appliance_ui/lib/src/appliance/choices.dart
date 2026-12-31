@@ -2283,45 +2283,47 @@ class ApplianceStepper extends StatelessWidget {
       heightFactor: 1,
       child: SizedBox(
         height: h,
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            stepKey(false, _name(words, decreaseLabel, up: false)),
-            const SizedBox(width: ApplianceSpacing.small),
-            // The window's node: its name and its number, once.
-            Semantics(
-              container: true,
-              label: semanticLabel,
-              value: shown(value),
-              validationResult: wrong
-                  ? SemanticsValidationResult.invalid
-                  : SemanticsValidationResult.none,
-              excludeSemantics: true,
-              child: SizedBox(
-                width: windowWidth,
-                height: h,
-                child: ApplianceSurface(
-                  decoration: window,
-                  child: applianceWindowFigures(
-                    theme,
-                    Center(
-                      child: RawCapCenter(
-                        capHeightFactor: theme.capHeightFactor,
-                        child: Text(
-                          shown(value),
-                          maxLines: 1,
-                          softWrap: false,
-                          style: figure,
+        child: RawStepButtons(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              stepKey(false, _name(words, decreaseLabel, up: false)),
+              const SizedBox(width: ApplianceSpacing.small),
+              // The window's node: its name and its number, once.
+              Semantics(
+                container: true,
+                label: semanticLabel,
+                value: shown(value),
+                validationResult: wrong
+                    ? SemanticsValidationResult.invalid
+                    : SemanticsValidationResult.none,
+                excludeSemantics: true,
+                child: SizedBox(
+                  width: windowWidth,
+                  height: h,
+                  child: ApplianceSurface(
+                    decoration: window,
+                    child: applianceWindowFigures(
+                      theme,
+                      Center(
+                        child: RawCapCenter(
+                          capHeightFactor: theme.capHeightFactor,
+                          child: Text(
+                            shown(value),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: figure,
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: ApplianceSpacing.small),
-            stepKey(true, _name(words, increaseLabel, up: true)),
-          ],
+              const SizedBox(width: ApplianceSpacing.small),
+              stepKey(true, _name(words, increaseLabel, up: true)),
+            ],
+          ),
         ),
       ),
     );
