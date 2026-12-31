@@ -1,5 +1,11 @@
 ## 1.5.0
 
+### Fixed
+
+- A button, a switch, a row of a list and everything else that changes its colour goes straight from the one to the
+  other. Between a transparent grey and a colour it turned dark grey for a moment. The icon of a button changes with its
+  text; it had the new colour at once, and white on white it couldn't be seen.
+
 ## 1.4.0
 
 ### Added
