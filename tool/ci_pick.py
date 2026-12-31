@@ -643,6 +643,18 @@ class Untested:
         return {file.split('/')[1] for file in files if file.startswith('packages/')}
 
 
+def pushed(pick, before):
+    """Picks what the files changed since the commit [before] concern and no run has passed with the code it has at HEAD."""
+    files = changed_since(before)
+    pick.everything() if files is None else pick.changed(files)
+    left = untested(pick.repository, pick.packages | pick.published, short=True)
+    pick.packages &= left
+    pick.published &= left
+    pick.analysis = pick.analysis and 'ui_core' in pick.packages
+    if (pick.site or pick.systems) and site_tested(pick.repository):
+        pick.site, pick.systems = False, set()
+
+
 def main():
     pick = Pick(Repository())
     event, only = os.environ.get('GITHUB_EVENT_NAME'), os.environ.get('ONLY', 'all')
@@ -667,11 +679,7 @@ def main():
     elif event == 'pull_request':
         pick.changed(git('diff', '--name-only', f"origin/{os.environ['BASE']}...HEAD").splitlines())
     else:
-        files = changed_since(os.environ.get('BEFORE'))
-        pick.everything() if files is None else pick.changed(files)
-        pick.packages = untested(pick.repository, pick.packages, short=True)
-        pick.analysis = pick.analysis and 'ui_core' in pick.packages
-        pick.site = pick.site and not site_tested(pick.repository)
+        pushed(pick, os.environ.get('BEFORE'))
 
     jobs = pick.jobs()
     lines = [f"Packages: {', '.join(job['label'] for job in jobs['packages']) or 'none'}",
