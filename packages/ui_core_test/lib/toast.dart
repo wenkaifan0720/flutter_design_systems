@@ -20,6 +20,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that a toast with a short message is narrower than one with a long
 /// message, and that a long message wraps, on a phone and on a computer.
 ///
@@ -50,9 +52,7 @@ void testToast({
         await tester.pumpWidget(app(const SizedBox.expand(key: _page)));
         await tester.pump();
         showWithoutAction(tester.element(find.byKey(_page)), _short);
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pump(const Duration(seconds: 1));
+        await restOf(tester);
         expect(tester.takeException(), isNull);
         final (:before, :after) = _room(tester, _short);
         expect(
@@ -78,9 +78,7 @@ void testToast({
         await tester.pumpWidget(app(const SizedBox.expand(key: _page)));
         await tester.pump();
         show(tester.element(find.byKey(_page)), message, 'Undo');
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
-        await tester.pump(const Duration(seconds: 1));
+        await restOf(tester);
         expect(tester.takeException(), isNull);
         final reach = _reach(tester, message);
         expect(reach.left, greaterThanOrEqualTo(0));
