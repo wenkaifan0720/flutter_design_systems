@@ -1,3 +1,10 @@
+## 5.13.0
+
+### Fixed
+
+- A dialog, a toast, and a sheet in the middle of a wide window, are gone as soon as their movement ends. They stood
+  there for up to a sixth of a second longer.
+
 ## 5.12.0
 
 ### Added
