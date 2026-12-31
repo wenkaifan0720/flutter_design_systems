@@ -19,6 +19,7 @@
 - **A toast that came out of a button fades as it goes.** When its time was up it was gone from one frame to the next. One that is told to go
   while it still comes out of its button goes back into it.
 - **A button keeps the keyboard's focus, and a press on it goes on, as its `GlassBadge` comes and goes.** The button was built anew.
+- **A segmented control chooses the segment the press is let go on.** Pressed on one and dragged to another, it chose none.
 
 ## 1.1.0
 
