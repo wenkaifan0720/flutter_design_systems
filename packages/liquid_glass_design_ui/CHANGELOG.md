@@ -51,9 +51,6 @@
   the screen, and a finger that a browser takes for a way back of its own leaves the page where it was.
 - **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
   It stood still unless it was given `AlwaysScrollableScrollPhysics`.
-- **New: `GlassDraggable`**, Flutter's `Draggable` with an iPhone's hold, look and way back: held for half a second it comes off the page, let go
-  where nothing takes it, it goes back to its place. In a `GlassContextMenu` the hold opens the menu, and as the finger goes on, the menu
-  closes and the thing goes along. A mouse carries it off at once.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
 - **A screen reader finds a row, a card or a button in a `GlassContextMenu` as one thing**, with the menu's rows as its actions. It found the row
   without a menu, and beside it something without a name that had one.
