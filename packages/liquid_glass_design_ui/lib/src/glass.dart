@@ -24,6 +24,7 @@ import 'programs.dart';
 import 'run.dart';
 import 'sizes.dart' show GlassSizes;
 import 'slab.dart';
+import 'soft.dart';
 import 'source.dart' show GlassSourceBox;
 import 'style.dart';
 import 'tone.dart';
@@ -1627,77 +1628,11 @@ class GlassLayer extends PaneLayer {
     addChildrenToScene(builder);
     GlassToneLayer.hidden = false;
     if (lit) builder.pop();
-    if (apart && withToned) _addToned(this, builder);
+    if (apart && withToned) _addToned(this, this, builder);
   }
 
   /// Adds only the toned words and fills on the glass, each in what moves and clips it there; see [addContent].
-  void addToned(ui.SceneBuilder builder) => _addToned(this, builder);
-
-  // The toned words in [layer], each in what moves and clips it there, the rest left out.
-  void _addToned(ContainerLayer layer, ui.SceneBuilder builder) {
-    for (
-      var child = layer.firstChild;
-      child != null;
-      child = child.nextSibling
-    ) {
-      if (child is GlassToneLayer) {
-        child.addToScene(builder);
-      } else if (child is ContainerLayer && _holdsToned(child)) {
-        final ui.EngineLayer? begun = switch (child) {
-          TransformLayer(:final transform?, :final offset) =>
-            builder.pushTransform(
-              (Matrix4.translationValues(
-                offset.dx,
-                offset.dy,
-                0,
-              )..multiply(transform)).storage,
-            ),
-          // One that is whole is left out, as Flutter does: in a browser it would still part the words from the glass.
-          OpacityLayer(:final alpha?, :final offset) when alpha < 255 =>
-            builder.pushOpacity(alpha, offset: offset),
-          OffsetLayer(:final offset) || LeaderLayer(:final offset) =>
-            builder.pushOffset(offset.dx, offset.dy),
-          ClipRectLayer(:final clipRect?, :final clipBehavior) =>
-            builder.pushClipRect(clipRect, clipBehavior: clipBehavior),
-          ClipRRectLayer(:final clipRRect?, :final clipBehavior) =>
-            builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior),
-          ClipRSuperellipseLayer(
-            :final clipRSuperellipse?,
-            :final clipBehavior,
-          ) =>
-            builder.pushClipRSuperellipse(
-              clipRSuperellipse,
-              clipBehavior: clipBehavior,
-            ),
-          ClipPathLayer(:final clipPath?, :final clipBehavior) =>
-            builder.pushClipPath(clipPath, clipBehavior: clipBehavior),
-          FollowerLayer() when child.getLastTransform() != null =>
-            builder.pushTransform(child.getLastTransform()!.storage),
-          _ => null,
-        };
-        if (begun != null) forOneFrame(builder, begun);
-        _addToned(child, builder);
-        if (begun != null) builder.pop();
-      }
-    }
-  }
-
-  static bool _holdsToned(ContainerLayer layer) {
-    if (layer is OwnWordsLayer && layer.draws) return false;
-    for (
-      var child = layer.firstChild;
-      child != null;
-      child = child.nextSibling
-    ) {
-      if (child is GlassToneLayer ||
-          child is ContainerLayer &&
-              child is! GlassLayer &&
-              _holdsToned(child)) {
-        return true;
-      }
-    }
-    return false;
-  }
+  void addToned(ui.SceneBuilder builder) => _addToned(this, this, builder);
 
   // The group looks for its glass anew for every frame.
   @override
@@ -1710,5 +1645,102 @@ class GlassLayer extends PaneLayer {
   void dispose() {
     _slab.dispose();
     super.dispose();
+  }
+}
+
+// The toned words in [layer], each in what moves and clips it there, the rest left out.
+void _addToned(OneFrame of, ContainerLayer layer, ui.SceneBuilder builder) {
+  for (var child = layer.firstChild; child != null; child = child.nextSibling) {
+    if (child is GlassToneLayer) {
+      child.addToScene(builder);
+    } else if (child is ContainerLayer && _holdsToned(child)) {
+      final ui.EngineLayer? begun = switch (child) {
+        TransformLayer(:final transform?, :final offset) =>
+          builder.pushTransform(
+            (Matrix4.translationValues(
+              offset.dx,
+              offset.dy,
+              0,
+            )..multiply(transform)).storage,
+          ),
+        // One that is whole is left out, as Flutter does: in a browser it would still part the words from the glass.
+        OpacityLayer(:final alpha?, :final offset) when alpha < 255 =>
+          builder.pushOpacity(alpha, offset: offset),
+        OffsetLayer(:final offset) ||
+        LeaderLayer(:final offset) => builder.pushOffset(offset.dx, offset.dy),
+        ClipRectLayer(:final clipRect?, :final clipBehavior) =>
+          builder.pushClipRect(clipRect, clipBehavior: clipBehavior),
+        ClipRRectLayer(:final clipRRect?, :final clipBehavior) =>
+          builder.pushClipRRect(clipRRect, clipBehavior: clipBehavior),
+        ClipRSuperellipseLayer(
+          :final clipRSuperellipse?,
+          :final clipBehavior,
+        ) =>
+          builder.pushClipRSuperellipse(
+            clipRSuperellipse,
+            clipBehavior: clipBehavior,
+          ),
+        ClipPathLayer(:final clipPath?, :final clipBehavior) =>
+          builder.pushClipPath(clipPath, clipBehavior: clipBehavior),
+        FollowerLayer() when child.getLastTransform() != null =>
+          builder.pushTransform(child.getLastTransform()!.storage),
+        _ => null,
+      };
+      if (begun != null) of.forOneFrame(builder, begun);
+      if (child is BlurredWordsLayer) {
+        child._addTonedIn(of, builder);
+      } else {
+        _addToned(of, child, builder);
+      }
+      if (begun != null) builder.pop();
+    }
+  }
+}
+
+bool _holdsToned(ContainerLayer layer) {
+  if (layer is OwnWordsLayer && layer.draws) return false;
+  for (var child = layer.firstChild; child != null; child = child.nextSibling) {
+    if (child is GlassToneLayer ||
+        child is ContainerLayer && child is! GlassLayer && _holdsToned(child)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/// What lies on glass and changes there: blurred and faded in a layer of its own. Toned words and fills in it stay on the glass, which they are
+/// a step from, and only fade, as they do where the glass itself changes.
+class BlurredWordsLayer extends ContainerLayer with OneFrame {
+  /// How clear it is, 0 to 1, and how blurred, in points.
+  double clear = 1, blur = 0;
+
+  @override
+  bool get alwaysNeedsAddToScene => true;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) {
+    final hidden = GlassToneLayer.hidden, apart = ColourOnGlass.apart;
+    final blurs = blur > .05;
+    forOneFrame(builder, builder.pushOpacity((255 * clear).round()));
+    if (blurs) forOneFrame(builder, builder.pushImageFilter(Soft.filter(blur)));
+    GlassToneLayer.hidden = true;
+    // Apart from the glass: coloured words show as on plain glass.
+    ColourOnGlass.apart = true;
+    addChildrenToScene(builder);
+    ColourOnGlass.apart = apart;
+    GlassToneLayer.hidden = hidden;
+    if (blurs) builder.pop();
+    builder.pop();
+    // Left out by the glass, it adds them itself.
+    if (!hidden && _holdsToned(this)) _addTonedIn(this, builder);
+  }
+
+  void _addTonedIn(OneFrame of, ui.SceneBuilder builder) {
+    final strength = GlassToneLayer.strength, way = GlassToneLayer.way;
+    GlassToneLayer.strength *= clear;
+    GlassToneLayer.way *= clear;
+    _addToned(of, this, builder);
+    GlassToneLayer.strength = strength;
+    GlassToneLayer.way = way;
   }
 }

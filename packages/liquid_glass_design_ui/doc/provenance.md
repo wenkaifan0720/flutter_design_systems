@@ -616,6 +616,7 @@ iPad, as on an iPhone, nothing marks a part before a press.
 | `GlassSwap._fade` | parts_swap, parts_swap_mac: the word beside "Copy" as it turns into "Copied" goes over on a spring of 158 (macOS) and 179 (iOS) |
 | `_Together` | parts_swap: the letters "Copy" and "Copied" share stay as dark as they are while the words cross |
 | `GlassSwap._replace` | parts_swap (play to pause: handed over after 205 ms, at rest after 430), parts_swap_mac |
+| `GlassSwap._frame`, `GlassSwap._whole`, `_Way.value` | app_a, app_a_int, morph_A at 22:45: one glass that turns into another in its place |
 
 ### tab_bar.dart
 
@@ -771,6 +772,8 @@ part Apple doesn't make, from our own sketches.
 | parts_meter.dart | how the others stand back while one is picked | Our design: an iPhone's bar doesn't answer |  |
 | sound_bars.dart | `_each`, `_wide` | Our design: Voice Memos isn't in a simulator |  |
 | swap.dart | `_fade`, `_replace` | Apple's: a critically damped spring of 158 on macOS and 179 on iOS, 170 here for both; a symbol .43 s on iOS and .45 on macOS | parts_swap, parts_swap_mac |
+| swap.dart | `_frame`; `_Way.value`: 11 points, the wait of .1 s, rates 26.3 and 31.6 | Apple's: as `GlassPresence._turn` and `_Piece.soft` have them. The frame goes over on a spring of 12.566 damped by .7, what was on the glass is blurred away by 150 ms, and what comes sets off after 100 ms and is clear by 280; between them there is nothing on it for a frame or two | app_a.mov, app_a_int.mov, morph_A |
+| swap.dart | `_whole` .42 s | Ours: by then both are done | |
 | work_mark.dart | the signs, `line` | Apple's: the check, the question mark, the exclamation mark and the pause as large in their disc, and as thick, as those of SF Symbols at 24 points; the ring as thick as theirs. The turning arc, and the way from one state to the next, are our design | parts_marks |
 | change.dart | `duration` | Apple's: light and dark change over in .49 s on iOS 27.2 | screen recordings, simulator, 15 December 2026 |
 | style.dart | `GlassStyle.ice`: frost 2, thickness .4, rim light .75, shadow .8, milk .6, rim softness .8 | Ours, after ice: milky and matt, as rime with its air bubbles, so that nothing behind it keeps an edge; it bends less than glass, as ice's refractive index (1.31) is below glass's (about 1.5); a soft glow at its rim |  |

@@ -129,6 +129,9 @@
   `GlassMenuItem` with `checked`. It heard the names alone.
 - **A tap beside the words of a row turns a wheel to it**, as on an iPhone: in a `GlassPicker`, a `GlassDateWheel` and a wheel of times. Only the
   words took the tap.
+- **`GlassSwapStyle.blur` is for all that lies on a pane of glass**, such as a pill that says something longer: the old blurs away as the new
+  clears, and the pane goes over to the new size. With `GlassSwapStyle.fade` both could be read over each other for a moment, and the first
+  letters were cut off.
 
 ## 1.2.0
 
