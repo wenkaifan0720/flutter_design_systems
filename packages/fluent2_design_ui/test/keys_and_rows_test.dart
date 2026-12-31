@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -74,6 +75,32 @@ void main() {
     bars: {
       'a bar': (value, label) =>
           Fluent2ProgressBar(value: value, label: Text(label)),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          Fluent2Button(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => Fluent2Checkbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => Fluent2Switch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => Fluent2ListItem(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => Fluent2SpinButton(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
     },
   );
 }

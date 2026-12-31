@@ -1,5 +1,6 @@
 // The slider's keys, and what a screen reader can do with a row.
 import 'package:ant_design_ui/ant_design_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -47,6 +48,31 @@ void main() {
           AntProgress(value: value, semanticLabel: label),
       'a ring': (value, label) =>
           AntProgress.circle(value: value, semanticLabel: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => AntButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => AntCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => AntSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) => AntListItem(title: const Text('Letters'), onPressed: act),
+    },
+    again: {
+      'number field': (act) => AntInputNumber(
+        value: 2,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
+      ),
     },
   );
 }

@@ -1,5 +1,7 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:flutter/services.dart';
 import 'package:appliance_ui/appliance_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -67,5 +69,34 @@ void main() {
       'a ring': (value, label) =>
           ApplianceProgressRing(value: value, semanticLabel: label),
     },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          ApplianceButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => ApplianceCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => ApplianceSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          ApplianceListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'stepper': (act) => ApplianceStepper(
+        value: 2,
+        onChanged: (_) => act(),
+        semanticLabel: 'Guests',
+      ),
+    },
+    // Its plus and minus are buttons.
+    keys: const {'stepper': LogicalKeyboardKey.space},
   );
 }

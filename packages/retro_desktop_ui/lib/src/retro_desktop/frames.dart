@@ -1807,8 +1807,14 @@ class _RetroDesktopDeskIconState extends State<RetroDesktopDeskIcon> {
     return CallbackShortcuts(
       bindings: {
         if (widget.onOpen != null) ...{
-          const SingleActivator(LogicalKeyboardKey.enter): widget.onOpen!,
-          const SingleActivator(LogicalKeyboardKey.numpadEnter): widget.onOpen!,
+          const SingleActivator(
+            LogicalKeyboardKey.enter,
+            includeRepeats: false,
+          ): widget.onOpen!,
+          const SingleActivator(
+            LogicalKeyboardKey.numpadEnter,
+            includeRepeats: false,
+          ): widget.onOpen!,
         },
       },
       child: Listener(

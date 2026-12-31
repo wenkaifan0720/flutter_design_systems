@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -52,6 +53,32 @@ void main() {
       'a ring': (value, label) => RetroDesktopCircularProgressIndicator(
         value: value,
         semanticLabel: label,
+      ),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) => RetroDesktopButton(const Text('Send'), onPressed: act),
+      'checkbox': (act) => RetroDesktopCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => RetroDesktopSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          RetroDesktopListTile(title: const Text('Letters'), onPressed: act),
+    },
+    again: {
+      'number field': (act) => RetroDesktopNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
       ),
     },
   );

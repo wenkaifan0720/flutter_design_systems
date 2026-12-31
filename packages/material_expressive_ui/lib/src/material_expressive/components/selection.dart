@@ -988,7 +988,10 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
                       // Flutter's RadioGroup takes Space and reports only a
                       // new choice, so the checked row binds Space itself.
                       bindings: {
-                        const SingleActivator(LogicalKeyboardKey.space): ?again,
+                        const SingleActivator(
+                          LogicalKeyboardKey.space,
+                          includeRepeats: false,
+                        ): ?again,
                       },
                       child: ExpressiveRadioRow._inGroup(
                         focusTarget: target,

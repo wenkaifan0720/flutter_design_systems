@@ -3305,7 +3305,8 @@ class ComicNumberField extends StatelessWidget {
     errorText: errorText,
     enabled: onChanged != null,
     ownSize: true,
-    child: Builder(builder: _stepper),
+    // A held Space or Enter counts on.
+    child: RawStepButtons(child: Builder(builder: _stepper)),
   );
 
   Widget _stepper(BuildContext context) {

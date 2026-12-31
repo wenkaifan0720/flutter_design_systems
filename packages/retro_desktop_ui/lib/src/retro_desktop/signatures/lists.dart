@@ -710,7 +710,7 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
     if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter) {
       if (at == null || widget.onOpen == null) return KeyEventResult.ignored;
-      widget.onOpen!(at);
+      if (event is KeyDownEvent) widget.onOpen!(at);
       return KeyEventResult.handled;
     }
     final int to;

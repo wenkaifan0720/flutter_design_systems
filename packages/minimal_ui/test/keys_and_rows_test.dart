@@ -1,5 +1,7 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+import 'package:flutter/services.dart';
 import 'package:minimal_ui/minimal_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -66,5 +68,35 @@ void main() {
       'a ring': (value, label) =>
           MinimalCircularProgressIndicator(value: value, semanticLabel: label),
     },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          MinimalButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => MinimalCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => MinimalSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        label: const Text('Remind me'),
+      ),
+      'row': (act) => MinimalListTile(title: const Text('Letters'), onTap: act),
+    },
+    again: {
+      'number field': (act) => MinimalNumberField(
+        value: 2,
+        min: 1,
+        max: 9,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
+      ),
+    },
+    // Its plus and minus are buttons.
+    keys: const {'number field': LogicalKeyboardKey.space},
   );
 }

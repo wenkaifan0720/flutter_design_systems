@@ -17,6 +17,7 @@ import 'package:ui_core/ui_core.dart'
         RawPopoverPadding,
         RawPopoverPlacement,
         RawPopoverTrigger,
+        RawPressAction,
         RawSelectKeys;
 
 import 'bar.dart' show glassScreenText, inGlassBar;
@@ -2031,8 +2032,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
                 : const {},
             actions: button
                 ? {
-                    ActivateIntent: CallbackAction<ActivateIntent>(
-                      onInvoke: (_) => _ask(keys: true),
+                    ActivateIntent: RawPressAction<ActivateIntent>(
+                      () => _ask(keys: true),
                     ),
                   }
                 : const {},

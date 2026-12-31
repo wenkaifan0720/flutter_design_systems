@@ -187,12 +187,12 @@ class _CivicReorderableListState<T extends Object>
                         onSelected: (move) => move(),
                         builder: (context, menu) => Actions(
                           actions: {
-                            ActivateIntent: CallbackAction<ActivateIntent>(
-                              onInvoke: (_) => menu.toggle(),
+                            ActivateIntent: RawPressAction<ActivateIntent>(
+                              menu.toggle,
                             ),
                             ButtonActivateIntent:
-                                CallbackAction<ButtonActivateIntent>(
-                                  onInvoke: (_) => menu.toggle(),
+                                RawPressAction<ButtonActivateIntent>(
+                                  menu.toggle,
                                 ),
                           },
                           // A stop of its own for a screen reader, the focus

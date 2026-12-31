@@ -1,5 +1,8 @@
 ## 1.4.0
 
+- **Space or Return held down presses a button, a checkbox or a row once**, as on a Mac. It pressed it again with each repeat of the key, so that a
+  form could be sent ten times, and held on the button of a menu it opened the menu and chose its first row. The arrow keys go on while they are held.
+
 ## 1.3.0
 
 - In a menu and a menu bar of a Mac, the same letter typed again goes to the next item that starts with it.

@@ -1903,25 +1903,27 @@ class LedgerStepper extends StatelessWidget {
                 // rings round the sum, not at the ends of a wide column.
                 child: LedgerLayout.atMeasure(
                   context,
-                  Row(
-                    spacing: LedgerSpacing.s16,
-                    children: [
-                      ring(
-                        RawGlyph.remove,
-                        LucideIcons.minus,
-                        lowerLabel ??
-                            LedgerLocalizations.of(context).lower(labelText),
-                        canLower ? () => onChanged!(value - step) : null,
-                      ),
-                      Expanded(child: sum),
-                      ring(
-                        RawGlyph.add,
-                        LucideIcons.plus,
-                        raiseLabel ??
-                            LedgerLocalizations.of(context).raise(labelText),
-                        canRaise ? () => onChanged!(value + step) : null,
-                      ),
-                    ],
+                  RawStepButtons(
+                    child: Row(
+                      spacing: LedgerSpacing.s16,
+                      children: [
+                        ring(
+                          RawGlyph.remove,
+                          LucideIcons.minus,
+                          lowerLabel ??
+                              LedgerLocalizations.of(context).lower(labelText),
+                          canLower ? () => onChanged!(value - step) : null,
+                        ),
+                        Expanded(child: sum),
+                        ring(
+                          RawGlyph.add,
+                          LucideIcons.plus,
+                          raiseLabel ??
+                              LedgerLocalizations.of(context).raise(labelText),
+                          canRaise ? () => onChanged!(value + step) : null,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               )

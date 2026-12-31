@@ -335,7 +335,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
     );
     // At a finger the field stands in a band as tall as the floor, its
     // steppers a finger wide.
-    final banded = minimalTapStrip(context, control);
+    final banded = minimalTapStrip(context, RawStepButtons(child: control));
     final shown = live
         ? banded
         : Opacity(opacity: t.disabledOpacity, child: banded);

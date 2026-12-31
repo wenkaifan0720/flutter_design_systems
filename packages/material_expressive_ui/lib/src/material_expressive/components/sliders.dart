@@ -2578,14 +2578,14 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
   @override
   Widget build(BuildContext context) {
     final errorText = widget.errorText;
-    if (errorText == null) return _stepper(context);
+    if (errorText == null) return RawStepButtons(child: _stepper(context));
     // The field writes the message; the number inside it takes the error.
     return ExpressiveFormField(
       errorText: errorText,
       enabled: _enabled,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: Builder(builder: _stepper),
+        child: RawStepButtons(child: Builder(builder: _stepper)),
       ),
     );
   }

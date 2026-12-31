@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:frosted_ui/frosted_ui.dart';
+import 'package:ui_core_test/held_keys.dart';
 import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
@@ -78,6 +79,33 @@ void main() {
           FrostedLinearProgressIndicator(value: value, label: label),
       'a ring': (value, label) =>
           FrostedCircularProgressIndicator(value: value, label: label),
+    },
+  );
+
+  testHeldKeys(
+    app: app,
+    once: {
+      'button': (act) =>
+          FrostedButton(onPressed: act, child: const Text('Send')),
+      'checkbox': (act) => FrostedCheckbox(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'switch': (act) => FrostedSwitch(
+        value: true,
+        onChanged: (_) => act(),
+        semanticLabel: 'Remind me',
+      ),
+      'row': (act) =>
+          FrostedListTile(title: const Text('Letters'), onPressed: act),
+    },
+    again: {
+      'number field': (act) => FrostedNumberField(
+        value: 2,
+        onChanged: (_) => act(),
+        labelText: 'Guests',
+      ),
     },
   );
 }

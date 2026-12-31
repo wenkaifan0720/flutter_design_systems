@@ -1,5 +1,11 @@
 ## 5.14.0
 
+### Fixed
+
+- Space or Enter held down presses a button, a checkbox, a switch or a row once, as in an app on a Mac. It pressed it
+  again with each repeat of the key, so that a form could be sent ten times. The plus and the minus of a
+  `ComicNumberField` go on while the key is held.
+
 ## 5.13.0
 
 ### Added

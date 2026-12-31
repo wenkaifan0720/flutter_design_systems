@@ -532,7 +532,8 @@ class _DeskMenuState extends State<DeskMenu> {
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      _enter();
+      // Still down from the button that opened it, or held on, it presses nothing.
+      if (event is KeyDownEvent) _enter();
     } else if (key == LogicalKeyboardKey.escape) {
       if (_levels.length > 1) {
         setState(() => _levels = _levels.sublist(0, _levels.length - 1));
