@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart' show RawInputDecorator;
 
 import 'fields.dart' show GlassTextFieldStyle;
 import 'lists.dart' show RowEnd;
+import 'plain_rows.dart';
 import 'sizes.dart';
 import 'tones.dart';
 
@@ -64,7 +65,7 @@ class _FieldWithErrorState extends State<FieldWithError> {
         start: desk ? 8 : 7,
       ),
       GlassTextFieldStyle.plain => EdgeInsetsDirectional.only(
-        start: Sizes.of(context).inset,
+        start: PlainRows.insetOf(context),
         bottom: desk ? 8 : 15,
       ),
       _ => EdgeInsetsDirectional.only(top: 8, start: desk ? 12 : 16),

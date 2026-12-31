@@ -12,6 +12,10 @@
 - The checkmark of a `GlassCheckCircle` is as thin and small as in iOS's lists; ours was a third bolder and a quarter wider.
 - A thing in a `GlassContextMenu` that got its rows later is now carried off out of that menu, too. The hold opened the menu and took the thing
   along behind it.
+- **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
+  the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and
+  a `GlassSwipeRow` in the list follow. A chosen row is grey on a phone and in the accent on an iPad.
+- Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
 
 ## 1.4.0
 

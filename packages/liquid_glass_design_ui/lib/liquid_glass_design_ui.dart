@@ -148,6 +148,7 @@ export 'src/lists.dart'
         GlassList,
         GlassListRow,
         GlassListSection,
+        GlassListStyle,
         GlassReorderableSection,
         GlassRowAccessory,
         GlassRowRole,

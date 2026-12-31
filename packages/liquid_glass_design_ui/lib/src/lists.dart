@@ -38,6 +38,7 @@ import 'row_exit.dart';
 import 'run.dart';
 import 'sizes.dart';
 import 'squircle.dart';
+import 'plain_rows.dart';
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -384,6 +385,7 @@ class GlassList extends StatelessWidget {
   const GlassList({
     super.key,
     required this.children,
+    this.style = GlassListStyle.grouped,
     this.background = true,
     this.controller,
     this.padding,
@@ -394,7 +396,11 @@ class GlassList extends StatelessWidget {
   /// The sections.
   final List<Widget> children;
 
-  /// Whether it paints the grouped page colour under the cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
+  /// Sections on cards, or rows from one side of the page to the other. A [GlassListSection] and a [GlassReorderableSection] in it take it on;
+  /// a [GlassListSection.column] stays as it is.
+  final GlassListStyle style;
+
+  /// Whether it paints the page's colour, the grouped one under cards. On a sheet that is [GlassSheet.grouped] it never does: that has the colour
   /// itself.
   final bool background;
 
@@ -417,8 +423,9 @@ class GlassList extends StatelessWidget {
       for (final (i, child) in children.indexed)
         if (child case GlassListSection(indexLabel: final label?)) i: label,
     };
+    final plain = style == GlassListStyle.plain;
     Widget list([Color? ground]) {
-      final list = KeyboardList(
+      final Widget list = KeyboardList(
         controller: controller,
         padding: padding,
         shrinkWrap: shrinkWrap,
@@ -436,17 +443,21 @@ class GlassList extends StatelessWidget {
     }
 
     // A grouped sheet has that colour itself, and is glass short of its full height.
-    if (!background || OnSheet.groundOf(context) != null) return list();
-    return TonesChange(
-      brightness: brightness,
-      builder: (context, dark, strong) {
-        final ground = (OnSheet.of(context) ? _sheetPage : _page).at(
-          dark,
-          strong,
-        );
-        return ColoredBox(color: ground, child: list(ground));
-      },
-    );
+    final bare = !background || OnSheet.groundOf(context) != null;
+    final page = bare
+        ? list()
+        : TonesChange(
+            brightness: brightness,
+            builder: (context, dark, strong) {
+              final ground = switch ((plain, OnSheet.of(context))) {
+                (true, final sheet) => _plainGround(sheet),
+                (_, true) => _sheetPage,
+                _ => _page,
+              }.at(dark, strong);
+              return ColoredBox(color: ground, child: list(ground));
+            },
+          );
+    return plain ? PlainRows(ground: !bare, child: page) : page;
   }
 }
 
@@ -567,11 +578,14 @@ class GlassListSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final column = _onCard ? null : ColumnRows.of(context),
-        edge = column?.words ?? Sizes.of(context).inset;
+        plain = _onCard && PlainRows.of(context),
+        edge = column?.words ?? PlainRows.insetOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final ground = column == null
+        final ground = plain
+            ? _plainColor(context, dark, strong)
+            : column == null
             ? _cardColor(context, dark, strong)
             : null;
         // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
@@ -579,11 +593,13 @@ class GlassListSection extends StatelessWidget {
           child: RowGround(
             color: ground,
             child: FormRows(
-              form: _onCard,
+              form: _onCard && !plain,
               child: _Card(
                 column: column,
                 color: ground,
-                step: column == null ? _cardStep(context, dark, strong) : null,
+                step: column == null && !plain
+                    ? _cardStep(context, dark, strong)
+                    : null,
                 children: children,
               ),
             ),
@@ -598,10 +614,31 @@ class GlassListSection extends StatelessWidget {
           ),
           null => null,
         };
+        if (plain && onExpansionChanged == null) {
+          return _plainSection(
+            context,
+            margin: margin,
+            header: switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: true,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            },
+            rows: rows,
+            under: under,
+            rule: _FirstRule(edge: edge),
+          );
+        }
         return Padding(
           padding:
               margin ??
-              (column == null
+              (plain
+                  ? EdgeInsets.zero
+                  : column == null
                   ? GlassListSection.marginOf(context)
                   : EdgeInsets.symmetric(horizontal: column.inset)),
           child: Column(
@@ -620,6 +657,7 @@ class GlassListSection extends StatelessWidget {
                       }) => _Header(
                         edge: edge,
                         onCard: _onCard,
+                        plain: plain,
                         dark: dark,
                         strong: strong,
                         turn: turn,
@@ -633,7 +671,9 @@ class GlassListSection extends StatelessWidget {
                   ),
                 ),
                 // The room to what comes next stays; a footer brings its own, so it comes as that goes.
-                if (_onCard)
+                if (plain)
+                  const SizedBox(height: _plainGap)
+                else if (_onCard)
                   Eased(
                     to: under != null && expanded ? 0 : _cardGap(context),
                     seconds: Moves.of(context) == Moves.all ? .3 : 0,
@@ -663,6 +703,85 @@ class GlassListSection extends StatelessWidget {
       },
     );
   }
+}
+
+/// How a list is drawn, as SwiftUI's `listStyle`.
+enum GlassListStyle {
+  /// Sections on cards, on the grouped page colour.
+  grouped,
+
+  /// Rows from one side of the page to the other on a white ground, black in the dark, as in iOS's Mail and Contacts.
+  ///
+  /// A chosen row ([GlassListRow.selected]) is grey on a phone and in the accent on an iPad.
+  plain,
+}
+
+/// The parts of a plain list's section, one under another.
+Widget _plainSection(
+  BuildContext context, {
+  required EdgeInsetsGeometry? margin,
+  required Widget? header,
+  required Widget rows,
+  required Widget? under,
+  required Widget rule,
+}) {
+  final section = Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      header ?? rule,
+      rows,
+      ?under,
+      const SizedBox(height: _plainGap),
+    ],
+  );
+  return margin == null ? section : Padding(padding: margin, child: section);
+}
+
+// Between two sections of a plain list.
+const _plainGap = 22.0;
+
+// A plain list's page: white, black in the dark, and there on a sheet raised as that is.
+Tones _plainGround(bool sheet) => sheet
+    ? const Tones(
+        Color(0xFFFFFFFF),
+        Color(0xFF1C1C1E),
+        Color(0xFFFFFFFF),
+        Color(0xFF242426),
+      )
+    : const Tones(
+        Color(0xFFFFFFFF),
+        Color(0xFF000000),
+        Color(0xFFFFFFFF),
+        Color(0xFF000000),
+      );
+
+// The same under its rows, null where something else shows through them.
+Color? _plainColor(BuildContext context, double dark, double strong) =>
+    PlainRows.groundOf(context) &&
+        !OnGlass.of(context) &&
+        OnSheet.groundOf(context) == null
+    ? _plainGround(OnSheet.of(context)).at(dark, strong)
+    : null;
+
+// The line over a plain list's rows that have no header above them.
+class _FirstRule extends StatelessWidget {
+  const _FirstRule({required this.edge});
+
+  final double edge;
+
+  @override
+  Widget build(BuildContext context) => TonesChange(
+    brightness: null,
+    builder: (context, dark, strong) => CustomPaint(
+      size: const Size(double.infinity, 1),
+      painter: _RulePainter(
+        _Place.of(context).rules(context, dark, strong),
+        _WordsAt(edge),
+        edge,
+        Directionality.of(context),
+      ),
+    ),
+  );
 }
 
 /// A [GlassListSection] for a [CustomScrollView] that builds only the rows on the screen: the one to take from about 200 rows on, where a
@@ -701,9 +820,13 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
     required this.itemBuilder,
     this.keyOf,
     this.indexLabel,
+    this.style = GlassListStyle.grouped,
     this.margin,
     this.brightness,
   });
+
+  /// Cards, or rows from one side of the page to the other; the page's colour is yours then: white, black in the dark.
+  final GlassListStyle style;
 
   /// A short title above the rows, as a [GlassListSection]'s.
   final Widget? header;
@@ -731,6 +854,12 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (style == GlassListStyle.plain || PlainRows.of(context)) {
+      return PlainRows(
+        ground: PlainRows.groundOf(context),
+        child: Builder(builder: _buildPlain),
+      );
+    }
     final edge = Sizes.of(context).inset;
     return TonesChange(
       brightness: brightness,
@@ -763,6 +892,51 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildPlain(BuildContext context) {
+    final edge = PlainRows.insetOf(context);
+    return TonesChange(
+      brightness: brightness,
+      builder: (context, dark, strong) {
+        final ground = _plainColor(context, dark, strong),
+            head = switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: true,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            };
+        final rows = RowGround(
+          color: ground,
+          child: _SliverCard<T>(
+            section: this,
+            color: ground,
+            step: null,
+            above: head ?? _FirstRule(edge: edge),
+            under: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (footer case final footer?)
+                  _Footer(
+                    edge: edge,
+                    dark: dark,
+                    strong: strong,
+                    child: footer,
+                  ),
+                const SizedBox(height: _plainGap),
+              ],
+            ),
+          ),
+        );
+        return margin == null
+            ? rows
+            : SliverPadding(padding: margin!, sliver: rows);
+      },
     );
   }
 }
@@ -836,87 +1010,115 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sizes = Sizes.of(context);
+    final plain = PlainRows.of(context),
+        corner = PlainRows.cornerOf(context),
+        edge = PlainRows.insetOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        final card = _cardColor(context, dark, strong),
-            step = _cardStep(context, dark, strong);
-        final corners = BorderRadius.circular(sizes.corner);
-        return Padding(
-          padding: margin ?? GlassListSection.marginOf(context),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header case final header?)
-                _Header(
-                  edge: sizes.inset,
-                  dark: dark,
-                  strong: strong,
-                  child: header,
-                )
-              else
-                SizedBox(height: _cardGap(context)),
-              GlassStepFill(
-                toned: step != null,
-                painter: _StepCard(
-                  step ?? (levels: 0, tint: card, over: null),
-                  corners,
-                  null,
-                  tinted: step == null,
+        final card = plain
+                ? _plainColor(context, dark, strong) ??
+                      _plainGround(OnSheet.of(context)).at(dark, strong)
+                : _cardColor(context, dark, strong),
+            step = plain ? null : _cardStep(context, dark, strong);
+        final corners = BorderRadius.circular(corner);
+        // A list on glass or over a picture has no ground of its own.
+        final bare = plain && _plainColor(context, dark, strong) == null;
+        final rows = GlassStepFill(
+          toned: step != null,
+          painter: _StepCard(
+            step ??
+                (
+                  levels: 0,
+                  tint: bare ? const Color(0x00000000) : card,
+                  over: null,
                 ),
-                child: ShapeCut(
-                  shape: CardShape(GlassShape.rounded(sizes.corner)),
-                  child: _Noted(
-                    places: items.length,
-                    builder: (context, notes) => RawReorderableList<T>(
-                      items: items,
-                      onReorder: onReorder,
-                      labelOf: labelOf,
-                      keyOf: keyOf,
-                      dragWithMouse: true,
-                      shrinkWrap: true,
-                      padding: EdgeInsets.zero,
-                      proxyDecorator: (child, index, animation) => _Lifted(
-                        animation: animation,
-                        color: Color.lerp(
-                          card,
-                          const Color(0xFF000000),
-                          .21 * dark,
-                        )!,
-                        child: child,
-                      ),
-                      itemBuilder: (context, item, reorder) => _Standing(
-                        first: reorder.index == 0,
-                        last: reorder.index == reorder.count - 1,
-                        note: notes.elementAtOrNull(reorder.index),
-                        next: notes.elementAtOrNull(reorder.index + 1),
-                        child: itemBuilder(
-                          context,
-                          item,
-                          reorder.buildHandle(
-                            (context, states, _) => _Grabber(
-                              label:
-                                  grabberLabel ??
-                                  BuiltInWords.of(context).reorder,
-                              focused: states.contains(WidgetState.focused),
-                            ),
-                          ),
-                        ),
+            corners,
+            null,
+            tinted: step == null,
+          ),
+          child: ShapeCut(
+            shape: CardShape(GlassShape.rounded(corner)),
+            child: _Noted(
+              places: items.length,
+              builder: (context, notes) => RawReorderableList<T>(
+                items: items,
+                onReorder: onReorder,
+                labelOf: labelOf,
+                keyOf: keyOf,
+                dragWithMouse: true,
+                shrinkWrap: true,
+                padding: EdgeInsets.zero,
+                proxyDecorator: (child, index, animation) {
+                  final lifted = _Lifted(
+                    animation: animation,
+                    plain: plain,
+                    color: Color.lerp(
+                      card,
+                      const Color(0xFF000000),
+                      .21 * dark,
+                    )!,
+                    child: child,
+                  );
+                  return plain ? PlainRows(child: lifted) : lifted;
+                },
+                itemBuilder: (context, item, reorder) => _Standing(
+                  first: reorder.index == 0,
+                  last: reorder.index == reorder.count - 1,
+                  note: notes.elementAtOrNull(reorder.index),
+                  next: notes.elementAtOrNull(reorder.index + 1),
+                  child: itemBuilder(
+                    context,
+                    item,
+                    reorder.buildHandle(
+                      (context, states, _) => _Grabber(
+                        label: grabberLabel ?? BuiltInWords.of(context).reorder,
+                        focused: states.contains(WidgetState.focused),
                       ),
                     ),
                   ),
                 ),
               ),
-              if (footer case final footer?)
-                _Footer(
-                  edge: sizes.inset,
-                  dark: dark,
-                  strong: strong,
-                  child: footer,
-                )
-              else
-                SizedBox(height: _cardGap(context)),
+            ),
+          ),
+        );
+        final head = switch (header) {
+              final header? => _Header(
+                edge: edge,
+                plain: plain,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => null,
+            },
+            under = switch (footer) {
+              final footer? => _Footer(
+                edge: edge,
+                dark: dark,
+                strong: strong,
+                child: footer,
+              ),
+              null => null,
+            };
+        if (plain) {
+          return _plainSection(
+            context,
+            margin: margin,
+            header: head,
+            rows: rows,
+            under: under,
+            rule: _FirstRule(edge: edge),
+          );
+        }
+        return Padding(
+          padding: margin ?? GlassListSection.marginOf(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              head ?? SizedBox(height: _cardGap(context)),
+              rows,
+              under ?? SizedBox(height: _cardGap(context)),
             ],
           ),
         );
@@ -1014,10 +1216,11 @@ class _Standing extends StatelessWidget {
   Widget build(BuildContext context) {
     final lifted =
             context.dependOnInheritedWidgetOfExactType<_LiftedMark>() != null,
-        corner = Sizes.of(context).corner;
+        corner = PlainRows.cornerOf(context);
     return _Place(
       first: first || lifted,
       last: last || lifted,
+      rule: PlainRows.of(context) && !lifted ? 1 : null,
       note: lifted ? null : note,
       next: lifted ? null : next,
       child: ShapeHolder(
@@ -1039,15 +1242,17 @@ class _LiftedMark extends InheritedWidget {
 }
 
 // A row as it is dragged, as measured on iPhone: on the card's colour (a fifth darker in dark), square, grown 3.4 % about its grabber,
-// where the finger holds it, its words at 81 %, over a wide soft shadow and a close one, which come as it lifts.
+// where the finger holds it, in a plain list as wide as that, its words at 81 %, over a wide soft shadow and a close one, which come as it lifts.
 class _Lifted extends StatelessWidget {
   const _Lifted({
     required this.animation,
+    required this.plain,
     required this.color,
     required this.child,
   });
 
   final Animation<double> animation;
+  final bool plain;
   final Color color;
   final Widget child;
 
@@ -1064,7 +1269,7 @@ class _Lifted extends StatelessWidget {
               ? 1 - 2 * 32.3 / box.maxWidth
               : 1.0;
           return Transform.scale(
-            scale: 1 + .034 * t,
+            scale: plain ? 1 : 1 + .034 * t,
             alignment: Alignment(rtl ? -x : x, 0),
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -1160,6 +1365,7 @@ class _Header extends StatelessWidget {
   const _Header({
     required this.edge,
     this.onCard = true,
+    this.plain = false,
     required this.dark,
     required this.strong,
     this.turn,
@@ -1169,7 +1375,7 @@ class _Header extends StatelessWidget {
   });
 
   final double edge, dark, strong;
-  final bool onCard;
+  final bool onCard, plain;
 
   // Where it folds its section: how far that is open, whether its chevron shows, and whether the keyboard is on it.
   final Animation<double>? turn;
@@ -1184,7 +1390,9 @@ class _Header extends StatelessWidget {
         lift = clampDouble(.1 * (body - 17), 0, 1.67);
     // Apple's: the header's line 9.4 points under what is above it, 8.9 over the card; at the larger sizes up to 1.7 points of the first go
     // to the second. In a column 39 over the line and 17.5 under it. A Mac's stands 24 under the card above it, 8 over its own: ours.
+    // A plain list's 10 and 8 at every size.
     final (above, under) = switch ((desk, onCard)) {
+      _ when plain => (10.0, desk ? 4.0 : 8.0),
       (true, true) => (_deskGap + 4, 8.0),
       (true, false) => (20.0, 6.0),
       (false, true) => (
@@ -1395,7 +1603,8 @@ class _Place extends InheritedWidget {
   bool get onCard => column == null;
 
   // How far a row's words stand in from its sides.
-  double edge(BuildContext context) => column?.words ?? Sizes.of(context).inset;
+  double edge(BuildContext context) =>
+      column?.words ?? PlainRows.insetOf(context);
 
   // The separators' colour, a tint of the card wherever that is known, so that a row on a colour of its own shows through. On a grouped
   // sheet's glass it turns into the opaque card's as that comes.
@@ -1431,7 +1640,7 @@ class _Place extends InheritedWidget {
 
   // The outline of the row: the card's round corners where it has them, and in a column corners of its own.
   GlassShape shape(BuildContext context) {
-    final corner = Sizes.of(context).corner;
+    final corner = PlainRows.cornerOf(context);
     return CardShape(switch (column) {
       final column? => GlassShape.rounded(column.round),
       null => GlassShape.rounded(first ? corner : 0, bottom: last ? corner : 0),
@@ -1901,14 +2110,19 @@ mixin _Passing<W extends StatefulWidget>
     ColumnRows? column,
     Widget Function(Widget child)? wrap,
   }) {
-    final e = _entries[i], above = _past(i, -1), below = _past(i, 1);
+    final e = _entries[i],
+        above = _past(i, -1),
+        below = _past(i, 1),
+            // A plain list has a separator under its last row too.
+            lined =
+            column != null || PlainRows.of(context);
     if (!e.going) {
       e
         ..first = i == _entries.indexWhere((e) => !e.going)
         ..last = i == _entries.lastIndexWhere((e) => !e.going)
         // The separator under it: whole when a row that stands follows it, none under a card's last, as strong as the rows after it show
         // while they come or go.
-        ..rule = column != null || below.stands ? 1 : 1 - below.round;
+        ..rule = lined || below.stands ? 1 : 1 - below.round;
     }
     // As the card is drawn there: a row that comes or goes has its own slice of it.
     double round(_Beyond beyond) => beyond.stands || column != null
@@ -1989,7 +2203,7 @@ class _CardState extends State<_Card>
     final look = (
       color: widget.color,
       step: widget.step,
-      radius: Sizes.of(context).corner,
+      radius: PlainRows.cornerOf(context),
       way: Directionality.maybeOf(context),
     );
     return _CardBody(
@@ -2013,7 +2227,7 @@ class _SliverCard<T extends Object> extends StatefulWidget {
   });
 
   final GlassSliverListSection<T> section;
-  final Color color;
+  final Color? color;
   final _CardStep? step;
   final Widget above, under;
 
@@ -2086,7 +2300,7 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
     final look = (
       color: widget.color,
       step: widget.step,
-      radius: Sizes.of(context).corner,
+      radius: PlainRows.cornerOf(context),
       way: Directionality.maybeOf(context),
     );
     return _SliverCardBody(
@@ -2106,7 +2320,9 @@ class _SliverCardState<T extends Object> extends State<_SliverCard<T>>
             wrap: (row) => IndexedSemantics(
               index: e.at,
               child: RepaintBoundary(
-                child: RowEnd(child: FormRows(child: row)),
+                child: RowEnd(
+                  child: PlainRows.of(context) ? row : FormRows(child: row),
+                ),
               ),
             ),
           );
@@ -3081,7 +3297,8 @@ class _GlassListRowState extends State<GlassListRow>
     final widget = this.widget, tap = widget.enabled ? widget.onTap : null;
     final item = RawListSelectionItem.maybeOf(context),
         editing = item?.editing ?? false,
-        chosen = widget.selected || editing && item!.selected;
+        chosen = widget.selected || editing && item!.selected,
+        lit = PlainRows.litOf(context);
     Widget row = _Row(
       off: !widget.enabled,
       leading: widget.leading,
@@ -3094,8 +3311,8 @@ class _GlassListRowState extends State<GlassListRow>
       accessory: widget.accessory,
       role: widget.role,
       selected: chosen,
-      // While a list is edited the circle has the accent, and the row is grey.
-      choice: editing ? _Choice.grey : _Choice.list,
+      // While a list is edited the circle has the accent, and the row is grey; in an iPad's plain list the row has the accent.
+      choice: editing && !lit ? _Choice.grey : _Choice.list,
       held: switch (context
           .dependOnInheritedWidgetOfExactType<RowHeld>()
           ?.held) {
@@ -3136,7 +3353,8 @@ class _GlassListRowState extends State<GlassListRow>
           );
     // Apple's: a link or a plain row at half its strength; an action's words in a faint grey, the rest as it is.
     return _Told(
-      chosen: chosen,
+      // UIKit's: in a list that is edited the line under a clear row stays over a grey one.
+      chosen: chosen && !(editing ? !lit : PlainRows.greyOf(context)),
       child: Faint(
         off: !widget.enabled && widget.role == GlassRowRole.plain,
         child: body,
@@ -3206,6 +3424,10 @@ class _EditedState extends State<_Edited> {
                   child: Center(
                     child: CheckFace(
                       value: _checked,
+                      onAccent:
+                          item.selected &&
+                          PlainRows.litOf(context) &&
+                          GlassSplitView.activeOf(context),
                       brightness: widget.brightness,
                     ),
                   ),
@@ -3922,10 +4144,12 @@ class _Row extends StatelessWidget {
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
-        // On the accent all its words are white, as in UIKit's own list.
-        final lit =
+        // On the accent all its words are white, as in UIKit's own list. A phone's plain list has a chosen row grey, with its separators.
+        final grey = PlainRows.greyOf(context),
+            lit =
                 selected &&
                 choice != _Choice.grey &&
+                !grey &&
                 GlassSplitView.activeOf(context),
             onLit = lit ? _white : null,
             // What is grey elsewhere (a subtitle, a value, a badge, the chevron) is white at .8 on the accent, as in UIKit's lists on an iPad
@@ -4191,7 +4415,7 @@ class _Row extends StatelessWidget {
           );
         }
         final line = place.rules(context, dark, strong);
-        final rule = selected || place.rule == 0
+        final rule = selected && !grey || place.rule == 0
             ? null
             : _RulePainter(
                 place.rule < 1
@@ -4395,8 +4619,8 @@ class _HeldPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    rule?.paint(canvas, size);
     final t = clampDouble(held.value, 0, 1), chosen = this.chosen;
+    if (chosen == null) rule?.paint(canvas, size);
     if (t == 0 && chosen == null) return;
     final grey = Paint()
       ..color = chosen ?? color.withValues(alpha: color.a * t);
@@ -4406,11 +4630,31 @@ class _HeldPainter extends CustomPainter {
       size.width,
       size.height,
     );
-    if (shape.radius == 0 && shape.bottom == 0) {
-      canvas.drawRect(area, grey);
+    // Where a row ends between two pixels, the ground of each goes to the same one, so that no line shows between two: the straight sides are
+    // cut there, the round ones are soft.
+    final head = shape.radius == 0, foot = shape.bottom == 0;
+    if (head && foot) {
+      canvas.drawRect(area, grey..isAntiAlias = false);
+    } else if (head || foot) {
+      canvas
+        ..save()
+        ..clipRect(area, doAntiAlias: false)
+        ..drawPath(
+          shape.path(
+            Rect.fromLTRB(
+              area.left,
+              area.top - (head ? 1 : 0),
+              area.right,
+              area.bottom + (foot ? 1 : 0),
+            ),
+          ),
+          grey,
+        )
+        ..restore();
     } else {
       canvas.drawPath(shape.path(area), grey);
     }
+    if (chosen != null) rule?.paint(canvas, size);
   }
 
   @override
