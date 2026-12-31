@@ -2,7 +2,7 @@
 library;
 
 import 'dart:math' as math;
-import 'dart:ui' as ui show BoxHeightStyle, TextBox;
+import 'dart:ui' as ui show BoxHeightStyle, ClipOp, TextBox;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -110,6 +110,13 @@ class RawArrivingText extends StatefulWidget {
   /// Whether the text it has at first also appears word by word, as for a new
   /// paragraph. A later change has no effect.
   final bool isNew;
+
+  static bool get _inBrowser => kDebugMode ? debugInBrowser ?? kIsWeb : kIsWeb;
+
+  /// Whether to draw as in a browser, for a test in debug mode. Set it back to
+  /// null at the end.
+  @visibleForTesting
+  static bool? debugInBrowser;
 
   @override
   State<RawArrivingText> createState() => _RawArrivingTextState();
@@ -569,30 +576,37 @@ class _RenderArriving extends RenderParagraph {
   }
 
   // The whole plane round [holes], in upright boxes: what has arrived may draw
-  // beyond its own place, as a shadow does. A line takes one box more than it has
-  // holes, which are as tall as the line; those that touch are one.
+  // beyond its own place, as a shadow does. A line of words takes one box more
+  // than it has holes. Holes may lie over each other, as those of tight lines do.
   static List<Rect> _round(Iterable<Rect> holes) {
     const all = Rect.largest;
-    final parts = <Rect>[],
-        rest = [...holes.where((hole) => !hole.isEmpty)]
-          ..sort((a, b) => a.top.compareTo(b.top));
-    var y = all.top;
-    while (rest.isNotEmpty) {
-      final line = [...rest.takeWhile((hole) => hole.top < rest.first.top + .5)]
-        ..sort((a, b) => a.left.compareTo(b.left));
-      rest.removeRange(0, line.length);
-      final top = math.max(y, line.first.top), bottom = line.first.bottom;
-      if (top > y) parts.add(Rect.fromLTRB(all.left, y, all.right, top));
+    final across = [...holes.where((hole) => !hole.isEmpty)]
+      ..sort((a, b) => a.left.compareTo(b.left));
+    final heights = [
+      all.top,
+      for (final hole in across) ...[hole.top, hole.bottom],
+      all.bottom,
+    ]..sort();
+    final parts = <Rect>[];
+    var top = heights.first;
+    for (final bottom in heights.skip(1)) {
+      // The end of one line and the start of the next can differ by a breath.
+      if (bottom - top < .01) continue;
+      final y = (top + bottom) / 2;
       var x = all.left;
-      for (final hole in line) {
+      for (final hole in across) {
+        if (hole.top > y || hole.bottom < y) continue;
         if (hole.left > x) parts.add(Rect.fromLTRB(x, top, hole.left, bottom));
         x = math.max(x, hole.right);
       }
       parts.add(Rect.fromLTRB(x, top, all.right, bottom));
-      y = bottom;
+      top = bottom;
     }
-    return parts..add(Rect.fromLTRB(all.left, y, all.right, all.bottom));
+    return parts;
   }
+
+  // Of how many holes a browser is given boxes: more cost it more than a mask.
+  static const _most = 48;
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -608,23 +622,33 @@ class _RenderArriving extends RenderParagraph {
       for (final w in words)
         (end: w.end, presence: arrivals.presenceOf(w), places: _placesOf(w)),
     ];
-    // Cut between whole pixels, where what stands beside it is cut as well.
+    final holes = [
+      for (final w in coming)
+        for (final place in w.places) place.rect.shift(offset),
+    ];
+    final boxes = RawArrivingText._inBrowser && holes.length <= _most;
+    // In boxes it is cut between whole pixels, where what stands beside it is cut
+    // as well.
     void paintIn(Rect box) {
       canvas
         ..save()
-        ..clipRect(box, doAntiAlias: false);
+        ..clipRect(box, doAntiAlias: !boxes);
       super.paint(letters, offset);
       canvas.restore();
     }
 
-    // What has arrived, without the words on their way: in boxes round them. To
-    // cut holes into it takes a renderer a program for each number of holes, or
-    // a mask painted anew in every frame.
-    for (final part in _round([
-      for (final w in coming)
-        for (final place in w.places) place.rect,
-    ])) {
-      paintIn(part.shift(offset));
+    // What has arrived, without the words on their way. To cut holes into it takes
+    // a browser a program for each number of holes, or a mask painted anew in every
+    // frame: there it is painted in boxes round them.
+    if (boxes) {
+      _round(holes).forEach(paintIn);
+    } else {
+      canvas.save();
+      for (final hole in holes) {
+        canvas.clipRect(hole, clipOp: ui.ClipOp.difference);
+      }
+      super.paint(letters, offset);
+      canvas.restore();
     }
     var there = words.first.start;
     var moving = false;

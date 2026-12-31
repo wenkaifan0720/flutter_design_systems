@@ -1,4 +1,3 @@
-import 'dart:async' show scheduleMicrotask;
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
@@ -163,7 +162,7 @@ abstract interface class SoftEdge implements Pane {
 }
 
 /// A layer that draws glass.
-abstract class PaneLayer extends ContainerLayer {
+abstract class PaneLayer extends ContainerLayer with OneFrame {
   /// Every glass it draws now, in the order they are painted.
   Iterable<Pane> panes(PageLayer page);
 
@@ -348,35 +347,57 @@ ui.Image _sceneImage(ui.Scene scene, int w, int h) {
   }
 }
 
-/// An engine layer that one of the package's layers begins for a single frame, and doesn't keep as Flutter's layers keep theirs.
-extension OneFrame on ui.EngineLayer {
-  // Those of the last capture, and whether that still goes on.
-  static final _captured = <ui.EngineLayer>[];
-  static var _captures = false;
+/// A layer that makes something anew each time it is drawn, and doesn't keep it as Flutter's layers keep their engine layers.
+///
+/// On the web an engine layer keeps the pictures in it until it is freed. Where nobody frees it the browser does, whenever it comes to it, and with
+/// Flutter 3.50 never: each frame of a page that scrolls would stay in memory.
+mixin OneFrame on Layer {
+  // What it made for the last capture, and where that was drawn.
+  final _captured = <VoidCallback>[];
+  WeakReference<Object>? _capture;
 
-  /// Frees it once the next frame is drawn: until then this one can still be on its way to the screen.
-  ///
-  /// On the web a layer keeps the pictures in it until it is freed. Where nobody frees it the browser does, whenever it comes to it, and with
-  /// Flutter 3.50 never: each frame of a page that scrolls would stay in memory.
-  ///
-  /// What is captured while nothing moves, as an app does to share a picture of its page, has no next frame: it is freed as the next capture
-  /// begins.
-  void forOneFrame() {
+  /// Begins [layer] in [builder], and frees it once the next frame is drawn: until then this one can still be on its way to the screen.
+  void forOneFrame(ui.SceneBuilder builder, ui.EngineLayer layer) {
     final frames = SchedulerBinding.instance;
-    if (frames.schedulerPhase == SchedulerPhase.idle) {
-      if (!_captures) {
-        _captures = true;
-        scheduleMicrotask(() => _captures = false);
-        for (final layer in _captured) {
-          layer.dispose();
-        }
-        _captured.clear();
-      }
-      return _captured.add(this);
-    }
-    frames.addPostFrameCallback(
-      (_) => frames.addPostFrameCallback((_) => dispose()),
+    onceDrawn(
+      builder,
+      layer.dispose,
+      inFrame: () => frames.addPostFrameCallback((_) => layer.dispose()),
     );
+  }
+
+  /// Calls [free] once the frame that [builder] draws is done, or [inFrame] instead.
+  ///
+  /// What is captured between frames, as an app does to share a picture of its page, has no frame. It is freed as this layer is next drawn, or
+  /// goes: just as Flutter's layers do with theirs.
+  void onceDrawn(
+    ui.SceneBuilder builder,
+    VoidCallback free, {
+    VoidCallback? inFrame,
+  }) {
+    final frames = SchedulerBinding.instance;
+    // It may be drawn more than once for the same: again for glass that sees it.
+    final to = builder is PageRecorder ? builder.page._drawing : builder;
+    if (!identical(_capture?.target, to)) {
+      _letGo();
+      _capture = WeakReference(to);
+    }
+    frames.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? frames.addPostFrameCallback((_) => (inFrame ?? free)())
+        : _captured.add(free);
+  }
+
+  void _letGo() {
+    for (final free in _captured) {
+      free();
+    }
+    _captured.clear();
+  }
+
+  @override
+  void dispose() {
+    _letGo();
+    super.dispose();
   }
 }
 
@@ -500,8 +521,12 @@ class PageLayer extends ContainerLayer {
   @visibleForTesting
   Iterable<ui.Rect> get captured => _shots.map((s) => s.area);
 
+  // What it is drawn for now: a frame or a capture.
+  Object _drawing = Object();
+
   @override
   void addToScene(ui.SceneBuilder builder) {
+    _drawing = builder is PageRecorder ? builder.page._drawing : Object();
     final recorder = PageRecorder._(builder, this, _shots, _arranged());
     addChildrenToScene(recorder);
     final used = recorder._used;

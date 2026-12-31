@@ -362,8 +362,11 @@ class _CopyLayer extends PaneLayer implements SeesUnfaded {
       _drawn = _draw(shot, turn);
     }
     // Drawn as the page is, so that glass painted after it sees it.
+    forOneFrame(
+      builder,
+      builder.pushClipRect(outer, clipBehavior: Clip.hardEdge),
+    );
     builder
-      ..pushClipRect(outer, clipBehavior: Clip.hardEdge).forOneFrame()
       ..addPicture(Offset.zero, _drawn!)
       ..pop();
   }
