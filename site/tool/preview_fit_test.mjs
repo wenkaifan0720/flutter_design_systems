@@ -42,7 +42,6 @@ const PADDING = 20;
 const TALL = 1400;
 // The window a filling example's nodes are compared against.
 const ROOMY = 900;
-const LOAD_MS = 60000;
 // An example has settled when no file is on its way and it has kept its size this long.
 const STILL_MS = 250;
 // A part that shows nothing after this time is tried another way, if there is one: a hover card or a tooltip waits 700 ms.
@@ -86,7 +85,7 @@ async function readFrames(page, look, others = []) {
     for (const [i, chosen] of [look, ...others].entries()) {
       if (i) await tab.selectOption('#look', chosen);
       await tab.waitForFunction(look => document.querySelector('#specimens').getAttribute('aria-busy') !== 'true' &&
-        document.querySelector('.example iframe')?.src.includes(`#/${look}/`), chosen, {timeout: LOAD_MS});
+        document.querySelector('.example iframe')?.src.includes(`#/${look}/`), chosen);
       for (const name of windows) {
         await tab.setViewportSize(WINDOWS[name]);
         read[i][name] = await framesOn(tab);
@@ -158,11 +157,11 @@ async function show(at, item, width, height, {anew = false, top = false} = {}) {
       await move(`/${look}/none`);
       // An open dialog hides its example, too: gone it is once the empty page is there.
       await tab.waitForFunction(() => document.querySelector('flutter-view').textContent.includes('Example not found') ||
-        document.querySelector('flutter-view [aria-label*="Example not found"]'), null, {timeout: LOAD_MS});
+        document.querySelector('flutter-view [aria-label*="Example not found"]'));
     }
     await move(url.split('#')[1]);
   }
-  await tab.waitForSelector(specimen, {state: 'attached', timeout: LOAD_MS});
+  await tab.waitForSelector(specimen, {state: 'attached'});
   let size;
   for (const until = Date.now() + 6000; Date.now() < until;) {
     size = await tab.evaluate(([s, still]) => new Promise(done => {
@@ -320,6 +319,16 @@ async function open(at, item, width, height, top) {
     one.bottom > trigger.around.bottom + 2 || one.right > trigger.around.right + 2;
   const before = await screenNodes(tab);
   const news = async () => added(before, await screenNodes(tab));
+  // What opened, as soon as it stands still: a toast has gone again before a slow computer has two pictures alike.
+  let held = [];
+  const settle = async now => {
+    for (let last; last !== (last = JSON.stringify(now)); ) {
+      held = now;
+      await tab.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const next = await news();
+      if (next.some(beyond)) now = next;
+    }
+  };
   // Whether something opens within [ms], and within forty frames: a slow computer takes seconds to draw them.
   const opens = async (ms = OPEN_MS) => {
     let drawn = false;
@@ -328,7 +337,12 @@ async function open(at, item, width, height, top) {
       const next = () => left-- ? requestAnimationFrame(next) : done();
       next();
     })).catch(() => {}).then(() => { drawn = true; });
-    for (const until = Date.now() + ms; Date.now() < until || !drawn; await tab.waitForTimeout(80)) if ((await news()).some(beyond)) return true;
+    for (const until = Date.now() + ms; Date.now() < until || !drawn; await tab.waitForTimeout(80)) {
+      const now = await news();
+      if (!now.some(beyond)) continue;
+      await settle(now);
+      return true;
+    }
     return false;
   };
   at.opened = item.page;
@@ -361,7 +375,8 @@ async function open(at, item, width, height, top) {
     there = await opens();
     await look();
   }
-  const opened = await news();
+  const late = await news();
+  const opened = late.some(beyond) || !held.length ? late : held;
   await tab.mouse.up();
   await tab.mouse.move(0, 0);
   return {opened, box, any: past || opened.some(beyond)};
@@ -465,7 +480,6 @@ await each(items, async (item, at) => {
   for (const what of wrong) fault(where, what);
 }, async () => {
   const tab = await browser.newPage({viewport: {width: 390, height: TALL}});
-  tab.setDefaultTimeout(LOAD_MS);
   await tab.addInitScript(() => {
     // Flutter then falls back to the JavaScript build.
     if (new URLSearchParams(location.search).has('js')) WebAssembly.validate = () => false;
