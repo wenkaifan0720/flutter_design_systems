@@ -19,13 +19,12 @@ For a page whose answers are sent together. A page of settings is no form: each 
   none is chosen at first, they are a `GlassListSection` with a `GlassListRow` for each, `onTap:` to choose it and
   `accessory: GlassRowAccessory.checkmark` on the chosen one. A `GlassRadioGroup` has no edges of its own, so in a
   section it stands beside the line of the other rows.
-- **With large text** a title breaks in two beside a wide control, as a `GlassDatePicker`. Keep the `GlassListRow`, which has
-  the room and the edges: where `MediaQuery.textScalerOf(context).scale(17) > 28`, leave out its `trailing:` and give it as
-  `title:` a `Column` of the title and the control, with `spacing: 8` and `CrossAxisAlignment.start`.
 - **The button that sends** is the last in the bar and the only `GlassButton` with a `tint:`. Its `onPressed:` is null until
   every answer that is needed is there, as Apple does it, so an answer that may be left out has to say so,
   once: `hintText: 'Optional'` in a `GlassTextField` whose section's header names it. A field that was left empty has no
   `errorText:`; one sees that it is empty.
+- **A short form on a sheet**, from `showGlassSheet`, is a `GlassList` with `shrinkWrap: true` and room of its own:
+  `padding: const EdgeInsets.symmetric(vertical: 24)`. Without it the last button touches the sheet's edge.
 - **What is wrong** is the `errorText:` of a `GlassTextField`, a `GlassPasswordField` or a `GlassComboBox`. None has a
   validator, so no `Form` is needed. A control at the end of a `GlassListRow` has one too: a `GlassMenuPicker`, a
   `GlassDatePicker` and a `GlassNumberField`. The row shows the words under itself.
