@@ -1511,14 +1511,15 @@ class GlassLayer extends PaneLayer {
         });
       }
       part(whole, () => _slab.draw(builder));
-      part(content, () {
-        // Toned words are a step from the glass under them: where they fade apart from it, their layer starts from the glass, not from
-        // nothing. Elsewhere in it the glass lies on itself and shows as it is.
-        if (toned && content < 255) {
-          part(whole, () => _slab.draw(builder));
-        }
-        addContent(builder);
-      });
+      // Toned words are a step from the glass under them: where the others fade apart from it, these are added after them on the glass itself,
+      // as strong as they are. A layer starts from nothing, and a step there would be a step from nothing.
+      final apart = toned && content < 255;
+      part(content, () => addContent(builder, withToned: !apart));
+      if (apart && content > 0) {
+        GlassToneLayer.strength = content / 255;
+        addToned(builder);
+        GlassToneLayer.strength = 1;
+      }
     }
 
     if (builder is! PageRecorder || there?.glass == 0) return draw();
