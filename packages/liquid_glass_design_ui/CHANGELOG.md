@@ -3,6 +3,8 @@
 - **A pushed page goes back under a finger from anywhere on it**, as on iOS 26 and later, not from its edge alone. A row that swipes, a slider or
   a list that scrolls sideways keeps its finger. Let go at rest, the page leaves from 210 points on, on an iPad too, where it took half the
   screen.
+- **A page gives under a finger however short it is**, as on iOS: what scrolls on the controller of a `GlassNavigationBar` or a `GlassFollowEnd`.
+  It stood still unless it was given `AlwaysScrollableScrollPhysics`.
 - **A page scrolls at once when it is pulled beside an open menu or popover**, and the menu closes with that same pull, as on an iPhone. It took a
   tap to close it first. With an iPad's sizes a held part's menu does so too.
 - **In an alert and a confirmation dialog a finger can slide from one answer to another.** The one under it lights up and is chosen where the

@@ -839,7 +839,12 @@ class GlassBouncingScrollPhysics extends ScrollPhysics {
 
   @override
   bool shouldAcceptUserOffset(ScrollMetrics position) =>
-      _Pull.of(_scroll) != null || super.shouldAcceptUserOffset(position);
+      _Pull.of(_scroll) != null ||
+      // iOS's page gives however short it is.
+      position.axis == Axis.vertical &&
+          _scroll != null &&
+          _pages[_scroll] != null ||
+      super.shouldAcceptUserOffset(position);
 
   @override
   Simulation? createBallisticSimulation(
@@ -1050,20 +1055,29 @@ class _PullPhysics extends ScrollPhysics {
   );
 }
 
-// The controllers a large title rides on, each with how many bars mark it. Not exported.
-final _largeTitles = Expando<int>('large titles');
+// The controllers of what scrolls as a page, and of those a large title rides on, each with how many parts mark it.
+final _pages = Expando<int>('pages'),
+    _largeTitles = Expando<int>('large titles');
 
-/// Marks [controller] as what scrolls under a large title ([on]), or takes such a mark away, for the give of its list. Not exported.
-void markLargeTitle(ScrollController controller, bool on) {
-  final n = (_largeTitles[controller] ?? 0) + (on ? 1 : -1);
-  _largeTitles[controller] = n > 0 ? n : null;
+void _count(Expando<int> marks, ScrollController controller, bool on) {
+  final n = (marks[controller] ?? 0) + (on ? 1 : -1);
+  marks[controller] = n > 0 ? n : null;
 }
 
+/// Marks [controller] as what scrolls as a page ([on]), which gives under a finger also where all of it is in sight, or takes such a mark away.
+/// Not exported.
+void markPage(ScrollController controller, bool on) =>
+    _count(_pages, controller, on);
+
+/// Marks [controller] as what scrolls under a large title ([on]), or takes such a mark away, for the give of its list. Not exported.
+void markLargeTitle(ScrollController controller, bool on) =>
+    _count(_largeTitles, controller, on);
+
 /// A page that comes in from the trailing side over the one before, which moves back by .3 of the way and darkens a little; going back
-/// does the reverse, and a finger can take it back from the leading edge. As Apple's push and back swipe measure: the page comes on a
-/// critically damped spring of 21.7 a second; under a finger it follows one to one, and when the finger lets go it finishes past
-/// half way or when thrown (300 points a second), else it goes back, on a spring of 23 a second at .88 of critical damping that carries
-/// the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
+/// does the reverse, and a finger can take it back: from the leading edge over whatever lies there, and from anywhere on the page where nothing
+/// under the finger wants to go that way. As Apple's push and back swipe measure: the page comes on a critically damped spring of 21.7 a
+/// second; under a finger it follows one to one, and when the finger lets go it finishes 210 points on or when thrown (300 points a second),
+/// else it goes back, on a spring of 23 a second at .88 of critical damping that carries the finger's speed. The page beneath dims by .1 of the way and a soft shadow lies along the new page's edge. On its way the page has the
 /// screen's round corners where Flutter knows them, as on Android 12 and later. On an iPhone it doesn't: there the app gives them with
 /// [MediaQueryData.applyDisplayCornerRadii], and the README has the few lines that ask iOS for the radius. With Reduce Motion it
 /// comes and goes the same way, as an iPhone's does, and the buttons of the bars only fade; without animations it is there at once.

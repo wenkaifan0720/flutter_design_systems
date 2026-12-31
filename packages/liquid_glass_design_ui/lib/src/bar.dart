@@ -12,7 +12,7 @@ import 'package:flutter/services.dart' show HardwareKeyboard;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'app.dart' show bringsOut, markLargeTitle, setComesOut;
+import 'app.dart' show bringsOut, markLargeTitle, markPage, setComesOut;
 import 'bar_flight.dart';
 import 'beside.dart';
 import 'built_in_words.dart';
@@ -2600,12 +2600,13 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   // The least a large title in the row is drawn at, of its own size, before it is cut short (Apple's capitals 24.33 high, 14.67 at the least).
   static const _leastLarge = .6;
 
-  // A large title rides on what scrolls under it, which gives more past its edge (GlassBouncingScrollPhysics).
+  // What scrolls under the bar is the page, and gives however short it is; where a large title rides on it, it gives more past its edge
+  // (GlassBouncingScrollPhysics).
   static void _mark(GlassNavigationBar bar, bool on) {
     final controller = bar.controller;
-    if (bar.large && !bar.titleInRow && controller != null) {
-      markLargeTitle(controller, on);
-    }
+    if (controller == null) return;
+    markPage(controller, on);
+    if (bar.large && !bar.titleInRow) markLargeTitle(controller, on);
   }
 
   @override
