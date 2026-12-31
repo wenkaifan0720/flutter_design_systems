@@ -186,6 +186,10 @@ void expectSteady(
   }
 }
 
+/// Builds a scene, as a capture does, and notes in [begun] the layers that begin in it.
+ui.SceneBuilder noting(List<ui.EngineLayer> begun) =>
+    _Builder(ui.SceneBuilder(), begun, (_) {});
+
 class _Builder implements ui.SceneBuilder {
   _Builder(this._to, this._begun, this._built);
 
