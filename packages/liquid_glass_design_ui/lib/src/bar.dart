@@ -2358,20 +2358,11 @@ class GlassNavigationBar extends StatefulWidget {
   /// title's words 13.67 under the buttons' row and 40.67 high). At a larger size of text it is [largeHeightOf].
   static const largeHeight = 62.0;
 
-  // Measured on Apple's: at the third accessibility size the title is 9.6 points higher and the first card stands 9.7 further down.
-  /// [largeHeight] at [context]'s size of text: as much more as the large title's line grows, which stops at 42 points. A page that lays
-  /// out room for the bar adds this for a large title, and nothing for one in the row of the buttons ([titleInRow]).
+  /// [largeHeight] at [context]'s size of text: from the largest of the usual sizes on it is higher, as much as the title's letters need. A
+  /// page that lays out room for the bar adds this for a large title, and nothing for one in the row of the buttons ([titleInRow]).
   static double largeHeightOf(BuildContext context) =>
-      largeHeight +
-      math.max(
-            0,
-            MediaQuery.textScalerOf(context)
-                    .clamp(maxScaleFactor: _mostText)
-                    .scale(_largeWords) -
-                _largeWords,
-          ) *
-          _largeLine;
-  static const _largeWords = 34.0, _largeLine = 1.2;
+      largeHeight + _LargeWords.of(context).more;
+  static const _largeWords = 34.0;
 
   // Measured on Apple's: in the row of the buttons a large title over a subtitle is 22 points, the two of them 40 high in the row's middle.
   static const _overSubtitle = 22.0;
@@ -2379,6 +2370,8 @@ class GlassNavigationBar extends StatefulWidget {
   // Measured on Apple's, over every kind of list: a subtitle under a large title makes the bar 19.33 higher (193.33 against 174 under a safe
   // area of 68) and the title stand 3 lower; the line of its 11 points starts 38.33 under the title's top, 16 in.
   static const _largeSub = 19.33;
+  static double _largeSubOf(BuildContext context) =>
+      _largeSub + (_LargeWords.of(context).under - 11) * 1.2;
 
   // Measured on Apple's.
   /// How much higher the bar is where its title has a line of its own under the buttons (the title's words 21.5 under the buttons and 21
@@ -2407,7 +2400,9 @@ class GlassNavigationBar extends StatefulWidget {
       (title == null || large && titleInRow
           ? 0
           : large
-          ? largeHeightOf(context) - 10 + (subtitle != null ? _largeSub : 0)
+          ? largeHeightOf(context) -
+                10 +
+                (subtitle != null ? _largeSubOf(context) : 0)
           : smallTitle
           ? 0
           : lineHeight);
@@ -2820,7 +2815,9 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         ? 0
         : GlassNavigationBar.largeHeightOf(context) -
               (pad ? 10 : 0) +
-              (widget.subtitle != null ? GlassNavigationBar._largeSub : 0);
+              (widget.subtitle != null
+                  ? GlassNavigationBar._largeSubOf(context)
+                  : 0);
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     _page
       ?..down = _high
@@ -2914,6 +2911,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                     // On a Mac as large as macOS's Title 3 (15), its second line as its Subheadline (11).
                     final double size = desk || subtitle != null ? 15 : 17,
                         second = desk ? 11 : 12;
+                    final words = _LargeWords.of(context);
                     Widget? middle, line;
                     if (title != null && (bar.smallTitle || !bar.large)) {
                       middle = Semantics(
@@ -3141,21 +3139,24 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                   // It goes up with the page, under the buttons, and fades as the small title comes.
                                   if (large && !_inRow)
                                     PositionedDirectional(
-                                      top: spare + high,
+                                      // From the foot of the buttons' glass, 10 up where an iPad's row goes on under it.
+                                      top: spare + high - (pad ? 10 : 0),
                                       start: 0,
                                       end: keep,
-                                      height: _largeHigh,
+                                      height: _largeHigh + (pad ? 10 : 0),
                                       child: LayoutBuilder(
-                                        builder: (context, box) => OverflowBox(
+                                        builder: (_, box) => OverflowBox(
                                           alignment:
                                               AlignmentDirectional.topStart,
                                           maxHeight: double.infinity,
                                           child: Padding(
                                             padding: EdgeInsetsDirectional.only(
-                                              // Alone it is a little under Apple's, so that it goes 2.33 down for Apple's 3.
                                               top:
-                                                  (pad ? 3.67 : 13.67) +
-                                                  (subtitle != null ? 2.33 : 0),
+                                                  10 +
+                                                  words.top +
+                                                  (subtitle != null
+                                                      ? words.lower
+                                                      : 0),
                                               // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
                                               start: over != null
                                                   ? over
@@ -3228,10 +3229,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         ? GlassNavigationBar._overSubtitle
         : GlassNavigationBar._largeWords;
     // Measured on Apple's: with larger text both lines in the row grow by as many points as words of 17 do, by 4 at the most.
-    final more = _inRow
-        ? (glassScreenText(context).scale(17) - 17).clamp(0.0, 4.0)
-        : null;
-    Widget line(double size, FontWeight weight, Color ink, Widget words) {
+    final more = (glassScreenText(context).scale(17) - 17).clamp(0.0, 4.0),
+        sizes = _LargeWords.of(context);
+    Widget line(
+      double size,
+      double drawn,
+      FontWeight weight,
+      Color ink,
+      Widget words,
+    ) {
       final styled = DefaultTextStyle.merge(
         style: TextStyle(
           fontSize: size,
@@ -3244,24 +3250,25 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         overflow: TextOverflow.ellipsis,
         child: words,
       );
-      return more == null
-          ? styled
-          : Builder(
-              builder: (context) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(1 + more / size)),
-                child: styled,
-              ),
-            );
+      return Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(drawn / size)),
+          child: styled,
+        ),
+      );
     }
 
-    var name = line(size, FontWeight.w700, ink, title);
-    if (more != null) {
+    final high = _inRow ? size + more : sizes.title;
+    var name = line(size, high, FontWeight.w700, ink, title);
+    if (_inRow) {
       // Too long, it is drawn smaller in the middle of its line, and a subtitle under it stays as it is.
-      final full = name, high = (size + more) * _TitleLines.line(size);
+      final full = name;
       name = LayoutBuilder(
         builder: (context, room) => ConstrainedBox(
-          constraints: BoxConstraints(minHeight: high.floorToDouble()),
+          constraints: BoxConstraints(
+            minHeight: (high * _TitleLines.line(size)).floorToDouble(),
+          ),
           child: FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
@@ -3286,8 +3293,14 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                 name,
                 // Measured on Apple's: 11 points in the subtitle grey, its line 2.67 into the title's, in the row 1.
                 Transform.translate(
-                  offset: Offset(0, _inRow ? -1 : -2.67),
-                  child: line(11, FontWeight.w400, soft, subtitle),
+                  offset: Offset(0, _inRow ? -1 : -sizes.into),
+                  child: line(
+                    11,
+                    _inRow ? 11 + more : sizes.under,
+                    FontWeight.w400,
+                    soft,
+                    subtitle,
+                  ),
                 ),
               ],
             ),
@@ -4849,6 +4862,56 @@ class _RenderFoot extends RenderShiftedBox {
     final child = this.child?..layout(_room(constraints), parentUsesSize: true);
     size = _size(constraints, child?.size ?? Size.zero);
   }
+}
+
+// A large title under the buttons and the line under it at the device's size of text, measured on Apple's (iOS 27.2, an iPhone Air and an
+// iPad Pro 11-inch): they grow at the accessibility sizes too, where the small title and the buttons stop.
+class _LargeWords {
+  _LargeWords.of(BuildContext context)
+    : _body = glassScreenText(context).scale(17);
+
+  // The size of words of 17 points.
+  final double _body;
+
+  static const _bodies = [
+        14.0,
+        17.0,
+        19.0,
+        21.0,
+        23.0,
+        28.0,
+        33.0,
+        40.0,
+        47.0,
+        53.0,
+      ],
+      _titles = [31.0, 34.0, 36.0, 38.0, 40.0, 44.0, 48.0, 52.0, 56.0, 60.0],
+      _unders = [11.0, 11.0, 13.0, 15.0, 17.0, 20.0, 24.0, 29.0, 34.0, 40.0],
+      _tops = [6.33, 3.67, 1.67, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -.67],
+      _lowers = [2.33, 2.33, 2.67, 3.67, 4.33, 5.0, 5.2, 6.5, 7.8, 10.0];
+
+  double _of(List<double> sizes) {
+    if (_body <= _bodies.first) return sizes.first;
+    final i = _bodies.indexWhere((b) => _body <= b);
+    if (i < 0) return sizes.last;
+    final from = _bodies[i - 1];
+    return sizes[i - 1] +
+        (sizes[i] - sizes[i - 1]) * (_body - from) / (_bodies[i] - from);
+  }
+
+  // The sizes of the two.
+  double get title => _of(_titles);
+  double get under => _of(_unders);
+
+  // How far under the buttons' room of 54 the title's line starts, and how much lower over a subtitle: as leaves the letters on Apple's line,
+  // which stays where it is until the title starts right under that room. From there on the bar is higher, by `more`, and the page keeps its
+  // distance from the letters.
+  double get top => _of(_tops);
+  double get lower => _of(_lowers);
+  double get more => math.max(0, (title - 38) * .955);
+
+  // How far the line under the title goes into the title's.
+  double get into => 2.67 + (title - 34) * .244;
 }
 
 // The title over its subtitle: one over the other in the middle of each other, as on iOS, and both at the start where one of them is cut
