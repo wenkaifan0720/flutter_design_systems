@@ -1,5 +1,10 @@
 ## 5.10.0
 
+### Changed
+
+- In a browser the soft space round the words of a `PolariscopeSlideToConfirm` and a `PolariscopeHoldToConfirm` is drawn
+  faster. It looks the same.
+
 ## 5.9.0
 
 ### Added
