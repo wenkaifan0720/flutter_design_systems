@@ -388,6 +388,7 @@ class _GlassChoiceState extends State<GlassChoice>
   late final LensMotion _motion = LensMotion(this);
   late int _going = widget.chosen;
   int? _pressed; // let go there, the lens comes
+  bool _over = false; // the press has ended, though the finger is still down
   double? _base, _from; // the lens is held: from where, by a finger from where
   bool _pulled = false; // it was pulled along, not only pressed
   LensPull? _pull;
@@ -417,9 +418,9 @@ class _GlassChoiceState extends State<GlassChoice>
     super.didUpdateWidget(old);
     final count = widget.count;
     if (_ring.value case final place? when place >= count) _ring.value = null;
-    if (_pressed case final place? when place >= count) _pressed = null;
-    // A finger that holds the lens on a place that is taken away has let go of it.
-    if (widget.onChosen == null || _base != null && _going >= count) _cancel();
+    // A press on a place that is taken away is over. Nobody pressed the one that is under it now.
+    final held = _held;
+    if (widget.onChosen == null || held != null && held >= count) _cancel();
     if (widget.chosen != _going && _base == null) _go(widget.chosen);
   }
 
@@ -489,6 +490,7 @@ class _GlassChoiceState extends State<GlassChoice>
   // dragged, the mouse takes the lens as a finger does, from where it came down. Tabs raise it at once under any press, a mouse's too, as a
   // finger's, and so do segments in a Mac's bar.
   void _down(Offset at) {
+    _over = false;
     if (!widget._atOnce && _byMouse) {
       _clicked = at;
       _clicking = Timer(_click, () => mounted ? _take(at) : null);
@@ -501,8 +503,18 @@ class _GlassChoiceState extends State<GlassChoice>
   bool get _byMouse =>
       _pull?.kind == PointerDeviceKind.mouse && presentsAsDesktop(context);
 
+  // The place that is pressed or that the lens is held on, if any.
+  int? get _held {
+    if (_base != null) return _going;
+    final room = _motion.room;
+    if (_clicked case final down? when room != null) {
+      return room.nearest(room.along(down));
+    }
+    return _pressed;
+  }
+
   // Whether a mouse at [at] is on the row, or beside it by no more than a press may slip.
-  bool _over(Offset at) =>
+  bool _onRow(Offset at) =>
       (Offset.zero & _motion.room!.size).inflate(8).contains(at);
 
   void _take(Offset at) {
@@ -522,9 +534,10 @@ class _GlassChoiceState extends State<GlassChoice>
   }
 
   void _move(Offset at) {
+    if (_over) return;
     final room = _motion.room!;
     if (_clicked case final down?) {
-      if ((room.along(at) - room.along(down)).abs() <= 3 && _over(at)) return;
+      if ((room.along(at) - room.along(down)).abs() <= 3 && _onRow(at)) return;
       _take(down);
     }
     final base = _base;
@@ -532,7 +545,7 @@ class _GlassChoiceState extends State<GlassChoice>
       // Pressed on one that isn't chosen, the press goes along to whichever it is over, and that one is chosen as it is let go; on the chosen
       // one, none is. A finger is never let go of, however far off the row it is; a Mac's mouse is, beside the row.
       final near = room.nearest(room.along(at));
-      final pressed = near != _going && (!_byMouse || _over(at)) ? near : null;
+      final pressed = near != _going && (!_byMouse || _onRow(at)) ? near : null;
       if (pressed != _pressed) setState(() => _pressed = pressed);
       return;
     }
@@ -577,8 +590,9 @@ class _GlassChoiceState extends State<GlassChoice>
     }
   }
 
-  // Something else took the finger.
+  // Something else took the finger, or there is nothing to choose any more.
   void _cancel() {
+    _over = true;
     _clicked = null;
     _clicking?.cancel();
     if (_pressed != null) setState(() => _pressed = null);
