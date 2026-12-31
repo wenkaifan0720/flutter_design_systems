@@ -3,6 +3,8 @@
 ### Added
 
 - `onEscape` on `ExpressiveBackHandle` closes a part of your own on Escape, wherever the focus is.
+- A quick push turns an `ExpressiveSwitch`, also when it ends before the middle. In an `ExpressiveSwitchRow` a finger or
+  a mouse can push the switch too, and `ExpressiveSwitch.mark` has `onChanged` for a row of your own.
 
 ### Changed
 

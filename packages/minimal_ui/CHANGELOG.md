@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- A quick push turns a `MinimalSwitch`, also when it ends before the middle.
+
 ### Changed
 
 - All texts of Minimal are now in the 30 languages of ui_core, such as "Send message", "Drop files here" and the names

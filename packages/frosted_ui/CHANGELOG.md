@@ -4,6 +4,8 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
 
 ### Changed
 

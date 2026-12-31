@@ -4,6 +4,10 @@
 
 - The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
   don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LacquerSwitch` to the other side, also in a `LacquerSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
+  `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
 
 ### Fixed
 

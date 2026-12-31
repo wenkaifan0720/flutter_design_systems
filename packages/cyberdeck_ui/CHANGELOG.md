@@ -6,6 +6,7 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the thumb of a `CyberdeckSwitch` to the other side, also in a `CyberdeckSwitchListTile`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
 
 ### Fixed
 

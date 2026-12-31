@@ -111,11 +111,11 @@ class Fluent2Switch extends StatelessWidget {
             final press = states.press;
             final off = press == Fluent2Press.disabled;
             final look = Fluent2StyleOf(layers, states);
-            final track = _Track(
+            final track = RawSwitchDrag(
               value: value,
-              press: press,
-              small: small,
-              look: look,
+              onChanged: change,
+              builder: (context, thumb) =>
+                  _Track(thumb: thumb, press: press, small: small, look: look),
             );
             final type = (small ? t.caption1 : t.body1).merge(look.textStyle);
             final ink = off
@@ -239,22 +239,23 @@ class Fluent2Switch extends StatelessWidget {
 
 class _Track extends StatelessWidget {
   const _Track({
-    required this.value,
+    required this.thumb,
     required this.press,
     required this.small,
     required this.look,
   });
 
-  final bool value;
+  final RawSwitchThumb thumb;
   final Fluent2Press press;
   final bool small;
   final Fluent2StyleOf look;
 
   @override
   Widget build(BuildContext context) {
+    final value = thumb.isOn;
     final t = context.fluent2Theme;
     if (fluent2OnWindows(t) && look.outline(t, RawCorner.full) == null) {
-      return _WinTrack(value: value, press: press, small: small, look: look);
+      return _WinTrack(thumb: thumb, press: press, small: small, look: look);
     }
     final c = t.colors;
     final off = press == Fluent2Press.disabled;
@@ -272,7 +273,7 @@ class _Track extends StatelessWidget {
     final width = track.width;
     final height = track.height;
     final box = height - 2;
-    final thumb = (box * 0.8).roundToDouble();
+    final disc = (box * 0.8).roundToDouble();
     final Color fill;
     final Color stroke;
     final Color knob;
@@ -331,11 +332,9 @@ class _Track extends StatelessWidget {
               border: Border.all(color: rim.color, width: rim.width),
             ),
       child: AnimatedAlign(
-        duration: duration,
+        duration: thumb.isHeld ? Duration.zero : duration,
         curve: t.motion.easyEase,
-        alignment: value
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
+        alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
         child: SizedBox(
           width: box,
           height: box,
@@ -345,14 +344,14 @@ class _Track extends StatelessWidget {
             child: AnimatedContainer(
               duration: duration,
               curve: t.motion.easyEase,
-              width: thumb,
-              height: thumb,
+              width: disc,
+              height: disc,
               decoration: styled != null
                   ? ShapeDecoration(
                       color: knobFill,
                       shape: fluent2Within(
                         styled,
-                        EdgeInsets.all((height - thumb) / 2),
+                        EdgeInsets.all((height - disc) / 2),
                       ),
                     )
                   : corner >= height / 2
@@ -360,7 +359,7 @@ class _Track extends StatelessWidget {
                   : BoxDecoration(
                       color: knobFill,
                       borderRadius: BorderRadius.circular(
-                        corner * thumb / height,
+                        corner * disc / height,
                       ),
                     ),
             ),
@@ -374,19 +373,20 @@ class _Track extends StatelessWidget {
 /// The track in the Windows flavor.
 class _WinTrack extends StatelessWidget {
   const _WinTrack({
-    required this.value,
+    required this.thumb,
     required this.press,
     required this.small,
     required this.look,
   });
 
-  final bool value;
+  final RawSwitchThumb thumb;
   final Fluent2Press press;
   final bool small;
   final Fluent2StyleOf look;
 
   @override
   Widget build(BuildContext context) {
+    final value = thumb.isOn;
     final t = context.fluent2Theme;
     final w = Fluent2WinColors.of(t);
     final a = Fluent2WinAccent.of(t);
@@ -456,11 +456,11 @@ class _WinTrack extends StatelessWidget {
             border: Border.all(color: rim.color, width: rim.width),
           ),
           child: AnimatedAlign(
-            duration: moving ? Fluent2WinMetrics.fast : Duration.zero,
+            duration: moving && !thumb.isHeld
+                ? Fluent2WinMetrics.fast
+                : Duration.zero,
             curve: Fluent2WinMetrics.pointToPoint,
-            alignment: value
-                ? AlignmentDirectional.centerEnd
-                : AlignmentDirectional.centerStart,
+            alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
             child: SizedBox.square(
               dimension: height,
               child: Center(

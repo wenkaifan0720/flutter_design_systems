@@ -1,5 +1,11 @@
 ## 5.10.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `HologramSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+- `HologramSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
+
 ### Changed
 
 - All texts of Hologram are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in English

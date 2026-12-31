@@ -1,5 +1,9 @@
 ## 5.10.0
 
+### Added
+
+- A quick push turns a `StreamlineSwitch`, also when it ends before the middle.
+
 ### Changed
 
 - In a browser the glow of a `StreamlineGauge` and of the picked slice of a donut chart, and the shadows of needles and

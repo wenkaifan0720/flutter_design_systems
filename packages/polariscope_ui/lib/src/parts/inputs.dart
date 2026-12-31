@@ -478,84 +478,98 @@ class PolariscopeSwitch extends StatelessWidget {
         const w = 52.0;
         const h = 30.0;
         final rtl = Directionality.of(context) == TextDirection.rtl;
-        return TweenAnimationBuilder<double>(
-          tween: Tween(end: value ? 1 : 0),
-          duration: reduce ? Duration.zero : const Duration(milliseconds: 200),
-          curve: const Cubic(0.2, 0.7, 0.25, 1),
-          builder: (context, t, _) {
-            final at = rtl ? 1 - t : t;
-            final r = 9 + 2 * t;
-            final cx = 15 + (w - 30) * at;
-            final pin = Offset(cx, h / 2);
-            final sw = SizedBox(
-              width: w,
-              height: h,
-              child: Moulding(
-                kind: PolariscopeSwitch,
-                mould: Mould(
-                  ground: off ? c.annealed : groundOf(context),
-                  radius: h / 2,
-                  annealed: off,
-                  // Off, its edge alone says where the pill runs; the ink
-                  // takes over as it turns on.
-                  outline: 1 - t,
-                  // On, it is moulded through in the key ink.
-                  print: t <= 0
-                      ? null
-                      : MouldPrint(
-                          color: Color.lerp(
-                            off ? c.annealed : groundOf(context),
-                            off ? c.annealedInk : c.key,
-                            t,
-                          )!,
-                        ),
-                ),
-                pressed: pressedIn(states),
-                hovered: hoveredIn(states),
-                focused: focusedIn(states),
-                enabled: !off,
-                core: 10,
-                child: CustomPaint(
-                  painter: _PinPainter(
-                    center: pin,
-                    radius: r,
-                    fill: Color.lerp(
-                      const Color(0x00000000),
-                      off ? c.annealed : c.onKey,
-                      t,
-                    )!,
-                    ring: Color.lerp(
-                      off ? c.annealedInk : c.inkSoft,
-                      const Color(0x00000000),
-                      t,
-                    )!,
-                  ),
-                ),
-              ),
-            );
-            final l = label;
-            if (l == null) {
-              return Padding(padding: const EdgeInsets.all(5), child: sw);
-            }
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Flexible(
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(
-                      color: off ? c.inkFaint : c.ink,
+        final time = reduce ? Duration.zero : const Duration(milliseconds: 200);
+        const ease = Cubic(0.2, 0.7, 0.25, 1);
+        // The pin goes from 15 in at one end to 15 in at the other.
+        final sw = RawSwitchDrag(
+          value: value,
+          onChanged: change,
+          travel: w - 30,
+          builder: (context, thumb) => TweenAnimationBuilder<double>(
+            tween: Tween(end: thumb.position),
+            duration: thumb.isHeld ? Duration.zero : time,
+            curve: ease,
+            // The ink comes over the middle: halfway there the pin is as grey
+            // as the pill.
+            builder: (context, at, _) => TweenAnimationBuilder<double>(
+              tween: Tween(end: thumb.isOn ? 1 : 0),
+              duration: time,
+              curve: ease,
+              builder: (context, t, _) {
+                final r = 9 + 2 * at;
+                final cx = 15 + (w - 30) * (rtl ? 1 - at : at);
+                final pin = Offset(cx, h / 2);
+                return SizedBox(
+                  width: w,
+                  height: h,
+                  child: Moulding(
+                    kind: PolariscopeSwitch,
+                    mould: Mould(
+                      ground: off ? c.annealed : groundOf(context),
+                      radius: h / 2,
+                      annealed: off,
+                      // Off, its edge alone says where the pill runs; the ink
+                      // takes over as it turns on.
+                      outline: 1 - t,
+                      // On, it is moulded through in the key ink.
+                      print: t <= 0
+                          ? null
+                          : MouldPrint(
+                              color: Color.lerp(
+                                off ? c.annealed : groundOf(context),
+                                off ? c.annealedInk : c.key,
+                                t,
+                              )!,
+                            ),
                     ),
-                    child: l,
+                    pressed: pressedIn(states),
+                    hovered: hoveredIn(states),
+                    focused: focusedIn(states),
+                    enabled: !off,
+                    core: 10,
+                    child: CustomPaint(
+                      painter: _PinPainter(
+                        center: pin,
+                        radius: r,
+                        fill: Color.lerp(
+                          const Color(0x00000000),
+                          off ? c.annealed : c.onKey,
+                          t,
+                        )!,
+                        ring: Color.lerp(
+                          off ? c.annealedInk : c.inkSoft,
+                          const Color(0x00000000),
+                          t,
+                        )!,
+                      ),
+                    ),
                   ),
+                );
+              },
+            ),
+          ),
+        );
+        final l = label;
+        if (l == null) {
+          return Padding(padding: const EdgeInsets.all(5), child: sw);
+        }
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.copyWith(
+                  color: off ? c.inkFaint : c.ink,
                 ),
-                const Gap(12),
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 5),
-                  child: sw,
-                ),
-              ],
-            );
-          },
+                child: l,
+              ),
+            ),
+            const Gap(12),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: sw,
+            ),
+          ],
         );
       },
     );
