@@ -50,14 +50,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tool/ci_pick.py
 
-  published:
-    # What pub.dev makes of each package: its API docs, and its archive, which has to stand on its own. One job has them all,
-    # a few at a time, as the archive of a new ui_core, which the others need, is then made and checked once.
-    name: As pub.dev will serve them
+  api_docs:
+    # The API docs of all packages picked, as pub.dev makes them: a {@macro} without its template, or a [name] that leads
+    # nowhere, in a package's own sources fails here (tool/api_docs.sh).
+    name: API docs
     needs: changes
     if: needs.changes.outputs.published != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -67,14 +67,30 @@ jobs:
           cache: true
       - name: Resolve the workspace
         run: flutter pub get
-      - name: API docs
-        # A broken [reference] in a package's own sources fails here (tool/api_docs.sh).
+      - name: Make them
         run: bash tool/api_docs.sh --jobs 4 ${{ needs.changes.outputs.published }}
-      - name: Archives
+
+  archives:
+    # The archives of all packages picked, which have to stand on their own. One job makes them all, as that of a new ui_core,
+    # which the others need, is then made and checked once.
+    name: Archives
+    needs: changes
+    if: needs.changes.outputs.published != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Make them
         # tool/stage.sh: the dry run (0 warnings), then the archive pub would upload, without the workspace lines, resolved
         # from pub.dev alone with its example and analyzed. A package of this repository that is not on pub.dev yet resolves
         # from its own stage (--coming), as the release publishes it first.
-        if: ${{ !cancelled() }}
         run: bash tool/stage.sh --coming --jobs 4 --out "$RUNNER_TEMP/stage" ${{ needs.changes.outputs.published }}
 
   check:
