@@ -12,6 +12,10 @@
 - **In a `GlassSidebar` and a `GlassColumnList` the arrow keys choose**, as in a Mac's and an iPad's lists: Up and Down the row above or below,
   Option with them the first or the last, a letter one that starts with it. Tab comes to the list once, at the chosen row, and a click of the
   mouse gives it the keyboard. The arrows moved a ring, and Return chose. `onChanged` is called for every arrow.
+- **New in `GlassTable`: `selected`, `onSelectionChanged` and `multipleSelection`**, for rows chosen as in a Mac's table: Tab comes to the rows once,
+  arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
+  `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
+  keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
