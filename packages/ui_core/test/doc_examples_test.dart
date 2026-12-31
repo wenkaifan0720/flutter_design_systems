@@ -2448,12 +2448,17 @@ final Map<String, DocExample> _examples = {
   ),
   'RawLoop': (context) => const _Spinner(),
   // Standing still, so that the page settles.
-  'RawLoopBuilder': (context) => RawLoopBuilder(
-    time: const Duration(seconds: 1),
-    running: rawReduceMotionOf(context),
-    builder: (context, turn, child) =>
-        Transform.rotate(angle: turn * 2 * math.pi, child: child),
-    child: const Text('*'),
+  'RawLoopBuilder': (context) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: true),
+    child: Builder(
+      builder: (context) => RawLoopBuilder(
+        time: const Duration(seconds: 1),
+        running: !rawReduceMotionOf(context),
+        builder: (context, turn, child) =>
+            Transform.rotate(angle: turn * 2 * math.pi, child: child),
+        child: const Text('*'),
+      ),
+    ),
   ),
   'RawMarks': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
