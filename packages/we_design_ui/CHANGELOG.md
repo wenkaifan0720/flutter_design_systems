@@ -10,6 +10,7 @@
 - A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
 - The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
   Only the colour did.
+- A menu no longer fails to open while the widget with the focus is being removed.
 
 ## 1.1.0
 
