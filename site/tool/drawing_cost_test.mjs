@@ -89,8 +89,9 @@ const MOST = {
   // 3.4 to 5.3 are counted, fewer on a slow machine.
   studio: [8, 8],
 };
-// The most programs that read a texture, by look: [to open Today, to open and scroll it]. One more than each took when
-// this was written: a run ends with the lines that can come down. Five to open and one more for the scroll are the aim.
+// The most programs that read a texture, by look: [to open Today, to open and scroll it], each until its glass has
+// rested. One more than each took when this was written: a run ends with the lines that can come down. Five to open and
+// one more for the scroll are the aim.
 const PROGRAMS = {
   ant: [3, 3],
   appliance: [4, 5],
@@ -105,7 +106,7 @@ const PROGRAMS = {
   frosted: [14, 16],
   gloss: [3, 3],
   hologram: [4, 4],
-  hyper: [11, 27],
+  hyper: [22, 27],
   keycap: [2, 2],
   lacquer: [3, 3],
   ledger: [5, 5],
@@ -512,9 +513,10 @@ async function programs(tab, look) {
     await tab.waitForFunction(rest => performance.now() - window.drawing.builtAt > rest, rest, {timeout: LOAD_MS});
     return tab.evaluate(() => window.drawing.programs);
   };
-  const opened = await built(1500);
+  // Glass at rest makes a picture of what lies behind it after five seconds, with programs of its own, and again after
+  // each move. They belong to the opening and to the scroll: a count between them would catch some by chance.
+  const opened = await built(6000);
   const [, note] = await steadily(tab, running => scroll(tab, 'phone', true, running, 12.09));
-  // Glass that has moved makes a picture of what lies behind it after five seconds of rest, with programs of its own.
   const scrolled = await built(6000);
   await tab.evaluate(() => window.drawing.letGo());
   const most = PROGRAMS[look] ?? [6, 7];
