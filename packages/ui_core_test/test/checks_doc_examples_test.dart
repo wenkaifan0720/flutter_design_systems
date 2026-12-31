@@ -27,6 +27,7 @@ import 'package:ui_core_test/menu_tab.dart';
 import 'package:ui_core_test/message_in_view.dart';
 import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
+import 'package:ui_core_test/navigation_keys.dart';
 import 'package:ui_core_test/no_english_left.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
@@ -1353,6 +1354,44 @@ void _menuTab() {
   );
 }
 
+/// A column with the app's destinations.
+class PlannerRail extends StatelessWidget {
+  /// A rail.
+  const PlannerRail({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  /// The names of the destinations.
+  final List<String> labels;
+
+  /// The index of the selected one.
+  final int selectedIndex;
+
+  /// Told of the one that was pressed.
+  final ValueChanged<int> onDestinationSelected;
+
+  @override
+  Widget build(BuildContext context) =>
+      Column(children: [for (final label in labels) Text(label)]);
+}
+
+/// The navigation_keys library's example.
+void _navigationKeys() {
+  testNavigationKeys(
+    'the rail',
+    app: (labels, selected, onSelected) => PlannerApp(
+      home: PlannerRail(
+        labels: labels,
+        selectedIndex: selected,
+        onDestinationSelected: onSelected,
+      ),
+    ),
+  );
+}
+
 /// The page_keys library's example.
 void _pageKeys() {
   testPageKeys(
@@ -2108,6 +2147,7 @@ void main() {
     expect(_progressBars, isNotNull);
     expect(_rowMoves, isNotNull);
     expect(_menuTab, isNotNull);
+    expect(_navigationKeys, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
     expect(_fieldMenu, isNotNull);

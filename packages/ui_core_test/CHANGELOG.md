@@ -9,6 +9,9 @@
   where the text of the field does.
 - `escape.dart` with `testEscapeCloses` checks that Escape closes a menu, a select, a popover or a date field, whether a
   finger, a mouse or a key opened it, and that the button that opened it has the focus then.
+- `navigation_keys.dart` with `testNavigationKeys` checks that Tab reaches a navigation bar, a rail or a sidebar once, that
+  the arrow keys move between its destinations, that Enter opens one, and that a screen reader hears tabs. It needs ui_core
+  3.24.0.
 - `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
   a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it.
 - `slider_keys.dart` with `testSliderKeys` checks that a slider takes the arrow keys, Page Up, Page Down, Home and End.
