@@ -10,8 +10,10 @@ Future<List<int>> _drawn(void Function(Canvas canvas) draw) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder)..drawColor(const Color(0xFF101418), .src);
   draw(canvas);
-  final image = await recorder.endRecording().toImage(260, 260);
+  final picture = recorder.endRecording();
+  final image = await picture.toImage(260, 260);
   final bytes = await image.toByteData();
+  picture.dispose();
   image.dispose();
   return bytes!.buffer.asUint8List();
 }
