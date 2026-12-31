@@ -29,6 +29,8 @@
   Escape closes the menu and leaves the selection as it was. The focus stays in the field all the time. A menu of your
   own has this too, as long as its commands are `RawButton`s. A Mac has no such key, and a browser that shows its own
   menu keeps it.
+- Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
+  `RawDataTable`: as many on as can be seen, less one.
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
@@ -50,6 +52,8 @@
   button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
   `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
   popover Tab still goes round, unless `tabCloses` is true.
+- In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
+  be seen, less one. They always went four on.
 - The icon of a `RawWorkMark` runs on a `RawLoop`. While work goes on it no longer asks for frames when it is out of
   sight, and in a browser an icon of 22 pixels or less turns 30 times a second, so that a page with one on it leaves
   a phone more rest.
@@ -57,6 +61,8 @@
 ### Fixed
 
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
+- In a `RawDataTable` the arrow keys, Home and End scroll to the row they go to. In a table higher than the window the
+  focus went out of sight.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
   `RawInputDecorator`.

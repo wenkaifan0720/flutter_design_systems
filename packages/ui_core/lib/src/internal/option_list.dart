@@ -19,6 +19,7 @@ import 'announce.dart';
 import 'back.dart';
 import 'focus_visible.dart';
 import 'own_place.dart';
+import 'page_of_rows.dart';
 
 /// A selected option as a new object, because [RawAutocomplete] skips an option
 /// that it has just selected.
@@ -258,7 +259,7 @@ class RawListKeys {
   void step(int by) => _list?._step(by);
 
   /// Moves the highlight a page forward ([by] 1) or back (-1).
-  void page(int by) => _list?._page(by * _pageSize);
+  void page(int by) => _list?._page(by);
 
   /// Moves the highlight to the first or the [last] option.
   void edge({required bool last}) => _list?._edge(last: last);
@@ -301,18 +302,15 @@ class RawListKeys {
     AutocompleteNextPageOptionIntent:
         _ListKeyAction<AutocompleteNextPageOptionIntent>(
           this,
-          (l) => l._page(_pageSize),
+          (l) => l._page(1),
         ),
     AutocompletePreviousPageOptionIntent:
         _ListKeyAction<AutocompletePreviousPageOptionIntent>(
           this,
-          (l) => l._page(-_pageSize),
+          (l) => l._page(-1),
         ),
     DismissIntent: _DismissAction(this),
   };
-
-  // RawAutocomplete's page.
-  static const int _pageSize = 4;
 
   // The autocomplete's own action for [intent], under which these keys sit.
   Action<Intent>? _autocomplete(Intent intent) {
@@ -646,19 +644,17 @@ class _OptionListState<T extends Object> extends State<RawOptionList<T>>
     }
   }
 
-  // Page Up and Down: [by] options on, stopping at the ends, onto the
-  // nearest enabled option (on past it, else back).
+  // Page Up ([by] -1) and Page Down (1), stopping at the ends.
   @override
   void _page(int by) {
-    if (_count == 0) return;
-    final to = (_highlighted < 0 ? 0 : _highlighted + by).clamp(0, _count - 1);
-    final on = by > 0 ? 1 : -1;
-    for (var i = to; i >= 0 && i < _count; i += on) {
-      if (_enabled(i)) return _moveTo(i);
-    }
-    for (var i = to - on; i >= 0 && i < _count; i -= on) {
-      if (_enabled(i)) return _moveTo(i);
-    }
+    if (_highlighted < 0) return _edge(last: false);
+    final to = rowAPageOn(
+      _highlighted,
+      by * _reveal.page,
+      count: _count,
+      isEnabled: _enabled,
+    );
+    if (to != null) _moveTo(to);
   }
 
   @override
@@ -770,6 +766,12 @@ class RawRowReveal {
 
   /// Disposes [controller].
   void dispose() => controller.dispose();
+
+  /// How many rows Page Up and Page Down go on by.
+  int get page => pageOfRows([
+    for (final row in _rows.values)
+      if (row.mounted) row.context.findRenderObject(),
+  ]);
 
   /// The row at [index].
   Widget row(int index, Widget child) =>

@@ -13,6 +13,7 @@ import 'form_field.dart';
 import 'internal/announce.dart';
 import 'internal/heading_level.dart';
 import 'internal/option_list.dart';
+import 'internal/page_of_rows.dart';
 import 'internal/painted_barrier.dart';
 import 'internal/palette_field.dart';
 import 'localizations.dart';
@@ -319,6 +320,12 @@ class _MoveIntent extends Intent {
   final int by;
 }
 
+class _PageIntent extends Intent {
+  const _PageIntent(this.by);
+
+  final int by;
+}
+
 class _RunIntent extends Intent {
   const _RunIntent();
 }
@@ -486,7 +493,20 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
 
   void _move(int by) {
     if (_shown.isEmpty) return;
-    final i = _firstEnabled((_highlight + by) % _shown.length, by);
+    _highlightByKey(_firstEnabled((_highlight + by) % _shown.length, by));
+  }
+
+  // Page Up ([by] -1) and Page Down (1), stopping at the ends.
+  void _page(int by) => _highlightByKey(
+    rowAPageOn(
+      _highlight,
+      by * _reveal.page,
+      count: _shown.length,
+      isEnabled: (i) => _shown[i].enabled,
+    ),
+  );
+
+  void _highlightByKey(int? i) {
     if (i == null) return;
     setState(() {
       _highlight = i;
@@ -523,6 +543,8 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       shortcuts: const {
         SingleActivator(LogicalKeyboardKey.arrowDown): _MoveIntent(1),
         SingleActivator(LogicalKeyboardKey.arrowUp): _MoveIntent(-1),
+        SingleActivator(LogicalKeyboardKey.pageDown): _PageIntent(1),
+        SingleActivator(LogicalKeyboardKey.pageUp): _PageIntent(-1),
         // Not as it repeats: Enter may still be down from opening the palette.
         SingleActivator(LogicalKeyboardKey.enter, includeRepeats: false):
             _RunIntent(),
@@ -536,6 +558,10 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
           _MoveIntent: _FieldAction<_MoveIntent>(
             this,
             (intent) => _move(intent.by),
+          ),
+          _PageIntent: _FieldAction<_PageIntent>(
+            this,
+            (intent) => _page(intent.by),
           ),
           _RunIntent: _FieldAction<_RunIntent>(this, (_) => _run()),
         },
