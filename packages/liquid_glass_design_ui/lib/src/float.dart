@@ -377,7 +377,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           (widget.preview == null || Moves.of(context) == Moves.all);
       if (_away && _over.isShowing) _over.hide();
     });
-    if (_point == null) _left ??= Afterimage(overlay);
+    if (_point == null) _left ??= Afterimage(overlay, context);
     _run(1);
     _enter();
   }
@@ -541,17 +541,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   }
 
   KeyEventResult _key(FocusNode node, KeyEvent event) {
-    if (!_enabled || event is! KeyDownEvent) return KeyEventResult.ignored;
-    final keys = HardwareKeyboard.instance, key = event.logicalKey;
-    final shiftF10 =
-        key == LogicalKeyboardKey.f10 &&
-        keys.isShiftPressed &&
-        !keys.isControlPressed &&
-        !keys.isAltPressed &&
-        !keys.isMetaPressed;
-    if (key != LogicalKeyboardKey.contextMenu && !shiftF10) {
-      return KeyEventResult.ignored;
-    }
+    if (!_enabled || !_asksForMenu(event)) return KeyEventResult.ignored;
     _openFromKeys();
     return KeyEventResult.handled;
   }
@@ -802,6 +792,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
           onKeyEvent: _key,
           child: region,
         );
+        if (MenuToldOutside._isRound(context)) return region;
         // One node: what is held, in its own words, with the long press and the action that show the menu.
         return Semantics(
           container: true,
@@ -818,6 +809,72 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       },
     );
   }
+}
+
+// Shift+F10 or the menu key.
+bool _asksForMenu(KeyEvent event) {
+  if (event is! KeyDownEvent) return false;
+  final keys = HardwareKeyboard.instance, key = event.logicalKey;
+  return key == LogicalKeyboardKey.contextMenu ||
+      key == LogicalKeyboardKey.f10 &&
+          keys.isShiftPressed &&
+          !keys.isControlPressed &&
+          !keys.isAltPressed &&
+          !keys.isMetaPressed;
+}
+
+/// Round a control with a [GlassContextMenu] in it, not round it: the control has the focus, and tells a screen reader what the menu does.
+class MenuToldOutside extends StatelessWidget {
+  /// Creates it.
+  const MenuToldOutside({super.key, required this.child});
+
+  /// What has such controls in it.
+  final Widget child;
+
+  static bool _isRound(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_Told>() != null;
+
+  // The menu lies below what has the focus.
+  static KeyEventResult _key(FocusNode _, KeyEvent event) {
+    final focused = FocusManager.instance.primaryFocus?.context;
+    if (focused is! Element || !_asksForMenu(event)) {
+      return KeyEventResult.ignored;
+    }
+    _GlassContextMenuState? menu;
+    void find(Element e) {
+      if (menu != null) return;
+      if (e case StatefulElement(:final _GlassContextMenuState state)) {
+        menu = state;
+      } else {
+        e.visitChildElements(find);
+      }
+    }
+
+    find(focused);
+    if (menu == null || !menu!._enabled) return KeyEventResult.ignored;
+    menu!._openFromKeys();
+    return KeyEventResult.handled;
+  }
+
+  @override
+  Widget build(BuildContext context) => _Told(
+    child: Afterimages(
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _key,
+        child: child,
+      ),
+    ),
+  );
+}
+
+class _Told extends InheritedWidget {
+  const _Told({required super.child});
+
+  @override
+  bool updateShouldNotify(_Told old) => false;
 }
 
 // Measured on Apple's.

@@ -15,6 +15,7 @@
     "canMove",
     "keyOf",
     "onActivate",
+    "menuOf",
     "columnWidth",
     "padding"
   ]

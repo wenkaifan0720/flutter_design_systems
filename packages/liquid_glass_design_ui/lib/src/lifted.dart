@@ -7,6 +7,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'over_all.dart' show placeOver;
 import 'squircle.dart';
 
 /// Where what a context menu lifts is: set as the menu is laid out, read as it is painted. Both in the same coordinates.
@@ -630,17 +631,19 @@ class RenderKeptLayer extends RenderRepaintBoundary {
 ///
 /// Its entry lies over the page while the menu is open and draws nothing, so that the picture is there in the very frame the menu goes.
 class Afterimage {
-  /// Puts its entry over the others of [overlay].
-  Afterimage(OverlayState overlay) {
-    overlay.insert(_entry);
+  /// Puts it over the others of [overlay], or in the [Afterimages] round [context].
+  Afterimage(OverlayState overlay, BuildContext context)
+    : _in = context.getInheritedWidgetOfExactType<_AfterimagesIn>()?.of {
+    _in == null ? overlay.insert(_entry) : _in._add(this);
   }
 
+  final _AfterimagesState? _in;
   late final _entry = OverlayEntry(
-    builder: (_) => Positioned.fill(
-      child: IgnorePointer(
-        child: ExcludeSemantics(child: _Afterimage(of: this)),
-      ),
-    ),
+    builder: (_) => Positioned.fill(child: _view),
+  );
+  late final Widget _view = IgnorePointer(
+    key: ObjectKey(this),
+    child: ExcludeSemantics(child: _Afterimage(of: this)),
   );
   final _picture = ValueNotifier<ui.Image?>(null);
   bool _done = false;
@@ -658,9 +661,11 @@ class Afterimage {
   void remove() {
     if (_done) return;
     _done = true;
-    _entry
-      ..remove()
-      ..dispose();
+    _in == null
+        ? (_entry
+            ..remove()
+            ..dispose())
+        : _in._take(this);
     drop();
     _picture.dispose();
   }
@@ -669,6 +674,66 @@ class Afterimage {
   void leave() {
     if (_picture.value == null) remove();
   }
+}
+
+/// Where every [Afterimage] in it is shown: over what is open by then, and under what comes over the page later, as a card that is carried off
+/// while its menu closes.
+class Afterimages extends StatefulWidget {
+  /// Creates it.
+  const Afterimages({super.key, required this.child});
+
+  /// What has such menus in it.
+  final Widget child;
+
+  @override
+  State<Afterimages> createState() => _AfterimagesState();
+}
+
+class _AfterimagesState extends State<Afterimages> {
+  final _over = OverlayPortalController();
+  final _shown = <Afterimage>[];
+
+  void _add(Afterimage it) {
+    setState(() => _shown.add(it));
+    _over.show();
+  }
+
+  void _take(Afterimage it) {
+    void take() {
+      if (!mounted) return;
+      setState(() => _shown.remove(it));
+      if (_shown.isEmpty && _over.isShowing) _over.hide();
+    }
+
+    // As its menu goes from the tree, the tree is locked.
+    final binding = WidgetsBinding.instance;
+    binding.schedulerPhase == SchedulerPhase.persistentCallbacks
+        ? binding.addPostFrameCallback((_) => take())
+        : take();
+  }
+
+  @override
+  Widget build(BuildContext context) => _AfterimagesIn(
+    of: this,
+    child: OverlayPortal(
+      controller: _over,
+      overlayLocation: placeOver(context),
+      overlayChildBuilder: (_) => Stack(
+        fit: StackFit.expand,
+        children: [for (final it in _shown) it._view],
+      ),
+      child: widget.child,
+    ),
+  );
+}
+
+class _AfterimagesIn extends InheritedWidget {
+  const _AfterimagesIn({required this.of, required super.child});
+
+  final _AfterimagesState of;
+
+  @override
+  bool updateShouldNotify(_AfterimagesIn old) => false;
 }
 
 class _Afterimage extends StatefulWidget {

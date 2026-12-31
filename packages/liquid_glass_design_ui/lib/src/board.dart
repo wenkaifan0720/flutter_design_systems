@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
@@ -7,10 +8,16 @@ import 'package:ui_core/ui_core.dart'
         RawBoardColumnDetails,
         RawBoardItemDetails,
         RawBoardMove,
-        RawMotion;
+        RawHaptics,
+        RawMotion,
+        RawWidgetsLocalizations;
 
+import 'draggable.dart' show CarriedOff;
+import 'float.dart' show GlassContextMenu, MenuToldOutside;
 import 'glass.dart';
 import 'ground.dart';
+import 'menu_item.dart';
+import 'over_all.dart' show goesOver;
 import 'ring.dart';
 import 'sizes.dart';
 import 'tones.dart';
@@ -95,6 +102,9 @@ const _card = Tones(
 /// make room, and near an edge the column or the board moves on. With the keyboard the arrows go from card to card; Space picks one up, the
 /// arrows move it, Space puts it down and Escape puts it back. A screen reader hears each step and has an action for each column.
 ///
+/// With [menuOf] a held card opens a menu first, as in a list ([GlassContextMenu]): as the finger goes on, the menu closes and the card goes
+/// along. A right click opens it as well, and so do Shift+F10 and the menu key; a screen reader has an action for each of its rows.
+///
 /// The app holds the lists: [onMove] says what a person did, and a move the app doesn't make goes back. It needs a height, as in an
 /// [Expanded]: a column scrolls by itself, and only the cards near the view are built.
 class GlassBoard<T extends Object> extends StatelessWidget {
@@ -108,6 +118,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
     this.canMove,
     this.keyOf,
     this.onActivate,
+    this.menuOf,
     this.columnWidth,
     this.padding = EdgeInsets.zero,
     this.controller,
@@ -136,6 +147,9 @@ class GlassBoard<T extends Object> extends StatelessWidget {
   /// Called when a card is tapped, or Enter pressed on it; null: a tap does nothing.
   final ValueChanged<T>? onActivate;
 
+  /// The rows of a card's menu; null, or a list with none: a held card is picked up at once.
+  final List<GlassMenuItem> Function(T item)? menuOf;
+
   /// How wide a column is where they don't all fit; null: 307 on a phone, 225 on an iPad and 200 with a Mac's sizes.
   final double? columnWidth;
 
@@ -159,6 +173,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
         IterableProperty<String>('columns', [for (final c in columns) c.label]),
       )
       ..add(ObjectFlagProperty.has('onMove', onMove))
+      ..add(ObjectFlagProperty.has('menuOf', menuOf))
       ..add(DoubleProperty('columnWidth', columnWidth, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(EnumProperty('brightness', brightness, defaultValue: null));
@@ -186,7 +201,7 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               color: ink,
               decoration: TextDecoration.none,
             );
-        return DefaultTextStyle.merge(
+        final board = DefaultTextStyle.merge(
           style: words,
           // A card's ring lies round it, so the columns are that much wider than their cards, and the board than its box.
           child: _Wider(
@@ -198,6 +213,12 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               canMove: canMove,
               keyOf: keyOf,
               onActivate: onActivate,
+              touchDrags: menuOf == null,
+              // Over the menu that closes under it.
+              useRootOverlay: menuOf != null && goesOver(context),
+              actionsOf: menuOf == null
+                  ? null
+                  : (item) => _actions(context, menuOf!(item)),
               columnWidth: (columnWidth ?? size.wide) + 2 * Ring.wide,
               columnSpacing: size.apart - 2 * Ring.wide,
               itemSpacing: _between,
@@ -214,12 +235,18 @@ class GlassBoard<T extends Object> extends StatelessWidget {
               motion: const RawMotion.spring(dampingRatio: 1, stiffness: 322),
               columnBuilder: (context, column, cards) =>
                   _column(column, cards, size, ink),
-              itemBuilder: (context, item, details) => _Card(
-                details: details,
-                size: size,
-                color: card,
-                dark: dark,
-                child: itemBuilder(context, item),
+              itemBuilder: (context, item, details) => _held(
+                context,
+                item,
+                details,
+                size,
+                _Card(
+                  details: details,
+                  size: size,
+                  color: card,
+                  dark: dark,
+                  child: itemBuilder(context, item),
+                ),
               ),
               slotBuilder: (context) => DecoratedBox(
                 decoration: ShapeDecoration(
@@ -232,9 +259,63 @@ class GlassBoard<T extends Object> extends StatelessWidget {
             ),
           ),
         );
+        return menuOf == null ? board : MenuToldOutside(child: board);
       },
     );
   }
+
+  // A card with what a hold on it does. The copy that follows the pointer has none.
+  Widget _held(
+    BuildContext context,
+    T item,
+    RawBoardItemDetails details,
+    _Sizes size,
+    Widget card,
+  ) {
+    final pickUp = details.pickUp;
+    if (menuOf == null || (pickUp == null && details.isDragged)) return card;
+    final items = menuOf!(item);
+    if (!items.any((e) => e.label != null)) {
+      return GestureDetector(
+        excludeFromSemantics: true,
+        onLongPress: pickUp == null
+            ? null
+            : () {
+                RawHaptics.of(context).longPress?.call();
+                pickUp();
+              },
+        child: card,
+      );
+    }
+    return GlassContextMenu(
+      items: items,
+      previewShape: RoundedSuperellipseBorder(
+        borderRadius: BorderRadius.circular(size.round),
+      ),
+      brightness: brightness,
+      semanticLabel: labelOf(item),
+      child: pickUp == null ? card : CarriedOff(onStart: pickUp, child: card),
+    );
+  }
+
+  // The menu's rows for a screen reader, those of a submenu after its name.
+  static Map<CustomSemanticsAction, VoidCallback> _actions(
+    BuildContext context,
+    List<GlassMenuItem> items, [
+    String before = '',
+  ]) => {
+    for (final GlassMenuItem(:label, :onPressed, items: more) in items)
+      if (label != null) ...{
+        if (onPressed != null)
+          CustomSemanticsAction(label: '$before$label'): onPressed,
+        if (more != null)
+          ..._actions(
+            context,
+            more,
+            '$before$label${RawWidgetsLocalizations.of(context).listSeparator}',
+          ),
+      },
+  };
 
   Widget _column(
     RawBoardColumnDetails<T> details,

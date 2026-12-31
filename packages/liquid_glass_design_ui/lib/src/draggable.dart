@@ -262,6 +262,55 @@ class CarryScope extends InheritedWidget {
   bool updateShouldNotify(CarryScope old) => old.carry != carry;
 }
 
+/// What a [GlassContextMenu] carries off where something else follows the finger from there, as a board follows it with a card.
+class CarriedOff extends StatefulWidget {
+  /// Creates it.
+  const CarriedOff({super.key, required this.onStart, required this.child});
+
+  /// Called as the finger that opened the menu goes on.
+  final VoidCallback onStart;
+
+  /// What is carried off.
+  final Widget child;
+
+  @override
+  State<CarriedOff> createState() => _CarriedOffState();
+}
+
+class _CarriedOffState extends State<CarriedOff> {
+  Carry? _by;
+
+  Drag _start(Offset at) {
+    widget.onStart();
+    return _Followed();
+  }
+
+  void _leave() {
+    if (_by?._start == _start) _by!._start = null;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final by = CarryScope._of(context);
+    if (by == _by) return;
+    _leave();
+    _by = by?.._start = _start;
+  }
+
+  @override
+  void dispose() {
+    _leave();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+// Something else follows the finger.
+class _Followed extends Drag {}
+
 class _Carried<T extends Object> extends Draggable<T> {
   const _Carried({
     required this.by,
