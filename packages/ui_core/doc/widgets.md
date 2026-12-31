@@ -32,6 +32,7 @@ value that is dragged or changed with the keyboard.
 | Pull to refresh | `RawRefreshIndicator` | `RefreshIndicator` |
 | Range slider | `RawRangeSlider` | `RangeSlider` |
 | Slider | `RawSlider`, `RawSliderInteraction` | `Slider`, `SliderInteraction` |
+| Switch (a finger or a mouse pushes its thumb; the press is `RawButton`'s) | `RawSwitchDrag`, `RawSwitchThumb` | `Switch` |
 | Ruler and dial pickers (a value on a scrolling scale or round an arc, a slider's keyboard) | `RawRulerPicker`, `RawDialPicker` | (none) |
 | Reorderable list | `RawReorderableList` | `ReorderableListView` |
 | A list's row that presses, with a control of its own at its end | `RawListRow` | `ListTile` |

@@ -32,6 +32,8 @@
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
   again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
   moving now.
+- `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
+  you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 
 ### Changed
 

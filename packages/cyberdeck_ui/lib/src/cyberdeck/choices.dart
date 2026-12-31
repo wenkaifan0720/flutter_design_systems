@@ -1033,7 +1033,11 @@ class CyberdeckSwitch extends StatelessWidget {
       selected: value,
       statesController: statesController,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: CyberdeckSwitchIndicator(states: states, style: style),
+        child: CyberdeckSwitchIndicator(
+          states: states,
+          style: style,
+          onChanged: change,
+        ),
       ),
     );
   }
@@ -1049,7 +1053,12 @@ class CyberdeckSwitch extends StatelessWidget {
 /// with [WidgetState.selected].
 class CyberdeckSwitchIndicator extends StatelessWidget {
   /// A switch in [states].
-  const CyberdeckSwitchIndicator({super.key, required this.states, this.style});
+  const CyberdeckSwitchIndicator({
+    super.key,
+    required this.states,
+    this.style,
+    this.onChanged,
+  });
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
@@ -1059,8 +1068,38 @@ class CyberdeckSwitchIndicator extends StatelessWidget {
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
+  /// Called with the new value when a finger or a mouse pushes the thumb to the
+  /// other side. Null when it can't be pushed.
+  final ValueChanged<bool>? onChanged;
+
+  // The thumb keeps its share of the track's height.
+  static Size _thumbIn(Size track) =>
+      CyberdeckMetrics.switchThumb *
+      (track.height / CyberdeckMetrics.switchTrack.height);
+
+  static Size _trackOf(RawStyleOf style) => cyberdeckIndicatorSize(
+    style,
+    style.minimumSize ?? CyberdeckMetrics.switchTrack,
+  );
+
   @override
   Widget build(BuildContext context) {
+    final track = _trackOf(
+      RawStyleOf([style, CyberdeckTheme.of(context).switchStyle], states),
+    );
+    return RawSwitchDrag(
+      value: states.contains(WidgetState.selected),
+      onChanged: onChanged,
+      travel: track.width - _thumbIn(track).width - 2 * CyberdeckMetrics.inset,
+      builder: _build,
+    );
+  }
+
+  Widget _build(BuildContext context, RawSwitchThumb at) {
+    final states = {
+      ...this.states.where((state) => state != WidgetState.selected),
+      if (at.isOn) WidgetState.selected,
+    };
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.switchStyle], states);
@@ -1110,10 +1149,7 @@ class CyberdeckSwitchIndicator extends StatelessWidget {
         layered.foregroundColor ??
         (on ? c.onFill : (pressed ? c.text : c.textMuted));
     final desiredGrip = on ? c.fill : c.well;
-    final trackSize = cyberdeckIndicatorSize(
-      layered,
-      layered.minimumSize ?? CyberdeckMetrics.switchTrack,
-    );
+    final trackSize = _trackOf(layered);
     final duration = RawMotion.durationOf(
       CyberdeckMotion.of(context, own: layered.motion).toggle,
     );
@@ -1170,10 +1206,8 @@ class CyberdeckSwitchIndicator extends StatelessWidget {
                     layered.padding(Directionality.of(context)) ??
                     const EdgeInsets.all(CyberdeckMetrics.inset),
                 child: AnimatedAlign(
-                  alignment: on
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
-                  duration: duration,
+                  alignment: AlignmentDirectional(at.position * 2 - 1, 0),
+                  duration: at.isHeld ? Duration.zero : duration,
                   curve: curve,
                   child: AnimatedScale(
                     scale: states.contains(WidgetState.pressed) ? 0.92 : 1,
@@ -1184,11 +1218,7 @@ class CyberdeckSwitchIndicator extends StatelessWidget {
                       CyberdeckMotion.of(context, own: layered.motion).state,
                     ),
                     child: SizedBox.fromSize(
-                      // The thumb keeps its share of the track's height.
-                      size:
-                          CyberdeckMetrics.switchThumb *
-                          (trackSize.height /
-                              CyberdeckMetrics.switchTrack.height),
+                      size: _thumbIn(trackSize),
                       child: DecoratedBox(
                         decoration: ShapeDecoration(
                           color: fg,
@@ -1292,7 +1322,7 @@ class CyberdeckSwitchListTile extends StatelessWidget {
         leading: leading,
         contentPadding: contentPadding,
         style: style,
-        control: CyberdeckSwitchIndicator(states: states),
+        control: CyberdeckSwitchIndicator(states: states, onChanged: change),
       ),
     );
   }

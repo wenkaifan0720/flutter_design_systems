@@ -940,6 +940,27 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawSwitchDrag': (context) => RawButton(
+    role: RawButtonRole.toggleSwitch,
+    checked: true,
+    onPressed: () {},
+    builder: (context, states, _) => RawSwitchDrag(
+      value: true,
+      onChanged: (value) {},
+      builder: (context, thumb) => SizedBox(
+        width: 44,
+        height: 24,
+        child: AnimatedAlign(
+          // While it is pushed, the thumb is where the finger is.
+          duration: thumb.isHeld
+              ? Duration.zero
+              : const Duration(milliseconds: 150),
+          alignment: AlignmentDirectional(2 * thumb.position - 1, 0),
+          child: const Text('●'),
+        ),
+      ),
+    ),
+  ),
   'RawSlider': (context) => RawSlider(
     value: 0.5,
     onChanged: (value) {},

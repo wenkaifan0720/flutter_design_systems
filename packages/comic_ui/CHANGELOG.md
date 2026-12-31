@@ -1,5 +1,10 @@
 ## 5.13.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `ComicSwitch` to the other side, also in a `ComicSwitchRow`. Letting go
+  past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Comic are now in the 30 languages of ui_core, such as "Drop files here", "You are here" and "Average".

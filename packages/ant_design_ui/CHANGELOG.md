@@ -1,5 +1,10 @@
 ## 1.4.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `AntSwitch` to the other side. Letting go past the middle turns it, and so
+  does a quick push. A tap turns it as before.
+
 ### Changed
 
 - An `AntMenu` in an `AntSider` is collapsed when the sider is. `AntMenu.collapsed` is null by default for that; set it
@@ -13,6 +18,8 @@
   behind `extra`.
 - A `sideColor` alone in the style of an `AntSlideToConfirm` or an `AntSegmented` colours its border. Only `side` did.
 - The `iconColor` in an `AntSpin`'s style colours the spinner. It had no effect.
+- An `AntSwitch` without texts is as wide as its track. In a column or in the middle of a page it was as wide as the
+  page.
 
 ## 1.3.0
 

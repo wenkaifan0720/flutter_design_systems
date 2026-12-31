@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- A finger or a mouse can push the knob of a `CarbonSwitch` to the other side, also in a `CarbonSwitchListTile`. Letting
+  go past the middle turns it, and so does a quick push. A tap turns it as before.
+
 ### Fixed
 
 - The text in a `CarbonInputGroup` starts and ends 16 px from the edge, like the text in a `CarbonTextField`. It was

@@ -1,5 +1,10 @@
 ## 5.11.0
 
+### Added
+
+- A finger or a mouse can push the knob of an `ApplianceSwitch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
 ### Changed
 
 - All texts of Appliance are now in the 30 languages of ui_core, such as "Total", "Password" and "Select row". Some of
