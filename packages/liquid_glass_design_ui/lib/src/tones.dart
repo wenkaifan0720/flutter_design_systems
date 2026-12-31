@@ -202,13 +202,16 @@ extension AccentTones on GlassAccent {
       Tones(light, dark, highContrastLight, highContrastLight);
 
   /// As a Mac fills a chosen row of a table or a list: [underWhite] deeper, in dark mode more so. Fitted to what AppKit makes
-  /// of eight accents of an app's own.
-  Tones get chosenRow => Tones(
-    _deeper(light, .938, .056),
-    _deeper(dark, .903, .083),
-    _deeper(highContrastLight, .938, .056),
-    _deeper(highContrastLight, .903, .083),
-  );
+  /// of eight accents of an app's own. The system's blue is a Mac's own there, deeper than an iPhone's.
+  Tones get chosenRow {
+    final system = this == GlassAccent.blue;
+    return Tones(
+      system ? const Color(0xFF0064E1) : _deeper(light, .938, .056),
+      system ? const Color(0xFF0059D1) : _deeper(dark, .903, .083),
+      _deeper(highContrastLight, .938, .056),
+      _deeper(highContrastLight, .903, .083),
+    );
+  }
 }
 
 Color _deeper(Color c, double by, double less) => Color.from(
