@@ -6,6 +6,8 @@
 - **A segmented control chooses the segment the press is let go on**, as on a Mac and an iPhone. Pressed on one and dragged to another, it chose
   none.
 - **With a Mac's sizes a stepper held with the mouse steps as a Mac's**: at once, again after half a second, then ten times a second.
+- **A screen reader reads a `GlassNavigationBar` before its page**, Back first, then the title, then the buttons at the end. On an iPad and a Mac it
+  read the page first, and on a phone the title last. In a browser the keyboard also stays in a list as a page opens beside it.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
