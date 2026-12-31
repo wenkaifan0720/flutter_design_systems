@@ -25,13 +25,14 @@ An icon button is a button with a symbol in place of words.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool isDefaultAction = false`: Whether Return presses it wherever the keyboard is in the `GlassSheet` or `GlassPopover` it lies in, as the default button on a Mac and on an iPad with a keyboard.
 - `required String? semanticLabel`: What a screen reader calls it; the words on it when null.
 - `bool? expanded`: Whether what it opens is open, for a screen reader (a button that shows more); null leaves it out.
 - `required Widget icon`: Comes before the `child`.
 
 ## Add a day
 
-Activate the plus to extend a loan by one day. The number below it shows the new loan period.
+Press the plus to make a loan one day longer. The number below shows for how many days it is now.
 
 ```dart
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;

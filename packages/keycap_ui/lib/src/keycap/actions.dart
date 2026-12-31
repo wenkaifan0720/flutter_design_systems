@@ -18,7 +18,8 @@ export 'package:ui_core/ui_core.dart' show RawSplitAction;
 /// a text. Put [KeycapIconButton]s or `KeycapButton`s in it.
 ///
 /// Tab goes to the button used last, and the next Tab leaves the toolbar. The
-/// arrow keys move between the buttons.
+/// arrow keys move between the buttons. From a search field or a slider in it,
+/// Tab goes on to the next control.
 ///
 /// ```dart
 /// KeycapToolbar(semanticLabel: 'Formatting', children: [KeycapIconButton(icon: const Icon(LucideIcons.bold), semanticLabel: 'Bold', isSelected: bold, onPressed: toggleBold)])

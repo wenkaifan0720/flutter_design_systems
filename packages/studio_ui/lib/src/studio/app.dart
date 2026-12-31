@@ -257,10 +257,9 @@ class StudioApp extends StatefulWidget {
 }
 
 class _StudioAppState extends State<StudioApp> {
-  // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  // Tab goes through a page to its end before its footer, and brings each
+  // control into view.
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy();
 
   final HeroController _heroes = HeroController();
 

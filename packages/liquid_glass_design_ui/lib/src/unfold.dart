@@ -32,7 +32,7 @@ import 'motion.dart';
 import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
-import 'popover.dart' show overlayOrigin;
+import 'popover.dart' show overlayOrigin, popoverShapeAt;
 import 'programs.dart';
 import 'resize.dart';
 import 'ring.dart';
@@ -793,7 +793,8 @@ class GlassUnfold extends StatefulWidget {
     this.semanticLabel,
     required this.content,
     required this.child,
-  }) : button = true,
+  }) : _asPopover = false,
+       button = true,
        pane = false,
        bare = false,
        framed = false,
@@ -830,14 +831,16 @@ class GlassUnfold extends StatefulWidget {
     this.onOpenChanged,
     this.kind = GlassKind.regular,
     this.shape = const GlassShape.capsule(),
-    this.openShape = const GlassShape.rounded(34),
+    GlassShape? openShape,
     this.brightness,
     this.touch = const GlassTouch(),
     this.margin = 14,
     this.semanticLabel,
     required this.content,
     required this.child,
-  }) : button = false,
+  }) : openShape = openShape ?? const GlassShape.rounded(34),
+       _asPopover = openShape == null,
+       button = false,
        pane = true,
        bare = false,
        framed = false,
@@ -873,7 +876,7 @@ class GlassUnfold extends StatefulWidget {
     this.back = 1,
     required this.content,
     required this.child,
-  });
+  }) : _asPopover = false;
 
   /// Asks the [GlassUnfold] around [context] to open, as a tap on its glass does: for a button in [child] when [button] is off. With
   /// [keys], as after Enter, Space or a screen reader, the keyboard starts on the first row. Escape or a choice gives the focus back to
@@ -931,8 +934,12 @@ class GlassUnfold extends StatefulWidget {
   /// The outline of the glass that is always there.
   final GlassShape shape;
 
-  /// The outline of the glass that opens.
+  /// The outline of the glass that opens. [GlassUnfold.pane] without one has a popover's corners there: 34, and 20 with a Mac's sizes
+  /// ([GlassSizes]).
   final GlassShape openShape;
+
+  // Whether nobody gave a pane an openShape.
+  final bool _asPopover;
 
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
@@ -1058,6 +1065,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       false; // opened by a key or a screen reader, which start on the first row
   FocusNode? _asker; // what had the focus when a button in the child asked, which gets it back
   FocusNode? _before; // what had the focus as it opened, which gets it back after a finger or a pointer
+  bool _escaped = false; // whether Escape closes it
   Offset _inset = Offset.zero; // where the safe area starts, which is where the open glass is laid out
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
@@ -1170,6 +1178,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _go() {
     final moves = Moves.of(context);
     if (widget.open) {
+      _escaped = false;
       if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
       if (widget.pane) _keys = _button.hasFocus && !_pointed;
       final box = _place.currentContext!.findRenderObject()! as RenderBox,
@@ -1213,7 +1222,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       _pulled.darken();
       _entered = false;
       // Once nothing in the menu holds the keyboard any more, it goes back: to the button after a key or a screen reader opened it, and after a
-      // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad.
+      // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad. Where nothing had it and Escape closes it,
+      // somebody is at the keys: the button has it then.
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.open || !_menu.isOpen) return;
         // The page beside a pane has it, where someone has gone on there.
@@ -1221,6 +1231,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
         final before = _before is FocusScopeNode ? null : _before,
             back = _keys && !widget.pane
                 ? (widget.button ? _button : _asker)
+                : before == null && _escaped && widget.button
+                ? _button
                 : before;
         if (back != null && back.context != null && back.canRequestFocus) {
           if (back.hasPrimaryFocus) return;
@@ -1478,21 +1490,24 @@ class _GlassUnfoldState extends State<GlassUnfold>
     motion: _touched,
     change: _change,
     share: _motion.sourceShare,
-    // The keyboard's ring is back as soon as the focus is: on the way home too.
-    child: Ring(
-      shown: widget.button && _ringed && !widget.open,
-      shape: _shape,
-      child: UnfoldWords(
-        motion: _motion,
-        look: _motion.sourceWords,
-        dpr: dpr,
+    // The keyboard's ring comes home with what is on the button.
+    child: UnfoldWords(
+      motion: _motion,
+      look: _motion.sourceWords,
+      dpr: dpr,
+      child: Ring(
+        shown: widget.button && _ringed && !widget.open,
+        shape: _shape,
         child: OnPane(look: look, child: widget.child),
       ),
     ),
   );
 
   Widget _drop(GlassLook look, double dpr, Moves moves, Widget? content) {
-    final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
+    final radius = _motion.radius(
+      (widget._asPopover ? popoverShapeAt(context) : widget.openShape).radius ??
+          double.infinity,
+    );
     return AnimatedScale(
       scale: widget.back,
       alignment: _motion.anchor,
@@ -1582,20 +1597,22 @@ class _GlassUnfoldState extends State<GlassUnfold>
         onPointerDown: button ? (_) => setState(() => _down = true) : null,
         onPointerUp: (_) => up(),
         onPointerCancel: (_) => up(),
-        // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value).
-        child: Ring.along(
-          shown: widget.button && _ringed,
-          // Ours: 8 points out from the words on each side, a ring round them 5.
-          outline: (size, {required round}) => _shape.path(
-            widget.framed
-                ? Offset.zero & size
-                : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
-                      .inflateRect(Offset.zero & size),
-          ),
-          child: _Homing(
-            motion: _motion,
-            away: _away,
-            open: widget.open,
+        child: _Homing(
+          motion: _motion,
+          away: _away,
+          open: widget.open,
+          beside: widget.button && _ringed ? 8 + Ring.wide : 0,
+          // The keyboard's ring lies round the words and clear of them, as they run to the button's ends (a menu picker's value). It goes along
+          // with them.
+          child: Ring.along(
+            shown: widget.button && _ringed,
+            // Ours: 8 points out from the words on each side, a ring round them 5.
+            outline: (size, {required round}) => _shape.path(
+              widget.framed
+                  ? Offset.zero & size
+                  : EdgeInsets.symmetric(horizontal: round ? 5 : 8)
+                        .inflateRect(Offset.zero & size),
+            ),
             child: Strength(
               strength: _down && !widget.framed ? .3 : 1,
               child: _named,
@@ -1758,7 +1775,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (widget.pane && request.reason == RawOpenChangeReason.outsidePress) {
           return false;
         }
-        if (request.open != widget.open) choose?.call(request.open);
+        if (request.open != widget.open) {
+          _escaped = request.reason == RawOpenChangeReason.escape;
+          choose?.call(request.open);
+        }
         return false;
       },
       // Closed by the popover itself, as when a route covers it: the glass is gone with it.
@@ -1892,42 +1912,43 @@ class _Homing extends SingleChildRenderObjectWidget {
     required this.away,
     required this.open,
     this.lent = false,
+    this.beside = 0,
     super.child,
   });
 
   final UnfoldMotion motion;
   final bool away, open;
 
+  /// How far a ring round the words goes out over them.
+  final double beside;
+
   /// Whether the words lie on the page elsewhere, and here only on their way.
   final bool lent;
 
   @override
   _RenderHoming createRenderObject(BuildContext context) =>
-      _RenderHoming(motion, lent: lent, away: away, open: open);
+      _RenderHoming(motion, lent: lent)
+        ..set(away: away, open: open, beside: beside);
 
   @override
   void updateRenderObject(BuildContext context, _RenderHoming renderObject) =>
-      renderObject.set(away: away, open: open);
+      renderObject.set(away: away, open: open, beside: beside);
 }
 
 class _RenderHoming extends RenderProxyBox {
-  _RenderHoming(
-    this._motion, {
-    required this.lent,
-    required bool away,
-    required bool open,
-  }) : _away = away,
-       _open = open;
+  _RenderHoming(this._motion, {required this.lent});
 
   final UnfoldMotion _motion;
   final bool lent;
-  bool _away, _open;
+  bool _away = false, _open = false;
+  double _beside = 0;
 
-  void set({required bool away, required bool open}) {
-    if (away == _away && open == _open) return;
+  void set({required bool away, required bool open, required double beside}) {
+    if (away == _away && open == _open && beside == _beside) return;
     if (away != _away) markNeedsCompositingBitsUpdate();
     _away = away;
     _open = open;
+    _beside = beside;
     markNeedsPaint();
   }
 
@@ -1981,7 +2002,7 @@ class _RenderHoming extends RenderProxyBox {
         (context, offset) => context.pushClipRect(
           true,
           offset,
-          (Offset.zero & size).inflate(3 * look.blur + 1),
+          (Offset.zero & size).inflate(3 * look.blur + _beside + 1),
           (context, offset) => blur > .05
               ? context.pushLayer(
                   ImageFilterLayer(

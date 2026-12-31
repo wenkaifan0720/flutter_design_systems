@@ -10,14 +10,12 @@ import 'package:flutter/widgets.dart';
 /// Tells when [child] is held and let go, for something that goes on as long as
 /// a finger is down, such as a voice message that is recorded.
 ///
-/// Put it round a button. A short press is still the button's own: let that do
+/// Put it round a button. A short press is still the button's own: let it do
 /// the same in another way, such as start on one press and stop on the next.
-/// Whoever uses the keyboard or a screen reader can't hold anything, and has
-/// only that way.
+/// The keyboard and a screen reader have only that way.
 ///
-/// While it is held, [onHoldUpdate] tells how far the finger has moved, so that
-/// sliding away can cancel. Escape cancels too. A page that scrolls under the
-/// finger before [delay] is over scrolls, and nothing is held.
+/// Escape cancels, and with [onHoldUpdate] sliding away can. If the page
+/// scrolls before [delay] is over, nothing is held.
 ///
 /// ```dart
 /// RawHoldRegion(
@@ -80,7 +78,11 @@ class RawHoldRegion extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<Duration>('delay', delay))
-      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(ObjectFlagProperty.has('onHoldStart', onHoldStart))
+      ..add(ObjectFlagProperty.has('onHoldUpdate', onHoldUpdate))
+      ..add(ObjectFlagProperty.has('onHoldEnd', onHoldEnd))
+      ..add(ObjectFlagProperty.has('onHoldCancel', onHoldCancel));
   }
 }
 

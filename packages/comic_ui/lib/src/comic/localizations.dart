@@ -1,15 +1,17 @@
 // The words only Comic's parts say on their own: a dismiss, a stepper's more and less, the text-editing menu, a
 // file drop's prompts. The words every look shares (close, cancel, back, loading, the month steps, a time's hour,
-// minute and half of the day) are ui_core's RawWidgetsLocalizations; in another language a picker's title is ui_core's too
-// (RawPickerWords). A part takes the caller's words when given, and these
-// otherwise. Comic's delegate supports every locale: English, with the words ui_core shares in the locale's language.
+// minute and half of the day) are ui_core's RawWidgetsLocalizations; in another language nearly all of these are
+// ui_core's too. A part takes the caller's words when given, and these otherwise.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The texts that ui_core's `RawWidgetsLocalizations` doesn't have, in English.
+import 'internal/texts.dart';
+
+/// The texts that Comic's components show when you give none.
 ///
-/// For another language, subclass it and add a
+/// They are in the 30 languages of `RawWidgetsLocalizations`. For another text
+/// or another language, subclass it and add a
 /// `LocalizationsDelegate<ComicLocalizations>` to the app's
 /// `localizationsDelegates`.
 ///
@@ -22,27 +24,29 @@ abstract class ComicLocalizations {
 
   /// The texts at [context]: your app's, when a delegate loads them, or else
   /// Comic's own.
-  ///
-  /// In other languages than English, Comic's own are English except for those
-  /// that ui_core has too.
   static ComicLocalizations of(BuildContext context) {
     final installed = Localizations.of<ComicLocalizations>(
       context,
       ComicLocalizations,
     );
     if (installed != null) return installed;
-    final language = Localizations.maybeLocaleOf(context)?.languageCode;
-    return language == null || language == 'en'
+    final own = RawTranslations.of(context, comicTexts);
+    return own.isEnglish
         ? const ComicLocalizationsEn()
-        : _ComicLocalizationsShared(RawWidgetsLocalizations.of(context));
+        : _ComicLocalizationsShared(RawWidgetsLocalizations.of(context), own);
   }
 
   /// Comic's own texts for [locale], the same that [of] gives without a
   /// delegate.
-  static ComicLocalizations forLocale(Locale locale) =>
-      locale.languageCode == 'en'
-      ? const ComicLocalizationsEn()
-      : _ComicLocalizationsShared(RawWidgetsLocalizations.forLocale(locale));
+  static ComicLocalizations forLocale(Locale locale) {
+    final own = RawTranslations.forLocale(locale, comicTexts);
+    return own.isEnglish
+        ? const ComicLocalizationsEn()
+        : _ComicLocalizationsShared(
+            RawWidgetsLocalizations.forLocale(locale),
+            own,
+          );
+  }
 
   /// Loads Comic's own texts for every locale, the same that [of] gives without
   /// a delegate.
@@ -293,12 +297,76 @@ class ComicLocalizationsEn extends ComicLocalizations {
   String get notifications => 'Notifications';
 }
 
-/// Comic's texts in English, with those that ui_core has in another language.
+/// Comic's texts in another language: ui_core's where it has them, or else
+/// Comic's own.
 class _ComicLocalizationsShared extends ComicLocalizationsEn {
-  const _ComicLocalizationsShared(this._shared);
+  const _ComicLocalizationsShared(this._shared, this._own);
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
 
+  @override
+  String get send => _shared.sendButtonLabel;
+  @override
+  String get less => _shared.decreaseButtonLabel;
+  @override
+  String get more => _shared.increaseButtonLabel;
+  @override
+  String get choose => _shared.chooseButtonLabel;
+  @override
+  String get mainNavigation => _shared.mainNavigationLabel;
+  @override
+  String get tabs => _shared.tabBarLabel;
+  @override
+  String get cut => _shared.cutButtonLabel;
+  @override
+  String get copy => _shared.copyButtonLabel;
+  @override
+  String get paste => _shared.pasteButtonLabel;
+  @override
+  String get selectAll => _shared.selectAllButtonLabel;
+  @override
+  String get lookUp => _shared.lookUpButtonLabel;
+  @override
+  String get searchWeb => _shared.searchWebButtonLabel;
+  @override
+  String get share => _shared.shareButtonLabel;
+  @override
+  String get scanText => _shared.scanTextButtonLabel;
+  @override
+  String get breadcrumbs => _shared.breadcrumbLabel;
+  @override
+  String get previous => _shared.previousPageTooltip;
+  @override
+  String get next => _shared.nextPageTooltip;
+  @override
+  String get dropFiles => _shared.dropFilesLabel;
+  @override
+  String get chooseFiles => _shared.chooseFilesButtonLabel;
+  @override
+  String get noData => _shared.noDataLabel;
+  @override
+  String get stepNow => _shared.currentStepLabel;
+  @override
+  String get stepUpcoming => _shared.upcomingStepLabel;
+  @override
+  String get searchCommands => _shared.commandPaletteHint;
+  @override
+  String get selectRow => _shared.selectRowLabel;
+  @override
+  String get selectPage => _shared.selectAllButtonLabel;
+  @override
+  String get average => _own.text('average', super.average);
+  @override
+  String get stepDone => _shared.workStateLabel(RawWorkState.done);
+  @override
+  String removeFile(String name) => _shared.removeForLabel(name);
+  @override
+  String rangeFrom(String label) =>
+      [label, _shared.rangeSliderStartLabel].join(_shared.listSeparator);
+  @override
+  String rangeTo(String label) =>
+      [label, _shared.rangeSliderEndLabel].join(_shared.listSeparator);
   @override
   String get dismiss => _shared.modalBarrierDismissLabel;
   @override

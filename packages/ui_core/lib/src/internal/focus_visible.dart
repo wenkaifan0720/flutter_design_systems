@@ -8,6 +8,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'opener_focus.dart';
 import 'quiet_focus.dart';
 import 'range_cursor.dart';
 import 'tab_way_out.dart';
@@ -138,9 +139,13 @@ abstract final class RawFocusVisible {
       _listeners.remove(listener);
 
   // A key shows the focus, but not one pressed with Control, Alt or Meta (a
-  // shortcut, or a modifier held for a click), as browsers decide.
+  // shortcut, or a modifier held for a click), as browsers decide. Escape
+  // leaves it as it is: whoever closes with it what a press opened isn't
+  // going on with the keyboard yet.
   static bool _key(KeyEvent event) {
-    if (event is KeyUpEvent) return false;
+    if (event is KeyUpEvent || event.logicalKey == LogicalKeyboardKey.escape) {
+      return false;
+    }
     final keys = HardwareKeyboard.instance;
     if (keys.isControlPressed || keys.isAltPressed || keys.isMetaPressed) {
       return false;
@@ -233,9 +238,15 @@ final class RawFocusHearing {
     }
   }
 
-  bool _key(KeyEvent event) => RawFocusVisible._key(event);
+  bool _key(KeyEvent event) {
+    RawOpenerFocus.key(event);
+    return RawFocusVisible._key(event);
+  }
 
-  void _pointer(PointerEvent event) => RawFocusVisible._pointer(event);
+  void _pointer(PointerEvent event) {
+    if (event is PointerDownEvent) RawOpenerFocus.pointer();
+    RawFocusVisible._pointer(event);
+  }
 
   void _action(SemanticsActionEvent event) => RawFocusVisible._semantics(event);
 
@@ -250,6 +261,7 @@ final class RawFocusHearing {
     // classifies nothing.
     if (identical(_focus, FocusManager.instance)) {
       RawFocusVisible._classify();
+      RawOpenerFocus.focusMoved();
     }
   }
 }

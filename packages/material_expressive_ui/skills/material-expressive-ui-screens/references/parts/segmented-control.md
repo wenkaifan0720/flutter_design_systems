@@ -56,13 +56,18 @@ class _ChoosePeriodState extends State<ChoosePeriod> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        ExpressiveSegmentedButton<String>(
-          segments: const [
-            ExpressiveButtonSegment('Week', Text('Week')),
-            ExpressiveButtonSegment('Month', Text('Month')),
-          ],
-          value: period,
-          onChanged: (next) => setState(() => period = next),
+        Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: 'Reporting period',
+          child: ExpressiveSegmentedButton<String>(
+            segments: const [
+              ExpressiveButtonSegment('Week', Text('Week')),
+              ExpressiveButtonSegment('Month', Text('Month')),
+            ],
+            value: period,
+            onChanged: (next) => setState(() => period = next),
+          ),
         ),
         const SizedBox(height: 12),
         Text('Report period: $period'),

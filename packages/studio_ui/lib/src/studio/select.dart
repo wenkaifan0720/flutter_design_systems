@@ -13,6 +13,7 @@ import 'component_themes.dart';
 import 'lettering.dart';
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
+import 'parts/field_rows.dart';
 
 import 'parts/list_keys.dart';
 import 'parts/stepper_glyph.dart';
@@ -315,23 +316,25 @@ class _StudioSelectState<T> extends State<StudioSelect<T>> {
                 MergeSemantics(child: window(anchor)),
             overlayBuilder: (context, info) => FadeTransition(
               opacity: info.animation,
-              child: StudioMenuList<T>(
-                items: [
-                  for (final i in items)
-                    StudioMenuEntry(
-                      value: i.value,
-                      label:
-                          widget.optionBuilder?.call(context, i.value) ??
-                          Text(i.label),
-                      enabled: i.enabled,
-                    ),
-                ],
-                value: value,
-                rowHeight: height,
-                onChosen: (v) {
-                  info.close();
-                  onChanged(v);
-                },
+              child: StudioFieldRows(
+                child: StudioMenuList<T>(
+                  items: [
+                    for (final i in items)
+                      StudioMenuEntry(
+                        value: i.value,
+                        label:
+                            widget.optionBuilder?.call(context, i.value) ??
+                            Text(i.label),
+                        enabled: i.enabled,
+                      ),
+                  ],
+                  value: value,
+                  rowHeight: height,
+                  onChosen: (v) {
+                    info.close();
+                    onChanged(v);
+                  },
+                ),
               ),
             ),
           );
@@ -793,14 +796,11 @@ class StudioMenuRow extends StatelessWidget {
       child: AnimatedStudioSurface(
         decoration: slot,
         motion: StudioTheme.of(context).motion.lamp,
-        // A row's words stand on the field's words (the list hangs from the
-        // field's edge, inside its bezel); the lamp at the end.
+        // In the list of a field a row's words stand on the field's words;
+        // the lamp at the end.
         child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start:
-                StudioSpacing.medium +
-                StudioSpacing.hair -
-                StudioMetrics.recessInset,
+          padding: EdgeInsetsDirectional.only(
+            start: StudioFieldRows.insetOf(context),
             end: StudioSpacing.medium,
           ),
           child: Row(

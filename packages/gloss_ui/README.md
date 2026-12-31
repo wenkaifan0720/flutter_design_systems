@@ -48,14 +48,23 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';
 
-void main() => runApp(
-  const GlossApp(
-    home: GlossScreen(
-      topBar: GlossTopBar(title: Text('Books')),
-      body: GlossWell(children: [GlossListTile(title: Text('Middlemarch'))]),
+void main() => runApp(const GlossApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => GlossScreen(
+    topBar: const GlossTopBar(title: Text('Books')),
+    body: const GlossWell(
+      children: [GlossListTile(title: Text('Middlemarch'))],
     ),
-  ),
-);
+    footer: GlossButton.filled(
+      onPressed: () => showGlossToast(context, const Text('Added')),
+      child: const Text('Add a book'),
+    ),
+  );
+}
 ```
 
 `GlossApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

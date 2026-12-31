@@ -1,3 +1,24 @@
+## 5.10.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+- A finger or a mouse can push the thumb of a `SketchSwitch` to the other side, also in a `SketchSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `SketchSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
+  `SketchSpringValue` has `follows`, for something under a finger: it is at its value at once.
+
+### Fixed
+
+- The text in an empty `SketchTagInput` starts 14 px from the edge, like the text in a `SketchTextField`. It was 8.
+- The options in the lists of `SketchSelect`, `SketchCombobox` and `SketchTagInput` start where the text in the field
+  does. They were 2 px further in.
+- In a `SketchToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab goes
+  on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

@@ -19,6 +19,7 @@ import 'searching.dart';
 import 'spring_value.dart';
 import 'states.dart';
 import 'ornaments.dart';
+import 'parts/field_rows.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
@@ -1006,14 +1007,20 @@ class LacquerNumberField extends StatelessWidget {
 Widget _optionPanel(BuildContext context, Widget list) => Padding(
   // As far from its field as a select's, on both sides: it may open upwards.
   padding: const EdgeInsets.symmetric(vertical: LacquerSpacing.tight + 2),
-  child: LacquerMenuPanel(child: list),
+  child: LacquerMenuPanel(child: LacquerFieldRows(child: list)),
 );
 
 // Nothing matches.
 Widget _nothing(BuildContext context) {
   final theme = LacquerTheme.of(context);
   return Padding(
-    padding: const EdgeInsets.all(LacquerSpacing.medium),
+    padding: EdgeInsets.symmetric(
+      horizontal: LacquerFieldRows.insetOf(
+        context,
+        menu: LacquerSpacing.medium,
+      ),
+      vertical: LacquerSpacing.medium,
+    ),
     child: Text(
       RawWidgetsLocalizations.of(context).noResultsLabel,
       style: theme.textTheme.secondary,
@@ -1639,10 +1646,11 @@ class LacquerFileDrop extends StatelessWidget {
   /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// Its style. The theme has none for it.
+  /// Its style. Of the theme it takes only `side` of
+  /// [LacquerThemeData.textFieldStyle].
   ///
-  /// Doesn't use `side`, `shape`, `borderRadius` and `corners`. Also uses
-  /// `iconColor` and `sideColor`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`. Also uses `iconColor`
+  /// and `sideColor`.
   final LacquerStyle? style;
 
   @override
@@ -1656,12 +1664,12 @@ class LacquerFileDrop extends StatelessWidget {
       [style],
       {if (!enabled) WidgetState.disabled, if (wrong) WidgetState.error},
     );
-    final side = !enabled || wrong
-        ? lacquerStateSide(
-            RawStyleOf([style, theme.textFieldStyle], look.states),
-            theme,
-          )
-        : null;
+    final side = lacquerStateSide(
+      RawStyleOf([style, theme.textFieldStyle], look.states),
+      theme,
+    );
+    // Its own sideColor goes before the theme's side.
+    final own = enabled && !wrong && look.side == null ? look.sideColor : null;
     final words = RawWidgetsLocalizations.of(context);
     final lit = dragging && enabled && !wrong;
     return LacquerField(
@@ -1679,6 +1687,7 @@ class LacquerFileDrop extends StatelessWidget {
             CustomPaint(
               painter: _DashedRim(
                 color:
+                    own ??
                     side?.color ??
                     look.sideColor ??
                     // In error the dashes take the danger lacquer, as a

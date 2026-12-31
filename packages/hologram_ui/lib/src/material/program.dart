@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:flutter/widgets.dart';
 
 /// Hologram's shader: loads it and prepares it before it is needed.
 ///
@@ -138,8 +139,10 @@ abstract final class HologramProgram {
 Future<void> warmUpHologram() => HologramProgram.warmUp();
 
 /// Whether the first frame waits for the shader: on the web, where it is
-/// downloaded. Tests turn it on. Not exported.
-bool hologramHoldsFirstFrame = kIsWeb;
+/// downloaded. A widget test doesn't wait, as time stands still there. Not
+/// exported.
+bool hologramHoldsFirstFrame =
+    kIsWeb && WidgetsBinding.instance is WidgetsFlutterBinding;
 
 /// The longest time the first frame waits. Not exported.
 Duration hologramFirstFrameHoldLimit = const Duration(seconds: 3);

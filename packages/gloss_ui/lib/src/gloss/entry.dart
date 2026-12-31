@@ -722,8 +722,16 @@ class _GlossInputGroupState extends State<GlossInputGroup>
               ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: GlossSpacing.medium,
+                // At the edge of the field, as in a text field.
+                padding: EdgeInsetsDirectional.only(
+                  start: widget.leading != null
+                      ? GlossSpacing.small
+                      : widget.prefixText == null
+                      ? GlossSpacing.regular
+                      : GlossSpacing.medium,
+                  end: widget.suffixText == null && widget.trailing == null
+                      ? GlossSpacing.regular
+                      : GlossSpacing.medium,
                 ),
                 child: GlossEntryText(
                   controller: controller,

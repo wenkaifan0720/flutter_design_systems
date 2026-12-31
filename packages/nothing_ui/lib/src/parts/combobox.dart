@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'field_rows.dart';
 import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
@@ -154,7 +155,7 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
           style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
-            child: list,
+            child: NothingFieldRows(child: list),
           ),
         ),
       ),

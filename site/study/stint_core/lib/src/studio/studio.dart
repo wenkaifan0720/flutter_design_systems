@@ -105,6 +105,10 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   RawMentionsController wordsFor(String id) =>
       _begun[id] ??= RawMentionsController();
 
+  /// The chat whose first line Maya has just written: its field takes the
+  /// keyboard over from the one on the page for a new chat.
+  String? writesOn;
+
   /// The stage Tasks shows on a phone, and whether it shows all that is done.
   Stage stage = Stage.todo;
   bool allDone = false;

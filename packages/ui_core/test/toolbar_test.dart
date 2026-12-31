@@ -1,8 +1,10 @@
 // A toolbar (WAI-ARIA's toolbar pattern): one tab stop, entered on the
 // control last focused; the arrows, Home and End between its controls,
 // mirrored right to left and down a column; controls turned off passed
-// over; a text field keeps its own arrows and a segmented button hands
-// them on at its ends; a named group to a screen reader. Its overflow
+// over; a text field keeps its own arrows, and Tab leads on from it to the
+// controls after it, as from a slider, a rating and the parts of a date; a
+// segmented button hands its arrows on at its ends; a named group to a screen
+// reader. Its overflow
 // layout folds the last controls into the overflow control as the room
 // or the text size asks, out of sight, focus and the semantics tree.
 import 'package:flutter/services.dart';
@@ -295,6 +297,250 @@ void main() {
     await _key(tester, LogicalKeyboardKey.arrowLeft);
     expect(_focused(nodes), 'Field');
     expect(controller.selection.baseOffset, 2);
+  });
+
+  group('Tab and a control that keeps the arrow keys', () {
+    Widget field(FocusNode node) {
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      return SizedBox(
+        width: 80,
+        child: EditableText(
+          controller: controller,
+          focusNode: node,
+          style: const TextStyle(fontSize: 14),
+          cursorColor: const Color(0xFF000000),
+          backgroundCursorColor: const Color(0xFF808080),
+        ),
+      );
+    }
+
+    // Bold, Italic, [middle], Underline and Link, with Before and After round
+    // the toolbar.
+    Future<void> show(
+      WidgetTester tester,
+      Map<String, FocusNode> nodes,
+      List<Widget> middle, {
+      Axis orientation = Axis.horizontal,
+      Set<String> off = const {},
+      bool first = false,
+    }) => tester.pumpWidget(
+      harness(
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _button('Before', node: nodes['Before']),
+              RawToolbar(
+                orientation: orientation,
+                child: Flex(
+                  direction: orientation,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (!first)
+                      for (final label in _labels.take(2))
+                        _button(label, node: nodes[label]),
+                    ...middle,
+                    for (final label in _labels.skip(2))
+                      _button(
+                        label,
+                        node: nodes[label],
+                        enabled: !off.contains(label),
+                      ),
+                  ],
+                ),
+              ),
+              _button('After', node: nodes['After']),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    Future<List<String?>> tabs(
+      WidgetTester tester,
+      Map<String, FocusNode> nodes,
+      int times, {
+      bool shift = false,
+    }) async {
+      final way = <String?>[];
+      for (var i = 0; i < times; i++) {
+        await _key(tester, LogicalKeyboardKey.tab, shift: shift);
+        way.add(_focused(nodes));
+      }
+      return way;
+    }
+
+    testWidgets('a search field first: Tab goes from it to the button beside '
+        'it, and Shift+Tab back', (tester) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Field']);
+      await show(tester, nodes, [field(nodes['Field']!)], first: true);
+      nodes['Before']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 3), ['Field', 'Underline', 'After']);
+      expect(await tabs(tester, nodes, 3, shift: true), [
+        'Underline',
+        'Field',
+        'Before',
+      ]);
+    });
+
+    testWidgets('a field in the middle: one stop before it, one for it and '
+        'one after it, each at the control that had the focus last', (
+      tester,
+    ) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Field']);
+      await show(tester, nodes, [field(nodes['Field']!)]);
+      nodes['Before']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 4), [
+        'Bold',
+        'Field',
+        'Underline',
+        'After',
+      ]);
+      nodes['Italic']!.requestFocus();
+      await tester.pump();
+      nodes['Link']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 1), ['After']);
+      expect(await tabs(tester, nodes, 4, shift: true), [
+        'Link',
+        'Field',
+        'Italic',
+        'Before',
+      ]);
+    });
+
+    testWidgets('the arrow keys still go into the field and round the ends', (
+      tester,
+    ) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Field']);
+      await show(tester, nodes, [field(nodes['Field']!)]);
+      nodes['Italic']!.requestFocus();
+      await tester.pump();
+      await _key(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focused(nodes), 'Field');
+      nodes['Link']!.requestFocus();
+      await tester.pump();
+      await _key(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focused(nodes), 'Bold');
+    });
+
+    testWidgets('a button turned off after the field is passed over', (
+      tester,
+    ) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Field']);
+      await show(tester, nodes, [field(nodes['Field']!)], off: {'Underline'});
+      nodes['Field']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 2), ['Link', 'After']);
+    });
+
+    testWidgets('right to left and in a column', (tester) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Field']);
+      await show(tester, nodes, [
+        field(nodes['Field']!),
+      ], orientation: Axis.vertical);
+      nodes['Before']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 4), [
+        'Bold',
+        'Field',
+        'Underline',
+        'After',
+      ]);
+    });
+
+    for (final (name, build) in <(String, Widget Function(FocusNode))>[
+      (
+        'a slider',
+        (node) => RawValueHandle(
+          focusNode: node,
+          value: 0.5,
+          onChanged: (_) {},
+          semanticLabel: 'Size',
+          builder: (context, states) => const SizedBox(width: 20, height: 20),
+        ),
+      ),
+      (
+        'a rating',
+        (node) => RawRating(
+          focusNode: node,
+          value: 3,
+          onChanged: (_) {},
+          itemBuilder: (context, details) =>
+              const SizedBox(width: 20, height: 20),
+        ),
+      ),
+    ]) {
+      testWidgets(name, (tester) async {
+        final nodes = _nodes(['Before', ..._labels, 'After', 'Value']);
+        await show(tester, nodes, [build(nodes['Value']!)], first: true);
+        nodes['Before']!.requestFocus();
+        await tester.pump();
+        expect(await tabs(tester, nodes, 3), ['Value', 'Underline', 'After']);
+      });
+    }
+
+    testWidgets('a slider across the toolbar leaves it the arrow keys, and '
+        'Tab stops once', (tester) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Value']);
+      await show(tester, nodes, [
+        RawValueHandle(
+          focusNode: nodes['Value'],
+          axis: Axis.vertical,
+          value: 0.5,
+          onChanged: (_) {},
+          semanticLabel: 'Size',
+          builder: (context, states) => const SizedBox(width: 20, height: 20),
+        ),
+      ], first: true);
+      nodes['Before']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 1), ['Value']);
+      await _key(tester, LogicalKeyboardKey.arrowRight);
+      expect(_focused(nodes), 'Underline');
+      expect(await tabs(tester, nodes, 1), ['After']);
+    });
+
+    testWidgets('the parts of a time', (tester) async {
+      final nodes = _nodes(['Before', ..._labels, 'After']);
+      await show(tester, nodes, [
+        SizedBox(
+          width: 160,
+          child: RawTimeField(
+            value: const RawTimeOfDay(hour: 8, minute: 30),
+            onChanged: (_) {},
+            segmentBuilder: (context, details) => plainFace(details.text),
+          ),
+        ),
+      ], first: true);
+      nodes['Before']!.requestFocus();
+      await tester.pump();
+      final way = await tabs(tester, nodes, 6);
+      expect(way.first, isNull, reason: 'into the time');
+      expect(way.where((name) => name != null).take(2), ['Underline', 'After']);
+    });
+
+    testWidgets('from a tag in a field Tab goes on to the button', (
+      tester,
+    ) async {
+      final nodes = _nodes(['Before', ..._labels, 'After', 'Tag', 'Field']);
+      await show(tester, nodes, [
+        Focus(
+          focusNode: nodes['Tag'],
+          skipTraversal: true,
+          child: const SizedBox(width: 20, height: 20),
+        ),
+        field(nodes['Field']!),
+      ], first: true);
+      nodes['Tag']!.skipTraversal = true;
+      nodes['Tag']!.requestFocus();
+      await tester.pump();
+      expect(await tabs(tester, nodes, 2), ['Field', 'Underline']);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   testWidgets('a segmented button in it moves inside itself and hands an '

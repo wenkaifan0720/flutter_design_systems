@@ -1368,6 +1368,15 @@ class Metal {
   Color figures({required bool lit}) =>
       lit ? backlit : Color.lerp(backlit, colors.slot, 0.4)!;
 
+  /// Draws a needle at [rod] and its shadow, moved by [off].
+  void needle(Canvas c, Rect rod, Offset off) => c
+    ..blurred(
+      Outline.round(RRect.fromRectAndRadius(rod.shift(off), Radius.zero)),
+      1.2,
+      Color.fromRGBO(0, 0, 0, night ? 0.6 : 0.26),
+    )
+    ..drawRect(rod, fill(accent));
+
   /// Draws a round chrome rod along [r], seen from the side and lit from above.
   void rod(Canvas c, Rect r) {
     c.rect(

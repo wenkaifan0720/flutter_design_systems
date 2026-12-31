@@ -14,6 +14,7 @@ export 'package:ui_core/ui_core.dart'
         RawPopoverSide,
         RawSheetEdge,
         RawTapTargetScope,
+        RawTapTargets,
         RawTextField,
         RawTimeOfDay,
         RawToastController,

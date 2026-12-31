@@ -630,52 +630,60 @@ class KeycapSwitch extends StatelessWidget {
           final keyWidth = keySide * 1.25;
           return RawTapTargetPadding(
             minSize: layered.tapTargetSize,
-            child: SizedBox(
-              width: track.width,
-              height: track.height,
-              child: KeycapSpringValue(
-                value: value ? 1 : 0,
-                spring: KeycapTheme.of(context).motion.latch,
-                builder: (context, t, _) {
-                  final p = t.clamp(0.0, 1.0);
-                  final floor = Color.lerp(c.well, onFloor, p)!;
-                  return Stack(
-                    children: [
-                      Positioned.fill(
-                        child: KeycapWell(
-                          outlineStyle: layered,
-                          radius: BorderRadius.circular(
-                            theme.radius(RawCorner.extraSmall) + inset,
-                          ),
-                          backgroundColor: off
-                              ? Color.lerp(floor, c.background, 0.5)
-                              : floor,
-                          borderColor: focused ? keycapFocusLight(c) : null,
-                          clip: false,
-                          style: slot == null
-                              ? null
-                              : KeycapStyle(
-                                  shape: WidgetStatePropertyAll(slot),
-                                ),
-                        ),
-                      ),
-                      PositionedDirectional(
-                        top: inset,
-                        start: inset + (track.width - keyWidth - inset * 2) * t,
-                        child: SizedBox(
-                          width: keyWidth,
-                          height: keySide,
-                          child: AnimatedKeycapCap(
-                            motion: layered.motion,
-                            decoration: key,
-                            walls: keycapWalls(theme, keySide, strength),
-                            seated: false,
+            child: RawSwitchDrag(
+              value: value,
+              onChanged: onChanged,
+              travel: track.width - keyWidth - inset * 2,
+              builder: (context, thumb) => SizedBox(
+                width: track.width,
+                height: track.height,
+                child: KeycapSpringValue(
+                  value: thumb.position,
+                  spring: thumb.isHeld
+                      ? RawMotion.none
+                      : KeycapTheme.of(context).motion.latch,
+                  builder: (context, t, _) {
+                    final p = t.clamp(0.0, 1.0);
+                    final floor = Color.lerp(c.well, onFloor, p)!;
+                    return Stack(
+                      children: [
+                        Positioned.fill(
+                          child: KeycapWell(
+                            outlineStyle: layered,
+                            radius: BorderRadius.circular(
+                              theme.radius(RawCorner.extraSmall) + inset,
+                            ),
+                            backgroundColor: off
+                                ? Color.lerp(floor, c.background, 0.5)
+                                : floor,
+                            borderColor: focused ? keycapFocusLight(c) : null,
+                            clip: false,
+                            style: slot == null
+                                ? null
+                                : KeycapStyle(
+                                    shape: WidgetStatePropertyAll(slot),
+                                  ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        PositionedDirectional(
+                          top: inset,
+                          start:
+                              inset + (track.width - keyWidth - inset * 2) * t,
+                          child: SizedBox(
+                            width: keyWidth,
+                            height: keySide,
+                            child: AnimatedKeycapCap(
+                              motion: layered.motion,
+                              decoration: key,
+                              walls: keycapWalls(theme, keySide, strength),
+                              seated: false,
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           );

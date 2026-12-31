@@ -1,6 +1,7 @@
 // What a control does besides its tap, on the control's own semantics node: a
 // swipe row's actions, what a held row's menu does. The render object that has
-// them, and the target a control's node holds to take them.
+// them, and the target a control's node holds to take them. And the name of a
+// row that doesn't say it itself.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -29,10 +30,39 @@ Iterable<RenderObject> _chainDown(RenderObject? from) sync* {
   }
 }
 
+String _textOf(RenderParagraph node) =>
+    node.text.toPlainText(includePlaceholders: false).trim();
+
+/// Reads what is in it as a screen reader does.
+mixin _Reads on RenderObject {
+  SemanticsConfiguration _described(RenderObject node) {
+    final config = SemanticsConfiguration();
+    node.describeSemanticsConfiguration(config);
+    return config;
+  }
+
+  // Whether a screen reader finds anything in [node].
+  bool _isHeard(RenderObject node) {
+    if (node is RenderParagraph) {
+      if (_textOf(node).isNotEmpty) return true;
+    } else if (node is! _Holder) {
+      // A holder only passes on what is in it. Asked, it would ask back.
+      final config = _described(node);
+      if (config.label.trim().isNotEmpty ||
+          config.isSemanticBoundary && config.hasBeenAnnotated) {
+        return true;
+      }
+    }
+    var heard = false;
+    node.visitChildrenForSemantics((child) => heard = heard || _isHeard(child));
+    return heard;
+  }
+}
+
 /// What can be the one node of a control: the [RenderRowActions] and the
 /// [RenderRowActionsTarget]s in it. The innermost one that is all of the
 /// control has the actions of all those round it.
-abstract class _Holder extends RenderSemanticsProxy {
+abstract class _Holder extends RenderSemanticsProxy with _Reads {
   _Holder(super.child);
 
   RenderRowActions? _above;
@@ -124,51 +154,47 @@ class RenderRowActions extends _Holder {
     RenderBox? child,
   }) : super(child);
 
-  /// What can be done, by name.
-  Map<CustomSemanticsAction, VoidCallback> get actions => _actions;
   Map<CustomSemanticsAction, VoidCallback> _actions;
-  set actions(Map<CustomSemanticsAction, VoidCallback> value) {
-    if (mapEquals(value, _actions)) return;
-    _actions = value;
-    _changed();
-  }
-
-  /// What a long press does.
-  VoidCallback? get onLongPress => _onLongPress;
   VoidCallback? _onLongPress;
-  set onLongPress(VoidCallback? value) {
-    if (value == _onLongPress) return;
-    _onLongPress = value;
-    _changed();
-  }
-
-  /// What a screen reader says that a long press does.
-  String? get onLongPressHint => _onLongPressHint;
   String? _onLongPressHint;
-  set onLongPressHint(String? value) {
-    if (value == _onLongPressHint) return;
-    _onLongPressHint = value;
+
+  /// Takes what can be done by name, what a long press does and what a screen
+  /// reader says of that, and reads what is in it again.
+  void update(
+    Map<CustomSemanticsAction, VoidCallback> actions,
+    VoidCallback? onLongPress,
+    String? onLongPressHint,
+  ) {
+    _actions = actions;
+    _onLongPress = onLongPress;
+    _onLongPressHint = onLongPressHint;
     _changed();
   }
 
-  // Whether [it] is all of the control in this: it fills at least half of it,
-  // or nothing stands beside it. Something smaller is on the control.
+  // Whether [it] is all of the control in this: it fills more than half of it,
+  // or a screen reader finds nothing beside it. Something smaller is on the
+  // control.
   bool _isControl(_Holder it) {
-    final all = _laid, own = it._laid;
-    final large = 2 * own.width * own.height >= all.width * all.height;
-    var alone = true;
-    RenderObject node = it;
-    while (node != this) {
-      final above = node.parent;
+    final way = <RenderObject>[it];
+    while (way.last != this) {
+      final node = way.last, above = node.parent;
       if (above == null) return false;
       // A screen reader has to find it.
-      var heard = false;
-      above.visitChildrenForSemantics((child) => heard |= child == node);
-      if (!heard) return false;
-      alone &= above is RenderObjectWithChildMixin<RenderObject>;
-      node = above;
+      var found = false;
+      above.visitChildrenForSemantics((child) => found |= child == node);
+      if (!found) return false;
+      way.add(above);
     }
-    return large || alone;
+    final all = _laid, own = it._laid;
+    if (2 * own.width * own.height > all.width * all.height) return true;
+    for (var i = 1; i < way.length; i++) {
+      var beside = false;
+      way[i].visitChildrenForSemantics((child) {
+        beside = beside || child != way[i - 1] && _isHeard(child);
+      });
+      if (beside) return false;
+    }
+    return true;
   }
 
   @override
@@ -270,10 +296,80 @@ class RowActions extends SingleChildRenderObjectWidget {
   );
 
   @override
-  void updateRenderObject(BuildContext context, RenderRowActions renderObject) {
-    renderObject
-      ..actions = actions
-      ..onLongPress = onLongPress
-      ..onLongPressHint = onLongPressHint;
+  void updateRenderObject(
+    BuildContext context,
+    RenderRowActions renderObject,
+  ) => renderObject.update(actions, onLongPress, onLongPressHint);
+}
+
+/// Says the name of a row that doesn't say it itself: one whose texts are all in
+/// a button of their own, or that has other texts.
+class RenderRowName extends RenderSemanticsProxy with _Reads {
+  /// The row in [child], with its name.
+  RenderRowName(this._name, this._direction, [super.child]);
+
+  String _name;
+  TextDirection _direction;
+
+  /// Takes a new name, and reads the row again.
+  void update(String name, TextDirection direction) {
+    _name = name;
+    _direction = direction;
+    markNeedsSemanticsUpdate();
   }
+
+  // Whether a text outside a button has the name. Those of a button are read
+  // with the button.
+  bool _says(RenderObject node, String name) {
+    bool has(String text) => text.toLowerCase().contains(name);
+    if (node is RenderRowActionsTarget) return false;
+    if (node is RenderParagraph) {
+      if (has(_textOf(node))) return true;
+    } else {
+      final config = _described(node);
+      if (config.isSemanticBoundary && config.hasBeenAnnotated) return false;
+      if (has(config.label)) return true;
+    }
+    var said = false;
+    node.visitChildrenForSemantics(
+      (child) => said = said || _says(child, name),
+    );
+    return said;
+  }
+
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    final name = _name.toLowerCase();
+    final row = child;
+    if (row != null && _says(row, name)) return;
+    config
+      ..label = _name
+      ..textDirection = _direction;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('name', _name))
+      ..add(EnumProperty<TextDirection>('textDirection', _direction));
+  }
+}
+
+/// The widget of a [RenderRowName].
+class RowName extends SingleChildRenderObjectWidget {
+  /// The row in [child], called [name].
+  const RowName({super.key, required this.name, super.child});
+
+  /// The row's name.
+  final String name;
+
+  @override
+  RenderRowName createRenderObject(BuildContext context) =>
+      RenderRowName(name, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderRowName renderObject) =>
+      renderObject.update(name, Directionality.of(context));
 }

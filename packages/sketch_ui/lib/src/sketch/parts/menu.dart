@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 import '../pencil.dart';
 import '../popovers.dart' show SketchMenuItem;
 import '../theme.dart';
+import 'field_rows.dart';
 import 'styled.dart';
 import 'words.dart';
 
@@ -221,8 +222,12 @@ class SketchMenuRow extends StatelessWidget {
           padding: sketchPadding(
             layered,
             context,
-            const EdgeInsets.symmetric(
-              horizontal: SketchSpacing.medium,
+            EdgeInsets.symmetric(
+              horizontal: SketchFieldRows.insetOf(
+                context,
+                menu: SketchSpacing.medium,
+                field: 10,
+              ),
               vertical: SketchSpacing.small,
             ),
           ),

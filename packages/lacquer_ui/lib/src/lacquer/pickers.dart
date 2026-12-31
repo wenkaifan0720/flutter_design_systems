@@ -617,8 +617,8 @@ class _PickerWell extends StatelessWidget {
                   child: Padding(
                     padding:
                         look.padding(Directionality.of(context)) ??
-                        const EdgeInsetsDirectional.only(
-                          start: 14,
+                        EdgeInsetsDirectional.only(
+                          start: 14 + theme.density.paddingDelta / 2,
                           end: 12,
                           top: 6,
                           bottom: 6,

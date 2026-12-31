@@ -233,7 +233,7 @@ class _RaisedRoute<T> extends PopupRoute<T>
     Animation<double> secondaryAnimation,
   ) => carried.wrap(
     FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
@@ -290,7 +290,7 @@ class _RaisedDialogRoute<T> extends RawModalDialogRoute<T>
          builder: (context, details) {
            final page = carried.wrap(
              FocusTraversalGroup(
-               policy: ReadingOrderTraversalPolicy(
+               policy: RawReadingOrderTraversalPolicy(
                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                      ?.requestFocusCallback,
                ),
@@ -346,7 +346,7 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
          ),
          builder: (context, details) => carried.wrap(
            FocusTraversalGroup(
-             policy: ReadingOrderTraversalPolicy(
+             policy: RawReadingOrderTraversalPolicy(
                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                    ?.requestFocusCallback,
              ),
@@ -1473,7 +1473,13 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
     }
     if (key == LogicalKeyboardKey.home) next = 0;
     if (key == LogicalKeyboardKey.end) next = enabled.length - 1;
-    if (next == null) return KeyEventResult.ignored;
+    if (next == null) {
+      // A typed letter goes to a row (RawTypeToFind), which is lit then.
+      if (!_keyed && (event.character?.trim().isNotEmpty ?? false)) {
+        setState(() => _keyed = true);
+      }
+      return KeyEventResult.ignored;
+    }
     if (!_keyed) {
       // With no row lit yet, the first key lights the first row (or the last,
       // going up) rather than stepping past the unlit focused one; after the
@@ -1530,147 +1536,151 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
         componentTheme: t.menuTheme,
         style: widget.style,
         padding: const EdgeInsets.symmetric(vertical: RetroDesktopSpacing.s4),
-        child: Focus(
-          canRequestFocus: false,
-          skipTraversal: true,
-          includeSemantics: false,
-          onKeyEvent: _key,
-          onFocusChange: (inside) => setState(() => _focusInside = inside),
-          child: MouseRegion(
-            opaque: false,
-            // Only the pointer's move takes the lit row from the keys (_point): a menu opened from the keys under a
-            // resting pointer keeps its keys' row.
-            onEnter: (_) => setState(() => _pointerInside = true),
-            onExit: (_) => setState(() => _pointerInside = false),
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (var i = 0; i < widget.items.length; i++)
-                    MouseRegion(
-                      opaque: false,
-                      // Not a finger's hover: the web sends one as a finger lifts, and no
-                      // exit follows it.
-                      onHover: (e) {
-                        if (e.kind != PointerDeviceKind.touch) _point(i);
-                      },
-                      child: RetroDesktopPressable(
-                        focusShape: itemShape,
-                        ringInside: true,
-                        focusNode: _nodes[i],
-                        autofocus: i == first,
-                        label: widget.items[i].label,
-                        selected: widget.items[i].selected,
-                        onPressed:
-                            widget.items[i].enabled && widget.onSelected != null
-                            ? () => widget.onSelected!(widget.items[i].value)
-                            : null,
-                        // The keyboard's row is lit, as the period's menus lit it, and the lit row is the focus
-                        // feedback: no ring round it. Driven by the pointer, the row under it is lit, or with
-                        // the pointer off the rows the chosen one.
-                        // Claimed from inside the press (a Builder's context, as
-                        // the slider's thumb claims): from the builder's own
-                        // context the claim missed, and the press drew its ring
-                        // round the row too, hidden in the lit fill until a row
-                        // stood focused and unlit.
-                        builder: (context, states) => Builder(
-                          builder: (context) {
-                            RetroDesktopHighlightClaim.maybeOf(context)
-                                ?.claim(context, states);
-                            final chosen = widget.items[i].selected;
-                            final lit = _keyed
-                                ? states.contains(WidgetState.focused) ||
-                                      (chosen && !_focusInside)
-                                : _pointerInside
-                                ? states.contains(WidgetState.hovered) &&
-                                      widget.items[i].enabled
-                                : chosen;
-                            final ink = lit
-                                ? t.colors.onHighlight
-                                : t.colors.text;
-                            // The chosen row, unlit, stands in the look's held well, as a chosen toggle does, its
-                            // words on the list's line and its tick at the end: seen at a glance while the pointer
-                            // or the keyboard lights another row in the highlight's bar, which no well resembles.
-                            return retroDesktopHeldWell(
-                              t,
-                              held: chosen && !lit,
-                              sink: false,
-                              child: DecoratedBox(
-                                decoration: ShapeDecoration(
-                                  shape: itemShape,
-                                  color: lit ? t.colors.highlight : null,
-                                ),
-                                // A menu's rows in the chrome's face, as its bar's
-                                // titles and its button's words are; a field's list
-                                // in the field's.
-                                child: DefaultTextStyle.merge(
-                                  style:
-                                      (field
-                                              ? const TextStyle()
-                                              : t.textTheme.chrome)
-                                          .copyWith(
-                                            color: lit
-                                                ? t.colors.onHighlight
-                                                : t.colors.text,
+        child: RawTypeToFind(
+          child: Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _key,
+            onFocusChange: (inside) => setState(() => _focusInside = inside),
+            child: MouseRegion(
+              opaque: false,
+              // Only the pointer's move takes the lit row from the keys (_point): a menu opened from the keys under a
+              // resting pointer keeps its keys' row.
+              onEnter: (_) => setState(() => _pointerInside = true),
+              onExit: (_) => setState(() => _pointerInside = false),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (var i = 0; i < widget.items.length; i++)
+                      MouseRegion(
+                        opaque: false,
+                        // Not a finger's hover: the web sends one as a finger lifts, and no
+                        // exit follows it.
+                        onHover: (e) {
+                          if (e.kind != PointerDeviceKind.touch) _point(i);
+                        },
+                        child: RetroDesktopPressable(
+                          focusShape: itemShape,
+                          ringInside: true,
+                          focusNode: _nodes[i],
+                          autofocus: i == first,
+                          label: widget.items[i].label,
+                          selected: widget.items[i].selected,
+                          onPressed:
+                              widget.items[i].enabled &&
+                                  widget.onSelected != null
+                              ? () => widget.onSelected!(widget.items[i].value)
+                              : null,
+                          // The keyboard's row is lit, as the period's menus lit it, and the lit row is the focus
+                          // feedback: no ring round it. Driven by the pointer, the row under it is lit, or with
+                          // the pointer off the rows the chosen one.
+                          // Claimed from inside the press (a Builder's context, as
+                          // the slider's thumb claims): from the builder's own
+                          // context the claim missed, and the press drew its ring
+                          // round the row too, hidden in the lit fill until a row
+                          // stood focused and unlit.
+                          builder: (context, states) => Builder(
+                            builder: (context) {
+                              RetroDesktopHighlightClaim.maybeOf(context)
+                                  ?.claim(context, states);
+                              final chosen = widget.items[i].selected;
+                              final lit = _keyed
+                                  ? states.contains(WidgetState.focused) ||
+                                        (chosen && !_focusInside)
+                                  : _pointerInside
+                                  ? states.contains(WidgetState.hovered) &&
+                                        widget.items[i].enabled
+                                  : chosen;
+                              final ink = lit
+                                  ? t.colors.onHighlight
+                                  : t.colors.text;
+                              // The chosen row, unlit, stands in the look's held well, as a chosen toggle does, its
+                              // words on the list's line and its tick at the end: seen at a glance while the pointer
+                              // or the keyboard lights another row in the highlight's bar, which no well resembles.
+                              return retroDesktopHeldWell(
+                                t,
+                                held: chosen && !lit,
+                                sink: false,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    shape: itemShape,
+                                    color: lit ? t.colors.highlight : null,
+                                  ),
+                                  // A menu's rows in the chrome's face, as its bar's
+                                  // titles and its button's words are; a field's list
+                                  // in the field's.
+                                  child: DefaultTextStyle.merge(
+                                    style:
+                                        (field
+                                                ? const TextStyle()
+                                                : t.textTheme.chrome)
+                                            .copyWith(
+                                              color: lit
+                                                  ? t.colors.onHighlight
+                                                  : t.colors.text,
+                                            ),
+                                    child: Padding(
+                                      padding: field
+                                          ? retroDesktopOptionPadding(t)
+                                          : const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 10,
+                                            ),
+                                      child: Row(
+                                        children: [
+                                          if (widget.items[i].icon != null) ...[
+                                            retroDesktopGlyph(
+                                              widget.items[i].icon,
+                                              size: 18,
+                                              color: lit
+                                                  ? t.colors.onHighlight
+                                                  : t.colors.text,
+                                            ),
+                                            const SizedBox(
+                                              width: RetroDesktopSpacing.s8,
+                                            ),
+                                          ] else if (glyphs)
+                                            // The glyph column's room: a glyph (18) and its gap.
+                                            const SizedBox(
+                                              width:
+                                                  18 + RetroDesktopSpacing.s8,
+                                            ),
+                                          Expanded(
+                                            child: RetroDesktopCaps(
+                                              Text(widget.items[i].label),
+                                            ),
                                           ),
-                                  child: Padding(
-                                    padding: field
-                                        ? retroDesktopOptionPadding(t)
-                                        : const EdgeInsets.symmetric(
-                                            horizontal: 16,
-                                            vertical: 10,
-                                          ),
-                                    child: Row(
-                                      children: [
-                                        if (widget.items[i].icon != null) ...[
-                                          retroDesktopGlyph(
-                                            widget.items[i].icon,
-                                            size: 18,
-                                            color: lit
-                                                ? t.colors.onHighlight
-                                                : t.colors.text,
-                                          ),
-                                          const SizedBox(
-                                            width: RetroDesktopSpacing.s8,
-                                          ),
-                                        ] else if (glyphs)
-                                          // The glyph column's room: a glyph (18) and its gap.
-                                          const SizedBox(
-                                            width: 18 + RetroDesktopSpacing.s8,
-                                          ),
-                                        Expanded(
-                                          child: RetroDesktopCaps(
-                                            Text(widget.items[i].label),
-                                          ),
-                                        ),
-                                        if (marks)
-                                          SizedBox(
-                                            width: 20,
-                                            child: chosen
-                                                ? Align(
-                                                    alignment:
-                                                        AlignmentDirectional
-                                                            .centerEnd,
-                                                    child: RetroDesktopGlyph(
-                                                      RawGlyph.check,
-                                                      size: 14,
-                                                      color: ink,
-                                                    ),
-                                                  )
-                                                : null,
-                                          ),
-                                      ],
+                                          if (marks)
+                                            SizedBox(
+                                              width: 20,
+                                              child: chosen
+                                                  ? Align(
+                                                      alignment:
+                                                          AlignmentDirectional
+                                                              .centerEnd,
+                                                      child: RetroDesktopGlyph(
+                                                        RawGlyph.check,
+                                                        size: 14,
+                                                        color: ink,
+                                                      ),
+                                                    )
+                                                  : null,
+                                            ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            );
-                          },
+                              );
+                            },
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

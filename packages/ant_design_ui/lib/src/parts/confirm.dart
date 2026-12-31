@@ -83,8 +83,7 @@ class AntSlideToConfirm extends StatelessWidget {
   /// Its style, over [AntThemeData.confirmStyle]. `backgroundColor`,
   /// `iconColor` and `iconSize` are for the handle.
   ///
-  /// Doesn't use `sideColor`, `borderRadius`, `padding`, `minimumSize` and
-  /// `mouseCursor`.
+  /// Doesn't use `borderRadius`, `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -144,7 +143,7 @@ class AntSlideToConfirm extends StatelessWidget {
           face: part.rimmed(
             AntFace(
               fill: Color.alphaBlend(c.fillTertiary, c.container),
-              line: failed ? hue.base : c.border,
+              line: part.look.sideColor ?? (failed ? hue.base : c.border),
               radius: part.corners.base,
               focus: part.isFocused,
             ),

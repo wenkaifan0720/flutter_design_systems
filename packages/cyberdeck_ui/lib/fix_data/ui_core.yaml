@@ -15,7 +15,7 @@ transforms:
   - title: "Rename to 'sizeFor'"
     date: 2026-12-05
     element:
-      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart', 'src/cyberdeck.dart']
       method: 'floorFor'
       inClass: 'RawTapTargets'
     changes:
@@ -24,7 +24,7 @@ transforms:
   - title: "Rename to 'sizeOn'"
     date: 2026-12-05
     element:
-      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart']
+      uris: ['cyberdeck_parts.dart', 'cyberdeck_ui.dart', 'src/cyberdeck.dart']
       method: 'floorOn'
       inClass: 'RawTapTargets'
     changes:

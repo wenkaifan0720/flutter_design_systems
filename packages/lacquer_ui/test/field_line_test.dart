@@ -47,6 +47,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'lacquer_ui'),
     app: (child) => LacquerApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => LacquerTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -107,8 +108,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => LacquerTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          LacquerTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => LacquerTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           LacquerTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

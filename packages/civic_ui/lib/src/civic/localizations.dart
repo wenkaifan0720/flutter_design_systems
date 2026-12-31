@@ -1,17 +1,18 @@
-/// The texts of the components that ui_core doesn't have.
+/// The texts that Civic words itself.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/texts.dart';
 import 'parts/bidi.dart';
 
-/// Texts of the components, such as "Step 2 of 5". They are English.
+/// Texts of the components, such as "Step 2 of 5", in the 30 languages of
+/// `RawWidgetsLocalizations`.
 ///
-/// To translate them, extend this class and add a
+/// For another text or another language, extend this class and add a
 /// `LocalizationsDelegate<CivicLocalizations>` to the app's
-/// `localizationsDelegates`. Without it, only [pageOf], [stepOf] and
-/// [avatarsLabel] are in the app's language.
+/// `localizationsDelegates`.
 ///
 /// ```dart
 /// Text(CivicLocalizations.of(context).pictureMissingLabel)
@@ -26,7 +27,10 @@ class CivicLocalizations {
       Localizations.of<CivicLocalizations>(context, CivicLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const CivicLocalizations()
-          : _CivicLocalizationsShared(RawWidgetsLocalizations.of(context)));
+          : _CivicLocalizationsShared(
+              RawWidgetsLocalizations.of(context),
+              RawTranslations.of(context, civicTexts),
+            ));
 
   /// "Picture not available", for an image that can't be loaded.
   String get pictureMissingLabel => 'Picture not available';
@@ -73,12 +77,35 @@ class CivicLocalizations {
   }
 }
 
-// Civic's words in another language when the app gives none: ui_core's
-// where it has the word, English where it has none.
+// Civic's texts in another language when the app gives none: ui_core's where
+// it has the text, else those of Civic's own table.
 class _CivicLocalizationsShared extends CivicLocalizations {
-  const _CivicLocalizationsShared(this._shared);
+  const _CivicLocalizationsShared(this._shared, this._own);
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
+
+  @override
+  String get pictureMissingLabel => _shared.imageErrorLabel;
+
+  @override
+  String get hexCodeLabel => _shared.hexColorLabel;
+  @override
+  String get reorderGripHint =>
+      _own.text('reorderGripHint', super.reorderGripHint);
+  @override
+  String get showAllSectionsLabel =>
+      _own.text('showAllSectionsLabel', super.showAllSectionsLabel);
+  @override
+  String get hideAllSectionsLabel =>
+      _own.text('hideAllSectionsLabel', super.hideAllSectionsLabel);
+
+  @override
+  String characterCount(int left, int maxLength) => left >= 0
+      ? _shared.remainingTextFieldCharacterCount(left)
+      : _own.text('tooManyCharacters', super.characterCount(left, maxLength), {
+          'count': _shared.formatDecimal(-left),
+        });
 
   @override
   String pageOf(int page, int count) => _shared.positionLabel(page, count);

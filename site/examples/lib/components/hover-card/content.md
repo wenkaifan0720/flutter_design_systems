@@ -11,7 +11,7 @@ A hover card previews what is behind a name while someone points at it.
 
 ## Preview a file owner
 
-Rest the pointer on Mara Chen to preview her role. Activate her name to read the same detail in the page.
+Rest the pointer on Mara Chen to preview her role. Press her name to read the same on the page.
 
 ## Shared behaviour
 

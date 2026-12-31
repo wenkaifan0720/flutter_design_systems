@@ -2759,6 +2759,7 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
   // anchor's (or the focus leaving that route).
   late final ExpressiveBackHandle _back = ExpressiveBackHandle(
     onBack: _close,
+    onEscape: _escape,
     closeWhenCovered: true,
   );
 
@@ -2818,7 +2819,8 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
   /// Whether a row takes the focus when the menu appears.
   bool _wantsItem = false;
 
-  /// What had the focus before.
+  /// What gets the focus when it closes: what opened it, or where the focus was
+  /// when a press on an area opened it.
   FocusNode? _opener;
 
   /// Whether the keyboard moves through its rows.
@@ -2841,8 +2843,12 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
 
   /// Closes it on Escape, and gives the focus back.
   void _escape() {
-    final opener = _opener;
     _close();
+    _focusOpener();
+  }
+
+  void _focusOpener() {
+    final opener = _opener;
     if (opener != null && opener.context != null && opener.canRequestFocus) {
       opener.requestFocus();
     }
@@ -2851,7 +2857,10 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
   Future<void> _open() async {
     if (_isOpen || !canOpen || !mounted) return;
     if (listKeys && _openKeyHeld()) _wantsItem = true;
-    _opener = FocusManager.instance.primaryFocus;
+    final focused = FocusManager.instance.primaryFocus;
+    _opener = trigger == ExpressiveMenuTrigger.tap
+        ? _openerUnder(context) ?? focused
+        : focused;
     if (!modal) {
       _portalOpen = true;
       _closing.value = false;
@@ -2883,11 +2892,28 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
     );
     _controller._changed();
     if (mounted) setState(() {});
-    await done;
+    final chosen = await done;
+    final escaped = HardwareKeyboard.instance.isLogicalKeyPressed(
+      LogicalKeyboardKey.escape,
+    );
     _route = null;
     if (!mounted) return;
     _controller._changed();
     setState(() {});
+    if (chosen == true ||
+        !escaped ||
+        !(ModalRoute.isCurrentOf(context) ?? true)) {
+      return;
+    }
+    // What closed it may have moved the focus on, such as to a field.
+    FocusManager.instance.applyFocusChangesIfNeeded();
+    final now = FocusManager.instance.primaryFocus;
+    if (now == null ||
+        now is FocusScopeNode ||
+        identical(now, focused) ||
+        now.ancestors.contains(_itemsScope)) {
+      _focusOpener();
+    }
   }
 
   void _close({bool chosen = false}) {

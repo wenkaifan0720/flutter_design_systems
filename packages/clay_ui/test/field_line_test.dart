@@ -49,6 +49,7 @@ void main() {
   testFieldHeight(
     loadFonts: () => loadFontManifest(package: 'clay_ui'),
     app: (child) => ClayApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => ClayTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -102,8 +103,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time field': () => ClayTimeField(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          ClayTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => ClayTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           ClayTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

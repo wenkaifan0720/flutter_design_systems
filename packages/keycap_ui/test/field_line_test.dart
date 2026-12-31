@@ -61,6 +61,7 @@ void main() {
     faces: const {KeycapCap},
     loadFonts: () => loadFontManifest(package: 'keycap_ui'),
     app: (child) => KeycapApp(home: child),
+    lists: const {'select', 'combobox', 'tag input'},
     fields: {
       'text field': () => KeycapTextField(controller: _words('')),
       'text field with a sign': () =>
@@ -119,8 +120,11 @@ void main() {
         lastDate: DateTime(2030),
       ),
       'time picker': () => KeycapTimePicker(value: null, onChanged: (_) {}),
-      'tag input': () =>
-          KeycapTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input': () => KeycapTagInput<String>(
+        options: const ['Kitchen'],
+        values: const [],
+        onChanged: (_) {},
+      ),
       'tag input with a tag': () =>
           KeycapTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
       'combobox': () =>

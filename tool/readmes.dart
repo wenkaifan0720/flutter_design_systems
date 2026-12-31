@@ -9,7 +9,8 @@
 // out, and for a design system:
 //
 //   - the opening: the pubspec's description, then the first paragraph of the design system's page;
-//   - the first app: "Books", with one row, and the package's own library alone;
+//   - the first app: "Books", with one row and a button that shows a toast, in at most _mostLines lines, and no
+//     import but the package and Flutter's widgets, which Liquid Glass doesn't bring;
 //   - the table of components: those of the documentation site, by its groups and its names, with _notes behind some;
 //   - the description in the repository's own README.
 //
@@ -55,6 +56,9 @@ const _notes = {
 };
 
 const _mostWords = 450;
+
+/// How long a first app may be. One UI's, with slivers and buttons at the bottom, has the most.
+const _mostLines = 27;
 
 /// The sentence a pubspec's description ends with where a company's design is followed. A README says it in full.
 final _rights = RegExp(r' (Independent, n|N)ot affiliated with [^.]*\.');
@@ -215,14 +219,19 @@ void main(List<String> args) {
       ).allMatches(app))
         m[1],
     ];
+    imports.remove('package:flutter/widgets.dart');
     if (imports.length != 1 ||
         imports.single != 'package:$package/$package.dart') {
       say('its first app imports more than the package, or not the package');
     }
     if (!app.contains('runApp(') ||
         !app.contains('Books') ||
-        !app.contains('Middlemarch')) {
+        !app.contains('Middlemarch') ||
+        !app.contains('Add a book')) {
       say('its first app is not the one of the other READMEs');
+    }
+    if ('\n'.allMatches(app).length > _mostLines) {
+      say('its first app has more than $_mostLines lines');
     }
   }
   for (final MapEntry(key: package, value: sections) in _others.entries) {

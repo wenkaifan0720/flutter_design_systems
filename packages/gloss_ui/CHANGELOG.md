@@ -1,3 +1,23 @@
+## 5.10.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+
+### Changed
+
+- All texts of Gloss are now in the 30 languages of ui_core, such as "Choose files". Some of them were in English in
+  every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself still come
+  first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The text in a `GlossInputGroup` starts and ends 16 px from the edge, like the text in a `GlossTextField`. It was 12.
+- The text after an icon in a `GlossInputGroup` starts where it does in a `GlossTextField`. It was 4 px further in.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.9.0
 
 ### Added

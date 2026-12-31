@@ -2,11 +2,14 @@
 /// for any control.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show TextInputAction, TextInputType;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../internal/tokens/behavior.g.dart';
 import '../parts/state_container.dart';
 import '../spacing.dart';
 import '../component_themes.dart';
@@ -203,6 +206,11 @@ class _ExpressiveInputGroupState extends State<ExpressiveInputGroup> {
                 semanticLabel: name == null
                     ? null
                     : [name, ...words].join('\n'),
+                // As high as the frame round it.
+                minHeight: math.max(
+                  ExpressiveHostBehavior.minimumInteractiveComponentSize,
+                  expressiveFieldHeight(context),
+                ),
                 enabled: widget.enabled,
                 keyboardType: widget.keyboardType,
                 textInputAction: widget.textInputAction,

@@ -454,7 +454,8 @@ class StudioKeyRow extends StatelessWidget {
 ///
 /// Tab goes to the control used last, and the next Tab leaves the toolbar. The
 /// arrow keys of its [direction], Home and End move between the controls and
-/// skip disabled ones; a text field keeps its own arrow keys.
+/// skip disabled ones. From a search field or a fader in it, Tab goes on to the
+/// next control.
 ///
 /// ```dart
 /// StudioToolbar(semanticLabel: 'Text formatting', children: [StudioIconButton(icon: const Icon(LucideIcons.bold), tooltip: 'Bold', selected: bold, onPressed: toggleBold)])

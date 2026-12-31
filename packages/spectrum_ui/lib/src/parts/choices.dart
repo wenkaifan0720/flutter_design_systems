@@ -85,15 +85,23 @@ Widget spectrumRadioFace(
   required bool emphasized,
 }) {
   final tones = _tones(part, emphasized: emphasized);
-  return part.surface(
+  final hole = part.iconInk(part.colors.gray[25]);
+  final face = part.face(
     SpectrumFace(
-      fill: part.iconInk(part.colors.gray[25]),
+      fill: hole,
       line: on ? part.look.backgroundColor ?? tones.on : tones.edge,
       // What is chosen leaves a hole of 4.
       lineWidth: on ? (part.box - 4) / 2 : 2,
       radius: double.infinity,
-    ).copyWith(),
-    child: SizedBox.square(dimension: part.box),
+    ),
+  );
+  return SpectrumSink(
+    pressed: part.isPressed && !part.isDisabled,
+    child: SpectrumSurface(
+      // The background of the style is the ring then, not the hole.
+      face: on ? face.copyWith(fill: hole) : face,
+      child: SizedBox.square(dimension: part.box),
+    ),
   );
 }
 
@@ -102,8 +110,22 @@ Widget spectrumSwitchFace(
   BuildContext context,
   SpectrumPart part, {
   required bool value,
+  required ValueChanged<bool>? onChanged,
+  required bool emphasized,
+}) => RawSwitchDrag(
+  value: value,
+  onChanged: onChanged,
+  builder: (context, thumb) =>
+      _switchFace(context, part, thumb, emphasized: emphasized),
+);
+
+Widget _switchFace(
+  BuildContext context,
+  SpectrumPart part,
+  RawSwitchThumb thumb, {
   required bool emphasized,
 }) {
+  final value = thumb.isOn;
   final tones = _tones(part, emphasized: emphasized);
   final width = part.em * 26 / 14;
   final height = part.box;
@@ -127,15 +149,13 @@ Widget spectrumSwitchFace(
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: AnimatedAlign(
-          duration: duration,
+          duration: thumb.isHeld ? Duration.zero : duration,
           curve: spectrumEase,
-          alignment: value
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
+          alignment: AlignmentDirectional(thumb.position * 2 - 1, 0),
           child: SizedBox.square(
             dimension: room,
             child: SpectrumSink(
-              pressed: part.isPressed && !part.isDisabled,
+              pressed: (part.isPressed || thumb.isHeld) && !part.isDisabled,
               child: Center(
                 child: AnimatedContainer(
                   duration: duration,
@@ -363,7 +383,8 @@ class SpectrumRadio<T> extends StatelessWidget {
   /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its style, over [SpectrumThemeData.radioStyle].
+  /// Its style, over [SpectrumThemeData.radioStyle]. When it is selected,
+  /// `backgroundColor` is the ring and `iconColor` the middle.
   ///
   /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
@@ -731,6 +752,7 @@ class SpectrumSwitch extends StatelessWidget {
             context,
             part,
             value: value,
+            onChanged: change,
             emphasized: SpectrumFormScope.emphasizedOf(context, emphasized),
           ),
         );

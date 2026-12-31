@@ -12,7 +12,7 @@ A table sets the same facts of several items side by side.
 
 ## Compare costs
 
-Compare the two costs. Switch between one and two orders and check how both amounts change.
+Compare the two costs. Switch between one order and two, and both change.
 
 ## Shared behaviour
 

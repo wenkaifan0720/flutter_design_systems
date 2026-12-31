@@ -630,19 +630,21 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
               explicitChildNodes: true,
               // ui_core's keys over the autocomplete's: they wrap, open a
               // closed list without moving, and pass over disabled options.
-              child: _keys.field(
-                controller,
-                ValueListenableBuilder<bool>(
-                  valueListenable: _keys.opened,
-                  builder: (context, open, _) => widget.fieldBuilder(
-                    context,
-                    RawComboboxField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      submit: () {
-                        if (!_keys.submit()) onSubmitted();
-                      },
-                      isOpen: open,
+              child: _keys.pressed(
+                _keys.field(
+                  controller,
+                  ValueListenableBuilder<bool>(
+                    valueListenable: _keys.opened,
+                    builder: (context, open, _) => widget.fieldBuilder(
+                      context,
+                      RawComboboxField(
+                        controller: controller,
+                        focusNode: focusNode,
+                        submit: () {
+                          if (!_keys.submit()) onSubmitted();
+                        },
+                        isOpen: open,
+                      ),
                     ),
                   ),
                 ),

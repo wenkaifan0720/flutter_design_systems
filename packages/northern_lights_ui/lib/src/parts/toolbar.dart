@@ -8,7 +8,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 
 /// A row of buttons and other tools. With a keyboard, the arrow keys move
-/// between them, and Tab leaves the row.
+/// between them, and Tab leaves the row. From a search field or a slider in it,
+/// Tab goes on to the next control.
 ///
 /// If they don't fit, it scrolls. With an [overflowBuilder] the last ones go
 /// into a menu.

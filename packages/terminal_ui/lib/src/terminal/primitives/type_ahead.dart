@@ -1,11 +1,8 @@
 /// Moves through a list by typing.
 library;
 
-import 'dart:async';
-import 'dart:math' as math;
-
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'menu.dart';
 import 'words.dart';
@@ -28,8 +25,7 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
     canRequestFocus: false,
     skipTraversal: true,
   );
-  var _typed = '';
-  Timer? _pause;
+  final _letters = RawTypedLetters();
 
   @override
   void initState() {
@@ -59,7 +55,7 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
   @override
   void dispose() {
     FocusManager.instance.removeListener(_reveal);
-    _pause?.cancel();
+    _letters.dispose();
     _node.dispose();
     super.dispose();
   }
@@ -90,39 +86,13 @@ class _TermTypeAheadState extends State<TermTypeAhead> {
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent && event is! KeyRepeatEvent) {
-      return KeyEventResult.ignored;
-    }
-    final letter = event.character;
-    final keys = HardwareKeyboard.instance;
-    // Space and Return press a row, as anywhere; a shortcut is no letter.
-    if (letter == null ||
-        letter.trim().isEmpty ||
-        letter.codeUnitAt(0) < 0x20 ||
-        letter.codeUnitAt(0) == 0x7f ||
-        keys.isControlPressed ||
-        keys.isMetaPressed ||
-        keys.isAltPressed) {
-      return KeyEventResult.ignored;
-    }
-    _pause?.cancel();
-    _pause = Timer(const Duration(milliseconds: 700), () => _typed = '');
-    _typed += letter.toLowerCase();
+    final letter = RawTypedLetters.letterOf(event);
+    if (letter == null) return KeyEventResult.ignored;
     final rows = _rows();
-    final n = rows.length;
-    final here = rows.indexWhere((x) => x.hasPrimaryFocus);
-    // One letter, or the same one again: the next row it starts. A run of
-    // letters: the row it starts, this one first.
-    final same = _typed.split('').every((c) => c == _typed[0]);
-    final words = same ? _typed[0] : _typed;
-    final from = same ? here + 1 : math.max(here, 0);
-    for (var k = 0; k < n; k++) {
-      final row = rows[(from + k) % n];
-      if (_words(row).trimLeft().toLowerCase().startsWith(words)) {
-        row.requestFocus();
-        break;
-      }
-    }
+    final to = _letters.next(letter, [
+      for (final row in rows) _words(row).trimLeft(),
+    ], rows.indexWhere((row) => row.hasPrimaryFocus));
+    if (to != null) rows[to].requestFocus();
     // A letter that starts no row is still the list's: it never reaches the
     // page under it.
     return KeyEventResult.handled;

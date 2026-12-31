@@ -1,3 +1,30 @@
+## 5.11.0
+
+### Added
+
+- A finger or a mouse can push the thumb of a `Fluent2Switch` to the other side. Letting go past the middle turns it,
+  and so does a quick push. A tap turns it as before.
+
+### Changed
+
+- All texts of Fluent 2 are now in the 30 languages of ui_core, such as "Opens a menu", "Add people" and "Not started".
+  Some of them were in English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and
+  texts you give yourself still come first. It needs ui_core 3.24.0.
+
+### Fixed
+
+- The text in a `Fluent2InputGroup` starts where that in a `Fluent2TextField` does. It was 2 px further out. In a
+  theme with another `spacing` so does the text in a `Fluent2Select`, a `Fluent2Combobox` and a `Fluent2MultiSelect`.
+- Escape closes the calendar of a `Fluent2DateTimePicker` on a desktop, and the text of a `Fluent2InfoLabel`. The button
+  that opened it then gets the focus.
+- In a menu and a dropdown, letters that spell nothing start over from the last one.
+- In a `RawToolbar` of ui_core the keyboard reaches the control after a `Fluent2Slider` or a `Fluent2SegmentedButton`:
+  Tab goes on to it. Before, it left the toolbar.
+- The arrow of a `Fluent2Combobox` and a `Fluent2MultiSelect` opens the list again after Escape closed it. It took the
+  focus out of the field.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.10.0
 
 ### Added

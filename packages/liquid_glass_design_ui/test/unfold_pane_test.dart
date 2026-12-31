@@ -1,7 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/glass.dart' show GlassPane;
 
 import 'scene.dart';
 
@@ -246,6 +248,27 @@ void main() {
       expect(open, isTrue);
       expect(t.getRect(find.byKey(pane)).bottom, 380);
     },
+  );
+
+  testWidgets(
+    "the open pane has a popover's corners, smaller on a Mac",
+    (t) async {
+      await show(t);
+      await t.tap(find.text('Morning Walk'));
+      await t.pumpAndSettle();
+      final glass = find.ancestor(
+        of: find.byKey(pane),
+        matching: find.byType(GlassPane),
+      );
+      expect(
+        t.widget<GlassPane>(glass).shape.radius,
+        defaultTargetPlatform == TargetPlatform.macOS ? 20 : 34,
+      );
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.macOS,
+    }),
   );
 
   testWidgets('without onOpenChanged only the app opens and closes it', (

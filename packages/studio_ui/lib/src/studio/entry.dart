@@ -25,6 +25,7 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'words.dart';
 import 'glyphs.dart';
+import 'parts/field_rows.dart';
 import 'pointer_light.dart';
 
 // A window's face for [states]: the glass, glowing from inside its recess
@@ -1012,94 +1013,102 @@ class StudioStepper extends StatelessWidget {
       decreasedValue: canDown ? text(value - step) : null,
       onIncrease: canUp ? up : null,
       onDecrease: canDown ? down : null,
-      child: Focus(
-        canRequestFocus: change != null,
-        onKeyEvent: (node, event) {
-          if (event is KeyUpEvent) return KeyEventResult.ignored;
-          final key = event.logicalKey;
-          if (key == LogicalKeyboardKey.arrowUp ||
-              key == LogicalKeyboardKey.arrowRight) {
-            if (canUp) up();
-            return KeyEventResult.handled;
-          }
-          if (key == LogicalKeyboardKey.arrowDown ||
-              key == LogicalKeyboardKey.arrowLeft) {
-            if (canDown) down();
-            return KeyEventResult.handled;
-          }
-          return KeyEventResult.ignored;
-        },
-        child: Builder(
-          builder: (context) {
-            final focused = Focus.of(context).hasFocus;
-            return Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ExcludeSemantics(
-                  child: ExcludeFocus(
-                    child: StudioIconButton(
-                      icon: const StudioGlyph(RawGlyph.remove),
-                      tooltip:
-                          decreaseLabel ??
-                          StudioLocalizations.of(context).stepperDecreaseLabel,
-                      style: keyStyle,
-                      onPressed: canDown ? down : null,
+      child: RawArrowKeyControl(
+        child: Focus(
+          canRequestFocus: change != null,
+          onKeyEvent: (node, event) {
+            if (event is KeyUpEvent) return KeyEventResult.ignored;
+            final key = event.logicalKey;
+            if (key == LogicalKeyboardKey.arrowUp ||
+                key == LogicalKeyboardKey.arrowRight) {
+              if (canUp) up();
+              return KeyEventResult.handled;
+            }
+            if (key == LogicalKeyboardKey.arrowDown ||
+                key == LogicalKeyboardKey.arrowLeft) {
+              if (canDown) down();
+              return KeyEventResult.handled;
+            }
+            return KeyEventResult.ignored;
+          },
+          child: Builder(
+            builder: (context) {
+              final focused = Focus.of(context).hasFocus;
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ExcludeSemantics(
+                    child: ExcludeFocus(
+                      child: StudioIconButton(
+                        icon: const StudioGlyph(RawGlyph.remove),
+                        tooltip:
+                            decreaseLabel ??
+                            StudioLocalizations.of(context)
+                                .stepperDecreaseLabel,
+                        style: keyStyle,
+                        onPressed: canDown ? down : null,
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: StudioSpacing.small),
-                ExcludeSemantics(
-                  child: AnimatedStudioSurface(
-                    motion: StudioTheme.of(context).motion.lamp,
-                    decoration:
-                        RawStyleOf([
-                          style,
-                          StudioTheme.of(context).components.stepper,
-                        ], const {}).reliefOn(
-                          c.readoutDecoration.copyWith(
-                            radius: StudioTheme.of(context).radiusSmall,
-                            recessGlow: c.danger.withValues(
-                              alpha: wrong ? 0.85 : 0,
+                  const SizedBox(width: StudioSpacing.small),
+                  ExcludeSemantics(
+                    child: AnimatedStudioSurface(
+                      motion: StudioTheme.of(context).motion.lamp,
+                      decoration:
+                          RawStyleOf([
+                            style,
+                            StudioTheme.of(context).components.stepper,
+                          ], const {}).reliefOn(
+                            c.readoutDecoration.copyWith(
+                              radius: StudioTheme.of(context).radiusSmall,
+                              recessGlow: c.danger.withValues(
+                                alpha: wrong ? 0.85 : 0,
+                              ),
+                              focus: focused
+                                  ? c.focusRing
+                                  : c.focusRing.withValues(alpha: 0),
                             ),
-                            focus: focused
-                                ? c.focusRing
-                                : c.focusRing.withValues(alpha: 0),
+                          ),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth: 64,
+                          minHeight: height,
+                          maxHeight: height,
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: StudioSpacing.medium,
+                          ),
+                          child: Center(
+                            widthFactor: 1,
+                            child: Text(
+                              text(value),
+                              maxLines: 1,
+                              style: figure,
+                            ),
                           ),
                         ),
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: 64,
-                        minHeight: height,
-                        maxHeight: height,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: StudioSpacing.medium,
-                        ),
-                        child: Center(
-                          widthFactor: 1,
-                          child: Text(text(value), maxLines: 1, style: figure),
-                        ),
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: StudioSpacing.small),
-                ExcludeSemantics(
-                  child: ExcludeFocus(
-                    child: StudioIconButton(
-                      icon: const StudioGlyph(RawGlyph.add),
-                      tooltip:
-                          increaseLabel ??
-                          StudioLocalizations.of(context).stepperIncreaseLabel,
-                      style: keyStyle,
-                      onPressed: canUp ? up : null,
+                  const SizedBox(width: StudioSpacing.small),
+                  ExcludeSemantics(
+                    child: ExcludeFocus(
+                      child: StudioIconButton(
+                        icon: const StudioGlyph(RawGlyph.add),
+                        tooltip:
+                            increaseLabel ??
+                            StudioLocalizations.of(context)
+                                .stepperIncreaseLabel,
+                        style: keyStyle,
+                        onPressed: canUp ? up : null,
+                      ),
                     ),
                   ),
-                ),
-              ],
-            );
-          },
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -1256,7 +1265,7 @@ class StudioFormField extends StatelessWidget {
 // doesn't run against the field's.
 Widget _suggestions(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: StudioSpacing.tight),
-  child: StudioListBezel(child: list),
+  child: StudioListBezel(child: StudioFieldRows(child: list)),
 );
 
 /// A text field that suggests options as the user types. The arrow keys move through the list and Enter takes the
@@ -1672,8 +1681,11 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
           ),
         ),
         fieldBuilder: (context, field) => Padding(
-          padding: const EdgeInsets.symmetric(
-            horizontal: StudioSpacing.small - StudioSpacing.hair,
+          // Without tags the text starts where a text field's does.
+          padding: EdgeInsets.symmetric(
+            horizontal: widget.values.isEmpty
+                ? StudioSpacing.small + StudioSpacing.hair
+                : StudioSpacing.small - StudioSpacing.hair,
           ),
           // The entry says whether its list is expanded, as a select's
           // window does.

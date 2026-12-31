@@ -377,7 +377,7 @@ class OneHost extends StatefulWidget {
 }
 
 class _OneHostState extends State<OneHost> {
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+  final FocusTraversalPolicy _order = RawReadingOrderTraversalPolicy(
     requestFocusCallback: _focusInView,
   );
 

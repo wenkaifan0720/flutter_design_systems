@@ -167,6 +167,56 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'followEndLabel': (l) => l.followEndLabel,
   'showSidebarTooltip': (l) => l.showSidebarTooltip,
   'hideSidebarTooltip': (l) => l.hideSidebarTooltip,
+  // The names, buttons, fields and states of components
+  // (component_words_test.dart).
+  'breadcrumbLabel': (l) => l.breadcrumbLabel,
+  'paginationLabel': (l) => l.paginationLabel,
+  'mainNavigationLabel': (l) => l.mainNavigationLabel,
+  'tabBarLabel': (l) => l.tabBarLabel,
+  'currentPageLabel': (l) => l.currentPageLabel,
+  'currentStepLabel': (l) => l.currentStepLabel,
+  'upcomingStepLabel': (l) => l.upcomingStepLabel,
+  'playButtonLabel': (l) => l.playButtonLabel,
+  'pauseButtonLabel': (l) => l.pauseButtonLabel,
+  'sendButtonLabel': (l) => l.sendButtonLabel,
+  'stopButtonLabel': (l) => l.stopButtonLabel,
+  'attachFileButtonLabel': (l) => l.attachFileButtonLabel,
+  'createButtonLabel': (l) => l.createButtonLabel,
+  'filtersButtonLabel': (l) => l.filtersButtonLabel,
+  'chooseButtonLabel': (l) => l.chooseButtonLabel,
+  'gotItButtonLabel': (l) => l.gotItButtonLabel,
+  'chooseFileButtonLabel': (l) => l.chooseFileButtonLabel,
+  'chooseFilesButtonLabel': (l) => l.chooseFilesButtonLabel,
+  'increaseButtonLabel': (l) => l.increaseButtonLabel,
+  'decreaseButtonLabel': (l) => l.decreaseButtonLabel,
+  'increaseForLabel': (l) => l.increaseForLabel('Milk'),
+  'decreaseForLabel': (l) => l.decreaseForLabel('Milk'),
+  'removeForLabel': (l) => l.removeForLabel('Milk'),
+  'selectRowLabel': (l) => l.selectRowLabel,
+  'selectForLabel': (l) => l.selectForLabel('Milk'),
+  'messageFieldLabel': (l) => l.messageFieldLabel,
+  'messageFieldHint': (l) => l.messageFieldHint,
+  'chooseOptionHint': (l) => l.chooseOptionHint,
+  'commandPaletteHint': (l) => l.commandPaletteHint,
+  'dropFilesLabel': (l) => l.dropFilesLabel,
+  'hexColorLabel': (l) => l.hexColorLabel,
+  'newLabel': (l) => l.newLabel,
+  'unreadLabel': (l) => l.unreadLabel,
+  'informationLabel': (l) => l.informationLabel,
+  'successLabel': (l) => l.successLabel,
+  'warningLabel': (l) => l.warningLabel,
+  'canceledLabel': (l) => l.canceledLabel,
+  'noDataLabel': (l) => l.noDataLabel,
+  'iconLabel': (l) => l.iconLabel,
+  'totalLabel': (l) => l.totalLabel,
+  'profileAndSettingsLabel': (l) => l.profileAndSettingsLabel,
+  'pullToRefreshLabel': (l) => l.pullToRefreshLabel,
+  'releaseToRefreshLabel': (l) => l.releaseToRefreshLabel,
+  'dictateButtonLabel': (l) => l.dictateButtonLabel,
+  'sortButtonLabel': (l) => l.sortButtonLabel,
+  'notStartedLabel': (l) => l.notStartedLabel,
+  'missedLabel': (l) => l.missedLabel,
+  'priorityLabel': (l) => l.priorityLabel('3'),
   'copiedLabel': (l) => l.copiedLabel,
   'codeLineAddedLabel': (l) => l.codeLineAddedLabel,
   'codeLineRemovedLabel': (l) => l.codeLineRemovedLabel,
@@ -264,6 +314,10 @@ final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
       'chartPointCountLabel': (l, n) => l.chartPointCountLabel(n),
       'chartSliceCountLabel': (l, n) => l.chartSliceCountLabel(n),
       'newCountLabel': (l, n) => l.newCountLabel(n),
+      'nightCountLabel': (l, n) => l.nightCountLabel(n),
+      'rowCountLabel': (l, n) => l.rowCountLabel(n),
+      'relativeDaysAhead': (l, n) => l.relativeDayLabel(n),
+      'relativeDaysAgo': (l, n) => l.relativeDayLabel(-n),
       'remainingTextFieldCharacterCount': (l, n) =>
           l.remainingTextFieldCharacterCount(n),
     };
@@ -275,6 +329,9 @@ String _key(Locale l) => l.countryCode == null
 // A table's template with its placeholders filled and its digits ASCII.
 String _fill(String template, Map<String, Object> values) =>
     template.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => '${values[m[1]]}');
+
+// The marks around a name that runs the other way than its sentence.
+final _marks = RegExp('[\u{2068}\u{2069}]');
 
 String _ascii(String s, String? zero) => zero == null
     ? s
@@ -298,7 +355,7 @@ void main() {
       rawLocaleData.keys.where((k) => !k.startsWith('en_')).toSet(),
     );
     // The English regions Material speaks: English's words (British
-    // English's spelling of six outside Canada, as Material's), their own
+    // English's spelling of seven outside Canada, as Material's), their own
     // dates.
     expect(rawLocaleData.keys.where((k) => k.startsWith('en_')), [
       'en_AU',
@@ -320,6 +377,7 @@ void main() {
       ],
       [
         'bottomSheetLabel',
+        'canceledLabel',
         'dateRangeEndLabel',
         'dateRangeStartLabel',
         'dialogLabel',
@@ -358,7 +416,7 @@ void main() {
       );
       for (final MapEntry(:key, :value) in _words.entries) {
         expect(
-          _ascii(value(l), data.zeroDigit),
+          _ascii(value(l), data.zeroDigit).replaceAll(_marks, ''),
           _fill(data.words[key]!, _filled),
           reason: '$locale $key',
         );
@@ -457,6 +515,8 @@ void main() {
     for (final MapEntry(:key, :value) in _counted.entries) {
       final forms = data.plurals[key]!;
       for (final n in [0, 1, 2, 7]) {
+        // Today is no day ago.
+        if (key == 'relativeDaysAgo' && n == 0) continue;
         final form = forms['=$n'] ?? forms[n == 1 ? 'one' : 'other']!;
         expect(value(en, n), _fill(form, {'count': n}), reason: '$key $n');
       }

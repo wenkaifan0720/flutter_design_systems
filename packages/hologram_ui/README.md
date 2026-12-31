@@ -48,16 +48,24 @@ For a coding agent there is a [skill](https://pub.dev/packages/skills), instruct
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';
 
-void main() => runApp(
-  const HologramApp(
-    home: Column(
-      children: [
-        HologramAppBar(title: Text('Books')),
-        HologramListRow(title: Text('Middlemarch')),
-      ],
-    ),
-  ),
-);
+void main() => runApp(const HologramApp(home: BooksPage()));
+
+class BooksPage extends StatelessWidget {
+  const BooksPage({super.key});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 16,
+    children: [
+      const HologramAppBar(title: Text('Books')),
+      const HologramListRow(title: Text('Middlemarch')),
+      HologramButton.primary(
+        onPressed: () => showHologramToast(context, const Text('Added')),
+        child: const Text('Add a book'),
+      ),
+    ],
+  );
+}
 ```
 
 `HologramApp` takes the place of `MaterialApp`, with the theme, page transitions and toasts. To keep your `MaterialApp`:

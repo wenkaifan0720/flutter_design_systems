@@ -24,7 +24,7 @@ Widget _walk(BuildContext context, Widget child) => Shortcuts(
     SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
   },
   child: FocusTraversalGroup(
-    policy: ReadingOrderTraversalPolicy(
+    policy: RawReadingOrderTraversalPolicy(
       requestFocusCallback: FocusTraversalGroup.maybeOf(context)
           ?.requestFocusCallback,
     ),

@@ -204,14 +204,15 @@ class AntPart {
   );
 }
 
-/// Tells a menu about the side menu it is in: the background, and whether the
-/// text is white.
+/// Tells a menu about the side menu it is in: the background, whether the text
+/// is white, and whether it is collapsed.
 class AntSideScope extends InheritedWidget {
   /// Tells the menus in [child].
   const AntSideScope({
     super.key,
     required this.ground,
     required this.dark,
+    required this.collapsed,
     required super.child,
   });
 
@@ -221,13 +222,16 @@ class AntSideScope extends InheritedWidget {
   /// Whether the text is white.
   final bool dark;
 
+  /// Whether only the icons are shown.
+  final bool collapsed;
+
   /// The side menu around [context]; null when there is none.
   static AntSideScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AntSideScope>();
 
   @override
   bool updateShouldNotify(AntSideScope old) =>
-      old.ground != ground || old.dark != dark;
+      old.ground != ground || old.dark != dark || old.collapsed != collapsed;
 }
 
 /// The colour over a component on a phone while it is pressed.

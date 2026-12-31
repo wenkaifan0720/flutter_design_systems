@@ -290,6 +290,35 @@ void main() {
     expect(await stops(t), 2);
   });
 
+  testWidgets('glass without any room comes and goes in a group', (t) async {
+    Widget page({required bool shown}) => GlassGroup(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: 0,
+            child: Glass(
+              from: const ValueKey('button'),
+              shown: shown,
+              child: const Text('No room'),
+            ),
+          ),
+          GlassButton.round(
+            key: const ValueKey('button'),
+            onPressed: () {},
+            semanticLabel: 'Record',
+            icon: sign,
+          ),
+        ],
+      ),
+    );
+    await show(t, page(shown: false));
+    await show(t, page(shown: true));
+    expect(t.takeException(), isNull);
+    await show(t, page(shown: false));
+    expect(t.takeException(), isNull);
+  });
+
   group('a group of buttons', () {
     var pressed = 0;
     setUp(() => pressed = 0);

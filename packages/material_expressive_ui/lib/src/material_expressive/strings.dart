@@ -8,14 +8,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'internal/date_layout.dart';
+import 'internal/texts.dart';
+
 export 'package:ui_core/ui_core.dart'
     show DefaultRawWidgetsLocalizations, RawWidgetsLocalizations;
 
 /// The texts of the components that ui_core's [RawWidgetsLocalizations] doesn't
-/// have, in English.
+/// have, in each of its languages.
 ///
-/// For another language, give the texts to the constructor, and load them with
-/// a `LocalizationsDelegate<ExpressiveLocalizations>` of your own.
+/// To change them, or for another language, give the texts to the constructor,
+/// and load them with a `LocalizationsDelegate<ExpressiveLocalizations>` of
+/// your own.
 ///
 /// ```dart
 /// import 'package:flutter/foundation.dart';
@@ -142,18 +146,39 @@ class ExpressiveLocalizations {
     this._shared, [
     RawWidgetsLocalizations? time,
     _MaterialWords? material,
+    bool english = true,
   ]) : _time = time,
        _material = material,
-       cancelSearch = own.cancelSearch,
-       showSuggestions = own.showSuggestions,
+       cancelSearch = _MaterialWords.pick(
+         material,
+         own.cancelSearch,
+         (l) => l.cancelButtonLabel,
+       ),
+       showSuggestions = _MaterialWords.text(
+         material,
+         'showSuggestions',
+         own.showSuggestions,
+       ),
        sheetDragHandle = _MaterialWords.pick(
          material,
          own.sheetDragHandle,
          (l) => l.dragHandleLabel,
        ),
-       toolbarExpand = own.toolbarExpand,
-       toolbarCollapse = own.toolbarCollapse,
-       fabMenu = own.fabMenu,
+       toolbarExpand = _MaterialWords.pick(
+         material,
+         own.toolbarExpand,
+         (l) => l.collapsedIconTapHint,
+       ),
+       toolbarCollapse = _MaterialWords.pick(
+         material,
+         own.toolbarCollapse,
+         (l) => l.expandedIconTapHint,
+       ),
+       fabMenu = _MaterialWords.pick(
+         material,
+         own.fabMenu,
+         (l) => l.popupMenuLabel,
+       ),
        toastDismiss = _MaterialWords.pick(
          material,
          own.toastDismiss,
@@ -164,8 +189,12 @@ class ExpressiveLocalizations {
          own.tryAgain,
          (l) => l.retryButtonLabel,
        ),
-       reorder = own.reorder,
-       quantity = own.quantity,
+       reorder = _MaterialWords.pick(
+         material,
+         own.reorder,
+         (l) => l.dragHandleLabel,
+       ),
+       quantity = _MaterialWords.text(material, 'quantity', own.quantity),
        messageSending = _MaterialWords.pick(
          material,
          own.messageSending,
@@ -194,8 +223,7 @@ class ExpressiveLocalizations {
        removeChip = _MaterialWords.pick(
          material,
          own.removeChip,
-         (l) =>
-             (label) => [l.tagInputDeleteLabel, label].join(l.listSeparator),
+         (l) => l.removeForLabel,
        ),
        rated = _MaterialWords.pick(
          material,
@@ -212,14 +240,23 @@ class ExpressiveLocalizations {
          (l) =>
              (index, max) => l.ratingValueLabel(index.toDouble(), max),
        ),
-       codeInput = _MaterialWords.pick(
+       codeInput = material == null
+           ? own.codeInput
+           : ((length) => material.texts.text(
+               'codeInput',
+               own.codeInput(length),
+               {'length': material.words.formatDecimal(length)},
+             )),
+       decrease = _MaterialWords.pick(
          material,
-         own.codeInput,
-         (l) =>
-             (length) => 'Code, ${l.formatDecimal(length)} characters',
+         own.decrease,
+         (l) => l.decreaseForLabel,
        ),
-       decrease = own.decrease,
-       increase = own.increase,
+       increase = _MaterialWords.pick(
+         material,
+         own.increase,
+         (l) => l.increaseForLabel,
+       ),
        stepOf = _MaterialWords.pick(
          material,
          own.stepOf,
@@ -229,7 +266,10 @@ class ExpressiveLocalizations {
          material,
          own.allStepsDone,
          (l) =>
-             (count) => 'All ${l.formatDecimal(count)} steps done',
+             (count) => [
+               l.tourStepLabel(count, count),
+               l.workStateLabel(RawWorkState.done),
+             ].join(l.listSeparator),
        ),
        selectDate = _MaterialWords.say(
          material,
@@ -246,8 +286,16 @@ class ExpressiveLocalizations {
          (l) => l.dateRangePickerHelpText,
          own.enterDates,
        ),
-       selectedDate = own.selectedDate,
-       enteredDate = own.enteredDate,
+       selectedDate = _MaterialWords.text(
+         material,
+         'selectedDate',
+         own.selectedDate,
+       ),
+       enteredDate = _MaterialWords.text(
+         material,
+         'enteredDate',
+         own.enteredDate,
+       ),
        startDate = _MaterialWords.say(
          material,
          (l) => l.dateRangeStartLabel,
@@ -259,8 +307,10 @@ class ExpressiveLocalizations {
          own.endDate,
        ),
        date = _MaterialWords.say(material, (l) => l.unspecifiedDate, own.date),
-       datePattern = own.datePattern,
-       inRange = own.inRange,
+       datePattern = material == null
+           ? own.datePattern
+           : DateLayout(material.words).hint,
+       inRange = _MaterialWords.text(material, 'inRange', own.inRange),
        toDateInput = _MaterialWords.say(
          material,
          (l) => l.inputDateModeButtonLabel,
@@ -276,8 +326,17 @@ class ExpressiveLocalizations {
          (l) => l.selectYearSemanticsLabel,
          own.toYears,
        ),
-       toDays = own.toDays,
-       badDatePattern = own.badDatePattern,
+       toDays = _MaterialWords.text(material, 'toDays', own.toDays),
+       badDatePattern = material == null
+           ? own.badDatePattern
+           : material.texts.text(
+               'badDatePattern',
+               own.badDatePattern.replaceAll(
+                 own.datePattern,
+                 DateLayout(material.words).hint,
+               ),
+               {'pattern': DateLayout(material.words).hint},
+             ),
        dateNotAllowed = _MaterialWords.say(
          material,
          (l) => l.dateOutOfRangeLabel,
@@ -288,20 +347,18 @@ class ExpressiveLocalizations {
          (l) => l.invalidDateRangeLabel,
          own.endBeforeStart,
        ),
-       outOfYears = _MaterialWords.pick(
-         material,
-         own.outOfYears,
-         (l) =>
-             (first, last) =>
-                 'Pick a year from ${l.formatYear(DateTime(first))} '
-                 'to ${l.formatYear(DateTime(last))}',
-       ),
-       goToYear = _MaterialWords.pick(
-         material,
-         own.goToYear,
-         (l) =>
-             (year) => 'Go to ${l.formatYear(DateTime(year))}',
-       ),
+       outOfYears = material == null
+           ? own.outOfYears
+           : ((first, last) => material.texts.text(
+               'outOfYears',
+               own.outOfYears(first, last),
+               {'first': material.figure(first), 'last': material.figure(last)},
+             )),
+       goToYear = material == null
+           ? own.goToYear
+           : ((year) => material.texts.text('goToYear', own.goToYear(year), {
+               'year': material.figure(year),
+             })),
        selectTime = _MaterialWords.say(
          material,
          (l) => l.timePickerDialHelpText,
@@ -312,11 +369,21 @@ class ExpressiveLocalizations {
          (l) => l.timePickerInputHelpText,
          own.enterTime,
        ),
-       am = _timeWord(time, (l) => l.anteMeridiemAbbreviation, own.am),
-       pm = _timeWord(time, (l) => l.postMeridiemAbbreviation, own.pm),
-       period = _timeWord(time, (l) => l.timeFieldDayPeriodLabel, own.period),
-       hour = _timeWord(time, (l) => l.timePickerHourLabel, own.hour),
-       minute = _timeWord(time, (l) => l.timePickerMinuteLabel, own.minute),
+       am = _timeWord(time, english, (l) => l.anteMeridiemAbbreviation, own.am),
+       pm = _timeWord(time, english, (l) => l.postMeridiemAbbreviation, own.pm),
+       period = _timeWord(
+         time,
+         english,
+         (l) => l.timeFieldDayPeriodLabel,
+         own.period,
+       ),
+       hour = _timeWord(time, english, (l) => l.timePickerHourLabel, own.hour),
+       minute = _timeWord(
+         time,
+         english,
+         (l) => l.timePickerMinuteLabel,
+         own.minute,
+       ),
        selectHour = _MaterialWords.say(
          material,
          (l) => l.timePickerHourModeAnnouncement,
@@ -337,9 +404,9 @@ class ExpressiveLocalizations {
          (l) => l.dialModeButtonLabel,
          own.toDial,
        ),
-       toScroll = own.toScroll,
-       badHour = own.badHour,
-       badMinute = own.badMinute,
+       toScroll = _MaterialWords.text(material, 'toScroll', own.toScroll),
+       badHour = _MaterialWords.text(material, 'badHour', own.badHour),
+       badMinute = _MaterialWords.text(material, 'badMinute', own.badMinute),
        hours = _MaterialWords.pick(
          material,
          own.hours,
@@ -358,36 +425,66 @@ class ExpressiveLocalizations {
          (l) =>
              (n) => '${l.timePickerMinuteLabel} ${l.formatDecimal(n)}',
        ),
-       breadcrumbs = own.breadcrumbs,
-       moreBreadcrumbs = own.moreBreadcrumbs,
-       pagination = own.pagination,
-       goToPage = _MaterialWords.pick(
+       breadcrumbs = _MaterialWords.pick(
          material,
-         own.goToPage,
-         (l) =>
-             (page) => 'Go to page ${l.formatDecimal(page)}',
+         own.breadcrumbs,
+         (l) => l.breadcrumbLabel,
        ),
+       moreBreadcrumbs = _MaterialWords.pick(
+         material,
+         own.moreBreadcrumbs,
+         (l) => l.showMoreLabel,
+       ),
+       pagination = _MaterialWords.pick(
+         material,
+         own.pagination,
+         (l) => l.paginationLabel,
+       ),
+       goToPage = material == null
+           ? own.goToPage
+           : ((page) => material.texts.text('goToPage', own.goToPage(page), {
+               'page': material.words.formatDecimal(page),
+             })),
        pageOf = _MaterialWords.pick(
          material,
          own.pageOf,
          (l) => l.positionLabel,
        ),
-       chartEmpty = own.chartEmpty,
-       fileInput = own.fileInput,
-       chooseFiles = own.chooseFiles,
+       chartEmpty = _MaterialWords.pick(
+         material,
+         own.chartEmpty,
+         (l) => l.noDataLabel,
+       ),
+       fileInput = _MaterialWords.pick(
+         material,
+         own.fileInput,
+         (l) => l.dropFilesLabel,
+       ),
+       chooseFiles = _MaterialWords.pick(
+         material,
+         own.chooseFiles,
+         (l) => l.chooseFilesButtonLabel,
+       ),
        removeFile = _MaterialWords.pick(
          material,
          own.removeFile,
-         (l) =>
-             (name) => [l.tagInputDeleteLabel, name].join(l.listSeparator),
+         (l) => l.removeForLabel,
        ),
        selectPage = _MaterialWords.pick(
          material,
          own.selectPage,
          (l) => l.selectAllButtonLabel,
        ),
-       selectRow = own.selectRow,
-       colorHex = own.colorHex,
+       selectRow = _MaterialWords.pick(
+         material,
+         own.selectRow,
+         (l) => l.selectRowLabel,
+       ),
+       colorHex = _MaterialWords.pick(
+         material,
+         own.colorHex,
+         (l) => l.hexColorLabel,
+       ),
        weekdayName = material == null || material.english
            ? own.weekdayName
            : material.words.formatShortWeekday,
@@ -407,17 +504,27 @@ class ExpressiveLocalizations {
                l.chartRangeLabel(low, high),
              ].join(l.listSeparator),
        ),
-       chartSeriesEmpty = own.chartSeriesEmpty,
-       amountWas = own.amountWas;
+       chartSeriesEmpty = _MaterialWords.pick(
+         material,
+         own.chartSeriesEmpty,
+         (l) =>
+             (series) => '$series: ${l.noDataLabel}',
+       ),
+       amountWas = material == null
+           ? own.amountWas
+           : ((amount, was) => material.texts.text(
+               'amountWas',
+               own.amountWas(amount, was),
+               {'amount': amount, 'was': was},
+             ));
 
   /// The texts in English.
   static const ExpressiveLocalizations english = ExpressiveLocalizations();
 
   /// Loads the texts for the app's language. An `ExpressiveApp` has it already.
   ///
-  /// Most texts of the date and time pickers come from
-  /// [RawWidgetsLocalizations], in its languages. The others are in English,
-  /// unless you give them in a delegate of your own.
+  /// It has the languages of [RawWidgetsLocalizations]. Texts that you give in
+  /// a delegate of your own come first.
   static const LocalizationsDelegate<ExpressiveLocalizations> delegate =
       _ExpressiveLocalizationsDelegate();
 
@@ -466,9 +573,12 @@ class ExpressiveLocalizations {
           ? null
           : _MaterialWords(
               material,
+              texts: RawTranslations.of(context, expressiveTexts),
               english:
                   Localizations.maybeLocaleOf(context)?.languageCode == 'en',
             ),
+      time.runtimeType == DefaultRawWidgetsLocalizations ||
+          Localizations.maybeLocaleOf(context)?.languageCode == 'en',
     );
   }
 
@@ -482,15 +592,19 @@ class ExpressiveLocalizations {
   static final Map<String, RawWidgetsLocalizations> _languages =
       <String, RawWidgetsLocalizations>{};
 
-  /// The shared text in the app's language, or [own] when that is English.
+  /// The shared text in the app's language; in English, [own] where the two
+  /// differ.
   static String _timeWord(
     RawWidgetsLocalizations? words,
+    bool english,
     String Function(RawWidgetsLocalizations words) word,
     String own,
   ) {
     if (words == null) return own;
     final said = word(words);
-    return said == word(const DefaultRawWidgetsLocalizations()) ? own : said;
+    return english && said == word(const DefaultRawWidgetsLocalizations())
+        ? own
+        : said;
   }
 
   /// Keeps the texts that were made for a language.
@@ -918,9 +1032,26 @@ class _ExpressiveLocalizationsDelegate
 
 /// The texts of the pickers in the app's language.
 class _MaterialWords {
-  const _MaterialWords(this.words, {required this.english});
+  const _MaterialWords(
+    this.words, {
+    required this.texts,
+    required this.english,
+  });
 
   final RawWidgetsLocalizations words;
+
+  /// The texts that ui_core doesn't have.
+  final RawTranslations texts;
+
+  /// [year] in the language's digits, without a separator.
+  String figure(int year) => [
+    for (final digit in '$year'.split(''))
+      words.formatDecimal(int.parse(digit)),
+  ].join();
+
+  /// The text called [name] in the language of [material], or [own].
+  static String text(_MaterialWords? material, String name, String own) =>
+      material?.texts.text(name, own) ?? own;
 
   /// Whether the app's language is English.
   final bool english;
@@ -940,6 +1071,9 @@ class _MaterialWords {
   ) {
     if (material == null) return own;
     final said = word(material.words);
-    return said == word(const DefaultRawWidgetsLocalizations()) ? own : said;
+    return material.texts.isEnglish &&
+            said == word(const DefaultRawWidgetsLocalizations())
+        ? own
+        : said;
   }
 }

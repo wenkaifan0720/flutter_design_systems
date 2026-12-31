@@ -13,7 +13,12 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawCapCenter, RawPlatformScope, RawPopoverPadding, rawShortcutKeys;
+    show
+        RawCapCenter,
+        RawPlatformScope,
+        RawPopoverPadding,
+        RawTypedLetters,
+        rawShortcutKeys;
 
 import 'change.dart' show GlassPanel, ReadGlass;
 import 'float.dart' show MenuChevron;
@@ -238,8 +243,8 @@ class _DeskMenuState extends State<DeskMenu> {
   final _focus = FocusNode(debugLabel: 'DeskMenu');
   final _place = _Rects();
   late List<_Level> _levels = [_Level(widget.items)];
-  String _typed = '';
-  Timer? _typing, _grace;
+  final RawTypedLetters _letters = RawTypedLetters();
+  Timer? _grace;
   Offset? _apex; // where the pointer last was on the row whose submenu is open
 
   final _scroll = ScrollController();
@@ -310,7 +315,7 @@ class _DeskMenuState extends State<DeskMenu> {
   void dispose() {
     FocusManager.instance.removeEarlyKeyEventHandler(_before);
     widget.held?.removeListener(_lifted);
-    _typing?.cancel();
+    _letters.dispose();
     _grace?.cancel();
     _focus.dispose();
     _scroll.dispose();
@@ -529,22 +534,12 @@ class _DeskMenuState extends State<DeskMenu> {
       }
     } else if (key == LogicalKeyboardKey.tab) {
       // The keys stay in the menu.
-    } else if (event.character case final c?
-        when c.trim().isNotEmpty &&
-            !HardwareKeyboard.instance.isMetaPressed &&
-            !HardwareKeyboard.instance.isControlPressed) {
-      _typing?.cancel();
-      _typing = Timer(const Duration(seconds: 1), () => _typed = '');
-      _typed += c.toLowerCase();
-      final n = level.items.length;
-      for (var k = 0; k < n; k++) {
-        final i = ((at ?? -1) + (_typed.length > 1 ? 0 : 1) + k) % n;
-        if (level.canPoint(i) &&
-            level.items[i].label!.toLowerCase().startsWith(_typed)) {
-          move(i);
-          break;
-        }
-      }
+    } else if (RawTypedLetters.letterOf(event) case final letter?) {
+      final to = _letters.next(letter, [
+        for (final (i, item) in level.items.indexed)
+          level.canPoint(i) ? item.label : null,
+      ], at ?? -1);
+      if (to != null) move(to);
     } else {
       return KeyEventResult.ignored;
     }

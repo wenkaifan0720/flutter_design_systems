@@ -40,6 +40,11 @@ class _TalkViewState extends State<TalkView> {
   @override
   void initState() {
     super.initState();
+    final host = context.host;
+    if (host.writesOn == widget.talk.id) {
+      host.writesOn = null;
+      focus.requestFocus();
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) context.host.crew.read(widget.talk);
     });

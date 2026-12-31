@@ -358,7 +358,6 @@ class _PlacesState extends State<_Places> {
           AntSider(
             collapsed: narrow,
             child: AntMenu<int>(
-              collapsed: narrow,
               value: layout.selectedIndex,
               onChanged: layout.onChanged == null ? null : _choose,
               items: [
@@ -417,7 +416,6 @@ class _OverKeyboard extends StatelessWidget {
 ///   collapsed: narrow,
 ///   onCollapsed: (next) => setState(() => narrow = next),
 ///   child: AntMenu(
-///     collapsed: narrow,
 ///     items: places,
 ///     value: place,
 ///     onChanged: (next) => setState(() => place = next),
@@ -442,8 +440,8 @@ class AntSider extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether it has the [collapsedWidth]. Set [AntMenu.collapsed] of its menu
-  /// too.
+  /// Whether it has the [collapsedWidth]. An [AntMenu] in it then shows only
+  /// its icons.
   final bool collapsed;
 
   /// Called with the new value for [collapsed] when the button at the bottom is
@@ -533,6 +531,7 @@ class AntSider extends StatelessWidget {
                 child: AntSideScope(
                   ground: fill,
                   dark: dark,
+                  collapsed: collapsed,
                   child: SingleChildScrollView(child: child),
                 ),
               ),

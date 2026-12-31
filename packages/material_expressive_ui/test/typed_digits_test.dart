@@ -1,4 +1,5 @@
-// The typed date takes the reader's own digits and writes them as MM/DD/YYYY.
+// The typed date takes the reader's own digits, in the order of the language:
+// the day comes first in Arabic.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -23,9 +24,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(EditableText), '٠٣١٢٢٠٢٦');
+    await tester.enterText(find.byType(EditableText), '١٢٠٣٢٠٢٦');
     await tester.pump();
-    expect(find.text('03/12/2026'), findsOneWidget);
+    // With the marks that let it run from right to left.
+    expect(find.text('12\u{200F}/03\u{200F}/2026'), findsOneWidget);
     expect(heard, [DateTime(2026, 3, 12)]);
   });
 }

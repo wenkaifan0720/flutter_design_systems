@@ -707,6 +707,28 @@ abstract class RawWidgetsLocalizations {
   /// How many items are new, such as in a list or on a badge ("3 new").
   String newCountLabel(int count) => '${formatDecimal(count)} new';
 
+  /// The length of a stay ("3 nights").
+  String nightCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} night',
+    _ => '${formatDecimal(count)} nights',
+  };
+
+  /// How many rows a table has ("3 rows").
+  String rowCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} row',
+    _ => '${formatDecimal(count)} rows',
+  };
+
+  /// The day that is [days] after today ("Today", "Tomorrow", "In 3 days"), or
+  /// before it if [days] is negative ("Yesterday", "3 days ago").
+  String relativeDayLabel(int days) => switch (days) {
+    0 => 'Today',
+    1 => 'Tomorrow',
+    -1 => 'Yesterday',
+    > 1 => 'In ${formatDecimal(days)} days',
+    _ => '${formatDecimal(-days)} days ago',
+  };
+
   /// Shown for a moment after something was copied ("Copied").
   String get copiedLabel => 'Copied';
 
@@ -773,6 +795,162 @@ abstract class RawWidgetsLocalizations {
 
   /// The label of the button that takes a suggestion ("Use suggestion").
   String get useSuggestionLabel => 'Use suggestion';
+
+  /// The name of a breadcrumb for a screen reader ("Breadcrumb").
+  String get breadcrumbLabel => 'Breadcrumb';
+
+  /// The name of the buttons that turn pages for a screen reader ("Pages").
+  String get paginationLabel => 'Pages';
+
+  /// The name of the app's navigation bar for a screen reader ("Main").
+  String get mainNavigationLabel => 'Main';
+
+  /// The name of a tab bar for a screen reader ("Tabs").
+  String get tabBarLabel => 'Tabs';
+
+  /// Says that a step of a breadcrumb is the page that is open ("Current
+  /// page").
+  String get currentPageLabel => 'Current page';
+
+  /// Says that a step or an entry of a timeline is the one under way
+  /// ("Current").
+  String get currentStepLabel => 'Current';
+
+  /// Says that a step or an entry of a timeline comes later ("To come").
+  String get upcomingStepLabel => 'To come';
+
+  /// Says that a task hasn't started ("Not started").
+  String get notStartedLabel => 'Not started';
+
+  /// Says that something planned for a day wasn't done ("Missed").
+  String get missedLabel => 'Missed';
+
+  /// The label of a button that plays something ("Play").
+  String get playButtonLabel => 'Play';
+
+  /// The label of a button that pauses it ("Pause").
+  String get pauseButtonLabel => 'Pause';
+
+  /// The label of a button that sends a message ("Send").
+  String get sendButtonLabel => 'Send';
+
+  /// The label of a button that stops something, such as an answer that is
+  /// being written ("Stop").
+  String get stopButtonLabel => 'Stop';
+
+  /// The label of a button that writes what the user says ("Dictate").
+  String get dictateButtonLabel => 'Dictate';
+
+  /// The label of a button that attaches a file to a message ("Attach a file").
+  String get attachFileButtonLabel => 'Attach a file';
+
+  /// The label of a button that makes something new ("New"). [newLabel] says
+  /// that something is new.
+  String get createButtonLabel => 'New';
+
+  /// The label of a button that opens the filters of a search ("Filters").
+  String get filtersButtonLabel => 'Filters';
+
+  /// The label of a button that sorts ("Sort").
+  String get sortButtonLabel => 'Sort';
+
+  /// The label of a button that takes what is selected ("Choose").
+  /// [chooseOptionHint] is the hint of an empty field.
+  String get chooseButtonLabel => 'Choose';
+
+  /// The label of a button that closes a tip once it is read ("Got it").
+  String get gotItButtonLabel => 'Got it';
+
+  /// The label of a button that opens the file picker for one file ("Choose a
+  /// file").
+  String get chooseFileButtonLabel => 'Choose a file';
+
+  /// The label of a button that opens the file picker for several files
+  /// ("Choose files").
+  String get chooseFilesButtonLabel => 'Choose files';
+
+  /// The label of a button that raises a number ("Increase").
+  String get increaseButtonLabel => 'Increase';
+
+  /// The label of a button that lowers a number ("Decrease").
+  String get decreaseButtonLabel => 'Decrease';
+
+  /// The label of a button that raises the number called [name] ("Increase
+  /// Guests").
+  String increaseForLabel(String name) => 'Increase $name';
+
+  /// The label of a button that lowers the number called [name] ("Decrease
+  /// Guests").
+  String decreaseForLabel(String name) => 'Decrease $name';
+
+  /// The label of a button that removes [name], such as a file or a tag
+  /// ("Remove Report.pdf").
+  String removeForLabel(String name) => 'Remove $name';
+
+  /// The label of the checkbox of a table's row ("Select row").
+  String get selectRowLabel => 'Select row';
+
+  /// The label of the checkbox of the row or item called [name] ("Select
+  /// Report.pdf").
+  String selectForLabel(String name) => 'Select $name';
+
+  /// The label of a field for a message ("Message").
+  String get messageFieldLabel => 'Message';
+
+  /// The hint of an empty field for a message ("Write a message").
+  String get messageFieldHint => 'Write a message';
+
+  /// The hint of a select without a value ("Choose an option").
+  String get chooseOptionHint => 'Choose an option';
+
+  /// The hint of the field of a command palette ("Type a command or search").
+  String get commandPaletteHint => 'Type a command or search';
+
+  /// Says that files can be dropped here ("Drop files here").
+  String get dropFilesLabel => 'Drop files here';
+
+  /// The label of a field for the hex code of a color ("Hex").
+  String get hexColorLabel => 'Hex';
+
+  /// Says that something is new ("New"). [newCountLabel] says how many are.
+  String get newLabel => 'New';
+
+  /// Says that something is unread ("Unread").
+  String get unreadLabel => 'Unread';
+
+  /// Says that a message is for information ("Information").
+  String get informationLabel => 'Information';
+
+  /// Says that a message is about something that worked ("Success").
+  String get successLabel => 'Success';
+
+  /// Says that a message is a warning ("Warning").
+  String get warningLabel => 'Warning';
+
+  /// Says that something was canceled ("Canceled").
+  String get canceledLabel => 'Canceled';
+
+  /// Says how important a task is, with the app's own name for the [level]
+  /// ("Priority: High").
+  String priorityLabel(String level) => 'Priority: $level';
+
+  /// Shown in a chart or a table without data ("No data").
+  String get noDataLabel => 'No data';
+
+  /// The name of a sum, such as that of a table or a chart ("Total").
+  String get totalLabel => 'Total';
+
+  /// The name of a picker for an icon ("Icon").
+  String get iconLabel => 'Icon';
+
+  /// The label of the button for the account ("Profile and settings").
+  String get profileAndSettingsLabel => 'Profile and settings';
+
+  /// Says that pulling further refreshes the list ("Pull to refresh").
+  String get pullToRefreshLabel => 'Pull to refresh';
+
+  /// Says that letting go refreshes the list ("Release to refresh").
+  String get releaseToRefreshLabel => 'Release to refresh';
 }
 
 // [time] in minutes and seconds ("0:12", "72:05"), in the digits that start at
@@ -1100,6 +1278,27 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
   String newCountLabel(int count) => '${formatDecimal(count)} new';
 
   @override
+  String nightCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} night',
+    _ => '${formatDecimal(count)} nights',
+  };
+
+  @override
+  String rowCountLabel(int count) => switch (count) {
+    1 => '${formatDecimal(count)} row',
+    _ => '${formatDecimal(count)} rows',
+  };
+
+  @override
+  String relativeDayLabel(int days) => switch (days) {
+    0 => 'Today',
+    1 => 'Tomorrow',
+    -1 => 'Yesterday',
+    > 1 => 'In ${formatDecimal(days)} days',
+    _ => '${formatDecimal(-days)} days ago',
+  };
+
+  @override
   String get copiedLabel => 'Copied';
 
   @override
@@ -1161,6 +1360,150 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String get useSuggestionLabel => 'Use suggestion';
+
+  @override
+  String get breadcrumbLabel => 'Breadcrumb';
+
+  @override
+  String get paginationLabel => 'Pages';
+
+  @override
+  String get mainNavigationLabel => 'Main';
+
+  @override
+  String get tabBarLabel => 'Tabs';
+
+  @override
+  String get currentPageLabel => 'Current page';
+
+  @override
+  String get currentStepLabel => 'Current';
+
+  @override
+  String get upcomingStepLabel => 'To come';
+
+  @override
+  String get notStartedLabel => 'Not started';
+
+  @override
+  String get missedLabel => 'Missed';
+
+  @override
+  String get playButtonLabel => 'Play';
+
+  @override
+  String get pauseButtonLabel => 'Pause';
+
+  @override
+  String get sendButtonLabel => 'Send';
+
+  @override
+  String get stopButtonLabel => 'Stop';
+
+  @override
+  String get dictateButtonLabel => 'Dictate';
+
+  @override
+  String get attachFileButtonLabel => 'Attach a file';
+
+  @override
+  String get createButtonLabel => 'New';
+
+  @override
+  String get filtersButtonLabel => 'Filters';
+
+  @override
+  String get sortButtonLabel => 'Sort';
+
+  @override
+  String get chooseButtonLabel => 'Choose';
+
+  @override
+  String get gotItButtonLabel => 'Got it';
+
+  @override
+  String get chooseFileButtonLabel => 'Choose a file';
+
+  @override
+  String get chooseFilesButtonLabel => 'Choose files';
+
+  @override
+  String get increaseButtonLabel => 'Increase';
+
+  @override
+  String get decreaseButtonLabel => 'Decrease';
+
+  @override
+  String increaseForLabel(String name) => 'Increase $name';
+
+  @override
+  String decreaseForLabel(String name) => 'Decrease $name';
+
+  @override
+  String removeForLabel(String name) => 'Remove $name';
+
+  @override
+  String get selectRowLabel => 'Select row';
+
+  @override
+  String selectForLabel(String name) => 'Select $name';
+
+  @override
+  String get messageFieldLabel => 'Message';
+
+  @override
+  String get messageFieldHint => 'Write a message';
+
+  @override
+  String get chooseOptionHint => 'Choose an option';
+
+  @override
+  String get commandPaletteHint => 'Type a command or search';
+
+  @override
+  String get dropFilesLabel => 'Drop files here';
+
+  @override
+  String get hexColorLabel => 'Hex';
+
+  @override
+  String get newLabel => 'New';
+
+  @override
+  String get unreadLabel => 'Unread';
+
+  @override
+  String get informationLabel => 'Information';
+
+  @override
+  String get successLabel => 'Success';
+
+  @override
+  String get warningLabel => 'Warning';
+
+  @override
+  String get canceledLabel => 'Canceled';
+
+  @override
+  String priorityLabel(String level) => 'Priority: $level';
+
+  @override
+  String get noDataLabel => 'No data';
+
+  @override
+  String get totalLabel => 'Total';
+
+  @override
+  String get iconLabel => 'Icon';
+
+  @override
+  String get profileAndSettingsLabel => 'Profile and settings';
+
+  @override
+  String get pullToRefreshLabel => 'Pull to refresh';
+
+  @override
+  String get releaseToRefreshLabel => 'Release to refresh';
 
   @override
   String formProblemsMessage(int count) =>
@@ -1825,6 +2168,111 @@ class _RawLocalizationsDelegate
   String toString() => 'RawWidgetsLocalizations.delegate(30 locales)';
 }
 
+final _placeholder = RegExp(r'\{(\w+)\}');
+final _letter = RegExp(r'\p{L}', unicode: true);
+// A letter written from right to left, or the mark that makes signs run that way,
+// as in Arabic's date pattern.
+final _rtlLetter = RegExp(
+  '[\u{200F}\u{590}-\u{8FF}\u{FB1D}-\u{FDFF}\u{FE70}-\u{FEFC}]',
+);
+
+// [value] for a place in [template]. If the one is written from right to left
+// and the other from left to right, marks around the value (Unicode's first
+// strong isolate) keep the punctuation next to it where it belongs.
+String _apart(String value, String template) {
+  final text = template.replaceAll(_placeholder, '');
+  if (!text.contains(_letter) || !value.contains(_letter)) return value;
+  return text.contains(_rtlLetter) == value.contains(_rtlLetter)
+      ? value
+      : '\u{2068}$value\u{2069}';
+}
+
+/// A design system's own texts in the app's language, for those that
+/// [RawWidgetsLocalizations] doesn't have.
+///
+/// It picks the language as [RawWidgetsLocalizations.delegate] does, from the
+/// same 30 or fewer. Where those texts are in English ([isEnglish]), these are
+/// too, so that a page isn't in two languages.
+///
+/// ```dart
+/// Text(
+///   RawTranslations.of(context, const {
+///     'de': {'week': 'Woche {week}'},
+///     'ja': {'week': '第 {week} 週'},
+///   }).text('week', 'Week 3', {'week': '3'}),
+/// )
+/// ```
+///
+/// {@category Localization}
+class RawTranslations {
+  const RawTranslations._(this._texts, {required this.isEnglish});
+
+  /// The texts for the language at [context], from [languages] by language code
+  /// ('de'). 'zh_TW' is Traditional Chinese.
+  factory RawTranslations.of(
+    BuildContext context,
+    Map<String, Map<String, String>> languages,
+  ) {
+    final words = Localizations.of<RawWidgetsLocalizations>(
+      context,
+      RawWidgetsLocalizations,
+    );
+    return RawTranslations._beside(
+      words,
+      Localizations.maybeLocaleOf(context),
+      languages,
+    );
+  }
+
+  /// The texts for [locale], as [RawWidgetsLocalizations.forLocale] picks them.
+  factory RawTranslations.forLocale(
+    Locale locale,
+    Map<String, Map<String, String>> languages,
+  ) => RawTranslations._beside(
+    RawWidgetsLocalizations.forLocale(locale),
+    locale,
+    languages,
+  );
+
+  factory RawTranslations._beside(
+    RawWidgetsLocalizations? words,
+    Locale? locale,
+    Map<String, Map<String, String>> languages,
+  ) =>
+      locale == null ||
+          locale.languageCode == 'en' ||
+          words == null ||
+          words.runtimeType == DefaultRawWidgetsLocalizations
+      ? const RawTranslations._(null, isEnglish: true)
+      : RawTranslations._(
+          languages[RawWidgetsLocalizations._key(locale)],
+          isEnglish: false,
+        );
+
+  final Map<String, String>? _texts;
+
+  /// Whether [RawWidgetsLocalizations] is in English: the app is, or it has no
+  /// delegate for its language.
+  final bool isEnglish;
+
+  /// The text called [name], or [english] if the language has none.
+  ///
+  /// [values] replace the placeholders in it: `{'week': '3'}` stands for
+  /// `{week}`. A name in Latin letters keeps its place in an Arabic sentence.
+  String text(
+    String name,
+    String english, [
+    Map<String, String> values = const {},
+  ]) {
+    final template = _texts?[name];
+    if (template == null) return english;
+    return template.replaceAllMapped(_placeholder, (m) {
+      final value = values[m[1]];
+      return value == null ? m[0]! : _apart(value, template);
+    });
+  }
+}
+
 // One locale's words from its table (rawLocaleData), English for a word
 // the table lacks.
 class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
@@ -1846,14 +2294,15 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   String _menuWord(String key, String english) =>
       (_menuApple ? _data.appleWords[key] : null) ?? _word(key, english);
 
-  // [template] with each {name} replaced: a number in the locale's digits.
+  // [template] with each {name} replaced: a number in the locale's digits, a
+  // name apart from a sentence that runs the other way.
   String _fill(String template, Map<String, Object> values) =>
-      template.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
+      template.replaceAllMapped(_placeholder, (m) {
         final value = values[m[1]];
         return switch (value) {
           final int n => _digits(n),
           null => m[0]!,
-          _ => '$value',
+          _ => _apart('$value', template),
         };
       });
 
@@ -2640,6 +3089,21 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
       _countedValue('newCountLabel', count, super.newCountLabel(count));
 
   @override
+  String nightCountLabel(int count) =>
+      _countedValue('nightCountLabel', count, super.nightCountLabel(count));
+
+  @override
+  String rowCountLabel(int count) =>
+      _countedValue('rowCountLabel', count, super.rowCountLabel(count));
+
+  @override
+  String relativeDayLabel(int days) => _countedValue(
+    days < 0 ? 'relativeDaysAgo' : 'relativeDaysAhead',
+    days.abs(),
+    super.relativeDayLabel(days),
+  );
+
+  @override
   String get copiedLabel => _word('copiedLabel', super.copiedLabel);
 
   @override
@@ -2726,6 +3190,184 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
   @override
   String get useSuggestionLabel =>
       _word('useSuggestionLabel', super.useSuggestionLabel);
+
+  @override
+  String get breadcrumbLabel => _word('breadcrumbLabel', super.breadcrumbLabel);
+
+  @override
+  String get paginationLabel => _word('paginationLabel', super.paginationLabel);
+
+  @override
+  String get mainNavigationLabel =>
+      _word('mainNavigationLabel', super.mainNavigationLabel);
+
+  @override
+  String get tabBarLabel => _word('tabBarLabel', super.tabBarLabel);
+
+  @override
+  String get currentPageLabel =>
+      _word('currentPageLabel', super.currentPageLabel);
+
+  @override
+  String get currentStepLabel =>
+      _word('currentStepLabel', super.currentStepLabel);
+
+  @override
+  String get upcomingStepLabel =>
+      _word('upcomingStepLabel', super.upcomingStepLabel);
+
+  @override
+  String get notStartedLabel => _word('notStartedLabel', super.notStartedLabel);
+
+  @override
+  String get missedLabel => _word('missedLabel', super.missedLabel);
+
+  @override
+  String get playButtonLabel => _word('playButtonLabel', super.playButtonLabel);
+
+  @override
+  String get pauseButtonLabel =>
+      _word('pauseButtonLabel', super.pauseButtonLabel);
+
+  @override
+  String get sendButtonLabel => _word('sendButtonLabel', super.sendButtonLabel);
+
+  @override
+  String get stopButtonLabel => _word('stopButtonLabel', super.stopButtonLabel);
+
+  @override
+  String get dictateButtonLabel =>
+      _word('dictateButtonLabel', super.dictateButtonLabel);
+
+  @override
+  String get attachFileButtonLabel =>
+      _word('attachFileButtonLabel', super.attachFileButtonLabel);
+
+  @override
+  String get createButtonLabel =>
+      _word('createButtonLabel', super.createButtonLabel);
+
+  @override
+  String get filtersButtonLabel =>
+      _word('filtersButtonLabel', super.filtersButtonLabel);
+
+  @override
+  String get sortButtonLabel => _word('sortButtonLabel', super.sortButtonLabel);
+
+  @override
+  String get chooseButtonLabel =>
+      _word('chooseButtonLabel', super.chooseButtonLabel);
+
+  @override
+  String get gotItButtonLabel =>
+      _word('gotItButtonLabel', super.gotItButtonLabel);
+
+  @override
+  String get chooseFileButtonLabel =>
+      _word('chooseFileButtonLabel', super.chooseFileButtonLabel);
+
+  @override
+  String get chooseFilesButtonLabel =>
+      _word('chooseFilesButtonLabel', super.chooseFilesButtonLabel);
+
+  @override
+  String get increaseButtonLabel =>
+      _word('increaseButtonLabel', super.increaseButtonLabel);
+
+  @override
+  String get decreaseButtonLabel =>
+      _word('decreaseButtonLabel', super.decreaseButtonLabel);
+
+  @override
+  String increaseForLabel(String name) => _message(
+    'increaseForLabel',
+    super.increaseForLabel(name),
+    {'name': name},
+  );
+
+  @override
+  String decreaseForLabel(String name) => _message(
+    'decreaseForLabel',
+    super.decreaseForLabel(name),
+    {'name': name},
+  );
+
+  @override
+  String removeForLabel(String name) =>
+      _message('removeForLabel', super.removeForLabel(name), {'name': name});
+
+  @override
+  String get selectRowLabel => _word('selectRowLabel', super.selectRowLabel);
+
+  @override
+  String selectForLabel(String name) =>
+      _message('selectForLabel', super.selectForLabel(name), {'name': name});
+
+  @override
+  String get messageFieldLabel =>
+      _word('messageFieldLabel', super.messageFieldLabel);
+
+  @override
+  String get messageFieldHint =>
+      _word('messageFieldHint', super.messageFieldHint);
+
+  @override
+  String get chooseOptionHint =>
+      _word('chooseOptionHint', super.chooseOptionHint);
+
+  @override
+  String get commandPaletteHint =>
+      _word('commandPaletteHint', super.commandPaletteHint);
+
+  @override
+  String get dropFilesLabel => _word('dropFilesLabel', super.dropFilesLabel);
+
+  @override
+  String get hexColorLabel => _word('hexColorLabel', super.hexColorLabel);
+
+  @override
+  String get newLabel => _word('newLabel', super.newLabel);
+
+  @override
+  String get unreadLabel => _word('unreadLabel', super.unreadLabel);
+
+  @override
+  String get informationLabel =>
+      _word('informationLabel', super.informationLabel);
+
+  @override
+  String get successLabel => _word('successLabel', super.successLabel);
+
+  @override
+  String get warningLabel => _word('warningLabel', super.warningLabel);
+
+  @override
+  String get canceledLabel => _word('canceledLabel', super.canceledLabel);
+
+  @override
+  String priorityLabel(String level) =>
+      _message('priorityLabel', super.priorityLabel(level), {'level': level});
+
+  @override
+  String get noDataLabel => _word('noDataLabel', super.noDataLabel);
+
+  @override
+  String get totalLabel => _word('totalLabel', super.totalLabel);
+
+  @override
+  String get iconLabel => _word('iconLabel', super.iconLabel);
+
+  @override
+  String get profileAndSettingsLabel =>
+      _word('profileAndSettingsLabel', super.profileAndSettingsLabel);
+
+  @override
+  String get pullToRefreshLabel =>
+      _word('pullToRefreshLabel', super.pullToRefreshLabel);
+
+  @override
+  String get releaseToRefreshLabel =>
+      _word('releaseToRefreshLabel', super.releaseToRefreshLabel);
 }
 
 // The plural category of the whole number [n] under [rule] (CLDR's rules,

@@ -41,7 +41,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   material_ui: ^1.9.0
-  ui_core_test: ^2.13.0
+  ui_core_test: ^2.14.0
 
 flutter:
   shaders:

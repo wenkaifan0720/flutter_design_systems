@@ -755,6 +755,7 @@ class CarbonSwitch extends StatelessWidget {
           value: value,
           small: small,
           style: style,
+          onChanged: change,
         );
         final layered = RawStyleOf(layers, {
           ...states,

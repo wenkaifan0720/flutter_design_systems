@@ -1,3 +1,32 @@
+## 5.12.0
+
+### Added
+
+- The package exports `RawTapTargets` now, the class for the size of a tap area that `RawTapTargetScope` takes, so you
+  don't have to import ui_core for it.
+- A finger or a mouse can push the knob of a `LacquerSwitch` to the other side, also in a `LacquerSwitchListTile`.
+  Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
+- `LacquerSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own, and
+  `LacquerStateSprings` has `thumb` for a switch that you draw yourself.
+
+### Fixed
+
+- With a mouse the text in a `LacquerSelect`, a `LacquerDatePicker` and a `LacquerDateRangePicker` starts where that
+  in a `LacquerTextField` does. It was 2 px further in.
+- With a mouse the options in the lists of `LacquerSelect`, `LacquerCombobox` and `LacquerTagInput` start where the text
+  in the field does. They were 2 px further in.
+- In a menu and a select, letters typed quickly spell the start of an item.
+- In a `LacquerToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before,
+  it left the toolbar.
+- The `foregroundColor`, `textStyle` and `padding` in the theme's `switchStyle`, `checkboxStyle` and `toggleStyle`
+  reach the row of a `LacquerSwitchListTile` and a `LacquerCheckboxListTile`. Only the control had them.
+- The `side` in a `LacquerFileDrop`'s style, or in the theme's `textFieldStyle`, is its border in every state. It
+  showed only while the file drop was disabled or had an error.
+- A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
+  theme's. They had no effect.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
+
 ## 5.11.0
 
 ### Added

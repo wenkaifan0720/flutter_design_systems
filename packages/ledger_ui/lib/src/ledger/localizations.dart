@@ -3,13 +3,14 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'components/week-strip/week_strip.dart' show LedgerDayMark;
+import 'internal/texts.dart';
 
-/// The texts of Ledger's components that ui_core doesn't have, such as
-/// "Statement balance".
+/// The texts that Ledger's components show when you give none, such as
+/// "Pending".
 ///
-/// They are English. For another language, extend this class and give your
-/// class to [delegateOf]. Common texts, such as Cancel and Close, are ui_core's
-/// and come in 30 languages.
+/// They are in the 30 languages of [RawWidgetsLocalizations], which has the
+/// common ones such as Cancel and Close. For another text or another language,
+/// extend this class and give your class to [delegateOf].
 ///
 /// ```dart
 /// MaterialApp(localizationsDelegates: [LedgerLocalizations.delegateOf(germanWords, isSupported: (l) => l.languageCode == 'de'), RawWidgetsLocalizations.delegate], home: const HomePage())
@@ -20,17 +21,18 @@ class LedgerLocalizations {
 
   /// The texts at [context].
   ///
-  /// In a language without a [delegateOf], they are ui_core's where it has one,
-  /// and English otherwise.
+  /// In a language without a [delegateOf], they are ui_core's where it has them,
+  /// or else Ledger's own.
   static LedgerLocalizations of(BuildContext context) {
     final words = Localizations.of<LedgerLocalizations>(
       context,
       LedgerLocalizations,
     );
     if (words != null && words is! _LedgerNoWords) return words;
-    return (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    final own = RawTranslations.of(context, ledgerTexts);
+    return own.isEnglish
         ? const LedgerLocalizations()
-        : _LedgerLocalizationsShared(RawWidgetsLocalizations.of(context));
+        : _LedgerLocalizationsShared(RawWidgetsLocalizations.of(context), own);
   }
 
   /// Puts [words] into an app's `localizationsDelegates`, for the languages
@@ -40,13 +42,16 @@ class LedgerLocalizations {
     bool Function(Locale locale)? isSupported,
   }) => _LedgerWordsDelegate(words, isSupported);
 
-  /// The text "Statement balance"; no component of Ledger shows it.
+  /// The text "Statement balance".
+  @Deprecated('No component of Ledger shows it.')
   String get statementBalance => 'Statement balance';
 
-  /// The text "Due"; no component of Ledger shows it.
+  /// The text "Due".
+  @Deprecated('No component of Ledger shows it.')
   String get due => 'Due';
 
-  /// The text "Saved after"; no component of Ledger shows it.
+  /// The text "Saved after".
+  @Deprecated('No component of Ledger shows it.')
   String get savedAfter => 'Saved after';
 
   /// The hint of an empty [LedgerComposer].
@@ -64,16 +69,20 @@ class LedgerLocalizations {
   /// The voice message button of a [LedgerComposer].
   String get voiceMessage => 'Voice message';
 
-  /// The text "Card number"; no component of Ledger shows it.
+  /// The text "Card number".
+  @Deprecated('No component of Ledger shows it.')
   String get cardNumber => 'Card number';
 
-  /// The text "Expires"; no component of Ledger shows it.
+  /// The text "Expires".
+  @Deprecated('No component of Ledger shows it.')
   String get cardExpires => 'Expires';
 
-  /// The text "CVC"; no component of Ledger shows it.
+  /// The text "CVC".
+  @Deprecated('No component of Ledger shows it.')
   String get cardCvc => 'CVC';
 
-  /// The text "Name on card"; no component of Ledger shows it.
+  /// The text "Name on card".
+  @Deprecated('No component of Ledger shows it.')
   String get nameOnCard => 'Name on card';
 
   /// The name of a [LedgerNetWorthChart] for a screen reader.
@@ -103,10 +112,12 @@ class LedgerLocalizations {
   /// The name of a [LedgerStackBar] for a screen reader.
   String get allocation => 'Allocation';
 
-  /// The text "Budget"; no component of Ledger reads it.
+  /// The text "Budget".
+  @Deprecated('No component of Ledger shows it.')
   String get budget => 'Budget';
 
-  /// The text "Saved"; no component of Ledger reads it.
+  /// The text "Saved".
+  @Deprecated('No component of Ledger shows it.')
   String get saved => 'Saved';
 
   /// The tag of an unread [LedgerNoteRow].
@@ -264,21 +275,106 @@ class LedgerLocalizations {
       const DefaultRawWidgetsLocalizations().formatDecimal(n);
 }
 
-// Ledger's text in another language when the app gives none: ui_core's
-// where it has the word, English where it has none, and the reader's digits.
+// Ledger's texts in another language when the app gives none: ui_core's where
+// it has them, or else Ledger's own.
 class _LedgerLocalizationsShared extends LedgerLocalizations {
-  const _LedgerLocalizationsShared(this._shared);
+  const _LedgerLocalizationsShared(this._shared, this._own);
 
   final RawWidgetsLocalizations _shared;
+  final RawTranslations _own;
 
   @override
-  String get date => _shared.unspecifiedDate;
+  String get composerHint => _shared.messageFieldHint;
+
+  @override
+  String get send => _shared.sendButtonLabel;
+
+  @override
+  String get attach => _shared.attachFileButtonLabel;
+
+  @override
+  String get stop => _shared.stopButtonLabel;
+
+  @override
+  String get voiceMessage => _shared.voiceMessageLabel;
+
+  @override
+  String get netWorthChart => _own.text('netWorthChart', super.netWorthChart);
+
+  @override
+  String get cumulativeChart =>
+      _own.text('cumulativeChart', super.cumulativeChart);
+
+  @override
+  String get dayBars => _own.text('dayBars', super.dayBars);
+
+  @override
+  String get monthLine => _own.text('monthLine', super.monthLine);
+
+  @override
+  String get monthBars => _own.text('monthBars', super.monthBars);
+
+  @override
+  String get stepTotal => _own.text('stepTotal', super.stepTotal);
+
+  @override
+  String get goalChart => _own.text('goalChart', super.goalChart);
+
+  @override
+  String get spent => _own.text('spent', super.spent);
+
+  @override
+  String get allocation => _own.text('allocation', super.allocation);
+
+  @override
+  String get unread => _shared.newLabel;
+
+  @override
+  String get suggested => _own.text('suggested', super.suggested);
+
+  @override
+  String get use => _own.text('use', super.use);
+
+  @override
+  String suggestionLabel(String action, String title, String figure) =>
+      [action, title, figure].join(_shared.listSeparator);
+
+  @override
+  String get icon => _shared.iconLabel;
+
+  @override
+  String get waysToMoveMoney =>
+      _own.text('waysToMoveMoney', super.waysToMoveMoney);
 
   @override
   String get working => _shared.loadingLabel;
 
   @override
-  String get commandHint => _shared.searchFieldLabel;
+  String get pending => _own.text('pending', super.pending);
+
+  @override
+  String get attachHint => _own.text('attachHint', super.attachHint);
+
+  @override
+  String get date => _shared.unspecifiedDate;
+
+  @override
+  String get thisWeek => _own.text('thisWeek', super.thisWeek);
+
+  @override
+  String get commandHint => _shared.commandPaletteHint;
+
+  @override
+  String get filters => _shared.filtersButtonLabel;
+
+  @override
+  String get profileAndSettings => _shared.profileAndSettingsLabel;
+
+  @override
+  String get pages => _shared.paginationLabel;
+
+  @override
+  String get breadcrumb => _shared.breadcrumbLabel;
 
   @override
   String get choosePage => _shared.selectAllButtonLabel;
@@ -293,10 +389,57 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
   String get fetched => _shared.refreshedMessage;
 
   @override
+  String get pullToFetch => _shared.pullToRefreshLabel;
+
+  @override
+  String get letGoToFetch => _shared.releaseToRefreshLabel;
+
+  @override
+  String get gotIt => _shared.gotItButtonLabel;
+
+  @override
+  String get chooseOne => _shared.chooseOptionHint;
+
+  @override
+  String get currentPage => _shared.currentPageLabel;
+
+  @override
+  String lower(String label) => _shared.decreaseForLabel(label);
+
+  @override
+  String raise(String label) => _shared.increaseForLabel(label);
+
+  @override
   String get rangeFrom => _shared.dateRangeStartLabel;
 
   @override
   String get rangeTo => _shared.dateRangeEndLabel;
+
+  @override
+  String nightsLabel(int nights) => _shared.nightCountLabel(nights);
+
+  @override
+  String dayMarkLabel(String day, LedgerDayMark mark) => [
+    day,
+    ...switch (mark) {
+      LedgerDayMark.kept => [timelineDone],
+      LedgerDayMark.missed => [_shared.missedLabel],
+      LedgerDayMark.today => [
+        _shared.currentDateLabel,
+        _shared.notStartedLabel,
+      ],
+      LedgerDayMark.upcoming => [timelineToCome],
+    },
+  ].join(_shared.listSeparator);
+
+  @override
+  String get timelineDone => _shared.workStateLabel(RawWorkState.done);
+
+  @override
+  String get timelineUnderWay => _shared.currentStepLabel;
+
+  @override
+  String get timelineToCome => _shared.upcomingStepLabel;
 
   @override
   String backTo(String place) => _shared.backButtonTooltip;
@@ -309,12 +452,42 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
       [...names, if (more > 0) '+${_digits(more)}'].join(_shared.listSeparator);
 
   @override
-  String removeFile(String name) =>
-      [_shared.tagInputDeleteLabel, name].join(_shared.listSeparator);
+  String homeLabel(String name) =>
+      _own.text('homeLabel', super.homeLabel(name), {'name': name});
 
-  // ui_core has no word for a pie's whole: the figure stands alone.
   @override
-  String? get pieTotal => null;
+  String get unreadState => _shared.unreadLabel;
+
+  @override
+  String unreadCount(int count) => _own.text(
+    'unreadCount',
+    super.unreadCount(count),
+    {'count': _digits(count)},
+  );
+
+  @override
+  String netLabel(String amount) =>
+      _own.text('netLabel', super.netLabel(amount), {'amount': amount});
+
+  @override
+  String removeFile(String name) => _shared.removeForLabel(name);
+
+  @override
+  String notificationsLabel(int unread) => _own.text(
+    'notificationsLabel',
+    super.notificationsLabel(unread),
+    {'count': _digits(unread)},
+  );
+
+  @override
+  String filtersInForce(int count) => _own.text(
+    'filtersInForce',
+    super.filtersInForce(count),
+    {'count': _digits(count)},
+  );
+
+  @override
+  String get pieTotal => _shared.totalLabel;
 
   @override
   String _digits(int n) => _shared.formatDecimal(n);

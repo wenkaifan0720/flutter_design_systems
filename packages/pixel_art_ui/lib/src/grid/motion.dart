@@ -92,6 +92,7 @@ class PixelFrames extends StatefulWidget {
     required this.frames,
     required this.builder,
     this.motion = PixelMotion.standard,
+    this.heldAt,
   });
 
   /// The end it goes to: [frames] when true, 0 when false.
@@ -102,6 +103,9 @@ class PixelFrames extends StatefulWidget {
 
   /// The timing.
   final PixelMotion motion;
+
+  /// Where a finger or a mouse holds it, from 0 to 1. Null when nothing holds it.
+  final double? heldAt;
 
   /// Builds the content for a step, from 0 to [frames].
   final Widget Function(BuildContext context, int frame) builder;
@@ -122,7 +126,9 @@ class _PixelFramesState extends State<PixelFrames>
   void didUpdateWidget(PixelFrames oldWidget) {
     super.didUpdateWidget(oldWidget);
     _controller.duration = widget.motion.frames(widget.frames);
-    if (oldWidget.value != widget.value) {
+    if (widget.heldAt case final at?) {
+      _controller.value = at;
+    } else if (oldWidget.value != widget.value || oldWidget.heldAt != null) {
       if (PixelMotion.reducedIn(context)) {
         _controller.value = widget.value ? 1 : 0;
       } else if (widget.value) {

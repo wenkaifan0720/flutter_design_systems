@@ -770,11 +770,14 @@ abstract final class OnePressedPlace {
     if (_place != null && _since.elapsedMilliseconds < 1500) return _place;
     // With the keyboard it is what has the focus.
     final focus = FocusManager.instance.primaryFocus;
-    return focus is FocusScopeNode ||
+    // What has just left the app has no place.
+    final there = focus?.context?.findRenderObject()?.attached ?? false;
+    return !there ||
+            focus is FocusScopeNode ||
             FocusManager.instance.highlightMode !=
                 FocusHighlightMode.traditional
         ? null
-        : focus?.rect;
+        : focus!.rect;
   }
 }
 
@@ -881,7 +884,7 @@ class OneTabRun extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
-    policy: ReadingOrderTraversalPolicy(
+    policy: RawReadingOrderTraversalPolicy(
       requestFocusCallback: FocusTraversalGroup.maybeOf(context)
           ?.requestFocusCallback,
     ),

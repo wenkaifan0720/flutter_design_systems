@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawArrowKeyControl, RawCorner;
 
 import '../../parts/signal.dart';
 import '../../parts/sizes.dart';
@@ -386,19 +386,22 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: CallbackShortcuts(
-        bindings: {
-          const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
-              _move(rtl ? -1 : 1),
-          const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
-              _move(rtl ? 1 : -1),
-        },
-        child: FocusTraversalGroup(
-          policy: ReadingOrderTraversalPolicy(
-            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-                ?.requestFocusCallback,
+      child: RawArrowKeyControl(
+        axis: Axis.horizontal,
+        child: CallbackShortcuts(
+          bindings: {
+            const SingleActivator(LogicalKeyboardKey.arrowRight): () =>
+                _move(rtl ? -1 : 1),
+            const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
+                _move(rtl ? 1 : -1),
+          },
+          child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(
+              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                  ?.requestFocusCallback,
+            ),
+            child: Fluent2OneChoice(child: sized),
           ),
-          child: Fluent2OneChoice(child: sized),
         ),
       ),
     );

@@ -815,16 +815,12 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
   }
 }
 
-// The uncovered strip's clip, and a slid row's: at its start and end only,
-// open above and below by its own height, more than any shadow an action
-// casts. Its
-// approximate rect is the clip itself, so a reader of the paint clip (the
-// clipped-shadow check) sees where it cuts.
 /// Offers the actions of a [RawSwipeActions] to a screen reader, for a row that
 /// has a `Semantics(container: true)`. Other rows don't need it. It offers
 /// those of a `RawControlActions` too.
 ///
-/// Put it in that `Semantics`, round the whole content of the row.
+/// Put it in that `Semantics`, round the whole content of the row, with no text
+/// or button beside it.
 ///
 /// ```dart
 /// RawSwipeActions(
@@ -852,6 +848,10 @@ class RawSwipeActionsSemantics extends StatelessWidget {
       RowActionsScope.isIn(context) ? RowActionsTarget(child: child) : child;
 }
 
+// The uncovered strip's clip, and a slid row's: at its start and end only, open
+// above and below by its own height, more than any shadow an action casts. Its
+// approximate rect is the clip itself, so a reader of the paint clip (the
+// clipped-shadow check) sees where it cuts.
 class _AlongTheSwipe extends CustomClipper<Rect> {
   const _AlongTheSwipe();
 

@@ -34,11 +34,13 @@ Widget _menu({
   Size surfaceSize = const Size(120, 90),
   FocusNode? anchorNode,
   bool arrowKeyNavigation = true,
+  bool? tabCloses,
   Widget Function(Widget surface)? paint,
 }) => RawPopover(
   controller: controller,
   placement: placement,
   arrowKeyNavigation: arrowKeyNavigation,
+  tabCloses: tabCloses,
   semanticLabel: 'Options',
   anchorBuilder: (context, anchor) => RawButton(
     focusNode: anchorNode,
@@ -584,10 +586,12 @@ void main() {
       expect(items[0].hasPrimaryFocus, isTrue);
     });
 
-    testWidgets('opened by a pointer: Tab goes to the first item, Shift+Tab '
-        'to the last', (tester) async {
+    testWidgets('opened by a pointer, with tabCloses: false: Tab goes to the '
+        'first item, Shift+Tab to the last', (tester) async {
       final items = _nodes(3);
-      await tester.pumpWidget(_at(Alignment.center, _menu(items: items)));
+      await tester.pumpWidget(
+        _at(Alignment.center, _menu(items: items, tabCloses: false)),
+      );
       await tester.tap(find.byKey(_anchorKey));
       await tester.pumpAndSettle();
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);

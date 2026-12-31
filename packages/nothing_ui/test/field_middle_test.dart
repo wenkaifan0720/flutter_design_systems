@@ -79,6 +79,8 @@ void main() {
     testFieldHeight(
       loadFonts: nothingLoadFonts,
       app: (child) => NothingApp(home: child),
+      // A select has the check mark before its options.
+      lists: const {'combobox', 'tag input with options'},
       fields: {
         'text field': () => NothingTextField(controller: _words('')),
         'text field with a sign': () =>
@@ -135,6 +137,11 @@ void main() {
         'time field': () => NothingTimeField(value: null, onChanged: (_) {}),
         'tag input': () =>
             NothingTagInput<String>(values: const [], onChanged: (_) {}),
+        'tag input with options': () => NothingTagInput<String>(
+          options: const ['Hall'],
+          values: const [],
+          onChanged: (_) {},
+        ),
         'tag input with a tag': () =>
             NothingTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
         'combobox': () => NothingCombobox<String>(
