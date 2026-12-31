@@ -150,31 +150,33 @@ class _HyperSearchFieldState extends State<HyperSearchField> {
     final round =
         widget.style?.borderRadius == null &&
         HyperTheme.of(context).textFieldStyle?.borderRadius == null;
-    final field = HyperFieldShape(
-      height: 44,
-      radius: round ? 100 : 16,
-      child: HyperTextField(
-        controller: _text,
-        focusNode: _focus,
-        labelText: widget.labelText,
-        hintText: widget.hintText,
-        semanticLabel:
-            widget.semanticLabel ??
-            (widget.labelText == null ? words.searchFieldLabel : null),
-        enabled: widget.enabled,
-        autofocus: widget.autofocus,
-        textInputAction: TextInputAction.search,
-        onChanged: widget.onChanged,
-        onSubmitted: widget.onSubmitted,
-        style: widget.style,
-        leading: HyperTheme.glyph(context, RawGlyph.search),
-        trailing: _empty || !widget.enabled
-            ? null
-            : HyperFieldButton(
-                icon: const HyperClearMark(),
-                semanticLabel: words.clearButtonTooltip,
-                onPressed: _clear,
-              ),
+    final field = RawEscapeClears(
+      child: HyperFieldShape(
+        height: 44,
+        radius: round ? 100 : 16,
+        child: HyperTextField(
+          controller: _text,
+          focusNode: _focus,
+          labelText: widget.labelText,
+          hintText: widget.hintText,
+          semanticLabel:
+              widget.semanticLabel ??
+              (widget.labelText == null ? words.searchFieldLabel : null),
+          enabled: widget.enabled,
+          autofocus: widget.autofocus,
+          textInputAction: TextInputAction.search,
+          onChanged: widget.onChanged,
+          onSubmitted: widget.onSubmitted,
+          style: widget.style,
+          leading: HyperTheme.glyph(context, RawGlyph.search),
+          trailing: _empty || !widget.enabled
+              ? null
+              : HyperFieldButton(
+                  icon: const HyperClearMark(),
+                  semanticLabel: words.clearButtonTooltip,
+                  onPressed: _clear,
+                ),
+        ),
       ),
     );
     if (!widget.showCancel) return field;

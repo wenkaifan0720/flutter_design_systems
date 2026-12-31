@@ -25,6 +25,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'internal/chat_semantics.dart';
 import 'internal/face_scope.dart';
+import 'internal/field_menu_keys.dart';
 import 'internal/focus_semantics.dart';
 import 'internal/line_target.dart';
 import 'internal/opener_focus.dart';
@@ -510,6 +511,31 @@ class RawButton extends StatefulWidget {
   }
 }
 
+// A button in the menu of a text field, for the menu's keys.
+class _MenuButton implements FieldMenuButton {
+  _MenuButton(this._button);
+
+  final RawButtonState _button;
+
+  @override
+  BuildContext get context => _button.context;
+
+  @override
+  bool get canPress => _button._enabled && _button.widget.onPressed != null;
+
+  @override
+  String? get name => _button.widget.semanticLabel;
+
+  @override
+  void highlight(bool on) {
+    if (!_button.mounted) return;
+    _button._set(WidgetState.focused, on && _button._enabled);
+  }
+
+  @override
+  void press() => _button._press();
+}
+
 /// The state of a [RawButton].
 ///
 /// {@category Controls}
@@ -592,6 +618,20 @@ class RawButtonState extends State<RawButton> {
     _sync();
   }
 
+  // The keys of the text field's menu that it is in, if any. The field keeps the
+  // focus then, and they highlight the button as if it had it.
+  FieldMenuKeys? _menuKeys;
+  late final _MenuButton _inMenu = _MenuButton(this);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keys = FieldMenu.maybeOf(context);
+    if (identical(keys, _menuKeys)) return;
+    _menuKeys?.remove(_inMenu);
+    _menuKeys = keys?..add(_inMenu);
+  }
+
   // A node that has the focus already does not say so: it is read once the
   // frame is built.
   void _hearFocus() {
@@ -639,6 +679,7 @@ class RawButtonState extends State<RawButton> {
 
   @override
   void dispose() {
+    _menuKeys?.remove(_inMenu);
     _pressDelay?.cancel();
     _hold?.cancel();
     _focus.dispose();
@@ -1068,9 +1109,9 @@ class RawButtonState extends State<RawButton> {
           : _wait,
       onLongPress: presses && enabled ? widget.onLongPress : null,
       // A button that is a swipe row's whole content offers the row's
-      // actions on its own node.
+      // actions on its own node, and one that fills a RawControlActions those.
       child: RowActionsScope.isIn(context)
-          ? RowActionsTarget(child: node)
+          ? RowActionsTarget(longPress: widget.onLongPress == null, child: node)
           : node,
     );
     if (merges) node = MergeSemantics(child: node);

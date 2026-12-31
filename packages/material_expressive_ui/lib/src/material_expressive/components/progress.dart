@@ -276,14 +276,7 @@ Widget _semantics(
   required double? value,
   required String? label,
   required Widget child,
-}) => Semantics(
-  label: label,
-  value: value == null
-      ? null
-      : RawWidgetsLocalizations.of(context)
-            .formatPercent(value.clamp(0.0, 1.0)),
-  child: child,
-);
+}) => RawProgressSemantics(semanticLabel: label, value: value, child: child);
 
 /// Makes a bar higher for a screen reader.
 class _VerticalSemanticsBounds extends SingleChildRenderObjectWidget {
@@ -711,7 +704,6 @@ class _PartsMeter extends StatelessWidget {
     const states = <WidgetState>{};
     final ink = visual.foregroundColor?.resolve(states);
     final typography = visual.textStyle?.resolve(states);
-    final cycle = expressivePartColors(c);
     final given = meter.parts!;
     final nameStyle = t.type.bodyLarge
         .merge(typography)
@@ -728,7 +720,7 @@ class _PartsMeter extends StatelessWidget {
             RawMeterPart(
               part.label,
               part.value,
-              color: part.color ?? cycle[i % cycle.length],
+              color: part.color ?? expressivePartColor(c, i),
             ),
         ],
         total: meter.total,

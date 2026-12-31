@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 
 // A popover on the page of a tab view with a sidebar, against SwiftUI's on the iPadOS 27.2 simulator, an iPad Pro 13-inch in landscape:
-// a tap anywhere beside it closes it, in the sidebar too, and does nothing else. The split view lies in a
-// closed sheet, as an app's screen does under the sheets it opens: Flutter then counts every menu on it as the sheet's, one group of tap
+// a tap anywhere beside it closes it, in the sidebar too, and does nothing else. With a Mac's sizes the click is the page's too, as with
+// AppKit's. The split view lies in a closed sheet, as an app's screen does under the sheets it opens: Flutter then counts every menu on it as the sheet's, one group of tap
 // regions, so only what the popover lays over the window can take a tap beside it.
 void main() {
   const names = ['Today', 'Tasks', 'Time', 'Settings'];
@@ -108,7 +108,7 @@ void main() {
   }
 
   testWidgets(
-    'a tap in the sidebar beside it closes it, and in a place does not choose it',
+    'a tap in the sidebar beside it closes it, and a place there is chosen on a Mac alone',
     (t) async {
       final chosen = <int>[], asked = <bool>[];
       await pad(t, app(chosen, asked));
@@ -127,7 +127,11 @@ void main() {
         expect(find.text('Inside'), findsNothing, reason: 'tapped at $at');
       }
       expect(asked, [false, false]);
-      expect(chosen, isEmpty);
+      expect(
+        chosen,
+        // AppKit's popover: the click that closes it is the page's too.
+        defaultTargetPlatform == TargetPlatform.macOS ? [2] : isEmpty,
+      );
     },
     variant: const TargetPlatformVariant({
       TargetPlatform.iOS,

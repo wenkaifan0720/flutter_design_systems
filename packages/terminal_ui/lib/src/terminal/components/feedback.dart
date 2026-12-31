@@ -173,9 +173,9 @@ class TermProgressBar extends StatelessWidget {
               .formatPercent(v.clamp(0, 1).toDouble());
     return termSized(
       own,
-      Semantics(
-        label: semanticLabel,
-        value: percent,
+      RawProgressSemantics(
+        semanticLabel: semanticLabel,
+        value: v,
         child: ExcludeSemantics(
           child: LayoutBuilder(
             builder: (context, constraints) {

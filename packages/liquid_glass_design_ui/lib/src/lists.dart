@@ -528,17 +528,22 @@ class GlassListSection extends StatelessWidget {
                 SizedBox(height: _cardGap(context)),
               // Whatever lies in its rows lies as it does in a list: a menu picker there opens over itself, stacked under its name or not.
               RowEnd(
-                child: FormRows(
-                  form: _onCard,
-                  child: _Card(
-                    column: column,
-                    color: column == null
-                        ? _cardColor(context, dark, strong)
-                        : null,
-                    step: column == null
-                        ? _cardStep(context, dark, strong)
-                        : null,
-                    children: children,
+                child: RowGround(
+                  color: column == null
+                      ? _cardColor(context, dark, strong)
+                      : null,
+                  child: FormRows(
+                    form: _onCard,
+                    child: _Card(
+                      column: column,
+                      color: column == null
+                          ? _cardColor(context, dark, strong)
+                          : null,
+                      step: column == null
+                          ? _cardStep(context, dark, strong)
+                          : null,
+                      children: children,
+                    ),
                   ),
                 ),
               ),
@@ -621,28 +626,31 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
       brightness: brightness,
       builder: (context, dark, strong) => SliverPadding(
         padding: margin ?? GlassListSection.marginOf(context),
-        sliver: _SliverCard<T>(
-          section: this,
+        sliver: RowGround(
           color: _cardColor(context, dark, strong),
-          step: _cardStep(context, dark, strong),
-          above: switch (header) {
-            final header? => _Header(
-              edge: edge,
-              dark: dark,
-              strong: strong,
-              child: header,
-            ),
-            null => SizedBox(height: _cardGap(context)),
-          },
-          under: switch (footer) {
-            final footer? => _Footer(
-              edge: edge,
-              dark: dark,
-              strong: strong,
-              child: footer,
-            ),
-            null => SizedBox(height: _cardGap(context)),
-          },
+          child: _SliverCard<T>(
+            section: this,
+            color: _cardColor(context, dark, strong),
+            step: _cardStep(context, dark, strong),
+            above: switch (header) {
+              final header? => _Header(
+                edge: edge,
+                dark: dark,
+                strong: strong,
+                child: header,
+              ),
+              null => SizedBox(height: _cardGap(context)),
+            },
+            under: switch (footer) {
+              final footer? => _Footer(
+                edge: edge,
+                dark: dark,
+                strong: strong,
+                child: footer,
+              ),
+              null => SizedBox(height: _cardGap(context)),
+            },
+          ),
         ),
       ),
     );
@@ -972,6 +980,44 @@ class _Lifted extends StatelessWidget {
     },
     child: child,
   );
+}
+
+/// The colour of the card that a row lies on, which goes along under it when it is lifted off.
+class RowGround extends InheritedWidget {
+  /// Creates it.
+  const RowGround({super.key, required this.color, required super.child});
+
+  /// Null where rows lie on no card.
+  final Color? color;
+
+  /// The colour under a row at [context]; null outside a card.
+  static Color? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RowGround>()?.color;
+
+  @override
+  bool updateShouldNotify(RowGround old) => color != old.color;
+}
+
+/// Draws a [RowGround] under a row.
+class RowGroundPainter extends CustomPainter {
+  /// Draws [color], or nothing.
+  const RowGroundPainter(this.color);
+
+  /// Null while the row lies on its card.
+  final Color? color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color case final color?) {
+      canvas.drawRect(Offset.zero & size, Paint()..color = color);
+    }
+  }
+
+  @override
+  bool hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(RowGroundPainter old) => color != old.color;
 }
 
 /// Around a list's rows and what stands at the end of a [GlassListRow], so that a part there can lie as it does in a row: a [GlassMenuPicker]
@@ -2781,7 +2827,7 @@ class _GlassListRowState extends State<GlassListRow>
             child: Semantics(
               label: widget.semanticLabel,
               selected: selected ? true : null,
-              child: row,
+              child: RawSwipeActionsSemantics(child: row),
             ),
           )
         : RawButton(

@@ -16,6 +16,7 @@ import 'package:ui_core_test/escape.dart';
 import 'package:ui_core_test/even_gaps.dart';
 import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
+import 'package:ui_core_test/field_menu.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/hint.dart';
@@ -30,6 +31,8 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
+import 'package:ui_core_test/progress_bar.dart';
+import 'package:ui_core_test/reading_order.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
@@ -42,6 +45,7 @@ import 'package:ui_core_test/states_read.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
 import 'package:ui_core_test/switch_drag.dart';
+import 'package:ui_core_test/table_rows.dart';
 import 'package:ui_core_test/tag_input.dart';
 import 'package:ui_core_test/text_actions.dart';
 import 'package:ui_core_test/toast.dart';
@@ -813,13 +817,25 @@ class PlannerPage extends StatelessWidget {
 /// A page's bar.
 class PlannerTopBar extends StatelessWidget {
   /// A bar.
-  const PlannerTopBar({super.key, required this.title});
+  const PlannerTopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+  });
 
   /// The page's name.
   final Widget title;
 
+  /// The buttons at its end.
+  final List<Widget> actions;
+
   @override
-  Widget build(BuildContext context) => title;
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: title),
+      ...actions,
+    ],
+  );
 }
 
 /// The status bar library's example.
@@ -881,6 +897,17 @@ class PlannerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(labelText);
+}
+
+/// The reading order library's example.
+void _readingOrder() {
+  testBarReadFirst(
+    app: (home) => PlannerApp(home: home),
+    page: (title, actions, body) => PlannerPage(
+      topBar: PlannerTopBar(title: Text(title), actions: actions),
+      body: body,
+    ),
+  );
 }
 
 /// The page keyboard library's example.
@@ -1158,6 +1185,10 @@ void _escape() {
       ),
     },
   );
+  testEscapeClearsSearch(
+    app: (home) => PlannerApp(home: home),
+    field: (onChanged) => PlannerSearchField(onChanged: onChanged),
+  );
 }
 
 /// A button with a menu.
@@ -1193,8 +1224,9 @@ class PlannerSlider extends StatelessWidget {
     super.key,
     required this.value,
     required this.max,
-    required this.divisions,
+    this.divisions,
     required this.onChanged,
+    this.onChangeEnd,
   });
 
   /// The value.
@@ -1204,10 +1236,13 @@ class PlannerSlider extends StatelessWidget {
   final double max;
 
   /// How many steps it has.
-  final int divisions;
+  final int? divisions;
 
   /// Told of a new value.
   final ValueChanged<double> onChanged;
+
+  /// Told of the value at the end of a drag.
+  final ValueChanged<double>? onChangeEnd;
 
   @override
   Widget build(BuildContext context) => Text('$value of $max');
@@ -1223,6 +1258,48 @@ void _sliderKeys() {
       divisions: 20,
       onChanged: onChanged,
     ),
+  );
+  testSliderEscape(
+    app: (home) => PlannerApp(home: home),
+    slider: (value, onChanged, onChangeEnd) => PlannerSlider(
+      value: value,
+      max: 100,
+      onChanged: onChanged,
+      onChangeEnd: onChangeEnd,
+    ),
+  );
+}
+
+/// A progress bar.
+class PlannerProgressBar extends StatelessWidget {
+  /// A bar.
+  const PlannerProgressBar({
+    super.key,
+    required this.value,
+    required this.label,
+  });
+
+  /// How far the work is.
+  final double value;
+
+  /// The name for a screen reader.
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => RawProgressSemantics(
+    value: value,
+    semanticLabel: label,
+    child: const SizedBox(height: 4),
+  );
+}
+
+/// The progress_bar library's example.
+void _progressBars() {
+  testProgressBars(
+    app: (home) => PlannerApp(home: home),
+    bars: {
+      'a bar': (value, label) => PlannerProgressBar(value: value, label: label),
+    },
   );
 }
 
@@ -1316,6 +1393,34 @@ void _monthSwipe() {
   );
 }
 
+/// The field_menu library's example.
+void _fieldMenu() {
+  testFieldMenu(
+    app: (home) => PlannerApp(home: home),
+    field: (controller) => PlannerTextField(controller: controller),
+  );
+}
+
+/// The table_rows library's example.
+void _tableRows() {
+  testTableRows(
+    app: (home) => PlannerApp(home: home),
+    table: (rows) => PlannerTable(rows: rows),
+  );
+}
+
+/// A table.
+class PlannerTable extends StatelessWidget {
+  /// A table.
+  const PlannerTable({super.key, required this.rows});
+
+  /// Its rows.
+  final List<String> rows;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
 /// A calendar.
 class PlannerCalendar extends StatelessWidget {
   /// A calendar.
@@ -1392,7 +1497,10 @@ class PlannerButton extends StatelessWidget {
 /// A field for a search.
 class PlannerSearchField extends StatelessWidget {
   /// A search field.
-  const PlannerSearchField({super.key});
+  const PlannerSearchField({super.key, this.onChanged});
+
+  /// Called with the text.
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) => const SizedBox();
@@ -1970,6 +2078,7 @@ void main() {
     expect(_statusBar, isNotNull);
     expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
+    expect(_readingOrder, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
     expect(_actionSheetPlace, isNotNull);
@@ -1986,10 +2095,13 @@ void main() {
     expect(_escape, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_sliderKeys, isNotNull);
+    expect(_progressBars, isNotNull);
     expect(_rowMoves, isNotNull);
     expect(_menuTab, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_fieldMenu, isNotNull);
+    expect(_tableRows, isNotNull);
     expect(_switchDrag, isNotNull);
     expect(_toolbarKeys, isNotNull);
     expect(_tagInput, isNotNull);

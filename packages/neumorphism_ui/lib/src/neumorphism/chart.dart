@@ -1387,7 +1387,11 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
   }
 }
 
-/// Draws slice [index]: the first three are filled, the next three are only outlines.
+// How far a slice after the third is filled inside its outline: not, a little or
+// more, so that they can be told apart as well.
+double _hollowFill(int index) => const [0.0, 0.35, 0.65][index % 3];
+
+/// Draws slice [index]: the first three are filled, the next three have an outline and less of a fill.
 void _paintSlice(
   Canvas canvas,
   Rect oval,
@@ -1433,13 +1437,15 @@ void _paintSlice(
     return;
   }
   // A hollow slice: its outline drawn heavier when it is read out.
-  canvas.drawPath(
-    band,
-    Paint()
-      ..color = ink
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = lifted ? 2.5 : 1.5,
-  );
+  canvas
+    ..drawPath(band, Paint()..color = ink.withValues(alpha: _hollowFill(index)))
+    ..drawPath(
+      band,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = lifted ? 2.5 : 1.5,
+    );
 }
 
 class _DonutPainter extends CustomPainter {
@@ -1539,12 +1545,16 @@ class _SliceKeyPainter extends CustomPainter {
     final ink = _seriesInk(colors, index);
     canvas.drawOval(
       box,
-      index < 3
-          ? (Paint()..color = ink)
-          : (Paint()
-              ..color = ink
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1.5),
+      Paint()
+        ..color = index < 3 ? ink : ink.withValues(alpha: _hollowFill(index)),
+    );
+    if (index < 3) return;
+    canvas.drawOval(
+      box,
+      Paint()
+        ..color = ink
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5,
     );
   }
 

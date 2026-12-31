@@ -99,6 +99,8 @@ class LacquerSlider extends StatefulWidget {
 
 class _LacquerSliderState extends State<LacquerSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
   static const double _reach = 40;
   static const double _height = 44;
 
@@ -159,97 +161,104 @@ class _LacquerSliderState extends State<LacquerSlider> {
           Size(box.maxWidth.isFinite ? box.maxWidth : 240.0, _height),
         );
         final width = size.width;
-        void drag(double dx) => widget.onChanged?.call(_at(dx, width, rtl));
+        void drag(double dx) =>
+            widget.onChanged?.call(_last = _at(dx, width, rtl));
         return MouseRegion(
           cursor: _cursor(thumb: false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: size.height,
-              child: LacquerSpringValue(
-                value: fraction,
-                spring: _dragging
-                    ? LacquerMotion.of(context).pressSpring
-                    : LacquerMotion.of(context).toggleSpring,
-                builder: (context, f, _) {
-                  final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _BandPainter(
-                            colors: paints.bar,
-                            line: paints.line,
-                            f: f,
-                            enabled: enabled,
-                            rtl: rtl,
-                            inset:
-                                _reach / 2 -
-                                LacquerTheme.of(context).metrics.knob / 2,
-                            trim: LacquerTheme.of(context).trim,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _dragging = true);
+                      widget.onChangeStart?.call(widget.value);
+                      drag(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => drag(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: SizedBox(
+                width: width,
+                height: size.height,
+                child: LacquerSpringValue(
+                  value: fraction,
+                  spring: _dragging
+                      ? LacquerMotion.of(context).pressSpring
+                      : LacquerMotion.of(context).toggleSpring,
+                  builder: (context, f, _) {
+                    final x = _reach / 2 + (rtl ? 1 - f : f) * (width - _reach);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned.fill(
+                          child: CustomPaint(
+                            painter: _BandPainter(
+                              colors: paints.bar,
+                              line: paints.line,
+                              f: f,
+                              enabled: enabled,
+                              rtl: rtl,
+                              inset:
+                                  _reach / 2 -
+                                  LacquerTheme.of(context).metrics.knob / 2,
+                              trim: LacquerTheme.of(context).trim,
+                            ),
                           ),
                         ),
-                      ),
-                      Positioned(
-                        left: x - _reach / 2,
-                        top: (size.height - _height) / 2,
-                        width: _reach,
-                        height: _height,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          mouseCursor: _cursor(thumb: true),
-                          semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback: widget.valueText,
-                          focusNode: widget.focusNode,
-                          minimumSize: const Size(_reach, _height),
-                          builder: (context, states) => LacquerStateSprings(
-                            states: states,
-                            builder: (context, v, _) => CustomPaint(
-                              painter: _KnobPainter(
-                                colors: paints.knob,
-                                v: v,
-                                enabled: enabled,
-                                direction: dir,
-                                knob: LacquerTheme.of(context).metrics.knob,
+                        Positioned(
+                          left: x - _reach / 2,
+                          top: (size.height - _height) / 2,
+                          width: _reach,
+                          height: _height,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            mouseCursor: _cursor(thumb: true),
+                            semanticLabel: widget.semanticLabel,
+                            semanticFormatterCallback: widget.valueText,
+                            focusNode: widget.focusNode,
+                            minimumSize: const Size(_reach, _height),
+                            builder: (context, states) => LacquerStateSprings(
+                              states: states,
+                              builder: (context, v, _) => CustomPaint(
+                                painter: _KnobPainter(
+                                  colors: paints.knob,
+                                  v: v,
+                                  enabled: enabled,
+                                  direction: dir,
+                                  knob: LacquerTheme.of(context).metrics.knob,
+                                ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -668,11 +677,9 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
       layered,
       const Size(double.infinity, LacquerProgressBar.height),
     );
-    return Semantics(
-      label: widget.semanticLabel,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(value),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel,
+      value: value,
       child: SizedBox(
         height: box.height,
         width: box.width,

@@ -9,10 +9,11 @@ import 'package:ui_core/ui_core.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// Five colours for series: the accent colour, then four turned from it round
-/// the colour circle. In dark mode the accent colour is as light as they are: it
-/// is made for a button with a label, too deep for a point or a line.
-List<Color> glossGels(GlossColors c) {
+/// The colours for [count] series: the accent colour, then four turned from it round the
+/// colour circle, and then darker and lighter ones of the same. In dark mode the
+/// accent colour is as light as they are: it is made for a button with a label,
+/// too deep for a point or a line.
+List<Color> glossGels(GlossColors c, [int count = 5]) {
   final jade = HSLColor.fromColor(c.jade);
   // The turned gels as bright as a gel reads on the panel: mid-tone in light
   // mode, lifted in dark mode.
@@ -30,7 +31,11 @@ List<Color> glossGels(GlossColors c) {
         ratio: 3,
       ),
   ];
-  return [_seen(c), ...turned];
+  final gels = [_seen(c), ...turned];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(gels, i, on: [c.well], ratio: 3),
+  ];
 }
 
 // The accent colour for a series. In dark mode a deep one is lighter, and a
@@ -43,7 +48,7 @@ Color _seen(GlossColors c) {
 
 /// [given], or the colour of the [i]th thing.
 Color glossGelAt(GlossColors c, Color? given, int i) =>
-    given ?? glossGels(c)[i % glossGels(c).length];
+    given ?? glossGels(c, i + 1).last;
 
 /// A glossy surface in [color].
 GlossSurfaceDecoration glossGelOf(Color color, {double? radius}) {

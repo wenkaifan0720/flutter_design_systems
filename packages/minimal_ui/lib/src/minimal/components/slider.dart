@@ -317,74 +317,83 @@ class _MinimalSliderState extends State<MinimalSlider> {
         final cx = knob / 2 + (rtl ? 1 - f : f) * (c.maxWidth - knob);
         return MouseRegion(
           cursor: _cursor(thumb: false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTapDown: enabled
-                ? (d) {
-                    setState(() => _down = true);
-                    _change(at(d.localPosition.dx));
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) {
+                    setState(() => _drag = before);
+                    widget.onChanged!(before);
                   }
                 : null,
-            onTapUp: enabled ? (_) => _end() : null,
-            // Off, it holds no recognizer at all: nothing there acts.
-            onTapCancel: enabled ? _cancel : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _down = true);
-                    _change(at(d.localPosition.dx));
-                  }
-                : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => _change(at(d.localPosition.dx))
-                : null,
-            onHorizontalDragEnd: enabled ? (_) => _end() : null,
-            onHorizontalDragCancel: enabled ? _cancel : null,
-            child: SizedBox(
-              width: c.maxWidth,
-              height: strip,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  CustomPaint(
-                    size: Size(c.maxWidth, strip),
-                    painter: _TrackPainter(
-                      fraction: f,
-                      rtl: rtl,
-                      divisions: widget.divisions,
-                      track: so.sideColor ?? t.border,
-                      fill: so.backgroundColor ?? t.primary,
-                      tick: t.textTertiary,
-                      thumb: so.foregroundColor ?? t.card,
-                      // Held, the fill's halo; under the pointer the ring
-                      // at half strength, as shadcn/ui's thumb wears it
-                      // (hover:ring-4 ring-ring/50).
-                      halo: _down
-                          ? so.resolvedOverlayColor ??
-                                t.primary.withValues(alpha: 0.16)
-                          : _over && enabled
-                          ? t.ring.withValues(alpha: t.ring.a * 0.5)
-                          : null,
-                      ring: _focus ? t.ring : null,
-                      ringWidth: t.focusWidth,
-                      slot: minimalTrackOutline(t, so),
-                      knob: knob,
-                      knobRim: so.side,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTapDown: enabled
+                  ? (d) {
+                      setState(() => _down = true);
+                      _change(at(d.localPosition.dx));
+                    }
+                  : null,
+              onTapUp: enabled ? (_) => _end() : null,
+              // Off, it holds no recognizer at all: nothing there acts.
+              onTapCancel: enabled ? _cancel : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _down = true);
+                      _change(at(d.localPosition.dx));
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => _change(at(d.localPosition.dx))
+                  : null,
+              onHorizontalDragEnd: enabled ? (_) => _end() : null,
+              onHorizontalDragCancel: enabled ? _cancel : null,
+              child: SizedBox(
+                width: c.maxWidth,
+                height: strip,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CustomPaint(
+                      size: Size(c.maxWidth, strip),
+                      painter: _TrackPainter(
+                        fraction: f,
+                        rtl: rtl,
+                        divisions: widget.divisions,
+                        track: so.sideColor ?? t.border,
+                        fill: so.backgroundColor ?? t.primary,
+                        tick: t.textTertiary,
+                        thumb: so.foregroundColor ?? t.card,
+                        // Held, the fill's halo; under the pointer the ring
+                        // at half strength, as shadcn/ui's thumb wears it
+                        // (hover:ring-4 ring-ring/50).
+                        halo: _down
+                            ? so.resolvedOverlayColor ??
+                                  t.primary.withValues(alpha: 0.16)
+                            : _over && enabled
+                            ? t.ring.withValues(alpha: t.ring.a * 0.5)
+                            : null,
+                        ring: _focus ? t.ring : null,
+                        ringWidth: t.focusWidth,
+                        slot: minimalTrackOutline(t, so),
+                        knob: knob,
+                        knobRim: so.side,
+                      ),
                     ),
-                  ),
-                  // The thumb grabs: a region over it, where the painter puts
-                  // it.
-                  Positioned(
-                    left: cx - knob / 2,
-                    width: knob,
-                    top: 0,
-                    bottom: 0,
-                    child: MouseRegion(
-                      cursor: _cursor(thumb: true),
-                      onEnter: (_) => setState(() => _over = true),
-                      onExit: (_) => setState(() => _over = false),
+                    // The thumb grabs: a region over it, where the painter puts
+                    // it.
+                    Positioned(
+                      left: cx - knob / 2,
+                      width: knob,
+                      top: 0,
+                      bottom: 0,
+                      child: MouseRegion(
+                        cursor: _cursor(thumb: true),
+                        onEnter: (_) => setState(() => _over = true),
+                        onExit: (_) => setState(() => _over = false),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

@@ -131,15 +131,17 @@ class _WeSearchFieldState extends State<WeSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    final field = WeSearchBox(
-      controller: _text,
-      focusNode: _focus,
-      hintText: widget.hintText,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      style: widget.style,
+    final field = RawEscapeClears(
+      child: WeSearchBox(
+        controller: _text,
+        focusNode: _focus,
+        hintText: widget.hintText,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: widget.style,
+      ),
     );
     return weField(
       labelText:

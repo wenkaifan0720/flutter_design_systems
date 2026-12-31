@@ -64,7 +64,7 @@ Color polariscopeSeriesInk(PolariscopeColors c, int index) {
       if (!hued || !polariscopeHuesNear(hue, polariscopeHueOf(s).$1)) s,
     c.inkSoft,
   ];
-  return inks[index % inks.length];
+  return RawPalette.seriesColor(inks, index, on: [c.stage], ratio: 3);
 }
 
 /// The space between the plot and the edge of the plastic behind it.

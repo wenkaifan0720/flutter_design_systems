@@ -313,13 +313,13 @@ class _SeriesChartState extends State<_SeriesChart> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final inks = keycapSeriesInks(c);
+    final inks = keycapSeriesInks(c, count: widget.series.length);
     final caps = [
       for (final (i, s) in widget.series.indexed)
         widget.mark == _Mark.bar
             ? keycapSeriesCap(c, i, s.color)
             : KeycapCapColors.moulded(
-                s.color ?? inks[i % inks.length],
+                s.color ?? inks[i],
                 legend: c.background,
                 shade: c.shadow,
               ),
@@ -327,9 +327,7 @@ class _SeriesChartState extends State<_SeriesChart> {
     // A bar is a key, said by its top's plastic; a line is printed in its ink.
     final colours = [
       for (final (i, s) in widget.series.indexed)
-        widget.mark == _Mark.bar
-            ? caps[i].top
-            : s.color ?? inks[i % inks.length],
+        widget.mark == _Mark.bar ? caps[i].top : s.color ?? inks[i],
     ];
     final empty = widget.empty ?? Text(words.noResultsLabel);
     final emptyLabel = keycapTextOf(empty);

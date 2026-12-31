@@ -5,6 +5,14 @@
 - A finger or a mouse can push the knob of a `WeSwitch` to the other side, also in a `WeListTile.toggle`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
 
+### Changed
+
+- Escape in a `WeSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a dialog
+  for instance. It needs ui_core 3.24.0.
+- On a closed `WeSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts with
+  it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `WeSlider` or `WeRangeSlider` puts it back where the drag began. It needs ui_core 3.24.0.
+
 ### Fixed
 
 - A menu no longer fails to open while the widget with the focus is being removed.
@@ -23,6 +31,9 @@
 - A finger hits the cross of a tag in a `WeTagInput` over 44 x 44 px. It was 28 x 28.
 - In a wide window an action sheet fades out when it closes. It was gone at once.
 - On a phone the whole page of a command palette fades in and out. Only its text did.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. With a blue, an indigo or an orange accent two were the same. One that is like another is darker or lighter
+  now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
 
 ## 1.1.0
 

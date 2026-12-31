@@ -112,9 +112,9 @@ class _SketchSpinnerState extends State<SketchSpinner>
         ? sketchControlSize(layered, const Size.square(28))
         : Size.square(widget.size!);
     final track = layered.side;
-    return Semantics(
-      label: widget.semanticLabel ?? words.loadingLabel,
-      value: v == null ? null : words.formatPercent(v.clamp(0.0, 1.0)),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel ?? words.loadingLabel,
+      value: v,
       child: SizedBox.fromSize(
         size: box,
         child: AnimatedBuilder(

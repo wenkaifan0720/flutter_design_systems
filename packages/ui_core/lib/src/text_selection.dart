@@ -9,6 +9,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/field_menu_keys.dart';
 import 'localizations.dart';
 import 'motion.dart' show RawMotion, RawMotionMode, RawMotionScope;
 import 'platform.dart';
@@ -1169,7 +1170,11 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
     order: NumericFocusOrder(order),
     child: ExcludeFocus(
       excluding: !shown,
-      child: Focus(focusNode: node, includeSemantics: false, child: child),
+      child: Focus(
+        focusNode: node,
+        includeSemantics: false,
+        child: FieldMenuPart(hidden: !shown, child: child),
+      ),
     ),
   );
 
@@ -1225,7 +1230,10 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
                   onFocusChange: (focused) {
                     if (focused) _follow(i);
                   },
-                  child: children[i],
+                  child: FieldMenuPart(
+                    hidden: i < _starts[page] || i >= end,
+                    child: children[i],
+                  ),
                 ),
               ),
             _control(
@@ -1251,6 +1259,100 @@ class _RawTextSelectionMenuBarState extends State<RawTextSelectionMenuBar>
             ),
     );
   }
+}
+
+/// Lets the keyboard reach a control of your own in a [RawTextSelectionMenu].
+///
+/// The Menu key opens the menu of a text field, and the arrow keys and Enter
+/// then choose in it while the focus stays in the field. A [RawButton] in the
+/// menu takes part by itself. Put this round a command or a page button that is
+/// something else, and draw it as focused while it is highlighted.
+///
+/// ```dart
+/// RawTextSelectionMenuControl(
+///   onPressed: copy,
+///   builder: (context, highlighted) => GestureDetector(
+///     onTap: copy,
+///     child: Text(highlighted ? '› Copy' : 'Copy'),
+///   ),
+/// )
+/// ```
+///
+/// {@category Forms & fields}
+class RawTextSelectionMenuControl extends StatefulWidget {
+  /// Puts the control that [builder] returns in the reach of the keyboard.
+  const RawTextSelectionMenuControl({
+    super.key,
+    required this.onPressed,
+    this.semanticLabel,
+    required this.builder,
+  });
+
+  /// Called when Enter or Space chooses it; null while it is disabled.
+  final VoidCallback? onPressed;
+
+  /// The name that a screen reader says as an arrow key comes to it; null uses
+  /// the text in it.
+  final String? semanticLabel;
+
+  /// Builds the control, with whether an arrow key has come to it.
+  final Widget Function(BuildContext context, bool highlighted) builder;
+
+  @override
+  State<RawTextSelectionMenuControl> createState() =>
+      _RawTextSelectionMenuControlState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<
+          Widget Function(BuildContext context, bool highlighted)
+        >.has('builder', builder),
+      );
+  }
+}
+
+class _RawTextSelectionMenuControlState
+    extends State<RawTextSelectionMenuControl>
+    implements FieldMenuButton {
+  FieldMenuKeys? _keys;
+  bool _highlighted = false;
+
+  @override
+  bool get canPress => widget.onPressed != null;
+
+  @override
+  String? get name => widget.semanticLabel;
+
+  @override
+  void highlight(bool on) {
+    if (mounted && on != _highlighted) setState(() => _highlighted = on);
+  }
+
+  @override
+  void press() => widget.onPressed?.call();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final keys = FieldMenu.maybeOf(context);
+    if (identical(keys, _keys)) return;
+    _keys?.remove(this);
+    _keys = keys?..add(this);
+  }
+
+  @override
+  void dispose() {
+    _keys?.remove(this);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(context, _highlighted);
 }
 
 // The plain menu's page control: a chevron to the line's end or its start.

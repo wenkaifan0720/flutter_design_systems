@@ -222,20 +222,6 @@ class _SignKey extends StatelessWidget implements _OnBar {
   static const _bearings = {StudioSign.talks: .06, StudioSign.edit: .16};
 }
 
-/// The dots of a page's bar: their menu comes out of the key's own glass.
-class _MoreKey extends StatelessWidget implements _OnBar {
-  const _MoreKey(this.label, {required this.items});
-
-  final String label;
-  final List<GlassMenuItem> items;
-
-  @override
-  GlassBarItem item(BuildContext context) => GlassBarItem.menu(icon: Icon(_signs[StudioSign.more]), semanticLabel: label, menu: items);
-
-  @override
-  Widget build(BuildContext context) => GlassButtonGroup(items: [item(context)]);
-}
-
 /// A sign in the accent, or in grey, with no glass under it, for a key inside the page: paler while it is held.
 class _PlainKey extends StatelessWidget {
   const _PlainKey(this.icon, {required this.label, required this.onPressed, this.side = 44, this.quiet = false, this.ground = false});

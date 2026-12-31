@@ -109,11 +109,9 @@ class _LacquerSpinnerState extends State<LacquerSpinner>
     final label =
         widget.semanticLabel ??
         RawWidgetsLocalizations.of(context).loadingLabel;
-    return Semantics(
-      label: label,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(value),
+    return RawProgressSemantics(
+      semanticLabel: label,
+      value: value,
       child: SizedBox.fromSize(
         size: box,
         child: RepaintBoundary(

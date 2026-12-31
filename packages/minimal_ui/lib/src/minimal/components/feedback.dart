@@ -123,12 +123,10 @@ class _MinimalCircularProgressIndicatorState
     final so = RawStyleOf([widget.style, t.components.spinner], const {});
     final box = so.boxSize(Size.square(widget.size ?? 16));
     final value = widget.value;
-    return Semantics(
-      label: widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
-      value: value == null
-          ? null
-          : RawWidgetsLocalizations.of(context)
-                .formatPercent(value.clamp(0.0, 1.0)),
+    return RawProgressSemantics(
+      semanticLabel:
+          widget.semanticLabel ?? MinimalLocalizations.of(context).loading,
+      value: value,
       child: SizedBox.square(
         dimension: math.min(box.width, box.height),
         child: AnimatedBuilder(
@@ -652,10 +650,8 @@ class _PartsMeter extends StatelessWidget {
     );
   }
 
-  Color _colorOf(MinimalThemeData t, RawPartsMeterDetails details, int i) {
-    final own = minimalChartPalette(t);
-    return details.parts[i].color ?? own[i % own.length];
-  }
+  Color _colorOf(MinimalThemeData t, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? minimalChartPalette(t, count: i + 1).last;
 
   Widget _track(
     BuildContext context,

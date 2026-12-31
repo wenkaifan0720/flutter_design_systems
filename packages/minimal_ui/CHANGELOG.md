@@ -3,6 +3,7 @@
 ### Added
 
 - A quick push turns a `MinimalSwitch`, also when it ends before the middle.
+- `minimalChartPalette` takes a `count`: the colours for so many series, no two of them alike.
 
 ### Changed
 
@@ -11,6 +12,10 @@
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `MinimalMenu` or a `MinimalSelect` and goes on to the next control, and Shift+Tab goes back to the
   button that opened it. Tab went round in the menu before.
+- On a closed `MinimalSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `MinimalSlider` or `MinimalRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -30,6 +35,14 @@
   that were scrolled away.
 - In a `MinimalMultiSelect` with several lines of tags a finger hits every cross over 40 px of height, as with one line.
   In the first and the last line it was 36. For this the field has 4 px more space above and below it.
+- Escape held down in a `MinimalSearchField` clears it and no more. It also closed the dialog round it.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. In several styles the second and the third were the same grey. One that is like another is darker or lighter
+  now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the item they are at is
+  highlighted.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.9.0
 

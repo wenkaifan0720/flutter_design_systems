@@ -273,76 +273,79 @@ class _GlossSearchFieldState extends State<GlossSearchField>
     final theme = GlossTheme.of(context);
     final words = RawWidgetsLocalizations.of(context);
     final hint = widget.hintText ?? words.searchFieldLabel;
-    return _OnFocus(
-      focusNode: focusNode,
-      builder: (context, focused) {
-        final states = {
-          if (!widget.enabled) WidgetState.disabled,
-          if (focused) WidgetState.focused,
-          // A form field round it in error.
-          if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
-        };
-        final layered = RawStyleOf([
-          widget.style,
-          theme.searchFieldStyle,
-        ], states);
-        return GlossEntryWell(
-          styles: layered,
-          focusNode: focusNode,
-          enabled: widget.enabled,
-          decoration:
-              glossEntryDecoration(
-                theme,
-                states,
-                fill: layered.backgroundColor,
-                edge: layered.sideColor,
-                radius: glossGrownHeight(context, theme.controlHeight) / 2,
-              ).copyWith(
-                shape: glossMould(layered, theme),
-                side: layered.side,
-                depth: layered.depth,
-                shadows: layered.shadows,
-                corners: glossCornersOf(
+    return RawEscapeClears(
+      child: _OnFocus(
+        focusNode: focusNode,
+        builder: (context, focused) {
+          final states = {
+            if (!widget.enabled) WidgetState.disabled,
+            if (focused) WidgetState.focused,
+            // A form field round it in error.
+            if (RawInputDecorator.isErrorOf(context)) WidgetState.error,
+          };
+          final layered = RawStyleOf([
+            widget.style,
+            theme.searchFieldStyle,
+          ], states);
+          return GlossEntryWell(
+            styles: layered,
+            focusNode: focusNode,
+            enabled: widget.enabled,
+            decoration:
+                glossEntryDecoration(
                   theme,
-                  layered,
-                  RawCorner.full,
-                  Directionality.of(context),
-                ),
-              ),
-          leading: const GlossRoleIcon(LucideIcons.search),
-          trailing: ListenableBuilder(
-            listenable: controller,
-            builder: (context, _) => controller.text.isEmpty || !widget.enabled
-                ? const SizedBox(width: GlossSpacing.small)
-                : GlossIconButton.plain(
-                    onPressed: _clear,
-                    tooltip: words.clearButtonTooltip,
-                    style: _wellBead,
-                    icon: const GlossRoleIcon(
-                      LucideIcons.x,
-                      role: RawGlyph.clear,
-                    ),
+                  states,
+                  fill: layered.backgroundColor,
+                  edge: layered.sideColor,
+                  radius: glossGrownHeight(context, theme.controlHeight) / 2,
+                ).copyWith(
+                  shape: glossMould(layered, theme),
+                  side: layered.side,
+                  depth: layered.depth,
+                  shadows: layered.shadows,
+                  corners: glossCornersOf(
+                    theme,
+                    layered,
+                    RawCorner.full,
+                    Directionality.of(context),
                   ),
-          ),
-          // A stop of its own: words beside the field don't run into its name.
-          child: Semantics(
-            container: true,
-            child: GlossEntryText(
-              controller: controller,
-              focusNode: focusNode,
-              hint: hint,
-              hintWidget: widget.hint,
-              enabled: widget.enabled,
-              autofocus: widget.autofocus,
-              textInputAction: TextInputAction.search,
-              semanticLabel: widget.semanticLabel ?? hint,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              textStyle: layered.textStyle,
+                ),
+            leading: const GlossRoleIcon(LucideIcons.search),
+            trailing: ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) =>
+                  controller.text.isEmpty || !widget.enabled
+                  ? const SizedBox(width: GlossSpacing.small)
+                  : GlossIconButton.plain(
+                      onPressed: _clear,
+                      tooltip: words.clearButtonTooltip,
+                      style: _wellBead,
+                      icon: const GlossRoleIcon(
+                        LucideIcons.x,
+                        role: RawGlyph.clear,
+                      ),
+                    ),
             ),
-          ),
-        );
-      },
+            // A stop of its own: words beside the field don't run into its name.
+            child: Semantics(
+              container: true,
+              child: GlossEntryText(
+                controller: controller,
+                focusNode: focusNode,
+                hint: hint,
+                hintWidget: widget.hint,
+                enabled: widget.enabled,
+                autofocus: widget.autofocus,
+                textInputAction: TextInputAction.search,
+                semanticLabel: widget.semanticLabel ?? hint,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onSubmitted,
+                textStyle: layered.textStyle,
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 }

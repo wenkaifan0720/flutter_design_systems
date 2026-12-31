@@ -109,7 +109,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.mode = AntMenuMode.inline,
-    this.collapsed,
+    this._collapsed,
     this.dark,
     this.initiallyOpen,
     this.semanticLabel,
@@ -128,10 +128,14 @@ class AntMenu<T extends Object> extends StatefulWidget {
   /// Whether it is at the side or at the top.
   final AntMenuMode mode;
 
+  final bool? _collapsed;
+
   /// Whether only the icons are shown, in a column 80 wide. A submenu then
-  /// opens beside its item. When null, it is collapsed when the [AntSider]
-  /// around it is.
-  final bool? collapsed;
+  /// opens beside its item.
+  ///
+  /// When the constructor gets none, this is false, and the menu is collapsed
+  /// when the [AntSider] around it is.
+  bool get collapsed => _collapsed ?? false;
 
   /// Whether it has white text on a dark background. When null, it looks as the
   /// [AntSider] around it, or light without one.
@@ -161,7 +165,7 @@ class AntMenu<T extends Object> extends StatefulWidget {
       ..add(IntProperty('items', items.length))
       ..add(DiagnosticsProperty<T>('value', value, defaultValue: null))
       ..add(EnumProperty<AntMenuMode>('mode', mode))
-      ..add(FlagProperty('collapsed', value: collapsed, ifTrue: 'collapsed'))
+      ..add(FlagProperty('collapsed', value: _collapsed, ifTrue: 'collapsed'))
       ..add(FlagProperty('dark', value: dark, ifTrue: 'dark', ifFalse: 'light'))
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
@@ -200,7 +204,7 @@ class _AntMenuState<T extends Object> extends State<AntMenu<T>> {
   bool get _dark => widget.dark ?? AntSideScope.maybeOf(context)?.dark ?? false;
 
   bool get _collapsed =>
-      widget.collapsed ?? AntSideScope.maybeOf(context)?.collapsed ?? false;
+      widget._collapsed ?? AntSideScope.maybeOf(context)?.collapsed ?? false;
 
   // What it stands on: the side's own ground, as dark as that says.
   Color get _ground {

@@ -114,9 +114,9 @@ class _CarbonSpinnerState extends State<CarbonSpinner>
         : Size.square(widget.size!);
     final small = box.shortestSide < 32;
     final track = layered.side;
-    return Semantics(
-      label: widget.semanticLabel ?? words.loadingLabel,
-      value: v == null ? null : words.formatPercent(v.clamp(0.0, 1.0)),
+    return RawProgressSemantics(
+      semanticLabel: widget.semanticLabel ?? words.loadingLabel,
+      value: v,
       child: SizedBox.fromSize(
         size: box,
         child: AnimatedBuilder(

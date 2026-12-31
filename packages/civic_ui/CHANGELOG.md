@@ -10,6 +10,12 @@
 - All texts of Civic are now in the 30 languages of ui_core, such as "Show all sections" and "You have 12 characters
   remaining". Some of them were in English in every language. An app needs nothing but
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
+- Escape in a `CivicSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `CivicSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `CivicSlider` or `CivicRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -23,6 +29,10 @@
   that were scrolled away.
 - A screen reader finds the action that removes a tag in a `CivicMultiSelect` together with the tag's name.
 - A dialog is gone as soon as you close it, as it opens. It stood there for almost half a second.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. The fifth slice of a pie had the colour and the pattern of the first; it has another pattern now. One that is
+  like another is darker or lighter now, also when there are more than the theme has colours. It needs ui_core 3.24.0.
+- A button or a row with a `CivicProgressBar` in it is a button for a screen reader. It was a progress bar.
 
 ## 5.10.0
 

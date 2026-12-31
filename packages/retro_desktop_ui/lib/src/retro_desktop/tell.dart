@@ -302,13 +302,11 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
       widget.size,
       slot((s) => s.minimumSize)?.longestSide ?? 0,
     );
-    return Semantics(
-      label:
+    return RawProgressSemantics(
+      semanticLabel:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value == null
-          ? null
-          : RetroDesktopLocalizations.of(context).formatPercent(widget.value!),
+      value: widget.value,
       child: RepaintBoundary(
         child: retroDesktopOwnSize(
           width: dimension,

@@ -2161,7 +2161,7 @@ class _ExpressiveSwipeToDismissState extends State<ExpressiveSwipeToDismiss>
                 _defaultBackground(direction),
           );
         },
-        content: RawRowActions(actions: actions, child: widget.child),
+        content: RawControlActions(actions: actions, child: widget.child),
       ),
     );
   }
@@ -2442,7 +2442,10 @@ class _ExpressiveSwipeActionsState extends State<ExpressiveSwipeActions>
                 onTap: settled == 0 ? null : _closeFromKeys,
                 child: AbsorbPointer(
                   absorbing: settled != 0,
-                  child: RawRowActions(actions: actions, child: widget.child),
+                  child: RawControlActions(
+                    actions: actions,
+                    child: widget.child,
+                  ),
                 ),
               ),
             ),

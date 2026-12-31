@@ -203,6 +203,8 @@ class _StudioFaderState extends State<StudioFader> {
 
   bool _hovered = false;
   bool _held = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   double get _t =>
       ((widget.value - widget.min) / (widget.max - widget.min)).clamp(0.0, 1.0);
@@ -221,7 +223,7 @@ class _StudioFaderState extends State<StudioFader> {
   }
 
   void _set(double v) {
-    final next = _snap(v);
+    final next = _last = _snap(v);
     if (next != widget.value) widget.onChanged?.call(next);
   }
 
@@ -352,62 +354,68 @@ class _StudioFaderState extends State<StudioFader> {
               : null,
           onPointerUp: (_) => hold(false),
           onPointerCancel: (_) => hold(false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => at(d.localPosition) : null,
-            onHorizontalDragStart: enabled && along
-                ? (d) {
-                    setState(() => _held = true);
-                    widget.onChangeStart?.call(widget.value);
-                    at(d.localPosition);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled && along
-                ? (d) => at(d.localPosition)
-                : null,
-            onHorizontalDragEnd: enabled && along
-                ? (_) {
-                    setState(() => _held = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            onVerticalDragStart: enabled && !along
-                ? (d) {
-                    setState(() => _held = true);
-                    widget.onChangeStart?.call(widget.value);
-                    at(d.localPosition);
-                  }
-                : null,
-            onVerticalDragUpdate: enabled && !along
-                ? (d) => at(d.localPosition)
-                : null,
-            onVerticalDragEnd: enabled && !along
-                ? (_) {
-                    setState(() => _held = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: Stack(
-              children: [
-                face,
-                if (along)
-                  Positioned(
-                    left: rtl ? size.width - capLength - capAt : capAt,
-                    width: capLength,
-                    top: 0,
-                    bottom: 0,
-                    child: capRegion,
-                  )
-                else
-                  Positioned(
-                    top: size.height - capLength - capAt,
-                    height: capLength,
-                    left: 0,
-                    right: 0,
-                    child: capRegion,
-                  ),
-              ],
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => at(d.localPosition) : null,
+              onHorizontalDragStart: enabled && along
+                  ? (d) {
+                      setState(() => _held = true);
+                      widget.onChangeStart?.call(widget.value);
+                      at(d.localPosition);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled && along
+                  ? (d) => at(d.localPosition)
+                  : null,
+              onHorizontalDragEnd: enabled && along
+                  ? (_) {
+                      setState(() => _held = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              onVerticalDragStart: enabled && !along
+                  ? (d) {
+                      setState(() => _held = true);
+                      widget.onChangeStart?.call(widget.value);
+                      at(d.localPosition);
+                    }
+                  : null,
+              onVerticalDragUpdate: enabled && !along
+                  ? (d) => at(d.localPosition)
+                  : null,
+              onVerticalDragEnd: enabled && !along
+                  ? (_) {
+                      setState(() => _held = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: Stack(
+                children: [
+                  face,
+                  if (along)
+                    Positioned(
+                      left: rtl ? size.width - capLength - capAt : capAt,
+                      width: capLength,
+                      top: 0,
+                      bottom: 0,
+                      child: capRegion,
+                    )
+                  else
+                    Positioned(
+                      top: size.height - capLength - capAt,
+                      height: capLength,
+                      left: 0,
+                      right: 0,
+                      child: capRegion,
+                    ),
+                ],
+              ),
             ),
           ),
         );

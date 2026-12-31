@@ -37,15 +37,14 @@ class StudioSeries {
   final Color? color;
 }
 
-List<Color> _lights(StudioColors c) => [
-  c.readoutLit,
-  c.onReadout,
-  c.readoutDim,
-  c.onReadoutMuted,
-];
-
 Color _lightOf(StudioColors c, int i, Color? own) =>
-    own ?? _lights(c)[i % _lights(c).length];
+    own ??
+    RawPalette.seriesColor(
+      [c.readoutLit, c.onReadout, c.readoutDim, c.onReadoutMuted],
+      i,
+      on: [c.readout],
+      ratio: 3,
+    );
 
 // The room kept between two labels side by side: a word's space.
 const double _labelGap = StudioSpacing.small;

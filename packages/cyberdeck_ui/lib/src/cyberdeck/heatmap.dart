@@ -354,7 +354,7 @@ void _paintLabels(
 
 /// The colour of [value] between [lo] and [hi].
 Color _stepColor(CyberdeckColors c, double value, double lo, double hi) {
-  final inks = cyberdeckSeriesInks(c);
+  final inks = cyberdeckSeriesInks(c, 2);
   final low = Color.lerp(c.well, inks[0], 0.12)!;
   if (lo < 0 && hi > 0) {
     return value < 0

@@ -587,8 +587,16 @@ class _Track extends StatelessWidget {
 
 /// A finger on [child] moves the thumb.
 class _Pulled extends StatelessWidget {
-  const _Pulled({super.key, required this.pull, required this.child});
+  const _Pulled({
+    super.key,
+    required this.pull,
+    this.keeps = false,
+    required this.child,
+  });
   final void Function(LensPull pull)? pull;
+
+  /// Whether a finger beside the thumb doesn't take the page back, so that one who misses a knob doesn't lose the page.
+  final bool keeps;
   final Widget child;
 
   @override
@@ -604,7 +612,12 @@ class _Pulled extends StatelessWidget {
             pull,
           ),
       },
-      child: child,
+      child: Listener(
+        onPointerDown: keeps && pull != null
+            ? (event) => keptFinger = event.pointer
+            : null,
+        child: child,
+      ),
     );
   }
 }
@@ -1421,6 +1434,7 @@ class _GlassSliderState extends State<GlassSlider>
     );
 
     final slider = _Pulled(
+      keeps: true,
       pull: !enabled
           ? null
           : (r) => r
@@ -2185,6 +2199,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
         held: _held != null,
         fetches: fetches,
         child: _Pulled(
+          keeps: true,
           pull: !enabled
               ? null
               : (r) => r

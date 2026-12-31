@@ -427,10 +427,9 @@ class _Plot extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.chartStyle], const {});
     final axis = _axisStyle(theme, look);
-    final defaults = hologramSeriesColors(c);
+    final defaults = hologramSeriesColors(c, count: series.length);
     final inks = [
-      for (var i = 0; i < series.length; i++)
-        colors[i] ?? defaults[i % defaults.length],
+      for (var i = 0; i < series.length; i++) colors[i] ?? defaults[i],
     ];
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final direction = Directionality.of(context);
@@ -1622,11 +1621,8 @@ class HologramDonutChart extends StatelessWidget {
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.donutChartStyle], const {});
     final axis = _axisStyle(theme, look);
-    final defaults = hologramSeriesColors(c);
-    final inks = [
-      for (final (i, s) in slices.indexed)
-        s.color ?? defaults[i % defaults.length],
-    ];
+    final defaults = hologramSeriesColors(c, count: slices.length);
+    final inks = [for (final (i, s) in slices.indexed) s.color ?? defaults[i]];
     String written(double v) => valueFormat?.format(v, l) ?? l.formatDecimal(v);
     final total = slices.fold<double>(0, (a, s) => a + math.max(0, s.value));
     final size = math.min(this.size * _grown(context), room);

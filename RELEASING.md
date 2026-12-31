@@ -42,8 +42,8 @@ Packages are tested on their least Flutter version and on the latest stable.
    ones before it, and publishes nothing.
    The tags carry the committer's address: a release stops before it publishes anything unless that address is a
    GitHub noreply one (`git config user.email <id>+<login>@users.noreply.github.com`).
-   One job of CI checks the API docs and the stages of all packages. When a fault it found is mended, a run by hand with
-   `packages=published` has that job again for every package, without their tests.
+   CI makes the API docs of all packages in one job and their stages in another. When a fault found there is mended, a run
+   by hand with `packages=published` has these two jobs again for every package, without their tests.
 
 One release runs at a time: with `RELEASE_LOCK=<file>`, `tool/release.sh` holds that lock while it runs. A package
 may move its constraint to a version of another package of this repository that the same release publishes before it

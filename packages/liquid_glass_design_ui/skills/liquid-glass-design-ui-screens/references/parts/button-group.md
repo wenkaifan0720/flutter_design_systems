@@ -20,6 +20,8 @@ A button group joins a few buttons that act on the same thing.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `Color? tint`: A colour to dye the glass in.
 - `List<GlassMenuItem> overflow = const []`: Rows of the group's ··· menu after the buttons that have gone into it, as iOS's toolbar overflow menu: where there are any, ··· is always there.
+- `bool shown = true`: Whether it is there: see `Glass.shown`.
+- `Key? from`: The glass it comes out of and goes back into, by its key: see `Glass.from`.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.
 
 ## Its pieces
@@ -46,7 +48,7 @@ Used with it: [`GlassBarItem`](bars.md).
 
 ## Adjust zoom
 
-Use Out or In to change the zoom by ten percentage points. The current value appears below the controls.
+Press Out or In to change the zoom by ten percent. The zoom is shown below the buttons.
 
 ```dart
 import 'package:flutter/widgets.dart';

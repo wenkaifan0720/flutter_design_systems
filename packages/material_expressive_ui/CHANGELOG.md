@@ -13,6 +13,12 @@
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `ExpressiveMenu` or an `ExpressiveSelect` and goes on to the next control, and Shift+Tab goes back
   to the button that opened it. Tab went round in the menu before.
+- Escape in an `ExpressiveSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close
+  a dialog for instance. It needs ui_core 3.24.0.
+- On a closed `ExpressiveSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag an `ExpressiveSlider`, `ExpressiveVerticalSlider` or `ExpressiveRangeSlider` puts it back where
+  the drag began. It needs ui_core 3.24.0.
 
 ### Fixed
 
@@ -38,6 +44,15 @@
   followed the finger and stayed where it was let go; there it scrolls now when its rows don't fit.
 - The menu of an `ExpressiveSplitButton` opens and closes with the movement of an `ExpressiveMenu`. It came and went at
   once.
+- An `ExpressiveTooltip` stays while the mouse is on it, so its text can be read and a rich one used, and Escape closes
+  it wherever the focus is.
+- No two slices of an `ExpressivePieChart` or parts of an `ExpressiveMeter` have the same colour, or nearly, in any
+  scheme. In a quiet one all five could be nearly the same brown. One that is like another is darker or lighter now,
+  also when there are more than the scheme has colours. It needs ui_core 3.24.0.
+- The arrow keys and Enter choose in the menu of a text field that the Menu key opened, and the entry they are at has the
+  focus ring.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.7.0
 

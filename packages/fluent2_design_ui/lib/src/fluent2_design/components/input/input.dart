@@ -810,66 +810,69 @@ class _Fluent2SearchBoxState extends State<Fluent2SearchBox>
         widget.hintText ??
         fluent2PlainText(widget.hint) ??
         RawWidgetsLocalizations.of(context).searchFieldLabel;
-    final frame = Fluent2FieldFrame(
-      appearance: widget.appearance,
-      style: widget.style,
-      focused: fieldFocus.hasFocus,
-      enabled: enabled,
-      // In a field in error its stroke turns red, as a text field's does.
-      invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
-      textNode: true,
-      minHeight: m.height,
-      padding: EdgeInsets.symmetric(horizontal: side),
-      child: Row(
-        children: [
-          Icon(Fluent2Icons.search, size: glyphSize, color: slot),
-          Expanded(
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(
-                start: t.spacing.sNudge,
-                end: filled ? 0 : side,
-              ),
-              child: _Editor(
-                invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
-                appearance: widget.appearance,
-                controller: fieldController,
-                focusNode: fieldFocus,
-                style: Fluent2FieldMetrics.typeOf(
-                  t,
-                  widget.size,
-                ).merge(look.textStyle),
-                enabled: enabled,
-                label: widget.semanticLabel ?? hint,
-                placeholder: hint,
-                placeholderWidget: widget.hint,
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
-                textInputAction: TextInputAction.search,
-                autofocus: widget.autofocus,
-              ),
-            ),
-          ),
-          if (filled)
-            Padding(
-              padding: EdgeInsetsDirectional.only(start: t.spacing.m),
-              child: Fluent2Pressable(
-                onPressed: enabled ? _clear : null,
-                semanticLabel: RawWidgetsLocalizations.of(context)
-                    .clearButtonTooltip,
-                radius: t.radiusSmall,
-                builder: (context, states) => Icon(
-                  Fluent2Icons.dismiss,
-                  size: glyphSize,
-                  color: states.press.pick(
-                    t.colors.neutralForeground3,
-                    t.colors.neutralForeground3Hover,
-                    t.colors.neutralForeground3Pressed,
-                    t.colors.neutralForegroundDisabled,
-                  ),
+    final frame = RawEscapeClears(
+      onClear: _clear,
+      child: Fluent2FieldFrame(
+        appearance: widget.appearance,
+        style: widget.style,
+        focused: fieldFocus.hasFocus,
+        enabled: enabled,
+        // In a field in error its stroke turns red, as a text field's does.
+        invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
+        textNode: true,
+        minHeight: m.height,
+        padding: EdgeInsets.symmetric(horizontal: side),
+        child: Row(
+          children: [
+            Icon(Fluent2Icons.search, size: glyphSize, color: slot),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: t.spacing.sNudge,
+                  end: filled ? 0 : side,
+                ),
+                child: _Editor(
+                  invalid: Fluent2FieldScope.maybeOf(context)?.invalid ?? false,
+                  appearance: widget.appearance,
+                  controller: fieldController,
+                  focusNode: fieldFocus,
+                  style: Fluent2FieldMetrics.typeOf(
+                    t,
+                    widget.size,
+                  ).merge(look.textStyle),
+                  enabled: enabled,
+                  label: widget.semanticLabel ?? hint,
+                  placeholder: hint,
+                  placeholderWidget: widget.hint,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                  textInputAction: TextInputAction.search,
+                  autofocus: widget.autofocus,
                 ),
               ),
             ),
-        ],
+            if (filled)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: t.spacing.m),
+                child: Fluent2Pressable(
+                  onPressed: enabled ? _clear : null,
+                  semanticLabel: RawWidgetsLocalizations.of(context)
+                      .clearButtonTooltip,
+                  radius: t.radiusSmall,
+                  builder: (context, states) => Icon(
+                    Fluent2Icons.dismiss,
+                    size: glyphSize,
+                    color: states.press.pick(
+                      t.colors.neutralForeground3,
+                      t.colors.neutralForeground3Hover,
+                      t.colors.neutralForeground3Pressed,
+                      t.colors.neutralForegroundDisabled,
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
     // Under a Fluent2FormField the frame leaves its node to the field; with

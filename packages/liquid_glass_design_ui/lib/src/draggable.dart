@@ -1,0 +1,382 @@
+import 'dart:async' show Timer;
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/widgets.dart';
+
+import 'lifted.dart' show HoldShadow;
+import 'lists.dart' show RowGround, RowGroundPainter;
+import 'run.dart' show Moves;
+import 'squircle.dart';
+
+/// Something a finger can hold and carry off, to a Flutter [DragTarget].
+///
+/// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Let go where
+/// nothing takes it, it goes back there. A mouse carries it off at once, as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look
+/// and way back, and its parameters mean the same.
+///
+/// Inside a [GlassContextMenu] the hold opens the menu, and as the same finger goes on, the menu closes and [child] goes along.
+///
+/// Not everybody can drag: a screen reader and the keyboard can't, and some hands can't either. Give what the targets do as rows of that menu too,
+/// such as "Move to Done" for a list of what is done.
+///
+/// ```dart
+/// GlassContextMenu(
+///   items: [GlassMenuItem(label: 'Delete', onPressed: () => delete(task))],
+///   child: GlassDraggable<Task>(data: task, child: TaskRow(task)),
+/// )
+/// ```
+class GlassDraggable<T extends Object> extends StatefulWidget {
+  /// Creates it.
+  const GlassDraggable({
+    super.key,
+    required this.data,
+    this.axis,
+    this.feedback,
+    this.childWhenDragging,
+    this.feedbackOffset = Offset.zero,
+    this.shape = const RoundedSuperellipseBorder(
+      borderRadius: BorderRadius.all(Radius.circular(20)),
+    ),
+    this.dragAnchorStrategy = childDragAnchorStrategy,
+    this.onDragStarted,
+    this.onDragUpdate,
+    this.onDragEnd,
+    this.onDragCompleted,
+    this.onDraggableCanceled,
+    required this.child,
+  });
+
+  /// What a [DragTarget] gets.
+  final T data;
+
+  /// The way it can go, as [Draggable.axis]; any when null.
+  final Axis? axis;
+
+  /// What goes with the finger; [child] in its own size, with a shadow round [shape], when null.
+  final Widget? feedback;
+
+  /// What stands in the place of [child] meanwhile; nothing, and the place stays as large as it is, when null.
+  final Widget? childWhenDragging;
+
+  /// Where a target finds it, from the finger, as [Draggable.feedbackOffset].
+  final Offset feedbackOffset;
+
+  /// The outline of the shadow under [child] on its way.
+  final ShapeBorder shape;
+
+  /// Where the finger has it, as [Draggable.dragAnchorStrategy].
+  final DragAnchorStrategy dragAnchorStrategy;
+
+  /// Called as it comes off the page.
+  final VoidCallback? onDragStarted;
+
+  /// Called as it moves.
+  final DragUpdateCallback? onDragUpdate;
+
+  /// Called as it is let go.
+  final DragEndCallback? onDragEnd;
+
+  /// Called when a target has taken it.
+  final VoidCallback? onDragCompleted;
+
+  /// Called when it was let go where nothing takes it, as it sets off back to its place.
+  final DraggableCanceledCallback? onDraggableCanceled;
+
+  /// What can be carried off.
+  final Widget child;
+
+  @override
+  State<GlassDraggable<T>> createState() => _GlassDraggableState<T>();
+}
+
+// Apple's way back, frame by frame (108 points in .45 s, no overshoot).
+final _back = SpringDescription.withDampingRatio(
+  mass: 1,
+  stiffness: 196,
+  ratio: 1,
+);
+
+class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
+    with SingleTickerProviderStateMixin {
+  late final _home = AnimationController.unbounded(vsync: this)
+    ..addStatusListener(_there);
+  OverlayEntry? _flying;
+  Size _size = Size.zero;
+  CapturedThemes? _themes;
+  Color? _ground;
+
+  @override
+  void dispose() {
+    _drop();
+    _home.dispose();
+    super.dispose();
+  }
+
+  void _drop() {
+    _flying
+      ?..remove()
+      ..dispose();
+    _flying = null;
+  }
+
+  void _there(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _flying == null) return;
+    setState(_drop);
+  }
+
+  Offset _taken(Draggable<Object> it, BuildContext context, Offset at) {
+    setState(_drop);
+    _size = (context.findRenderObject()! as RenderBox).size;
+    _ground = RowGround.of(this.context) ?? _ground;
+    _themes = InheritedTheme.capture(
+      from: context,
+      to: Overlay.of(context, rootOverlay: true).context,
+    );
+    return widget.dragAnchorStrategy(it, context, at);
+  }
+
+  // Let go where nothing takes it, at [from] on the screen.
+  void _return(Velocity velocity, Offset from) {
+    widget.onDraggableCanceled?.call(velocity, from);
+    if (Moves.of(context) != Moves.all) return;
+    final overlay = Overlay.of(context, rootOverlay: true),
+        layer = overlay.context.findRenderObject()! as RenderBox,
+        start = layer.globalToLocal(from);
+    setState(() {
+      _flying = OverlayEntry(
+        builder: (context) => AnimatedBuilder(
+          animation: _home,
+          builder: (context, child) {
+            final box = this.context.findRenderObject();
+            if (box is! RenderBox || !box.hasSize) return const SizedBox();
+            final at = Offset.lerp(
+              start,
+              box.localToGlobal(Offset.zero, ancestor: layer),
+              _home.value,
+            )!;
+            return Positioned(left: at.dx, top: at.dy, child: child!);
+          },
+          child: IgnorePointer(child: ExcludeSemantics(child: _carried)),
+        ),
+      );
+    });
+    overlay.insert(_flying!);
+    _home
+      ..value = 0
+      ..animateWith(SpringSimulation(_back, 0, 1, 0, snapToEnd: true));
+  }
+
+  Widget get _carried => Builder(
+    builder: (context) => _themes!.wrap(
+      widget.feedback ??
+          CustomPaint(
+            painter: HoldShadow(
+              kAlwaysCompleteAnimation,
+              Squircle.border(widget.shape),
+              Directionality.of(context),
+            ),
+            child: CustomPaint(
+              painter: RowGroundPainter(_ground),
+              child: SizedBox.fromSize(size: _size, child: widget.child),
+            ),
+          ),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final empty =
+        widget.childWhenDragging ??
+        // It keeps its place, and its state.
+        Visibility.maintain(visible: false, child: widget.child);
+    return _Carried<T>(
+      by: CarryScope._of(context),
+      data: widget.data,
+      axis: widget.axis,
+      feedbackOffset: widget.feedbackOffset,
+      feedback: _carried,
+      childWhenDragging: empty,
+      dragAnchorStrategy: _taken,
+      onDragStarted: widget.onDragStarted,
+      onDragUpdate: widget.onDragUpdate,
+      onDragEnd: widget.onDragEnd,
+      onDragCompleted: widget.onDragCompleted,
+      onDraggableCanceled: _return,
+      child: _flying == null ? widget.child : empty,
+    );
+  }
+}
+
+/// What a [GlassContextMenu] carries off as the finger that opened it goes on: the [GlassDraggable] in it.
+class Carry {
+  GestureMultiDragStartCallback? _start;
+  Drag? _drag;
+  Offset _at = Offset.zero;
+
+  /// Whether there is something to carry.
+  bool get can => _start != null;
+
+  /// Whether it is on its way.
+  bool get on => _drag != null;
+
+  /// Takes it from where the finger went down, at [from].
+  void start(Offset from) {
+    _at = from;
+    _drag = _start?.call(from);
+  }
+
+  /// Moves it with the finger, which is at [at] now.
+  void move(Offset at) {
+    _drag?.update(DragUpdateDetails(globalPosition: at, delta: at - _at));
+    _at = at;
+  }
+
+  /// Lets it go.
+  void end(Velocity velocity) {
+    final drag = _drag;
+    _drag = null;
+    drag?.end(DragEndDetails(velocity: velocity));
+  }
+
+  /// The finger was lost.
+  void cancel() {
+    final drag = _drag;
+    _drag = null;
+    drag?.cancel();
+  }
+}
+
+/// Tells a [GlassDraggable] in it that a hold is the menu's.
+class CarryScope extends InheritedWidget {
+  /// Creates it.
+  const CarryScope({super.key, required this.carry, required super.child});
+
+  /// Null where a hold opens no menu.
+  final Carry? carry;
+
+  static Carry? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<CarryScope>()?.carry;
+
+  @override
+  bool updateShouldNotify(CarryScope old) => old.carry != carry;
+}
+
+class _Carried<T extends Object> extends Draggable<T> {
+  const _Carried({
+    required this.by,
+    required super.data,
+    super.axis,
+    super.feedbackOffset,
+    required super.feedback,
+    required super.childWhenDragging,
+    required super.dragAnchorStrategy,
+    super.onDragStarted,
+    super.onDragUpdate,
+    super.onDragEnd,
+    super.onDragCompleted,
+    super.onDraggableCanceled,
+    required super.child,
+  }) : super(maxSimultaneousDrags: 1, rootOverlay: true);
+
+  final Carry? by;
+
+  @override
+  MultiDragGestureRecognizer createRecognizer(
+    GestureMultiDragStartCallback onStart,
+  ) => _Hands(by)..onStart = onStart;
+}
+
+// A finger carries it off after half a second, or, in a menu's hold, when the menu says so; a mouse at once.
+class _Hands extends MultiDragGestureRecognizer {
+  _Hands(this.by) : super(debugOwner: null);
+
+  final Carry? by;
+
+  @override
+  set onStart(GestureMultiDragStartCallback? to) {
+    super.onStart = to;
+    by?._start = to;
+  }
+
+  @override
+  bool isPointerAllowed(PointerDownEvent event) =>
+      (by == null || event.kind == PointerDeviceKind.mouse) &&
+      event.buttons == kPrimaryButton &&
+      super.isPointerAllowed(event);
+
+  @override
+  MultiDragPointerState createNewPointerState(PointerDownEvent event) =>
+      event.kind == PointerDeviceKind.mouse
+      ? _Mouse(event.position, event.kind, gestureSettings)
+      : _Finger(event.position, event.kind, gestureSettings);
+
+  @override
+  void dispose() {
+    by?._start = null;
+    super.dispose();
+  }
+
+  @override
+  String get debugDescription => 'GlassDraggable';
+}
+
+class _Mouse extends MultiDragPointerState {
+  _Mouse(super.initialPosition, super.kind, super.gestureSettings);
+
+  @override
+  void checkForResolutionAfterMove() {
+    if (pendingDelta!.distance > computeHitSlop(kind, gestureSettings)) {
+      resolve(GestureDisposition.accepted);
+    }
+  }
+
+  @override
+  void accepted(GestureMultiDragStartCallback starter) =>
+      starter(initialPosition);
+}
+
+class _Finger extends MultiDragPointerState {
+  _Finger(super.initialPosition, super.kind, super.gestureSettings) {
+    _timer = Timer(kLongPressTimeout, _held);
+  }
+
+  Timer? _timer;
+  GestureMultiDragStartCallback? _starter;
+
+  void _held() {
+    _timer = null;
+    if (_starter case final start?) {
+      start(initialPosition);
+      _starter = null;
+    } else {
+      resolve(GestureDisposition.accepted);
+    }
+  }
+
+  void _stop() {
+    _timer?.cancel();
+    _timer = null;
+  }
+
+  @override
+  void accepted(GestureMultiDragStartCallback starter) =>
+      _timer == null ? starter(initialPosition) : _starter = starter;
+
+  @override
+  void checkForResolutionAfterMove() {
+    // Alone in the arena it has the finger before its time; it still waits, and a finger that moves meanwhile scrolls instead.
+    if (_timer == null ||
+        pendingDelta!.distance <= computeHitSlop(kind, gestureSettings)) {
+      return;
+    }
+    resolve(GestureDisposition.rejected);
+    _stop();
+  }
+
+  @override
+  void dispose() {
+    _stop();
+    super.dispose();
+  }
+}

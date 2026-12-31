@@ -4,6 +4,15 @@
 
 - A quick push turns a `HyperSwitch`, also when it ends before the middle.
 
+### Changed
+
+- Escape in a `HyperSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `HyperSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `HyperSlider` or `HyperRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
+
 ### Fixed
 
 - In a `HyperToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it. Before, it
@@ -13,6 +22,9 @@
 - A push of a `HyperSwitch` can start anywhere on it. It did nothing when it started beside the knob.
 - A finger hits the cross of a tag in a `HyperTagInput` over 44 x 44 px, or 44 x 40 in one of several lines. It was 28 x
   28.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
 
 ## 1.1.0
 

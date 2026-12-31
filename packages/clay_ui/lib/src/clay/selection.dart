@@ -215,6 +215,8 @@ class ClaySlider extends StatefulWidget {
 
 class _ClaySliderState extends State<ClaySlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
 
   double _snap(double v) {
     final clamped = v.clamp(widget.min, widget.max);
@@ -256,91 +258,97 @@ class _ClaySliderState extends State<ClaySlider> {
         void start(Offset at) {
           setState(() => _dragging = true);
           widget.onChangeStart?.call(widget.value);
-          final v = _valueAt(at, width);
+          final v = _last = _valueAt(at, width);
           if (v != widget.value) widget.onChanged?.call(v);
         }
 
         void end() {
           setState(() => _dragging = false);
-          widget.onChangeEnd?.call(widget.value);
+          widget.onChangeEnd?.call(_last);
         }
 
         return SizedBox(
           width: width,
           height: _slot(context),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onHorizontalDragStart: enabled
-                ? (d) => start(d.localPosition)
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) {
-                    final v = _valueAt(d.localPosition, width);
-                    if (v != widget.value) widget.onChanged?.call(v);
-                  }
-                : null,
-            onHorizontalDragEnd: enabled ? (_) => end() : null,
-            onTapDown: enabled ? (d) => start(d.localPosition) : null,
-            onTapUp: enabled ? (_) => end() : null,
-            onTapCancel: enabled ? end : null,
-            child: MouseRegion(
-              cursor: enabled
-                  ? (_dragging
-                        ? SystemMouseCursors.grabbing
-                        : SystemMouseCursors.click)
-                  : SystemMouseCursors.basic,
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  PositionedDirectional(
-                    start: _ball / 2 - g / 2,
-                    end: _ball / 2 - g / 2,
-                    top: (_slot(context) - g) / 2,
-                    child: _Groove(
-                      start: 0,
-                      end: (fraction * usable + g) / (usable + g),
-                      fill: fill,
-                      enabled: enabled,
-                      height: g,
-                      layered: layered,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onHorizontalDragStart: enabled
+                  ? (d) => start(d.localPosition)
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) {
+                      final v = _last = _valueAt(d.localPosition, width);
+                      if (v != widget.value) widget.onChanged?.call(v);
+                    }
+                  : null,
+              onHorizontalDragEnd: enabled ? (_) => end() : null,
+              onTapDown: enabled ? (d) => start(d.localPosition) : null,
+              onTapUp: enabled ? (_) => end() : null,
+              onTapCancel: enabled ? end : null,
+              child: MouseRegion(
+                cursor: enabled
+                    ? (_dragging
+                          ? SystemMouseCursors.grabbing
+                          : SystemMouseCursors.click)
+                    : SystemMouseCursors.basic,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    PositionedDirectional(
+                      start: _ball / 2 - g / 2,
+                      end: _ball / 2 - g / 2,
+                      top: (_slot(context) - g) / 2,
+                      child: _Groove(
+                        start: 0,
+                        end: (fraction * usable + g) / (usable + g),
+                        fill: fill,
+                        enabled: enabled,
+                        height: g,
+                        layered: layered,
+                      ),
                     ),
-                  ),
-                  PositionedDirectional(
-                    start: fraction * usable,
-                    top: (_slot(context) - _ball) / 2,
-                    child: RawValueHandle(
-                      value: widget.value,
-                      min: widget.min,
-                      max: widget.max,
-                      divisions: widget.divisions,
-                      onChanged: enabled
-                          ? (v) => widget.onChanged!(_snap(v))
-                          : null,
-                      onChangeStart: widget.onChangeStart,
-                      onChangeEnd: widget.onChangeEnd,
-                      dragging: _dragging,
-                      semanticLabel: widget.semanticLabel,
-                      semanticFormatterCallback:
-                          widget.semanticFormatterCallback,
-                      focusNode: widget.focusNode,
-                      autofocus: widget.autofocus,
-                      minimumSize: const Size(_ball, _ball),
-                      builder: (context, states) => SizedBox.square(
-                        dimension: _ball,
-                        child: AnimatedClaySurface(
-                          decoration: _ballFace(
-                            c,
-                            states,
-                            dragging: _dragging,
-                            fill: fill,
-                            ball: layered.foregroundColor,
+                    PositionedDirectional(
+                      start: fraction * usable,
+                      top: (_slot(context) - _ball) / 2,
+                      child: RawValueHandle(
+                        value: widget.value,
+                        min: widget.min,
+                        max: widget.max,
+                        divisions: widget.divisions,
+                        onChanged: enabled
+                            ? (v) => widget.onChanged!(_snap(v))
+                            : null,
+                        onChangeStart: widget.onChangeStart,
+                        onChangeEnd: widget.onChangeEnd,
+                        dragging: _dragging,
+                        semanticLabel: widget.semanticLabel,
+                        semanticFormatterCallback:
+                            widget.semanticFormatterCallback,
+                        focusNode: widget.focusNode,
+                        autofocus: widget.autofocus,
+                        minimumSize: const Size(_ball, _ball),
+                        builder: (context, states) => SizedBox.square(
+                          dimension: _ball,
+                          child: AnimatedClaySurface(
+                            decoration: _ballFace(
+                              c,
+                              states,
+                              dragging: _dragging,
+                              fill: fill,
+                              ball: layered.foregroundColor,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

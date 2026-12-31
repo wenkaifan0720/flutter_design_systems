@@ -11,12 +11,14 @@ import 'anchored_overlay.dart';
 import 'combobox.dart' show RawOptionBuilder;
 import 'form_field.dart' show RawFormField;
 import 'internal/key_owner.dart';
+import 'internal/page_of_rows.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
 import 'menu_row.dart';
 import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 import 'pressable.dart' show RawButton;
+import 'select_keys.dart';
 import 'type_to_find.dart' show RawTypedLetters;
 
 /// What [RawSelect.fieldBuilder] gets to draw the field.
@@ -101,8 +103,8 @@ class RawSelectMenu<T extends Object> {
   /// [RawSelect.optionBuilder], with `spacing` between them and `padding` round
   /// them.
   ///
-  /// The keyboard works in it: the arrow keys, Home and End, typed letters,
-  /// Enter and Space.
+  /// The keyboard works in it: the arrow keys, Page Up and Page Down, Home and
+  /// End, typed letters, Enter and Space.
   final Widget Function(
     BuildContext context, {
     EdgeInsetsGeometry padding,
@@ -289,6 +291,9 @@ final class RawSelectRoute<T extends Object> extends RawSelectPresentation<T> {
 /// option's states are [WidgetState.selected] for the value,
 /// [WidgetState.disabled], and [WidgetState.focused] or [WidgetState.hovered]
 /// for the highlighted one. [presentation] says where the list opens.
+///
+/// Down, Up, Alt with Down and a letter open a closed select ([RawSelectKeys]).
+/// In the open list Alt with Up takes the highlighted option.
 ///
 /// In a form, wrap it in a [RawFormField] and give both the same [focusNode].
 ///
@@ -530,30 +535,16 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
         ),
   );
 
-  // The look's field; with [arrowsOpen], Down and Up on it open the list.
+  // The look's field, with the keys that open the list.
   Widget _field(
     BuildContext context, {
     required bool isOpen,
     required VoidCallback? toggle,
-    bool arrowsOpen = false,
   }) {
     final value = widget.value;
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onKeyEvent: (node, event) {
-        if (!arrowsOpen || toggle == null || isOpen || event is! KeyDownEvent) {
-          return KeyEventResult.ignored;
-        }
-        final key = event.logicalKey;
-        if (key != LogicalKeyboardKey.arrowDown &&
-            key != LogicalKeyboardKey.arrowUp) {
-          return KeyEventResult.ignored;
-        }
-        toggle();
-        return KeyEventResult.handled;
-      },
+    return RawSelectKeys(
+      isOpen: isOpen,
+      onOpen: toggle,
       child: widget.fieldBuilder(
         context,
         RawSelectField<T>(
@@ -580,7 +571,6 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     onOpenChangeRequested: widget.onOpenChangeRequested,
     anchorBuilder: (context, anchor) => _field(
       context,
-      arrowsOpen: true,
       isOpen: anchor.isOpen,
       toggle: !_enabled
           ? null
@@ -906,6 +896,20 @@ class _RawSelectListState<T extends Object> extends State<_RawSelectList<T>> {
       to = at < 0 ? _start(1) : _next(at, 1);
     } else if (key == LogicalKeyboardKey.arrowUp) {
       to = at < 0 ? _start(-1) : _next(at, -1);
+    } else if (key == LogicalKeyboardKey.pageDown ||
+        key == LogicalKeyboardKey.pageUp) {
+      final by = key == LogicalKeyboardKey.pageDown ? 1 : -1;
+      final page = pageOfRows([
+        for (final node in _nodes) node.context?.findRenderObject(),
+      ]);
+      to = at < 0
+          ? _start(by)
+          : rowAPageOn(
+              at,
+              by * page,
+              count: n,
+              isEnabled: (i) => widget.isEnabled(options[i]),
+            );
     } else if (key == LogicalKeyboardKey.home) {
       to = _next(-1, 1);
     } else if (key == LogicalKeyboardKey.end) {

@@ -93,10 +93,7 @@ class CyberdeckScatter extends StatelessWidget {
     final direction = Directionality.of(context);
     final scaler = MediaQuery.textScalerOf(context);
     final labels = cyberdeckChartLabels(theme);
-    final palette = [
-      for (var i = 0; i < series.length; i++)
-        cyberdeckSeriesInks(c)[i % cyberdeckSeriesInks(c).length],
-    ];
+    final palette = cyberdeckSeriesInks(c, series.length);
     String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
     String writtenY(double v) =>
         valueFormat?.format(v, l) ?? formatY?.call(v) ?? l.formatDecimal(v);

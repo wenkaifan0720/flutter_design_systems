@@ -263,6 +263,8 @@ class ApplianceSlider extends StatefulWidget {
 
 class _ApplianceSliderState extends State<ApplianceSlider> {
   bool _dragging = false;
+  // The last value of the drag, which can end before the app has shown it.
+  late double _last = widget.value;
   bool _hovered = false;
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
@@ -312,108 +314,118 @@ class _ApplianceSliderState extends State<ApplianceSlider> {
       builder: (context, box) {
         final width = box.maxWidth.isFinite ? box.maxWidth : 240.0;
         void drag(double dx) =>
-            widget.onChanged?.call(_at(dx, width, rtl, reach));
+            widget.onChanged?.call(_last = _at(dx, width, rtl, reach));
         return MouseRegion(
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           cursor: _cursor(thumb: false),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            // The cap's handle is the slider to a screen reader (its steps
-            // up and down); the slot's drag would add a second.
-            excludeFromSemantics: true,
-            dragStartBehavior: DragStartBehavior.down,
-            onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
-            onHorizontalDragStart: enabled
-                ? (d) {
-                    setState(() => _dragging = true);
-                    widget.onChangeStart?.call(widget.value);
-                    drag(d.localPosition.dx);
-                  }
+          child: RawDragEscape<double>(
+            value: widget.value,
+            onEscape: enabled
+                ? (before) => widget.onChanged!(_last = before)
                 : null,
-            onHorizontalDragUpdate: enabled
-                ? (d) => drag(d.localPosition.dx)
-                : null,
-            onHorizontalDragEnd: enabled
-                ? (_) {
-                    setState(() => _dragging = false);
-                    widget.onChangeEnd?.call(widget.value);
-                  }
-                : null,
-            child: SizedBox(
-              width: width,
-              height: theme.controlHeight,
-              child: ApplianceSpringValue(
-                value: fraction,
-                spring: _dragging
-                    ? applianceSpringOf(ApplianceTheme.of(context).motion.press)
-                    : applianceSpringOf(ApplianceTheme.of(context).motion.snap),
-                builder: (context, f, _) {
-                  final x = reach / 2 + (rtl ? 1 - f : f) * (width - reach);
-                  return Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Positioned(
-                        left: reach / 2,
-                        right: reach / 2,
-                        top: 0,
-                        bottom: 0,
-                        child: CustomPaint(
-                          painter: _SlotPainter(
-                            colors: c,
-                            start: 0,
-                            end: f,
-                            enabled: enabled,
-                            rtl: rtl,
-                            ticks:
-                                widget.divisions != null &&
-                                    widget.divisions! <= 20
-                                ? widget.divisions!
-                                : 0,
-                          ),
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              // The cap's handle is the slider to a screen reader (its steps
+              // up and down); the slot's drag would add a second.
+              excludeFromSemantics: true,
+              dragStartBehavior: DragStartBehavior.down,
+              onTapDown: enabled ? (d) => drag(d.localPosition.dx) : null,
+              onHorizontalDragStart: enabled
+                  ? (d) {
+                      setState(() => _dragging = true);
+                      widget.onChangeStart?.call(widget.value);
+                      drag(d.localPosition.dx);
+                    }
+                  : null,
+              onHorizontalDragUpdate: enabled
+                  ? (d) => drag(d.localPosition.dx)
+                  : null,
+              onHorizontalDragEnd: enabled
+                  ? (_) {
+                      setState(() => _dragging = false);
+                      widget.onChangeEnd?.call(_last);
+                    }
+                  : null,
+              child: SizedBox(
+                width: width,
+                height: theme.controlHeight,
+                child: ApplianceSpringValue(
+                  value: fraction,
+                  spring: _dragging
+                      ? applianceSpringOf(
+                          ApplianceTheme.of(context).motion.press,
+                        )
+                      : applianceSpringOf(
+                          ApplianceTheme.of(context).motion.snap,
                         ),
-                      ),
-                      Positioned(
-                        left: x - reach / 2,
-                        top: 0,
-                        width: reach,
-                        height: theme.controlHeight,
-                        child: RawValueHandle(
-                          value: widget.value
-                              .clamp(widget.min, widget.max)
-                              .toDouble(),
-                          onChanged: widget.onChanged == null
-                              ? null
-                              : (v) => widget.onChanged!(_snap(v)),
-                          min: widget.min,
-                          max: widget.max,
-                          divisions: widget.divisions,
-                          step: widget.divisions == null ? span / 100 : null,
-                          dragging: _dragging,
-                          mouseCursor: _cursor(thumb: true),
-                          semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback:
-                              widget.semanticFormatterCallback ??
-                              _plain(context),
-                          focusNode: widget.focusNode,
-                          autofocus: widget.autofocus,
-                          minimumSize: Size(reach, theme.controlHeight),
-                          builder: (context, states) => Center(
-                            child: _Cap(
-                              enabled: !states.contains(WidgetState.disabled),
-                              focused: states.contains(WidgetState.focused),
-                              hovered: _hovered,
-                              held:
-                                  _dragging ||
-                                  states.contains(WidgetState.pressed),
-                              style: widget.style,
+                  builder: (context, f, _) {
+                    final x = reach / 2 + (rtl ? 1 - f : f) * (width - reach);
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Positioned(
+                          left: reach / 2,
+                          right: reach / 2,
+                          top: 0,
+                          bottom: 0,
+                          child: CustomPaint(
+                            painter: _SlotPainter(
+                              colors: c,
+                              start: 0,
+                              end: f,
+                              enabled: enabled,
+                              rtl: rtl,
+                              ticks:
+                                  widget.divisions != null &&
+                                      widget.divisions! <= 20
+                                  ? widget.divisions!
+                                  : 0,
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        Positioned(
+                          left: x - reach / 2,
+                          top: 0,
+                          width: reach,
+                          height: theme.controlHeight,
+                          child: RawValueHandle(
+                            value: widget.value
+                                .clamp(widget.min, widget.max)
+                                .toDouble(),
+                            onChanged: widget.onChanged == null
+                                ? null
+                                : (v) => widget.onChanged!(_snap(v)),
+                            min: widget.min,
+                            max: widget.max,
+                            divisions: widget.divisions,
+                            step: widget.divisions == null ? span / 100 : null,
+                            dragging: _dragging,
+                            mouseCursor: _cursor(thumb: true),
+                            semanticLabel: widget.semanticLabel,
+                            semanticFormatterCallback:
+                                widget.semanticFormatterCallback ??
+                                _plain(context),
+                            focusNode: widget.focusNode,
+                            autofocus: widget.autofocus,
+                            minimumSize: Size(reach, theme.controlHeight),
+                            builder: (context, states) => Center(
+                              child: _Cap(
+                                enabled: !states.contains(WidgetState.disabled),
+                                focused: states.contains(WidgetState.focused),
+                                hovered: _hovered,
+                                held:
+                                    _dragging ||
+                                    states.contains(WidgetState.pressed),
+                                style: widget.style,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

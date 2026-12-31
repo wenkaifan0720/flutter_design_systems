@@ -286,36 +286,39 @@ class _BrutalSearchFieldState extends State<BrutalSearchField> {
   }
 
   @override
-  Widget build(BuildContext context) => BrutalTextField(
-    controller: _controller,
-    focusNode: widget.focusNode,
-    labelText: widget.labelText,
-    hintText:
-        widget.hintText ?? RawWidgetsLocalizations.of(context).searchFieldLabel,
-    semanticLabel:
-        widget.semanticLabel ??
-        widget.labelText ??
-        widget.hintText ??
-        RawWidgetsLocalizations.of(context).searchFieldLabel,
-    prefixIcon: brutalGlyph(context, RawGlyph.search),
-    textInputAction: TextInputAction.search,
-    autofocus: widget.autofocus,
-    enabled: widget.enabled,
-    onChanged: widget.onChanged,
-    onSubmitted: widget.onSubmitted,
-    onEditingComplete: widget.onEditingComplete,
-    decorate: widget.decorate,
-    style: widget.style,
-    suffix: _controller.text.isEmpty
-        ? null
-        : BrutalFieldButton(
-            icon: brutalGlyph(context, RawGlyph.close),
-            semanticLabel:
-                widget.clearLabel ??
-                RawWidgetsLocalizations.of(context).clearButtonTooltip,
-            onPressed: widget.enabled ? _clear : null,
-            style: widget.style,
-          ),
+  Widget build(BuildContext context) => RawEscapeClears(
+    child: BrutalTextField(
+      controller: _controller,
+      focusNode: widget.focusNode,
+      labelText: widget.labelText,
+      hintText:
+          widget.hintText ??
+          RawWidgetsLocalizations.of(context).searchFieldLabel,
+      semanticLabel:
+          widget.semanticLabel ??
+          widget.labelText ??
+          widget.hintText ??
+          RawWidgetsLocalizations.of(context).searchFieldLabel,
+      prefixIcon: brutalGlyph(context, RawGlyph.search),
+      textInputAction: TextInputAction.search,
+      autofocus: widget.autofocus,
+      enabled: widget.enabled,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      decorate: widget.decorate,
+      style: widget.style,
+      suffix: _controller.text.isEmpty
+          ? null
+          : BrutalFieldButton(
+              icon: brutalGlyph(context, RawGlyph.close),
+              semanticLabel:
+                  widget.clearLabel ??
+                  RawWidgetsLocalizations.of(context).clearButtonTooltip,
+              onPressed: widget.enabled ? _clear : null,
+              style: widget.style,
+            ),
+    ),
   );
 }
 

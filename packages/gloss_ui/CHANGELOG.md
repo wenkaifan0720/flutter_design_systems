@@ -10,6 +10,12 @@
 - All texts of Gloss are now in the 30 languages of ui_core, such as "Choose files". Some of them were in English in
   every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself still come
   first. It needs ui_core 3.24.0.
+- Escape in a `GlossSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `GlossSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `GlossSlider` or `GlossRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -19,6 +25,11 @@
   that were scrolled away.
 - The menu of a `GlossSplitButton` opens and closes with the movement of a `GlossMenu`. It opened at once, and stood
   there for a quarter of a second when you closed it.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
+- In a browser a screen reader hears a progress bar as one, with the value. It was plain text there. On a phone nothing
+  changes.
 
 ## 5.9.0
 

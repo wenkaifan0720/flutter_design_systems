@@ -287,6 +287,7 @@ class LiftedBox
     required this.shape,
     required this.came,
     this.stayed = false,
+    this.gone = false,
     required this.held,
     this.preview,
   });
@@ -314,6 +315,9 @@ class LiftedBox
 
   /// Whether what was held stayed in the page, and [held] is empty.
   final bool stayed;
+
+  /// Whether a finger has carried it off: nothing of it is seen here then.
+  final bool gone;
 
   /// What the finger held.
   final Widget held;
@@ -476,7 +480,7 @@ class RenderLiftedBox extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) {
     final box = seen.shift(offset);
-    if (box.width <= 0 || box.height <= 0) return;
+    if (_of.gone || box.width <= 0 || box.height <= 0) return;
     if (_late == null) {
       _late = _preview != null && _waits;
       if (_late!) _watch();

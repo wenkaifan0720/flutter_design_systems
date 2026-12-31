@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kSecondaryButton;
 import 'package:flutter/semantics.dart'
     show SemanticsAction, SemanticsValidationResult;
@@ -414,6 +415,80 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('paste')), findsNothing);
   });
+
+  testWidgets(
+    'the Menu key offers Paste, which Enter chooses and Escape '
+    'closes',
+    (tester) async {
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async => switch (call.method) {
+          'Clipboard.hasStrings' => {'value': true},
+          'Clipboard.getData' => {'text': '482913'},
+          _ => null,
+        },
+      );
+      final code = RawOtpController(length: 6);
+      addTearDown(code.dispose);
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        harness(
+          RawOtpField(
+            controller: code,
+            focusNode: focus,
+            autofocus: true,
+            contextMenuBuilder: (context, anchors, items) => Positioned(
+              left: anchors.primaryAnchor.dx,
+              top: anchors.primaryAnchor.dy,
+              child: RawButton(
+                onPressed: items.single.onPressed,
+                builder: (context, states, _) => Text(
+                  states.contains(WidgetState.focused) ? 'Paste *' : 'Paste',
+                ),
+              ),
+            ),
+            slotBuilder: (context, slot) =>
+                SizedBox(width: 40, height: 40, child: Text(slot.character)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> press(LogicalKeyboardKey key) async {
+        await tester.sendKeyEvent(key);
+        await tester.pumpAndSettle();
+      }
+
+      await press(LogicalKeyboardKey.contextMenu);
+      final paste = find.textContaining('Paste');
+      if (defaultTargetPlatform == TargetPlatform.macOS) {
+        expect(paste, findsNothing);
+        return;
+      }
+      expect(find.text('Paste *'), findsOneWidget);
+      // Under the first box, where the code begins.
+      final field = tester.getRect(find.byType(RawOtpField));
+      final menu = tester.getTopLeft(paste);
+      expect(menu.dx, closeTo(field.left + field.width / 12, 1));
+      expect(menu.dy, closeTo(field.bottom, 1));
+      await press(LogicalKeyboardKey.escape);
+      expect(paste, findsNothing);
+      expect((focus.hasFocus, code.value), (true, ''));
+
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await press(LogicalKeyboardKey.f10);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(find.text('Paste *'), findsOneWidget);
+      await press(LogicalKeyboardKey.enter);
+      expect(paste, findsNothing);
+      expect((focus.hasFocus, code.value), (true, '482913'));
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+      TargetPlatform.macOS,
+    }),
+  );
 
   testWidgets('every box hears a mouse over the field, enabled or not', (
     tester,

@@ -355,7 +355,7 @@ Color _stepColor(GlossColors c, double value, double lo, double hi) {
   final pale = Color.lerp(c.well, c.jade, 0.14)!;
   if (lo < 0 && hi > 0) {
     return value < 0
-        ? Color.lerp(pale, glossGels(c)[1], value / lo)!
+        ? Color.lerp(pale, glossGelAt(c, null, 1), value / lo)!
         : Color.lerp(pale, c.jade, value / hi)!;
   }
   final f = hi <= lo ? 1.0 : ((value - lo) / (hi - lo)).clamp(0.0, 1.0);

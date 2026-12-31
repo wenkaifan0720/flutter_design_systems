@@ -96,39 +96,45 @@ class _Entry extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final shape = minimalKitRowShape(t);
-    return MinimalPressable(
+    return RawTextSelectionMenuControl(
       onPressed: item.onPressed,
-      enabled: item.onPressed != null,
-      shape: shape,
-      builder: (context, states) {
-        if (!bar) {
-          return MinimalKitRow(
-            states: states,
-            ring: true,
-            label: Text(item.label),
-          );
-        }
-        final off = MinimalKitStates(states).off;
-        final active =
-            !off &&
-            (states.contains(WidgetState.focused) ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed));
-        return Container(
-          constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
-          padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
-          decoration: minimalFrame(shape, fill: active ? t.muted : null),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              item.label,
-              maxLines: 1,
-              style: t.bodySmall.medium.c(off ? t.textTertiary : t.foreground),
+      builder: (context, highlighted) => MinimalPressable(
+        onPressed: item.onPressed,
+        enabled: item.onPressed != null,
+        shape: shape,
+        builder: (context, states) {
+          if (highlighted) states = {...states, WidgetState.focused};
+          if (!bar) {
+            return MinimalKitRow(
+              states: states,
+              ring: true,
+              label: Text(item.label),
+            );
+          }
+          final off = MinimalKitStates(states).off;
+          final active =
+              !off &&
+              (states.contains(WidgetState.focused) ||
+                  states.contains(WidgetState.hovered) ||
+                  states.contains(WidgetState.pressed));
+          return Container(
+            constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
+            padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
+            decoration: minimalFrame(shape, fill: active ? t.muted : null),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                item.label,
+                maxLines: 1,
+                style: t.bodySmall.medium.c(
+                  off ? t.textTertiary : t.foreground,
+                ),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }
@@ -146,31 +152,35 @@ class _PageControl extends StatelessWidget {
     final t = context.minimalTheme;
     final shape = minimalKitRowShape(t);
     final words = RawWidgetsLocalizations.of(context);
-    return MinimalPressable(
+    final label = forward ? words.nextPageTooltip : words.previousPageTooltip;
+    return RawTextSelectionMenuControl(
       onPressed: onPressed,
-      shape: shape,
-      semanticLabel: forward
-          ? words.nextPageTooltip
-          : words.previousPageTooltip,
-      builder: (context, states) {
-        final active =
-            states.contains(WidgetState.focused) ||
-            states.contains(WidgetState.hovered) ||
-            states.contains(WidgetState.pressed);
-        return Container(
-          constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
-          padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
-          decoration: minimalFrame(shape, fill: active ? t.muted : null),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: DefaultTextStyle(
-              style: t.bodySmall.medium.c(t.foreground),
-              child: _PageChevron(forward: forward),
+      semanticLabel: label,
+      builder: (context, highlighted) => MinimalPressable(
+        onPressed: onPressed,
+        shape: shape,
+        semanticLabel: label,
+        builder: (context, states) {
+          final active =
+              highlighted ||
+              states.contains(WidgetState.focused) ||
+              states.contains(WidgetState.hovered) ||
+              states.contains(WidgetState.pressed);
+          return Container(
+            constraints: const BoxConstraints(minHeight: 32, minWidth: 32),
+            padding: const EdgeInsets.symmetric(horizontal: MinimalSpacing.s12),
+            decoration: minimalFrame(shape, fill: active ? t.muted : null),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: DefaultTextStyle(
+                style: t.bodySmall.medium.c(t.foreground),
+                child: _PageChevron(forward: forward),
+              ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

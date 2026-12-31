@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show PointMode;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../material/arc_glow.dart';
 import '../material/metal.dart';
@@ -105,13 +106,20 @@ Color _toned(Color c, Color ground, double ratio) {
 
 // Neighbouring series stand a step apart in depth, not only in hue: without
 // colour they are still two.
-Color _series(Metal m, int i, Color ground) => _toned(
-  streamlineSeriesColor(m.colors, i),
-  ground,
-  (m.night
+Color _series(Metal m, int i, Color ground) {
+  final depths = m.night
       ? const [5.0, 10.0, 3.4, 7.0, 12.0]
-      : const [5.4, 3.1, 7.6, 4.1, 6.4])[i % 5],
-);
+      : const [5.4, 3.1, 7.6, 4.1, 6.4];
+  return RawPalette.seriesColor(
+    [
+      for (final (k, depth) in depths.indexed)
+        _toned(streamlineSeriesColor(m.colors, k), ground, depth),
+    ],
+    i,
+    on: [ground],
+    ratio: 3,
+  );
+}
 
 /// The colour of series [i] on a chart's surface, or on [ground].
 Color seriesInk(Metal m, int i, {Color? ground}) =>

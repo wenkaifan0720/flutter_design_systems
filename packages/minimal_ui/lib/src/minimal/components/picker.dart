@@ -9,7 +9,6 @@ import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../helpers/cap_label.dart';
 import '../helpers/field.dart';
-import '../helpers/menu_keys.dart';
 import '../helpers/styled.dart';
 import '../helpers/trailing_glyph.dart';
 import '../localizations.dart';
@@ -183,7 +182,16 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
 
   bool get _enabled => widget.onChanged != null && widget.options.isNotEmpty;
 
+  bool _isOpen = false;
+
   Future<void> _open() async {
+    if (_isOpen) return;
+    setState(() => _isOpen = true);
+    await _choose();
+    if (mounted) setState(() => _isOpen = false);
+  }
+
+  Future<void> _choose() async {
     final onChanged = widget.onChanged;
     if (onChanged == null || widget.options.isEmpty) return;
     if (widget.presentation == MinimalSelectPresentation.menu) {
@@ -291,11 +299,9 @@ class _MinimalSelectState<T> extends State<MinimalSelect<T>> {
     // Painted over the row's foot: the label and value are centred on the
     // whole row, the rule's pixel with it. Outside the press, so a disabled
     // row dims its words and keeps its rule as strong as its neighbours'.
-    // A menu button: Down opens the menu too.
-    return minimalOpensOnDown(
-      open: _enabled && widget.presentation == MinimalSelectPresentation.menu
-          ? _open
-          : null,
+    return RawSelectKeys(
+      isOpen: _isOpen,
+      onOpen: _enabled ? _open : null,
       child: Container(
         foregroundDecoration: BoxDecoration(
           border: Border(

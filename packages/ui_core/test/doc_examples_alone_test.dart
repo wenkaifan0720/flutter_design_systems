@@ -96,6 +96,7 @@ void main() {
         if (f is File && f.path.endsWith('.dart')) f,
     ]..sort((a, b) => a.path.compareTo(b.path));
     final imports = [
+      "import 'package:flutter/semantics.dart';",
       "import 'package:flutter/services.dart';",
       "import 'package:flutter/widgets.dart';",
       // Material, as an app on Flutter 3.50 has it.

@@ -193,136 +193,134 @@ class _ApplianceSelectState<T> extends State<ApplianceSelect<T>> {
       final open = anchor?.isOpen ?? false;
       return Listener(
         onPointerDown: (_) => _byPointer = true,
-        child: RawButton(
-          onPressed: anchor == null
-              ? null
-              : () {
-                  final node = _focus;
-                  if (anchor.isOpen || node.hasPrimaryFocus) {
-                    anchor.toggle();
-                    return;
-                  }
-                  // A press focuses the key first, as a click does a native
-                  // select, and opens the list once the focus has landed: the
-                  // list gives the keyboard back here when it closes.
-                  node.requestFocus();
-                  scheduleMicrotask(anchor.open);
-                },
-          onKeyEvent: anchor == null
-              ? null
-              : (node, event) {
-                  if (event is KeyDownEvent) _byPointer = false;
-                  final arrow =
-                      event.logicalKey == LogicalKeyboardKey.arrowDown ||
-                      event.logicalKey == LogicalKeyboardKey.arrowUp;
-                  if (event is! KeyDownEvent || !arrow || anchor.isOpen) {
-                    return KeyEventResult.ignored;
-                  }
-                  anchor.open();
-                  return KeyEventResult.handled;
-                },
-          focusNode: _focus,
-          expanded: anchor?.isOpen,
-          // In error, the key says it is invalid.
-          isError: wrong,
-          // The field names the key (its label, or the semantic label).
-          semanticValue: applianceTextOf(chosen?.label),
-          excludeSemantics: true,
-          builder: (context, states, _) {
-            final layered = RawStyleOf(
-              [style, theme.selectStyle],
-              {...states, if (wrong) WidgetState.error},
-            );
-            final disabled = !enabled;
-            final down = states.contains(WidgetState.pressed) || open;
-            final base = disabled
-                ? ApplianceSurfaceDecoration.key(
-                    c,
-                    radius: theme.radiusKey,
-                  ).asDisabled(c)
-                : down
-                ? ApplianceSurfaceDecoration.keyDown(c, radius: theme.radiusKey)
-                : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
-            final ink = disabled ? c.textDisabled : c.text;
-            final f = layered.on(
-              base.copyWith(
-                foreground: ink,
-                focus: states.contains(WidgetState.focused) && !open
-                    ? c.focus
-                    : c.focus.withValues(alpha: 0),
-              ),
-              colors: c,
-            );
-            // A style's fixedSize and maximumSize hold the key too.
-            final box = layered.sizeOf(Size(0, height));
-            return applianceTapTarget(
-              context,
-              layered,
-              child: SizedBox(
-                width: (layered.fixedSize?.width.isFinite ?? false)
-                    ? box.width
-                    : null,
-                height: box.height,
-                child: AnimatedApplianceSurface(
-                  decoration: f,
-                  child: Padding(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        // Its words start where a text field's do.
-                        const EdgeInsets.symmetric(
-                          horizontal: ApplianceSpacing.medium,
-                        ),
-                    child: Row(
-                      children: [
-                        if (chosen?.leading case final glyph?) ...[
-                          IconTheme.merge(
-                            data: IconThemeData(
-                              size: layered.iconSize ?? 18,
-                              color: f.foreground,
+        child: RawSelectKeys(
+          isOpen: open,
+          onOpen: anchor?.open,
+          child: RawButton(
+            onPressed: anchor == null
+                ? null
+                : () {
+                    final node = _focus;
+                    if (anchor.isOpen || node.hasPrimaryFocus) {
+                      anchor.toggle();
+                      return;
+                    }
+                    // A press focuses the key first, as a click does a native
+                    // select, and opens the list once the focus has landed: the
+                    // list gives the keyboard back here when it closes.
+                    node.requestFocus();
+                    scheduleMicrotask(anchor.open);
+                  },
+            onKeyEvent: (node, event) {
+              if (event is KeyDownEvent) _byPointer = false;
+              return KeyEventResult.ignored;
+            },
+            focusNode: _focus,
+            expanded: anchor?.isOpen,
+            // In error, the key says it is invalid.
+            isError: wrong,
+            // The field names the key (its label, or the semantic label).
+            semanticValue: applianceTextOf(chosen?.label),
+            excludeSemantics: true,
+            builder: (context, states, _) {
+              final layered = RawStyleOf(
+                [style, theme.selectStyle],
+                {...states, if (wrong) WidgetState.error},
+              );
+              final disabled = !enabled;
+              final down = states.contains(WidgetState.pressed) || open;
+              final base = disabled
+                  ? ApplianceSurfaceDecoration.key(
+                      c,
+                      radius: theme.radiusKey,
+                    ).asDisabled(c)
+                  : down
+                  ? ApplianceSurfaceDecoration.keyDown(
+                      c,
+                      radius: theme.radiusKey,
+                    )
+                  : ApplianceSurfaceDecoration.key(c, radius: theme.radiusKey);
+              final ink = disabled ? c.textDisabled : c.text;
+              final f = layered.on(
+                base.copyWith(
+                  foreground: ink,
+                  focus: states.contains(WidgetState.focused) && !open
+                      ? c.focus
+                      : c.focus.withValues(alpha: 0),
+                ),
+                colors: c,
+              );
+              // A style's fixedSize and maximumSize hold the key too.
+              final box = layered.sizeOf(Size(0, height));
+              return applianceTapTarget(
+                context,
+                layered,
+                child: SizedBox(
+                  width: (layered.fixedSize?.width.isFinite ?? false)
+                      ? box.width
+                      : null,
+                  height: box.height,
+                  child: AnimatedApplianceSurface(
+                    decoration: f,
+                    child: Padding(
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          // Its words start where a text field's do.
+                          const EdgeInsets.symmetric(
+                            horizontal: ApplianceSpacing.medium,
+                          ),
+                      child: Row(
+                        children: [
+                          if (chosen?.leading case final glyph?) ...[
+                            IconTheme.merge(
+                              data: IconThemeData(
+                                size: layered.iconSize ?? 18,
+                                color: f.foreground,
+                              ),
+                              child: glyph,
                             ),
-                            child: glyph,
+                            const SizedBox(width: ApplianceSpacing.small),
+                          ],
+                          Expanded(
+                            child: applianceSlot(
+                              chosen?.label ?? hint ?? Text(hintText ?? ''),
+                              layered.text(
+                                theme.textTheme.body.copyWith(
+                                  color: disabled
+                                      ? c.textDisabled
+                                      : chosen == null
+                                      ? c.textMuted
+                                      : f.foreground,
+                                ),
+                              ),
+                              (words, style) => RawCapCenter(
+                                capHeightFactor: theme.capHeightFactor,
+                                child: Text(
+                                  words,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: style,
+                                ),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                           const SizedBox(width: ApplianceSpacing.small),
-                        ],
-                        Expanded(
-                          child: applianceSlot(
-                            chosen?.label ?? hint ?? Text(hintText ?? ''),
-                            layered.text(
-                              theme.textTheme.body.copyWith(
-                                color: disabled
-                                    ? c.textDisabled
-                                    : chosen == null
-                                    ? c.textMuted
-                                    : f.foreground,
-                              ),
-                            ),
-                            (words, style) => RawCapCenter(
-                              capHeightFactor: theme.capHeightFactor,
-                              child: Text(
-                                words,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: style,
-                              ),
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                          applianceGlyph(
+                            context,
+                            RawGlyph.dropdown,
+                            size: 16,
+                            color: disabled ? c.textDisabled : c.textMuted,
                           ),
-                        ),
-                        const SizedBox(width: ApplianceSpacing.small),
-                        applianceGlyph(
-                          context,
-                          RawGlyph.dropdown,
-                          size: 16,
-                          color: disabled ? c.textDisabled : c.textMuted,
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       );
     }

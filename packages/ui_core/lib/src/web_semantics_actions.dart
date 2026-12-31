@@ -94,3 +94,10 @@ class RawWebSemanticsActions extends StatelessWidget {
       );
   }
 }
+
+/// Makes widgets such as a `RawProgressSemantics` tell a screen reader what they
+/// do in a browser (true) or outside one (false) in a test; null uses the real
+/// platform.
+///
+/// {@category Accessibility}
+bool? debugRawWebSemanticsOverride;

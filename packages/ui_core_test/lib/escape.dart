@@ -1,4 +1,5 @@
-/// Tests for Escape in what a design system's buttons ([testEscapeCloses]) and fields ([testFieldOpensAgain]) open.
+/// Tests for Escape in what a design system's buttons ([testEscapeCloses]) and fields ([testFieldOpensAgain]) open, and in
+/// its search field ([testEscapeClearsSearch]).
 ///
 /// ```dart
 /// testEscapeCloses(
@@ -24,9 +25,14 @@
 ///     ),
 ///   },
 /// );
+/// testEscapeClearsSearch(
+///   app: (home) => PlannerApp(home: home),
+///   field: (onChanged) => PlannerSearchField(onChanged: onChanged),
+/// );
 /// ```
 library;
 
+import 'dart:async';
 import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/services.dart';
@@ -165,6 +171,110 @@ void testFieldOpensAgain({
       }, variant: TargetPlatformVariant({platform}));
     }
   }
+}
+
+/// Tests that Escape clears a search field, which keeps the focus and says so to `onChanged`, and that with nothing to
+/// clear it goes on to what is round the field, such as a dialog. A longer press clears the field and no more.
+///
+/// [app] puts a home page in the design system's app. [field] is its search field with this `onChanged`.
+void testEscapeClearsSearch({
+  required Widget Function(Widget home) app,
+  required Widget Function(ValueChanged<String> onChanged) field,
+}) {
+  final computer = TargetPlatformVariant.only(TargetPlatform.windows);
+
+  Future<EditableText> type(WidgetTester tester) async {
+    final entry = find.byType(EditableText);
+    await tester.enterText(entry, 'oak');
+    await restOf(tester);
+    return tester.widget<EditableText>(entry);
+  }
+
+  void expectCleared(EditableText entry, List<String> heard) {
+    expect(
+      entry.controller.text,
+      isEmpty,
+      reason: 'The words are still there.',
+    );
+    expect(heard, ['oak', ''], reason: 'What onChanged heard.');
+    expect(
+      entry.focusNode.hasFocus,
+      isTrue,
+      reason: 'The field lost the focus.',
+    );
+  }
+
+  void show(WidgetTester tester) {
+    tester.view
+      ..physicalSize = _desktop
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets('Escape clears a search field', (tester) async {
+    show(tester);
+    final heard = <String>[];
+    await tester.pumpWidget(
+      app(Align(alignment: Alignment.topCenter, child: field(heard.add))),
+    );
+    await restOf(tester);
+    final entry = await type(tester);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await restOf(tester);
+    expectCleared(entry, heard);
+    await tester.pumpWidget(const SizedBox());
+    await restOf(tester);
+  }, variant: computer);
+
+  testWidgets('Escape clears a search field before it closes its dialog', (
+    tester,
+  ) async {
+    show(tester);
+    final heard = <String>[];
+    late NavigatorState navigator;
+    await tester.pumpWidget(
+      app(
+        Builder(
+          builder: (context) {
+            navigator = Navigator.of(context);
+            return const SizedBox.expand();
+          },
+        ),
+      ),
+    );
+    await restOf(tester);
+    unawaited(
+      navigator.push(
+        RawDialogRoute<void>(
+          pageBuilder: (context, _, _) =>
+              Center(child: SizedBox(width: 360, child: field(heard.add))),
+        ),
+      ),
+    );
+    await restOf(tester);
+    final entry = await type(tester);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.escape);
+    for (var i = 0; i < 3; i++) {
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.escape);
+    }
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.escape);
+    await restOf(tester);
+    expect(
+      find.byType(EditableText),
+      findsOneWidget,
+      reason: 'The press that cleared the field closed the dialog, too.',
+    );
+    expectCleared(entry, heard);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await restOf(tester);
+    expect(
+      find.byType(EditableText),
+      findsNothing,
+      reason: 'The dialog is still open after Escape in the empty field.',
+    );
+    await tester.pumpWidget(const SizedBox());
+    await restOf(tester);
+  }, variant: computer);
 }
 
 typedef _Press = Future<TestGesture?> Function(WidgetTester tester, Offset at);

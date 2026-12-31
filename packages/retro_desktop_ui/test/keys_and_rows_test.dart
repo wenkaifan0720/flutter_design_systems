@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/typed_letters.dart';
@@ -41,5 +42,17 @@ void main() {
         onPressed: () {},
       ),
     ),
+  );
+
+  testProgressBars(
+    app: app,
+    bars: {
+      'a bar': (value, label) =>
+          RetroDesktopLinearProgressIndicator(value: value, label: Text(label)),
+      'a ring': (value, label) => RetroDesktopCircularProgressIndicator(
+        value: value,
+        semanticLabel: label,
+      ),
+    },
   );
 }

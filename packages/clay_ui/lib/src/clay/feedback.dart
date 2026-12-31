@@ -70,9 +70,9 @@ class ClayProgressBar extends StatelessWidget {
       RawCorner.full,
       alwaysRound: true,
     );
-    return Semantics(
-      label: semanticLabel,
-      value: RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
       // It spans its parent's width, as a bar does: never shrink-wrapped.
       child: SizedBox(
         height: size.height,
@@ -161,9 +161,9 @@ class ClayProgressRing extends StatelessWidget {
     final fill = color ?? layered.backgroundColor ?? c.accent;
     final v = value.clamp(0.0, 1.0);
     final size = layered.squareOf(this.size);
-    return Semantics(
-      label: semanticLabel,
-      value: RawWidgetsLocalizations.of(context).formatPercent(v),
+    return RawProgressSemantics(
+      semanticLabel: semanticLabel,
+      value: v,
       // A ring stays round where a column would stretch it.
       child: Align(
         alignment: AlignmentDirectional.centerStart,

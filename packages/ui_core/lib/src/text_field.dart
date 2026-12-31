@@ -13,7 +13,10 @@ import 'anchored_overlay.dart' show RawPopoverTapRegion;
 import 'backdrop_blur.dart';
 import 'form_field.dart';
 import 'internal/announce.dart';
+import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
+import 'internal/field_menu_keys.dart';
+import 'internal/key_owner.dart';
 import 'internal/mentions_scope.dart';
 import 'internal/one_line_keys.dart';
 import 'internal/page_scrolls.dart';
@@ -838,6 +841,10 @@ class RawTextField extends StatefulWidget {
   final bool? enableInlinePrediction;
 
   /// Builds the menu for selected text; null shows none.
+  ///
+  /// The Menu key, or Shift with F10, opens it at the caret, except on macOS
+  /// and iOS. The arrow keys then highlight the `RawButton`s in it, and Enter
+  /// presses one. The focus stays in the field.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Whether it can take the focus.
@@ -1636,6 +1643,62 @@ class _RawTextFieldState extends State<RawTextField>
     return KeyEventResult.handled;
   }
 
+  late final FieldMenuKeys _menuKeys = FieldMenuKeys(
+    isEmpty: () => _editableText?.contextMenuButtonItems.isEmpty ?? true,
+    close: () => _editableText?.hideToolbar(false),
+  );
+
+  // The Menu key, or Shift with F10, opens the menu, whose keys come before the
+  // field's own. Apple's systems have no such key.
+  KeyEventResult _onMenuKey(FocusNode node, KeyEvent event) {
+    if (_menuKeys.isOpen) return _menuKeys.onKeyEvent(event);
+    final apple =
+        defaultTargetPlatform == TargetPlatform.macOS ||
+        defaultTargetPlatform == TargetPlatform.iOS;
+    return !apple && opensContextMenu(event) && _openMenu()
+        ? KeyEventResult.handled
+        : KeyEventResult.ignored;
+  }
+
+  // Whether it opened. In a browser that shows its own menu it leaves the key
+  // to it.
+  bool _openMenu() {
+    final editable = _editableText;
+    if (editable == null ||
+        !selectionEnabled ||
+        widget.contextMenuBuilder == null ||
+        !_effectiveController.selection.isValid ||
+        RawBrowserMenu.isShown) {
+      return false;
+    }
+    final render = editable.renderEditable;
+    editable.hideToolbar(false);
+    // On a computer the menu opens where the right click was, so it hears of
+    // one under the caret, or under the selected text.
+    if (!_isTouch(_platform) || render.lastSecondaryTapDownPosition != null) {
+      render.handleSecondaryTapDown(
+        TapDownDetails(globalPosition: _menuPoint(render)),
+      );
+    }
+    editable.toggleToolbar(false);
+    _menuKeys.opened();
+    return true;
+  }
+
+  Offset _menuPoint(RenderEditable render) {
+    final ends = render.getEndpointsForSelection(
+      _effectiveController.selection,
+    );
+    final (first, last) = (ends.first.point, ends.last.point);
+    final point = Offset(first.dy == last.dy ? first.dx : last.dx, last.dy);
+    return render.localToGlobal(
+      Offset(
+        clampDouble(point.dx, 0, render.size.width),
+        clampDouble(point.dy, 0, render.size.height),
+      ),
+    );
+  }
+
   // Says a suggestion once, when the typing has rested on it.
   void _sayWhenResting() {
     _sayLater?.cancel();
@@ -1847,6 +1910,7 @@ class _RawTextFieldState extends State<RawTextField>
   void dispose() {
     _sayLater?.cancel();
     _suggesting?.dispose();
+    _menuKeys.dispose();
     _mentions?.host.detach(this);
     _effectiveFocusNode.removeListener(_handleFocusChanged);
     _focusNode?.dispose();
@@ -2020,7 +2084,10 @@ class _RawTextFieldState extends State<RawTextField>
         });
         return const SizedBox.shrink();
       }
-      final menu = builder(context, editableTextState);
+      final menu = FieldMenu(
+        keys: _menuKeys,
+        child: builder(context, editableTextState),
+      );
       final group = RawPopoverTapRegion.groupIdOf(this.context);
       return group == null ? menu : TapRegion(groupId: group, child: menu);
     };
@@ -2132,8 +2199,16 @@ class _RawTextFieldState extends State<RawTextField>
     }
     textSelectionControls ??= RawTextSelectionControls.platform(platform);
 
-    Widget oneLine(Widget editable) =>
-        OneLineKeys(enabled: widget.maxLines == 1, child: editable);
+    Widget oneLine(Widget editable) => OneLineKeys(
+      enabled: widget.maxLines == 1,
+      child: Focus(
+        canRequestFocus: false,
+        skipTraversal: true,
+        includeSemantics: false,
+        onKeyEvent: _onMenuKey,
+        child: editable,
+      ),
+    );
 
     // A mentions list's keys, and those that take a suggestion, come before
     // the field's own.

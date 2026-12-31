@@ -12,6 +12,12 @@
   texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `Fluent2Menu` or a `Fluent2Select` and goes on to the next control, and Shift+Tab goes back to the
   button that opened it. Tab went round in the menu before.
+- Escape in a `Fluent2SearchBox` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `Fluent2Select` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `Fluent2Slider` or `Fluent2RangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -27,6 +33,10 @@
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away.
 - A mouse hits a tag in a `Fluent2MultiSelect` over 24 px of height. It was 20.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
+- A button or a row with a `Fluent2ProgressBar` in it is a button for a screen reader. It was a progress bar.
 
 ## 5.10.0
 

@@ -30,6 +30,9 @@ abstract final class RawBrowserMenu {
   /// Whether the app runs in a browser.
   static bool get inBrowser => onWeb;
 
+  /// Whether a browser shows its own menu.
+  static bool get isShown => onWeb && enabled();
+
   /// Turns the browser's menu off.
   @visibleForTesting
   static Future<void> Function() disable =

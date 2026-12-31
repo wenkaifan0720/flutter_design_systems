@@ -498,7 +498,7 @@ Parts: `RawProgress` (when it shows, and what a screen reader hears), and a bar 
 | Paints | The builder: the track, filled up to `details.fraction` from its start, or the sweep while `details.indeterminate` (still under reduced motion). |
 | Takes taps | Nothing: it is a status, not a control. |
 | Sets the cursor | Nothing. |
-| Carries semantics | `RawProgress`, as Material's progress indicators: a progress bar named by the label with its percentage, or a loading spinner while the value is unknown. It shows nothing until `delay` has passed, so a quick task never flashes a bar, and once shown stays `minimumShow`. |
+| Carries semantics | `RawProgress`, as Material's progress indicators: a progress bar named by the label with its percentage, or a loading spinner while the value is unknown (in a browser a text). It shows nothing until `delay` has passed, so a quick task never flashes a bar, and once shown stays `minimumShow`. |
 
 ```dart
 import 'package:flutter/widgets.dart';

@@ -12,6 +12,12 @@
   texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `ComicMenuAnchor`, a `ComicSelect` or a menu of `showComicMenu` and goes on to the next control,
   and Shift+Tab goes back to the button that opened it. Tab went round in the menu before.
+- Escape in a `ComicSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `ComicSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `ComicSlider` or `ComicRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -37,6 +43,8 @@
   tags. It was 32 x 32.
 - A dialog, a toast, and a sheet in the middle of a wide window, are gone as soon as their movement ends. They stood
   there for up to a sixth of a second longer.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.12.0
 

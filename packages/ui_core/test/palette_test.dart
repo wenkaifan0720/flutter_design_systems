@@ -445,4 +445,71 @@ void main() {
       );
     });
   });
+
+  group('the colours of the series in a chart', () {
+    const page = Color(0xFFFFFFFF), night = Color(0xFF121212);
+    const accent = Color(0xFF2F6BD8), blue = Color(0xFF3A74DC);
+    const green = Color(0xFF1C8A4B), red = Color(0xFFC2372E);
+
+    List<Color> all(List<Color> colors, int count, {Color on = page}) => [
+      for (var i = 0; i < count; i++)
+        RawPalette.seriesColor(colors, i, on: [on], ratio: 3),
+    ];
+    double apart(Color a, Color b) =>
+        (RawHct.fromColor(a).tone - RawHct.fromColor(b).tone).abs();
+
+    test('stay what they are where they differ', () {
+      expect(all(const [accent, green, red], 3), [accent, green, red]);
+    });
+
+    test('one that is like the accent is lighter or darker', () {
+      final colors = all(const [accent, blue, green], 3);
+      expect(colors.first, accent);
+      expect(apart(colors[1], accent), greaterThan(8));
+      expect(
+        RawHct.fromColor(colors[1]).hue,
+        closeTo(RawHct.fromColor(blue).hue, 6),
+      );
+      expect(colors.last, green);
+    });
+
+    test('there are more series than colours', () {
+      final colors = all(const [accent, green, red], 9);
+      expect(colors.toSet(), hasLength(9));
+      expect(apart(colors[3], colors[0]), greaterThan(8));
+    });
+
+    for (final (name, ground) in [('light', page), ('dark', night)]) {
+      test('five of one colour can be seen on a $name page', () {
+        final ink = ground == page ? accent : const Color(0xFF7FA8F0);
+        final colors = all([ink], 5, on: ground);
+        for (final (i, a) in colors.indexed) {
+          expect(
+            RawPalette.contrastRatio(a, ground),
+            greaterThanOrEqualTo(3),
+            reason: 'series $i',
+          );
+          for (final b in colors.skip(i + 1)) {
+            expect(apart(a, b), greaterThan(8));
+          }
+        }
+      });
+    }
+
+    test('a series keeps its colour when others are added', () {
+      expect(
+        all(const [accent, blue, green], 8).take(3),
+        all(const [accent, blue, green], 3),
+      );
+    });
+
+    test('a colour that is hard to see is not harder to see after', () {
+      const pale = Color(0xFFBFD3F5);
+      final colors = all(const [pale, pale], 2);
+      expect(
+        RawPalette.contrastRatio(colors.last, page),
+        greaterThanOrEqualTo(RawPalette.contrastRatio(pale, page)),
+      );
+    });
+  });
 }

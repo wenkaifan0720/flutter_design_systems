@@ -11,6 +11,12 @@
 - All texts of Pixel Art are now in the 30 languages of ui_core, such as "Play" and "Pause". Some of them were in
   English in every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself
   still come first. It needs ui_core 3.24.0.
+- Escape in a `PixelSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `PixelSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `PixelSlider` or `PixelRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -26,6 +32,9 @@
   action that removes a tag together with the tag's name.
 - When a dialog or a command palette closes, the bar at the end stands as long as every other step. It stood more than
   twice as long.
+- No two series of a `PixelBarChart` or slices of a `PixelDonutChart` look the same. With colours of one ink, as in the
+  Handheld preset of the example, they were all alike: each has its own pattern of dots now, also in the legend. Two
+  lines of a chart with nearly the same colour take another shade.
 
 ## 5.8.0
 

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import '../theme/colors.dart';
 import '../theme/oklch.dart';
@@ -36,14 +37,19 @@ import '../theme/theme.dart';
 const List<double> _seriesTurns = [0, 115, -115, 180, 57];
 
 /// The colours for the series of a chart: the accent colour first, then others
-/// of the same lightness and chroma.
-List<Color> hologramSeriesColors(HologramColors colors) {
+/// of the same lightness and chroma. One that is like another is darker or
+/// lighter.
+List<Color> hologramSeriesColors(HologramColors colors, {int count = 5}) {
   final (l, c, h) = hologramOklchOf(colors.light);
-  return [
+  final lights = [
     for (final turn in _seriesTurns)
       turn == 0
           ? colors.light
           : _atHue(colors.isDark, l, math.max(c, 0.09), (h + turn) % 360),
+  ];
+  return [
+    for (var i = 0; i < count; i++)
+      RawPalette.seriesColor(lights, i, on: [colors.room], ratio: 3),
   ];
 }
 

@@ -5,7 +5,6 @@
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 - `RawArrowKeyControl` marks a control of your own that uses the arrow keys itself, such as a dial. In a `RawToolbar`
   Tab then goes on from it to the next control.
 - `RawWidgetsLocalizations` has 51 more texts, in all 30 languages: names that a screen reader says, such as
@@ -45,6 +44,39 @@
   Draw it in `surfaceBuilder` with `RawCombobox.animationOf`, or with `RawMentions.placeOf`. Without them the list
   opens and closes at once, as before.
 - `motion` and `closeMotion` on `RawSplitButton` and `RawMenuBar` say how the menu opens and closes.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held, or the
+  actions of a swipe of your own. The control stays one thing to hear, with its name and its tap. What a
+  `RawSwipeActions` does joins it there.
+- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
+  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
+  Escape cancels too. A short press is still the button's own.
+- `RawEscapeClears` round a search field: Escape clears the text, the field keeps the focus and its `onChanged` hears
+  the empty text. In an empty field, while a word is being composed and in a `RawCommandPalette` the key goes on, as to
+  close a dialog.
+- `RawSelectKeys` opens a select of your own from the keyboard: Down, Up and Alt with Down open the list, a letter opens
+  it at the option that starts with it, and Alt with Up chooses the option that has the focus.
+- `RawDragEscape` round a slider or a dial of your own: Escape during a drag puts back the value from before it.
+- `RawPalette.seriesColor` gives the colours for the series of a chart: one that is nearly the same as another before it
+  is darker or lighter, also when there are more series than colours.
+- The Menu key, or Shift with F10, opens the menu of a `RawTextField` at the caret or the selected text, with its first
+  command highlighted. The arrow keys, Home, End and a typed letter move the highlight, Enter or Space chooses, and
+  Escape closes the menu and leaves the selection as it was. The focus stays in the field all the time. A menu of your
+  own has this too: a `RawButton` in it takes part by itself, and any other control with a `RawTextSelectionMenuControl`
+  round it. A Mac has no such key, and a browser that shows its own menu keeps it. In a `RawOtpField` the key offers
+  Paste.
+- Page Up and Page Down go through the options of a `RawSelect`, the commands of a `RawCommandPalette` and the rows of a
+  `RawDataTable`: as many on as can be seen, less one.
+- Home and End move the focus to the first and the last row of a `RawAnimatedRows` and of a `RawReorderableList`, and
+  scroll it into view, while the focus is in one of its rows. A text field in a row keeps both keys. On a Mac and an iPad
+  they scroll, as they do there. No other list has this: in a plain or a grouped list they scroll the page.
+- A double click on the divider of a `RawSplitView` puts it back where it was at first. Two taps with a finger don't.
+- `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
+- `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
+  the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
+- `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
+  value, such as "3 files left".
+- `RawSelectKeys` gives the button of your own select the keys of a closed select: Down, Up and Alt with Down open the
+  list, a letter opens it at the option that starts with it, and Alt with Up chooses the option that has the focus.
 
 ### Changed
 
@@ -52,8 +84,6 @@
   glass of several sizes compiles fewer shader programs on the first visit.
 - In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row
   is a button, or has a handle, they were on an element without a name.
-- The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
-  in a `Stack` or a `Row`.
 - Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
   button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
   `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
@@ -65,6 +95,16 @@
   opened it gets the focus back as before, but its focus ring shows only with the next key. If the keyboard was in use
   already, the ring stays.
 - The submenus of a `RawContextMenu` open and close with the `motion` of the menu. They had ui_core's own.
+- The actions of a `RawSwipeActions` are on the row's button when it fills more than half of the row or is all there is in
+  it, also when it is in a `Stack` or a `Row`.
+- On a closed `RawSelect` Down, Up, Alt with Down and a letter open the list, and in the open list Alt with Up chooses
+  the option that has the focus.
+- Escape while you drag a `RawSlider` or a `RawRangeSlider` puts it back where the drag began: `onChanged` hears that
+  value and `onChangeEnd` is called once.
+- In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
+  be seen, less one. They always went four on.
+- A `RawProgress` whose `semanticValue` is a number with a percent sign, such as "40%", is a progress bar for a
+  screen reader too. It was a text.
 
 ### Fixed
 
@@ -72,9 +112,6 @@
   divider that is dragged. It said only the value: up to Flutter 3.47 the engine writes the name beside its input and
   not on it. An app's own `Semantics` with `onIncrease` and `onDecrease` gets its name too.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
-- A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
-  tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a
-  `RawInputDecorator`.
 - Escape closes a `RawPopover` that a finger or a mouse opened, also when nothing in it has the focus, or when a text
   field on the page has it. The button that opened it then gets the focus, so that Tab goes on from there.
 - When Escape closes a menu, a dialog or a sheet that a finger or a mouse opened with a `RawButton`, that button gets
@@ -101,6 +138,20 @@
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field. Under several lines
   of tags it reaches it over as much as in a field with one line. It was only as high as its line of text, or as the
   smallest tap target inside a `RawInputDecorator`.
+- A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
+  screen, but the reader never found it.
+- In a `RawDataTable` the arrow keys, Home and End scroll to the row they go to. In a table higher than the window the
+  focus went out of sight.
+- In a browser a screen reader no longer says the value of a progress bar twice, as in "Upload 40, 40 percent", and
+  reads the name of a `RawProgress` without a value as a text. Its element had a name but no role, which some screen
+  readers leave out.
+- A button with a `RawProgress` in it, such as a row for an upload, is a button for a screen reader again. It was a
+  progress bar.
+- **Two fingers on a trackpad scroll the page over a control too**, and the control keeps its value: `RawSlider`, `RawRangeSlider`,
+  `RawSwitchDrag`, `RawRating`, `RawSlideToConfirm`, `RawColorPicker`, `RawChart` and the divider of a `RawSplitView`. In an app on a Mac
+  or an iPad they moved it as a finger that drags it does.
+- With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
+  there, and the page went against the fingers.
 
 ## 3.23.0
 

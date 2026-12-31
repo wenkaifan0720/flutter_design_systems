@@ -15,6 +15,12 @@
   `RawWidgetsLocalizations.delegates`, and texts you give yourself still come first. It needs ui_core 3.24.0.
 - Tab closes an open `RetroDesktopMenuAnchor` or a `RetroDesktopSelect` and goes on to the next control, and Shift+Tab
   goes back to the button that opened it. Tab went round in the menu before.
+- Escape in a `RetroDesktopSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close
+  a dialog for instance. It needs ui_core 3.24.0.
+- On a closed `RetroDesktopSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that
+  starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `RetroDesktopSlider` or `RetroDesktopRangeSlider` puts it back where the drag began. It needs
+  ui_core 3.24.0.
 
 ### Deprecated
 
@@ -31,6 +37,8 @@
   Tab goes on to it. Before, it left the toolbar.
 - Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
   that were scrolled away. It does the same in a dialog and a sheet.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.11.0
 

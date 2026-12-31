@@ -1,5 +1,6 @@
 // Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
 import 'package:civic_ui/civic_ui.dart';
+import 'package:ui_core_test/progress_bar.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/typed_letters.dart';
@@ -51,5 +52,13 @@ void main() {
       endActions: [CivicSwipeAction(label: action, onPressed: onAction)],
       child: CivicListRow(title: Text(title), subtitle: const Text('Unread')),
     ),
+  );
+
+  testProgressBars(
+    app: app,
+    bars: {
+      'a bar': (value, label) =>
+          CivicProgressBar(value: value, label: Text(label)),
+    },
   );
 }

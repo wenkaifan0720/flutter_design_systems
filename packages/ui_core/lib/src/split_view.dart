@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
+import 'internal/drags.dart' show controlDragDevices;
 import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
@@ -28,7 +29,8 @@ typedef RawDividerBuilder = Widget Function(
 /// drags to resize them.
 ///
 /// The arrow keys move the divider, and Enter closes [first] down to [minFirst]
-/// and opens it again. For three areas, put one split view in another.
+/// and opens it again. A double click on it puts it back where it was at first.
+/// For three areas, put one split view in another.
 ///
 /// ```dart
 /// RawSplitView(
@@ -164,6 +166,7 @@ class RawSplitView extends StatefulWidget {
 
 class _RawSplitViewState extends State<RawSplitView> {
   late double _own = widget.initialFraction;
+  late final double _atFirst;
   double? _restore;
   bool _dragging = false;
   // Where the pointer went down along the run, and how long the first pane is
@@ -171,7 +174,40 @@ class _RawSplitViewState extends State<RawSplitView> {
   double _pressed = 0;
   double _reach = 0;
 
+  // Where a mouse pressed the divider, and the click before.
+  Offset? _down;
+  PointerUpEvent? _click;
+
   double get _fraction => widget.fraction ?? _own;
+
+  @override
+  void initState() {
+    super.initState();
+    _atFirst = _fraction;
+  }
+
+  void _pointerDown(PointerDownEvent event) => _down =
+      event.kind != PointerDeviceKind.touch && event.buttons == kPrimaryButton
+      ? event.position
+      : null;
+
+  // Whether [event] ends a double click. A finger's taps are none: two short
+  // pulls would put the divider back.
+  bool _isDoubleClick(PointerUpEvent event) {
+    final (down, before) = (_down, _click);
+    _down = _click = null;
+    if (down == null ||
+        (event.position - down).distance > kPrecisePointerPanSlop) {
+      return false;
+    }
+    if (before != null &&
+        event.timeStamp - before.timeStamp < kDoubleTapTimeout &&
+        (event.position - before.position).distance <= kDoubleTapTouchSlop) {
+      return true;
+    }
+    _click = event;
+    return false;
+  }
 
   void _set(double f) {
     if (widget.fraction == null) setState(() => _own = f);
@@ -271,6 +307,7 @@ class _RawSplitViewState extends State<RawSplitView> {
         );
 
         final grip = GestureDetector(
+          supportedDevices: controlDragDevices,
           behavior: HitTestBehavior.opaque,
           onHorizontalDragDown: horizontal ? down : null,
           onHorizontalDragStart: horizontal ? start : null,
@@ -282,7 +319,17 @@ class _RawSplitViewState extends State<RawSplitView> {
           onVerticalDragUpdate: horizontal ? null : drag,
           onVerticalDragEnd: horizontal ? null : end,
           onVerticalDragCancel: horizontal ? null : end,
-          child: handle,
+          // Not a recognizer: with a second one a drag would start later.
+          child: Listener(
+            onPointerDown: _pointerDown,
+            onPointerUp: (event) {
+              if (!_isDoubleClick(event)) return;
+              _restore = null;
+              final back = _atFirst.clamp(lo, hi);
+              if (back != f) _set(back);
+            },
+            child: handle,
+          ),
         );
         final at = a + d / 2 - hit / 2;
 

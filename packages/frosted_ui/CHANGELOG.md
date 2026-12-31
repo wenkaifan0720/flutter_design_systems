@@ -6,6 +6,7 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the knob of a `FrostedSwitch` to the other side, also in a `FrostedSwitchRow`. Letting go
   past the middle turns it, and so does a quick push. A tap turns it as before.
+- `frostedSeriesInk` in `frosted_parts.dart`: the colour of a series, for a chart of your own.
 
 ### Changed
 
@@ -16,6 +17,12 @@
   the empty space all on the other side.
 - Tab closes an open `FrostedMenu` or a `FrostedSelect` and goes on to the next control, and Shift+Tab goes back to the
   button that opened it. Tab went round in the menu before.
+- Escape in a `FrostedSearchField` clears it, and the field keeps the focus. In an empty field it goes on, to close a
+  dialog for instance. It needs ui_core 3.24.0.
+- On a closed `FrostedSelect` Down, Up and Alt with Down open the list, and a letter opens it at the option that starts
+  with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
+- Escape while you drag a `FrostedSlider` or `FrostedRangeSlider` puts it back where the drag began. It needs ui_core
+  3.24.0.
 
 ### Fixed
 
@@ -31,6 +38,11 @@
   that were scrolled away.
 - The buttons of a `FrostedButtonRow` that nearly fill the width fill it, such as in the footer of a page with a
   `maxWidth` of 760. There 30 px were left on one side and 10 on the other.
+- No two series of a chart, slices of a pie or parts of a meter have the same colour, or nearly, in any style and
+  palette. One that is like another is darker or lighter now, also when there are more than the theme has colours. It
+  needs ui_core 3.24.0.
+- In a browser a screen reader hears progress bars and rings as progress bars, with the value. They were plain text
+  there. On a phone nothing changes.
 
 ## 5.12.0
 

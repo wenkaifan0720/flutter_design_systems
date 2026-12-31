@@ -227,32 +227,34 @@ class _PixelSearchFieldState extends State<PixelSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
-    return PixelTextField(
-      controller: _controller,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText,
-      hintText: widget.hintText,
-      semanticLabel:
-          widget.semanticLabel ??
-          (widget.labelText == null ? words.searchFieldLabel : null),
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      style: widget.style,
-      leading: const PixelIcon(PixelIcons.search),
-      trailing: _controller.text.isEmpty || !widget.enabled
-          ? null
-          : PixelFieldButton(
-              icon: const PixelIcon(PixelIcons.close),
-              semanticLabel: words.clearButtonTooltip,
-              style: widget.style,
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged?.call('');
-              },
-            ),
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
+    return RawEscapeClears(
+      child: PixelTextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText,
+        hintText: widget.hintText,
+        semanticLabel:
+            widget.semanticLabel ??
+            (widget.labelText == null ? words.searchFieldLabel : null),
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        style: widget.style,
+        leading: const PixelIcon(PixelIcons.search),
+        trailing: _controller.text.isEmpty || !widget.enabled
+            ? null
+            : PixelFieldButton(
+                icon: const PixelIcon(PixelIcons.close),
+                semanticLabel: words.clearButtonTooltip,
+                style: widget.style,
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+      ),
     );
   }
 }

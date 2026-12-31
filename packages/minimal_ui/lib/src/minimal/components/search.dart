@@ -224,6 +224,10 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
     widget.onCancel?.call();
   }
 
+  // Whether the press of Escape that is still held has done something here.
+  // Held longer, it must not close what is round the field.
+  bool _escaped = false;
+
   void _escape() {
     if (controller.text.isNotEmpty) {
       _clear();
@@ -322,10 +326,14 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
                 skipTraversal: true,
                 includeSemantics: false,
                 onKeyEvent: (_, event) {
-                  if (event is! KeyDownEvent ||
-                      event.logicalKey != LogicalKeyboardKey.escape) {
+                  if (event.logicalKey != LogicalKeyboardKey.escape) {
                     return KeyEventResult.ignored;
                   }
+                  if (event is KeyRepeatEvent && _escaped) {
+                    return KeyEventResult.handled;
+                  }
+                  _escaped = false;
+                  if (event is! KeyDownEvent) return KeyEventResult.ignored;
                   // Check the controller at the keypress, including an edit
                   // that has not drawn its next frame yet.
                   if (controller.text.isEmpty &&
@@ -333,6 +341,7 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
                     return KeyEventResult.ignored;
                   }
                   _escape();
+                  _escaped = true;
                   return KeyEventResult.handled;
                 },
                 child: input,

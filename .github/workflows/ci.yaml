@@ -50,14 +50,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 tool/ci_pick.py
 
-  published:
-    # What pub.dev makes of each package: its API docs, and its archive, which has to stand on its own. One job has them all,
-    # a few at a time, as the archive of a new ui_core, which the others need, is then made and checked once.
-    name: As pub.dev will serve them
+  api_docs:
+    # The API docs of all packages picked, as pub.dev makes them: a {@macro} without its template, or a [name] that leads
+    # nowhere, in a package's own sources fails here (tool/api_docs.sh).
+    name: API docs
     needs: changes
     if: needs.changes.outputs.published != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
@@ -67,14 +67,30 @@ jobs:
           cache: true
       - name: Resolve the workspace
         run: flutter pub get
-      - name: API docs
-        # A broken [reference] in a package's own sources fails here (tool/api_docs.sh).
+      - name: Make them
         run: bash tool/api_docs.sh --jobs 4 ${{ needs.changes.outputs.published }}
-      - name: Archives
+
+  archives:
+    # The archives of all packages picked, which have to stand on their own. One job makes them all, as that of a new ui_core,
+    # which the others need, is then made and checked once.
+    name: Archives
+    needs: changes
+    if: needs.changes.outputs.published != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Make them
         # tool/stage.sh: the dry run (0 warnings), then the archive pub would upload, without the workspace lines, resolved
         # from pub.dev alone with its example and analyzed. A package of this repository that is not on pub.dev yet resolves
         # from its own stage (--coming), as the release publishes it first.
-        if: ${{ !cancelled() }}
         run: bash tool/stage.sh --coming --jobs 4 --out "$RUNNER_TEMP/stage" ${{ needs.changes.outputs.published }}
 
   check:
@@ -104,6 +120,11 @@ jobs:
         run: >-
           dart tool/test_package.dart ${{ matrix.dir }} ${{ matrix.dir }}/example
           --part $(( ${{ matrix.shard }} + 1 ))/${{ matrix.shards }}
+      - name: Test in a browser
+        # The test files for a browser alone (@TestOn('browser')), which the step above leaves out. Red, too, if one of them
+        # ran no test.
+        if: matrix.shard == 0
+        run: dart tool/test_package.dart --browser ${{ matrix.dir }} ${{ matrix.dir }}/example
       - name: dart fix goldens
         # A package with fix data (lib/fix_data.yaml) keeps each change dart fix makes in test_fixes/, before and after.
         if: matrix.shard == 0
@@ -165,7 +186,7 @@ jobs:
   examples:
     # The examples in the packages' doc comments, READMEs and guides compile as a reader would paste them, and the members
     # their sentences name exist (tool/doc_examples.dart). All packages in one go, as one analysis reads them.
-    name: Examples in the docs
+    name: Examples in the docs, public API
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -185,6 +206,11 @@ jobs:
       # Every README in the one short form, its opening and its table the same as elsewhere.
       - name: The READMEs' form
         run: dart tool/readmes.dart
+      # What an app of a package's last version on pub.dev uses is still there and asks for no more than before, unless the
+      # package's version here is a new major one (tool/public_api.dart).
+      - name: The public API keeps the apps' code
+        if: ${{ !cancelled() }}
+        run: dart tool/public_api.dart
 
   site:
     # The documentation site, built once for the checks after it. It stands on the packages in this commit while any of them
@@ -296,9 +322,6 @@ jobs:
       - name: Build the example
         working-directory: packages/liquid_glass_design_ui/example
         run: flutter build web --wasm --no-web-resources-cdn
-      - name: An app's widget tests in Chrome start and end
-        working-directory: packages/liquid_glass_design_ui
-        run: flutter test --platform chrome test/browser_test.dart
       - name: Install the browser
         run: |
           npm --prefix site/tool install --no-audit --no-fund

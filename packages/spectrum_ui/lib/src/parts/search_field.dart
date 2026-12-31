@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart' show LogicalKeyboardKey, TextInputAction;
+import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -171,12 +171,7 @@ class _SpectrumSearchFieldState extends State<SpectrumSearchField> {
       errorText: widget.errorText,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: CallbackShortcuts(
-        bindings: {
-          // With nothing to clear, Escape goes on to what holds the field.
-          if (!_empty && widget.enabled)
-            const SingleActivator(LogicalKeyboardKey.escape): _clear,
-        },
+      child: RawEscapeClears(
         child: RawTextField(
           controller: _text,
           focusNode: _focus,

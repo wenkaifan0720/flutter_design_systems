@@ -152,29 +152,31 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
     // The name joins the entry's own node: a node round the field saying it
     // is a text field would be a second one, and on the web, with no enabled
     // state, a disabled input over the field.
-    return PolariscopeTextField(
-      style: widget.style,
-      semanticLabel: name,
-      controller: _controller,
-      focusNode: widget.focusNode,
-      label: widget.label,
-      hintText: widget.hintText,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onSubmitted: widget.onSubmitted,
-      leading: theme.glyphs.build(context, RawGlyph.search),
-      trailing: _empty || !widget.enabled
-          ? null
-          : PolariscopeFieldButton(
-              icon: theme.glyphs.build(context, RawGlyph.clear),
-              semanticLabel: words.clearButtonTooltip,
-              onPressed: () {
-                _controller.clear();
-                widget.onChanged?.call('');
-              },
-            ),
+    return RawEscapeClears(
+      child: PolariscopeTextField(
+        style: widget.style,
+        semanticLabel: name,
+        controller: _controller,
+        focusNode: widget.focusNode,
+        label: widget.label,
+        hintText: widget.hintText,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        leading: theme.glyphs.build(context, RawGlyph.search),
+        trailing: _empty || !widget.enabled
+            ? null
+            : PolariscopeFieldButton(
+                icon: theme.glyphs.build(context, RawGlyph.clear),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: () {
+                  _controller.clear();
+                  widget.onChanged?.call('');
+                },
+              ),
+      ),
     );
   }
 }

@@ -144,24 +144,26 @@ class _CivicSearchFieldState extends State<CivicSearchField> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context).searchFieldLabel;
     final submit = widget.onSubmitted;
-    return CivicTextField(
-      controller: _controller,
-      focusNode: widget.focusNode,
-      labelText: widget.labelText ?? words,
-      helperText: widget.helperText,
-      hintText: widget.hintText,
-      enabled: widget.enabled,
-      autofocus: widget.autofocus,
-      keyboardType: TextInputType.text,
-      textInputAction: TextInputAction.search,
-      onChanged: widget.onChanged,
-      onSubmitted: submit,
-      style: widget.style,
-      suffixIcon: _SearchButton(
-        label: widget.buttonLabel ?? words,
-        onPressed: widget.enabled && submit != null ? _search : null,
-        style: widget.buttonStyle,
-        fieldStyle: widget.style,
+    return RawEscapeClears(
+      child: CivicTextField(
+        controller: _controller,
+        focusNode: widget.focusNode,
+        labelText: widget.labelText ?? words,
+        helperText: widget.helperText,
+        hintText: widget.hintText,
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        keyboardType: TextInputType.text,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: submit,
+        style: widget.style,
+        suffixIcon: _SearchButton(
+          label: widget.buttonLabel ?? words,
+          onPressed: widget.enabled && submit != null ? _search : null,
+          style: widget.buttonStyle,
+          fieldStyle: widget.style,
+        ),
       ),
     );
   }

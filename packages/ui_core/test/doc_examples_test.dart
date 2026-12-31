@@ -179,6 +179,24 @@ final Map<String, DocExample> _examples = {
       child: RawTextField(controller: comment),
     );
   },
+  'RawDragEscape': (context) {
+    const volume = 0.5;
+    void setVolume(double to) {}
+    void turn(DragUpdateDetails details) {}
+    final Widget dial = SizedBox(key: UniqueKey());
+    return RawDragEscape<double>(
+      value: volume,
+      onEscape: setVolume,
+      child: GestureDetector(onHorizontalDragUpdate: turn, child: dial),
+    );
+  },
+  'RawEscapeClears': (context) => RawEscapeClears(
+    child: RawTextField(
+      hintText: 'Search',
+      textInputAction: TextInputAction.search,
+      onChanged: (words) {},
+    ),
+  ),
   'RawEnterToSend': (context) {
     final draft = _own(TextEditingController());
     void send() => draft.clear();
@@ -227,6 +245,36 @@ final Map<String, DocExample> _examples = {
     builder: (context, states, picture) =>
         SizedBox.square(dimension: 80, child: picture),
   ),
+  'RawControlActions': (context) => RawControlActions(
+    onLongPress: () => debugPrint('the menu opens'),
+    onLongPressHint: 'Show menu',
+    actions: {
+      const CustomSemanticsAction(label: 'Copy'): () => debugPrint('copied'),
+    },
+    child: RawButton(
+      onPressed: () => debugPrint('opened'),
+      builder: (context, states, child) => child!,
+      child: const Text('Canal path'),
+    ),
+  ),
+  'RawHoldRegion': (context) {
+    void record() {}
+    void send() {}
+    void discard() {}
+    void toggleRecording() {}
+    Widget face(BuildContext context, Set<WidgetState> states, Widget? child) =>
+        const SizedBox.square(dimension: 48);
+    return RawHoldRegion(
+      onHoldStart: record,
+      onHoldEnd: send,
+      onHoldCancel: discard,
+      child: RawButton(
+        semanticLabel: 'Record',
+        onPressed: toggleRecording,
+        builder: face,
+      ),
+    );
+  },
   'RawImageViewerRoute': (context) => RawImageViewerRoute(
     images: const [RawViewerImage(NetworkImage('https://example.com/a.jpg'))],
     layoutBuilder: (context, details, pictures) => Stack(
@@ -357,6 +405,16 @@ final Map<String, DocExample> _examples = {
         ),
     ],
   ),
+  'RawTextSelectionMenuControl': (context) {
+    void copy() {}
+    return RawTextSelectionMenuControl(
+      onPressed: copy,
+      builder: (context, highlighted) => GestureDetector(
+        onTap: copy,
+        child: Text(highlighted ? '› Copy' : 'Copy'),
+      ),
+    );
+  },
   'RawTextMagnifier': (context) => TextMagnifierConfiguration(
     magnifierBuilder: (context, controller, magnifierInfo) =>
         RawTextMagnifier(magnifierInfo: magnifierInfo, controller: controller),
@@ -531,6 +589,18 @@ final Map<String, DocExample> _examples = {
       onEditingComplete: field.submit,
     ),
     optionBuilder: (context, option, states) => Text(option),
+  ),
+  'RawSelectKeys': (context) => RawPopover(
+    arrowKeyNavigation: true,
+    anchorBuilder: (context, anchor) => RawSelectKeys(
+      isOpen: anchor.isOpen,
+      onOpen: anchor.open,
+      child: RawButton(
+        onPressed: anchor.toggle,
+        builder: (context, states, _) => const Text('Size'),
+      ),
+    ),
+    overlayBuilder: (context, info) => const Text('Small'),
   ),
   'RawSelect': (context) => RawSelect<String>(
     options: const ['Small', 'Medium', 'Large'],
@@ -903,6 +973,15 @@ final Map<String, DocExample> _examples = {
       ),
     ),
   ),
+  'RawProgressSemantics': (context) => const RawProgressSemantics(
+    value: 0.4,
+    semanticLabel: 'Upload',
+    child: SizedBox(
+      width: 80,
+      height: 4,
+      child: ColoredBox(color: Color(0xFF2563EB)),
+    ),
+  ),
   'RawMeter': (context) => RawMeter(
     value: 0.7,
     high: 0.9,
@@ -1093,10 +1172,6 @@ final Map<String, DocExample> _examples = {
       ],
     ),
   ),
-  'RawRowActions': (context) {
-    final actions = {const CustomSemanticsAction(label: 'Delete'): () {}};
-    return RawRowActions(actions: actions, child: const Text('Message'));
-  },
   'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),
@@ -2032,6 +2107,19 @@ final Map<String, DocExample> _examples = {
         style: TextStyle(color: words, backgroundColor: foreground),
       ),
     );
+  },
+  'RawPalette.seriesColor': (context) {
+    const accent = Color(0xFF1F3A68);
+    const blue = Color(0xFF2563EB);
+    const green = Color(0xFF16803C);
+    const page = Color(0xFFFFFFFF);
+    final second = RawPalette.seriesColor(
+      [accent, blue, green],
+      1,
+      on: [page],
+      ratio: 3,
+    );
+    return ColoredBox(color: second);
   },
   'RawPalette.lerpForeground': (context) {
     const card = Color(0xFFFFFFFF), text = Color(0xFF16181D);

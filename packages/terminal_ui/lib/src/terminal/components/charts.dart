@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import '../grid.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/series_color.dart';
 import '../primitives/snap.dart';
 import '../primitives/style_slots.dart';
 import '../style.dart';
@@ -497,16 +498,8 @@ class TermSeries {
 }
 
 List<Color> _inks(TermThemeData theme, List<TermSeries> series) {
-  final slots = [
-    theme.accent,
-    TermAnsi.magenta.of(theme.palette),
-    TermAnsi.yellow.of(theme.palette),
-    TermAnsi.green.of(theme.palette),
-    TermAnsi.blue.of(theme.palette),
-    TermAnsi.red.of(theme.palette),
-  ];
   return [
-    for (final (i, s) in series.indexed) s.color ?? slots[i % slots.length],
+    for (final (i, s) in series.indexed) s.color ?? termSeriesColor(theme, i),
   ];
 }
 

@@ -254,13 +254,11 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
       t.components.progressStyle,
     ], const {});
     final c = t.colors;
-    return Semantics(
-      label:
+    return RawProgressSemantics(
+      semanticLabel:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(widget.value!),
+      value: widget.value,
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _motion,
@@ -447,13 +445,11 @@ class _ComicLinearProgressIndicatorState
       t.components.progressStyle,
     ], const {});
     final c = t.colors;
-    return Semantics(
-      label:
+    return RawProgressSemantics(
+      semanticLabel:
           widget.semanticLabel ??
           RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value == null
-          ? null
-          : RawWidgetsLocalizations.of(context).formatPercent(widget.value!),
+      value: widget.value,
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _motion,

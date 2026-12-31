@@ -1,4 +1,4 @@
-// A finger turns the month of every look's calendar. Material's and Cupertino's are Flutter's own.
+// A finger, Page Down and Page Up turn the month of every look's calendar. Material's and Cupertino's are Flutter's own.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/month_swipe.dart';

@@ -5,8 +5,9 @@ import 'faces.dart';
 import 'kit.dart';
 import 'studio.dart';
 
-/// The key that opens the filters: a panel under it on a [wide] window, changing
-/// the tasks as it goes; elsewhere a sheet, changed on Apply.
+/// The key that opens the filters: a panel under it on a [wide] window, and where
+/// the look has one for a key that is a sign ([StudioKit.signPanel]), changing the
+/// tasks as it goes; elsewhere a sheet, changed on Apply.
 class FiltersKey extends StatelessWidget {
   const FiltersKey(
     this.host, {
@@ -21,51 +22,58 @@ class FiltersKey extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit, c = host.c, w = host.w, set = c.filters.chosen;
-    if (!wide) {
-      return kit.signButton(
+    if (wide) {
+      return kit.panel(
         context,
-        StudioSign.filters,
-        w.filters,
-        _openSheet,
-        badge: (set, w.filtersKey(set)),
+        label: w.filters,
+        button: set == 0 ? w.filters : w.filtersKey(set),
+        sign: StudioSign.filters,
+        builder: _panel,
       );
     }
-    return kit.panel(
-      context,
-      label: w.filters,
-      button: set == 0 ? w.filters : w.filtersKey(set),
-      sign: StudioSign.filters,
-      builder: (context) => ConstrainedBox(
-        constraints: BoxConstraints(
-          // The panel opens under a key near the top of the window: it may take
-          // all but the head and a margin before it scrolls.
-          maxHeight: (MediaQuery.sizeOf(context).height - 240).clamp(
-            240.0,
-            double.infinity,
-          ),
+    final badge = (set, w.filtersKey(set));
+    return kit.signPanel(
+          context,
+          StudioSign.filters,
+          w.filters,
+          badge: badge,
+          builder: _panel,
+        ) ??
+        kit.signButton(
+          context,
+          StudioSign.filters,
+          w.filters,
+          _openSheet,
+          badge: badge,
+        );
+  }
+
+  Widget _panel(BuildContext context) {
+    final kit = host.kit, c = host.c, w = host.w;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        // The panel opens under a key near the top of the window: it may take
+        // all but the head and a margin before it scrolls.
+        maxHeight: (MediaQuery.sizeOf(context).height - 240).clamp(
+          240.0,
+          double.infinity,
         ),
-        child: ListenableBuilder(
-          listenable: c,
-          builder: (context, _) => SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: kit.between(14),
-              children: [
-                FilterFields(
-                  host,
-                  c.filters,
-                  c.filter,
-                  live: true,
-                  board: board,
+      ),
+      child: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) => SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: kit.between(14),
+            children: [
+              FilterFields(host, c.filters, c.filter, live: true, board: board),
+              if (c.filters.chosen > 0)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: kit.button(context, w.reset, host.resetFilters),
                 ),
-                if (c.filters.chosen > 0)
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: kit.button(context, w.reset, host.resetFilters),
-                  ),
-              ],
-            ),
+            ],
           ),
         ),
       ),

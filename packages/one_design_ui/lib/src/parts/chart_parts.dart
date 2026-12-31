@@ -12,11 +12,15 @@ import 'scroll_area.dart';
 
 /// The colour of the series numbered [index]: the accent colour for the first,
 /// and others after it.
-Color oneSeriesColor(OnePart part, int index) {
-  if (index % 5 == 0) return part.look.backgroundColor ?? part.accent;
-  final set = part.colors.isDark ? _onDark : _onLight;
-  return set[index % 5 - 1];
-}
+Color oneSeriesColor(OnePart part, int index) => RawPalette.seriesColor(
+  [
+    part.look.backgroundColor ?? part.accent,
+    ...part.colors.isDark ? _onDark : _onLight,
+  ],
+  index,
+  on: [oneChartGround(part)],
+  ratio: 3,
+);
 
 const _onLight = [
   Color(0xFFF08A00),
