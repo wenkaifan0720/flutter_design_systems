@@ -233,7 +233,7 @@ class _RaisedRoute<T> extends PopupRoute<T>
     Animation<double> secondaryAnimation,
   ) => carried.wrap(
     FocusTraversalGroup(
-      policy: ReadingOrderTraversalPolicy(
+      policy: RawReadingOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
       ),
@@ -290,7 +290,7 @@ class _RaisedDialogRoute<T> extends RawModalDialogRoute<T>
          builder: (context, details) {
            final page = carried.wrap(
              FocusTraversalGroup(
-               policy: ReadingOrderTraversalPolicy(
+               policy: RawReadingOrderTraversalPolicy(
                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                      ?.requestFocusCallback,
                ),
@@ -346,7 +346,7 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
          ),
          builder: (context, details) => carried.wrap(
            FocusTraversalGroup(
-             policy: ReadingOrderTraversalPolicy(
+             policy: RawReadingOrderTraversalPolicy(
                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
                    ?.requestFocusCallback,
              ),

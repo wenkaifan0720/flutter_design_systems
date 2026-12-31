@@ -12,6 +12,8 @@
   an effect.
 - With a `backgroundColor` in its style a selected `SpectrumRadio` keeps its middle, in a `SpectrumRadioGroup` too. It
   was a plain disc.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.2.0
 

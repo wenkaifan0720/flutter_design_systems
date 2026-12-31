@@ -17,6 +17,8 @@
   field does. They were 4 px further in, or 6 with a mouse.
 - In a `CyberdeckButtonGroup` the keyboard reaches the button after a search field, a slider or a segmented control:
   Tab goes on to it. Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.12.0
 

@@ -19,6 +19,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'page_keys.dart';
 import 'pressable.dart';
+import 'reading_order.dart';
 import 'status_bar.dart';
 import 'toast.dart';
 
@@ -1097,7 +1098,7 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
   // order.
   FocusTraversalPolicy _around(BuildContext context) =>
       FocusTraversalGroup.maybeOf(context) ??
-      (_fallbackTraversal ??= ReadingOrderTraversalPolicy());
+      (_fallbackTraversal ??= RawReadingOrderTraversalPolicy());
 
   Widget _branches(List<WidgetBuilder> branches) {
     final selected = widget.selectedIndex;

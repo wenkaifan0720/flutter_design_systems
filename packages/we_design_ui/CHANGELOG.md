@@ -13,6 +13,8 @@
 - A `WeFieldButton` uses the background, border, corners, shadows and `iconSize` in its style. It left them out.
 - The `textStyle` in the style of a `WeCheckbox`, a `WeRadio` or a `WeSwitch` reaches its label in a row of a list too.
   Only the colour did.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 1.1.0
 

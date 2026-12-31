@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 /// [FocusTraversalPolicy.requestFocusCallback] of an app.
 ///
 /// After the page was scrolled with the mouse, Flutter's own can leave the
-/// focused control out of view. Put this round the pages of the app:
+/// focused control out of view. A `RawReadingOrderTraversalPolicy` has this
+/// already. For a policy of your own, put it round the pages of the app:
 ///
 /// ```dart
 /// FocusTraversalGroup(

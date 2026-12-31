@@ -20,6 +20,8 @@
   showed only while the file drop was disabled or had an error.
 - A `LacquerSelect` and a `LacquerListTile` use the `backgroundColor` and `foregroundColor` in their style and in the
   theme's. They had no effect.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.11.0
 

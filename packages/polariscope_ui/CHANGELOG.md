@@ -14,6 +14,8 @@
 - A screen reader reads the `semanticsLabel` of a `Text` that you give to a widget. It read the text on the screen.
 - In a `PolariscopeToolbar` the keyboard reaches the button after a search field or a slider: Tab goes on to it.
   Before, it left the toolbar.
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.9.0
 

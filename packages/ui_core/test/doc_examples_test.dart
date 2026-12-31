@@ -1665,6 +1665,10 @@ final Map<String, DocExample> _examples = {
       child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
     ),
   ),
+  'RawReadingOrderTraversalPolicy': (context) => FocusTraversalGroup(
+    policy: RawReadingOrderTraversalPolicy(),
+    child: const SizedBox(),
+  ),
   'rawFocusInView': (context) => FocusTraversalGroup(
     policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
     child: const SizedBox(),

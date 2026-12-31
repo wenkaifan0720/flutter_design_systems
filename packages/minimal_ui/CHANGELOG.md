@@ -20,6 +20,8 @@
 - In a `MinimalToolbar` the keyboard reaches the button after a search field, a slider or a segmented control: Tab
   goes on to it. Before, it left the toolbar.
 - In Chinese, Japanese and Korean a screen reader said a count such as "4 of 5" as a place, "the 4th of 5".
+- Tab goes through a page to its end, and then to its footer. In a long form it went to the footer before the fields
+  that were scrolled away.
 
 ## 5.9.0
 

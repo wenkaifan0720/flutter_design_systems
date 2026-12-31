@@ -34,6 +34,8 @@
   moving now.
 - `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
+- `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
+  Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
 
 ### Changed
 
@@ -74,6 +76,9 @@
   "plan (2).pdf" in "Remove plan (2).pdf". Now it stays with the name. So does that of an Arabic name in English.
 - Escape puts back an item of a `RawReorderableList` that a finger or a mouse holds, and a dialog round the list stays
   open. Before, the item moved all the same as it was let go.
+- On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
+- In a `RawPopover` Tab goes through what scrolls to its end before it goes to a button below it. With a long list it
+  went to the button first.
 
 ## 3.23.0
 
