@@ -48,7 +48,8 @@ await each(work, async ({look, page, example, rows, acts}) => {
   try {
     const session = await tab.context().newCDPSession(tab);
     await session.send('Accessibility.enable');
-    const pressable = tab.locator('flt-semantics:is([role="button"], [role="combobox"], [role="menuitem"])');
+    // A select can be a text field that only opens its list.
+    const pressable = tab.locator('flt-semantics:is([role="button"], [role="combobox"], [role="menuitem"]), flt-semantics-host input');
     const open = async () => {
       await tab.goto('about:blank');
       await tab.goto(`${base}${buildOf(look)}?a11y=1#/${look}/${page}/${example}?width=fit&device=desktop&preset=default`);
