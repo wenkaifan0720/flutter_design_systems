@@ -342,6 +342,7 @@ class LacquerListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -373,6 +374,9 @@ class LacquerListTile extends StatelessWidget {
   /// What a screen reader reads in place of the text. Only a row with [onTap]
   /// uses it.
   final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
 
   /// Its style, over [LacquerThemeData.listTileStyle]. `foregroundColor` and
   /// `textStyle` are for the title.
@@ -594,6 +598,7 @@ class LacquerListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: onTap,
+      focusNode: focusNode,
       selected: selected,
       // The chosen row reads selected, as the family's chosen rows do.
       semanticSelected: selected ? true : null,

@@ -7,6 +7,7 @@
 - A finger or a mouse can push the key of a `KeycapSwitch` to the other side, also in a `KeycapSwitchListTile`. Letting
   go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `keycapSeriesInks` in `keycap_parts.dart` takes a `count`: the colours for so many series, no two of them alike.
+- `KeycapListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 

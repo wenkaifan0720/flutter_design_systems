@@ -15,11 +15,12 @@ class _List extends StatefulWidget {
     this.multiple = false,
     this.onActivate,
     this.field = false,
+    this.arrowsSelect = true,
   });
 
   final List<String> values;
   final Set<String> selected;
-  final bool multiple, field;
+  final bool multiple, field, arrowsSelect;
   final ValueChanged<String>? onActivate;
 
   @override
@@ -43,6 +44,7 @@ class _ListState extends State<_List> {
             values: widget.values,
             selected: selected,
             multiple: widget.multiple,
+            arrowsSelect: widget.arrowsSelect,
             labelOf: (city) => city,
             onActivate: widget.onActivate,
             onChanged: (now) => setState(() {
@@ -325,6 +327,118 @@ void main() {
     },
     variant: TargetPlatformVariant.desktop(),
   );
+
+  testWidgets('a finger that scrolled the list is no part of the next press', (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
+    await t.pumpWidget(_List(values: [for (var i = 0; i < 60; i++) 'Row $i']));
+    await t.drag(find.text('Row 9'), const Offset(0, -60));
+    await t.pumpAndSettle();
+    t.semantics.tap(find.semantics.byLabel('Row 9'));
+    await t.pump();
+    expect(list(t).selected, {'Row 9'});
+    expect(
+      FocusManager.instance.primaryFocus?.debugLabel,
+      'RawListSelectionItem',
+      reason: 'As after any press of a screen reader.',
+    );
+    semantics.dispose();
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  group('arrow keys that only move', () {
+    testWidgets('Space or Enter chooses the row with the focus', (t) async {
+      await t.pumpWidget(
+        const _List(arrowsSelect: false, selected: {'Bergen'}),
+      );
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.tab);
+      expect(on(t, 'Bergen'), isTrue);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      expect(on(t, 'Lisbon'), isTrue);
+      expect(list(t).selected, {'Bergen'});
+      await key(t, LogicalKeyboardKey.space);
+      expect(list(t).selected, {'Lisbon'});
+      await t.sendKeyEvent(LogicalKeyboardKey.keyP, character: 'p');
+      await t.pumpAndSettle();
+      expect(on(t, 'Porto'), isTrue);
+      expect(list(t).selected, {'Lisbon'});
+      await key(t, LogicalKeyboardKey.enter);
+      expect(list(t).selected, {'Porto'});
+      expect(list(t).calls, 2);
+      await key(t, LogicalKeyboardKey.home);
+      expect(on(t, 'Bergen'), isTrue);
+      await key(t, LogicalKeyboardKey.end);
+      expect(on(t, 'Quito'), isTrue);
+      expect(list(t).calls, 2);
+    });
+
+    testWidgets('go on from a row that was not chosen, and Tab comes back to '
+        'the chosen one', (t) async {
+      await t.pumpWidget(const _List(arrowsSelect: false, selected: {'Lima'}));
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      expect(on(t, 'Oslo'), isTrue);
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.tab, held: LogicalKeyboardKey.shiftLeft);
+      expect(on(t, 'Lima'), isTrue);
+    });
+
+    testWidgets('go to rows that are not built yet', (t) async {
+      await t.pumpWidget(
+        _List(
+          arrowsSelect: false,
+          values: [for (var i = 0; i < 300; i++) 'Row $i'],
+        ),
+      );
+      await click(t, 'Row 1');
+      await key(t, LogicalKeyboardKey.arrowDown, held: LogicalKeyboardKey.alt);
+      expect(on(t, 'Row 299'), isTrue);
+      expect(list(t).selected, {'Row 1'});
+      await key(t, LogicalKeyboardKey.arrowUp);
+      expect(on(t, 'Row 298'), isTrue);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('of several rows, Space adds one and takes it away', (t) async {
+      await t.pumpWidget(
+        const _List(arrowsSelect: false, multiple: true, selected: {'Lima'}),
+      );
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      await key(t, LogicalKeyboardKey.space);
+      expect(list(t).selected, {'Lima', 'Oslo'});
+      await key(t, LogicalKeyboardKey.space);
+      expect(list(t).selected, {'Lima'});
+      await key(
+        t,
+        LogicalKeyboardKey.arrowDown,
+        held: LogicalKeyboardKey.shiftLeft,
+      );
+      expect(list(t).selected, containsAll(['Oslo', 'Porto']));
+    });
+
+    testWidgets('Enter opens the row with the focus', (t) async {
+      final opened = <String>[];
+      await t.pumpWidget(
+        _List(
+          arrowsSelect: false,
+          selected: const {'Lima'},
+          onActivate: opened.add,
+        ),
+      );
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.tab);
+      await key(t, LogicalKeyboardKey.arrowDown);
+      await key(t, LogicalKeyboardKey.enter);
+      expect(opened, ['Lisbon']);
+      expect(list(t).selected, {'Lima'});
+    });
+  });
 
   testWidgets('a field in a row keeps its letters and arrows', (t) async {
     await t.pumpWidget(const _List(selected: {'Lima'}, field: true));

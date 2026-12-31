@@ -354,6 +354,7 @@ class CarbonListTile extends StatelessWidget {
     this.selected = false,
     this.enabled = true,
     this.showChevron,
+    this.focusNode,
     this.style,
   });
 
@@ -389,6 +390,9 @@ class CarbonListTile extends StatelessWidget {
   /// Whether there is an arrow at the end; null shows one when it has [onTap]
   /// and no [trailing].
   final bool? showChevron;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [CarbonThemeData.listTileStyle]. `foregroundColor` and
   /// `textStyle` are the title's, `iconColor` and `iconSize` are for [leading]
@@ -571,6 +575,7 @@ class CarbonListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? onTap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       mergeSemantics: true,

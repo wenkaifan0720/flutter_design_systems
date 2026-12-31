@@ -6,6 +6,7 @@
   don't have to import ui_core for it.
 - A finger or a mouse can push the knob of a `BrutalSwitch` to the other side. Letting go past the middle turns it, and
   so does a quick push. A tap turns it as before.
+- `BrutalListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 

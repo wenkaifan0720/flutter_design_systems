@@ -1,5 +1,9 @@
 ## 5.11.0
 
+### Added
+
+- `ClayListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
+
 ### Changed
 
 - All texts of Claymorphism are now in the 30 languages of ui_core, such as "Choose files" and "3 new". Some of them

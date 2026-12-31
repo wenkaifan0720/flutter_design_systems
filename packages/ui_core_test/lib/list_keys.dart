@@ -24,6 +24,8 @@ import 'package:flutter_test/flutter_test.dart';
 ///
 /// [app] puts a home page in the design system's app. [list] builds the list with its items, the selected one and the
 /// callback for a selection. A list on `RawListSelection` (ui_core 3.24.0) does all of this.
+///
+/// Set [arrowsSelect] to false for a list in which the arrow keys and letters only move and Space selects.
 void testListKeys({
   required Widget Function(Widget home) app,
   required Widget Function(
@@ -32,9 +34,10 @@ void testListKeys({
     ValueChanged<String> onSelected,
   )
   list,
+  bool arrowsSelect = true,
 }) {
   testWidgets(
-    'a list with a selection: a click, the arrow keys, a letter and Tab',
+    'a list with a selection: a click, the arrow keys${arrowsSelect ? '' : ' that only move'}, a letter and Tab',
     (tester) async {
       String? selected = 'Inbox';
       // Where Tab goes from the list.
@@ -69,8 +72,14 @@ void testListKeys({
       );
       await _rest(tester);
       Future<String?> press(LogicalKeyboardKey key, [String? letter]) async {
+        final before = selected;
         await tester.sendKeyEvent(key, character: letter);
         await _rest(tester);
+        if (!arrowsSelect && key != LogicalKeyboardKey.tab) {
+          expect(selected, before, reason: '${key.keyLabel} only moves.');
+          await tester.sendKeyEvent(LogicalKeyboardKey.space, character: ' ');
+          await _rest(tester);
+        }
         return selected;
       }
 

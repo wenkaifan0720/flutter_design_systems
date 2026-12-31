@@ -89,6 +89,12 @@
   tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
   such as the next button of a column. Without it the tooltip took that button's first click and kept its tooltip from
   showing.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus. With `arrowsSelect` off the arrow keys only move, and Space
+  or Enter chooses.
+- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 
 ### Changed
 

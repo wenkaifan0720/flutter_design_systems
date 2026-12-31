@@ -1,7 +1,6 @@
 // The keys and the tabs of the navigation, alone and in the scaffold.
 import 'package:civic_ui/civic_parts.dart' show CivicRailScope;
 import 'package:civic_ui/civic_ui.dart';
-import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 

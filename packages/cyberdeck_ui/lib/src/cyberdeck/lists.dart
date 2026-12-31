@@ -817,6 +817,7 @@ class CyberdeckListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.showRule = true,
+    this.focusNode,
     this.style,
     this.statesController,
     this.action,
@@ -846,6 +847,9 @@ class CyberdeckListTile extends StatelessWidget {
 
   /// Whether there is a line below it.
   final bool showRule;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [CyberdeckThemeData.listTileStyle]. Also uses `iconColor`,
   /// `overlayColor`, `iconSize`, `mouseCursor` and `motion`.
@@ -1188,6 +1192,7 @@ class CyberdeckListTile extends StatelessWidget {
         CyberdeckTheme.of(context).listTileStyle,
       ]),
       onPressed: tap,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       statesController: statesController,
@@ -1238,6 +1243,7 @@ class _ActionListTileState extends State<_ActionListTile> {
             CyberdeckTheme.of(context).listTileStyle,
           ]),
           onPressed: tap,
+          focusNode: tile.focusNode,
           selected: tile.selected,
           semanticSelected: tile.selected ? true : null,
           statesController: states,

@@ -3,6 +3,7 @@
 ### Added
 
 - A quick push turns a `StreamlineSwitch`, also when it ends before the middle.
+- `StreamlineListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 

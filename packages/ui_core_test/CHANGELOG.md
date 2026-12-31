@@ -59,6 +59,11 @@
   3.24.0.
 - `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
   a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it.
+- `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
+  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it. Set `arrowsSelect` to false
+  for a list in which these keys only move.
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
 
 ### Changed
 
@@ -76,6 +81,7 @@
 - `testTooltip` also checks that a tooltip stays while the mouse is on it, that Escape closes it, and that a button
   under it gets its click and shows its own tooltip. If that fails, set `ignorePointer` on the `RawTooltip` in a
   `RawTooltipPlacement`. It needs ui_core 3.24.0.
+- `testTooltip` also checks that a tooltip stays while the mouse is on it and that Escape closes it.
 
 ### Fixed
 
