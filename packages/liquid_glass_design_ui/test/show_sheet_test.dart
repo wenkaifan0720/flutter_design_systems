@@ -1,3 +1,5 @@
+// The shade over the page is a painter of the sheet's own.
+// ignore_for_file: avoid_dynamic_calls
 import 'dart:math' as math;
 
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
@@ -285,6 +287,75 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets(
+    'closed as it opens it goes all the way back, and the shade with it',
+    (t) async {
+      await ready(t, size: const Size(402, 800));
+      const plus = ValueKey('plus');
+      late BuildContext page;
+      await t.pumpWidget(
+        RawPlatformScope(
+          platform: TargetPlatform.iOS,
+          child: GlassApp(
+            debugShowCheckedModeBanner: false,
+            home: Builder(
+              builder: (context) {
+                page = context;
+                return const Align(
+                  alignment: Alignment.topRight,
+                  child: GlassSource(
+                    key: plus,
+                    child: SizedBox(width: 160, height: 100),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      final from = t.getRect(find.byKey(plus));
+      showGlassSheet<void>(
+        page,
+        from: plus,
+        heights: const [.5],
+        builder: (_) => const SizedBox.expand(key: body),
+      ).ignore();
+      double shade() =>
+          (t
+                          .widget<CustomPaint>(
+                            find.byWidgetPredicate(
+                              (part) =>
+                                  part is CustomPaint &&
+                                  '${part.painter.runtimeType}' == '_Shade',
+                            ),
+                          )
+                          .painter!
+                      as dynamic)
+                  .motion
+                  .shaded
+              as double;
+      for (var i = 0; i < 9; i++) {
+        await t.pump(const Duration(milliseconds: 16));
+      }
+      final dark = shade();
+      expect(dark, inExclusiveRange(.1, .9));
+      Navigator.of(t.element(find.byKey(body))).pop();
+      var last = Rect.zero, before = dark;
+      while (true) {
+        await t.pump(const Duration(milliseconds: 16));
+        if (find.byKey(body).evaluate().isEmpty) break;
+        last = t.getRect(find.byKey(body));
+        expect((shade() - before).abs(), lessThan(.2));
+        before = shade();
+      }
+      expect(before, lessThan(.05));
+      expect(last.width, moreOrLessEquals(from.width, epsilon: 4));
+      expect((last.topLeft - from.topLeft).distance, lessThan(4));
+      await rest(t);
+      expect(t.takeException(), isNull);
+    },
+  );
 
   testWidgets('it has left the page when its route goes', (t) async {
     final told = await open(t);

@@ -46,6 +46,8 @@
 - **`showGlassSheet` with `from` grows out of what that names, and goes back into it.** It came up from the foot of the screen; only a
   `GlassSheet` round the page did it. Out of what stands over a tab bar a low sheet comes as a drop, as on an iPhone.
 - **As a sheet goes back into what it came out of, its glass sets off with what lies on it.** It followed two frames later.
+- **What `showGlassSheet` or `showGlassMenu` brings up goes all the way back also when it is closed while it still opens.** It was gone half-way,
+  and a sheet that came out of something darkened the page all at once first.
 - **A menu or a popover opens from a bar's button that lies over a `GlassInspector`.** In a debug build it threw "The paint transform cannot be
   reliably computed because of RenderFollowerLayer(s)".
 - **On an iPhone and an iPad a bar's buttons turn into others as your page changes them**: Select becomes Done on its glass, a group beside it

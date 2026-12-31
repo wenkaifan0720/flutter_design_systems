@@ -234,6 +234,9 @@ class SheetMotion extends ChangeNotifier {
   bool _carried = false;
   set carried(bool value) {
     if (value == _carried) return;
+    // On its way back the shade goes with it from where it is, or from where a finger let go of it. One that turns round half-way hasn't all
+    // of its shade yet, and goes on from there.
+    if (value && _open && shrinks) _shadeFrom = _fromHere;
     _carried = value;
     if (!value && _open) {
       _y.put(_rest + _tug.x);
@@ -304,6 +307,7 @@ class SheetMotion extends ChangeNotifier {
 
   // From how far below its place the shade goes with it, as it closes: from where a finger let go of it.
   double? _shadeFrom;
+  double get _fromHere => math.max(_y.x, _rests.last);
 
   /// How far it has been pulled up.
   double get grown => _carried ? 0 : math.max(-_y.x, 0);
@@ -601,7 +605,7 @@ class SheetMotion extends ChangeNotifier {
     } else {
       _leftAt = _y.x;
     }
-    if (!open && shrinks) _shadeFrom = math.max(_y.x, _rests.last);
+    if (!open && shrinks && !_carried) _shadeFrom = _fromHere;
     if (_placed && !_carried) _aim(still: still);
     if (still) {
       _ticker.stop();

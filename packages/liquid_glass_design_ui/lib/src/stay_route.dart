@@ -56,8 +56,12 @@ class StayRoute<T> extends PopupRoute<T> {
   Widget buildModalBarrier() =>
       bars ? super.buildModalBarrier() : const SizedBox.shrink();
 
+  // It is all there at once for the navigator, so that it stays for all of [goes] also where it is closed while the part still comes.
   @override
-  Duration get transitionDuration => goes;
+  Duration get transitionDuration => Duration.zero;
+
+  @override
+  Duration get reverseTransitionDuration => goes;
 
   @override
   Widget buildPage(
