@@ -17,15 +17,9 @@ import 'type_to_find.dart' show RawTypedLetters;
 ///
 /// Put each row in a [RawListSelectionItem]. Tab reaches the list once, at the
 /// row that is chosen. Up and Down choose the row above or below and bring it
-/// into view, also in a list that builds its rows as they come into view. A
-/// typed letter goes to a row that starts with it ([labelOf]).
-///
-/// With [multiple], Shift and an arrow or a click chooses all rows from the
-/// first one to there; Cmd and a click, on Windows and Linux Ctrl, adds a row
-/// or takes it away; Cmd+A or Ctrl+A chooses all.
-///
-/// On macOS and iOS Option with an arrow chooses the first or the last row, and
-/// Home and End scroll without choosing.
+/// into view, also one that isn't built yet. A typed letter goes to a row that
+/// starts with it ([labelOf]). On macOS and iOS Option with an arrow chooses
+/// the first or the last row, and Home and End scroll without choosing.
 ///
 /// ```dart
 /// RawListSelection<String>(
@@ -74,7 +68,9 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// chosen.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether several rows can be chosen.
+  /// Whether several rows can be chosen: Shift and an arrow or a click chooses
+  /// all from the first one to there, Cmd and a click, on Windows and Linux
+  /// Ctrl, adds a row or takes it away, and Cmd+A or Ctrl+A chooses all.
   final bool multiple;
 
   /// The text by which a typed letter finds a row; null when letters do
