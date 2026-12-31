@@ -32,6 +32,7 @@ import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
 import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/progress_bar.dart';
+import 'package:ui_core_test/reading_order.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
@@ -816,13 +817,25 @@ class PlannerPage extends StatelessWidget {
 /// A page's bar.
 class PlannerTopBar extends StatelessWidget {
   /// A bar.
-  const PlannerTopBar({super.key, required this.title});
+  const PlannerTopBar({
+    super.key,
+    required this.title,
+    this.actions = const [],
+  });
 
   /// The page's name.
   final Widget title;
 
+  /// The buttons at its end.
+  final List<Widget> actions;
+
   @override
-  Widget build(BuildContext context) => title;
+  Widget build(BuildContext context) => Row(
+    children: [
+      Expanded(child: title),
+      ...actions,
+    ],
+  );
 }
 
 /// The status bar library's example.
@@ -884,6 +897,17 @@ class PlannerField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Text(labelText);
+}
+
+/// The reading order library's example.
+void _readingOrder() {
+  testBarReadFirst(
+    app: (home) => PlannerApp(home: home),
+    page: (title, actions, body) => PlannerPage(
+      topBar: PlannerTopBar(title: Text(title), actions: actions),
+      body: body,
+    ),
+  );
 }
 
 /// The page keyboard library's example.
@@ -2054,6 +2078,7 @@ void main() {
     expect(_statusBar, isNotNull);
     expect(_statusBarTap, isNotNull);
     expect(_figures, isNotNull);
+    expect(_readingOrder, isNotNull);
     expect(_pageKeyboard, isNotNull);
     expect(_sheetPlace, isNotNull);
     expect(_actionSheetPlace, isNotNull);
