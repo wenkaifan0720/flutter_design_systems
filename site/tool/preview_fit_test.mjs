@@ -50,7 +50,9 @@ const STILL_MS = 250;
 const OPEN_MS = 1500;
 // What a resting finger opens takes longer.
 const HOLD_MS = 4000;
-// What still moves after this time turns without an end.
+// What still moves after so many frames and so long turns without an end. Frosted alone prepares its shaders for 120 frames as a
+// page opens, and one frame can take a slow computer seconds.
+const TURNS_FRAMES = 240;
 const TURNS_MS = 3000;
 // Room kept below an opened part, past what changed on screen.
 const OPEN_MARGIN = 12;
@@ -284,8 +286,8 @@ function changed(decoder, a, b) {
 }
 
 // Waits until the app has drawn its last frame, and calls [seen] after each one on the way. No pause would do: one frame can take
-// a slow computer seconds, as what opens needs its shaders, and it would be measured on its way. What still moves after TURNS_MS
-// and forty frames turns without an end, and is not waited for again.
+// a slow computer seconds, as what opens needs its shaders, and it would be measured on its way. What turns without an end is not
+// waited for again.
 async function atRest(at, seen = () => {}) {
   for (let from, began = Date.now(); !at.turns;) {
     const [rests, drawn] = await at.tab.evaluate(() => new Promise(done => {
@@ -296,7 +298,7 @@ async function atRest(at, seen = () => {}) {
     if (rests) return;
     from ??= drawn;
     const waited = Date.now() - began;
-    at.turns = drawn - from > 40 && waited > TURNS_MS || waited > PATIENCE_MS;
+    at.turns = drawn - from > TURNS_FRAMES && waited > TURNS_MS || waited > PATIENCE_MS;
   }
 }
 
