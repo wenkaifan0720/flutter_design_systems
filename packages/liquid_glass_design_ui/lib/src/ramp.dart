@@ -33,7 +33,7 @@ abstract final class Ramp {
 
   /// Loads the shader, once.
   static Future<void> load() async {
-    if (own) await (_coming ??= _load());
+    if (own && _program == null) await (_coming ??= _load());
   }
 
   // An app may have a gradient of these and no glass, which would have it loaded. Asked for once: each frame would ask again for one that fails.
