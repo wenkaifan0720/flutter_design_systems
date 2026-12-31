@@ -58,12 +58,16 @@ typedef WordsLook = ({
 /// Moves a piece of glass out of another one and back. Points and seconds; `doc/provenance.md` says where the numbers come from.
 class UnfoldMotion extends Passage {
   /// Runs on [vsync].
-  UnfoldMotion(TickerProvider vsync, {this.sheet = false}) {
+  UnfoldMotion(TickerProvider vsync, {this.sheet = false, this.wide = false}) {
     _ticker = vsync.createTicker(_tick);
   }
 
   /// Whether a sheet comes out, which is always as wide as its glass, not a menu, whose rows come into sight in their places.
   final bool sheet;
+
+  /// Whether a [sheet] comes out of the middle of glass that is far wider than high, as what stands over a tab bar: that draws together to there
+  /// first, and spreads from there again.
+  final bool wide;
 
   late Ticker _ticker;
   Duration _last = Duration.zero;
@@ -210,9 +214,41 @@ class UnfoldMotion extends Passage {
   // Where it is laid out: scaled from there, it lies where it has come from.
   Rect get _laid => Rect.fromCenter(
     center: _from.center,
-    width: _sourceSize.width,
-    height: _sourceSize.height,
+    width: _sourceSize.width * _broad,
+    height: _sourceSize.height * math.pow(_broad, .35),
   );
+
+  // What the drop is one with first and last: a round piece in the middle of glass that is [wide].
+  Rect get _bud => wide
+      ? Rect.fromCenter(
+          center: _from.center,
+          width: math.min(_from.width, _from.height),
+          height: _from.height,
+        )
+      : _from;
+
+  // How far glass that is [wide] is spread, from that round piece to all of its width.
+  double get _spread {
+    if (!wide || !_placed || _calm) return 1;
+    final double now;
+    if (_open) {
+      now = _fresh ? 1 - _smooth(_t / _draws) : 0;
+    } else {
+      final z = math.max(_t - .076, 0) * 20;
+      now = _t > .6 ? 1 : 1 - (1 + z) * math.exp(-z);
+    }
+    return _mixed(now, (was) => was.spread);
+  }
+
+  // How long it takes to draw together.
+  static const _draws = .077;
+
+  // How wide that glass is, as a share of its width.
+  double get _broad {
+    if (!wide || _from.width <= 0) return 1;
+    final least = _bud.width / _from.width;
+    return least + (1 - least) * _spread;
+  }
 
   @override
   void fold(Moves moves, {Rect? to}) {
@@ -281,8 +317,8 @@ class UnfoldMotion extends Passage {
   }
 
   void _place() {
-    _w.put(_from.width * _small.width);
-    _h.put(_from.height * _small.height);
+    _w.put(_bud.width * _small.width);
+    _h.put(_bud.height * _small.height);
     _x.put(.101);
     _y.put(.011);
   }
@@ -376,7 +412,7 @@ class UnfoldMotion extends Passage {
         ..v = _h.v
         ..go(.83 * _from.height, _soft(_wBack, 1), null);
       if (sheet) {
-        _w.go(_from.width - _less.width, _wHome, null);
+        _w.go(_bud.width - _less.width, _wHome, null);
         _h.go(_from.height - _less.height, _hHome, null);
       } else {
         _w.go(.27 * _from.width, _soft(_wBack, _early), null);
@@ -475,7 +511,10 @@ class UnfoldMotion extends Passage {
   double get source {
     if (!_placed || _calm) return 1;
     final double now;
-    if (_open) {
+    if (wide) {
+      // It is in the drop, or draws together and spreads.
+      now = (_open ? _fresh && _t < _draws : _t > _comes) ? 1 : 0;
+    } else if (_open) {
       now = there ? 0 : 1 - .24 * math.pow(_t / _wait, 1.5);
     } else {
       final z = math.max(_t - _comes, 0) * (sheet ? 34 : 23.5);
@@ -489,10 +528,20 @@ class UnfoldMotion extends Passage {
 
   /// How far that is from its place: it comes back along with the other piece, swings past and settles.
   Offset get sourceShift {
-    if (_open || _calm || _t > .6) return Offset.zero;
+    if (_open && !wide || _calm || _t > .6) return Offset.zero;
     final way = _to.center - _from.center,
         z = math.max(_t - .19, 0) * 16,
         now = rect;
+    // Glass that is wide goes along with the drop as it draws together, and comes from there again.
+    if (wide) {
+      return Offset(
+        _open ? 0 : .25 * (now.center.dx - _from.center.dx) * (1 - _spread),
+        way.dy.sign *
+            (_open
+                ? 6400 * math.pow(math.min(_t, _draws), 2)
+                : 27 * math.exp(-math.max(_t - .09, 0) / .06)),
+      );
+    }
     // It comes out of the edge of the other piece, however far that still is.
     final gap = math.max(
       way.dy > 0 ? now.top - _from.center.dy : _from.center.dy - now.bottom,
@@ -751,6 +800,19 @@ class UnfoldMotion extends Passage {
       _calm ? _plain : _mixedWords(_sourceWords, _was?.sourceWords);
 
   WordsLook get _sourceWords {
+    if (wide) {
+      final spread = _spread;
+      return (
+        scale: math.pow(_broad, .75).toDouble(),
+        blur: 2.4 * (1 - spread),
+        share: _open
+            ? .35 + .65 * spread
+            : 1 - math.exp(-math.max(_t - _comes - .01, 0) / .05),
+        bend: 0,
+        over: 1,
+        shift: Offset.zero,
+      );
+    }
     if (_open) {
       return (
         scale: 1,
@@ -793,6 +855,7 @@ class _Looks {
       words = of.words,
       sourceWords = of.sourceWords,
       source = of.source,
+      spread = of._spread,
       shrink = of._shrink,
       own = of.own,
       radius = of._radius,
@@ -800,7 +863,7 @@ class _Looks {
 
   final GlassDrop light, dark;
   final WordsLook words, sourceWords;
-  final double source, shrink, own, radius, round;
+  final double source, spread, shrink, own, radius, round;
 }
 
 /// A piece of glass that opens out of another one and goes back into it, as a menu does from its button.
@@ -2209,12 +2272,27 @@ class UnfoldSource extends StatelessWidget {
       source: source,
       dpr: dpr,
       share: motion.sourceShare,
-      words: (words) => UnfoldWords(
-        motion: motion,
-        look: motion.sourceWords,
-        dpr: dpr,
-        child: words,
-      ),
+      words: (words) {
+        final moved = UnfoldWords(
+          motion: motion,
+          look: motion.sourceWords,
+          dpr: dpr,
+          child: words,
+        );
+        // They keep the room they have at rest while the glass under them is narrower.
+        return motion.wide
+            ? ClipRRect(
+                borderRadius: const BorderRadius.all(Radius.circular(999)),
+                child: OverflowBox(
+                  minWidth: source.size.width,
+                  maxWidth: source.size.width,
+                  minHeight: source.size.height,
+                  maxHeight: source.size.height,
+                  child: moved,
+                ),
+              )
+            : moved;
+      },
     );
   }
 }

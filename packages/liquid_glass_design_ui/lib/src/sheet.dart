@@ -1357,17 +1357,20 @@ class _GlassSheetState extends State<GlassSheet>
     if (from == null || GlassSizes.isDesktopOf(context)) return;
     final found = sourceOf(from, context);
     if (found == null) return;
-    final (box: source, :bar, over: _) = found;
+    final (box: source, :bar, :over) = found;
     _source = source;
-    // Apple's runs out of a button in a bar as a drop where it leaves some of the page to see, and else is carried out of it.
-    final Passage passage = bar && _leavesPage
-        ? UnfoldMotion(this, sheet: true)
+    // Apple's runs out of a button in a bar and out of the glass over a tab bar as a drop where it leaves some of the page to see, and else
+    // is carried out of it.
+    final Passage passage = (bar || over) && _leavesPage
+        ? UnfoldMotion(this, sheet: true, wide: over)
         : ZoomMotion(
             this,
             corner: source.shape.resolve(source.size),
             sheet: true,
             out: bar
                 ? ZoomFrom.bar
+                : over
+                ? ZoomFrom.over
                 : source is GlassSourceBox
                 ? ZoomFrom.button
                 : ZoomFrom.card,
@@ -2696,7 +2699,7 @@ class _Place extends SingleChildRenderObjectWidget {
           centred: centred,
         )
         .._heights = heights
-        .._passage = passage;
+        ..passage = passage;
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
@@ -2713,7 +2716,7 @@ class _Place extends SingleChildRenderObjectWidget {
           still: still,
           centred: centred,
         )
-        .._passage = passage;
+        ..passage = passage;
 }
 
 // What lies on a sheet, laid out as wide as the screen and drawn as large as the sheet is wide (see [SheetMotion.drawn]).
@@ -2856,7 +2859,18 @@ class _RenderPlace extends RenderShiftedBox {
   bool _still, _centred;
   Size? _card;
   List<double>? _heights;
+
+  // It can set off before the sheet's own motion does.
   Passage? _passage;
+  set passage(Passage? value) {
+    if (value == _passage) return;
+    if (attached) {
+      _passage?.removeListener(markNeedsLayout);
+      value?.addListener(markNeedsLayout);
+    }
+    _passage = value;
+    markNeedsLayout();
+  }
 
   // Lays the sheet out in [box] and puts it where [at] says. On its way out of what asked for it and back it is where that has come, and what
   // lies on it is laid out for its place.
@@ -2941,6 +2955,7 @@ class _RenderPlace extends RenderShiftedBox {
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _motion.addListener(markNeedsLayout);
+    _passage?.addListener(markNeedsLayout);
     _motion.cover.addListener(markNeedsPaint);
     _under?.addListener(markNeedsLayout);
   }
@@ -2948,6 +2963,7 @@ class _RenderPlace extends RenderShiftedBox {
   @override
   void detach() {
     _motion.removeListener(markNeedsLayout);
+    _passage?.removeListener(markNeedsLayout);
     _motion.cover.removeListener(markNeedsPaint);
     _under?.removeListener(markNeedsLayout);
     _under?.cover.put(null);

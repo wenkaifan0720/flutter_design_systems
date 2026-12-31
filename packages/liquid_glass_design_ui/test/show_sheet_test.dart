@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -195,6 +197,92 @@ void main() {
       expect((last.topLeft - from.topLeft).distance, lessThan(3));
       expect(last.width, moreOrLessEquals(from.width, epsilon: 3));
       await rest(t);
+    });
+  }
+
+  for (final (name, height) in [('low', .5), ('high', 1.0)]) {
+    testWidgets('a $name one comes out of what stands over a tab bar', (
+      t,
+    ) async {
+      await ready(t, size: const Size(402, 800));
+      const playing = ValueKey('playing');
+      late BuildContext page;
+      await t.pumpWidget(
+        RawPlatformScope(
+          platform: TargetPlatform.iOS,
+          child: GlassApp(
+            debugShowCheckedModeBanner: false,
+            home: Builder(
+              builder: (context) {
+                page = context;
+                return Align(
+                  alignment: Alignment.bottomCenter,
+                  child: GlassTabBar(
+                    index: 0,
+                    onChanged: (_) {},
+                    tabs: const [
+                      GlassTab(icon: Text('a'), label: 'One'),
+                      GlassTab(icon: Text('b'), label: 'Two'),
+                    ],
+                    accessory: const Center(
+                      key: playing,
+                      child: Text('Coast path'),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await rest(t);
+      final from = t.getRect(find.byKey(playing));
+      expect(from.width, greaterThan(300));
+      showGlassSheet<void>(
+        page,
+        from: playing,
+        heights: [height],
+        builder: (_) => const SizedBox.expand(key: body),
+      ).ignore();
+      final drawn = <Rect>[];
+      Future<void> step() async {
+        await t.pump(const Duration(milliseconds: 16));
+        if (find.byKey(body).evaluate().isEmpty) return;
+        final at = t.getRect(find.byKey(body));
+        if (at.width > 2) drawn.add(at);
+      }
+
+      for (var i = 0; i < 12; i++) {
+        await step();
+      }
+      final out = drawn.map((at) => at.width).reduce(math.min);
+      // A low one is a round drop first, out of the middle of that glass; a high one is that glass, drawn together a little.
+      expect(
+        out,
+        height < 1
+            ? lessThan(2 * from.height)
+            : inExclusiveRange(200, .9 * from.width),
+      );
+      await rest(t);
+      expect(t.getRect(find.byKey(body)).width, height < 1 ? 386 : 402);
+      drawn.clear();
+      Navigator.of(t.element(find.byKey(body))).pop();
+      for (var i = 0; i < 30; i++) {
+        await step();
+      }
+      // Its glass goes along with what lies on it from the first moment.
+      for (final at in drawn) {
+        expect(at.center.dx, moreOrLessEquals(201, epsilon: .5));
+      }
+      expect(
+        drawn.map((at) => at.width).reduce(math.min),
+        height < 1
+            ? lessThan(2 * from.height)
+            : inExclusiveRange(200, .95 * from.width),
+      );
+      await rest(t);
+      expect(find.byKey(body), findsNothing);
+      expect(t.takeException(), isNull);
     });
   }
 

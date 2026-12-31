@@ -67,9 +67,9 @@ class ZoomMotion extends Passage {
     (false, ZoomFrom.bar, _) => _asked ? _Way.barPage : _Way.barPageBack,
     (false, ZoomFrom.over, _) => _asked ? _Way.overPage : _Way.overPageBack,
     (_, ZoomFrom.bar, _) => _asked ? _Way.bar : _Way.barBack,
+    (_, ZoomFrom.over, _) => _asked ? _Way.overHigh : _Way.overHighBack,
     (_, _, false) => _asked ? _Way.high : _Way.highBack,
-    (_, ZoomFrom.button || ZoomFrom.over, _) =>
-      _asked ? _Way.button : _Way.buttonBack,
+    (_, ZoomFrom.button, _) => _asked ? _Way.button : _Way.buttonBack,
     _ => _asked ? _Way.half : _Way.halfBack,
   };
 
@@ -182,7 +182,7 @@ class ZoomMotion extends Passage {
   }
 
   // How much rounder its corners are half way.
-  double get _rounder => out == ZoomFrom.bar || out == ZoomFrom.over && !sheet
+  double get _rounder => out == ZoomFrom.bar || out == ZoomFrom.over
       ? (_asked ? 45 : 25)
       : half
       ? 45
@@ -506,6 +506,24 @@ class _Way {
     y: _Go(.032, 17.6, .9),
     whole: _Mix(.096, .14, Curves.linear),
     small: _Mix(.045, .1, Curves.linear),
+  );
+
+  // One out of the glass over a tab bar.
+  static const overHigh = _Way(
+    w: _Go(.017, 18.7, 1),
+    h: _Go(.03, 18, 1),
+    y: _Go(.017, 18.7, 1),
+    whole: _Mix(.03, .08, Curves.linear),
+    small: _Mix(.03, .1, Curves.linear),
+    draws: (rate: 10, push: 5.4),
+  );
+  static const overHighBack = _Way(
+    w: _Go(.032, 17.6, .9),
+    h: _Go(.032, 17.6, .9),
+    y: _Go(.032, 17.6, .9),
+    whole: _Mix(.09, .14, Curves.linear),
+    small: _Mix(.08, .1, Curves.linear),
+    draws: (rate: 11, push: 7.6),
   );
 
   // A lower one out of a card, which runs ahead of it.
