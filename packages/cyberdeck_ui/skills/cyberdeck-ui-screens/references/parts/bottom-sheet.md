@@ -25,6 +25,10 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `RawBottomSheetController? sheetController`: Opens, moves and closes the sheet from code.
 - `bool enableDrag = true`: Whether the user can drag the sheet.
 
+## Its pieces
+
+`RawBottomSheetController()`: Resizes an open `RawBottomSheetRoute` from outside.
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Read a delivery note

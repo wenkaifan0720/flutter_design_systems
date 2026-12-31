@@ -6,15 +6,9 @@ The app itself: theme, dark theme, page motion, messages. AntApp.router takes a 
 
 `AntApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by their name.
 - `String? initialRoute`: The name of the first page.
-- `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
-- `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds something around every page, inside the theme.
 - `String title = ''`: The name of the app, for the system.
 - `GenerateAppTitle? onGenerateTitle`: The name of the app in its language, instead of `title`.
@@ -24,18 +18,11 @@ The app itself: theme, dark theme, page motion, messages. AntApp.router takes a 
 - `Brightness? brightness`: Light or dark; when null, as on the device.
 - `Locale? locale`: The language; the device's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages of the app.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in the app scroll.
+- As in `WidgetsApp`: `navigatorKey`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `actions`, `restorationScopeId`.
 
-`AntApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`AntApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `AntHost`
 
@@ -73,7 +60,7 @@ A page in a router's list of pages.
 - `bool fullscreenDialog = false`: Whether it is a full-screen dialog: it has no swipe back, and the page below doesn't move when it opens.
 - `bool allowSnapshotting = true`: Whether it may be drawn from a snapshot during a transition (`ModalRoute.allowSnapshotting`).
 - `bool canPop = true`: When false, blocks the associated route from being popped.
-- `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
+- `PopInvokedWithResultCallback<T> onPopInvoked`: Called after a pop on the associated route was handled.
 - `String? name`: The name of the route (e.g., "/settings").
 - `Object? arguments`: The arguments passed to this route.
 
@@ -110,14 +97,14 @@ Asks before something is done that can't be undone; gives true, false or null.
 
 `showAntConfirm(…)` gives `Future<bool?>`: Opens a question that must be answered.
 
-- `required BuildContext context`
-- `required Widget title`
+- `required BuildContext context`: A context inside the app.
+- `required Widget title`: The title.
 - `Widget? content`
 - `String? okLabel`
-- `String? cancelLabel`
+- `String? cancelLabel`: The label of the button that cancels.
 - `AntConfirmType type = AntConfirmType.confirm`
-- `bool danger = false`
-- `String? semanticLabel`
+- `bool danger = false`: With `danger` the main button is red.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `AntActionBar`
 
@@ -136,7 +123,7 @@ What can be done with the rows that are chosen, at the foot of a table.
 
 `AntConfirmType`: `confirm`, `info`, `success`, `warning`, `error`
 
-`AntMenuItem<T>(…)`
+`AntMenuItem<T>(…)`: An item of an `AntMenu`: a page, a submenu or a group with a title.
 
 - `required T? value`: The value it stands for.
 - `required String label`: The label.
@@ -146,6 +133,6 @@ What can be done with the rows that are chosen, at the foot of a table.
 - `bool enabled = true`: Whether it can be selected.
 - `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Needs `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
 `AntMenuMode`: `inline`, `horizontal`

@@ -23,7 +23,7 @@ A toast says that something is done, and goes away by itself.
 
 ## Its pieces
 
-`GlossToaster(…)`
+`GlossToaster(…)`: Shows toasts.
 
 - `required Widget child`: The app.
 
@@ -31,7 +31,7 @@ Used with it: [`GlossButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

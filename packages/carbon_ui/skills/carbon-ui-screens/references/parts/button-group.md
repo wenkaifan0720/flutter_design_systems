@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`CarbonButtonGroupItem(…)`
+`CarbonButtonGroupItem(…)`: A button of a `CarbonButtonGroup`.
 
 - `required String label`: Its label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

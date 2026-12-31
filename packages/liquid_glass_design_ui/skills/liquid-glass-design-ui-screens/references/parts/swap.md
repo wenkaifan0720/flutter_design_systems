@@ -16,11 +16,16 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 - `required T value`: What is shown; a value unlike the last is a change.
 - `required Widget Function(BuildContext, T) builder`: Builds what is shown for a value.
+- `GlassSwapStyle style = GlassSwapStyle.fade`: How it changes.
 - `AlignmentGeometry? alignment`: Where the old and the new stand while the width changes; null: where the old one stood, so that a word in the middle of a button stays there.
 
-`GlassSwap<T>.symbol(…)`: Changes one icon for another.
+`GlassSwap<T>.symbol(…)`: Changes one icon for another. Without `style`.
 
-Used with it: [`GlassButton`](icon-button.md).
+## Its pieces
+
+`GlassSwapStyle`: `fade`, `symbol`, `blur`
+
+Used with it: [`GlassButton`](button.md).
 
 ## Follow a maker
 

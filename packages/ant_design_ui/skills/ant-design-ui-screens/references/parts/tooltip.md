@@ -20,13 +20,15 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `Duration wait = const Duration(milliseconds: 100)`: How long the pointer must stay on the control.
 - `required Widget child`: The control.
 
+Has to be true: `message != null || richMessage != null`.
+
 ## Its pieces
 
 `AntHue`: `red`, `volcano`, `orange`, `gold`, `yellow`, `lime`, `green`, `cyan`, `blue`, `geekblue`, `purple`, `magenta`
 
 `AntPlacement`: `top`, `topStart`, `topEnd`, `bottom`, `bottomStart`, `bottomEnd`, `start`, `startTop`, `startBottom`, `end`, `endTop`, `endBottom`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Explain a bookmark
 

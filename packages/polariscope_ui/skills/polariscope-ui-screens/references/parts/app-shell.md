@@ -26,6 +26,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `PolariscopeScaffold.branches(…)`: Navigation in which each destination keeps its own pages open. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
 
+## Its pieces
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
 Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.md).
 
 ## Navigate a workspace

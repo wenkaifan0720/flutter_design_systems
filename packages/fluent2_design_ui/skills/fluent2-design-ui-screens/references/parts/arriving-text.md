@@ -20,11 +20,7 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `Fluent2ArrivingText.rich(…)`: Shows `span`, the whole text so far, which can have several styles. Also takes `InlineSpan span`. Without `text`.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Read live captions
 

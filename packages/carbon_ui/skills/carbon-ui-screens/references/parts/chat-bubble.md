@@ -25,20 +25,17 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 ## Its pieces
 
-`CarbonMenuItem(…)`
+`RawChatRunPosition`: `single`, `first`, `middle`, `last`
 
-- `required String label`: Its label.
-- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? checked`: Whether it has a checkmark, for a menu of choices; null for an item that isn't a choice.
-- `String? shortcut`: Its keyboard shortcut as a text, such as "⌘D".
-- `bool isDestructiveAction = false`: Whether it deletes something: it is red under the mouse.
+`RawChatSide`: `incoming`, `outgoing`
 
-Used with it: [`CarbonButton`](button.md), [`CarbonContextMenu`](over-the-page.md), [`CarbonIconButton`](icon-button.md).
+`RawChatStatus`: `sending`, `sent`, `delivered`, `read`, `failed`
+
+Used with it: [`CarbonButton`](button.md), [`CarbonContextMenu`](over-the-page.md), [`CarbonIconButton`](icon-button.md), [`CarbonMenuItem`](menu.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:flutter/services.dart';

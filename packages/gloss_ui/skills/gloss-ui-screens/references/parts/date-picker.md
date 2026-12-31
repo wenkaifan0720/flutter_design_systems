@@ -30,7 +30,7 @@ A date picker takes one day, chosen from a calendar or typed.
 
 ## Set a due date
 
-Set a due date in November. Some design systems open a calendar from a field, others display it in place, and Civic takes the date as three numbers.
+Set a due date in November.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

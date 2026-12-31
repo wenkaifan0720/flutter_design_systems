@@ -6,11 +6,11 @@ Asks a question in the middle of the screen.
 
 `showGlassAlert(context, …)` gives `Future<Object?>`: Shows an alert over the page, in the middle of the screen; an answer puts it away and runs as it goes.
 
-- `BuildContext context`
-- `required String title`
-- `String? message`
+- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like; the future ends once an answer has been chosen, as the alert starts to go, with that answer's `GlassAlertAction.value`.
+- `required String title`: A screen reader hears an alert called by `title`.
+- `String? message`: The text below the title.
 - `Widget? content`
-- `required List<GlassAlertAction> actions`
+- `required List<GlassAlertAction> actions`: The actions.
 - `Brightness? brightness`
 
 ## `GlassAlertAction`
@@ -32,17 +32,17 @@ Brings a sheet up from code and hands back its answer.
 
 `showGlassSheet<T>(context, …)` gives `Future<T?>`: Brings a `GlassSheet` up over the page, with what `builder` makes on it, and hands back what it was closed with.
 
-- `BuildContext context`
-- `required WidgetBuilder builder`
+- `BuildContext context`: It is laid in the `Navigator` of `context`, or in the outermost one where that is in a `Navigator` under a tab bar or the like.
+- `required WidgetBuilder builder`: Builds what it shows.
 - `Key? from`
 - `List<double>? heights`
 - `Size cardSize = const Size(580, 660)`
 - `double margin = 8`
 - `Color? barrierColor`
-- `bool? dismissible`
+- `bool? dismissible`: A tap beside it, a pull, Escape and the system's back close it with null, unless `dismissible` is false: then only a pop does.
 - `bool? grabber`
 - `bool grouped = false`
-- `String? semanticLabel`
+- `String? semanticLabel`: The name for a screen reader.
 - `Brightness? brightness`
 
 ## `GlassSheet`
@@ -72,7 +72,7 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `required WidgetBuilder content`: What lies on it.
 - `required Widget child`: What is there before.
 
-`GlassSheet.internal(…)`: The same, as high as `content` wants to be, with what only this package's own parts set. Also takes `required double? sideWidth`. Without `from`, `shape`, `touch`, `margin`, `cardSize`, `barrierColor`, `heights`, `height`, `onHeightChanged`, `undimmedUpTo`, `dismissible`, `grabber`, `grouped`.
+Has to be true: `undimmedUpTo == null || heights != null`; `height == null || heights != null`.
 
 ## `showGlassMenu`
 
@@ -80,10 +80,10 @@ Opens a menu out of the widget that asks, as from a row's own key.
 
 `showGlassMenu(context, …)` gives `Future<void>`: Opens a menu of `items` out of the widget at `context`, and ends once the menu closes: after the item that was chosen has been called, or after a tap beside it, Escape or the system's back.
 
-- `BuildContext context`
+- `BuildContext context`: That is so where the widget at `context` is a button of glass, a `GlassButton.plain` or a `GlassSource`, with nothing beside it.
 - `required List<GlassMenuItem> items`
 - `bool fixedOrder = false`
-- `String? semanticLabel`
+- `String? semanticLabel`: `semanticLabel` is what a screen reader calls it.
 - `Brightness? brightness`
 
 ## `GlassToastAnchor`
@@ -111,7 +111,7 @@ Commands on a right click or a long press.
 
 `GlassContextMenu.showBelow(context)` gives `void`: Shows the menu of the `GlassContextMenu` around `context` alone, hanging from the foot of `context`'s box at its leading side, as a pull-down menu does: for a button inside `child` that opens the menu with a tap.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 
 ## `GlassDraggable`
 
@@ -137,7 +137,7 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
@@ -151,13 +151,13 @@ A thing a finger holds and carries off, by itself or out of its GlassContextMenu
 
 `GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-`GlassTouch(…)`
+`GlassTouch(…)`: How glass answers a finger.
 
 - `double growth = 1`: How much the glass, with what is on it, grows under a finger.
 - `double stretch = 1`: How far it stretches after a finger that pulls at it.

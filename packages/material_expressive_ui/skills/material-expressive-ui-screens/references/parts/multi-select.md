@@ -27,9 +27,11 @@ A multi-select is a field that holds several answers from a list.
 - `FutureOr<Iterable<ExpressiveSelectOption<T>>> Function(String)? search`: Finds the options for a text, in place of `options`.
 - `Duration? debounceDuration`: How long to wait after the last key before `search` runs; null runs it on every change.
 
+Has to be true: `maxValues == null || maxValues > 0`.
+
 ## Its pieces
 
-`ExpressiveSelectOption<T>(value, label, …)`
+`ExpressiveSelectOption<T>(value, label, …)`: One option of an `ExpressiveSelect` or an `ExpressiveCombobox`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

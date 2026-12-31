@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`LacquerMenuItem(…)`
+`LacquerMenuItem(…)`: An action in a menu.
 
 - `required Widget label`: Its label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

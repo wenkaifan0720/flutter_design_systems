@@ -23,14 +23,16 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`GlassScope(…)`
+`GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 
 - `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
 - `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
 - `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
 - `Widget? child`: What is on it.
 
-Used with it: [`GlassAlertAction`](over-the-page.md), [`GlassButton`](icon-button.md).
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
+
+Used with it: [`GlassAlertAction`](over-the-page.md), [`GlassButton`](button.md).
 
 ## Read draft details
 

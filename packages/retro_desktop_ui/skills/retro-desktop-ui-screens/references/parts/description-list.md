@@ -19,7 +19,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`RetroDesktopFact(label, value, …)`
+`RetroDesktopFact(label, value, …)`: A label and a value in a `RetroDesktopDescriptionList`.
 
 - `String label`: Its label.
 - `String value`: Its value.

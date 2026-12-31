@@ -17,7 +17,7 @@ A counter rolls from one number to the next, digit by digit.
 - `String Function(num)? format`: Writes the number: with a unit, or without marks where it is no count, as a year or a code.
 - `Duration stagger = const Duration(milliseconds: 85)`: How much later than the one before it each digit that changes sets out; with `Duration.zero` all go together.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Choose tickets
 

@@ -14,9 +14,11 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 - `List<LedgerCrumb> crumbs`: The pages, the current one last.
 
+Has to be true: `crumbs.length > 0`.
+
 ## Its pieces
 
-`LedgerCrumb(label, …)`
+`LedgerCrumb(label, …)`: One page of a `LedgerBreadcrumb`.
 
 - `String label`: Its name.
 - `VoidCallback? onTap`: Opens the page; null for the current one.

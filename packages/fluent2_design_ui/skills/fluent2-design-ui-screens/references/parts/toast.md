@@ -26,7 +26,7 @@ A toast says that something is done, and goes away by itself.
 
 `Fluent2ToastIntent`: `success`, `info`, `warning`, `error`
 
-`Fluent2Toaster(…)`
+`Fluent2Toaster(…)`: Shows several toasts at once and lets the others wait.
 
 - `required Widget child`: The app.
 - `int maxVisible = 3`: How many toasts show at once.
@@ -35,7 +35,7 @@ Used with it: [`Fluent2Button`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

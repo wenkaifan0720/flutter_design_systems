@@ -28,6 +28,8 @@ A number field takes a number, typed or changed in steps.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `String? errorText`: The error message below it; null for none.
 
+Has to be true: `labelText != null || label != null`; `step > 0`; `max == null || max >= min`; `value >= min && (max == null || value <= max)`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

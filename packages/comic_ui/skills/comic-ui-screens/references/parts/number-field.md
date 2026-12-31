@@ -26,6 +26,8 @@ A number field takes a number, typed or changed in steps.
 - `String? lessLabel`: The name for a screen reader of the button for less; in the app's language when null.
 - `String? moreLabel`: The name for a screen reader of the button for more; in the app's language when null.
 
+Has to be true: `step > 0`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

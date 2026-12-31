@@ -19,6 +19,8 @@ Circular progress shows in a small space that a task is running.
 - `Color? color`: The colour; null uses the style's `backgroundColor`, or else the accent colour.
 - `double size = 28`: The width and height.
 
+Has to be true: `(value ?? 0) >= 0 && (value ?? 0) <= 1`; `size > 0`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Sync a folder

@@ -23,13 +23,13 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 ## Its pieces
 
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
 `Fluent2StatusGlyphSize`: `small`, `medium`
 
 `Fluent2TaskStatus`: `notStarted`, `inProgress`, `done`, `atRisk`, `blocked`, `cancelled`
 
-Used with it: [`Fluent2Button`](button.md), [`Fluent2ListItem`](list-row.md).
+`RawWorkState`: `waiting`, `working`, `needsYou`, `paused`, `done`, `failed`
+
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md), [`Fluent2ListItem`](list-row.md).
 
 ## Watch an upload
 

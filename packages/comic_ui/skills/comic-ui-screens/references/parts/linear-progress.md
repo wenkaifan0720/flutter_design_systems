@@ -18,6 +18,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `String? semanticLabel`: The name for a screen reader; "Loading" in the app's language when null.
 - `double height = 12`: The height.
 
+Has to be true: `value == null || value >= 0 && value <= 1`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Track four uploads

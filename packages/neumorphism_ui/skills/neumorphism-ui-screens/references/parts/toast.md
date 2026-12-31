@@ -26,10 +26,12 @@ A toast says that something is done, and goes away by itself.
 
 ## Its pieces
 
-`NeumorphicToaster(…)`
+`NeumorphicToaster(…)`: Shows snack bars over `child`: short messages at the bottom of the screen.
 
 - `required Widget child`: The app.
 - `int maxVisible = 3`: How many are visible at once; the others wait.
+
+Has to be true: `maxVisible >= 1`.
 
 `NeumorphicTone`: `info`, `success`, `warning`, `danger`
 
@@ -37,7 +39,7 @@ Used with it: [`NeumorphicButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:neumorphism_ui/neumorphism_ui.dart';

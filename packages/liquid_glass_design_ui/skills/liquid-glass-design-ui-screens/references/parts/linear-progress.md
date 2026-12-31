@@ -20,7 +20,9 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `String? semanticLabel`: What a screen reader says for it, before the `label`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md).
+Has to be true: `value >= 0 && value <= 1`.
+
+Used with it: [`GlassButton`](button.md).
 
 ## Track four uploads
 

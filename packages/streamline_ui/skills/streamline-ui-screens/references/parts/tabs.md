@@ -21,7 +21,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`StreamlineTab(…)`
+`StreamlineTab(…)`: One tab of a `StreamlineTabBar`.
 
 - `required String label`: The label.
 - `Widget? icon`: An icon before the label.

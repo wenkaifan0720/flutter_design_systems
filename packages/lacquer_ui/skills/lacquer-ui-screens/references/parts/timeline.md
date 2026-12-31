@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`LacquerTimelineEntry(…)`
+`LacquerTimelineEntry(…)`: An event of a `LacquerTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: The time or the date.

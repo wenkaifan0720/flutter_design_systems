@@ -19,6 +19,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `MinimalTone tone = MinimalTone.primary`: What it means, which gives it its colour.
 - `double? height`: Its height; null uses the style's size, or `thickness`.
 
+Has to be true: `height == null || height > 0`.
+
 ## Its pieces
 
 `MinimalTone`: `neutral`, `primary`, `success`, `warning`, `destructive`

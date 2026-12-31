@@ -28,6 +28,8 @@ A time picker takes a time of day.
 - `String? semanticLabel`: The name for a screen reader; `labelText` when null.
 - `AntStyle? popupStyle`: The style of the columns that open, over `AntThemeData.dropdownStyle`.
 
+Has to be true: `minuteStep > 0 && 60 % minuteStep == 0`.
+
 ## Its pieces
 
 `AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
@@ -36,7 +38,7 @@ A time picker takes a time of day.
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

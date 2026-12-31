@@ -26,12 +26,14 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
+`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`: A destination in the tab bar or the navigation pane.
 
 - `Widget icon`: The icon.
 - `String label`: The label, also the name for a screen reader.
 - `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`Fluent2AppBar`](app-bar.md), [`Fluent2Scaffold`](page.md), [`Fluent2ShellAction`](page.md).
 

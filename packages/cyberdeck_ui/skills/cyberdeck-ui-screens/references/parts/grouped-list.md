@@ -20,7 +20,7 @@ A grouped list puts rows that belong together under one name.
 
 ## Its pieces
 
-`CyberdeckListHeader(…)`
+`CyberdeckListHeader(…)`: The titles of the columns in a `CyberdeckDataFrame`.
 
 - `Widget? indexLabel`: The title of the first column, such as "No.".
 - `required Widget titleLabel`: The title of the main column.

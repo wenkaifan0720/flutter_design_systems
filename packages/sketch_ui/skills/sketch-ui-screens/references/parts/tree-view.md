@@ -22,11 +22,11 @@ A tree view shows items within items, which open and close in place.
 
 ## Its pieces
 
-`SketchTreeController<T>(…)`
+`SketchTreeController<T>(…)`: The nodes of a `SketchTree`, and which are open and selected.
 
 - `required List<T> roots`: The nodes at the top.
 - `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
-- `Iterable<T> expanded = const []`
+- `Iterable<T> expanded = const []`: What is open at first.
 
 ## Browse folders
 

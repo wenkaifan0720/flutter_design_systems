@@ -17,6 +17,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required List<String> steps`: The steps' names.
 - `required int currentStep`: The current step, from 0; the number of `steps` when all are done.
 
+Has to be true: `currentStep >= 0`.
+
 Used with it: [`GlossButton`](button.md).
 
 ## Review an order

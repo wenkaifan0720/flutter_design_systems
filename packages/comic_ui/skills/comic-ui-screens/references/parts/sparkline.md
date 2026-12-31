@@ -20,6 +20,18 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `bool area = true`: Whether the area below the line is filled.
 - `RawChartValueFormat? valueFormat`: How a value is written for a screen reader; as a whole number when null.
 
+## Its pieces
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Read a five-day trend

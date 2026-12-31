@@ -53,11 +53,9 @@ A text field takes an answer of a few words on one line.
 - `Widget Function(Widget)? fieldBuilder`: Wraps the text input, to give a screen reader your own name or hint for it with a `Semantics`.
 - `String? suggestion`: How the text could go on: the whole text, from its first letter.
 
-## Its pieces
+Has to be true: `maxLines >= 1`; `minLines == null || minLines >= 1`; `minLines == null || minLines <= maxLines`; `!obscureText || maxLines == 1`; `!bare || (labelText == null && label == null && errorText == null && error == null && icon == null && trailing == null && !invalid)`; `textStyle == null || bare`.
 
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-Used with it: [`MinimalButton`](button.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 
 ## Name a draft
 

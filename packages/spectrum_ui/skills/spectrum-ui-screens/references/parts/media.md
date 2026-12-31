@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 ## Its pieces
 
-`SpectrumIconData(path, …)`
+`SpectrumIconData(path, …)`: The shape of an icon, for a `SpectrumIcon`.
 
 - `String path`: The SVG path.
 - `bool directional = false`: Whether it points in the reading direction.

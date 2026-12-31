@@ -19,6 +19,8 @@ Circular progress shows in a small space that a task is running.
 - `double size = 32`: The diameter.
 - `double stroke = 4`: The width of the line.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Sync a folder

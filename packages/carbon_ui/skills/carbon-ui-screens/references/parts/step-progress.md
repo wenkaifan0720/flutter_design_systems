@@ -22,6 +22,8 @@ Step progress shows the steps of a task and which one people are at.
 - `bool spaceEqually = false`: Whether the steps share the whole width; otherwise each is 128 wide, where there is room.
 - `bool vertical = false`: Whether the steps are below each other.
 
+Has to be true: `currentStep >= 0`.
+
 Used with it: [`CarbonButton`](button.md).
 
 ## Review an order

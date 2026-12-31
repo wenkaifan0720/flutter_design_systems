@@ -27,13 +27,13 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 ## Its pieces
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Pin a note
 

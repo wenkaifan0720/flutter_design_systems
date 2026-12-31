@@ -29,6 +29,12 @@ A password field hides what is typed into it, and shows it when asked.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform can fill in: a password by default.
 - `bool enabled = true`: Whether it can be used.
 
+## Its pieces
+
+`RawPasswordController(…)`: Holds whether a password is hidden.
+
+- `bool obscured = true`: Whether the password is hidden.
+
 ## Check your typing
 
 Type a word, show it, then hide it again. The text below says whether something is entered.

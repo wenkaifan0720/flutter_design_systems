@@ -24,7 +24,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`CivicSegment<T>(…)`
+`CivicSegment<T>(…)`: An option of a `CivicToggleGroup` or a `CivicSegmentedControl`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

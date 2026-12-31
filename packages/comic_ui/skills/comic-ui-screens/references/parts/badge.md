@@ -16,6 +16,8 @@ A count badge shows a small number beside a name or a symbol.
 - `int count`: The number.
 - `String? semanticLabel`: What a screen reader reads; the count when null.
 
+Has to be true: `count >= 0`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Read messages

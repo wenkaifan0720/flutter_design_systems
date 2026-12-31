@@ -25,6 +25,8 @@ A number field takes a number, typed or changed in steps.
 - `String Function(int)? valueText`: Writes the number, as "45 min"; null writes it in the user's language.
 - `String? errorText`: The error text under it.
 
+Has to be true: `min <= value && value <= max`; `step > 0`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

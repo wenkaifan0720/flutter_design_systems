@@ -20,6 +20,8 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `Widget? icon`: An icon above the title.
 - `List<ExpressiveDialogAction> actions = const <ExpressiveDialogAction>[]`: The buttons, with the one that confirms last.
 
+Has to be true: `text == null || content == null`.
+
 Used with it: [`ExpressiveDialogAction`](over-the-page.md), [`ExpressiveFilledButton`](button.md).
 
 ## Read draft details

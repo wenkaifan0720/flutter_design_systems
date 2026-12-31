@@ -18,19 +18,12 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`ClayMenuBarMenu(…)`
+`ClayMenuBarMenu(…)`: One menu of a `ClayMenuBar`.
 
 - `required String label`: The label.
 - `required List<ClayMenuItem> items`: The items, in order.
 
-`ClayMenuItem(…)`
-
-- `required Widget label`: The label.
-- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
-- `Widget? icon`: An icon before the label.
-- `bool? checked`: Whether it is checked, with a tick at its end; null for an action that is no choice.
-- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘D".
-- `bool isDestructiveAction = false`: Whether it destroys something.
+Used with it: [`ClayMenuItem`](menu.md).
 
 ## Run an editing command
 

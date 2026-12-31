@@ -23,6 +23,54 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `ValueChanged<DateTime>? onChanged`: Called with the chosen day.
 - `ValueChanged<RawDateRange?>? onRangeChanged`: Called with the chosen range.
 
+## Its pieces
+
+`RawCalendarController(…)`: Holds what a calendar shows and what is selected in it.
+
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `RawCalendarMode mode = RawCalendarMode.single`: What the user can select.
+- `DateTime? initialMonth`: The month that is shown at first.
+- `DateTime? selectedDate`: The selected day, with `RawCalendarMode.single`; null for none.
+- `RawDateRange? selectedRange`: The selected range, with `RawCalendarMode.range`; null for none.
+- `Iterable<DateTime> selectedDates = const []`: The selected days in order, with `RawCalendarMode.multiple`.
+- `bool Function(DateTime)? selectable`: Which days can be selected, within the limits; null allows all.
+- `DateTime? currentDate`: Today.
+
+`RawCalendarMode`: `single`, `range`, `multiple`
+
+`RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
+
+- `DateTime start`: The first day.
+- `DateTime? end`: The last day; null while only the start is selected.
+
+`RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
+
+- `String label`: The name.
+- `RawDateRange Function(DateTime, int) rangeOf`: Returns the days, from today and the first day of the week (`DateTime.monday` to `DateTime.sunday`).
+
+`RawNamedDateRange.today(…)`: Today. Without `rangeOf`.
+
+`RawNamedDateRange.yesterday(…)`: Yesterday. Without `rangeOf`.
+
+`RawNamedDateRange.lastDays(…)`: The last `days` days, including today. Also takes `int days`. Without `rangeOf`. Has to be true: `days > 0`.
+
+`RawNamedDateRange.thisWeek(…)`: This whole week. Without `rangeOf`.
+
+`RawNamedDateRange.lastWeek(…)`: The whole week before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisMonth(…)`: This whole month. Without `rangeOf`.
+
+`RawNamedDateRange.lastMonth(…)`: The whole month before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisQuarter(…)`: This whole quarter, such as January to March. Without `rangeOf`.
+
+`RawNamedDateRange.lastQuarter(…)`: The whole quarter before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisYear(…)`: This whole year. Without `rangeOf`.
+
+`RawNamedDateRange.lastYear(…)`: The whole year before this one. Without `rangeOf`.
+
 ## Choose a day on the calendar
 
 Choose a day in November, then go to December and choose another. The date below the calendar changes with it.

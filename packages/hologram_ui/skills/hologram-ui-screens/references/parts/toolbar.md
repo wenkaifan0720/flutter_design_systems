@@ -22,7 +22,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`HologramToolbarDivider(…)`
+`HologramToolbarDivider(…)`: A thin line between the groups of a `HologramToolbar`.
 
 - `Axis direction = Axis.horizontal`: The direction of the toolbar.
 

@@ -22,6 +22,8 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `value >= 0 && value <= 1`.
+
 ## Set the thermostat
 
 The thermostat is at 21 °C. Press anywhere on the dial, or drag round it, to point it at a new temperature; it snaps to half a degree.

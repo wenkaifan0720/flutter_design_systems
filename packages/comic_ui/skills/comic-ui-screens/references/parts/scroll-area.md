@@ -22,6 +22,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+## Its pieces
+
+`RawScrollbarVisibility`: `auto`, `always`, `never`
+
 ## Browse the stops
 
 Scroll from Stop 1 to Stop 12 and back. The surrounding page stays in place while the stops move.

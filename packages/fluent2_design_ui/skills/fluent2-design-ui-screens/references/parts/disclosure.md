@@ -22,9 +22,11 @@ A disclosure hides a detail under a line that opens it.
 - `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Where the arrow is.
 - `int? headingLevel`: The heading level of the titles for a screen reader, from 1 to 6; none when null.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Its pieces
 
-`Fluent2AccordionItem(…)`
+`Fluent2AccordionItem(…)`: A section of a `Fluent2Accordion`.
 
 - `Widget? titleWidget`: Shown instead of `title`, which still names it for a screen reader.
 - `required Object value`: The value that identifies the section.

@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`BrutalSlice(label, value, …)`
+`BrutalSlice(label, value, …)`: A slice of a `BrutalPieChart`.
 
 - `String label`: The name in the legend.
 - `double value`: The size.

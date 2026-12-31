@@ -6,36 +6,20 @@ The app itself: light and dark theme, toasts, page transitions.
 
 `CarbonApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `CarbonThemeData? theme`: The theme in light mode; `CarbonThemeData.light` when null.
 - `CarbonThemeData? darkTheme`: The theme in dark mode; `CarbonThemeData.dark` when null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Wraps all pages, below the theme.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The app's colour in the list of open apps; the light theme's `CarbonColors.interactive` when null.
-- `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
-- `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: Material or Cupertino widgets in a `CarbonApp` need their delegates in `localizationsDelegates`.
 - `bool showPerformanceOverlay = false`: Turns on a performance overlay.
 - `bool showSemanticsDebugger = false`: Turns on an overlay that shows the accessibility information the framework reports.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How scroll views behave; `CarbonScrollBehavior` when null.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `localeResolutionCallback`, `supportedLocales`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`CarbonApp.router(…)`: An app with a `Router`, such as go_router. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`CarbonApp.router(…)`: An app with a `Router`, such as go_router. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `CarbonScreen`
 

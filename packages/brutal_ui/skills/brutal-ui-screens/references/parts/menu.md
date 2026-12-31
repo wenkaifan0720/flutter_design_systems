@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`BrutalMenuItem(…)`
+`BrutalMenuItem(…)`: An item of a `BrutalMenu`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.

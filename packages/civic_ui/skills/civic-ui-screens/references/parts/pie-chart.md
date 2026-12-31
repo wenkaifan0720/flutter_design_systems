@@ -25,21 +25,12 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`CivicPieSlice(label, value)`
+`CivicPieSlice(label, value)`: A slice of a `CivicPieChart`.
 
 - `String label`: The name.
 - `double value`: The value; below 0 it counts as 0.
 
-`CivicSegment<T>(…)`
-
-- `required T value`: The value it stands for.
-- `required String label`: The label.
-- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
-- `Widget? icon`: An icon before the label.
-- `bool enabled = true`: Whether it can be selected.
-- `String? semanticLabel`: The name for a screen reader; `label` when null.
-
-Used with it: [`CivicSegmentedControl`](segmented-control.md).
+Used with it: [`CivicSegment`](toggle-group.md), [`CivicSegmentedControl`](segmented-control.md).
 
 ## Compare budget shares
 

@@ -18,7 +18,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`MinimalActivity(…)`
+`MinimalActivity(…)`: An entry of a `MinimalTimeline`: when something happened, what, and optionally who did it.
 
 - `required DateTime at`: When it happened.
 - `required String text`: What happened.

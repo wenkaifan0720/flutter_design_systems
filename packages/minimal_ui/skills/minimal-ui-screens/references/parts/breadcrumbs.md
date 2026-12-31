@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`MinimalBreadcrumbItem(label, …)`
+`MinimalBreadcrumbItem(label, …)`: A step of a `MinimalBreadcrumb`.
 
 - `String label`: The label.
 - `bool mono = false`: Whether the label is in Geist Mono, for an id.

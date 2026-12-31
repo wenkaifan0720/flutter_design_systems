@@ -31,7 +31,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `OneBarPlace`: `floating`, `fixed`
 
-`OneGlow(…)`
+`OneGlow(…)`: A soft colour behind a page that is about a person, such as their day or their health.
 
 - `Color? color`: The colour where it is strongest; null makes it from the accent colour.
 - `Color? page`: The colour of the page behind it; null takes the theme's.

@@ -23,7 +23,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`NeumorphicButtonSegment<T>(value, …)`
+`NeumorphicButtonSegment<T>(value, …)`: A button of a `NeumorphicSegmentedButton`.
 
 - `T value`: Its value.
 - `required Widget label`: Its label.

@@ -27,9 +27,11 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `String? semanticLabel`: The name for a screen reader.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `columnWidth == null || columnWidth > 0`.
+
 ## Its pieces
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
@@ -42,6 +44,21 @@ A board shows cards in columns, and people drag a card to another place or anoth
 `GlassMenuItem.submenu(…)`: A row named `label` that opens `items`: over a phone's menu, under a heading of the same name; on a wider screen and on a desktop, beside the row. Also takes `required List<GlassMenuItem> items`. Without `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
 `GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
+
+`RawBoardColumn<T>(…)`: A column of a `RawBoard`, with its cards.
+
+- `required Object id`: Tells the columns apart; different for each.
+- `required String label`: The heading, and the column's name for a screen reader.
+- `required List<T> items`: The cards, from top to bottom.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? trailing`: Shown at the end of the heading, such as a button that adds a card; null for none.
+- `Widget? top`: Shown above the first card, such as a field for a new card; null for none.
+
+`RawBoardMove<T>(…)`: The move of a card in a `RawBoard`: remove `item` at `from`, then insert it at `to`.
+
+- `required T item`: The card.
+- `required RawBoardPlace from`: Where the card is now.
+- `required RawBoardPlace to`: Where the card goes, counted without the card itself: the index for `List.insert` after `List.removeAt`.
 
 ## Move a card
 

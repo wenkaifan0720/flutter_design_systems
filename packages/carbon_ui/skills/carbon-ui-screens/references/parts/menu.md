@@ -21,7 +21,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`CarbonMenuItem(…)`
+`CarbonMenuItem(…)`: An item of a `CarbonMenu`, a `CarbonContextMenu` or a `CarbonMenuBar`.
 
 - `required String label`: Its label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

@@ -29,7 +29,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`BrutalSelectItem<T>(…)`
+`BrutalSelectItem<T>(…)`: A choice of a `BrutalSelect`.
 
 - `required T value`: The value.
 - `required Widget label`: The label.

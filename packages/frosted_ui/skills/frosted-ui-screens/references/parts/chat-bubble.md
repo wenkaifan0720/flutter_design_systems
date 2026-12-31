@@ -23,11 +23,19 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `RawChatStatus? status`: The status of a message that the person sent.
 - `VoidCallback? onRetry`: Called by the button "Try again" below a message that failed.
 
+## Its pieces
+
+`RawChatRunPosition`: `single`, `first`, `middle`, `last`
+
+`RawChatSide`: `incoming`, `outgoing`
+
+`RawChatStatus`: `sending`, `sent`, `delivered`, `read`, `failed`
+
 Used with it: [`FrostedButton`](button.md), [`FrostedContextMenu`](over-the-page.md), [`FrostedIconButton`](icon-button.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:flutter/services.dart';

@@ -23,6 +23,15 @@ A range slider sets a lowest and a highest value on one track.
 - `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the range when the user is done.
 - `String Function(double)? valueLabel`: Writes a value for a screen reader; the number when null.
 
+## Its pieces
+
+`RawRangeValues(start, end)`: The two ends of a range.
+
+- `double start`: The smaller value.
+- `double end`: The larger value.
+
+Has to be true: `start <= end`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

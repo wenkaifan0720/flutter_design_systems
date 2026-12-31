@@ -26,7 +26,7 @@ A toast says that something is done, and goes away by itself.
 
 ## Its pieces
 
-`HologramToaster(…)`
+`HologramToaster(…)`: Shows toasts over `child`, at the bottom of the window.
 
 - `required Widget child`: The app or page.
 
@@ -36,7 +36,7 @@ Used with it: [`HologramButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:hologram_ui/hologram_ui.dart';

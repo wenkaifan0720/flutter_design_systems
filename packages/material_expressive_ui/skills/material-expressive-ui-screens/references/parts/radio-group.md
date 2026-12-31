@@ -23,7 +23,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`ExpressiveRadioOption<T>(…)`
+`ExpressiveRadioOption<T>(…)`: One option of an `ExpressiveRadioGroup`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label.

@@ -22,20 +22,24 @@ A time picker takes a time of day.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool invalid = false`: Whether it has a red border for an error.
 
+Has to be true: `minuteStep > 0 && minuteStep <= 60`.
+
 ## Its pieces
 
 `Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`
 
 `Fluent2InputSize`: `small`, `medium`, `large`
 
-`Fluent2Time(hour, minute)`
+`Fluent2Time(hour, minute)`: A time of the day.
 
 - `int hour`: The hour, from 0 to 23.
 - `int minute`: The minute, from 0 to 59.
 
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';

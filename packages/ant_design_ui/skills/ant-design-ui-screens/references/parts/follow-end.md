@@ -23,7 +23,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - `String? semanticLabel`: The name of the button for a screen reader; "Go to the newest" in the app's language when null.
 - `String Function(int)? newLabel`: The label of the button with new rows, such as "3 new"; in the app's language when null.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Read messages as they come
 

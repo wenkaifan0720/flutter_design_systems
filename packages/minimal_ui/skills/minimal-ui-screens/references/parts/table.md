@@ -27,7 +27,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`MinimalCell(text, …)`
+`MinimalCell(text, …)`: A cell of a `MinimalTableRow`: a text, a status badge or any widget.
 
 - `String text`: The text.
 - `bool strong = false`: Whether the text stands out, for the name of the row.
@@ -37,7 +37,7 @@ A table sets the same facts of several items side by side.
 
 `MinimalCell.widget(…)`: Any widget. Also takes `Widget child`. Without `text`, `strong`, `tone`.
 
-`MinimalColumn(label, …)`
+`MinimalColumn(label, …)`: A column of a `MinimalTable`.
 
 - `String label`: Its label, shown in capitals.
 - `double? width`: Its width.
@@ -47,7 +47,9 @@ A table sets the same facts of several items side by side.
 - `bool sortable = false`: Whether pressing its label calls `MinimalTable.onSort`.
 - `bool? alignEnd`: Whether its cells stand at the end.
 
-`MinimalTableRow(cells, …)`
+Has to be true: `width == null || width > 0`.
+
+`MinimalTableRow(cells, …)`: A row of a `MinimalTable`, with a cell for each column.
 
 - `List<MinimalCell> cells`: The cells, one for each column.
 - `bool faded = false`: Whether it is paler, for something that is done or closed.

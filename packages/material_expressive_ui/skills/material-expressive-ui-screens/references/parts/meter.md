@@ -20,7 +20,17 @@ A meter shows how much of a limited amount is in use.
 - `String Function(double)? format`: Writes a value, such as with a unit; as a whole number when null.
 - `bool wavy = false`: Whether the bar is a wave.
 
+Has to be true: `limit > 0`.
+
 `ExpressiveMeter.parts(…)`: A bar with several `parts`, and their names and values below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `String? valueLabel`, `String? semanticLabel`. Without `value`, `limit`, `wavy`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`ExpressiveFilledButton`](button.md).
 

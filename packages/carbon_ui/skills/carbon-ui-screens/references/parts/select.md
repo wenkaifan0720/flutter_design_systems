@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`CarbonSelectItem<T>(…)`
+`CarbonSelectItem<T>(…)`: An option of a `CarbonSelect`.
 
 - `required T value`: What it stands for.
 - `required String label`: Its label, also shown in the closed field when it is chosen.

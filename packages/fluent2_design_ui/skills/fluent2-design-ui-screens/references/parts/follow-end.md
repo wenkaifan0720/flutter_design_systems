@@ -23,11 +23,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 - `String? semanticLabel`: The name of the button for a screen reader; one in the app's language when null.
 - `String Function(int)? newLabel`: The text on the button for a number of new rows; one in the app's language when null.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Read messages as they come
 

@@ -24,12 +24,14 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`Fluent2PieSlice(label, value, …)`
+`Fluent2PieSlice(label, value, …)`: A slice of a `Fluent2PieChart`.
 
 - `String label`: The name.
 - `double value`: How large it is, compared with the others.
 - `String? valueText`: The value as text, such as "42%"; the plain number when null.
 - `Fluent2ChartHue? hue`: The colour; the next of the charts when null.
+
+Has to be true: `value >= 0`.
 
 Used with it: [`Fluent2Button`](button.md).
 

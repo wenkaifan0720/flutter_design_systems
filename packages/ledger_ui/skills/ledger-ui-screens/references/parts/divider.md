@@ -18,6 +18,8 @@ A divider is a line between two parts of a page.
 - `bool total = false`: Whether it is double, as above a total.
 - `bool vertical = false`: Whether it is vertical.
 
+Has to be true: `!(vertical && label != null)`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Read a receipt

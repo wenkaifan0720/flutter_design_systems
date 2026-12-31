@@ -26,7 +26,7 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`RetroDesktopChartSeries(label, values)`
+`RetroDesktopChartSeries(label, values)`: A series in a chart.
 
 - `String label`: Its name.
 - `List<double?> values`: Its values, in their order.

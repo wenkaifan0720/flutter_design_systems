@@ -23,7 +23,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`FrostedButtonSegment<T>(value, label)`
+`FrostedButtonSegment<T>(value, label)`: A segment of a `FrostedSegmentedButton`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.

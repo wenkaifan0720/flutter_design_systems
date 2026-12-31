@@ -17,6 +17,8 @@ A divider is a line between two parts of a page.
 - `double indent = 0`: The space before the line.
 - `double endIndent = 0`: The space after the line.
 
+Has to be true: `space >= 2`; `indent >= 0`; `endIndent >= 0`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Read a receipt

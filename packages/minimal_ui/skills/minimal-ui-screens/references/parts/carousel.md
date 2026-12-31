@@ -29,9 +29,13 @@ A carousel shows a short series of items that people move through sideways.
 
 ## Its pieces
 
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
 
-Used with it: [`MinimalButton`](button.md).
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 
 ## Browse the rooms
 

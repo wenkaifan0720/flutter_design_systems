@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window at least `dialogFrom` wide it is in the middle.
 
 ## Its pieces
 
-`ComicSheetAction<T>(label, …)`
+`ComicSheetAction<T>(label, …)`: An action of a `ComicActionSheet`.
 
 - `String label`: Its text.
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.

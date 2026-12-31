@@ -13,6 +13,8 @@ How much colour a piece holds at rest, for one card or for the whole app.
 - `double shift = 1`: How far the bands move with the pointer, with scrolling and when a window opens; 1 is Polariscope's own.
 - `double drift = 0`: How fast the bands move by themselves: 0 is still, and 1 takes about half a minute from one side to the other.
 
+Has to be true: `strength >= 0`; `cover >= 0`; `width >= 0`; `colors >= 0`; `shift >= 0`; `drift >= 0`.
+
 ## `PolariscopeEffects`
 
 How strongly the material shows, also under a press.
@@ -23,6 +25,8 @@ How strongly the material shows, also under a press.
 - `double press = 1.0`: How strongly a touch presses the plastic; 1 is Polariscope's own.
 - `double silhouette = 1.0`: How clearly the edge of a component shows, from 0 to 1.
 - `PolariscopeBands bands = const PolariscopeBands()`: The bands of colour while nobody touches it.
+
+Has to be true: `orders >= 0`; `press >= 0`; `silhouette >= 0 && silhouette <= 1`.
 
 ## `PolariscopeDye`
 
@@ -55,7 +59,7 @@ An icon in thin even strokes.
 
 ## Its pieces
 
-`PolariscopeIconData(path, …)`
+`PolariscopeIconData(path, …)`: An icon of Polariscope: one outline on a 24 by 24 grid.
 
 - `String path`: The outline as SVG path data, on a 24 by 24 grid.
 - `bool directional = false`: Whether it points in the reading direction, so that it is mirrored where text runs from right to left.

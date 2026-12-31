@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`ApplianceSelectItem<T>(…)`
+`ApplianceSelectItem<T>(…)`: An option of an `ApplianceSelect`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label: a `Text` or any widget.

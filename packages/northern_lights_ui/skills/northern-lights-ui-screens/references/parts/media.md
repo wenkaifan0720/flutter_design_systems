@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 ## Its pieces
 
-`AuroraIconData(path, …)`
+`AuroraIconData(path, …)`: An icon of Northern Lights, made of lines in a box of 24 by 24.
 
 - `String path`: The path, as in the `d` of an SVG path.
 - `bool directional = false`: Whether it is mirrored where the text runs from right to left.

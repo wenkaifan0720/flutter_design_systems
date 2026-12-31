@@ -25,14 +25,14 @@ A command palette finds a command by its name and runs it.
 
 - `BuildContext context`: A context inside the app, below its navigator.
 - `required List<MinimalCommandItem> actions`: The commands.
-- `String? title`
+- `String? title`: The title.
 - `String? subtitle`
 - `String? hintText`: Shown while the search field is empty; `MinimalLocalizations.commandHint` when null.
 - `Widget? emptyTitle`: Shown when nothing is found; `MinimalLocalizations.noMatchingCommands` when null.
 
 ## Its pieces
 
-`MinimalCommandItem(label, …)`
+`MinimalCommandItem(label, …)`: A command in a `MinimalCommand`.
 
 - `String label`: The label.
 - `Widget? icon`: An icon before the label.

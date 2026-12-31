@@ -17,7 +17,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `required Iterable<T> options`: The options.
 - `ValueChanged<T>? onSelected`: Called with the option the user chose.
 - `T? value`: The chosen option.
-- `String Function(T) displayStringForOption = _defaultLabel`: The text of an option.
+- `String Function(T) displayStringForOption`: The text of an option.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds the row of an option in the list, in place of its text.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.

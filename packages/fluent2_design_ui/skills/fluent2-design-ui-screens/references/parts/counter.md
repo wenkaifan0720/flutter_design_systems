@@ -16,13 +16,14 @@ A counter rolls from one number to the next, digit by digit.
 - `required double value`: The number.
 - `double? from`: The number to start from at first; when null, it doesn't count at first.
 - `String Function(double)? format`: Writes the number as text; when null, a whole number as the app's language writes it.
+- `Fluent2CounterStyle style = Fluent2CounterStyle.title1`: The size of the text.
 - `Color? color`: The colour; the text colour when null.
 
 ## Its pieces
 
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
+`Fluent2CounterStyle`: `body1Strong`, `subtitle1`, `title1`, `largeTitle`
 
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Choose tickets
 

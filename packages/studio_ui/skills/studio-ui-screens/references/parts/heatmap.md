@@ -31,6 +31,25 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a finger or a click does: it picks a cell, or, with `RawChartInteraction.dragOnly` or `RawChartInteraction.hoverOnly`, a tap goes to a card round it.
 
+## Its pieces
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
+
+`RawHeatmapCell(row, column)`: A cell of a `RawHeatmap`.
+
+- `int row`: The row, from 0 at the top.
+- `int column`: The column, from 0 at the start.
+
 ## Read a week of activity
 
 Commits per two hours, Monday to Friday. Point at a cell, or tap it, to read its value. Friday at 5 PM has no data and is skipped.

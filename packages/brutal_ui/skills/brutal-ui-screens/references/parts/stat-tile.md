@@ -27,6 +27,19 @@ A stat tile shows one figure with its name, and often its change.
 - `Widget? icon`: An icon before the label.
 - `VoidCallback? onPressed`: Called on a tap; null when it isn't a button.
 
+Has to be true: `change == null || trend != null`.
+
+## Its pieces
+
+`RawStatTrend`: `up`, `down`, `flat`
+
+`RawStatValuePart(text, …)`: A piece of a value, a number or a unit: "15h 45m" has four.
+
+- `String text`: The text.
+- `bool isUnit = false`: Whether it is a unit, such as "h" or "%".
+
+`RawStatValuePart.unit(…)`: A unit, for you to draw smaller than the number. Without `isUnit`.
+
 ## Read the week's figures
 
 Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.

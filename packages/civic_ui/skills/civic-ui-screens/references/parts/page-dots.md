@@ -18,6 +18,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `ValueChanged<int>? onPageChanged`: Called with the index of a pressed mark; null makes the marks no buttons.
 - `String Function(int, int)? pageLabel`: The name of a mark for a screen reader, from its number and the number of pages; "Page 2 of 5" in the app's language when null.
 
+Has to be true: `pageCount > 0`.
+
 ## Browse three pages
 
 Choose a dot to move between Cover, Notes and Credits. The mark goes with the page.

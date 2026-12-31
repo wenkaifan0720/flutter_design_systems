@@ -11,19 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`StudioStatusView(…)`
-
-- `required Widget title`: The title.
-- `Widget? message`: A text below the title, as the reason or what to do.
-- `Widget? icon`: The icon; null uses Studio's own.
-- `Widget? actionLabel`: The label of the button.
-- `VoidCallback? onAction`: Called when the button is pressed.
-
-`StudioStatusView.error(…)`: A message that something failed.
-
-`StudioStatusView.loading(…)`: A message that something is loading, with a spinner in place of the icon. Without `icon`, `actionLabel`, `onAction`.
-
-Used with it: [`StudioButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

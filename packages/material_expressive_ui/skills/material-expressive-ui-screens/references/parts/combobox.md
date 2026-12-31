@@ -44,9 +44,9 @@ A combobox is a field that suggests matching items from a list as people type.
 
 ## Its pieces
 
-`ExpressiveMenuController()`
+`ExpressiveMenuController()`: Opens and closes an `ExpressiveMenu` or an `ExpressivePopover`.
 
-`ExpressiveSelectOption<T>(value, label, …)`
+`ExpressiveSelectOption<T>(value, label, …)`: One option of an `ExpressiveSelect` or an `ExpressiveCombobox`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

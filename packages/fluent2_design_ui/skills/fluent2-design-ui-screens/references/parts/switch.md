@@ -22,6 +22,8 @@ A switch turns one setting on or off, at once.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `label != null || semanticLabel != null`.
+
 ## Its pieces
 
 `Fluent2LabelPosition`: `before`, `after`, `above`, `below`

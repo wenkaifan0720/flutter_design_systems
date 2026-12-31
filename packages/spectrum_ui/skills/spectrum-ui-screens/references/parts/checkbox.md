@@ -25,6 +25,8 @@ A checkbox answers one question with yes or no.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `tristate || value != null`.
+
 ## Its pieces
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`

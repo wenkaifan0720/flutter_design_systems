@@ -21,6 +21,8 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `Widget? footer`: What is below the pages.
 - `String? semanticLabel`: The name for a screen reader; null takes one in the app's language.
 
+Has to be true: `selectedIndex >= 0`.
+
 Used with it: [`RetroDesktopNavItem`](page.md), [`RetroDesktopSurface`](page.md).
 
 ## Navigate along a rail

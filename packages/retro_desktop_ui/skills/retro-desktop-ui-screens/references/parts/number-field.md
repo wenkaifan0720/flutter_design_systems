@@ -25,6 +25,8 @@ A number field takes a number, typed or changed in steps.
 - `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: The error text under it.
 
+Has to be true: `min <= max`; `value >= min && value <= max`; `step > 0`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a quantity

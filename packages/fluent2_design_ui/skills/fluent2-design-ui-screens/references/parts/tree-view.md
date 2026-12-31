@@ -23,7 +23,7 @@ A tree view shows items within items, which open and close in place.
 
 ## Its pieces
 
-`Fluent2TreeItem<T>(value, label, …)`
+`Fluent2TreeItem<T>(value, label, …)`: An item of a `Fluent2Tree`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

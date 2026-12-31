@@ -25,14 +25,14 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`GlassButtonSize(…)`
+`GlassButtonSize(…)`: How large a `GlassButton` is, at the usual size of text.
 
 - `required double text`: The size of its words.
 - `required EdgeInsetsGeometry padding`: The room around what is on it.
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.

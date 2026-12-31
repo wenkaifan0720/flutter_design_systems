@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`ComicButtonSegment<T>(value, label, …)`
+`ComicButtonSegment<T>(value, label, …)`: An option of a `ComicSegmentedButton`.
 
 - `T value`: Its value.
 - `String label`: The label.

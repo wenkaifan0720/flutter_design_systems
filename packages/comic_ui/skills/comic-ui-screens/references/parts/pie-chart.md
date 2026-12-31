@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`ComicSlice(label, amount, …)`
+`ComicSlice(label, amount, …)`: A slice of a `ComicPieChart`.
 
 - `String label`: The label, also the name for a screen reader.
 - `num amount`: The amount.

@@ -28,7 +28,7 @@ An avatar stands for a person, with a photo or initials.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Switch reviewers
 

@@ -23,6 +23,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `Widget? hint`: A small text below the bar, such as "6.2 GB of 10 GB".
 - `String? semanticLabel`: The name for a screen reader; when null `label`, or else "Progress".
 
+Has to be true: `max > 0`; `value == null || (value >= 0 && value <= max)`.
+
 ## Its pieces
 
 `Fluent2ProgressColor`: `brand`, `success`, `warning`, `error`

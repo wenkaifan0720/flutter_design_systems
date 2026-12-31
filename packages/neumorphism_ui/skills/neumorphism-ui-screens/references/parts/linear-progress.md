@@ -19,6 +19,8 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `Widget? note`: A second text with the label; null shows the percentage.
 - `bool quiet = false`: Whether only the bar is shown; a screen reader still reads the `label`.
 
+Has to be true: `(value ?? 0) >= 0 && (value ?? 0) <= 1`.
+
 Used with it: [`NeumorphicButton`](button.md).
 
 ## Track four uploads

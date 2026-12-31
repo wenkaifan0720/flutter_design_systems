@@ -22,7 +22,7 @@ An app bar names the current page and holds its main actions.
 - `Key? bellKey`: The key of the bell.
 - `Key? avatarKey`: The key of the avatar.
 
-`FrostedAppBar.greeting(…)`: A greeting for the start page, with a `subtitle` above it, such as the day. Also takes `Widget? subtitle`. Without `caption`, `leading`, `backLabel`.
+`FrostedAppBar.greeting(…)`: A greeting for the start page, with a `subtitle` above it, such as the day. Also takes `Widget? subtitle`. Needs `title`. Without `caption`, `leading`, `backLabel`.
 
 Used with it: [`FrostedButton`](button.md).
 

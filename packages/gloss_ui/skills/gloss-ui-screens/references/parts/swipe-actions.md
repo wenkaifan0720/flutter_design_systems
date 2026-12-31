@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`GlossSwipeAction(…)`
+`GlossSwipeAction(…)`: One action behind a `GlossSwipeRow`.
 
 - `required Widget label`: Its text.
 - `String? semanticLabel`: The name for a screen reader, where the label isn't text.

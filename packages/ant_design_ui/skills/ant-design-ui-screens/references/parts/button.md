@@ -31,7 +31,7 @@ A button runs an action on the current screen.
 - `String? semanticLabel`: What a screen reader reads instead of the text.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`AntButton.icon(…)`: A button that is only an icon. Without `child`, `iconAtEnd`, `block`.
+`AntButton.icon(…)`: A button that is only an icon. Needs `icon`, `semanticLabel`. Without `child`, `iconAtEnd`, `block`.
 
 ## Its pieces
 

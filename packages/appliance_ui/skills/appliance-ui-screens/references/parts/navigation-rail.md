@@ -21,7 +21,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`ApplianceDestination(…)`
+`ApplianceDestination(…)`: A destination of the app's navigation.
 
 - `required Widget icon`: The icon.
 - `Widget? selectedIcon`: The icon when it is selected; null uses `icon`.

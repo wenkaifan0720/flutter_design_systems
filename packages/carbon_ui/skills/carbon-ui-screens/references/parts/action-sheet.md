@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window at least `dialogFrom` wide it is a dialog in the middle.
 
 ## Its pieces
 
-`CarbonSheetAction<T>(…)`
+`CarbonSheetAction<T>(…)`: One of the actions in `showCarbonActionSheet`.
 
 - `required String label`: Its label.
 - `required T value`: What `showCarbonActionSheet` returns when it is chosen.

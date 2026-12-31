@@ -28,6 +28,8 @@ A text area takes an answer of several lines.
 - `bool invalid = false`: Whether it has a red border for an error.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 
+Fluent's Textarea has no underline face.
+
 ## Its pieces
 
 `Fluent2InputAppearance`: `outline`, `underline`, `filledDarker`, `filledLighter`

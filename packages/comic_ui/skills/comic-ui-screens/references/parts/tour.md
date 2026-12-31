@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`ComicTourStep(…)`
+`ComicTourStep(…)`: A step of a `ComicTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
 - `required String title`: The title.

@@ -23,7 +23,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`RetroDesktopButtonSegment<T>(value, label, …)`
+`RetroDesktopButtonSegment<T>(value, label, …)`: A button of a `RetroDesktopSegmentedButton`.
 
 - `T value`: Its value.
 - `String label`: Its label.

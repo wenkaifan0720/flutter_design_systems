@@ -17,6 +17,8 @@ An avatar group shows several people in little room.
 - `int max = 4`: How many avatars show.
 - `double? size`: The width and height of each; null uses the style's size, or 32.
 
+Has to be true: `max > 0`.
+
 Used with it: [`CarbonAvatar`](avatar.md), [`CarbonButton`](button.md).
 
 ## Invite a reviewer

@@ -22,6 +22,16 @@ A carousel shows a short series of items that people move through sideways.
 - `RawCarouselController? controller`: Turns the slides from your code, and tells which one is shown; null creates one.
 - `ValueChanged<int>? onPageChanged`: Called when another slide is shown.
 
+Has to be true: `itemCount >= 0`; `height > 0`; `viewportFraction > 0 && viewportFraction <= 1`.
+
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Browse the rooms

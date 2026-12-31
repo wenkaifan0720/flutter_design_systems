@@ -25,7 +25,7 @@ A bar chart compares amounts by the length of their bars.
 
 ## Its pieces
 
-`Fluent2Bar(label, value, …)`
+`Fluent2Bar(label, value, …)`: A bar of a `Fluent2BarChart`.
 
 - `String label`: The label under it.
 - `double value`: The value.

@@ -28,6 +28,14 @@ A carousel shows a short series of items that people move through sideways.
 
 `FrostedCarouselView.builder(…)`: A carousel of `itemCount` slides from `itemBuilder`. Also takes `required int itemCount`, `required IndexedWidgetBuilder itemBuilder`. Without `children`.
 
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`FrostedButton`](button.md).
 
 ## Browse the rooms

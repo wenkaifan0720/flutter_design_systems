@@ -22,6 +22,8 @@ A reorderable list lets people put its rows in their own order.
 - `Widget Function(BuildContext, T)? itemBuilder`: Builds the content of a row; null shows `title` and `subtitle`.
 - `bool shrinkWrap = true`: Whether it is as high as its rows, as in another scroll view.
 
+Has to be true: `title != null || itemBuilder != null`.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Order the stops

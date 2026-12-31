@@ -11,20 +11,7 @@ A tag is a word or two that says what state or kind an item is.
 
 ## How it is made
 
-`HologramChip(…)`
-
-- `required Widget label`: The text.
-- `Widget? icon`: An icon before the text.
-- `bool selected = false`: Whether the filter is on.
-- `ValueChanged<bool>? onSelected`: Called with the new value; null for a tag.
-- `HologramTone? tone`: The status whose colour the tag has.
-- `FocusNode? focusNode`: The focus node; null creates one.
-
-## Its pieces
-
-`HologramTone`: `info`, `success`, `warning`, `danger`
-
-Used with it: [`HologramButton`](button.md).
+With the constructors and parameters on the page [Chips](chips.md): it is the same component.
 
 ## Label a draft
 

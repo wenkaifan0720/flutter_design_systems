@@ -23,7 +23,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool? mergeSemantics`: Whether a screen reader reads the label and `child` as one, as for a single control.
 - `Widget? counter`: What is at the end of the line under it, such as the number of characters.
 
-Used with it: [`HologramTextField`](text-area.md).
+Used with it: [`HologramTextField`](text-field.md).
 
 ## Name a project
 

@@ -9,15 +9,16 @@ metadata:
 # Screens with carbon_ui
 
 Carbon is IBM's design system for work software: square backgrounds, each one step of grey from the one below it, thin lines,
-IBM Plex, and one blue for what can be pressed. Its names here are Carbon's own, so what you know of Carbon v11 is true here.
+IBM Plex, and one blue for what can be pressed.
 
 ## The order of work
 
 1. **Set up** the app once (below).
 2. **List what the screen holds**, region by region, before any code. Find each region's part in
    [references/parts.md](references/parts.md), then read that part's file in `references/parts/`: its constructors, its
-   parameters and code that runs. The names there are this version's. Write no name from memory, and read the file of a
-   part you add later too: the list alone does not say how a part is written.
+   parameters and, for most, code that runs. The names there are this version's. Write no name from memory, and read the
+   file of a part you add later too: the list alone does not say how a part is written. The examples there show only
+   that. How a page looks is said on this page: its distances, its words, and which button is the main one.
 3. **Frame** the page: the app's places, then the page with its title and its one main act.
 4. **Fill** it with the parts, at first on a phone, 360 wide. Wire every control to real state. Give each region its
    empty, loading and failed state.
@@ -247,6 +248,8 @@ class _BackupsPageState extends State<BackupsPage> {
 - Another page: `Navigator.of(context).push(CarbonPageRoute<void>(builder: (context) => const BackupsPage()))`. Its
   `CarbonAppBar` takes `onBack: () => Navigator.of(context).pop()`.
 
+Read [references/form.md](references/form.md) before you write a page whose answers are sent together.
+
 ## Which part
 
 | You need | Use | Not |
@@ -262,15 +265,16 @@ class _BackupsPageState extends State<BackupsPage> {
 | A yes or no that is sent with a form | `CarbonCheckbox` | `CarbonSwitch` |
 | A condition that narrows a list, on or off | `CarbonChip` | `CarbonTabBar`, `CarbonButton` |
 | Items of one kind, one under the other | `CarbonListTile` in a `CarbonListGroup` | a `CarbonCard` for each item |
-| One subject with its own content and acts | `CarbonCard` | a `CarbonCard` in a `CarbonCard` |
+| One subject with its own content and acts | `CarbonCard` | cards inside cards |
 | The facts of one record | `CarbonDescriptionList` | `CarbonTable` |
 | The same facts of several records | `CarbonDataTable` with its `CarbonTableController`, under a `CarbonToolbar`; on a phone a `CarbonListGroup` | a `CarbonCard` for each record |
 | A figure that changes while it is read | `CarbonCounter` | a text that jumps |
-| A headline figure | `CarbonStat` | large text in a `CarbonCard` |
+| A headline figure | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
 | Commands on one thing | `CarbonMenu` from its button; `showCarbonActionSheet` on a phone | `CarbonSelect`, or a row of buttons on every item |
 | An answer that is needed before going on (delete, discard) | `showCarbonDialog` with a `CarbonDialog`; `isDestructiveAction: true` on its last `CarbonButton.primary` where something is lost | `showCarbonBottomSheet`, `showCarbonToast` |
 | A short task or form that leaves the page in place | `showCarbonBottomSheet` | `CarbonDialog`: it is for one question |
-| Details of an item beside the page, on a desktop | `showCarbonSideSheet` | `CarbonDialog` |
+| A list and the details of one item, on a desktop | two `Expanded` in a `Row`; the main button is in the details | `showCarbonSideSheet`: it is for a short look at an item |
+| A short look at an item, over the page | `showCarbonSideSheet` | `CarbonDialog` |
 | A few words or one small control beside what they explain | `CarbonPopover` | `CarbonDialog` |
 | The name of an icon | `CarbonTooltip` | `CarbonPopover` |
 | "Saved", "Deleted" with an Undo | `showCarbonToast` | `CarbonDialog`; `CarbonBanner` |
@@ -281,20 +285,22 @@ class _BackupsPageState extends State<BackupsPage> {
 | A chat, a log or a feed that grows at its end | `CarbonFollowEnd` round the list | scrolling to the end by hand |
 | Words that come in pieces | `CarbonArrivingText` | a new text at every piece |
 | A list with nothing in it yet | `CarbonStatusView`, with the first act on it | a blank space |
+| A search or a filter that finds nothing | `CarbonStatusView` that names what was looked for, with a button that clears the search | a blank space, a plain text |
+| Something this person may not see or change | `CarbonStatusView` that says who can, with the next step on its button; a single setting stays in view, disabled, with the reason below it | `CarbonStatusView` with an error: nothing is broken |
+| A list that is loading | `CarbonSkeleton` in rows as high as the real ones, so that the page doesn't jump | a `CarbonSpinner` on an empty page |
 | A region that is loading or has failed | `CarbonStatusView`, or `CarbonSkeleton` in the shape of what comes | `CarbonSpinner` alone |
 | How far a task has come | `CarbonProgressBar` | `CarbonMeter` |
 | How each of several pieces of work stands (a step, an upload) | `CarbonWorkMark` in its row or its `CarbonTimeline` | a `CarbonSpinner` in every row |
 | How much of a limit is used | `CarbonMeter`, `CarbonGauge` | `CarbonProgressBar` |
 | Values over time | `CarbonLineChart`; `CarbonAreaChart` for a running total | `CarbonBarChart` with 30 bars |
 | Amounts side by side | `CarbonBarChart` | `CarbonPieChart` |
-| Shares of a whole, up to 6 | `CarbonPieChart` | `CarbonPieChart` with more: use `CarbonBarChart` |
+| Shares of a whole, up to 6 | `CarbonPieChart` | more shares than that: `CarbonBarChart` shows them |
 | A trend inside a row or a tile | `CarbonSparkline` | `CarbonLineChart` |
 | The status of something (done, failed) | `CarbonTag` with a `tone:` | coloured text |
 | What kind of thing it is (a region, a team) | `CarbonTag` with a `type:`, one colour for each kind | `CarbonTag` with a `tone:`: green says that something is well |
-| Where a page is, three levels down or more | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |
-| A main number | `CarbonStat`; two to four of them in a `Row` | large text in a `CarbonCard` |
+| Where a page is, on every page below the first | `CarbonBreadcrumb` above the page's title | a row of `CarbonLink` |
 | A setting with its switch | `CarbonSwitchListTile` in a `CarbonListGroup` | `CarbonSwitch` set beside a text by hand |
-| Fields of a form | Flutter's `Form` around a `Column` with `CarbonSpacing.spacing07` between them; `CarbonTextField` checks its text, `CarbonField` goes around a control without a label | labels written by hand |
+| Fields of a form | a `Column` with `CarbonSpacing.spacing07` between them; `CarbonField` goes around a control that has no label or no error of its own | labels written by hand |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
 build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
@@ -401,20 +407,25 @@ flutter test test/screens_test.dart
 ```
 
 `test/screens_test.dart` is [assets/screens_test.dart](assets/screens_test.dart), copied into the app with your screens
-listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to right and right to left, with text at
-100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
+listed in it. It draws each one as a phone, 360 wide, and as a computer, 1440 wide, in light and dark, left to right and
+right to left, with text at 100 % and 200 %, and fails when something overflows. The pictures are in `build/screens/`:
+one of the window and, where the page is longer, one of the whole page (`…_whole.png`). The test also prints two things
+to read: the words that are cut short or broken in two, and the controls in the order that Tab reaches them.
 
 - [ ] `flutter analyze` prints "No issues found".
 - [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme. So is what a painting takes from
       [references/drawing.md](references/drawing.md).)
-- [ ] The test passes for every screen, and for every sheet and dialog of your own.
+- [ ] The test passes for every screen in each of its states (loading, empty, failed), and for every sheet and dialog of
+      your own.
 - [ ] Light and dark: every word and every icon can be read.
-- [ ] 200 %: no word is cut, no button or field covers another.
+- [ ] No word is "broken in two" in what the test prints, and "cut short" stands only beside text that can be read whole
+      somewhere else. At 200 % no button or field covers another.
 - [ ] Right to left: rows, icons and margins are mirrored. No `left:`, `right:`, `centerLeft` or `EdgeInsets.fromLTRB`
       with two different sides; use `EdgeInsetsDirectional`, `AlignmentDirectional` and `PositionedDirectional`.
 - [ ] 360 wide: nothing scrolls sideways that shouldn't. 1440 wide: no field, no row and no button runs the whole
       window's width.
-- [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
+- [ ] Keyboard: the test prints every control, in reading order and with a name that says what it does. Enter or Space
+      works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
 - [ ] What you painted yourself: nothing else shows it, and beside a chart of carbon_ui it looks like one of them.
 - [ ] The nine rules above, each by its own check.

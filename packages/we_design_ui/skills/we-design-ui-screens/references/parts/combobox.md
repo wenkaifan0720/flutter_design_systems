@@ -17,7 +17,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `Iterable<T> options = const []`: The options, in order.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the options for the typed text, such as on a server, instead of `options`.
 - `Duration? debounceDuration`: How long it waits after a key before it calls `search`; null doesn't wait.
-- `String Function(T) displayStringForOption = _words`: The label of a value, which is also what the typed text is compared with.
+- `String Function(T) displayStringForOption`: The label of a value, which is also what the typed text is compared with.
 - `required ValueChanged<T>? onSelected`: Called with the selected option; when null, none can be selected.
 - `T? value`: The selected option; null for none.
 - `String? labelText`: The label.

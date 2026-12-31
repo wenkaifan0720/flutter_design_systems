@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`SpectrumMenuEntry(…)`
+`SpectrumMenuEntry(…)`: A row of a `SpectrumMenu`: an action, a submenu, a title or a line.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.

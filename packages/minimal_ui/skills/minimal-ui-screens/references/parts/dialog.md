@@ -25,6 +25,19 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `bool? autofocus`: Whether a dialog in the page itself takes the focus when it first appears; Enter then confirms.
 - `bool? elevated`: Whether it has a shadow; when null, only an open dialog has one.
 
+Has to be true: `actions == null || (confirmLabel == null && cancelLabel == null && onConfirm == null && onCancel == null && !destructive)`.
+
+## Its pieces
+
+`RawDialogAction(…)`: A button of a `RawAlertDialog`.
+
+- `required String label`: Its text, also its name for a screen reader.
+- `required VoidCallback? onPressed`: Called when it is pressed, usually with a `Navigator.pop`; null disables it.
+- `Widget? labelWidget`: Shown in place of `label`, such as an icon with text; null shows `label`.
+- `bool isDefaultAction = false`: Whether it is the main action, such as Save.
+- `bool isDestructiveAction = false`: Whether it deletes or discards something.
+- `Object? data`: Anything your `RawAlertDialog.actionBuilder` needs to draw it, such as an icon.
+
 Used with it: [`MinimalButton`](button.md).
 
 ## Read draft details

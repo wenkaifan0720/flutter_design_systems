@@ -32,9 +32,11 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `min < max`.
+
 ## Its pieces
 
-`AntSliderMark(value, label)`
+`AntSliderMark(value, label)`: A label below a value of an `AntSlider`.
 
 - `double value`: The value.
 - `String label`: The label.

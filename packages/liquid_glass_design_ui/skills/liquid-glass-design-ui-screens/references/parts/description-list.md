@@ -22,12 +22,12 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`GlassDescription(…)`
+`GlassDescription(…)`: One term of a `GlassDescriptionList` and what is said of it.
 
 - `required Widget term`: What is described ("Length").
 - `required Widget detail`: What it is ("5.8 km").
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassList`](app-and-page.md), [`GlassListSection`](section-header.md).
+Used with it: [`GlassButton`](button.md), [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md).
 
 ## Inspect a booking
 

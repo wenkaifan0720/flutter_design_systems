@@ -21,6 +21,14 @@ A meter shows how much of a limited amount is in use.
 
 `LacquerMeter.parts(…)`: A meter with several values that fill a whole, such as a disk, with their names below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
+
 Used with it: [`LacquerButton`](button.md).
 
 ## Check room capacity

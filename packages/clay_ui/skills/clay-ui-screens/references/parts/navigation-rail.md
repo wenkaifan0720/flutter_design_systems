@@ -21,7 +21,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`ClayDestination(…)`
+`ClayDestination(…)`: A destination of an app, for a `ClayNavigationBar`, a `ClayNavigationRail`, a `ClaySidebar` or a `ClayScaffold`.
 
 - `required Widget icon`: The icon.
 - `required Widget label`: The label.

@@ -32,7 +32,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`TermSelectItem<T>(…)`
+`TermSelectItem<T>(…)`: An option of a `TermSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its text; a screen reader reads it.

@@ -30,6 +30,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `List<TextInputFormatter> inputFormatters = const []`: Rules for what can be typed, before the field's own.
 - `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What the device can fill in.
 
+Has to be true: `length > 0`.
+
 ## Enter a code
 
 Type or paste 1234. The text below counts the digits, and says when the code is complete. Delete a digit, and it counts again.

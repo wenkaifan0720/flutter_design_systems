@@ -17,8 +17,6 @@ One pane, for a control of your own that floats over the page.
 - `ValueListenable<GlassTail?>? tail`: Its tail, if any, which comes out of its box.
 - `Widget? child`: What is on the glass.
 
-`Glass.internal(…)`: The same, with what only this package's own parts set. Also takes `GlassFade? fade`, `Key? name`, `Color? face`.
-
 ## `GlassGroup`
 
 Lets panes near each other flow together.
@@ -28,11 +26,7 @@ Lets panes near each other flow together.
 - `double spacing = 8`: How near glass has to be to other glass, in points, to reach for it.
 - `Widget? child`: The widget below this widget in the tree.
 
-`GlassGroup.internal(…)`: The same, with what only this package's own parts set. Also takes `bool lean = true`.
-
 `GlassGroup.melting(…)`: Glass that turns into other glass: where pieces overlap, their outlines run into each other over `melt` points. Also takes `required double melt`. Without `spacing`.
-
-`GlassGroup.held(…)`: The glass of a bar, whose pieces rest `spacing` apart: each is by itself, and only while a finger holds one of them, and until that has come to rest, it flows together with the one beside it that it grows up to.
 
 ## `GlassStyle`
 
@@ -66,11 +60,11 @@ Another style, or no glass at all, for a part of the app.
 - `bool? glass`: Whether the parts in it are glass.
 - `required Widget child`: Where the glass is.
 
-`GlassSettings.page(…)`: Those a `GlassScope` hands to the glass on its page: `style`, and, where `pageAmount`, that the glass takes its tint amount from that page, as the scope gives it one. Also takes `required bool pageAmount`. Without `tintAmount`, `glass`.
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
 
 ## `DefaultGlassTextTone`
 
-Words on glass in a first, second or third strength.
+Words and icons on glass in a first, second or third strength.
 
 `DefaultGlassTextTone(…)`
 
@@ -78,18 +72,58 @@ Words on glass in a first, second or third strength.
 - `double opacity = 1`: How much of the tone there is, from 0 (none: the words don't show) to 1.
 - `required Widget child`: What holds the words.
 
+## `GlassTextStyles`
+
+Sizes, weights and line heights for words, a phone's or a computer's.
+
+## `GlassUnfold`
+
+A button that opens into glass with anything on it. `GlassUnfold.pane` is a pill that opens while the page stays in use.
+
+`GlassUnfold(…)`
+
+- `required bool open`: Whether the content is there.
+- `ValueChanged<bool>? onOpenChanged`: Asks to open it, after a tap on the glass or while a finger rests on it, and to close it, after a tap beside it.
+- `GlassKind kind = GlassKind.regular`: Regular or clear.
+- `GlassShape shape = const GlassShape.capsule()`: The outline of the glass that is always there.
+- `GlassShape openShape = const GlassShape.rounded(34)`: The outline of the glass that opens.
+- `Brightness? brightness`: Light or dark glass; the platform's when null.
+- `GlassTouch? touch = const GlassTouch()`: How the glass that is always there answers a finger.
+- `double margin = 14`: How far the open glass stays away from the sides of the overlay, inside the screen's safe area.
+- `String? semanticLabel`: What a screen reader calls the button, and the open glass: a menu when it holds `GlassRows`.
+- `required WidgetBuilder content`: What lies on the open glass.
+- `required Widget child`: What lies on the glass that is always there.
+
+`GlassUnfold.pane(…)`: Creates glass that opens into a larger pane while the page beside it stays in use, as a player at the bottom of a page: a pill with the title and a play button, and out of it the pane with all the controls.
+
+## `RawHoldRegion`
+
+What is held, slid and let go, as a button that records.
+
+`RawHoldRegion(…)`
+
+- `required VoidCallback onHoldStart`: Called once the finger has been down for `delay`.
+- `ValueChanged<Offset>? onHoldUpdate`: Called as the finger moves, with the distance from where it went down.
+- `required VoidCallback onHoldEnd`: Called when the finger is lifted.
+- `required VoidCallback onHoldCancel`: Called in place of `onHoldEnd` when the hold is broken off: by Escape, by the system, which takes the finger away for a call, or because `enabled` has become false.
+- `Duration delay = const Duration(milliseconds: 150)`: How long the finger is down before it counts as held.
+- `bool enabled = true`: Whether it can be held.
+- `required Widget child`: The control.
+
 ## Its pieces
 
-`GlassFeel(…)`
+`GlassFeel(…)`: How glass moves under a finger: how quickly what moves on it settles, how far it swings past its place, how far glass stretches and clings to glass near it, and how much it grows.
 
 - `double rigidity = 1`: How quickly what moves on glass settles: its springs run this many times as fast as Apple's.
 - `double bounciness = 1`: How far what moves on glass swings past its place: 0 never, 1 as Apple's, more a little further.
 - `double stickiness = 1`: How far glass stretches after a finger, gives past its ends and flows into glass near it in a `GlassGroup`: 0 never, 1 as Apple's.
 - `double growth = 1`: How much glass grows under a finger: 0 not at all, 1 as Apple's.
 
+Has to be true: `rigidity > 0`; `bounciness >= 0`; `stickiness >= 0`; `growth >= 0`.
+
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassOptics(…)`
+`GlassOptics(…)`: How glass lets the page through, frosts it, bends it and catches the light.
 
 - `double clarity = 0`: How much of the page shows through glass that no words are read on, from -1 to 1: 1 as through a window, 0 as through Apple's glass, -1 hidden behind the glass's own tone.
 - `double frost = 1`: How blurred the page behind is, from 0 to 2: 0 sharp, 1 as behind Apple's glass, 2 only its colours.
@@ -100,20 +134,22 @@ Words on glass in a first, second or third strength.
 - `double rimSoftness = 0`: How soft the light along the rim is, from 0 to 1: 0 a fine bright line, as on Apple's glass, 1 a soft glow without one.
 - `double rimFilm = 0`: How strongly the colours of a thin film show in the light along the rim while the glass is touched or moves, from 0 (not at all) to 1.
 
-`GlassShape.capsule()`
+Has to be true: `clarity >= -1 && clarity <= 1`; `frost >= 0 && frost <= 2`; `thickness >= 0 && thickness <= 3`; `rimLight >= 0`; `shadow >= 0`; `milk >= 0 && milk <= 1`; `rimSoftness >= 0 && rimSoftness <= 1`; `rimFilm >= 0 && rimFilm <= 1`.
+
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 
 `GlassShape.concentric(…)`: Corners that follow those of what holds the part, as a button in the corner of a card has them: each is as round as the container's there less the distance to the container's sides, the larger of the two. Also takes `double? minimum`, `bool uniform = false`.
 
-`GlassTail(side, at)`
+`GlassTail(side, at)`: What comes out of a `Glass` and points at the thing it belongs to, as on a popover.
 
 - `AxisDirection side`: The side it comes out of, and the way it points.
 - `double at = 0`: How far from the middle of its side it is: to the right, or down.
 
 `GlassTextTone`: `primary`, `secondary`, `tertiary`
 
-`GlassTouch(…)`
+`GlassTouch(…)`: How glass answers a finger.
 
 - `double growth = 1`: How much the glass, with what is on it, grows under a finger.
 - `double stretch = 1`: How far it stretches after a finger that pulls at it.

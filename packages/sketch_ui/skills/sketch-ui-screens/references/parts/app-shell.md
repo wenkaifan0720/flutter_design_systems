@@ -27,6 +27,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `SketchScaffold.branches(…)`: The navigation with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
+## Its pieces
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
 Used with it: [`SketchDestination`](page.md), [`SketchIcon`](drawn-by-hand.md), [`SketchScreen`](page.md).
 
 ## Navigate a workspace

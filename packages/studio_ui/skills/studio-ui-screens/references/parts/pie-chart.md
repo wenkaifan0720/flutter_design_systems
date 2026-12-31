@@ -22,7 +22,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`StudioSlice(label, value, …)`
+`StudioSlice(label, value, …)`: A part of a `StudioPieChart`.
 
 - `String label`: Its name.
 - `double value`: Its value.

@@ -28,6 +28,8 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `double leadingSize = 24`: The size of `leading`, 24 by default; larger for a picture.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `leadingSize > 0`.
+
 ## Read a message
 
 Press the message to mark it as read. Press it again to mark it as unread.

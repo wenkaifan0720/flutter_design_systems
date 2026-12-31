@@ -21,7 +21,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`CyberdeckActionSheetItem(…)`
+`CyberdeckActionSheetItem(…)`: An action of a `CyberdeckActionSheet`.
 
 - `required Widget label`: The label.
 - `required VoidCallback onPressed`: Called when it is chosen.

@@ -25,7 +25,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`HyperSegment<T>(…)`
+`HyperSegment<T>(…)`: A segment of a `HyperSegmentedButton` or an option of a `HyperToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

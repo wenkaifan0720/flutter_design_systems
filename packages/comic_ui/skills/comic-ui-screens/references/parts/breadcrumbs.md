@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`ComicCrumb(label, …)`
+`ComicCrumb(label, …)`: A page in a `ComicBreadcrumb`.
 
 - `String label`: The page's name.
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.

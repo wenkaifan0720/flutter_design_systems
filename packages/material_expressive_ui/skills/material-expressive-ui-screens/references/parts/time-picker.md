@@ -21,12 +21,12 @@ A time picker takes a time of day.
 
 ## Its pieces
 
-`ExpressiveTimeInput(…)`
+`ExpressiveTimeInput(…)`: Two fields to type the hour and the minutes.
 
 - `required ExpressiveTimePickerController controller`: The time.
 - `bool vibrant = false`: Whether it has stronger colours and larger fields.
 
-`ExpressiveTimePickerController(…)`
+`ExpressiveTimePickerController(…)`: The time in a time picker, and which of its values is being changed.
 
 - `int hour = 0`: The hour, from 0 to 23.
 - `int minute = 0`: The minute, from 0 to 59.
@@ -36,7 +36,7 @@ A time picker takes a time of day.
 
 `ExpressiveTimePickerMode`: `dial`, `input`, `scroll`
 
-`ExpressiveTimePickerModeToggle(…)`
+`ExpressiveTimePickerModeToggle(…)`: The button in a time dialog to change between the clock and typing.
 
 - `required ExpressiveTimePickerMode mode`: What the dialog shows now.
 - `required ValueChanged<ExpressiveTimePickerMode> onChanged`: Called with what to show next.
@@ -46,7 +46,7 @@ A time picker takes a time of day.
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:material_expressive_ui/material_expressive_ui.dart';

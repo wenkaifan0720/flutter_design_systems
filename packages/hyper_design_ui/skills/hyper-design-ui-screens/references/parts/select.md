@@ -28,7 +28,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`HyperSelectItem<T>(…)`
+`HyperSelectItem<T>(…)`: An option of a `HyperSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

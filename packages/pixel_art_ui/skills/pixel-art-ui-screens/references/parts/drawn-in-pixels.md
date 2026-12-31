@@ -11,6 +11,8 @@ A pixel icon, in whole steps of its size.
 - `int scale = 1`: How many art pixels wide each pixel of the drawing is.
 - `String? semanticLabel`: The name for a screen reader; null hides the icon from it.
 
+Has to be true: `scale > 0`.
+
 ## `PixelIconData`
 
 A pixel icon of your own, from rows of # and dots.
@@ -84,7 +86,7 @@ Shows and hides something row by row.
 
 ## Its pieces
 
-`PixelCanvas(canvas, origin, grid, …)`
+`PixelCanvas(canvas, origin, grid, …)`: Draws rectangles, shapes, dot patterns and pictures in art pixels, with sharp edges.
 
 - `Canvas canvas`: The canvas it draws on.
 - `Offset origin`: The position of art pixel (0, 0).
@@ -95,6 +97,8 @@ Shows and hides something row by row.
 - `int gridX = 0`: The column of `origin` on the grid of the whole window, so that dot patterns beside each other fit together.
 - `int gridY = 0`: The row of `origin` on the grid of the whole window.
 
-`PixelMotion(…)`
+`PixelMotion(…)`: The timing of Pixel's animations: they change in steps, `framesPerSecond` of them in a second.
 
 - `double framesPerSecond = 12`: The steps in a second.
+
+Has to be true: `framesPerSecond > 0`.

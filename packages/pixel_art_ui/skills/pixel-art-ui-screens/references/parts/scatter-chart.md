@@ -27,7 +27,7 @@ A scatter chart sets each item at the place of its two values, one across and on
 
 ## Its pieces
 
-`PixelScatterSeries(label, points, …)`
+`PixelScatterSeries(label, points, …)`: A series of a `PixelScatterChart`: a name and its points.
 
 - `String label`: The name, below the chart and beside a picked point.
 - `List<(double, double)> points`: The points, each with an x and a y.

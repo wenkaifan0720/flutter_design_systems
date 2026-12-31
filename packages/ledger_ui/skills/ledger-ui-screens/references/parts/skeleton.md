@@ -17,6 +17,8 @@ A skeleton shows the shape of content that is still loading.
 - `int lines = 3`: How many lines there are.
 - `bool avatar = false`: Whether there is a circle before them, as for an avatar.
 
+Has to be true: `lines > 0`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Load file details

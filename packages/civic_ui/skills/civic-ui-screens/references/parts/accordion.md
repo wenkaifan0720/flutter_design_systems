@@ -23,9 +23,11 @@ An accordion is a stack of headings that each open their own text.
 - `String? hideLabel`: The label of an open section's button; "Hide" when null, or "Collapse" in the app's language.
 - `int? headingLevel`: The level of the titles as headings for a screen reader, from 1 to 6; null gives them no level.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Its pieces
 
-`CivicAccordionSection(…)`
+`CivicAccordionSection(…)`: A section of a `CivicAccordion`.
 
 - `required String title`: The title.
 - `required Widget child`: The content, shown while it is open.

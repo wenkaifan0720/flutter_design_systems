@@ -6,9 +6,9 @@ Asks a question that must be answered, true for the main button.
 
 `showSpectrumAlert(…)` gives `Future<bool?>`: Opens an alert and returns true when its main button is pressed, false for another button, and null when the user closes it another way.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `SpectrumAlertDialog`
 
@@ -31,10 +31,10 @@ Opens a larger panel, such as a form.
 
 `showSpectrumDialog<T>(…)` gives `Future<T?>`: Opens a dialog and returns what it is closed with; null when the user closes it another way.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool barrierDismissible = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool barrierDismissible = false`: A press beside it closes it only with `barrierDismissible`.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `SpectrumSideSheet`
 
@@ -60,11 +60,13 @@ Commands on a right click or a long press.
 
 ## Its pieces
 
+`RawSheetEdge`: `start`, `end`
+
 `SpectrumAlertVariant`: `confirmation`, `information`, `destructive`, `warning`, `error`
 
 `SpectrumDialogSize`: `s`, `m`, `l`, `xl`
 
-`SpectrumMenuEntry(…)`
+`SpectrumMenuEntry(…)`: A row of a `SpectrumMenu`: an action, a submenu, a title or a line.
 
 - `required String label`: The item's text, also its name for a screen reader and for typed letters.
 - `String? description`: A second line below the label.

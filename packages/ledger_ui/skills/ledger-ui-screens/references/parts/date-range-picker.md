@@ -24,9 +24,11 @@ A date range picker takes a first and a last day.
 - `String Function(int)? spanLabel`: Writes the number of nights in the range, in place of `unit`.
 - `String? errorText`: The error text under it.
 
+Has to be true: `months >= 1`.
+
 ## Its pieces
 
-`LedgerDateRangeField(…)`
+`LedgerDateRangeField(…)`: A form field for a range of days; pressing it opens a calendar.
 
 - `required LedgerDateRange? value`: The range; null, or a range without an end, for none yet.
 - `required ValueChanged<LedgerDateRange>? onChanged`: Called with the new range once both its days are chosen; null disables it.
@@ -39,10 +41,36 @@ A date range picker takes a first and a last day.
 - `bool isRequired = false`: Whether a range must be chosen.
 - `DateTime? currentDate`: The day marked as today; null marks none.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
-- `String unit = 'nights'`: As `LedgerDateRangePicker.unit`.
-- `String Function(int)? spanLabel`: As `LedgerDateRangePicker.spanLabel`.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
+- As in `LedgerDateRangePicker`: `unit`, `spanLabel`.
+
+`RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
+
+- `String label`: The name.
+- `RawDateRange Function(DateTime, int) rangeOf`: Returns the days, from today and the first day of the week (`DateTime.monday` to `DateTime.sunday`).
+
+`RawNamedDateRange.today(…)`: Today. Without `rangeOf`.
+
+`RawNamedDateRange.yesterday(…)`: Yesterday. Without `rangeOf`.
+
+`RawNamedDateRange.lastDays(…)`: The last `days` days, including today. Also takes `int days`. Without `rangeOf`. Has to be true: `days > 0`.
+
+`RawNamedDateRange.thisWeek(…)`: This whole week. Without `rangeOf`.
+
+`RawNamedDateRange.lastWeek(…)`: The whole week before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisMonth(…)`: This whole month. Without `rangeOf`.
+
+`RawNamedDateRange.lastMonth(…)`: The whole month before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisQuarter(…)`: This whole quarter, such as January to March. Without `rangeOf`.
+
+`RawNamedDateRange.lastQuarter(…)`: The whole quarter before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisYear(…)`: This whole year. Without `rangeOf`.
+
+`RawNamedDateRange.lastYear(…)`: The whole year before this one. Without `rangeOf`.
 
 ## Book a date range
 

@@ -24,12 +24,16 @@ A pie or donut chart shows how a whole is divided.
 - `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
 - `String? labelHeader`: The heading of the first column of the table, such as "Month"; null shows none.
 
+Has to be true: `size >= 96`.
+
 ## Its pieces
 
-`NeumorphicPieSlice(label, value)`
+`NeumorphicPieSlice(label, value)`: A slice of a `NeumorphicPieChart`.
 
 - `String label`: The name.
 - `double value`: The value.
+
+Has to be true: `value >= 0`.
 
 Used with it: [`NeumorphicButton`](button.md).
 

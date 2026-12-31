@@ -19,6 +19,8 @@ An avatar stands for a person, with a photo or initials.
 - `double size = 40`: The width and height, unless the style sets them.
 - `bool selected = false`: Whether it is selected, which gives it the yellow of captions.
 
+Has to be true: `size > 0`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Switch reviewers

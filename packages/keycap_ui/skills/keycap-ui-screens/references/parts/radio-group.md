@@ -27,7 +27,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`KeycapFieldLabel(label, …)`
+`KeycapFieldLabel(label, …)`: The label above a field, for a control of your own.
 
 - `Widget label`: The label, usually a `Text`.
 - `bool enabled = true`: Whether the field can be used; the label is fainter when not.

@@ -25,6 +25,8 @@ A range slider sets a lowest and a highest value on one track.
 - `String? endLabel`: The name of the upper knob for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value.
 
+Has to be true: `min < max`.
+
 ## Choose a price range
 
 Move each end of the price filter. The lowest and the highest price are written out in dollars.

@@ -21,6 +21,8 @@ Tabs switch between the sections of one page.
 - `String? semanticLabel`: The name for a screen reader.
 - `List<String>? semanticLabels`: The name of each tab for a screen reader, when it says more than `tabs`, such as "Comments, 2 new".
 
+Has to be true: `semanticLabels == null || semanticLabels.length == tabs.length`.
+
 ## Switch sections
 
 Select Overview or Activity to change the content below the tab bar.

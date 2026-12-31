@@ -20,6 +20,18 @@ A popover is a small panel beside the thing that opened it.
 - `double width = 320`: The largest width.
 - `RawPopoverAlign align = RawPopoverAlign.start`: The edge of the button that the popover lines up with.
 
+## Its pieces
+
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`StreamlineButton`](button.md).
 
 ## Read sharing details

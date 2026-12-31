@@ -20,7 +20,17 @@ A meter shows how much of a limited amount is in use.
 - `double width = 160`: The width of the gauge.
 - `Axis direction = Axis.vertical`: Whether the label and the value stand below the gauge or beside it.
 
+Has to be true: `value >= 0 && value <= 1`; `high > 0 && high <= 1`.
+
 `ApplianceMeter.parts(…)`: A meter for several `parts` of a whole: a display with a bar for each, and their names and values below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `high`, `width`, `direction`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`ApplianceButton`](button.md).
 

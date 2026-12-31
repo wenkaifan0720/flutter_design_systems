@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`LacquerSwipeAction(…)`
+`LacquerSwipeAction(…)`: An action of a `LacquerSwipeRow`.
 
 - `required Widget label`: The label.
 - `required VoidCallback onPressed`: Called when pressed.

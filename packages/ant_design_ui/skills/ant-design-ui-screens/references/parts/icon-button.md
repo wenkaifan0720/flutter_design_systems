@@ -29,7 +29,7 @@ An icon button is a button with a symbol in place of words.
 
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.

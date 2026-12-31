@@ -25,7 +25,7 @@ A toast says that something is done, and goes away by itself.
 
 ## Its pieces
 
-`AuroraToaster(…)`
+`AuroraToaster(…)`: Shows toasts above the pages of an app.
 
 - `required Widget child`: The app's pages.
 
@@ -33,7 +33,7 @@ Used with it: [`AuroraButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:northern_lights_ui/northern_lights_ui.dart';

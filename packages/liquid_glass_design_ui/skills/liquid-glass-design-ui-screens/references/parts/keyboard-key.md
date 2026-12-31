@@ -12,7 +12,7 @@ A keyboard key label shows which key runs a command.
 - `bool held = false`: Whether the key is down.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Reset a counter
 

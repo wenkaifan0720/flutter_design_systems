@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`MinimalSelectOption<T>(value, label, …)`
+`MinimalSelectOption<T>(value, label, …)`: An option of a `MinimalSelect`.
 
 - `T value`: Its value.
 - `String label`: Its label, also read by a screen reader and found by typing.

@@ -116,6 +116,8 @@ A list with columns, such as the files of a folder.
 - `bool ascending = false`: Whether the sorted column starts with its least value.
 - `String? label`: The name for a screen reader.
 
+Has to be true: `total == null || total >= 0`; `selected == null || selected >= 0`.
+
 ## `RetroDesktopTaskRow`
 
 A task with a checkbox and when it is due.
@@ -165,7 +167,7 @@ A button that is held, for what can't be undone.
 
 ## Its pieces
 
-`RetroDesktopListTableColumn(label, …)`
+`RetroDesktopListTableColumn(label, …)`: A column of a `RetroDesktopListTable`.
 
 - `String label`: Its label.
 - `double? width`: Its width; null takes the space that is left.
@@ -173,7 +175,7 @@ A button that is held, for what can't be undone.
 - `bool figures = true`: Whether its cells are in the font for numbers.
 - `bool end = false`: Whether its cells are aligned at the end, as for amounts.
 
-`RetroDesktopListTableRow(…)`
+`RetroDesktopListTableRow(…)`: A row of a `RetroDesktopListTable`.
 
 - `required String title`: The name in the first column.
 - `String? subtitle`: The text below the name.

@@ -11,41 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`AntSider(…)`
-
-- `bool collapsed = false`: Whether it has the `collapsedWidth`.
-- `ValueChanged<bool>? onCollapsed`: Called with the new value for `collapsed` when the button at the bottom is pressed; null shows no button.
-- `double width = 200`: The width.
-- `double collapsedWidth = 80`: The width while it is `collapsed`.
-- `bool? dark`: Whether it has white text on `AntColors.sider`, also in light mode, or with false dark text on `AntColors.container`.
-- `Widget? header`: What is above the menu and doesn't scroll, such as the logo.
-- `Widget? footer`: What is below the menu and doesn't scroll.
-- `String? semanticLabel`: The name of the button at the bottom for a screen reader; in the app's language when null.
-- `required Widget child`: The menu.
-
-## Its pieces
-
-`AntIcon(icon, …)`
-
-- `AntIconData icon`: The icon.
-- `double? size`: The size; that of the `IconTheme` when null.
-- `Color? color`: The colour; that of the `IconTheme` when null.
-- `String? semanticLabel`: The name for a screen reader.
-- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
-
-`AntMenuItem<T>(…)`
-
-- `required T? value`: The value it stands for.
-- `required String label`: The label.
-- `Widget? icon`: An icon before the label.
-- `Widget? extra`: What is at the end of the row, usually a number.
-- `bool danger = false`: Whether the item is destructive, such as deleting.
-- `bool enabled = true`: Whether it can be selected.
-- `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
-
-`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
-
-Used with it: [`AntMenu`](page.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

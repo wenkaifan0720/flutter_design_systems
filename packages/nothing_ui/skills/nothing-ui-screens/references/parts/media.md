@@ -22,7 +22,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 
 ## Its pieces
 
-`NothingIconData(path, …)`
+`NothingIconData(path, …)`: An icon of Nothing OS, made of lines in a box of 24 by 24 or of the shape of a Material Symbol.
 
 - `String path`: The path, as in the `d` of an SVG path.
 - `bool directional = false`: Whether it is mirrored where the text runs from right to left.

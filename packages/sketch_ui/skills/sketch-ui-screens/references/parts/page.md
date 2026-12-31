@@ -6,37 +6,21 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 
 `SketchApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `SketchThemeData? theme`: The theme in light mode; null uses `SketchThemeData.light`.
 - `SketchThemeData? darkTheme`: The theme in dark mode; null uses `SketchThemeData.dark`.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `SketchEffects? effects`: The effects in place of those of the themes, such as `SketchEffects.quiet`; null keeps the themes'.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Builds a widget round all pages, inside `SketchTheme`.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of `theme`.
-- `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
-- `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: If you use Material or Cupertino widgets inside it, add their localizations to `localizationsDelegates`.
 - `bool showPerformanceOverlay = false`: Turns on a performance overlay.
 - `bool showSemanticsDebugger = false`: Turns on an overlay that shows the accessibility information the framework reports.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `SketchScrollBehavior`.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `localeResolutionCallback`, `supportedLocales`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`SketchApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`SketchApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `SketchScreen`
 
@@ -97,7 +81,7 @@ The sheet a page is drawn on: plain, ruled, squared, dotted or a picture.
 
 ## Its pieces
 
-`SketchEffects(…)`
+`SketchEffects(…)`: How strongly Sketch looks drawn by hand: how much its lines wobble, how it fills surfaces with lines, and some of its movements.
 
 - `double wobble = 1`: How much the lines, circles and icons wobble: 0 is not at all, 1 is the default, and 2 is twice as much.
 - `double bowing = 0`: How much a line curves along its length: 0, the default, is not at all, and 1 is about a hundredth of its length.

@@ -22,16 +22,18 @@ A menu is a list of commands or choices that opens from a button.
 
 `FrostedMenu.show<T>(context, …)` gives `Future<T?>`: Opens a menu below the control at `context`, which has to be the context of a `Builder` round that control, not that of the page.
 
-- `BuildContext context`
+- `BuildContext context`: A context inside the app.
 - `required List<FrostedMenuItem<T>> items`: The items.
 - `String? title`: The title above the items.
 - `String? semanticLabel`: Its name for a screen reader; null uses the `title`.
-- `BuildContext? anchor`
-- `bool fitAnchor = false`
+- `BuildContext? anchor`: `anchor` is the context of a larger area, such as the row of the control.
+- `bool fitAnchor = false`: With `fitAnchor` the menu is at least as wide as that area and starts at its edge.
+
+FrostedMenu.show takes the context of the control that opens it (a Builder round it), not the page's.
 
 ## Its pieces
 
-`FrostedMenuItem<T>(value, label, …)`
+`FrostedMenuItem<T>(value, label, …)`: An item of a `FrostedMenu`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: The label, usually a `Text`.

@@ -20,7 +20,17 @@ A meter shows how much of a limited amount is in use.
 - `Widget? valueText`: The text at the end of the label; null shows a percentage, and nothing for `CarbonMeter.parts`.
 - `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
+Has to be true: `max > 0`.
+
 `CarbonMeter.parts(…)`: A bar divided into `parts`, with the name and the value of each below it. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`CarbonButton`](button.md).
 

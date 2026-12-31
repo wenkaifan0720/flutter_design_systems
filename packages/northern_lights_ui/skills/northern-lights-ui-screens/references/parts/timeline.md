@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`AuroraTimelineEntry(…)`
+`AuroraTimelineEntry(…)`: An event of an `AuroraTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: When it happened.

@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`PixelMenuBarItem(…)`
+`PixelMenuBarItem(…)`: A command in a `PixelMenuBarMenu`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
@@ -30,7 +30,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `PixelMenuBarItem.divider(…)`: A line between groups of commands. Without `label`, `onPressed`, `leading`, `shortcut`, `checked`, `isDestructiveAction`.
 
-`PixelMenuBarMenu(…)`
+`PixelMenuBarMenu(…)`: A menu of a `PixelMenuBar`, with its title and its commands.
 
 - `required String label`: The title in the bar.
 - `required List<PixelMenuBarItem> items`: The commands.

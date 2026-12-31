@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`CivicSummaryRow(…)`
+`CivicSummaryRow(…)`: A row of a `CivicSummaryList`.
 
 - `required String label`: The label, such as "Date of birth".
 - `required Widget value`: The value.

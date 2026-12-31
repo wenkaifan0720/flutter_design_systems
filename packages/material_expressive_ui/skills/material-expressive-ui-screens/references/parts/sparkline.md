@@ -20,7 +20,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 ## Its pieces
 
-`ExpressiveChartPoint(label, value, …)`
+`ExpressiveChartPoint(label, value, …)`: One value of a chart, with its `label`.
 
 - `String label`: The label below the chart.
 - `double value`: The value.

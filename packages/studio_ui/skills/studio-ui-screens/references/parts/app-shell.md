@@ -24,6 +24,10 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 `StudioAppShell.branches(…)`: Navigation in which each destination keeps its own pages, starting with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `child`, `showPlaces`.
 
+## Its pieces
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
+
 Used with it: [`StudioAppBar`](app-bar.md), [`StudioDestination`](page.md), [`StudioScreen`](page.md), [`StudioShellAction`](page.md).
 
 ## Navigate a workspace

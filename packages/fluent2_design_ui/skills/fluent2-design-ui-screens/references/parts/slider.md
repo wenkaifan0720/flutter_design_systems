@@ -27,6 +27,8 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The mouse cursor.
 
+Has to be true: `step == null || step > 0`; `max > min`.
+
 ## Its pieces
 
 `Fluent2SliderSize`: `small`, `medium`

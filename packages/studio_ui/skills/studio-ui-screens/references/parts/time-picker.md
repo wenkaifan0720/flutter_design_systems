@@ -20,16 +20,20 @@ A time picker takes a time of day.
 - `String? errorText`: The error text under it.
 - `Widget? error`: A widget in place of `errorText`.
 
+Has to be true: `minuteInterval > 0 && 60 % minuteInterval == 0`.
+
 ## Its pieces
 
-`StudioTime(…)`
+`StudioTime(…)`: A time of day.
 
 - `required int hour`: The hour, from 0 to 23.
 - `required int minute`: The minute, from 0 to 59.
 
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:studio_ui/studio_ui.dart';

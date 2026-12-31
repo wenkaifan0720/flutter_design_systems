@@ -21,9 +21,11 @@ A floating action button stays within reach while the page scrolls.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
+Has to be true: `semanticLabel != null || label != null`.
+
 ## Its pieces
 
-`HyperIcon(icon, …)`
+`HyperIcon(icon, …)`: Shows a `HyperIconData` in the size and colour of the `IconTheme`.
 
 - `HyperIconData icon`: The icon.
 - `double? size`: Its size; null takes that of the `IconTheme`.

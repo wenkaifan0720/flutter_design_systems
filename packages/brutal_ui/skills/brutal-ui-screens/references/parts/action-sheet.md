@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `required List<BrutalSheetAction<T>> actions`: The actions to choose from.
 - `String? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: The width of the window from which it is in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`BrutalSheetAction<T>(…)`
+`BrutalSheetAction<T>(…)`: A choice of `showBrutalActionSheet`.
 
 - `required Widget label`: The label.
 - `required T value`: What the sheet returns when this is chosen.

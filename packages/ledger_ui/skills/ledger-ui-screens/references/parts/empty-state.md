@@ -24,7 +24,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 ## Its pieces
 
-`LedgerSeal(…)`
+`LedgerSeal(…)`: A stamp with three lines of text, such as for a goal that is reached.
 
 - `required Widget kicker`: The first line.
 - `required Widget value`: The line in the middle, which is the largest.

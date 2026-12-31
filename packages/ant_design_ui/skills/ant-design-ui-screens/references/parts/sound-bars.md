@@ -23,7 +23,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 
 ## Its pieces
 
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -31,7 +31,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-Used with it: [`AntButton`](icon-button.md), [`AntSwap`](swap.md).
+Used with it: [`AntButton`](button.md), [`AntSwap`](swap.md).
 
 ## Play a voice message
 

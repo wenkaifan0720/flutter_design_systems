@@ -30,7 +30,7 @@ A floating action button stays within reach while the page scrolls.
 
 ## Its pieces
 
-`GlassFabAction(…)`
+`GlassFabAction(…)`: One action of a `GlassFab`.
 
 - `required Widget icon`: What lies on its drop.
 - `required String label`: What a screen reader says for it.

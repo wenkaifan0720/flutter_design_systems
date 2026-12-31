@@ -21,7 +21,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`FrostedSplitAction(…)`
+`FrostedSplitAction(…)`: An action in the menu of a `FrostedSplitButton`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when it is pressed; null disables it.

@@ -18,9 +18,11 @@ An avatar group shows several people in little room.
 - `double size = 36`: The width and height of an avatar, unless the style sets them.
 - `String? semanticLabel`: The name for a screen reader, instead of those of the avatars.
 
+Has to be true: `max >= 0`; `size > 0`.
+
 ## Its pieces
 
-`ComicAvatarGroupMember(initials, …)`
+`ComicAvatarGroupMember(initials, …)`: A person in a `ComicAvatarGroup`.
 
 - `String initials`: The initials.
 - `ImageProvider<Object>? image`: The picture; null shows the initials.

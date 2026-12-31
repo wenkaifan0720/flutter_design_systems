@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `String? title`: A title above the actions.
 - `String? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window of `dialogFrom` or wider it is in the middle, like a dialog.
 
 ## Its pieces
 
-`ClaySheetAction<T>(…)`
+`ClaySheetAction<T>(…)`: An action of `showClayActionSheet`.
 
 - `required Widget label`: The label.
 - `required T value`: The value that `showClayActionSheet` completes with when it is chosen.

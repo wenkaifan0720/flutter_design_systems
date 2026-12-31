@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`ClaySwipeAction(…)`
+`ClaySwipeAction(…)`: An action behind a `ClaySwipeRow`.
 
 - `required Widget label`: The label.
 - `required VoidCallback onPressed`: Called when it is pressed.

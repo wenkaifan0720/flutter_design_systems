@@ -20,9 +20,11 @@ A toast says that something is done, and goes away by itself.
 - `VoidCallback? onActionPressed`: Called when the button is pressed.
 - `Duration? duration`: How long the toast stays: by default 4 seconds, or 10 with a button.
 
+No CivicToaster above this context.
+
 ## Its pieces
 
-`CivicToaster(…)`
+`CivicToaster(…)`: Shows the messages of `CivicToast.show` over the app.
 
 - `required Widget child`: The app.
 
@@ -30,7 +32,7 @@ Used with it: [`CivicButton`](button.md).
 
 ## Confirm a save
 
-Press Save draft twice. Each message has its number, so you see whether this design system shows them together, one after the other, or the new one in place of the old.
+Press Save draft twice. Each message has its number, so you see how two of them are shown.
 
 ```dart
 import 'package:civic_ui/civic_ui.dart';

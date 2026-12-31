@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`HyperSegment<T>(…)`
+`HyperSegment<T>(…)`: A segment of a `HyperSegmentedButton` or an option of a `HyperToggleGroup`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its label.

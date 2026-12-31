@@ -25,6 +25,14 @@ A popover is a small panel beside the thing that opened it.
 
 ## Its pieces
 
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
 `SpectrumPlacement`: `top`, `bottom`, `start`, `end`
 
 Used with it: [`SpectrumButton`](button.md).

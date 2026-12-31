@@ -22,9 +22,9 @@ A status view says what happened to a part of the page and what people can do ab
 
 `Fluent2StatusView.loading(…)`: A spinner with `message`; "Loading" in the app's language when null. Without `kind`, `title`, `actionLabel`, `onAction`.
 
-`Fluent2StatusView.error(…)`: An error, with a button to try again when `onAction` is set. Without `kind`.
+`Fluent2StatusView.error(…)`: An error, with a button to try again when `onAction` is set. Needs `title`. Without `kind`.
 
-`Fluent2StatusView.success(…)`: A success, with a button when `actionLabel` and `onAction` are set. Without `kind`.
+`Fluent2StatusView.success(…)`: A success, with a button when `actionLabel` and `onAction` are set. Needs `title`. Without `kind`.
 
 ## Its pieces
 

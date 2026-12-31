@@ -20,19 +20,24 @@ Mentions let people name someone, or run a command, by typing a sign such as @ o
 
 ## Its pieces
 
-`FrostedHue(…)`
+`FrostedHue`: The colours of one hue, for a category or a series in a chart: a gradient of two colours (`a` and `b`), text colours that can be read on it, and pale backgrounds. The theme has them: `context.frostedTheme.hue(i)`.
 
-- `required Color a`: The first colour of the gradient.
-- `required Color b`: The second colour of the gradient.
-- `required Color foreground`: The colour of text on `tint`.
-- `required Color foregroundDeep`: The colour of text on the gradient itself.
-- `required Color tint`: The pale background.
-- `required Color tintSolid`: A stronger background, for an avatar or the dot of a legend.
-- `required Color edge`: The thin line round a surface in this hue.
-- `Color? foregroundQuiet`: The colour of secondary text on `tint`; null uses `foreground` at 72%.
-- `Color? foregroundNote`: The colour of a note on `tint`; null uses `foreground` at 80%.
+`RawMention(…)`: A mention in a text, such as "@Ada Lovelace".
 
-`FrostedHue.turned(…)`: A pastel hue at `degrees` on the colour wheel, for a palette that names no hues of its own. Also takes `double degrees`, `double saturation`, `required bool dark`. Without `a`, `b`, `foreground`, `foregroundDeep`, `tint`, `tintSolid`, `edge`, `foregroundQuiet`, `foregroundNote`.
+- `required int start`: Where it begins in the text.
+- `required String text`: The text of the mention, such as "@Ada Lovelace".
+- `Object? value`: What it stands for in your app (`RawMentionOption.value`).
+- `String? sign`: The sign that opened its list (`RawMentionTrigger.sign`).
+
+`RawMentionTrigger(sign, …)`: A sign that opens a list when it is typed at the start of a word, such as "@" for people.
+
+- `String sign`: The sign.
+- `String? label`: The name of the list, such as "People"; null for none.
+- `List<RawMentionOption> options = const []`: The items, when there is no `search`.
+- `RawOptionSearch<RawMentionOption>? search`: Finds the items for the text after the sign; null uses `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before the search runs; null searches at every change.
+
+Has to be true: `sign != ''`.
 
 Used with it: [`FrostedTextArea`](text-area.md).
 

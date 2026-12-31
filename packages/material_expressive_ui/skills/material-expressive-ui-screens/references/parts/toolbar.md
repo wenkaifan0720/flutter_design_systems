@@ -29,11 +29,13 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `String? expandActionLabel`: The name of the action that opens it, for a screen reader.
 - `String? collapseActionLabel`: The name of the action that closes it, for a screen reader.
 
+Has to be true: `floatingActionButton == null || (leading.length == 0 && trailing.length == 0)`.
+
 ## Its pieces
 
 `ExpressiveElevationLevel`: `level0`, `level1`, `level2`, `level3`, `level4`, `level5`
 
-`ExpressiveIconToggleButton(icon, …)`
+`ExpressiveIconToggleButton(icon, …)`: An icon button that is on or off.
 
 - `Widget icon`: The icon, such as an `Icon` with one of `ExpressiveSymbols`.
 - `required bool value`: Whether it is on.
@@ -57,7 +59,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `ExpressiveToolbarKind`: `standard`, `vibrant`
 
-`ExpressiveToolbarScrollBehavior(…)`
+`ExpressiveToolbarScrollBehavior(…)`: Hides a toolbar while its page scrolls down, and shows it again when it scrolls up.
 
 - `AxisDirection exitDirection = AxisDirection.down`: The direction in which a floating toolbar goes.
 

@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`PixelStatusView(…)`
-
-- `required Widget title`: The title.
-- `Widget? message`: What to do about it.
-- `PixelIconData? icon`: The icon; that of the `tone` when null.
-- `PixelTone? tone`: What it means, which gives the icon its colour; null for grey.
-- `List<Widget> actions = const []`: The buttons, in order.
-- `bool compact = false`: Whether it is smaller, such as for a card.
-
-## Its pieces
-
-`PixelTone`: `info`, `success`, `warning`, `danger`
-
-Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIconData`](drawn-in-pixels.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

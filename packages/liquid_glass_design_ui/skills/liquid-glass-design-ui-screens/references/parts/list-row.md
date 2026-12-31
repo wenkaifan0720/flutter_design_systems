@@ -33,7 +33,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 
 `GlassRowRole`: `plain`, `action`, `destructive`
 
-Used with it: [`GlassList`](app-and-page.md), [`GlassListSection`](section-header.md), [`GlassRowAccessory`](rows-and-forms.md).
+Used with it: [`GlassList`](app-and-page.md), [`GlassListSection`](grouped-list.md), [`GlassRowAccessory`](rows-and-forms.md).
 
 ## Read a message
 

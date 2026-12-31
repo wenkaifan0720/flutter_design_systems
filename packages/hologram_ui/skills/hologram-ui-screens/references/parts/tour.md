@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`HologramTourStep(…)`
+`HologramTourStep(…)`: A step of a `HologramTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about; null puts the step in the middle of the window.
 - `required Widget title`: Its title.

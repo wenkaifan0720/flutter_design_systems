@@ -19,11 +19,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: From `dialogFrom` wide they are in the middle of the window; null keeps them at the bottom.
 
 ## Its pieces
 
-`TermSheetAction<T>(…)`
+`TermSheetAction<T>(…)`: An action of `showTermActionSheet`.
 
 - `required Widget label`: Its label.
 - `required T value`: The result when it is chosen.

@@ -6,15 +6,9 @@ The whole app, with light and dark mode and toasts.
 
 `HyperApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by name.
 - `String? initialRoute`: The name of the first page.
-- `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
-- `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
 - `String title = ''`: The app's name for the system, such as in the list of open apps.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
@@ -25,18 +19,11 @@ The whole app, with light and dark mode and toasts.
 - `HyperFeel? feel`: The corners, the glass and the other values of `HyperFeel` for both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const HyperScrollBehavior()`: How the app's scroll views scroll.
+- As in `WidgetsApp`: `navigatorKey`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `actions`, `restorationScopeId`.
 
-`HyperApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`HyperApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `HyperSliverPage`
 
@@ -68,13 +55,13 @@ A page in a router's list.
 `HyperPage<T>(…)`
 
 - `required Widget child`: The content.
-- `bool maintainState = true`: As `ModalRoute.maintainState`.
-- `bool fullscreenDialog = false`: As `PageRoute.fullscreenDialog`.
-- `bool allowSnapshotting = true`: As `TransitionRoute.allowSnapshotting`.
 - `bool canPop = true`: When false, blocks the associated route from being popped.
-- `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
+- `PopInvokedWithResultCallback<T> onPopInvoked`: Called after a pop on the associated route was handled.
 - `String? name`: The name of the route (e.g., "/settings").
 - `Object? arguments`: The arguments passed to this route.
+- As in `ModalRoute`: `maintainState`.
+- As in `PageRoute`: `fullscreenDialog`.
+- As in `TransitionRoute`: `allowSnapshotting`.
 
 ## `HyperHost`
 
@@ -107,6 +94,8 @@ The picture and the deep colour of a HyperScene.
 - `Color? shade`: A deep colour from the picture, on which white text can be read.
 - `Widget? picture`: What fills the page: an image, a gradient or a drawing of your own.
 
+Has to be true: `shade != null || picture != null`.
+
 ## `HyperFeel`
 
 The accent colour, the corners, the press, the shadows and the glass, for the app or for one component.
@@ -122,11 +111,13 @@ The accent colour, the corners, the press, the shadows and the glass, for the ap
 - `double? lift`: How strong the shadows are, as a multiple of HyperOS's own; 0 for none.
 - `HyperGlass? glass`: The glass of bars, menus and dialogs; `HyperGlass.off` is for none.
 
+Has to be true: `corners == null || corners >= 0`; `smooth == null || smooth >= 0`; `press == null || press >= 0`; `lift == null || lift >= 0`.
+
 ## Its pieces
 
 `HyperGive`: `both`, `sink`, `tilt`, `none`
 
-`HyperGlass(…)`
+`HyperGlass(…)`: The glass of bars, menus, dialogs and round buttons above a page, and of the cards on a page with a `HyperBackdrop`.
 
 - `Color? color`: The colour of the glass; null takes that of each component.
 - `double? tint`: How much of what is behind it that colour covers: 0 is clear, and from about 2 on nothing shows through.
@@ -136,3 +127,5 @@ The accent colour, the corners, the press, the shadows and the glass, for the ap
 - `double? light`: How bright the light under a finger is.
 - `double? bend`: How strongly the edge of a card bends the picture behind it; 0 for a flat edge.
 - `double? bendDepth`: How wide that edge is.
+
+Has to be true: `tint == null || tint >= 0`; `blur == null || blur >= 0`; `vividness == null || vividness >= 0`; `rim == null || rim >= 0`; `light == null || light >= 0`; `bend == null || bend >= 0`; `bendDepth == null || bendDepth >= 0`.

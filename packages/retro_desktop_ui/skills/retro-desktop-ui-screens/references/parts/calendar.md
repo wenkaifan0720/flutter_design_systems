@@ -21,6 +21,22 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
 - `double minDayWidth = 36`: The least width of a day.
 
+Has to be true: `minDayWidth > 0`; `controller != null || (firstDate != null && lastDate != null)`; `controller == null || (firstDate == null && lastDate == null && value == null)`.
+
+## Its pieces
+
+`RawCalendarController(…)`: Holds what a calendar shows and what is selected in it.
+
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `RawCalendarMode mode = RawCalendarMode.single`: What the user can select.
+- `DateTime? initialMonth`: The month that is shown at first.
+- `DateTime? selectedDate`: The selected day, with `RawCalendarMode.single`; null for none.
+- `RawDateRange? selectedRange`: The selected range, with `RawCalendarMode.range`; null for none.
+- `Iterable<DateTime> selectedDates = const []`: The selected days in order, with `RawCalendarMode.multiple`.
+- `bool Function(DateTime)? selectable`: Which days can be selected, within the limits; null allows all.
+- `DateTime? currentDate`: Today.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Choose a day on the calendar

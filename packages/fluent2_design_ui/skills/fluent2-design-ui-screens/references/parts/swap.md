@@ -18,11 +18,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 - `required RawSwapBuilder<T> builder`: Builds the widget for a value.
 - `AlignmentGeometry? alignment`: Where the widgets are while the size changes; when null, where the old one was.
 
-## Its pieces
-
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Follow a maker
 

@@ -24,7 +24,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`Fluent2ToolbarToggle<T>(value, …)`
+`Fluent2ToolbarToggle<T>(value, …)`: A toggle of a `Fluent2ToolbarToggleGroup`.
 
 - `T value`: The value it stands for.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.

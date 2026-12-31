@@ -22,7 +22,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`WeDialog(…)`
+`WeDialog(…)`: A window over the page with a title, a content and buttons at the bottom, usually one or two `WeButton`s.
 
 - `required Widget title`: The title, usually a question.
 - `Widget? content`: The text below the title, or a form.

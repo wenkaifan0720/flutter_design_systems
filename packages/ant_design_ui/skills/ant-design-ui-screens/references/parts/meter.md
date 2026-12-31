@@ -25,9 +25,13 @@ A meter shows how much of a limited amount is in use.
 
 ## Its pieces
 
-`AntProgressStatus`: `normal`, `active`, `success`, `exception`
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
 
-Used with it: [`AntButton`](icon-button.md), [`AntProgress`](linear-progress.md).
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
+
+Used with it: [`AntButton`](button.md), [`AntProgress`](linear-progress.md), [`AntProgressStatus`](linear-progress.md).
 
 ## Check room capacity
 

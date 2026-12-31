@@ -23,7 +23,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`LacquerTourStep(…)`
+`LacquerTourStep(…)`: A step of a `LacquerTour`: the widget it is about, and the text on its card.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
 - `required String title`: The title.

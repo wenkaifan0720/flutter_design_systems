@@ -23,9 +23,11 @@ A segmented control is a row of short options, one of which is always on.
 - `bool? tray`: Whether all options are on one recessed surface, where only the chosen one looks like a button; null uses `KeycapThemeData.tabTray`.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `segments.length >= 2`.
+
 ## Its pieces
 
-`KeycapSegment<T>(…)`
+`KeycapSegment<T>(…)`: An option of a `KeycapSegmentedButton`, or a tab of a `KeycapTabBar`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: The label, usually a `Text`.

@@ -23,15 +23,11 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `VoidCallback? onRetry`: Called to send a failed message again; null shows no link for it.
 - `bool? alwaysUse24HourFormat`: Whether the time uses 24 hours; as the device does when null.
 
-## Its pieces
-
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
-Used with it: [`SpectrumActionButton`](tools-and-work.md), [`SpectrumButton`](button.md), [`SpectrumIcon`](page.md).
+Used with it: [`SpectrumActionButton`](tools-and-work.md), [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md), [`SpectrumIcon`](page.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:spectrum_ui/spectrum_ui.dart';

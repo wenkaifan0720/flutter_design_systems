@@ -19,6 +19,8 @@ A tooltip is a few words that show while someone points at a control or reaches 
 - `Duration wait = const Duration(milliseconds: 1500)`: How long the pointer must stay on the control.
 - `required Widget child`: The control.
 
+Has to be true: `message != null || richMessage != null`.
+
 ## Its pieces
 
 `SpectrumPlacement`: `top`, `bottom`, `start`, `end`

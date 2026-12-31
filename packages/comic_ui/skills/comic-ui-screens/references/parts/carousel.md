@@ -24,6 +24,16 @@ A carousel shows a short series of items that people move through sideways.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `controller == null || initialIndex == 0`.
+
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Browse the rooms

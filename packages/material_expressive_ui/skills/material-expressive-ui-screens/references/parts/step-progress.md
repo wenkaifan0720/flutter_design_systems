@@ -20,6 +20,8 @@ Step progress shows the steps of a task and which one people are at.
 - `Widget Function(BuildContext, int)? labelBuilder`: Builds step `step`'s label (from 0), drawn in the label's type and colour; over `labels` when both are given.
 - `ExpressiveStepProgressKind kind = ExpressiveStepProgressKind.numbered`: Numbered markers or flat segments.
 
+Has to be true: `currentStep >= 0 && currentStep <= count`.
+
 ## Its pieces
 
 `ExpressiveStepProgressKind`: `numbered`, `segmented`

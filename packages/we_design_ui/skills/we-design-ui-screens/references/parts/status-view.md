@@ -11,21 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`WeStatusView(…)`
-
-- `required Widget title`: The title.
-- `Widget? message`: A text below the title.
-- `Widget? icon`: The icon; that of the `tone` when null.
-- `Widget? picture`: A picture instead of the icon.
-- `WeTone tone = WeTone.neutral`: Whether it is a success, an error or something else.
-- `List<Widget> actions = const []`: The buttons, in order.
-- `bool compact = false`: Whether it is smaller, such as for a card.
-
-## Its pieces
-
-`WeTone`: `neutral`, `info`, `success`, `warning`, `danger`
-
-Used with it: [`WeButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

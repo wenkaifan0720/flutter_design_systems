@@ -42,6 +42,8 @@ A text field takes an answer of a few words on one line.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the form is saved.
 - `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
 
+Has to be true: `maxLines == null || maxLines > 0`; `minLines == null || minLines > 0`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Name a draft

@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`PolariscopeMenuEntry(…)`
+`PolariscopeMenuEntry(…)`: An entry of a `PolariscopeMenuBar`, a `PolariscopeMenu` or a `PolariscopeContextMenu`.
 
 - `required String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which stays its name for a screen reader.

@@ -19,7 +19,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - `Object? Function(T)? keyOf`: The key of an item, the same in every list; the item itself when null.
 - `double spacing = 0`: The space between two rows.
 
-Used with it: [`AntButton`](icon-button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
+Used with it: [`AntButton`](button.md), [`AntList`](grouped-list.md), [`AntListItem`](list-row.md).
 
 ## Pack a bag
 

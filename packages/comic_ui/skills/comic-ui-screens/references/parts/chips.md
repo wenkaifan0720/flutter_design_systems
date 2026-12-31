@@ -23,7 +23,7 @@ Chips are small labels that each turn a filter on or off.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ComicChip.filter(…)`: A chip that is switched on and off, such as a filter. Also takes `required ValueChanged<bool>? onSelected`. Without `onPressed`, `onDeleted`, `deleteButtonTooltipMessage`.
+`ComicChip.filter(…)`: A chip that is switched on and off, such as a filter. Also takes `required ValueChanged<bool>? onSelected`. Needs `selected`. Without `onPressed`, `onDeleted`, `deleteButtonTooltipMessage`.
 
 ## Filter saved items
 

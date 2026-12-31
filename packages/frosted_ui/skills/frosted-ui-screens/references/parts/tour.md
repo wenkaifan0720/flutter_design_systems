@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`FrostedTourStep(…)`
+`FrostedTourStep(…)`: A step of a `FrostedTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step explains; null for none.
 - `required String title`: The title, which a screen reader reads with the number of the step.

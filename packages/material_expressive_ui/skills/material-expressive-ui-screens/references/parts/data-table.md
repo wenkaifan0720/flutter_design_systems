@@ -20,6 +20,25 @@ A data table is a table whose rows people can sort.
 - `ValueChanged<R>? onActivate`: Called when the user opens a row with Enter, or with a press when the rows aren't `selectable`.
 - `Map<String, int> columnFlex = const <String, int>{}`: The share of the width for a column, by its id; 1 for a column that isn't in it.
 
+## Its pieces
+
+`RawDataColumn<R>(…)`: A column of a `RawDataTable`.
+
+- `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
+- `required String label`: The heading.
+- `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
+- `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+
+`RawDataTableController<R>(…)`: Holds the rows of a `RawDataTable`, and how they are filtered, sorted, selected and divided into pages.
+
+- `required List<R> rows`: All rows, not filtered and not sorted.
+- `required List<RawDataColumn<R>> columns`: The columns, in order.
+- `Object Function(R)? rowKey`: `rowKey` gives a row a key that stays the same when you replace the rows, so that it stays selected; null uses the row itself.
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
+- `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
+- `bool cycleToUnsorted = true`: Whether a third press on a heading ends the sorting.
+
 ## Sort the stock list
 
 Sort by Units to put the smallest number first, then sort once more to turn the order round. Choose a row, or go to the next page for the last one.

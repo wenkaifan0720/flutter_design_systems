@@ -11,20 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`HyperStatusView(…)`
-
-- `required Widget title`: What happened, in a short sentence.
-- `Widget? message`: More text below the title.
-- `Widget? icon`: The icon above the title; null takes that of the `tone`, which is none for a neutral one.
-- `HyperTone tone = HyperTone.neutral`: What kind of message it is.
-- `List<Widget> actions = const []`: The buttons, the main one first.
-- `bool compact = false`: Whether it is smaller, for a card or a list.
-
-## Its pieces
-
-`HyperTone`: `neutral`, `accent`, `success`, `warning`, `danger`
-
-Used with it: [`HyperButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

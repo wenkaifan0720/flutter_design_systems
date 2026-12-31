@@ -28,7 +28,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`MinimalChartSlice(label, value, …)`
+`MinimalChartSlice(label, value, …)`: A part of a `MinimalPieChart`.
 
 - `String label`: Its label in the legend.
 - `double value`: Its value.

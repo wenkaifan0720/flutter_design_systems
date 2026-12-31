@@ -21,7 +21,7 @@ A split button joins an action with a menu of its variants.
 
 ## Its pieces
 
-`BrutalMenuItem(…)`
+`BrutalMenuItem(…)`: An item of a `BrutalMenu`.
 
 - `required Widget label`: The label.
 - `required VoidCallback? onPressed`: Called when the item is chosen; null disables it.

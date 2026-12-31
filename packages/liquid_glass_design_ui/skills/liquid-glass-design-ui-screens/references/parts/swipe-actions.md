@@ -24,7 +24,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`GlassSwipeAction(…)`
+`GlassSwipeAction(…)`: An action behind a `GlassSwipeRow`: a capsule of `color` with `icon` on it in white and `label` under it, as iOS shows a swipe action.
 
 - `required String label`: Its name, under the capsule; a screen reader offers it on the row.
 - `required Widget icon`: The symbol on the capsule, mostly an `Icon`: white, 20 points on a capsule of the usual size.
@@ -32,7 +32,9 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `Color? color`: The capsule's colour.
 - `bool isDestructiveAction = false`: Whether it deletes or does something else that cannot be undone: red when `color` is null, and a full swipe slides the row away before it runs.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
+`RawSwipeActionsController()`: Opens and closes a `RawSwipeActions` from outside, and tells whether it is open.
+
+Used with it: [`GlassButton`](button.md), [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md).
 
 ## Archive a note
 

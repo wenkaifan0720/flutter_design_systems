@@ -17,7 +17,7 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: The tags.
 - `required ValueChanged<List<T>> onChanged`: Called with the new list of tags.
 - `Iterable<T> options = const []`: The options that are suggested while the user types.
-- `String Function(T) displayStringForOption = _words`: The text of a tag or an option.
+- `String Function(T) displayStringForOption`: The text of a tag or an option.
 - `T? Function(String)? onCreate`: Makes a tag of the typed text.
 - `int? maxTags`: The most tags it holds.
 - `List<String> separators = const [',']`: The characters that end a tag, besides Enter.

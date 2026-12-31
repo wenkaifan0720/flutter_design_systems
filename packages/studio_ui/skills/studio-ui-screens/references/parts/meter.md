@@ -21,7 +21,17 @@ A meter shows how much of a limited amount is in use.
 - `double thickness = 12`: The height, or the width of a vertical one.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `level >= 0 && level <= 1`; `segments > 1`.
+
 `StudioMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and value of each. Also takes `List<RawMeterPart> parts`, `required Widget label`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `level`, `peak`, `segments`, `clip`, `axis`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`StudioButton`](button.md).
 

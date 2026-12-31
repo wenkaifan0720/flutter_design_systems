@@ -24,7 +24,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`GlossToggle<T>(…)`
+`GlossToggle<T>(…)`: One choice of a `GlossToggleGroup`.
 
 - `required T value`: What choosing it means.
 - `required Widget label`: The label.

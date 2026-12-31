@@ -20,7 +20,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## Its pieces
 
-`Fluent2Icon(icon, …)`
+`Fluent2Icon(icon, …)`: A Fluent icon that can be drawn filled.
 
 - `IconData icon`: The regular icon.
 - `IconData? filled`: The filled icon; Fluent's own for `icon` when null.
@@ -28,7 +28,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `Color? color`: The colour; the `IconTheme`'s when null.
 - `String? semanticLabel`: The name for a screen reader; when null it is left out, which is right beside a visible label.
 
-`Fluent2ToolbarItem.button(…)`
+`Fluent2ToolbarItem.button(…)`: A button, a toggle or a divider in a `Fluent2Toolbar` or a `Fluent2ToolbarGroup`.
 
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 - `required Widget icon`: The icon; null for a divider.

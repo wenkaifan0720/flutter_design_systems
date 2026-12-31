@@ -20,7 +20,7 @@ Arriving text shows words as they come in, without moving what is already there.
 
 `GlassArrivingText.rich(…)`: Shows `span` so far: words in several styles, with links. Also takes `InlineSpan span`. Without `text`.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read live captions
 

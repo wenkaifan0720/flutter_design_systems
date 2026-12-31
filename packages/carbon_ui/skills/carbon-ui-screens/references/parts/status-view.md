@@ -11,19 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`CarbonStatusView(…)`
-
-- `required CarbonStatus status`: What it is about.
-- `required Widget title`: The title, usually a `Text`.
-- `Widget? message`: A longer text below the title.
-- `Widget? icon`: The icon; null uses the one of `status`.
-- `List<Widget> actions = const []`: The buttons below the text.
-
-## Its pieces
-
-`CarbonStatus`: `empty`, `error`, `offline`, `success`, `loading`
-
-Used with it: [`CarbonButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

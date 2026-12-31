@@ -6,15 +6,9 @@ The whole app, with light and dark mode and toasts.
 
 `OneApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
 - `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by name.
 - `String? initialRoute`: The name of the first page.
-- `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
-- `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
-- `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
 - `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
 - `String title = ''`: The app's name for the system, such as in the list of open apps.
 - `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
@@ -25,18 +19,11 @@ The whole app, with light and dark mode and toasts.
 - `OneFeel? feel`: The corners, the glass and the other values of `OneFeel` for both themes, in place of their own.
 - `Locale? locale`: The language; null takes the device's.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
-- `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
-- `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
-- `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
-- `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
 - `ScrollBehavior scrollBehavior = const OneScrollBehavior()`: How the app's scroll views scroll.
+- As in `WidgetsApp`: `navigatorKey`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `localeListResolutionCallback`, `localeResolutionCallback`, `showPerformanceOverlay`, `showSemanticsDebugger`, `debugShowCheckedModeBanner`, `shortcuts`, `actions`, `restorationScopeId`.
 
-`OneApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`OneApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerConfig != null || routerDelegate != null`.
 
 ## `OneScreen`
 
@@ -67,7 +54,7 @@ The large title in an empty space at the top, which goes away when the page scro
 - `List<Widget> actions = const []`: The buttons at the end.
 - `bool automaticallyImplyLeading = true`: Whether it has a back button on a page that was opened from another one.
 - `bool? isLarge`: Whether the page has the empty space with the large title; null gives it to a page that wasn't opened from another one.
-- `double? maxWidth`: As `OneAppBar.maxWidth`.
+- As in `OneAppBar`: `maxWidth`.
 
 ## `OneFootButtons`
 
@@ -86,7 +73,7 @@ A group for hundreds of rows.
 - `required int itemCount`: How many rows there are.
 - `required IndexedWidgetBuilder itemBuilder`: Builds the row at an index.
 - `ChildIndexGetter? findChildIndexCallback`: The index of the row with a key, so that it keeps its state when the rows change places: the key of what `itemBuilder` builds.
-- `bool framed = true`: As `OneListGroup.framed`.
+- As in `OneListGroup`: `framed`.
 
 ## `OnePageRoute`
 
@@ -110,13 +97,13 @@ A page in a router's list.
 `OnePage<T>(…)`
 
 - `required Widget child`: The content.
-- `bool maintainState = true`: As `ModalRoute.maintainState`.
-- `bool fullscreenDialog = false`: As `PageRoute.fullscreenDialog`.
-- `bool allowSnapshotting = true`: As `TransitionRoute.allowSnapshotting`.
 - `bool canPop = true`: When false, blocks the associated route from being popped.
-- `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
+- `PopInvokedWithResultCallback<T> onPopInvoked`: Called after a pop on the associated route was handled.
 - `String? name`: The name of the route (e.g., "/settings").
 - `Object? arguments`: The arguments passed to this route.
+- As in `ModalRoute`: `maintainState`.
+- As in `PageRoute`: `fullscreenDialog`.
+- As in `TransitionRoute`: `allowSnapshotting`.
 
 ## `OneHost`
 
@@ -161,6 +148,8 @@ The accent colour, the corners, the empty space at the top and the shadows, for 
 - `double? press`: How much a component changes its colour when it is hovered or pressed, and how much smaller a button gets, as a multiple of One UI's own; 0 for not at all.
 - `double? lift`: How strong the shadows are, as a multiple of One UI's own; 0 for none.
 
+Has to be true: `corners == null || corners >= 0`; `smooth == null || smooth >= 0`; `headroom == null || (headroom >= 0 && headroom <= 1)`; `glow == null || glow >= 0`; `track == null || track > 0`; `press == null || press >= 0`; `lift == null || lift >= 0`.
+
 ## `OneIcon`
 
 An icon with rounded lines.
@@ -176,7 +165,7 @@ An icon with rounded lines.
 
 ## Its pieces
 
-`OneGlass(…)`
+`OneGlass(…)`: How much of what is behind them shows through dialogs, menus, bars and round buttons above a page.
 
 - `Color? tint`: The colour of these surfaces; null takes that of each component.
 - `double? through`: How much of what is behind them shows through; 0 for nothing.
@@ -184,13 +173,15 @@ An icon with rounded lines.
 - `double? vividness`: How strong the colours behind it are; with 0 they stay as they are.
 - `double? edge`: How bright their thin outline is; 0 for none.
 
-`OneGlow(…)`
+Has to be true: `through == null || through >= 0`; `blur == null || blur >= 0`; `vividness == null || vividness >= 0`; `edge == null || edge >= 0`.
+
+`OneGlow(…)`: A soft colour behind a page that is about a person, such as their day or their health.
 
 - `Color? color`: The colour where it is strongest; null makes it from the accent colour.
 - `Color? page`: The colour of the page behind it; null takes the theme's.
 - `Alignment place = const Alignment(0, 0.54)`: Where on the page it is strongest.
 
-`OneIconData(path, …)`
+`OneIconData(path, …)`: An icon of One UI: rounded lines or a filled shape, in a box of 24 by 24 unless `box` says otherwise.
 
 - `String path`: The path, as in the `d` of an SVG path.
 - `Size box = const Size(24, 24)`: The box that the path is in.

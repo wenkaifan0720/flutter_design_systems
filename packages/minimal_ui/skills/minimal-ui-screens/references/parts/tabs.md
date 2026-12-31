@@ -22,6 +22,19 @@ Tabs switch between the sections of one page.
 - `List<int?>? counts`: A number after the label of each tab; null for a tab without one.
 - `EdgeInsetsGeometry? padding`: The space around the tabs, but not around the line below them; null uses the style's, or none.
 
+Has to be true: `controller != null || selectedIndex != null`.
+
+## Its pieces
+
+`RawTabController(…)`: Holds which tab is selected.
+
+- `required int length`: The number of tabs.
+- `int initialIndex = 0`
+- `required TickerProvider vsync`
+- `RawMotion? motion`: How `animateTo` moves.
+
+Has to be true: `length >= 0`; `initialIndex >= 0 && (length == 0 || initialIndex < length)`; `dampingRatio > 0 && stiffness > 0`.
+
 ## Switch sections
 
 Select Overview or Activity to change the content below the tab bar.

@@ -20,6 +20,10 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `Color? color`: The colour of the line; null takes that of the style.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: Which touches and clicks show a value.
 
+## Its pieces
+
+`RawChartInteraction`: `tapAndDrag`, `tapOnly`, `dragOnly`, `hoverOnly`
+
 Used with it: [`CyberdeckButton`](button.md).
 
 ## Read a five-day trend

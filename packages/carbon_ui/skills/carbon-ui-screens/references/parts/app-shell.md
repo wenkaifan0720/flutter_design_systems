@@ -29,11 +29,13 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`CarbonDestination(…)`
+`CarbonDestination(…)`: One of the main pages in an app's navigation.
 
 - `required Widget icon`: Its icon.
 - `required String label`: Its label.
 - `String? semanticLabel`: What a screen reader reads, when that is more than `label`, such as how many new messages there are.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`CarbonScreen`](page.md).
 

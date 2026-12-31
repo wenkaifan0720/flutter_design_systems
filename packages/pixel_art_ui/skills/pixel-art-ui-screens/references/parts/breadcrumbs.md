@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`PixelCrumb(…)`
+`PixelCrumb(…)`: A page in a `PixelBreadcrumb`.
 
 - `required String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed; null for a page without a link.

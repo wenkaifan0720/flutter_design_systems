@@ -22,7 +22,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`CarbonTableColumn(label, …)`
+`CarbonTableColumn(label, …)`: A column of a `CarbonTable`.
 
 - `String label`: Its label.
 - `int flex = 1`: Its share of the width.

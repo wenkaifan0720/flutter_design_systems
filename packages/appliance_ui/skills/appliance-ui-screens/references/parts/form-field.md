@@ -25,7 +25,7 @@ A form field puts a label, a hint and an error message around one input.
 - `FocusNode? focusNode`: The focus node of the control, so that a press on the label gives it the focus.
 - `bool? mergeSemantics`: Whether a screen reader reads the control and its label as one (true), or the label as the name of a group (false).
 
-Used with it: [`ApplianceTextField`](text-area.md).
+Used with it: [`ApplianceTextField`](text-field.md).
 
 ## Name a project
 

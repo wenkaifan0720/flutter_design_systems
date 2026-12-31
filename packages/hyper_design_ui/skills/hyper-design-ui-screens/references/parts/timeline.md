@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`HyperTimelineEntry(…)`
+`HyperTimelineEntry(…)`: An event of a `HyperTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: When it happened.

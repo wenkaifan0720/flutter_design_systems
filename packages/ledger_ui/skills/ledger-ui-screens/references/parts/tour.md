@@ -23,7 +23,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`LedgerTourStep(…)`
+`LedgerTourStep(…)`: A step of a `LedgerTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; null shows the card in the middle of the screen.
 - `required String title`: The title of the card.

@@ -21,6 +21,8 @@ A floating action button stays within reach while the page scrolls.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `semanticLabel != null || label != null`.
+
 Used with it: [`SpectrumIcon`](page.md).
 
 ## Create a note

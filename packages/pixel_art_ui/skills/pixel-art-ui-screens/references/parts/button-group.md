@@ -20,7 +20,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`PixelButtonGroupItem(…)`
+`PixelButtonGroupItem(…)`: A button in a `PixelButtonGroup`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

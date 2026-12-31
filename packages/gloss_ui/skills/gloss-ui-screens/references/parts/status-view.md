@@ -11,19 +11,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 ## How it is made
 
-`GlossStateView(…)`
-
-- `required GlossState state`: The state.
-- `required Widget title`: What it means.
-- `Widget? message`: More about it.
-- `Widget? icon`: The icon; the state's when null.
-- `List<Widget> actions = const []`: Buttons, the main one first.
-
-## Its pieces
-
-`GlossState`: `empty`, `error`, `loading`, `success`
-
-Used with it: [`GlossButton`](button.md).
+With the constructors and parameters on the page [Empty state](empty-state.md): it is the same component.
 
 ## Retry a file list
 

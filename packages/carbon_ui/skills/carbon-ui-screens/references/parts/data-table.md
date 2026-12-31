@@ -23,7 +23,7 @@ A data table is a table whose rows people can sort.
 
 ## Its pieces
 
-`CarbonDataColumn<R>(…)`
+`CarbonDataColumn<R>(…)`: A column of a `CarbonDataTable`.
 
 - `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
 - `required String label`: The heading.

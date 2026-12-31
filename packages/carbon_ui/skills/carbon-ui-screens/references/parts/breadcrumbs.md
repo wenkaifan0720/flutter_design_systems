@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`CarbonCrumb(…)`
+`CarbonCrumb(…)`: A page in a `CarbonBreadcrumb`.
 
 - `required String label`: Its label.
 - `VoidCallback? onPressed`: Called when pressed; null for the current page, which can't be pressed.

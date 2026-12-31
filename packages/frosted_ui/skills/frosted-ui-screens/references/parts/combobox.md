@@ -22,7 +22,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `T? value`: The selected option.
 - `ValueChanged<T>? onSelected`: Called with the selected option.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be selected; null for all.
-- `String Function(T) displayStringForOption = _plain`: The label of an option.
+- `String Function(T) displayStringForOption`: The label of an option.
 - `String? hintText`: The hint in the empty field.
 - `Widget? hint`: The hint as a widget, instead of `hintText`.
 - `String? helperText`: The help text below it.
@@ -34,6 +34,8 @@ A combobox is a field that suggests matching items from a list as people type.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `double maxListHeight = 300`: The greatest height of the list, before it scrolls.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `labelText != null || label != null`.
 
 ## Find a city
 

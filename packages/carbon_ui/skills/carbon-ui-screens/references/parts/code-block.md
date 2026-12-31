@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `CarbonCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block with `code`.
 - `String? label`: A label above the code, such as the language or a file name.
 - `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether a long line continues on the next one instead of scrolling.
@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copiedLabel`: The copy button's name right after copying; null uses a standard one.
 
 `CarbonCodeBlock.lines(…)`: A block with `lines` that can be marked as added or removed. Also takes `List<RawCodeLine> lines`. Without `code`.
+
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
 
 ## Review a change
 

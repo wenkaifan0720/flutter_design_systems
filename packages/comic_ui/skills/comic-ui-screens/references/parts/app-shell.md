@@ -27,13 +27,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 
 ## Its pieces
 
-`ComicAppAction(…)`
+`ComicAppAction(…)`: The main action of an app, such as to add something.
 
 - `Widget? labelWidget`: The label as a widget, shown in place of `label`.
 - `required Widget icon`: The icon.
 - `required String label`: The label, under the icon on a phone and beside it on a desktop.
 - `required VoidCallback onPressed`: Called when pressed.
 - `bool accent = true`: Whether it is filled with the accent colour.
+
+`RawBranchBackBehavior`: `firstDestination`, `history`, `none`
 
 Used with it: [`ComicNavItem`](page.md), [`ComicScaffold`](page.md).
 

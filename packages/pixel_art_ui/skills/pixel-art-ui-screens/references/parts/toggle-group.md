@@ -24,7 +24,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`PixelToggleOption<T>(…)`
+`PixelToggleOption<T>(…)`: An option of a `PixelToggleGroup` or a `PixelSegmentedButton`.
 
 - `required T value`: The value.
 - `required String label`: The label.

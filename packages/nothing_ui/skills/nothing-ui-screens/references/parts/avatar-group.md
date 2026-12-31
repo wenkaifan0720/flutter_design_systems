@@ -19,6 +19,8 @@ An avatar group shows several people in little room.
 - `double? overlap`: How much of each is covered by the one before it.
 - `String? semanticLabel`: The name for a screen reader; null reads each of them.
 
+Has to be true: `max == null || max > 0`; `overlap == null || overlap >= 0 && overlap < size`.
+
 Used with it: [`NothingAvatar`](avatar.md), [`NothingButton`](button.md).
 
 ## Invite a reviewer

@@ -22,6 +22,8 @@ A disclosure hides a detail under a line that opens it.
 - `Object? value`: The value of this one in a `BrutalAccordion`; null keeps its own state there.
 - `int? headingLevel`: The level of the heading for a screen reader, 1 to 6.
 
+Has to be true: `headingLevel == null || (headingLevel >= 1 && headingLevel <= 6)`.
+
 ## Read pickup instructions
 
 Open Pickup instructions to find the collection point. Close the section and the instructions disappear.

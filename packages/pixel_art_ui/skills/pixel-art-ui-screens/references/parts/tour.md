@@ -22,7 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`PixelTourStep(…)`
+`PixelTourStep(…)`: A step of a `PixelTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
 - `required Widget title`: The title of the card.

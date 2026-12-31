@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`BrutalSwipeAction(…)`
+`BrutalSwipeAction(…)`: An action of a `BrutalSwipeRow`.
 
 - `required Widget label`: The label.
 - `required VoidCallback onPressed`: Called on a tap.

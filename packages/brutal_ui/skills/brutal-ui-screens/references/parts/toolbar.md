@@ -11,20 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`BrutalButtonGroup(…)`
-
-- `required List<BrutalButtonGroupItem> items`: The buttons, from the start to the end.
-- `String? semanticLabel`: The name for a screen reader.
-
-## Its pieces
-
-`BrutalButtonGroupItem(…)`
-
-- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
-- `Widget? label`: The label.
-- `Widget? icon`: The icon, before the label.
-- `String? tooltip`: The name for a screen reader of a button without a label.
-- `bool? selected`: Whether a button that can be on or off is on; it then has the colours turned over.
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

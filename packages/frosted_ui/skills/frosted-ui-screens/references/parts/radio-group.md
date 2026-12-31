@@ -22,9 +22,11 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String? errorText`: The error message below the group; null for none.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 
+Has to be true: `labelText != null || label != null`.
+
 ## Its pieces
 
-`FrostedRadio<T>(value, label, …)`
+`FrostedRadio<T>(value, label, …)`: An option of a `FrostedRadioGroup`, with a `label` and perhaps a `note` below it.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.

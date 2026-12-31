@@ -21,6 +21,8 @@ Tabs switch between the sections of one page.
 - `String? semanticLabel`: The name for a screen reader.
 - `List<String?> counts = const []`: The number after each tab; null for none.
 
+Has to be true: `selectedIndex >= 0`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Switch sections

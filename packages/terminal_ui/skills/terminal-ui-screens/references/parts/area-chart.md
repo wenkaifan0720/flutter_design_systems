@@ -24,7 +24,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`TermSeries(…)`
+`TermSeries(…)`: A line of a `TermLineChart` or a `TermAreaChart`.
 
 - `required String label`: Its name in the legend.
 - `required List<double> values`: Its values, the oldest first.

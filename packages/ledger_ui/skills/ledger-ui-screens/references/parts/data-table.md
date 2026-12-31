@@ -19,6 +19,25 @@ A data table is a table whose rows people can sort.
 - `bool selectable = true`: Whether rows can be selected; pressing a row then selects it.
 - `ValueChanged<R>? onActivate`: Called when a row is pressed, or on Enter if rows can be selected.
 
+## Its pieces
+
+`RawDataColumn<R>(…)`: A column of a `RawDataTable`.
+
+- `required String id`: The name of the column for the controller, such as in `RawDataTableController.sortBy`.
+- `required String label`: The heading.
+- `Comparable<Object?> Function(R)? sortKey`: The value of a row to sort by; null for a column that can't be sorted.
+- `bool numeric = false`: Whether it holds numbers, for you to align them at the end.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+
+`RawDataTableController<R>(…)`: Holds the rows of a `RawDataTable`, and how they are filtered, sorted, selected and divided into pages.
+
+- `required List<R> rows`: All rows, not filtered and not sorted.
+- `required List<RawDataColumn<R>> columns`: The columns, in order.
+- `Object Function(R)? rowKey`: `rowKey` gives a row a key that stays the same when you replace the rows, so that it stays selected; null uses the row itself.
+- `int? pageSize`: The number of rows on a page; null for all rows on one page.
+- `bool Function(R, String)? filter`: Whether `query` matches a row; null keeps every row.
+- `bool cycleToUnsorted = true`: Whether a third press on a heading ends the sorting.
+
 Used with it: [`LedgerPagination`](pagination.md).
 
 ## Sort the stock list

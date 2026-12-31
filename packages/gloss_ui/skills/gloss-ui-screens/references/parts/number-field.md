@@ -24,6 +24,8 @@ A number field takes a number, typed or changed in steps.
 - `String Function(int)? format`: The number with its unit ("4 servings"); null shows the number alone.
 - `FocusNode? focusNode`: The focus node; null creates one.
 
+Has to be true: `min <= max`; `step > 0`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

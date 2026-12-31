@@ -22,13 +22,11 @@ A menu is a list of commands or choices that opens from a button.
 - `bool fixedOrder = false`: Whether the rows are always in the order of `items` from the top down, also where the menu opens upwards: for rows with an order of their own, as sizes or months.
 - `required Widget child`: What is on the button.
 
-`GlassMenu.internal(…)`: The same, with what only this package's own parts set. Also takes `bool button = true`, `bool glass = true`, `double? below`, `double? over`, `bool underAsker = false`, `bool framed = false`, `bool? shown`, `ValueChanged<bool>? onShownChanged`, `ValueGetter<Source?>? from`, `bool keys = false`, `Color? tint`, `GlassFade? fade`, `VoidCallback? onGone`.
-
 ## Its pieces
 
 `GlassKind`: `regular`, `clear`, `sheet`
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
@@ -42,7 +40,7 @@ A menu is a list of commands or choices that opens from a button.
 
 `GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
-`GlassShape.capsule()`
+`GlassShape.capsule()`: The outline of a `Glass`.
 
 `GlassShape.rounded(…)`: A rectangle with corners of `radius` that ease into its sides. Also takes `double radius`, `double? bottom`.
 

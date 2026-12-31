@@ -21,9 +21,11 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `bool expand = true`: Whether it fills the width; otherwise it is as wide as its labels.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `segments.length >= 2`.
+
 ## Its pieces
 
-`CarbonSegment<T>(…)`
+`CarbonSegment<T>(…)`: A segment of a `CarbonSegmentedButton` or a tab of a `CarbonTabBar`.
 
 - `required T value`: What it stands for.
 - `required String label`: Its label.

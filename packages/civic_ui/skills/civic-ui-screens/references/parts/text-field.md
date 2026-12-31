@@ -46,6 +46,8 @@ A text field takes an answer of a few words on one line.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the user presses the button for done on the keyboard.
 - `VoidCallback? onEditingComplete`: Called when the user presses the button for done on the keyboard.
 
+Has to be true: `maxLines == null || maxLines > 0`; `minLines == null || minLines > 0`; `widthInCharacters == null || widthInCharacters > 0`; `(prefix == null && suffix == null && suffixIcon == null) || maxLines == 1`.
+
 Used with it: [`CivicButton`](button.md).
 
 ## Name a draft

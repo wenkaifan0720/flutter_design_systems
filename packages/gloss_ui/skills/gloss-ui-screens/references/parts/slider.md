@@ -28,6 +28,8 @@ A slider sets a value by moving a handle along a track.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `min < max`; `value >= min && value <= max`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

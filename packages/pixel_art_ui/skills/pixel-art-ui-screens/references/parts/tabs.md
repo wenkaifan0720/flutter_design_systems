@@ -22,7 +22,7 @@ Tabs switch between the sections of one page.
 
 ## Its pieces
 
-`PixelTab(…)`
+`PixelTab(…)`: A tab of a `PixelTabBar`.
 
 - `required Widget label`: The label.
 - `Widget? badge`: Something after the label, such as a `PixelBadge` with a number.

@@ -20,6 +20,20 @@ A command palette finds a command by its name and runs it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `double maxHeight = 320`: The largest height of the list, from which on it scrolls.
 
+## Its pieces
+
+`RawCommand(…)`: A command in a palette.
+
+- `required String label`: Its text, which the palette searches.
+- `VoidCallback? onPressed`: Called when it is selected.
+- `String? group`: The heading it is listed under; null for none.
+- `List<String> keywords = const []`: More words that find it.
+- `String? shortcut`: Its keyboard shortcut as text, such as "⌘S".
+- `bool enabled = true`: Whether it can be selected.
+- `Object? data`: Anything else your builder needs to draw it.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Find a note command

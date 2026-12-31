@@ -20,7 +20,7 @@ Animated rows show what changed in a list: a row that comes opens its own room, 
 - `double spacing = 0`: The room between two rows.
 - `Color? background`: The colour behind each row, that of the card or the page they lie on, so that a row on its way covers those it passes; none when null.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassListRow`](list-row.md).
+Used with it: [`GlassButton`](button.md), [`GlassListRow`](list-row.md).
 
 ## Pack a bag
 

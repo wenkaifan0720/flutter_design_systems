@@ -26,7 +26,7 @@ Chips are small labels that each turn a filter on or off.
 
 `ExpressiveChip.assist(…)`: A chip that does something, such as adding an event to the calendar. Also takes `Widget? trailingIcon`, `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
 
-`ExpressiveChip.filter(…)`: A chip that is on or off. Also takes `Widget? trailingIcon`, `bool elevated = false`, `bool morph = false`. Without `onDeleted`, `deleteLabel`.
+`ExpressiveChip.filter(…)`: A chip that is on or off. Also takes `Widget? trailingIcon`, `bool elevated = false`, `bool morph = false`. Needs `selected`. Without `onDeleted`, `deleteLabel`.
 
 `ExpressiveChip.input(…)`: A chip for something the user has entered, such as a person. Also takes `Widget? avatar`, `bool morph = false`.
 

@@ -16,9 +16,11 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 - `int maxShown = 4`: The most steps to show, at least 3.
 - `String? semanticLabel`: The name for a screen reader; "Breadcrumbs" in the app's language when null.
 
+Has to be true: `maxShown >= 3`.
+
 ## Its pieces
 
-`ExpressiveBreadcrumbItem(label, …)`
+`ExpressiveBreadcrumbItem(label, …)`: A step of an `ExpressiveBreadcrumb`.
 
 - `Widget label`: The label.
 - `VoidCallback? onPressed`: Called when pressed.

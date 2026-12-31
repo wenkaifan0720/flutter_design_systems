@@ -27,7 +27,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`LedgerSelectItem<T>(…)`
+`LedgerSelectItem<T>(…)`: An option of a `LedgerSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: Its text, in the field and in the list.

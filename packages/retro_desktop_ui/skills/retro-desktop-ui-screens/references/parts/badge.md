@@ -17,6 +17,8 @@ A count badge shows a small number beside a name or a symbol.
 - `String? semanticLabel`: The name for a screen reader; null reads the number.
 - `Widget? child`: What it is beside; null shows the mark alone.
 
+Has to be true: `count >= 0`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Read messages

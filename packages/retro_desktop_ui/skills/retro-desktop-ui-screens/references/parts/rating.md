@@ -19,6 +19,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `ValueChanged<int>? onChanged`: Called with the chosen number of stars; null makes it a rating to read.
 - `bool enabled = true`: Whether it can be changed; if false it is dimmed.
 
+Has to be true: `max > 0`; `value >= 0 && value <= max`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Rate a guide

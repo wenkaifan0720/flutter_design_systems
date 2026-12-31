@@ -22,7 +22,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`PolariscopeDialog(…)`
+`PolariscopeDialog(…)`: A dialog with a `title`, `content` and `actions`.
 
 - `Widget? title`: The title.
 - `Widget? content`: What it says.

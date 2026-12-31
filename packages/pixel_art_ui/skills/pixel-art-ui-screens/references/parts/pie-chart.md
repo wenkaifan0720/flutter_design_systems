@@ -27,7 +27,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`PixelChartSlice(label, value, …)`
+`PixelChartSlice(label, value, …)`: A slice of a `PixelDonutChart`.
 
 - `String label`: The label.
 - `double value`: The value.

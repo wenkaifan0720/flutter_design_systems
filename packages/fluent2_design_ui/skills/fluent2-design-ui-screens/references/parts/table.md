@@ -29,7 +29,7 @@ A table sets the same facts of several items side by side.
 
 `Fluent2SortDirection`: `ascending`, `descending`
 
-`Fluent2TableCell(text, …)`
+`Fluent2TableCell(text, …)`: A cell of a `Fluent2TableRow`.
 
 - `String text`: The text.
 - `Widget? child`: Shown instead of `text`, which still names it for a screen reader.
@@ -37,7 +37,7 @@ A table sets the same facts of several items side by side.
 - `Widget? media`: An icon or an avatar before the text.
 - `bool primary = false`: Whether it is the main cell of the row, with bold text.
 
-`Fluent2TableColumn(label, …)`
+`Fluent2TableColumn(label, …)`: A column of a `Fluent2Table`.
 
 - `String label`: The heading.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
@@ -47,7 +47,7 @@ A table sets the same facts of several items side by side.
 - `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
 - `bool sortable = false`: Whether a press on the heading calls `Fluent2Table.onSort`.
 
-`Fluent2TableRow(…)`
+`Fluent2TableRow(…)`: A row of a `Fluent2Table`.
 
 - `required List<Fluent2TableCell> cells`: The cells, one for each column.
 - `VoidCallback? onPressed`: Called when the row is pressed.

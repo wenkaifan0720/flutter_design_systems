@@ -21,7 +21,17 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`StreamlineMenuEntry(…)`
+`RawOverlayAnchor(…)`: What `RawPopover.anchorBuilder` gets to open and close the popover.
+
+- `required MenuController controller`: The popover's controller.
+- `required bool isOpen`: Whether the popover is open; false as soon as it begins to close.
+- `required VoidCallback open`: Opens it.
+- `required VoidCallback close`: Closes it.
+- `required VoidCallback toggle`: Opens or closes it.
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`StreamlineMenuEntry(…)`: One entry of a `StreamlineMenu`: an action, or a line between groups.
 
 - `required String label`: Its text.
 - `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.

@@ -17,6 +17,8 @@ Step progress shows the steps of a task and which one people are at.
 - `required List<String> steps`: The names of the steps, in order.
 - `required int currentStep`: The index of the current step; the number of steps when all are done.
 
+Has to be true: `currentStep >= 0`.
+
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 
 ## Review an order

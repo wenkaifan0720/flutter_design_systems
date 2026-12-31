@@ -25,7 +25,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`PolariscopeToggleOption<T>(…)`
+`PolariscopeToggleOption<T>(…)`: An option of a `PolariscopeSegmentedButton`.
 
 - `required T value`: The value that choosing it gives.
 - `required String label`: The label.

@@ -20,6 +20,8 @@ Pagination divides a long list into numbered pages.
 - `String? previousLabel`: The label of the link back; "Previous page" in the app's language when null.
 - `String? nextLabel`: The label of the link forward; "Next page" in the app's language when null.
 
+Has to be true: `pageCount > 0`; `selectedIndex >= 0 && selectedIndex < pageCount`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

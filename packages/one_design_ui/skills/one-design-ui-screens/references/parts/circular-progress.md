@@ -19,7 +19,7 @@ Circular progress shows in a small space that a task is running.
 
 ## Its pieces
 
-`OneProgressRing(…)`
+`OneProgressRing(…)`: A progress bar as a ring, for the place of a `OneSpinner` once the end is known.
 
 - `required double value`: The progress, from 0 to 1.
 - `double size = 23`: Its width; its line is about a sixth of that.

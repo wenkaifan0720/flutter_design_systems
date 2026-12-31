@@ -19,7 +19,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`MinimalMenuEntry(label, …)`
+`MinimalMenuEntry(label, …)`: An entry of a `MinimalMenuBar`: a menu with `children`, or a command with `onPressed`.
 
 - `String label`: The label.
 - `VoidCallback? onPressed`: Called when the command is chosen, after the menu has closed; null disables it.

@@ -22,7 +22,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`ComicRadio<T>(value, label, …)`
+`ComicRadio<T>(value, label, …)`: An option of a `ComicRadioGroup`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

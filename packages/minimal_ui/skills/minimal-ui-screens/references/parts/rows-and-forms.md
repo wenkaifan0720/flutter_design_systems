@@ -43,6 +43,8 @@ A text field that is checked in a MinimalForm.
 - `Widget? suffix`: Something at the end, such as a unit.
 - `bool clearable = false`: Whether it has a clear button while it holds text.
 
+Has to be true: `initialValue == null || controller == null`.
+
 ## `MinimalFormSection`
 
 Form rows under a small heading and a line, without a card.
@@ -139,6 +141,8 @@ One property of a MinimalPropertyBar.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `onPressed == null || items == null`.
+
 ## `MinimalFilterBar`
 
 The filters above a list, in one row.
@@ -164,7 +168,7 @@ Small facts about one thing, on one line.
 
 ## Its pieces
 
-`MinimalMenuItem(label, …)`
+`MinimalMenuItem(label, …)`: An item of a `MinimalMenu`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Something to show in place of `label`, which a screen reader still reads.

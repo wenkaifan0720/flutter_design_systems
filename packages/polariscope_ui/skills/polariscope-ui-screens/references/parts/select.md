@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`PolariscopeSelectItem<T>(…)`
+`PolariscopeSelectItem<T>(…)`: An option of a `PolariscopeSelect`.
 
 - `required T value`: The value.
 - `required String label`: The label.

@@ -6,37 +6,21 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 `StudioApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`
-- `Widget? home`
 - `StudioThemeData? theme`: The theme in light mode; null uses `StudioThemeData.light`.
 - `StudioThemeData? darkTheme`: The theme in dark mode; null uses `StudioThemeData.dark`.
 - `Brightness? brightness`: Whether it is in light or dark mode; null follows the platform.
 - `StudioDensity? density`: The density for both themes; null keeps that of each.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
-- `String? initialRoute`
-- `RouteFactory? onGenerateRoute`
-- `InitialRouteListFactory? onGenerateInitialRoutes`
-- `RouteFactory? onUnknownRoute`
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`
 - `TransitionBuilder? builder`: Builds something round all pages, inside `StudioTheme`.
-- `String? title`
-- `GenerateAppTitle? onGenerateTitle`
+- `String? title`: The title.
 - `Color? color`: The app's colour in the platform's app switcher; null uses the light theme's `StudioColors.indicator`.
-- `Locale? locale`
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
-- `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: For Material or Cupertino widgets, add their delegates to `localizationsDelegates`.
 - `bool showPerformanceOverlay = false`: Turns on a performance overlay.
 - `bool showSemanticsDebugger = false`: Turns on an overlay that shows the accessibility information the framework reports.
-- `bool debugShowCheckedModeBanner = true`
-- `Map<ShortcutActivator, Intent>? shortcuts`
-- `Map<Type, Action<Intent>>? actions`
-- `String? restorationScopeId`
+- `Map<Type, Action<Intent>>? actions`: The actions.
 - `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `StudioScrollBehavior`.
+- As in `WidgetsApp`: `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `onNavigationNotification`, `navigatorObservers`, `onGenerateTitle`, `locale`, `localeListResolutionCallback`, `localeResolutionCallback`, `supportedLocales`, `debugShowCheckedModeBanner`, `shortcuts`, `restorationScopeId`.
 
-`StudioApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`StudioApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `StudioScreen`
 

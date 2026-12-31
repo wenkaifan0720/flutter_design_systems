@@ -26,7 +26,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`ComicSelectOption<T>(value, label, …)`
+`ComicSelectOption<T>(value, label, …)`: An option of a `ComicSelect`.
 
 - `T value`: Its value.
 - `String label`: The label.

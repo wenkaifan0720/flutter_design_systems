@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`CivicSelectItem<T>(…)`
+`CivicSelectItem<T>(…)`: An option of a `CivicSelect`.
 
 - `required T value`: The value it stands for.
 - `required String label`: The label.

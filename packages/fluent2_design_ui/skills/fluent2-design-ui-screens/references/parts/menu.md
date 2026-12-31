@@ -21,16 +21,18 @@ A menu is a list of commands or choices that opens from a button.
 
 `Fluent2Menu.show<T>(context, …)` gives `Future<T?>`: Opens a menu under the button and returns the chosen value, or null when it is closed without a choice.
 
-- `BuildContext context`
+- `BuildContext context`: `context` must belong to the button, as from a `Builder` around it, not to the page.
 - `required List<Fluent2MenuItem<T>> items`: The entries, in order.
 - `String? title`: A heading above the entries.
 - `String? semanticLabel`: The name for a screen reader; `title` when null.
 - `BuildContext? anchor`
 - `RawPopoverAlign align = RawPopoverAlign.start`
 
+Fluent2Menu.show takes the context of the control that opens it (a Builder round it), not the page's.
+
 ## Its pieces
 
-`Fluent2MenuItem<T>(value, label, …)`
+`Fluent2MenuItem<T>(value, label, …)`: An entry of a `Fluent2Menu`.
 
 - `T value`: The value that `Fluent2Menu.onSelected` gets.
 - `String label`: The label.
@@ -41,6 +43,8 @@ A menu is a list of commands or choices that opens from a button.
 - `bool danger = false`: Whether it deletes something, which makes it red.
 - `bool divider = false`: Whether there is a line above it.
 - `bool enabled = true`: Whether it can be chosen.
+
+`RawPopoverAlign`: `start`, `center`, `end`
 
 Used with it: [`Fluent2Button`](button.md).
 

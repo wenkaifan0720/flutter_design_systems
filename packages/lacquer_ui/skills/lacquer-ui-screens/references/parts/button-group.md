@@ -19,7 +19,7 @@ A button group joins a few buttons that act on the same thing.
 
 ## Its pieces
 
-`LacquerButtonGroupItem(…)`
+`LacquerButtonGroupItem(…)`: One button of a `LacquerButtonGroup`.
 
 - `required Widget label`: Its label.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.

@@ -10,31 +10,7 @@ A date-time picker takes a day and a time as one answer.
 
 ## How it is made
 
-`AntDatePicker(…)`
-
-- `required DateTime? value`: The date; null while it isn't complete.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the date when it is complete, and with null when a part of it is deleted; null disables it.
-- `required DateTime firstDate`: The first day that can be chosen.
-- `required DateTime lastDate`: The last day that can be chosen.
-- `bool showTime = false`: Whether a time is chosen too.
-- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
-- `DateTime? currentDate`: The day marked as today; the device's date when null.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
-- `String? labelText`: The label.
-- `String? hintText`: Shown on a phone while it is empty; "Select date" in the app's language when null.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
-- `bool required = false`: Whether it must be filled in.
-- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
-- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
-- `AntStyle? popupStyle`: The style of the calendar that opens, over `AntThemeData.dropdownStyle`.
-
-## Its pieces
-
-`AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
-
-`AntSize`: `small`, `middle`, `large`
+With the constructors and parameters on the page [Date picker](date-picker.md): it is the same component.
 
 ## Schedule a call
 

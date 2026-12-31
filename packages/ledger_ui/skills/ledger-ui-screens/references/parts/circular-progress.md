@@ -19,6 +19,8 @@ Circular progress shows in a small space that a task is running.
 - `double size = 40`: Its size.
 - `bool showValue = false`: Whether the percentage is inside.
 
+Has to be true: `value == null || (value >= 0 && value <= 1)`.
+
 Used with it: [`LedgerButton`](button.md).
 
 ## Sync a folder

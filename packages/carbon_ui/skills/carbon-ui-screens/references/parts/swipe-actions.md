@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`CarbonSwipeAction(…)`
+`CarbonSwipeAction(…)`: An action behind a row, for a `CarbonSwipeRow`.
 
 - `required String label`: The label.
 - `required VoidCallback onPressed`: Called when pressed.

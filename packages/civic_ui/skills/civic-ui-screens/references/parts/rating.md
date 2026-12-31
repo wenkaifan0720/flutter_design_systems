@@ -26,6 +26,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `itemCount > 0`.
+
 ## Rate a guide
 
 Choose a rating for the guide and read the score out of five.

@@ -22,7 +22,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`GlassCommand(…)`
+`GlassCommand(…)`: One command of a `GlassCommandPalette`.
 
 - `required String label`: What it says, and what a screen reader says.
 - `Widget? icon`: Comes before the `label`.
@@ -32,7 +32,7 @@ A command palette finds a command by its name and runs it.
 - `required VoidCallback? onPressed`: Called when it is chosen.
 - `bool isDestructiveAction = false`: Whether it destroys something: it is red.
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Find a note command
 

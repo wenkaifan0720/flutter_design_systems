@@ -19,6 +19,8 @@ A tag is a word or two that says what state or kind an item is.
 - `bool active = false`: Whether it is filled, for something that is going on now.
 - `NothingTone tone = NothingTone.neutral`: What it means.
 
+a tone has a colour of its own.
+
 ## Its pieces
 
 `NothingTone`: `neutral`, `success`, `warning`, `danger`

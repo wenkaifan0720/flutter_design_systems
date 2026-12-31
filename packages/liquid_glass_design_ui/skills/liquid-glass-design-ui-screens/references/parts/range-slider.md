@@ -29,19 +29,30 @@ A range slider sets a lowest and a highest value on one track.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.
 - `String Function(RawRangeValues)? spanLabel`: Words above the span while a knob is pulled, such as "3 nights"; none when null.
 
+Has to be true: `min < max`; `minGap >= 0`; `step == null || step > 0`.
+
 ## Its pieces
 
-`GlassScope(…)`
+`GlassScope(…)`: Holds the page that the glass inside it looks through: put one around each screen's content.
 
 - `bool? reduceTransparency`: Whether the glass on it lets through only a hint of what is behind it, for people who read it better that way.
 - `GlassAccent? accent`: The accent of the parts on it given no colour of their own, and of the ring that shows where the keyboard is.
 - `double? tintAmount`: How tinted the glass on it is, from -1 to 1, as Apple's Tint Amount in Settings > Appearance > Liquid Glass: -1 is its clear end, where glass lets more of the page through and frosts it less, 0 its default, and 1 its tinted end, where glass is more opaque and frosted more, so that what is on it stands out more.
 - `Widget? child`: What is on it.
 
-`GlassSliderTick(value, …)`
+Has to be true: `tintAmount == null || (tintAmount >= -1 && tintAmount <= 1)`.
+
+`GlassSliderTick(value, …)`: A mark under the line of a `GlassSlider` or a `GlassRangeSlider`, at one of its values.
 
 - `double value`: Where it is, from the slider's min to its max.
 - `String? label`: Its name: what a screen reader says at `value`.
+
+`RawRangeValues(start, end)`: The two ends of a range.
+
+- `double start`: The smaller value.
+- `double end`: The larger value.
+
+Has to be true: `start <= end`.
 
 Used with it: [`GlassSizes`](app-and-page.md).
 

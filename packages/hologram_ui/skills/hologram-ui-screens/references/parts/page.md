@@ -66,3 +66,5 @@ How much of the light shows, for the app, for one kind of part or for one part.
 - `double pitch = 3`: The distance between the scan lines, in logical pixels: 3 is fine and 6 coarse.
 - `double fill = 1`: How much of a surface is filled: 0 leaves only the border.
 - `double outline = 1`: How much of the border is drawn between the corners, 0 to 1: with 0 only a bracket at each corner is left.
+
+Has to be true: `raster >= 0`; `bloom >= 0`; `rise >= 0`; `instability >= 0`; `depth >= 0`; `pitch > 0`; `fill >= 0`; `outline >= 0 && outline <= 1`.

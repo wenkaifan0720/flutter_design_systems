@@ -25,9 +25,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 ## Its pieces
 
-`AntButtonType`: `standard`, `primary`, `dashed`, `filled`, `text`, `link`
-
-`AntIcon(icon, …)`
+`AntIcon(icon, …)`: Shows an `AntIconData` in the size and colour of the `IconTheme`.
 
 - `AntIconData icon`: The icon.
 - `double? size`: The size; that of the `IconTheme` when null.
@@ -35,11 +33,11 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md), [`AntButtonType`](button.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:ant_design_ui/ant_design_ui.dart';

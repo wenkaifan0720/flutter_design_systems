@@ -19,7 +19,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`StreamlineCommand(…)`
+`StreamlineCommand(…)`: A command in a `StreamlineCommandPalette`.
 
 - `required String label`: Its text, which the search finds.
 - `VoidCallback? onPressed`: Called when chosen; null disables it.

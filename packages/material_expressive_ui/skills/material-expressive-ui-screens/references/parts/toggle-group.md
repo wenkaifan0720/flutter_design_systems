@@ -27,7 +27,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 ## Its pieces
 
-`ExpressiveButtonSegment<T>(value, label, …)`
+`ExpressiveButtonSegment<T>(value, label, …)`: One option of an `ExpressiveSegmentedButton`.
 
 - `T value`: The value it stands for.
 - `Widget label`: The label.

@@ -18,7 +18,7 @@ A description list sets labels and their values in pairs.
 
 ## Its pieces
 
-`ClayDescription(term, description)`
+`ClayDescription(term, description)`: A term with its value in a `ClayDescriptionList`.
 
 - `Widget term`: The term.
 - `Widget description`: The value, usually a `Text`.

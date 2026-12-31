@@ -17,6 +17,17 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `List<RawSwipeAction> startActions = const []`: The actions at the start.
 - `List<RawSwipeAction> endActions = const []`: The actions at the end.
 
+## Its pieces
+
+`RawSwipeAction(…)`: An action of a `RawSwipeActions`.
+
+- `required String label`: The label, also the name for a screen reader.
+- `required VoidCallback onPressed`: Called when it is pressed, and by a full swipe when it is at the edge.
+- `bool isDestructiveAction = false`: Whether it deletes the row.
+- `Object? data`: Anything else your builder needs to draw it.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
 Used with it: [`CyberdeckButton`](button.md), [`CyberdeckListTile`](list-row.md).
 
 ## Archive a note

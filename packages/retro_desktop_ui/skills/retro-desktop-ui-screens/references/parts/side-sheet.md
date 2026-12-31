@@ -21,6 +21,10 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `double width = 360`: The width of the sheet.
 - `Widget? icon`
 
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Inspect a file

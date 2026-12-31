@@ -23,7 +23,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`RetroDesktopTourStep(…)`
+`RetroDesktopTourStep(…)`: A step of a `RetroDesktopTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it is about.
 - `required String title`: The title.

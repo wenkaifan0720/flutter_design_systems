@@ -23,7 +23,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 
 ## Its pieces
 
-`HologramRadioOption<T>(…)`
+`HologramRadioOption<T>(…)`: An option of a `HologramRadioGroup`.
 
 - `required T value`: The value to choose.
 - `required String label`: The text beside the radio button.

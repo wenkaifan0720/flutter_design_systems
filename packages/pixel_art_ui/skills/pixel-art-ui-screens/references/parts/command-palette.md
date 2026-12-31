@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`PixelCommand(…)`
+`PixelCommand(…)`: A command of a `PixelCommandPalette`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.

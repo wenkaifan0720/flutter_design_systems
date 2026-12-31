@@ -22,7 +22,7 @@ A segmented control is a row of short options, one of which is always on.
 
 ## Its pieces
 
-`StreamlineToggleOption<T>(…)`
+`StreamlineToggleOption<T>(…)`: One option of a `StreamlineSegmentedButton` or a `StreamlineToggleGroup`.
 
 - `required T value`: The value.
 - `required String label`: The label.

@@ -52,6 +52,8 @@ A checkbox with its words as one row.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
 
+Has to be true: `tristate || value != null`.
+
 ## `FrostedFormSection`
 
 The fields of a form in a pane, evenly spaced; bare on a sheet.
@@ -62,41 +64,44 @@ The fields of a form in a pane, evenly spaced; bare on a sheet.
 - `Widget? title`: The title.
 - `bool bare = false`: Whether there is no card.
 
+## `FrostedFormField`
+
+A label, a help text and an error round an input that has none.
+
+`FrostedFormField(…)`
+
+- `required Widget child`: The control.
+- `String? labelText`: The label above the control.
+- `Widget? label`: The label as a widget, instead of `labelText`.
+- `String? helperText`: The help text below the control.
+- `Widget? helper`: The help text as a widget, instead of `helperText`.
+- `String? errorText`: The error message below it, instead of `helperText`.
+- `Widget? error`: The error message as a widget, instead of `errorText`.
+- `bool required = false`: Whether an answer is needed, which adds a mark to the label.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node of the control, so that the label can follow it.
+- `bool? mergeSemantics`: Whether `child` is one control, to which a screen reader gives the name of the field, or a group whose controls keep names of their own.
+
 ## `FrostedTextFormField`
 
 A text field that is checked in Flutter's Form.
 
 `FrostedTextFormField(…)`
 
-- `String? labelText`
-- `Widget? label`
 - `TextEditingController? controller`: The controller of the text; null uses its own, which starts with the initial value.
 - `String? initialValue`: An optional value to initialize the form field to, or null otherwise.
-- `FocusNode? focusNode`
-- `String? hintText`
-- `Widget? hint`
-- `String? helperText`
-- `Widget? helper`
-- `Widget? leading`
-- `Widget? trailing`
-- `TextInputType? keyboardType`
-- `TextInputAction? textInputAction`
-- `bool autofocus = false`
-- `bool obscureText = false`
-- `Iterable<String>? autofillHints`
-- `List<TextInputFormatter>? inputFormatters`
-- `int? maxLength`
-- `int? minLines`
-- `int? maxLines = 1`
+- `FocusNode? focusNode`: The focus node; null uses its own.
+- `bool autofocus = false`: Whether it gets the focus when it first appears.
 - `ValueChanged<String>? onChanged`: Called when the text changes, and with the initial text at a reset.
-- `ValueChanged<String>? onFieldSubmitted`
-- `VoidCallback? onEditingComplete`
-- `TextDirection? textDirection`
+- `ValueChanged<String>? onFieldSubmitted`: Called with the text at Enter.
 - `FormFieldSetter<String>? onSaved`: An optional method to call with the final value when the form is saved via `FormState.save`.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
 - `String? forceErrorText`: An optional property that forces the `FormFieldState` into an error state by directly setting the `FormFieldState.errorText` property without running the validator function.
 - `bool enabled = true`: Whether the form is able to receive user input.
 - `AutovalidateMode? autovalidateMode`: Used to enable/disable this form field auto validation and update its error text.
+- As in `FrostedTextField`: `labelText`, `label`, `hintText`, `hint`, `helperText`, `helper`, `leading`, `trailing`, `keyboardType`, `textInputAction`, `obscureText`, `autofillHints`, `inputFormatters`, `maxLength`, `minLines`, `maxLines`, `onEditingComplete`, `textDirection`.
+
+Has to be true: `labelText != null || label != null`; `initialValue == null || controller == null`.
 
 ## `FrostedDateField`
 
@@ -118,6 +123,8 @@ A day in a form, chosen from a calendar.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `labelText != null || label != null`.
 
 ## `FrostedDateRangeField`
 
@@ -141,6 +148,8 @@ A first and a last day in a form.
 - `Widget? error`: The error message as a widget, instead of `errorText`.
 - `FocusNode? focusNode`: The focus node; null uses its own.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `labelText != null || label != null`.
 
 ## `FrostedAmountField`
 
@@ -167,6 +176,8 @@ Money typed into a form.
 - `bool centered = false`: Whether the amount is in the middle of the field.
 - `bool showLabel = true`: Whether `labelText` is shown above the field.
 - `bool autofocus = false`: Whether it gets the focus when it first appears.
+
+Has to be true: `labelText != null || label != null`.
 
 ## `FrostedFieldPair`
 
@@ -251,17 +262,17 @@ An amount over a small note at a row's end.
 
 `FrostedAmountFieldSize`: `regular`, `small`
 
-`FrostedFilterOption<T>(value, label)`
+`FrostedFilterOption<T>(value, label)`: A chip of a `FrostedFilterChipGroup`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.
 
-`FrostedIconChoice(icon, label)`
+`FrostedIconChoice(icon, label)`: An icon of a `FrostedIconPicker`.
 
 - `Widget icon`: The icon.
 - `String label`: Its name for a screen reader, which is also its value.
 
-`FrostedSelectOption<T>(value, label, …)`
+`FrostedSelectOption<T>(value, label, …)`: An option of a `FrostedSelect`.
 
 - `T value`: The value that it stands for.
 - `Widget label`: Its label.
@@ -269,3 +280,35 @@ An amount over a small note at a row's end.
 - `bool enabled = true`: Whether it can be selected.
 
 `FrostedTone`: `quiet`, `info`, `success`, `warning`, `danger`
+
+`RawDateRange(start, end)`: A range of days from `start` to `end`, both included.
+
+- `DateTime start`: The first day.
+- `DateTime? end`: The last day; null while only the start is selected.
+
+`RawNamedDateRange(label, rangeOf)`: A range of days with a name, such as "Last 7 days", for `RawNamedDateRanges`.
+
+- `String label`: The name.
+- `RawDateRange Function(DateTime, int) rangeOf`: Returns the days, from today and the first day of the week (`DateTime.monday` to `DateTime.sunday`).
+
+`RawNamedDateRange.today(…)`: Today. Without `rangeOf`.
+
+`RawNamedDateRange.yesterday(…)`: Yesterday. Without `rangeOf`.
+
+`RawNamedDateRange.lastDays(…)`: The last `days` days, including today. Also takes `int days`. Without `rangeOf`. Has to be true: `days > 0`.
+
+`RawNamedDateRange.thisWeek(…)`: This whole week. Without `rangeOf`.
+
+`RawNamedDateRange.lastWeek(…)`: The whole week before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisMonth(…)`: This whole month. Without `rangeOf`.
+
+`RawNamedDateRange.lastMonth(…)`: The whole month before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisQuarter(…)`: This whole quarter, such as January to March. Without `rangeOf`.
+
+`RawNamedDateRange.lastQuarter(…)`: The whole quarter before this one. Without `rangeOf`.
+
+`RawNamedDateRange.thisYear(…)`: This whole year. Without `rangeOf`.
+
+`RawNamedDateRange.lastYear(…)`: The whole year before this one. Without `rangeOf`.

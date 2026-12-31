@@ -40,6 +40,8 @@ A field with its name, checked by its form.
 - `Fluent2InputSize size = Fluent2InputSize.medium`: The height: 24, 32 or 40.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
 
+Has to be true: `initialValue == null || controller == null`.
+
 ## `Fluent2FormSection`
 
 A titled group of fields.

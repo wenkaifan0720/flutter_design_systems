@@ -11,49 +11,7 @@ A form field puts a label, a hint and an error message around one input.
 
 ## How it is made
 
-`AntInput(…)`
-
-- `TextEditingController? controller`: The controller of the text; null creates one.
-- `FocusNode? focusNode`: The focus node; null creates one.
-- `String? labelText`: The label.
-- `String? hintText`: Shown while it is empty.
-- `String? helperText`: The help text under it.
-- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
-- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
-- `Widget? prefix`: What is before the text, such as an icon or a currency.
-- `Widget? suffix`: What is after the text, such as a unit, an icon or an `AntButton`.
-- `bool allowClear = false`: Whether a button that deletes the text is shown when there is some.
-- `bool showCount = false`: Whether it shows the number of characters, and `maxLength` if it is set.
-- `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
-- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
-- `ValueChanged<String>? onChanged`: Called with the text when it changes.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
-- `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
-- `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
-- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard writes as capitals.
-- `bool obscureText = false`: Whether the text is hidden, for a password.
-- `Iterable<String>? autofillHints`: What the device can fill in, such as an e-mail address.
-- `List<TextInputFormatter>? inputFormatters`: Change or limit the text while it is typed.
-- `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether the text can only be read and copied.
-- `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
-- `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters; null for no limit.
-- `String? suggestion`: A whole text that starts with what the user typed.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
-- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
-- `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.
-- `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
-- `AutovalidateMode? autovalidateMode`: When `validator` checks the text without being asked.
-- `bool required = false`: Whether it must be filled in.
-
-## Its pieces
-
-`AntFieldVariant`: `outlined`, `filled`, `borderless`, `underlined`
-
-`AntSize`: `small`, `middle`, `large`
+With the constructors and parameters on the page [Text field](text-field.md): it is the same component.
 
 ## Name a project
 

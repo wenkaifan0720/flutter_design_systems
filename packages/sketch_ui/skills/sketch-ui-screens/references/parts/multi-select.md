@@ -18,7 +18,7 @@ A multi-select is a field that holds several answers from a list.
 - `required ValueChanged<List<T>> onChanged`: Called with the new tags.
 - `Iterable<T> options = const []`: The options to suggest.
 - `T? Function(String)? onCreate`: Makes a new value from the text; null allows only `options`.
-- `String Function(T) displayStringForOption = _defaultLabel`: The text of a value.
+- `String Function(T) displayStringForOption`: The text of a value.
 - `Widget Function(BuildContext, T)? optionBuilder`: Builds the row of an option in the list, in place of its text.
 - `String? labelText`: The label above it.
 - `Widget? label`: A widget in place of `labelText`.

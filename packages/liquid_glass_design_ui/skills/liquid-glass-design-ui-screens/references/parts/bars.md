@@ -16,11 +16,13 @@ One button of a bar.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `GlassBarItemPriority priority = GlassBarItemPriority.standard`: How long it stays in its bar where the bar is too narrow for every button of its group: the others go into a ··· menu at the group's end first, or into the group's own `GlassBarItem.menu`.
 
+Has to be true: `icon != null || label != null`.
+
 `GlassBarItem.back(…)`: The button that goes back: a chevron pointing to the start of the line. Without `icon`, `label`, `selected`, `tag`, `priority`.
 
 `GlassBarItem.sidebar(…)`: The button that shows a hidden sidebar: a window with a narrow pane at its start. Without `icon`, `label`, `selected`, `tag`, `priority`.
 
-`GlassBarItem.menu(…)`: A button that opens a menu of `menu` out of its group's glass, as More does where a bar's buttons have gone into it: the whole group grows into the menu and goes back into it, as on iPadOS. Also takes `required List<GlassMenuItem> menu`. Without `label`, `onPressed`, `selected`, `priority`.
+`GlassBarItem.menu(…)`: A button that opens a menu of `menu` out of its group's glass, as More does where a bar's buttons have gone into it: the whole group grows into the menu and goes back into it, as on iPadOS. Also takes `required List<GlassMenuItem> menu`. Needs `icon`, `semanticLabel`. Without `label`, `onPressed`, `selected`, `priority`.
 
 ## `GlassToolbar`
 
@@ -41,7 +43,7 @@ Pushes the groups of a bar apart.
 
 `GlassBarItemPriority`: `low`, `standard`, `high`
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.

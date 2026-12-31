@@ -19,7 +19,7 @@ A file upload takes a file from someone’s device.
 
 ## Its pieces
 
-`BrutalFile(…)`
+`BrutalFile(…)`: A file of a `BrutalFileDrop`.
 
 - `required String name`: The name.
 - `required int bytes`: The size.

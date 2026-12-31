@@ -24,7 +24,7 @@ An avatar group shows several people in little room.
 
 `AntSize`: `small`, `middle`, `large`
 
-Used with it: [`AntAvatar`](avatar.md), [`AntButton`](icon-button.md).
+Used with it: [`AntAvatar`](avatar.md), [`AntButton`](button.md).
 
 ## Invite a reviewer
 

@@ -17,7 +17,9 @@ A skeleton shows the shape of content that is still loading.
 - `int lines`: The number of lines.
 - `String? semanticLabel`: The name for a screen reader; null says "Loading" in the user's language.
 
-`NeumorphicSkeleton.box(…)`: A placeholder for a picture, `aspect` times as wide as it is high. Also takes `double? aspect = 16 / 9`. Without `lines`.
+Has to be true: `lines > 0`.
+
+`NeumorphicSkeleton.box(…)`: A placeholder for a picture, `aspect` times as wide as it is high. Also takes `double? aspect = 16 / 9`. Without `lines`. Has to be true: `aspect != null && aspect > 0`.
 
 `NeumorphicSkeleton.row(…)`: A placeholder for a row of a list, with a picture and two lines of text. Without `lines`.
 

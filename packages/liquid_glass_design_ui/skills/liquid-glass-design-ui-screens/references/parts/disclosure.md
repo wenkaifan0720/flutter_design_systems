@@ -20,7 +20,7 @@ A disclosure hides a detail under a line that opens it.
 - `bool enabled = true`: Whether it can be used.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
-Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](section-header.md).
+Used with it: [`GlassList`](app-and-page.md), [`GlassListRow`](list-row.md), [`GlassListSection`](grouped-list.md).
 
 ## Read pickup instructions
 

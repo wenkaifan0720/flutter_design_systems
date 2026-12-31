@@ -21,17 +21,21 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`ExpressiveTableColumn(label, …)`
+`ExpressiveTableColumn(label, …)`: A column of an `ExpressiveTable`.
 
 - `Widget label`: The heading.
 - `bool numeric = false`: Whether it holds numbers, which are aligned at the end.
 - `int flex = 1`: Its share of the width.
 
-`ExpressiveTableRow(cells, …)`
+Has to be true: `flex > 0`.
+
+`ExpressiveTableRow(cells, …)`: A row of an `ExpressiveTable`.
 
 - `List<Object> cells`: The cells, one for each column: a `String` or a widget.
 - `VoidCallback? onPressed`: Called when the row is pressed; null for a row that can't be pressed.
 - `bool selected = false`: Whether it is selected.
+
+`RawWindowSizeClass`: `compact`, `medium`, `expanded`, `large`, `extraLarge`
 
 Used with it: [`ExpressiveOutlinedButton`](buttons.md).
 

@@ -20,6 +20,10 @@ A data table is a table whose rows people can sort.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds the details of a row, which open below it with the arrow at its start or the left and right arrow keys; null for a row without details.
 - `String Function(RawSortDirection)? sortedHint`: What a screen reader says after the name of the sorted column.
 
+## Its pieces
+
+`RawSortDirection`: `ascending`, `descending`
+
 ## Sort the stock list
 
 Sort by Units to put the smallest number first, then sort once more to turn the order round. Choose a row, or go to the next page for the last one.

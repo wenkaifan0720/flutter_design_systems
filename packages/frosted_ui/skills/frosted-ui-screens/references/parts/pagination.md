@@ -18,6 +18,8 @@ Pagination divides a long list into numbered pages.
 - `ValueChanged<int>? onChanged`: Called with the index of the pressed page; null disables it.
 - `String? semanticLabel`: Its name for a screen reader.
 
+Has to be true: `pageCount > 0`; `selectedIndex >= 0 && selectedIndex < pageCount`.
+
 ## Browse result pages
 
 Move between three pages of notes. Each has a title of its own, shown with the number of the page.

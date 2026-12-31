@@ -18,9 +18,11 @@ A count badge shows a small number beside a name or a symbol.
 - `bool urgent = false`: Whether it is red.
 - `String semanticLabel = 'unread'`: What is counted, for a screen reader.
 
+Has to be true: `count == null || count >= 0`.
+
 ## Its pieces
 
-`LedgerGlyph(icon, …)`
+`LedgerGlyph(icon, …)`: An icon in a circle, at the start of a row or a page.
 
 - `Widget icon`: Its icon.
 - `LedgerGlyphTone tone = LedgerGlyphTone.plain`: Its colours.

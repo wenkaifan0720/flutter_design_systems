@@ -26,7 +26,7 @@ A count badge shows a small number beside a name or a symbol.
 
 `GlassBadgePlace`: `button`, `icon`
 
-Used with it: [`GlassButton`](icon-button.md).
+Used with it: [`GlassButton`](button.md).
 
 ## Read messages
 

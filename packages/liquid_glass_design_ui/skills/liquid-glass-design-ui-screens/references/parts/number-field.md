@@ -33,6 +33,8 @@ A number field takes a number, typed or changed in steps.
 - `String? errorText`: What is wrong with the number, in words under it, or null.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `step > 0`; `min == null || max == null || min <= max`.
+
 ## Its pieces
 
 `GlassTextFieldStyle`: `filled`, `bordered`, `glass`, `plain`

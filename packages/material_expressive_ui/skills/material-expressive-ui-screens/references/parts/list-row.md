@@ -28,7 +28,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`ExpressiveListTile.selectable(…)`: A row that is one choice of several, as a radio button. Also takes `required bool selected`. Without `expanded`.
+`ExpressiveListTile.selectable(…)`: A row that is one choice of several, as a radio button. Also takes `required bool selected`. Needs `onTap`. Without `expanded`.
 
 `ExpressiveListTile.toggleable(…)`: A row that is on or off, as a checkbox. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `onTap`, `expanded`.
 

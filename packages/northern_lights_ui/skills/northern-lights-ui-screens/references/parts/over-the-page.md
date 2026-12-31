@@ -6,11 +6,11 @@ Opens a dialog and returns what it was closed with.
 
 `showAuroraDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
-- `required BuildContext context`
-- `required WidgetBuilder builder`
-- `bool? barrierDismissible`
-- `bool isAlert = false`
-- `String? semanticLabel`
+- `required BuildContext context`: A context inside the app.
+- `required WidgetBuilder builder`: Builds what it shows.
+- `bool? barrierDismissible`: Whether a press outside closes it.
+- `bool isAlert = false`: Whether a screen reader reads it as a warning.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `AuroraSheet`
 
@@ -45,3 +45,7 @@ A menu that opens with a right click or a long press.
 - `required List<RawMenuEntry> entries`: The entries of the menu.
 - `String? semanticLabel`: The name for a screen reader.
 - `required Widget child`: What the menu is for.
+
+## Its pieces
+
+`RawSheetEdge`: `start`, `end`

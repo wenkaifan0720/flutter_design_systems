@@ -26,7 +26,7 @@ A range slider sets a lowest and a highest value on one track.
 
 ## Its pieces
 
-`GlossRangeValues(start, end)`
+`GlossRangeValues(start, end)`: A range's two ends.
 
 - `double start`: The lower end.
 - `double end`: The upper end.

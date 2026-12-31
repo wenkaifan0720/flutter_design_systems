@@ -27,7 +27,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`HologramSelectItem<T>(…)`
+`HologramSelectItem<T>(…)`: An option of a `HologramSelect`.
 
 - `required T value`: The value to choose.
 - `required String label`: The text.

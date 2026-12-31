@@ -24,7 +24,7 @@ A range slider sets a lowest and a highest value on one track.
 
 ## Its pieces
 
-`BrutalRangeValues(start, end)`
+`BrutalRangeValues(start, end)`: The two values of a `BrutalRangeSlider`.
 
 - `double start`: The lower value.
 - `double end`: The higher value.

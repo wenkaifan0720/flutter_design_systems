@@ -25,7 +25,7 @@ An area chart is a line chart with the space below the line filled.
 
 ## Its pieces
 
-`MinimalChartSeries(name, values, …)`
+`MinimalChartSeries(name, values, …)`: A named series of values for a `MinimalLineChart` or a `MinimalAreaChart`.
 
 - `String name`: Its name in the legend.
 - `List<double> values`: Its values, one for each label.

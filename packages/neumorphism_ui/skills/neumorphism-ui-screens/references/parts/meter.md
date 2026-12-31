@@ -22,7 +22,17 @@ A meter shows how much of a limited amount is in use.
 - `double? optimum`: The best value, which decides which of the ranges is good; null is halfway between `low` and `high`.
 - `Widget? valueLabel`: The text for the value; null shows a percentage, or nothing with `parts`.
 
+Has to be true: `max > min`.
+
 `NeumorphicMeter.parts(…)`: A meter with several `parts` of a whole, each in its own colour, with a row below for the name and the value of each. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `min`, `max`, `low`, `high`, `optimum`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`NeumorphicButton`](button.md).
 

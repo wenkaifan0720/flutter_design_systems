@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`GlossCrumb(label, …)`
+`GlossCrumb(label, …)`: One step of a `GlossBreadcrumb`.
 
 - `Widget label`: Its text.
 - `VoidCallback? onPressed`: Goes there; null for the last step, the current page.

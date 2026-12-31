@@ -20,6 +20,10 @@ A popover is a small panel beside the thing that opened it.
 - `int width = 150`: The width in art pixels; less in a narrow window.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
 Used with it: [`PixelButton`](button.md), [`PixelText`](drawn-in-pixels.md).
 
 ## Read sharing details

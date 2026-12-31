@@ -23,9 +23,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`MinimalButtonVariant`: `primary`, `secondary`, `ghost`, `destructive`
-
-`MinimalTourStep(…)`
+`MinimalTourStep(…)`: A step of a `MinimalTour`: the widget it points at, and what it says.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; null for a card in the middle of the screen.
 - `required String title`: The title.
@@ -34,7 +32,7 @@ A tour leads people through a screen, one part at a time.
 - `RawPopoverSide side = RawPopoverSide.below`: The side of the widget where the card stands, when there is room.
 - `bool targetInteractive = false`: Whether the widget can be pressed during the step, to try it.
 
-Used with it: [`MinimalButton`](button.md).
+Used with it: [`MinimalButton`](button.md), [`MinimalButtonVariant`](button.md).
 
 ## Take a quick tour
 

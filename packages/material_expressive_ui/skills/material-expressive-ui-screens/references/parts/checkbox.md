@@ -21,6 +21,8 @@ A checkbox answers one question with yes or no.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `tristate || value != null`.
+
 `ExpressiveCheckbox.mark(…)`: Only the box, for a row that takes the press itself. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
 
 ## Request a receipt

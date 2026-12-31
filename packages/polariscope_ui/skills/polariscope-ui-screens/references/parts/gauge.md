@@ -26,6 +26,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? semanticValue`: The value for a screen reader; null reads what is shown.
 - `PolariscopeChartValueFormat? valueFormat`: How the value is written; as a whole percentage of the scale when null.
 
+Has to be true: `min < max`.
+
 Used with it: [`PolariscopeButton`](button.md).
 
 ## Check storage use

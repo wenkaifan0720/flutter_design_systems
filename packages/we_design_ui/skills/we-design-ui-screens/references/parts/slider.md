@@ -28,6 +28,8 @@ A slider sets a value by moving a handle along a track.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `min < max`.
+
 ## Set the volume
 
 Move the handle, and the volume changes in steps of five.

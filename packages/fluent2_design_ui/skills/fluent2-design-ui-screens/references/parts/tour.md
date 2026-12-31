@@ -22,9 +22,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`Fluent2ButtonAppearance`: `secondary`, `primary`, `outline`, `subtle`, `transparent`
-
-`Fluent2TourStep(…)`
+`Fluent2TourStep(…)`: A step of a `Fluent2Tour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget to point at; null for none.
 - `required String title`: The title.
@@ -33,7 +31,7 @@ A tour leads people through a screen, one part at a time.
 - `RawPopoverSide side = RawPopoverSide.below`: The side of the target to open on; the other side when there is no room.
 - `bool targetInteractive = false`: Whether the target can be pressed during the step.
 
-Used with it: [`Fluent2Button`](button.md).
+Used with it: [`Fluent2Button`](button.md), [`Fluent2ButtonAppearance`](button.md).
 
 ## Take a quick tour
 

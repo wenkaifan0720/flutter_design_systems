@@ -17,6 +17,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `required int page`: The index of the current page.
 - `ValueChanged<int>? onPageChanged`: Called with the page of the pressed dot; when null, the dots only show the page.
 
+Has to be true: `page >= 0 && page < pageCount`.
+
 Used with it: [`PixelGapY`](page.md).
 
 ## Browse three pages

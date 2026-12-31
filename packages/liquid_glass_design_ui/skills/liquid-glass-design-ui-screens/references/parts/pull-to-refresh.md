@@ -20,13 +20,13 @@ Pull to refresh loads a list again when people pull it down from the top.
 
 ## Its pieces
 
-`GlassBouncingScrollPhysics(…)`
+`GlassBouncingScrollPhysics(…)`: The give of a list pulled past its edge, as Apple's lists measure on an iPhone and an iPad, upright and on its side.
 
 - `ScrollDecelerationRate decelerationRate = ScrollDecelerationRate.normal`: How quickly a thrown list slows down.
 - `ScrollPhysics? parent`: If non-null, determines the default behavior for each method.
 - `bool largeTitle = false`: Whether the list lies under a large title, and gives more.
 
-Used with it: [`GlassButton`](icon-button.md), [`GlassListRow`](list-row.md).
+Used with it: [`GlassButton`](button.md), [`GlassListRow`](list-row.md).
 
 ## Update the board
 

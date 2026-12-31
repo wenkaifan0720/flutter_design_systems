@@ -29,7 +29,7 @@ A pie or donut chart shows how a whole is divided.
 
 ## Its pieces
 
-`HologramChartSlice(label, value, …)`
+`HologramChartSlice(label, value, …)`: A slice of a `HologramDonutChart`.
 
 - `String label`: The name.
 - `double value`: The value, which is drawn as a share of the total.

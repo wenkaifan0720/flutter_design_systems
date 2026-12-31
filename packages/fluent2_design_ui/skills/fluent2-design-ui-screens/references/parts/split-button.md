@@ -27,7 +27,7 @@ A split button joins an action with a menu of its variants.
 
 `Fluent2ButtonSize`: `small`, `medium`, `large`
 
-`Fluent2SplitAction(label, …)`
+`Fluent2SplitAction(label, …)`: An entry in the menu of a `Fluent2SplitButton`.
 
 - `String label`: The label.
 - `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.

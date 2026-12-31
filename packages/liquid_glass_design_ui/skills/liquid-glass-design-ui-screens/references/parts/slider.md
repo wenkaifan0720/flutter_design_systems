@@ -30,9 +30,11 @@ A slider sets a value by moving a handle along a track.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `min < max`; `value >= min && value <= max`; `step == null || step > 0`; `neutralValue == null || neutralValue >= min && neutralValue <= max`.
+
 ## Its pieces
 
-`GlassSliderTick(value, …)`
+`GlassSliderTick(value, …)`: A mark under the line of a `GlassSlider` or a `GlassRangeSlider`, at one of its values.
 
 - `double value`: Where it is, from the slider's min to its max.
 - `String? label`: Its name: what a screen reader says at `value`.

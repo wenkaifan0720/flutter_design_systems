@@ -23,7 +23,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## Its pieces
 
-`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
+`Fluent2NavItem(icon, label, selectedIcon, labelWidget)`: A destination in the tab bar or the navigation pane.
 
 - `Widget icon`: The icon.
 - `String label`: The label, also the name for a screen reader.

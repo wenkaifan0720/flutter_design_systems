@@ -23,6 +23,8 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `String? closeLabel`: The name of the close button for a screen reader; null takes one in the app's language.
 - `bool inPlace = false`: Whether what it is in already sets its height and keeps it clear of the keyboard.
 
+Has to be true: `(child == null) != (slivers == null)`.
+
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 
 ## Read a delivery note

@@ -17,6 +17,8 @@ An avatar group shows several people in little room.
 - `int max = 4`: How many show at most, with the one for the number.
 - `double size = 32`: The diameter of each.
 
+Has to be true: `max > 1`.
+
 Used with it: [`ApplianceButton`](button.md).
 
 ## Invite a reviewer

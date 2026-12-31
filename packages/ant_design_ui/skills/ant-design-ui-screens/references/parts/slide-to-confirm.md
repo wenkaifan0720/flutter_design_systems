@@ -23,7 +23,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-Used with it: [`AntButton`](icon-button.md), [`AntHoldToConfirm`](forms.md).
+Used with it: [`AntButton`](button.md), [`AntHoldToConfirm`](forms.md).
 
 ## Pay an invoice
 

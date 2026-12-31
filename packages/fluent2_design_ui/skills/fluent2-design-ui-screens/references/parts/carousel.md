@@ -25,6 +25,14 @@ A carousel shows a short series of items that people move through sideways.
 - `ValueChanged<int>? onChanged`: Called with the index of the new slide.
 - `double aspect = 16 / 9`: The width of a slide divided by its height.
 
+## Its pieces
+
+`RawCarouselController(…)`: Changes the slide of a `RawCarousel` from outside, and tells which one shows.
+
+- `int initialPage = 0`: The slide shown first.
+
+Has to be true: `initialPage >= 0`.
+
 Used with it: [`Fluent2Button`](button.md).
 
 ## Browse the rooms

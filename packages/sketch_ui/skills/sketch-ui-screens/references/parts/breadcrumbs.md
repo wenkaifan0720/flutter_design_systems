@@ -17,7 +17,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`SketchCrumb(…)`
+`SketchCrumb(…)`: A page in a `SketchBreadcrumb`.
 
 - `required String label`: Its label.
 - `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.

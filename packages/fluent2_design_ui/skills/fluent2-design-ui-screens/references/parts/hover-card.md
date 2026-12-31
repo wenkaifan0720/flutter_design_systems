@@ -10,26 +10,7 @@ A hover card previews what is behind a name while someone points at it.
 
 ## How it is made
 
-`Fluent2Popover(…)`
-
-- `required String semanticLabel`: The name of the panel for a screen reader.
-- `required Widget Function(BuildContext, void Function()) trigger`: Builds the button.
-- `required Widget content`: The content.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the button it opens on; the other side when there is no space.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edges line up with the button.
-- `double width = 288`: The width; less in a narrow window.
-- `Fluent2FlyoutAppearance appearance = Fluent2FlyoutAppearance.neutral`: The colours: normal, the brand colour, or dark on light and light on dark.
-- `Fluent2FlyoutSize size = Fluent2FlyoutSize.medium`: The space around the content.
-- `bool openOnHover = false`: Whether it opens by hovering, by keyboard focus or by a long press, instead of a press.
-- `Duration mouseLeaveDelay = const Duration(milliseconds: 500)`: How long it stays open after the pointer has left, with `openOnHover`.
-
-## Its pieces
-
-`Fluent2FlyoutAppearance`: `neutral`, `brand`, `inverted`
-
-`Fluent2FlyoutSize`: `small`, `medium`, `large`
-
-Used with it: [`Fluent2Link`](link.md).
+With the constructors and parameters on the page [Popover](popover.md): it is the same component.
 
 ## Preview a file owner
 

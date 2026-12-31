@@ -42,6 +42,8 @@ A text field that takes part in a form.
 - `int? maxLines = 1`: The most lines it grows to; null sets no limit.
 - `int? minLines`: The least number of lines it is high.
 
+Has to be true: `initialValue == null || controller == null`.
+
 ## `StudioFieldset`
 
 Controls that answer one question, under one label.

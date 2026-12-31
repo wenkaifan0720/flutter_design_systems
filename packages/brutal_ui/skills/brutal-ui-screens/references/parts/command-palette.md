@@ -21,7 +21,7 @@ A command palette finds a command by its name and runs it.
 
 ## Its pieces
 
-`BrutalCommand(…)`
+`BrutalCommand(…)`: A command of a `BrutalCommandPalette`.
 
 - `required String label`: The label.
 - `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.

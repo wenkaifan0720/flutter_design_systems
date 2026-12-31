@@ -22,7 +22,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## Its pieces
 
-`RetroDesktopActionSheetAction(label, …)`
+`RetroDesktopActionSheetAction(label, …)`: An action of a `RetroDesktopActionSheet`.
 
 - `String label`: Its label.
 - `required VoidCallback onPressed`: Called when pressed.

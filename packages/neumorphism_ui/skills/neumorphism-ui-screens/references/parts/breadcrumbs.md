@@ -15,9 +15,11 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 - `required List<NeumorphicCrumb> crumbs`: The pages, from the first to this one.
 
+Has to be true: `crumbs.length > 0`.
+
 ## Its pieces
 
-`NeumorphicCrumb(…)`
+`NeumorphicCrumb(…)`: A page in a `NeumorphicBreadcrumb`.
 
 - `required Widget label`: Its label.
 - `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.

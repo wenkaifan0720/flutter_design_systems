@@ -20,7 +20,7 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`RetroDesktopMenuItem<T>(value, label, …)`
+`RetroDesktopMenuItem<T>(value, label, …)`: An item of a `RetroDesktopMenu`.
 
 - `T value`: What the menu returns for it.
 - `String label`: Its label.

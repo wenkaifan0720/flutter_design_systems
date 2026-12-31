@@ -19,6 +19,8 @@ An avatar stands for a person, with a photo or initials.
 - `Color? color`: The colour; null uses that of the style, or the accent colour.
 - `String? semanticLabel`: The name of the person for a screen reader; null uses the initials.
 
+Has to be true: `initials != null || child != null`.
+
 Used with it: [`HologramButton`](button.md).
 
 ## Switch reviewers

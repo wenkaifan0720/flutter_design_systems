@@ -21,6 +21,12 @@ A popover is a small panel beside the thing that opened it.
 - `double? width`: Its width; null uses the style's, or as much as the content needs, up to 368.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`RawPopoverSide`: `below`, `above`, `start`, `end`
+
 Used with it: [`CarbonButton`](button.md).
 
 ## Read sharing details

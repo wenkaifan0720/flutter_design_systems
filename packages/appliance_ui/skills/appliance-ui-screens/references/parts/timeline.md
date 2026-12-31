@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`ApplianceTimelineEntry(…)`
+`ApplianceTimelineEntry(…)`: An entry of an `ApplianceTimeline`.
 
 - `required Widget title`: The title: a `Text` or any widget.
 - `Widget? detail`: A line under the title.

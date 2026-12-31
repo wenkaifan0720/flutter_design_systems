@@ -6,28 +6,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 
 ## How it is made
 
-`CyberdeckScaffold(…)`
-
-- `required List<CyberdeckDestination> destinations`: The main pages.
-- `required int selectedIndex`: The index of the current page.
-- `required ValueChanged<int> onDestinationSelected`: Called with the index of the chosen page.
-- `required Widget body`: The current page; null for `CyberdeckScaffold.branches`.
-- `Widget? header`: What is at the top of the wide column, such as the app's name.
-- `Widget? action`: The main button, above the pages in the narrow column and below the `header` in the wide one.
-- `Widget? sideFooter`: What is at the bottom of the wide column.
-- `bool showNavigation = true`: Whether a phone's bar is shown.
-- `RawNavigationModeForWidth modeForWidth = CyberdeckScaffold.modeFor`: Which navigation is shown at a width.
-
-`CyberdeckScaffold.branches(…)`: An app frame in which every page in `branches` has its own navigator. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `bool hideBarOnPush = true`. Without `body`.
-
-## Its pieces
-
-`CyberdeckDestination(…)`
-
-- `required Widget icon`: The icon.
-- `Widget? selectedIcon`: The icon while the page is chosen; null takes `icon`.
-- `required Widget label`: The name.
-- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+With the constructors and parameters on the page [Bottom navigation bar](navigation-bar.md): it is the same component.
 
 ## Navigate along a rail
 

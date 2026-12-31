@@ -22,7 +22,9 @@ A menu is a list of commands or choices that opens from a button.
 
 ## Its pieces
 
-`TermMenuItem(…)`
+`RawPopoverAlign`: `start`, `center`, `end`
+
+`TermMenuItem(…)`: An entry of a `TermMenu`.
 
 - `required Widget label`: Its label.
 - `required VoidCallback? onPressed`: Called when it is chosen; null disables it.

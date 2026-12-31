@@ -20,6 +20,22 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `ValueChanged<DateTime>? onChanged`: Called with the day that the user chose.
 - `int? firstWeekday`: The first day of the week, such as `DateTime.monday`; null follows the language.
 
+Has to be true: `months >= 1`; `(firstWeekday ?? 1) >= 1 && (firstWeekday ?? 7) <= 7`; `controller != null || (firstDate != null && lastDate != null)`.
+
+## Its pieces
+
+`RawCalendarController(…)`: Holds what a calendar shows and what is selected in it.
+
+- `required DateTime firstDate`: The first day that can be selected.
+- `required DateTime lastDate`: The last day that can be selected.
+- `RawCalendarMode mode = RawCalendarMode.single`: What the user can select.
+- `DateTime? initialMonth`: The month that is shown at first.
+- `DateTime? selectedDate`: The selected day, with `RawCalendarMode.single`; null for none.
+- `RawDateRange? selectedRange`: The selected range, with `RawCalendarMode.range`; null for none.
+- `Iterable<DateTime> selectedDates = const []`: The selected days in order, with `RawCalendarMode.multiple`.
+- `bool Function(DateTime)? selectable`: Which days can be selected, within the limits; null allows all.
+- `DateTime? currentDate`: Today.
+
 ## Choose a day on the calendar
 
 Choose a day in November, then go to December and choose another. The date below the calendar changes with it.

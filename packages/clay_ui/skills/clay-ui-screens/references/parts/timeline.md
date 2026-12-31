@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`ClayTimelineEntry(…)`
+`ClayTimelineEntry(…)`: One entry of a `ClayTimeline`.
 
 - `required Widget title`: What happened.
 - `Widget? time`: The time, as text.

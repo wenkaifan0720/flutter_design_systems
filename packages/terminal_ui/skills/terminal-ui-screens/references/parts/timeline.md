@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`TermTimelineEntry(…)`
+`TermTimelineEntry(…)`: An entry of a `TermTimeline`.
 
 - `required Widget title`: What happened.
 - `String? time`: When it was, as text.
@@ -25,9 +25,7 @@ A timeline lists events in the order they happened.
 - `TermTone tone = TermTone.neutral`: What it means, which sets its mark and its colour.
 - `Widget? mark`: A mark of your own, one cell wide, such as a `TermWorkMark`; null shows the one of `tone`.
 
-`TermTone`: `neutral`, `info`, `success`, `warning`, `error`
-
-Used with it: [`TermButton`](button.md).
+Used with it: [`TermButton`](button.md), [`TermTone`](badge.md).
 
 ## Track a parcel
 

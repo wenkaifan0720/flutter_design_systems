@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`SpectrumTimelineEntry(…)`
+`SpectrumTimelineEntry(…)`: An event in a `SpectrumTimeline`.
 
 - `required Widget title`: The title.
 - `Widget? time`: The time or the date.

@@ -11,16 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`SpectrumSideNavigation(…)`
-
-- `required List<SpectrumDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the current destination.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
-- `bool isCollapsed = false`: Whether only the icons are shown.
-- `Widget? header`: Something above the destinations, such as the name of the app; not shown while it `isCollapsed`.
-- `Widget? footer`: Something at the bottom, such as an account; not shown while it `isCollapsed`.
-
-Used with it: [`SpectrumDestination`](page.md), [`SpectrumIcon`](page.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

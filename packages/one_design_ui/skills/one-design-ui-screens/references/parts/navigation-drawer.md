@@ -11,17 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`OneNavigationRail(…)`
-
-- `required List<OneDestination> destinations`: The destinations in their order.
-- `required int selectedIndex`: The number of the open one.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the number of the one that is pressed; null disables it.
-- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
-- `Widget? header`: What is above the destinations.
-- `Widget? footer`: What is at the bottom.
-- `String? semanticLabel`: The name for a screen reader.
-
-Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

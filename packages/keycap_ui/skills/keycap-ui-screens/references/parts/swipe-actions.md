@@ -17,6 +17,17 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `List<RawSwipeAction> startActions = const []`: The actions that a swipe towards the end shows.
 - `List<RawSwipeAction> endActions = const []`: The actions that a swipe towards the start shows.
 
+## Its pieces
+
+`RawSwipeAction(…)`: An action of a `RawSwipeActions`.
+
+- `required String label`: The label, also the name for a screen reader.
+- `required VoidCallback onPressed`: Called when it is pressed, and by a full swipe when it is at the edge.
+- `bool isDestructiveAction = false`: Whether it deletes the row.
+- `Object? data`: Anything else your builder needs to draw it.
+- `Widget? labelWidget`: Shown in place of `label`; null shows `label`.
+- `Widget? leading`: Shown before the label, such as an icon; null for none.
+
 Used with it: [`KeycapButton`](button.md), [`KeycapListTile`](list-row.md).
 
 ## Archive a note

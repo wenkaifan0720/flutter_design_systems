@@ -19,12 +19,12 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? title`: A title above the actions.
 - `Widget? message`: A text below the title.
 - `String? cancelLabel`: The label of the cancel button.
-- `bool useRootNavigator = true`
-- `double? dialogFrom = 600`
+- `bool useRootNavigator = true`: Whether it is over the whole app, not only over the nearest navigator.
+- `double? dialogFrom = 600`: In a window of `dialogFrom` or wider it is a dialog in the middle.
 
 ## Its pieces
 
-`CivicActionSheetAction<T>(…)`
+`CivicActionSheetAction<T>(…)`: An action of `showCivicActionSheet`.
 
 - `required T value`: The value that `showCivicActionSheet` returns for it.
 - `required String label`: The label.

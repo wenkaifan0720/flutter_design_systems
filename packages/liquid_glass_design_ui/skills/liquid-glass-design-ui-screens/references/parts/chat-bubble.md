@@ -29,7 +29,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 ## Its pieces
 
-`GlassMenuItem(…)`
+`GlassMenuItem(…)`: One line of a menu: something to do, a submenu of more of them, or a line between groups of rows.
 
 - `required String label`: What the row says, and what a screen reader says; null for a divider.
 - `String? subtitle`: A second line under the `label`, smaller and grey, as an iOS menu's subtitle: what the row stands for now, such as how many filters are on.
@@ -43,11 +43,17 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `GlassMenuItem.divider(…)`: A line that sets the rows before it apart from the rows after it. Without `label`, `subtitle`, `icon`, `onPressed`, `isDestructiveAction`, `checked`, `shortcut`.
 
-Used with it: [`GlassButton`](icon-button.md).
+`RawChatRunPosition`: `single`, `first`, `middle`, `last`
+
+`RawChatSide`: `incoming`, `outgoing`
+
+`RawChatStatus`: `sending`, `sent`, `delivered`, `read`, `failed`
+
+Used with it: [`GlassButton`](button.md).
 
 ## Read a conversation
 
-Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. In some design systems the example also has a menu on each message, which opens with a long press or a right click: Copy, Reply, Delete, and Try again for the one that failed.
+Ana sends two messages, then you reply twice. Your second reply was not sent and offers Try again. If a message has a menu, a long press or a right click opens it: Copy, Reply, Delete, and Try again for the one that failed.
 
 ```dart
 import 'package:flutter/widgets.dart';

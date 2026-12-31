@@ -33,16 +33,18 @@ A time picker takes a time of day.
 
 ## Its pieces
 
-`RetroDesktopTime(hour, minute)`
+`RetroDesktopTime(hour, minute)`: A time of day.
 
 - `int hour`: The hour, from 0 to 23.
 - `int minute`: The minute, from 0 to 59.
+
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:retro_desktop_ui/retro_desktop_ui.dart';

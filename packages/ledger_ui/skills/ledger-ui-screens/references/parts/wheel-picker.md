@@ -11,29 +11,11 @@ A wheel picker turns through a list of values, one step at a time.
 
 ## How it is made
 
-`LedgerDatePicker(…)`
-
-- `required DateTime? value`: The day and the time; null for none yet.
-- `required ValueChanged<DateTime>? onChanged`: Called with the new value; null disables it.
-- `String? labelText`: The label, and the title of the sheet; null takes `LedgerLocalizations.date`.
-- `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it picks a day, a time or both.
-- `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Its form.
-- `DateTime? firstDate`: The first day that can be chosen.
-- `DateTime? lastDate`: The last day that can be chosen.
-- `DateTime? currentDate`: The day marked as today; null marks none.
-- `bool use24hFormat = false`: Whether to use the 24-hour clock where the app's language doesn't.
-- `VoidCallback? onClear`: Called when the date is cleared; null shows no button for it.
-- `String? errorText`: The error text under it.
-
-## Its pieces
-
-`LedgerDatePickerMode`: `date`, `time`, `dateAndTime`
-
-`LedgerDatePickerPresentation`: `compact`, `inline`, `wheel`
+With the constructors and parameters on the page [Time picker](time-picker.md): it is the same component.
 
 ## Choose a day with a wheel
 
-Choose a day in November. Most design systems show a wheel picker. Ledger uses a date wheel and Appliance uses a knob with stops.
+Choose a day in November.
 
 ```dart
 import 'package:ledger_ui/ledger_ui.dart';

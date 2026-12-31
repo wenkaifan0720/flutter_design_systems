@@ -21,7 +21,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`HologramTableColumn(label, …)`
+`HologramTableColumn(label, …)`: A column of a `HologramTable`.
 
 - `String label`: The name in the header.
 - `int flex = 1`: How much of the width it takes, compared with the other columns.

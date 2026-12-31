@@ -19,6 +19,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `ExpressiveRatingSize size = ExpressiveRatingSize.medium`: The size of the stars.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `max > 0`; `value >= 0 && value <= max`.
+
 ## Its pieces
 
 `ExpressiveRatingSize`: `small`, `medium`, `large`

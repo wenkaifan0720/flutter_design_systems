@@ -19,7 +19,7 @@ A sparkline is a small line without axes that shows where a value is heading.
 - `double height = 28`: The height.
 - `bool filled = false`: Whether the area below the line is filled.
 
-Used with it: [`AntButton`](icon-button.md).
+Used with it: [`AntButton`](button.md).
 
 ## Read a five-day trend
 

@@ -46,6 +46,8 @@ The pictures that were taken, in small squares.
 - `String? addLabel`: The label of the button to add a picture.
 - `int? maxCount`: The largest number of pictures.
 
+Has to be true: `onAdd == null || addLabel != null`.
+
 ## `AntHoldToConfirm`
 
 A button that has to be held, for a step that should never happen by accident.
@@ -82,7 +84,7 @@ All colours, open on the page.
 
 `AntSize`: `small`, `middle`, `large`
 
-`AntUploadFile(…)`
+`AntUploadFile(…)`: A file of an `AntUploadList` or an `AntUploadPictures`.
 
 - `required String name`: The name.
 - `AntUploadStatus status = AntUploadStatus.done`: The status, which sets the mark.

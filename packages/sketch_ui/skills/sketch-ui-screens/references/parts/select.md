@@ -30,7 +30,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`SketchSelectItem<T>(…)`
+`SketchSelectItem<T>(…)`: An option of a `SketchSelect`.
 
 - `required T value`: The value that choosing it gives.
 - `required String label`: Its label.

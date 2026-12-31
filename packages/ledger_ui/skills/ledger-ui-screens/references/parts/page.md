@@ -18,7 +18,6 @@ The app itself: currency, light and dark theme, toasts, page transitions.
 - `TransitionBuilder? builder`: Builds what goes around all pages, such as a provider; it can read the theme.
 - `String? title`: The name of the app for the task switcher and the browser's tab.
 - `GenerateAppTitle? onGenerateTitle`: The name of the app in its language, in place of `title`.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `Color? color`: The app's colour in the task switcher; null takes the light theme's accent colour.
 - `LedgerThemeData? theme`: The light theme; null takes `LedgerThemeData.light`.
 - `LedgerThemeData? darkTheme`: The dark theme; null takes `LedgerThemeData.dark`.
@@ -27,18 +26,15 @@ The app itself: currency, light and dark theme, toasts, page transitions.
 - `LedgerDensity? density`: How high buttons, fields and rows are, in both themes; null takes each theme's own.
 - `Locale? locale`: The language; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
-- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app; the first is used when the device's isn't among them.
 - `bool showPerformanceOverlay = false`: Whether to show Flutter's performance overlay.
 - `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads.
 - `bool debugShowCheckedModeBanner = true`: Whether to show the banner of a debug build.
-- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
-- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
 - `String? restorationScopeId`: The id under which the state of the app is restored; null restores nothing.
 - `ScrollBehavior? scrollBehavior`: How the app scrolls; null takes `LedgerScrollBehavior`.
+- As in `WidgetsApp`: `onNavigationNotification`, `localeListResolutionCallback`, `localeResolutionCallback`, `shortcuts`, `actions`.
 
-`LedgerApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`LedgerApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`. Has to be true: `routerDelegate != null || routerConfig != null`.
 
 ## `LedgerScreen`
 
@@ -120,3 +116,12 @@ A day as a small calendar page, before a row.
 `LedgerFigureSize`: `page`, `hero`, `receipt`, `card`, `entry`, `section`, `small`
 
 `LedgerTone`: `plain`, `moneyIn`, `over`, `move`
+
+`RawDensity(…)`: How compact controls are, as Material's `VisualDensity`: `vertical` steps change their height and `horizontal` steps their padding.
+
+- `double horizontal = 0`: How many `paddingStep`s are added to the padding at each side; negative takes them away.
+- `double vertical = 0`: How many `heightStep`s are added to the height; negative takes them away.
+- `double heightStep = 4`: How much one `vertical` step adds to the height.
+- `double paddingStep = 2`: How much one `horizontal` step adds to the padding at each side.
+
+Has to be true: `heightStep >= 0 && paddingStep >= 0`.

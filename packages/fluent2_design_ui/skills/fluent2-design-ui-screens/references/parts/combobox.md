@@ -35,7 +35,7 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `Fluent2InputSize`: `small`, `medium`, `large`
 
-`Fluent2Option<T>(value, label, …)`
+`Fluent2Option<T>(value, label, …)`: An option of a `Fluent2Select` or a `Fluent2Combobox`.
 
 - `T value`: The value it stands for.
 - `String label`: The label.

@@ -11,21 +11,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 ## How it is made
 
-`GlossButtonGroup(…)`
-
-- `required List<GlossButtonGroupItem> items`: The buttons, in order.
-- `bool iconsOnly = false`: Whether only icons show; each item then needs one.
-- `String? semanticLabel`: The toolbar's name for a screen reader.
-
-## Its pieces
-
-`GlossButtonGroupItem(…)`
-
-- `required Widget label`: The label.
-- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
-- `required VoidCallback? onPressed`: Called when pressed; null disables the button.
-- `Widget? icon`: An icon before the label; an `Icon` takes the button's size and colour.
-- `bool? selected`: Whether the button stays down: true or false for one that toggles, null for a plain button.
+With the constructors and parameters on the page [Button group](button-group.md): it is the same component.
 
 ## Format a note
 

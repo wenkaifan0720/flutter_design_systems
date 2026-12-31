@@ -20,7 +20,7 @@ A table sets the same facts of several items side by side.
 
 ## Its pieces
 
-`BrutalTableColumn(label, …)`
+`BrutalTableColumn(label, …)`: A column of a `BrutalTable`.
 
 - `String label`: The heading.
 - `bool numeric = false`: Whether the cells are numbers, which stand at the end in digits of the same width.

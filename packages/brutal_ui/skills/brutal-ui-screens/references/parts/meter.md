@@ -20,7 +20,17 @@ A meter shows how much of a limited amount is in use.
 - `String? valueText`: The value as text; null shows a percentage, or nothing with `parts`.
 - `int cells = 10`: The number of cells.
 
+Has to be true: `max > 0`; `cells > 0`.
+
 `BrutalMeter.parts(…)`: A meter with several `parts`, each in its own colour and with its name and value below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`, `cells`.
+
+## Its pieces
+
+`RawMeterPart(label, value, …)`: A section of a `RawPartsMeter`, such as "Photos" on a disk.
+
+- `String label`: The name, such as "Photos".
+- `double value`: The size, in the same unit as `RawPartsMeter.total`.
+- `Color? color`: The colour; null lets the design system choose one.
 
 Used with it: [`BrutalButton`](button.md).
 

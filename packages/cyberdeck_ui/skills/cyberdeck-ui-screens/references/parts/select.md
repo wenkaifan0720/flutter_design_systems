@@ -28,7 +28,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 ## Its pieces
 
-`CyberdeckSelectItem<T>(…)`
+`CyberdeckSelectItem<T>(…)`: An option of a `CyberdeckSelect`.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its label.

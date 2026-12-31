@@ -21,6 +21,8 @@ A number field takes a number, typed or changed in steps.
 - `String? semanticLabel`: The name for a screen reader, such as "Standing tickets".
 - `String? errorText`: The error text below it, with red borders.
 
+Has to be true: `min <= max`; `value >= min && value <= max`.
+
 ## Choose a quantity
 
 Start with two copies. Add a copy, then lower the count to one and try to decrease it again.

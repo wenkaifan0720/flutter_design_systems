@@ -26,7 +26,7 @@ A line chart shows how a value rises and falls over time.
 
 ## Its pieces
 
-`ApplianceChartSeries(label, values, …)`
+`ApplianceChartSeries(label, values, …)`: A series of values in a chart, with a name.
 
 - `String label`: The name, below the chart and beside a picked value.
 - `List<double> values`: A value for each label of the chart.

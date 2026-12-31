@@ -17,7 +17,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 ## Its pieces
 
-`ExpressiveMenuBarEntry(label, …)`
+`ExpressiveMenuBarEntry(label, …)`: A menu of an `ExpressiveMenuBar`, or an entry in one of its menus.
 
 - `String label`: The label.
 - `VoidCallback? onPressed`: Called when it is chosen.

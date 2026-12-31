@@ -19,16 +19,20 @@ A time picker takes a time of day.
 - `int minuteInterval = 5`: The step between minutes.
 - `String? semanticLabel`: The name for a screen reader.
 
+Has to be true: `minuteInterval > 0 && 60 % minuteInterval == 0`.
+
 ## Its pieces
 
-`GlossTime(…)`
+`GlossTime(…)`: A time of day, on a 24-hour clock.
 
 - `required int hour`: The hour, 0 to 23.
 - `required int minute`: The minute, 0 to 59.
 
+Has to be true: `hour >= 0 && hour < 24`; `minute >= 0 && minute < 60`.
+
 ## Set a reminder time
 
-Move the reminder from 09:30 to another time. In some design systems the hour and the minutes are on the page, in others the picker opens from the time.
+Move the reminder from 09:30 to another time.
 
 ```dart
 import 'package:gloss_ui/gloss_ui.dart';

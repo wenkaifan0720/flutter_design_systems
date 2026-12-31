@@ -20,11 +20,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 - `Widget? message`: A text below the title.
 - `Widget? cancelLabel`: The label of the cancel button.
 - `String? semanticLabel`: The name of the sheet for a screen reader.
-- `double? dialogFrom = 600`
+- `double? dialogFrom = 600`: In a window at least `dialogFrom` wide it is a dialog in the middle; null keeps it at the bottom.
 
 ## Its pieces
 
-`PolariscopeSheetAction(label, …)`
+`PolariscopeSheetAction(label, …)`: An action of a `PolariscopeActionSheet`.
 
 - `String label`: The label.
 - `required VoidCallback onPressed`: Called when it is pressed.

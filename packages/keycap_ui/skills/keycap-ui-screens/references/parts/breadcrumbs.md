@@ -18,7 +18,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 ## Its pieces
 
-`KeycapCrumb(label, …)`
+`KeycapCrumb(label, …)`: A page in a `KeycapBreadcrumb`.
 
 - `Widget label`: The label.
 - `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.

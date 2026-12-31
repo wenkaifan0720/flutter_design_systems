@@ -22,9 +22,11 @@ An avatar group shows several people in little room.
 - `String? semanticLabel`: The name for a screen reader; null reads the names of the people.
 - `VoidCallback? onPressed`: Called when it is pressed, such as to show all people; null for a group that can't be pressed.
 
+Has to be true: `most >= 0`; `size > 0`.
+
 ## Its pieces
 
-`NeumorphicFace(initials, …)`
+`NeumorphicFace(initials, …)`: A person in a `NeumorphicAvatarGroup`.
 
 - `String initials`: The initials, shown without an image or if it can't be loaded.
 - `String? name`: The name for a screen reader; null reads the initials.

@@ -21,9 +21,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## Its pieces
 
-`SpectrumButtonVariant`: `primary`, `secondary`, `accent`, `negative`, `premium`, `genai`
-
-`SpectrumDialog(…)`
+`SpectrumDialog(…)`: A window over the page with a title, a content and buttons.
 
 - `required Widget title`: The title.
 - `Widget? header`: A text at the end of the title's line, below the title on a phone.
@@ -34,7 +32,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `SpectrumDialogSize size = SpectrumDialogSize.m`: The width.
 - `bool isDismissible = false`: Whether it has a button to close it, instead of the `actions`.
 
-Used with it: [`SpectrumButton`](button.md).
+Used with it: [`SpectrumButton`](button.md), [`SpectrumButtonVariant`](button.md).
 
 ## Read draft details
 

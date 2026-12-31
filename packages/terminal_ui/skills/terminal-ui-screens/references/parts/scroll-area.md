@@ -19,6 +19,10 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - `RawScrollbarVisibility visibility = RawScrollbarVisibility.auto`: When the scroll bar is shown.
 - `String? semanticLabel`: The name for a screen reader.
 
+## Its pieces
+
+`RawScrollbarVisibility`: `auto`, `always`, `never`
+
 ## Browse the stops
 
 Scroll from Stop 1 to Stop 12 and back. The surrounding page stays in place while the stops move.

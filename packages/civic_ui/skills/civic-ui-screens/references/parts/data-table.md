@@ -10,14 +10,7 @@ A data table is a table whose rows people can sort.
 
 ## How it is made
 
-`CivicTable<R>(…)`
-
-- `required RawDataTableController<R> controller`: The rows and the columns, and how they are sorted, selected and split into pages.
-- `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell.
-- `Widget? Function(BuildContext, R)? detailBuilder`: Builds more about a row, shown below it when the row is opened; null for a row without more.
-- `Widget? caption`: The title above the table.
-- `bool selectable = false`: Whether rows can be selected.
-- `ValueChanged<R>? onActivate`: Called when a row is pressed.
+With the constructors and parameters on the page [Table](table.md): it is the same component.
 
 ## Sort the stock list
 

@@ -24,15 +24,27 @@ A pie or donut chart shows how a whole is divided.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a slice.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 
+Has to be true: `innerRadius >= 0 && innerRadius < 1`; `angularInset >= 0`; `cornerRadius >= 0`.
+
 ## Its pieces
 
-`GlassPieSlice(…)`
+`GlassPieSlice(…)`: A slice of a `GlassPieChart`: its name, its value and, if it has one, its own colour.
 
 - `required String label`: Its name ("Rent"), in the legend and said by a screen reader.
 - `required double value`: Its value, 0 or more; its share is its part of all of them.
 - `Color? color`: Its colour; null: the next of the system's (blue, green, orange, purple, red, cyan, yellow).
 
-Used with it: [`GlassButton`](icon-button.md).
+`RawChartValueFormat(…)`: How a chart writes its values, such as with a unit: on the axis, for a screen reader and in its table.
+
+- `String prefix = ''`: The text before the number.
+- `String suffix = ''`: The text after the number, such as a unit, with a space before it if it needs one.
+- `int? fractionDigits`: The number of decimals; null uses as many as the ticks of the axis have, or up to 3.
+
+Has to be true: `fractionDigits == null || fractionDigits >= 0`.
+
+`RawChartValueFormat.custom(…)`: Writes what `builder` returns, such as "1.2k". Also takes `RawChartValueBuilder builder`. Without `prefix`, `suffix`.
+
+Used with it: [`GlassButton`](button.md).
 
 ## Compare budget shares
 

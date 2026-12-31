@@ -19,7 +19,7 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 ## Its pieces
 
-`ApplianceSwipeAction(…)`
+`ApplianceSwipeAction(…)`: An action of `ApplianceSwipeActions`.
 
 - `required Widget label`: The label: a `Text` or any widget.
 - `required VoidCallback onPressed`: Called when it is pressed, or when the row was swiped all the way.

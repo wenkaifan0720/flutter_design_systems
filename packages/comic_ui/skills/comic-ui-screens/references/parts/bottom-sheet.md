@@ -23,6 +23,8 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `String? closeLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
 - `bool showClose = true`: Whether it has a close button.
 
+Has to be true: `(child == null) != (slivers == null)`.
+
 Used with it: [`ComicButton`](button.md).
 
 ## Read a delivery note

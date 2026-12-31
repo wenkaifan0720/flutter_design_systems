@@ -33,6 +33,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `List<TextInputFormatter> inputFormatters = const []`: Rules for what can be typed, such as only capital letters.
 - `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: What autofill can offer; a code from a text message unless you set it.
 
+Has to be true: `length > 0`.
+
 Used with it: [`RetroDesktopSurface`](page.md).
 
 ## Enter a code

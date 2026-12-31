@@ -24,6 +24,8 @@ Page dots show how many pages a short series has, and which is in view.
 - `FocusNode? focusNode`: Its focus; the arrow keys turn the pages while it has it.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
+Has to be true: `count >= 0`; `index >= 0 && (index < count || count == 0)`.
+
 ## Its pieces
 
 `GlassPageDotsBackground`: `automatic`, `prominent`, `minimal`

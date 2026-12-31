@@ -20,6 +20,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `bool enabled = true`: Whether it can be changed, with `onChanged`.
 - `double size = 24`: The width and height of a star, unless the style sets a size.
 
+Has to be true: `count > 0`; `value >= 0 && value <= count`.
+
 ## Rate a guide
 
 Choose a rating for the guide and read the score out of five.

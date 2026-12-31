@@ -13,7 +13,7 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 
 `CyberdeckCodeBlock(code, …)`
 
-- `String code`
+- `String code`: A block with `code`.
 - `String? label`: What the code is, such as its language or the name of a file.
 - `bool lineNumbers = false`: Whether the lines have numbers.
 - `bool wrap = false`: Whether a long line wraps, in place of scrolling.
@@ -24,6 +24,15 @@ A code block sets lines of code, or any other text whose lines matter, with numb
 - `String? copiedLabel`: The label of the copy button for a moment after copying; null takes `RawWidgetsLocalizations.copiedLabel`.
 
 `CyberdeckCodeBlock.lines(…)`: A block with `lines`, for a change to a file or for coloured code. Also takes `List<RawCodeLine> lines`. Without `code`.
+
+## Its pieces
+
+`RawCodeLine(text, …)`: A line of a `RawCodeBlock`.
+
+- `String text`: The text, without a line break.
+- `RawLineChange? change`: Whether the line is added or removed; null for neither.
+- `int? number`: The line number; null continues from the line before.
+- `InlineSpan? span`: The same text with colours; null for none.
 
 ## Review a change
 

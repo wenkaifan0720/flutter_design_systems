@@ -20,6 +20,8 @@ Tabs switch between the sections of one page.
 - `String? semanticLabel`: The name for a screen reader.
 - `Map<int, NeumorphicBadge> badges = const {}`: A number after the label of a tab, such as for what is new there.
 
+Has to be true: `selectedIndex >= 0`; `tabs.length == 0 || selectedIndex < tabs.length`.
+
 Used with it: [`NeumorphicBadge`](badge.md).
 
 ## Switch sections

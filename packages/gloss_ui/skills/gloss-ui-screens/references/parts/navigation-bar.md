@@ -21,7 +21,7 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 
 ## Its pieces
 
-`GlossDestination(…)`
+`GlossDestination(…)`: One of an app's main pages, for `GlossAppShell`, `GlossNavigationBar`, `GlossNavigationRail` and `GlossSidebar`.
 
 - `required Widget icon`: The icon; an `Icon` takes the bar's size and colour.
 - `required Widget label`: Its name.

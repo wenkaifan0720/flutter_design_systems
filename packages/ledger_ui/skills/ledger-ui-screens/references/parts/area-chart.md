@@ -26,9 +26,11 @@ An area chart is a line chart with the space below the line filled.
 - `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
 - `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
+Has to be true: `days >= 1`; `height == null || height > 0`.
+
 ## Its pieces
 
-`LedgerChartNote(index, text, …)`
+`LedgerChartNote(index, text, …)`: A note above a point of a chart.
 
 - `int index`: The point it belongs to.
 - `String text`: The text on a phone.
@@ -36,7 +38,7 @@ An area chart is a line chart with the space below the line filled.
 - `double? deskLift`: How far above the point it is from 1024 wide.
 - `String? deskText`: The text from 1024 wide.
 
-`LedgerGridLine(value, label)`
+`LedgerGridLine(value, label)`: A line across a chart with its value.
 
 - `double value`: The value at which the line is.
 - `String label`: The text at the end of the line.

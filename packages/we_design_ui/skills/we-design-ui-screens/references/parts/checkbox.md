@@ -23,6 +23,8 @@ A checkbox answers one question with yes or no.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
+Has to be true: `tristate || value != null`.
+
 ## Request a receipt
 
 Check Email receipt, then clear it. The summary changes to show whether a receipt was requested.

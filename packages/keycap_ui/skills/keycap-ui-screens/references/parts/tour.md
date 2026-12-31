@@ -23,7 +23,7 @@ A tour leads people through a screen, one part at a time.
 
 ## Its pieces
 
-`KeycapTourStep(…)`
+`KeycapTourStep(…)`: A step of a `KeycapTour`.
 
 - `GlobalKey<State<StatefulWidget>>? target`: The key of the widget the step points at.
 - `required String title`: The title.

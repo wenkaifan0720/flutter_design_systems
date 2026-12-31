@@ -11,17 +11,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 
 ## How it is made
 
-`PolariscopeNavigationRail(…)`
-
-- `required List<PolariscopeDestination> destinations`: The destinations, in order.
-- `required int selectedIndex`: The index of the selected destination.
-- `required ValueChanged<int>? onDestinationSelected`: Called with the index of the pressed destination; null disables all of them.
-- `bool extended = false`: Whether the labels are beside the icons, as in a sidebar.
-- `Widget? header`: Something above the destinations, such as the name of the app.
-- `Widget? action`: Something between `header` and the destinations, such as a button for the app's main action.
-- `Widget? footer`: Something at the bottom, such as an account.
-
-Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.md).
+With the constructors and parameters on the page [Navigation rail](navigation-rail.md): it is the same component.
 
 ## Choose from a sidebar
 

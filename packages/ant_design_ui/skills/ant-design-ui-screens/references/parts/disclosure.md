@@ -25,7 +25,7 @@ A disclosure hides a detail under a line that opens it.
 
 ## Its pieces
 
-`AntCollapsePanel<T>(…)`
+`AntCollapsePanel<T>(…)`: A panel of an `AntCollapse`.
 
 - `required T value`: The value it stands for in `AntCollapse.expanded`.
 - `required Widget title`: The title.

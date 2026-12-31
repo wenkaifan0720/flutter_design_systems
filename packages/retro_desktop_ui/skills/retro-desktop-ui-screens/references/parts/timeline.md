@@ -17,7 +17,7 @@ A timeline lists events in the order they happened.
 
 ## Its pieces
 
-`RetroDesktopTimelineEntry(title, …)`
+`RetroDesktopTimelineEntry(title, …)`: An event of a `RetroDesktopTimeline`.
 
 - `String title`: What happens.
 - `String? time`: When it happens, as text.
