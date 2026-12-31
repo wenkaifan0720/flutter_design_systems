@@ -17,10 +17,9 @@ python3 site/tool/serve.py
 Then open `http://127.0.0.1:8000/docs/`. The build resolves the site's packages, generates the pages and the example
 routes, and compiles the Flutter web app into `build/site/`. A look marked `wasm` in `looks.json` (Liquid Glass, whose
 glass needs WebAssembly) is compiled a second time, alone and with WebAssembly, into `docs/examples-wasm/`, and its
-pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds.
-Both builds load Flutter's drawing engine from one folder, `docs/canvaskit/`. The compiler splits the looks' code into
-some 1800 small parts; `tool/join_parts.dart` joins them, so that a preview asks the server for about ten files of code.
-`serve.py` serves `build/site/` the way a static host does, missing pages included; `--port` picks another port.
+pages open that build. Its files lie in a folder named after their content, so that a browser never mixes two builds, and both
+load Flutter's drawing engine from `docs/canvaskit/`. `tool/join_parts.dart` joins the compiler's 1800 small parts of code to
+about ten for a preview. `serve.py` serves `build/site/` as a static host does; `--port` picks another port.
 
 `bash site/tool/build.sh --pages` writes the pages, their scripts and styles again and keeps the apps of the build
 before, in about half the time. That is enough for a change to the generator, a template, a script or a text. A change
@@ -112,11 +111,9 @@ The build reads it into `docs/adjust/<look>.json`, the sliders with every style'
 (`tool/adjust.js`).
 
 A component's page shows only the settings that its first example shows, for a slider that changes nothing in sight looks
-broken. `adjust_acts.json` says which those are: seen at rest, once something is open, or while it is used or pressed. Liquid
-Glass's tint is on every page that has a part of glass, for over a plain page it changes one only a little.
-After a change of a design system's settings or of such an example, `node tool/adjust_acts.mjs` measures again what has
-changed, with the settings that the last build read (Flutter on the path; a whole design system takes 3 to 15 minutes, a
-component seconds). With `--check`, as the site's checks run it, it says what it would measure.
+broken. `adjust_acts.json` says which those are. After a change of a design system's settings or of such an example,
+`node tool/adjust_acts.mjs` measures again what has changed, with the settings that the last build read (a component takes
+seconds, a whole design system 3 to 15 minutes). GitHub runs it with `--check`, which says what it would measure.
 
 ## Links
 
