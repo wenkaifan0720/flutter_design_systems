@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,24 @@ void main() {
     await wait(tester, 1500);
     expect(find.text(name), findsNothing);
     await close(tester);
+  });
+
+  testWidgets('a task held in the list of an iPad offers its menu and stays shut, and on a Mac a right click does', (tester) async {
+    for (final (size, kind) in [(pad, PointerDeviceKind.touch), (const Size(1440, 900), PointerDeviceKind.mouse)]) {
+      await open(tester, 'page=tasks&layout=list', size);
+      expect(find.byType(GlassContextMenu), findsWidgets);
+      final row = tester.getCenter(find.text('Edit the walking route').first);
+      final finger = await tester.startGesture(row, kind: kind, buttons: kind == PointerDeviceKind.mouse ? kSecondaryButton : kPrimaryButton);
+      await wait(tester, 1000);
+      await finger.up();
+      await wait(tester, 700);
+      expect(find.text(w.delete), findsOneWidget);
+      expect(find.text(w.details), findsNothing, reason: 'the task stays shut');
+      await tester.tapAt(Offset(size.width / 2, size.height - 6), kind: kind);
+      await wait(tester, 1000);
+      expect(find.text(w.delete), findsNothing);
+      await close(tester);
+    }
   });
 
   testWidgets('a held message offers its words', (tester) async {

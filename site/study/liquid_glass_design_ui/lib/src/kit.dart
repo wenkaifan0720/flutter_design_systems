@@ -908,6 +908,14 @@ class _GlassKit extends StudioKit {
   );
 
   @override
+  Widget heldInList(
+    BuildContext context, {
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required Widget child,
+  }) => GlassContextMenu(semanticLabel: label, items: _menuItems(choices, (act) => act()), child: child);
+
+  @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);
 
   @override
