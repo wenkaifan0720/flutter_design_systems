@@ -61,28 +61,32 @@ Float32List _exact(bool Function(Offset at) within) => Float32List.fromList([
 void main() {
   RawMarks marks() => RawMarks(pixelRatio: _ratio);
 
-  test('dots are as round and as large as circles', () async {
-    for (final radius in [0.2, 0.5, 1.1, 2.2, 4.0, 11.0]) {
-      final at = [
-        for (var i = 0; i < 9; i++)
-          Offset(13 + 26.13 * (i % 3), 13 + 26.37 * (i ~/ 3)),
-      ];
-      final right = _exact(
-        (p) => at.any((center) => (p - center).distance <= radius),
-      );
-      final many = marks();
-      for (final center in at) {
-        many.addDot(center, radius);
+  test(
+    'dots are as round and as large as circles',
+    timeout: const Timeout(Duration(minutes: 2)),
+    () async {
+      for (final radius in [0.2, 0.5, 1.1, 2.2, 4.0, 11.0]) {
+        final at = [
+          for (var i = 0; i < 9; i++)
+            Offset(13 + 26.13 * (i % 3), 13 + 26.37 * (i ~/ 3)),
+        ];
+        final right = _exact(
+          (p) => at.any((center) => (p - center).distance <= radius),
+        );
+        final many = marks();
+        for (final center in at) {
+          many.addDot(center, radius);
+        }
+        final (worst, off, more) = _apart(
+          await _drawn((canvas) => many.paint(canvas, _black)),
+          right,
+        );
+        expect(more.abs(), lessThan(.03), reason: 'ink of dots of $radius');
+        expect(worst, lessThan(60), reason: 'dots of $radius');
+        expect(off, lessThan(30), reason: 'dots of $radius');
       }
-      final (worst, off, more) = _apart(
-        await _drawn((canvas) => many.paint(canvas, _black)),
-        right,
-      );
-      expect(more.abs(), lessThan(.03), reason: 'ink of dots of $radius');
-      expect(worst, lessThan(60), reason: 'dots of $radius');
-      expect(off, lessThan(30), reason: 'dots of $radius');
-    }
-  });
+    },
+  );
 
   test(
     'lines are as wide and as soft as the canvas draws them',

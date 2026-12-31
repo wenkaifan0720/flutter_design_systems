@@ -8,6 +8,8 @@
 /// it, in both text directions, and the text must end before it. Give an icon button a child that draws nothing, such as
 /// a `SizedBox`: only its surface is measured.
 ///
+/// A screen reader must find a text field as high as it is drawn, except for its border.
+///
 /// ```dart
 /// testFieldHeight(
 ///   loadFonts: () => loadFontManifest(package: 'planner_ui'),
@@ -29,6 +31,7 @@ library;
 
 import 'dart:math' as math;
 import 'dart:typed_data' show ByteData;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -45,12 +48,15 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 ///
 /// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
 /// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
+///
+/// [border] is how thick the border is that a screen reader may leave out, also one that is drawn with letters.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
   required Future<void> Function() loadFonts,
   Set<String> onEdge = const {},
   Set<Type> faces = const {},
+  double border = 2,
 }) {
   assert(fields.length > 1, 'Name the fields that are as high as each other.');
   assert(
@@ -94,6 +100,29 @@ void testFieldHeight({
       );
     }, variant: _sizes);
   }
+
+  testWidgets('a screen reader finds a text field as high as it is drawn', (
+    tester,
+  ) async {
+    final low = <String>[];
+    for (final MapEntry(key: name, value: field) in fields.entries) {
+      final box = await _show(tester, app, field, 1);
+      final found = _textFieldIn(box);
+      if (found == null) continue;
+      final high = math.min(
+        box.size.height,
+        (await _picture(tester, box)).drawnHeight,
+      );
+      if (found.height < high - 2 * border - .5) {
+        low.add(
+          '$name: ${found.height.toStringAsFixed(1)} '
+          'of ${high.toStringAsFixed(1)}',
+        );
+      }
+    }
+    await _clear(tester);
+    expect(low, isEmpty);
+  }, variant: _sizes);
 
   // Each field with something in it, and the same one without.
   final pairs = {
@@ -205,6 +234,7 @@ void testFieldHeight({
 }
 
 const _free = 4.0;
+
 const _ratio = 2.0;
 
 // A finger's sizes and a pointer's.
@@ -354,6 +384,40 @@ Rect? _wordsIn(RenderBox box) {
 
   visit(box);
   return found;
+}
+
+// Where a screen reader finds the text field in [box]; null where there is none
+// that can be used, and where a label stands over it or a help text under it.
+Rect? _textFieldIn(RenderBox box) {
+  Rect? found;
+  final words = <Rect>[];
+  void visit(RenderObject part) {
+    if (part is RenderParagraph) {
+      words.add(part.localToGlobal(Offset.zero) & part.size);
+    }
+    final node = part.debugSemantics;
+    final flags = node?.getSemanticsData().flagsCollection;
+    if (node != null &&
+        flags!.isTextField &&
+        flags.isEnabled != Tristate.isFalse) {
+      var rect = node.rect;
+      for (SemanticsNode? at = node; at != null; at = at.parent) {
+        if (at.transform case final to?) {
+          rect = MatrixUtils.transformRect(to, rect);
+        }
+      }
+      if (found == null || rect.height > found!.height) found = rect;
+    }
+    part.visitChildren(visit);
+  }
+
+  visit(box);
+  final field = found;
+  if (field == null ||
+      words.any((w) => w.bottom <= field.top || w.top >= field.bottom)) {
+    return null;
+  }
+  return field;
 }
 
 Future<void> _clear(WidgetTester tester) async {
