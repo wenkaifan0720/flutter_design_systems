@@ -716,11 +716,12 @@ class _GlassChoiceState extends State<GlassChoice>
             ? Stack(
                 alignment: Alignment.center,
                 children: [
-                  Visibility.maintain(
+                  Visibility(
                     visible: false,
-                    child: ExcludeSemantics(
-                      child: widget.itemBuilder(context, i, i != _going),
-                    ),
+                    maintainState: true,
+                    maintainAnimation: true,
+                    maintainSize: true,
+                    child: widget.itemBuilder(context, i, i != _going),
                   ),
                   widget.itemBuilder(context, i, i == _going),
                 ],
@@ -1179,6 +1180,8 @@ class _RenderRow extends RenderBox
     if (child.parentData is! _PlaceData) child.parentData = _PlaceData();
   }
 
+  static const _leastBeside = 4.0;
+
   // Less wide than what is on them where there is less room, and wider where they have to fill more.
   List<double> _measure(BoxConstraints constraints) {
     final beside = _beside ?? 0,
@@ -1193,6 +1196,22 @@ class _RenderRow extends RenderBox
       return List.filled(own.length, constraints.maxWidth / own.length);
     }
     final width = constraints.constrainWidth(all);
+    if (_beside != null && width < all) {
+      // First the room beside the names goes, to the least that keeps them apart. Then the longest give way, as long as the others are shorter.
+      final names = [for (final w in own) w - beside],
+          bare = all - own.length * beside;
+      final room = math.max((width - bare) / own.length, _leastBeside);
+      var left = width - own.length * room, most = double.infinity;
+      for (final (i, w) in ([...names]..sort()).indexed) {
+        final even = left / (own.length - i);
+        if (w > even) {
+          most = math.max(even, 0);
+          break;
+        }
+        left -= w;
+      }
+      return [for (final w in names) math.min(w, most) + room];
+    }
     return [
       for (final w in own)
         width < all ? w * width / all : w + (width - all) / own.length,
