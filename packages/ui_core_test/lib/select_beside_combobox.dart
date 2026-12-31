@@ -25,6 +25,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'src/internal/drawn_shapes.dart';
+import 'src/internal/opened.dart';
 
 /// Tests that the lists of a [combobox] and a [select] have the same design and distance from their field, and that a
 /// tap on the arrow of a combobox opens its list.
@@ -452,7 +453,7 @@ class _List {
       mouse,
       wide: tester.widget<_Page>(find.byType(_Page)).wide,
     );
-    await list._settle();
+    await restOf(tester);
     return list;
   }
 
@@ -462,28 +463,22 @@ class _List {
   // Whether its rows are as wide as the field.
   final bool wide;
 
-  Future<void> _settle() async {
-    for (var i = 0; i < 8; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
   Future<void> over(int row) async {
     final at = _wordsAt(row).center;
     await mouse.moveTo(at - const Offset(0, 3));
     await tester.pump();
     await mouse.moveTo(at);
-    await _settle();
+    await restOf(tester);
   }
 
   Future<void> press(LogicalKeyboardKey key) async {
     await tester.sendKeyEvent(key);
-    await _settle();
+    await restOf(tester);
   }
 
   Future<void> buildAnew() async {
     tester.state<_PageState>(find.byType(_Page)).again();
-    await _settle();
+    await restOf(tester);
   }
 
   Future<void> close() async {

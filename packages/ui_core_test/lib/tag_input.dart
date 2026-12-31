@@ -22,6 +22,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that each tag of a tag input can be removed with a finger, a mouse and a screen reader.
 ///
 /// [app] puts a home page in the design system's app. [field] builds the tag input with its tags and the callback for
@@ -51,16 +53,16 @@ void testTagInput({
       await tester.pumpWidget(
         app(Center(child: field(_tags, (tags) => left = tags))),
       );
-      await _rest(tester);
+      await restOf(tester);
 
       // Whether a press at [spot] removes [tag], and only it.
       Future<bool> removes(String tag, Offset spot) async {
         // As it was before the last press: no focus, and no open list.
         left = null;
         FocusManager.instance.primaryFocus?.unfocus();
-        await _rest(tester);
+        await restOf(tester);
         await tester.tapAt(spot, kind: kind);
-        await _rest(tester);
+        await restOf(tester);
         return left != null &&
             !left!.contains(tag) &&
             left!.length == _tags.length - 1;
@@ -127,7 +129,7 @@ void testTagInput({
       }
       expect(short, isEmpty);
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
     }, variant: TargetPlatformVariant({platform}));
   }
 
@@ -142,9 +144,9 @@ void testTagInput({
     // The height of the text, and that of the smallest target.
     Future<(double, double)> heights(List<String> tags) async {
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
       await tester.pumpWidget(app(Center(child: field(tags, (_) {}))));
-      await _rest(tester);
+      await restOf(tester);
       final text = _nodes(tester).firstWhere(
         (node) => node.getSemanticsData().flagsCollection.isTextField,
         orElse: () => fail('A screen reader finds no text field.'),
@@ -161,7 +163,7 @@ void testTagInput({
       reason: 'It is $alone high without a tag',
     );
     await tester.pumpWidget(const SizedBox());
-    await _rest(tester);
+    await restOf(tester);
     semantics.dispose();
   }, variant: TargetPlatformVariant({for (final (at, _) in _ways.values) at}));
 
@@ -170,11 +172,11 @@ void testTagInput({
     for (final tag in _tags) {
       List<String>? left;
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
       await tester.pumpWidget(
         app(Center(child: field(_tags, (tags) => left = tags))),
       );
-      await _rest(tester);
+      await restOf(tester);
       final named = _nodes(tester)
           .where((node) => _saysTag(node.getSemanticsData().label, tag))
           .toList();
@@ -201,14 +203,14 @@ void testTagInput({
           _actions(node).first,
         );
       }
-      await _rest(tester);
+      await restOf(tester);
       expect(left, [
         for (final other in _tags)
           if (other != tag) other,
       ], reason: 'The action of "$tag" does not remove it.');
     }
     await tester.pumpWidget(const SizedBox());
-    await _rest(tester);
+    await restOf(tester);
     semantics.dispose();
   });
 }
@@ -287,11 +289,4 @@ Rect _placeOf(SemanticsNode node) {
     }
   }
   return place;
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 3; i++) {
-    await tester.pump(const Duration(milliseconds: 400));
-  }
 }

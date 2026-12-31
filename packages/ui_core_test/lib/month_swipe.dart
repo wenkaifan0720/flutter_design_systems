@@ -18,6 +18,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawCalendarDatePicker;
 
+import 'src/internal/opened.dart';
+
 /// Tests that a finger's throw over the days shows the next month and back, right to left the other way round, that a
 /// short slow pull comes back, and that a mouse pulls nothing. Page Down and Page Up must turn the month too, once Tab has
 /// reached the days.
@@ -37,7 +39,7 @@ void testMonthSwipe({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
     DateTime month() => tester
         .widget<RawCalendarDatePicker>(find.byType(RawCalendarDatePicker))
         .controller
@@ -47,7 +49,7 @@ void testMonthSwipe({
     for (var i = 0; i < 8 && month() == first; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.pageDown);
-      await _rest(tester);
+      await restOf(tester);
     }
     expect(
       month(),
@@ -55,7 +57,7 @@ void testMonthSwipe({
       reason: 'Page Down did not turn it.',
     );
     await tester.sendKeyEvent(LogicalKeyboardKey.pageUp);
-    await _rest(tester);
+    await restOf(tester);
     expect(month(), first, reason: 'Page Up did not turn it back.');
   });
 
@@ -75,7 +77,7 @@ void testMonthSwipe({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       final picker = find.byType(RawCalendarDatePicker);
       DateTime month() =>
           tester.widget<RawCalendarDatePicker>(picker).controller.month;
@@ -89,10 +91,10 @@ void testMonthSwipe({
 
       final on = Offset(rtl ? 60 : -60, 0);
       await tester.flingFrom(days(), on, 1000);
-      await _rest(tester);
+      await restOf(tester);
       expect(month(), after(1), reason: 'The throw did not turn it.');
       await tester.flingFrom(days(), -on, 1000);
-      await _rest(tester);
+      await restOf(tester);
       expect(month(), first, reason: 'The throw back did not turn it.');
       for (final (kind, way) in [
         (PointerDeviceKind.touch, on),
@@ -105,19 +107,12 @@ void testMonthSwipe({
         }
         await tester.pump(const Duration(milliseconds: 200));
         await hand.up();
-        await _rest(tester);
+        await restOf(tester);
         expect(month(), first, reason: 'A slow pull with ${kind.name}.');
         if (kind == PointerDeviceKind.mouse) await hand.removePointer();
       }
       await tester.pumpWidget(const SizedBox());
-      await _rest(tester);
+      await restOf(tester);
     });
-  }
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 300));
   }
 }

@@ -15,6 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that the keyboard reaches every control in a [toolbar], also beside a control that uses the arrow keys itself,
 /// such as a text field or a slider.
 ///
@@ -62,7 +64,7 @@ void testToolbarKeys({
           ),
         ),
       );
-      await _rest(tester);
+      await restOf(tester);
       final all = ['Start', name, 'After', 'End'];
       String? here() {
         final focus = FocusManager.instance.primaryFocus;
@@ -81,17 +83,17 @@ void testToolbarKeys({
       final stops = <FocusNode>[];
       for (var i = 0; i < 16 && here() != 'End'; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-        await _rest(tester);
+        await restOf(tester);
         reached.add(here());
         if (here() == name) stops.add(FocusManager.instance.primaryFocus!);
       }
       expect(here(), 'End', reason: 'Tab leaves the toolbar.');
       for (final stop in stops) {
         stop.requestFocus();
-        await _rest(tester);
+        await restOf(tester);
         for (var i = 0; i < 6; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-          await _rest(tester);
+          await restOf(tester);
           reached.add(here());
         }
       }
@@ -102,9 +104,4 @@ void testToolbarKeys({
       );
     }, variant: const TargetPlatformVariant({TargetPlatform.macOS}));
   }
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(milliseconds: 400));
 }

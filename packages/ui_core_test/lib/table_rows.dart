@@ -16,6 +16,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawDataTable;
 
+import 'src/internal/opened.dart';
+
 /// Tests that a click with Shift selects all rows from the last one to this one, that a click with Control, or with
 /// Command on a Mac, adds a row or takes it out, and that Page Down, Page Up, Home and End move the focus in a table that
 /// is longer than its window, with the focused row in view.
@@ -38,7 +40,7 @@ void testTableRows({
         ),
       ),
     );
-    await _rest(tester);
+    await restOf(tester);
   }
 
   testWidgets(
@@ -53,7 +55,7 @@ void testTableRows({
         await mouse.down(tester.getCenter(find.text('${_first + row}')));
         await mouse.up();
         if (held != null) await tester.sendKeyUpEvent(held);
-        await _rest(tester);
+        await restOf(tester);
         return _selected(tester);
       }
 
@@ -102,7 +104,7 @@ void testTableRows({
 
     Future<int> press(LogicalKeyboardKey key) async {
       await tester.sendKeyEvent(key);
-      await _rest(tester);
+      await restOf(tester);
       final row = focused();
       expect(row, isNotNull, reason: 'No row has the focus.');
       final rect = tester.getRect(find.text('${_first + row!}'));
@@ -116,7 +118,7 @@ void testTableRows({
 
     for (var i = 0; i < 24 && focused() == null; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await _rest(tester);
+      await restOf(tester);
     }
     expect(focused(), 0, reason: 'Tab did not reach the first row.');
     final page = await press(LogicalKeyboardKey.pageDown);
@@ -140,11 +142,4 @@ List<int> _selected(WidgetTester tester) {
     for (final (i, row) in all.indexed)
       if (table.controller.selectedRows.contains(row)) i,
   ];
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  for (var i = 0; i < 4; i++) {
-    await tester.pump(const Duration(milliseconds: 300));
-  }
 }

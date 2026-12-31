@@ -15,6 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'src/internal/opened.dart';
+
 /// Tests that the arrow keys in a [select] start from its value, and that a typed letter goes to the option that starts
 /// with it, whether the list was opened with a click, Enter or Space.
 ///
@@ -56,7 +58,7 @@ void testSelectKeys({
             ),
           );
           await opening(tester, page);
-          await _rest(tester);
+          await restOf(tester);
           expect(
             find.text(_options.last).hitTestable(),
             findsOneWidget,
@@ -66,9 +68,9 @@ void testSelectKeys({
             key,
             character: key == LogicalKeyboardKey.keyQ ? 'q' : null,
           );
-          await _rest(tester);
+          await restOf(tester);
           await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-          await _rest(tester);
+          await restOf(tester);
           expect(chosen, choice);
         },
         variant: const TargetPlatformVariant({TargetPlatform.macOS}),
@@ -119,7 +121,7 @@ void _testClosed(
     if (alt) await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
     await tester.sendKeyEvent(key);
     if (alt) await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-    await _rest(tester);
+    await restOf(tester);
   }
 
   for (final (name, key, alt) in const [
@@ -145,7 +147,7 @@ void _testClosed(
       for (final letter in typed.characters) {
         await tester.sendKeyEvent(_letters[letter]!, character: letter);
       }
-      await _rest(tester);
+      await restOf(tester);
       expect(open, findsOneWidget, reason: '$typed opened nothing.');
       expect(chosen, isNull, reason: 'Nothing is chosen before Enter.');
       await press(tester, LogicalKeyboardKey.enter);
@@ -183,9 +185,9 @@ final Map<String, _Opening> _ways = {
     final at = await _field(tester, page);
     // Built anew, so that no key was pressed before the click.
     await tester.pumpWidget(const SizedBox());
-    await _rest(tester);
+    await restOf(tester);
     await tester.pumpWidget(page());
-    await _rest(tester);
+    await restOf(tester);
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: at);
@@ -208,14 +210,8 @@ final Map<String, _Opening> _ways = {
 // Goes to the select with Tab, and tells where its middle is.
 Future<Offset> _field(WidgetTester tester, ValueGetter<Widget> page) async {
   await tester.pumpWidget(page());
-  await _rest(tester);
+  await restOf(tester);
   await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-  await _rest(tester);
+  await restOf(tester);
   return FocusManager.instance.primaryFocus!.rect.center;
-}
-
-Future<void> _rest(WidgetTester tester) async {
-  await tester.pump();
-  await tester.pump(const Duration(seconds: 1));
-  await tester.pump(const Duration(seconds: 1));
 }

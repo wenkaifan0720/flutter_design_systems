@@ -6,7 +6,6 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show IterableProperty, listEquals;
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
@@ -55,9 +54,9 @@ class Fluent2ListKeys extends StatefulWidget {
 }
 
 class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
-  // The letters typed so far and when the last one came.
+  // The letters typed so far, until a pause.
   String _typed = '';
-  Duration? _typedAt;
+  Timer? _pause;
 
   static const _typingPause = Duration(seconds: 1);
 
@@ -90,6 +89,7 @@ class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
   @override
   void dispose() {
     _unlisten(widget.nodes);
+    _pause?.cancel();
     super.dispose();
   }
 
@@ -201,17 +201,12 @@ class _Fluent2ListKeysState extends State<Fluent2ListKeys> {
         char.codeUnitAt(0) == 0x7f) {
       return KeyEventResult.ignored;
     }
-    // The key's own time; a key made up in code carries none, and takes the
-    // frame's.
-    final now = event.timeStamp != Duration.zero
-        ? event.timeStamp
-        : SchedulerBinding.instance.currentSystemFrameTimeStamp;
-    final last = _typedAt;
-    final going = last != null && now - last < _typingPause;
+    final going = _typed.isNotEmpty;
     // A space starts nothing: it presses the option, unless it is spelling.
     if (char == ' ' && !going) return KeyEventResult.ignored;
-    _typed = (going ? _typed : '') + char.toLowerCase();
-    _typedAt = now;
+    _typed += char.toLowerCase();
+    _pause?.cancel();
+    _pause = Timer(_typingPause, () => _typed = '');
     var to = _spelled(at, fresh: !going);
     // Letters that spell nothing start over from this one.
     if (to == null && going) {
