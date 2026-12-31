@@ -46,7 +46,7 @@ Pushes a page.
 `GlassPageRoute<T>(…)`
 
 - `required WidgetBuilder builder`: Builds the page.
-- `Key? from`: The key of what on the page before it this one grows out of and goes back into, as iOS's zoom does: a `GlassButton`, a `GlassButtonGroup`, or a `GlassSource` round a card, a picture or a row.
+- `Key? from`: The key of what on the page before it this one grows out of and goes back into, as iOS's zoom does: a `GlassButton`, a `GlassButtonGroup`, a `GlassSource` round a card, a picture or a row, or a `GlassTabBar.accessory`.
 - `Color? pageColor`: The colour under this page, such as the grey of grouped lists; the app's, `GlassHost.pageColor`, when null.
 - `RouteSettings? settings`: The settings for this route.
 - `bool maintainState = true`: Whether the route should remain in memory when it is inactive.

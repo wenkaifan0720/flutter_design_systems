@@ -72,6 +72,8 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `required WidgetBuilder content`: What lies on it.
 - `required Widget child`: What is there before.
 
+`GlassSheet.internal(…)`: The same, as high as `content` wants to be, with what only this package's own parts set. Also takes `required double? sideWidth`. Without `from`, `shape`, `touch`, `margin`, `cardSize`, `barrierColor`, `heights`, `height`, `onHeightChanged`, `undimmedUpTo`, `dismissible`, `grabber`, `grouped`.
+
 ## `showGlassMenu`
 
 Opens a menu out of the widget that asks, as from a row's own key.
