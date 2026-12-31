@@ -28,12 +28,7 @@ import 'type_to_find.dart' show RawTypedLetters;
 /// row that is chosen. Up and Down choose the row above or below and bring it
 /// into view, also one that isn't built yet. On macOS and iOS Option with an
 /// arrow goes to the first or the last row, and Home and End scroll without
-/// choosing.
-///
-/// For a list on a phone whose rows are chosen to do something with several of
-/// them, set [editing] while they are: a tap then adds a row or takes it away,
-/// and a finger drawn along the handles ([RawListSelectionItemDetails.handle])
-/// does so with every row it comes to.
+/// choosing. To choose several with a finger, as on a phone, see [editing].
 ///
 /// ```dart
 /// RawListSelection<String>(
@@ -101,8 +96,8 @@ class RawListSelection<T extends Object> extends StatefulWidget {
   /// the arrow keys only move the focus. A finger or a mouse that is drawn along
   /// the rows' [RawListSelectionItemDetails.handle]s turns over all rows from
   /// the first to where it is; a row that it leaves again is as it was before.
-  /// Near the top and the foot of the list the list scrolls, as far as the bars
-  /// of the page leave it free ([RawScrollPadding]).
+  /// Near its top and its end the list scrolls, as far as the bars of the page
+  /// leave it free ([RawScrollPadding]).
   final bool editing;
 
   /// Called with true when two fingers tap a row or are drawn over some while
