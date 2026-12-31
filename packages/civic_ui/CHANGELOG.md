@@ -42,6 +42,8 @@
 - A screen reader says whether a `CivicMenu` or a `CivicPopover` is open, on the button that opens it.
 - A screen reader says whether the calendar of a `CivicDateRangePicker` or a `CivicDateTimePicker` is open, on the
   button that opens it.
+- The line of a selected `CivicListRow` outside a `CivicListGroup` no longer covers the first letter. The background now
+  goes 8 past the text at both sides, as the focus does, with the line at its start.
 
 ## 5.10.0
 

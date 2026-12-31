@@ -124,6 +124,14 @@ class CivicListRow extends StatelessWidget {
         : words;
     // The row's style at rest: its rule, its outline and its size.
     final rest = RawStyleOf([style, t.listRowStyle], const {});
+    // In a group only the row's own style shapes it: the group's corners clip
+    // it, concentric.
+    final outline = grouped
+        ? civicNestedOutline(t, style, const {})
+        : civicGivenOutlineOnly(t, rest);
+    // Its words stand at the edge of a row on its own, so what is behind them
+    // goes past it, as the focus does.
+    final outset = grouped || outline != null ? 0.0 : CivicSpacing.s8;
     Widget body(Set<WidgetState> states, double focus) {
       final so = RawStyleOf([style, t.listRowStyle], states);
       final titleInk = Color.lerp(
@@ -226,30 +234,30 @@ class CivicListRow extends StatelessWidget {
               effects: true,
               builder: (context, touch, _) => _clipped(
                 context,
-                // In a group, only the row's own style shapes it: the group's
-                // corners clip it, concentric.
-                grouped
-                    ? civicNestedOutline(t, style, const {})
-                    : civicGivenOutlineOnly(t, rest),
+                outline,
                 CustomPaint(
                   foregroundPainter: selected
                       ? _StartMark(
                           color: t.action,
                           direction: Directionality.of(context),
+                          outset: outset,
                         )
                       : null,
-                  child: ColoredBox(
-                    color: selected
-                        ? Color.lerp(
-                            t.secondaryFill,
-                            t.secondaryEdge,
-                            0.5 * touch.clamp(0.0, 1.0),
-                          )!
-                        : Color.lerp(
-                            t.surface.withValues(alpha: 0),
-                            Color.lerp(t.surface, civicRowWash(t), 0.6)!,
-                            touch.clamp(0.0, 1.0),
-                          )!,
+                  child: CustomPaint(
+                    painter: _RowFill(
+                      outset: outset,
+                      color: selected
+                          ? Color.lerp(
+                              t.secondaryFill,
+                              t.secondaryEdge,
+                              0.5 * touch.clamp(0.0, 1.0),
+                            )!
+                          : Color.lerp(
+                              t.surface.withValues(alpha: 0),
+                              Color.lerp(t.surface, civicRowWash(t), 0.6)!,
+                              touch.clamp(0.0, 1.0),
+                            )!,
+                    ),
                     child: CivicSpringValue(
                       value: states.contains(WidgetState.focused) ? 1 : 0,
                       role: CivicMotionRole.focus,
@@ -328,17 +336,45 @@ class CivicListRow extends StatelessWidget {
   }
 }
 
-/// The line beside the selected row.
+/// The background of a row, [outset] past it at both sides.
+class _RowFill extends CustomPainter {
+  _RowFill({required this.color, required this.outset});
+
+  final Color color;
+  final double outset;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (color.a == 0) return;
+    canvas.drawRect(
+      Rect.fromLTRB(-outset, 0, size.width + outset, size.height),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RowFill old) =>
+      old.color != color || old.outset != outset;
+}
+
+/// The line beside the selected row, [outset] before it.
 class _StartMark extends CustomPainter {
-  _StartMark({required this.color, required this.direction});
+  _StartMark({
+    required this.color,
+    required this.direction,
+    required this.outset,
+  });
 
   final Color color;
   final TextDirection direction;
+  final double outset;
 
   @override
   void paint(Canvas canvas, Size size) {
     const w = CivicMetrics.insetRule;
-    final x = direction == TextDirection.rtl ? size.width - w : 0.0;
+    final x = direction == TextDirection.rtl
+        ? size.width + outset - w
+        : -outset;
     canvas.drawRect(
       Rect.fromLTWH(x, 0, w, size.height),
       Paint()..color = color,
@@ -347,7 +383,7 @@ class _StartMark extends CustomPainter {
 
   @override
   bool shouldRepaint(_StartMark old) =>
-      old.color != color || old.direction != direction;
+      old.color != color || old.direction != direction || old.outset != outset;
 }
 
 /// A card with rows and lines between them.
