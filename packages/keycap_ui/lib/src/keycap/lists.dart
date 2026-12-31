@@ -343,6 +343,7 @@ class KeycapListTile extends StatelessWidget {
     this.maxTitleLines,
     this.maxSubtitleLines = 1,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -392,6 +393,9 @@ class KeycapListTile extends StatelessWidget {
 
   /// The name for a screen reader; null reads the texts of the row.
   final String? semanticLabel;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// The style; it overrides [KeycapThemeData.listTileStyle].
   ///
@@ -604,6 +608,7 @@ class KeycapListTile extends StatelessWidget {
     return RawButton(
       mouseCursor: keycapCursor([style, theme.listTileStyle]),
       onPressed: onTap,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: label,

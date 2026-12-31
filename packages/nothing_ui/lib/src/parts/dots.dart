@@ -3,7 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 /// Nine dots of which one after the other is dark, for something that is
 /// running. With reduced motion they stand still.
-class NothingDotsAtWork extends StatefulWidget {
+class NothingDotsAtWork extends StatelessWidget {
   /// Dots with the width [dot] and the space [gap].
   const NothingDotsAtWork({
     super.key,
@@ -22,43 +22,20 @@ class NothingDotsAtWork extends StatefulWidget {
   final Color color;
 
   @override
-  State<NothingDotsAtWork> createState() => _NothingDotsAtWorkState();
-}
-
-class _NothingDotsAtWorkState extends State<NothingDotsAtWork>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1100),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (rawReduceMotionOf(context)) {
-      _clock.stop();
-    } else if (!_clock.isAnimating) {
-      _clock.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.square(widget.dot * 3 + widget.gap * 2),
-      painter: _DotsPainter(
-        _clock,
-        widget.dot,
-        widget.gap,
-        widget.color,
-        still: rawReduceMotionOf(context),
-        fromRight: Directionality.maybeOf(context) == TextDirection.rtl,
+    child: RawLoopBuilder(
+      time: const Duration(milliseconds: 1100),
+      running: !rawReduceMotionOf(context),
+      builder: (context, clock, _) => CustomPaint(
+        size: Size.square(dot * 3 + gap * 2),
+        painter: _DotsPainter(
+          clock,
+          dot,
+          gap,
+          color,
+          still: rawReduceMotionOf(context),
+          fromRight: Directionality.maybeOf(context) == TextDirection.rtl,
+        ),
       ),
     ),
   );
@@ -72,9 +49,9 @@ class _DotsPainter extends CustomPainter {
     this.color, {
     required this.still,
     required this.fromRight,
-  }) : super(repaint: clock);
+  });
 
-  final Animation<double> clock;
+  final double clock;
   final double dot, gap;
   final Color color;
   final bool still, fromRight;
@@ -94,7 +71,7 @@ class _DotsPainter extends CustomPainter {
         final late = (row + column) * 0.09 / 1.1;
         final strength = still
             ? (row == column ? 1.0 : 0.3)
-            : _shine((clock.value - late) % 1);
+            : _shine((clock - late) % 1);
         final x = (fromRight ? 2 - column : column) * (dot + gap) + dot / 2;
         canvas.drawCircle(
           Offset(x, row * (dot + gap) + dot / 2),
@@ -107,6 +84,7 @@ class _DotsPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_DotsPainter old) =>
+      old.clock != clock ||
       old.color != color ||
       old.dot != dot ||
       old.gap != gap ||

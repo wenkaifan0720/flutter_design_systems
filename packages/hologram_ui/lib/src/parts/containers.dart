@@ -105,6 +105,7 @@ class HologramListRow extends StatelessWidget {
     this.selected = false,
     this.enabled = true,
     this.padding,
+    this.focusNode,
     this.style,
   });
 
@@ -132,6 +133,9 @@ class HologramListRow extends StatelessWidget {
   /// The space round the content; null uses 12 at the sides and 10 above and below. A `padding` in the style comes
   /// before it.
   final EdgeInsetsGeometry? padding;
+
+  /// The focus node; null creates one.
+  final FocusNode? focusNode;
 
   /// Its style, over [HologramThemeData.listRowStyle].
   ///
@@ -241,6 +245,7 @@ class HologramListRow extends StatelessWidget {
     return RawButton(
       mouseCursor: hologramCursor(layers),
       onPressed: enabled ? tap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       builder: (context, states, _) => face(states),

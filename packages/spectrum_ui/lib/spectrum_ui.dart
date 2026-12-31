@@ -92,7 +92,7 @@ export 'src/parts/picker.dart' show SpectrumPicker, SpectrumPickerItem;
 export 'src/parts/value_pickers.dart';
 export 'src/parts/pixel_loader.dart';
 export 'src/parts/popover.dart';
-export 'src/parts/progress.dart' hide SpectrumBar, SpectrumRunsInSight;
+export 'src/parts/progress.dart' hide SpectrumBar;
 export 'src/parts/prompt_field.dart';
 export 'src/parts/rating.dart';
 export 'src/parts/refresh_indicator.dart';

@@ -1,6 +1,7 @@
-// Letters typed in a menu, the slider's keys, and what a screen reader can do with a row.
+// Letters typed in a menu, the keys of a slider and of lists, and what a screen reader can do with a row.
 import 'package:flutter/widgets.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:ui_core_test/list_keys.dart';
 import 'package:ui_core_test/row_actions.dart';
 import 'package:ui_core_test/slider_keys.dart';
 import 'package:ui_core_test/typed_letters.dart';
@@ -38,6 +39,37 @@ void main() {
       ],
       semanticLabel: 'Volume',
       onChanged: onChanged,
+    ),
+  );
+
+  testListKeys(
+    app: app,
+    list: (items, selected, onSelected) => GlassColumnList<String>(
+      items: [
+        for (final box in items) GlassColumnItem(value: box, title: Text(box)),
+      ],
+      value: selected,
+      onChanged: onSelected,
+    ),
+  );
+
+  testListKeys(
+    app: app,
+    list: (items, selected, onSelected) => GlassSidebar<String>(
+      sections: [
+        GlassSidebarSection(
+          items: [
+            for (final box in items)
+              GlassSidebarItem(
+                value: box,
+                icon: const SizedBox.square(dimension: 16),
+                label: Text(box),
+              ),
+          ],
+        ),
+      ],
+      value: selected ?? '',
+      onChanged: onSelected,
     ),
   );
 

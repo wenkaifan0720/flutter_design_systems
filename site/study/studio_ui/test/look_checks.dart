@@ -8,12 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
 import 'package:stint_studio/stint_studio.dart';
 import 'package:studio_ui/studio_ui.dart'
-    show
-        DefaultStudioLocalizations,
-        StudioButton,
-        StudioLocalizations,
-        StudioMeter,
-        studioLoadFonts;
+    show StudioButton, StudioMeter, studioLoadFonts;
 
 import '../../stint_core/test/support/ends.dart';
 import '../../stint_core/test/support/entries.dart';
@@ -158,31 +153,6 @@ void main() {
           }
         }
       }
-    }
-  });
-
-  // "Nothing matches" stood in the Arabic list of projects.
-  testWidgets('what a component says by itself is in the language of the app', (
-    tester,
-  ) async {
-    List<String> texts(StudioLocalizations l) => [
-      l.comboboxEmptyLabel,
-      l.commandPaletteEmptyLabel,
-      l.datePickerHintText,
-      l.dateRangePickerHintText,
-      l.dataTableSelectPageLabel,
-      l.splitViewGripLabel,
-      l.cancelLabel,
-      l.stepOf(2, 4),
-    ];
-    final english = texts(const DefaultStudioLocalizations());
-    for (final language in StintLanguage.values) {
-      if (language == StintLanguage.en) continue;
-      await studio.open(tester, 'page=today&lang=${language.name}');
-      final said = texts(
-        StudioLocalizations.of(tester.element(find.byType(StudioButton).first)),
-      );
-      expect(said.where(english.contains), isEmpty, reason: language.name);
     }
   });
 

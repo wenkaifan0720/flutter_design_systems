@@ -12,6 +12,10 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `HyperSlider` or `HyperRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `HyperNavigationBar` and a `HyperNavigationRail` once, at the selected destination, the arrow keys, Home
+  and End move between the destinations, and a screen reader hears tabs with their position, as in a `HyperScaffold`. It
+  needs ui_core 3.24.0.
+- The same goes for the small bar that a `HyperScaffold` shows at the top of a wide window without its list.
 
 ### Fixed
 
@@ -28,6 +32,8 @@
 - A `HyperTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the mouse is
   on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a `richMessage`
   still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 1.1.0
 

@@ -87,6 +87,16 @@ class _PageTurnState extends State<PageTurn> {
   // Each page keeps what it holds as it goes under another and comes back.
   final _keys = <Object, GlobalKey<_KeptState>>{};
 
+  // Whether a page has stood here. The first one leaves the keyboard where it
+  // is: Tab begins with the app's bars.
+  bool _stood = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _stood = true);
+  }
+
   Object _name(Widget page) => (page.runtimeType, page.key);
 
   Widget _kept(Widget page) =>
@@ -150,6 +160,7 @@ class _PageTurnState extends State<PageTurn> {
       _over = _under = null;
       _goesBack = false;
     });
+    _keys[_name(_page)]?.currentState?._focus.currentState?._takeAfterFrame();
     return true;
   }
 
@@ -174,6 +185,7 @@ class _Kept extends StatefulWidget {
 
 class _KeptState extends State<_Kept> {
   Place? _place;
+  final _focus = GlobalKey<PageFocusState>();
 
   @override
   Widget build(BuildContext context) {
@@ -185,9 +197,12 @@ class _KeptState extends State<_Kept> {
     return PlaceOfPage(
       _place,
       storage: PageStorage.maybeOf(context),
-      child: NotificationListener<ScrollUpdateNotification>(
-        onNotification: _keep,
-        child: widget.page,
+      child: PageFocus(
+        key: _focus,
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: _keep,
+          child: widget.page,
+        ),
       ),
     );
   }
@@ -205,6 +220,68 @@ class _KeptState extends State<_Kept> {
     }
     return false;
   }
+}
+
+/// A page as the keyboard has it: what takes the place of another page takes the
+/// focus, too.
+///
+/// The control that led there may be gone with its page. Flutter gives the focus
+/// to what had it before that one then, as often as not a button beside the page:
+/// Space would press it, unseen. With the focus on the page, and on nothing in it,
+/// Tab goes to its first control. A page that comes back gives it to the control
+/// that had it there.
+class PageFocus extends StatefulWidget {
+  /// Round the page [child].
+  const PageFocus({super.key, required this.child});
+
+  /// The page.
+  final Widget child;
+
+  @override
+  State<PageFocus> createState() => PageFocusState();
+}
+
+/// The state of a [PageFocus].
+class PageFocusState extends State<PageFocus> {
+  // Tab and the arrows go on beside it, as if it were none.
+  final _scope = FocusScopeNode(
+    debugLabel: 'PageFocus',
+    traversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+    directionalTraversalEdgeBehavior: TraversalEdgeBehavior.parentScope,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (PageTurn._of(context)?._stood ?? false) _takeAfterFrame();
+  }
+
+  @override
+  void dispose() {
+    _scope.dispose();
+    super.dispose();
+  }
+
+  void _takeAfterFrame() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (!mounted) return;
+    // Under a dialog the page has it once that closes.
+    _isCovered
+        ? _scope.enclosingScope?.setFirstFocus(_scope)
+        : _scope.requestFocus();
+  });
+
+  bool get _isCovered {
+    ModalRoute<Object?>? route = ModalRoute.of(context);
+    while (route != null && route.isCurrent) {
+      final round = route.navigator?.context;
+      route = round == null ? null : ModalRoute.of(round);
+    }
+    return route != null;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FocusScope(node: _scope, child: widget.child);
 }
 
 /// The place the page round it belongs to. On its way out a page is still of its

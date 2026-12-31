@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
@@ -26,7 +25,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Opens Stint with Terminal's bundled monospace faces.
 Future<Widget> openStintTerminal(StintLaunch launch) async {
@@ -97,7 +95,6 @@ class _AppState extends State<StintTerminal> {
         debugShowCheckedModeBanner: false,
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_StintControls()],
         home: _Workspace(key: workspace, model: model),
         builder: (context, child) => StintTapTargets(
           settings: prefs,

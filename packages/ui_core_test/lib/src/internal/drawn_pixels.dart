@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 
 /// The pixels of a repaint boundary, drawn at [ratio] times its size.
 ///
@@ -41,17 +42,33 @@ class DrawnPixels {
     return shown;
   }
 
+  // What was read of a boundary since the last frame, by its ratio.
+  static final _read = Expando<Map<double, DrawnPixels>>();
+
   /// Reads [boundary] at [ratio] as [of] does, inside [runAsync] if it is
   /// given. Throws a [StateError] if the boundary has changed since the last
   /// frame.
+  ///
+  /// Until the next frame it returns the same pixels again: the checks of a
+  /// page all read the same one, and drawing a large page takes seconds.
   static Future<DrawnPixels> read(
     RenderRepaintBoundary boundary,
     double ratio,
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
   ) async {
     _refuseUnpainted(boundary);
+    if (_read[boundary]?[ratio] case final pixels?) return pixels;
     Future<DrawnPixels> draw() => of(boundary, ratio);
-    return _drawn(runAsync == null ? await draw() : await runAsync(draw));
+    final pixels = _drawn(
+      runAsync == null ? await draw() : await runAsync(draw),
+    );
+    final read = _read[boundary] ??= {};
+    if (read.isEmpty) {
+      SchedulerBinding.instance.addPostFrameCallback(
+        (_) => _read[boundary] = null,
+      );
+    }
+    return read[ratio] = pixels;
   }
 
   /// Reads only [rect] of [boundary], as [read] does, and returns where the

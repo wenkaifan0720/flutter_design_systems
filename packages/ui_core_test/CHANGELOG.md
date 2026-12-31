@@ -47,16 +47,24 @@
 - `table_rows.dart` with `testTableRows` checks that a click with Shift, Control or Command chooses rows in a data table,
   and that Page Up, Page Down, Home and End move the focus in a long one, with the focused row in view. It needs ui_core
   3.24.0.
-- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
-  the work is, and that in a browser it is a progress bar there too. It needs ui_core 3.24.0.
-- `testFieldOpensAgain` in the same library checks that a press on a combobox or a tag input opens its list again after
-  Escape.
 - `reading_order.dart` with `testBarReadFirst` checks that a screen reader reads the title and the buttons of an app bar
   before the page, on a phone, a tablet and a computer.
-- `text_leading.dart` with `testLeading` checks that every text style with a height has `TextLeadingDistribution.even`, an
-  app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
-  shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of your
-  own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
+- `progress_bar.dart` with `testProgressBars` checks that a screen reader hears the name of a progress bar and how far
+  the work is, and that in a browser it is a progress bar there too. A button or a row with a bar in it must stay a
+  button. It needs ui_core 3.24.0.
+- `navigation_keys.dart` with `testNavigationKeys` checks that Tab reaches a navigation bar, a rail or a sidebar once, that
+  the arrow keys move between its destinations, that Enter opens one, and that a screen reader hears tabs. It needs ui_core
+  3.24.0.
+- `list_keys.dart` with `testListKeys` checks that a list or a sidebar with a selection takes a click, the arrow keys and
+  a typed letter as the lists of a desktop do. `RawListSelection` of ui_core 3.24.0 passes it. Set `arrowsSelect` to false
+  for a list in which these keys only move.
+- `loops_rest.dart` with `testLoopsRest` checks that a spinner, a progress bar without a value and a skeleton ask for no
+  frames while they are scrolled away, in a tab that doesn't show or on a page under another, and that they are where
+  they would be when they come back.
+- `text_leading.dart` with `testLeading` checks that every text style with a height has `TextLeadingDistribution.even`,
+  an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
+  shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
+  your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
 
 ### Changed
 

@@ -7,6 +7,7 @@
 - A finger or a mouse can push the thumb of a `CyberdeckSwitch` to the other side, also in a `CyberdeckSwitchListTile`.
   Letting go past the middle turns it, and so does a quick push. A tap turns it as before.
 - `CyberdeckSwitchIndicator` has `onChanged`, so that a finger or a mouse can push the switch in a row of your own.
+- `CyberdeckListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 
@@ -41,6 +42,8 @@
 - A `CyberdeckTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the
   mouse is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
   `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
+- A spinner and a skeleton rest while they are out of sight, which saves battery: scrolled away, in a tab that doesn't
+  show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.12.0
 

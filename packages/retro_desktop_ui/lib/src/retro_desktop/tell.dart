@@ -215,7 +215,7 @@ class RetroDesktopBadge extends StatelessWidget {
 /// ```dart
 /// RetroDesktopCircularProgressIndicator(value: .6, semanticLabel: 'Upload')
 /// ```
-class RetroDesktopCircularProgressIndicator extends StatefulWidget {
+class RetroDesktopCircularProgressIndicator extends StatelessWidget {
   /// A loading mark; without a [value] it moves without an end.
   const RetroDesktopCircularProgressIndicator({
     super.key,
@@ -239,88 +239,32 @@ class RetroDesktopCircularProgressIndicator extends StatefulWidget {
   /// Its width and height.
   final double size;
   @override
-  State<RetroDesktopCircularProgressIndicator> createState() =>
-      _ProgressState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(
-        DiagnosticsProperty<RetroDesktopStyle>(
-          'style',
-          style,
-          defaultValue: null,
-        ),
-      )
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 32));
-  }
-}
-
-class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animation = AnimationController(vsync: this);
-  void _configure() {
-    final duration = RetroDesktopMotion.of(context).travel;
-    if (widget.value == null && duration > Duration.zero) {
-      if (!_animation.isAnimating || _animation.duration != duration) {
-        _animation.duration = duration;
-        _animation.repeat();
-      }
-    } else {
-      _animation.stop();
-      _animation.value = 0;
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _configure();
-  }
-
-  @override
-  void didUpdateWidget(RetroDesktopCircularProgressIndicator old) {
-    super.didUpdateWidget(old);
-    _configure();
-  }
-
-  @override
-  void dispose() {
-    _animation.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final moves =
+        value == null && RetroDesktopMotion.of(context).travel > Duration.zero;
     final t = RetroDesktopTheme.of(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
-        RetroDesktopStyle.first([widget.style, t.progressTheme], get, const {});
+        RetroDesktopStyle.first([style, t.progressTheme], get, const {});
     final dimension = math.max(
-      widget.size,
+      size,
       slot((s) => s.minimumSize)?.longestSide ?? 0,
     );
     return RawProgressSemantics(
       semanticLabel:
-          widget.semanticLabel ??
-          RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value,
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: value,
       child: RepaintBoundary(
         child: retroDesktopOwnSize(
           width: dimension,
           height: dimension,
-          child: AnimatedBuilder(
-            animation: _animation,
-            builder: (context, _) {
+          child: RawLoopBuilder(
+            time: RetroDesktopMotion.of(context).travel,
+            running: moves,
+            steps: t.busy == RetroDesktopBusyMark.hourglass ? null : 12,
+            builder: (context, at, _) {
               // Without a total the watch's hand ticks round in twelve steps
               // and the hourglass runs its sand through and turns again.
-              final turn =
-                  widget.value ??
-                  (t.busy == RetroDesktopBusyMark.hourglass
-                      ? _animation.value
-                      : (_animation.value * 12).floor() / 12);
+              final turn = value ?? (moves ? at : 0);
               return RetroDesktopPixelPaint(
                 painter: RetroDesktopArtPainter(
                   retroDesktopBusyRows(
@@ -345,6 +289,22 @@ class _ProgressState extends State<RetroDesktopCircularProgressIndicator>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        DiagnosticsProperty<RetroDesktopStyle>(
+          'style',
+          style,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DoubleProperty('size', size, defaultValue: 32));
   }
 }
 

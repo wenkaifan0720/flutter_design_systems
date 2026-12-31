@@ -51,7 +51,7 @@ enum Fluent2SpinnerSize {
 /// ```dart
 /// Fluent2Spinner(label: Text('Loading files'))
 /// ```
-class Fluent2Spinner extends StatefulWidget {
+class Fluent2Spinner extends StatelessWidget {
   /// A spinner that turns, or a ring filled to [value].
   const Fluent2Spinner({
     this.size = Fluent2SpinnerSize.medium,
@@ -87,68 +87,21 @@ class Fluent2Spinner extends StatefulWidget {
   final Fluent2Style? style;
 
   @override
-  State<Fluent2Spinner> createState() => _Fluent2SpinnerState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
-    );
-    properties
-      ..add(
-        EnumProperty<Fluent2SpinnerSize>(
-          'size',
-          size,
-          defaultValue: Fluent2SpinnerSize.medium,
-        ),
-      )
-      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
-      ..add(FlagProperty('below', value: below, ifFalse: 'below: false'))
-      ..add(FlagProperty('inverted', value: inverted, ifTrue: 'inverted'))
-      ..add(DoubleProperty('value', value, defaultValue: null));
-  }
-}
-
-class _Fluent2SpinnerState extends State<Fluent2Spinner>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build alone.
-  void _drive() {
-    if (widget.value != null || !Fluent2Motion.on(context)) {
-      if (_turn.isAnimating) _turn.stop();
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => Fluent2Styled(
-    layers: [widget.style, context.fluent2Theme.components.spinner],
+    layers: [style, context.fluent2Theme.components.spinner],
     child: _buildPart(context),
   );
 
   Widget _buildPart(BuildContext context) {
-    _drive();
     final t = context.fluent2Theme;
-    final track = widget.inverted
+    final track = inverted
         ? t.colors.neutralStrokeAlpha2
         : t.colors.brandStroke2Contrast;
-    final arc = widget.inverted
+    final arc = inverted
         ? t.colors.neutralStrokeOnBrand2
         : t.colors.brandStroke1;
-    final s = widget.size;
-    final value = widget.value?.clamp(0.0, 1.0);
+    final s = size;
+    final value = this.value?.clamp(0.0, 1.0);
     final ring = SizedBox.square(
       dimension: s.side,
       child: value != null
@@ -169,11 +122,12 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
                 ),
               ),
             )
-          : AnimatedBuilder(
-              animation: _turn,
-              builder: (context, _) => CustomPaint(
+          : RawLoopBuilder(
+              time: const Duration(milliseconds: 1500),
+              running: value == null && Fluent2Motion.on(context),
+              builder: (context, turn, _) => CustomPaint(
                 painter: Fluent2RingPainter(
-                  phase: Fluent2Motion.on(context) ? _turn.value : 0.25,
+                  phase: Fluent2Motion.on(context) ? turn : 0.25,
                   track: track,
                   arc: arc,
                   stroke: s.stroke,
@@ -181,14 +135,14 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
               ),
             ),
     );
-    final label = widget.label;
+    final label = this.label;
     final words = label == null
         ? null
         : fluent2Text(
             label,
             textAlign: TextAlign.center,
             style: t.body1.c(
-              widget.inverted
+              inverted
                   ? t.colors.neutralForegroundStaticInverted
                   : t.textPrimary,
             ),
@@ -206,7 +160,7 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
       excludeSemantics: true,
       child: words == null
           ? ring
-          : widget.below
+          : below
           ? Column(
               mainAxisSize: MainAxisSize.min,
               spacing: t.spacing.s,
@@ -221,5 +175,25 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
               ],
             ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<Fluent2Style>('style', style, defaultValue: null),
+    );
+    properties
+      ..add(
+        EnumProperty<Fluent2SpinnerSize>(
+          'size',
+          size,
+          defaultValue: Fluent2SpinnerSize.medium,
+        ),
+      )
+      ..add(fluent2WidgetProperty('label', label, defaultValue: null))
+      ..add(FlagProperty('below', value: below, ifFalse: 'below: false'))
+      ..add(FlagProperty('inverted', value: inverted, ifTrue: 'inverted'))
+      ..add(DoubleProperty('value', value, defaultValue: null));
   }
 }

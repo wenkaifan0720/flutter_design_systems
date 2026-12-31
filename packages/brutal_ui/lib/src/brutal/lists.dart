@@ -280,6 +280,7 @@ class BrutalListTile extends StatelessWidget {
     this.isDestructiveAction = false,
     this.enabled = true,
     this.semanticLabel,
+    this.focusNode,
     this.style,
   });
 
@@ -321,6 +322,9 @@ class BrutalListTile extends StatelessWidget {
 
   /// The name for a screen reader; null uses the texts.
   final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
 
   /// Its style, over [BrutalThemeData.listTileStyle].
   ///
@@ -548,6 +552,7 @@ class BrutalListTile extends StatelessWidget {
         RawButton(
           mouseCursor: brutalCursor([style, theme.listTileStyle]),
           onPressed: enabled ? onTap : null,
+          focusNode: focusNode,
           selected: selected,
           semanticSelected: selected ? true : null,
           semanticLabel: semanticLabel,

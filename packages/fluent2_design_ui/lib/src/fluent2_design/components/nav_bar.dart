@@ -3,7 +3,12 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawBoxDecoration, RawToasterKeepClear;
+    show
+        RawBoxDecoration,
+        RawNavigationGroup,
+        RawNavigationItem,
+        RawNavigationMode,
+        RawToasterKeepClear;
 
 import '../parts/corners.dart' show fluent2RoundEnd;
 import '../parts/relief.dart';
@@ -144,19 +149,27 @@ class Fluent2NavigationBar extends StatelessWidget {
                 return SizedBox(
                   height:
                       Fluent2ChromeMetrics.tabBarHeight + math.max(0, grown),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (i, item) in items.indexed)
-                        Expanded(
-                          child: _Tab(
-                            item: item,
-                            selected: i == selectedIndex,
-                            scale: scale,
-                            onTap: () => onDestinationSelected(i),
+                  child: RawNavigationGroup(
+                    mode: RawNavigationMode.bar,
+                    selectedIndex: selectedIndex,
+                    count: items.length,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, item) in items.indexed)
+                          Expanded(
+                            child: RawNavigationItem(
+                              index: i,
+                              child: _Tab(
+                                item: item,
+                                selected: i == selectedIndex,
+                                scale: scale,
+                                onTap: () => onDestinationSelected(i),
+                              ),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 );
               },

@@ -44,7 +44,7 @@ enum Fluent2SkeletonShape {
 /// ```dart
 /// Fluent2Skeleton(child: Row(children: [Fluent2SkeletonItem(shape: Fluent2SkeletonShape.circle, size: 32), SizedBox(width: 12), Expanded(child: Fluent2SkeletonItem())]))
 /// ```
-class Fluent2Skeleton extends StatefulWidget {
+class Fluent2Skeleton extends StatelessWidget {
   /// A skeleton with the shapes in [child].
   const Fluent2Skeleton({
     required this.child,
@@ -72,7 +72,29 @@ class Fluent2Skeleton extends StatefulWidget {
   final Fluent2Style? style;
 
   @override
-  State<Fluent2Skeleton> createState() => _Fluent2SkeletonState();
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.skeleton],
+    child: _buildPart(context),
+  );
+
+  Widget _buildPart(BuildContext context) => Semantics(
+    label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+    role: SemanticsRole.loadingSpinner,
+    excludeSemantics: true,
+    child: RawLoopBuilder(
+      time: animation == Fluent2SkeletonAnimation.wave
+          ? const Duration(seconds: 3)
+          : const Duration(seconds: 1),
+      running: Fluent2Motion.on(context),
+      builder: (context, beat, child) => _SkeletonScope(
+        beat: Fluent2Motion.on(context) ? beat : null,
+        appearance: appearance,
+        animation: animation,
+        child: child!,
+      ),
+      child: child,
+    ),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -99,78 +121,24 @@ class Fluent2Skeleton extends StatefulWidget {
   }
 }
 
-class _Fluent2SkeletonState extends State<Fluent2Skeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _beat = AnimationController(vsync: this);
-
-  // Run from build: iOS's Reduce Motion arrives as a build alone. A beat
-  // already running at its animation's pace runs on undisturbed.
-  void _sync() {
-    final pace = widget.animation == Fluent2SkeletonAnimation.wave
-        ? const Duration(seconds: 3)
-        : const Duration(seconds: 1);
-    if (!Fluent2Motion.on(context)) {
-      if (_beat.isAnimating) _beat.stop();
-    } else if (!_beat.isAnimating || _beat.duration != pace) {
-      _beat
-        ..duration = pace
-        ..repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _beat.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Fluent2Styled(
-    layers: [widget.style, context.fluent2Theme.components.skeleton],
-    child: _buildPart(context),
-  );
-
-  Widget _buildPart(BuildContext context) {
-    _sync();
-    return _drawn(context);
-  }
-
-  Widget _drawn(BuildContext context) => Semantics(
-    label:
-        widget.semanticLabel ??
-        RawWidgetsLocalizations.of(context).loadingLabel,
-    role: SemanticsRole.loadingSpinner,
-    excludeSemantics: true,
-    child: _SkeletonScope(
-      beat: _beat,
-      appearance: widget.appearance,
-      animation: widget.animation,
-      moving: Fluent2Motion.on(context),
-      child: widget.child,
-    ),
-  );
-}
-
 class _SkeletonScope extends InheritedWidget {
   const _SkeletonScope({
     required this.beat,
     required this.appearance,
     required this.animation,
-    required this.moving,
     required super.child,
   });
 
-  final Animation<double> beat;
+  // How far the round has gone; null while nothing moves.
+  final double? beat;
   final Fluent2SkeletonAppearance appearance;
   final Fluent2SkeletonAnimation animation;
-  final bool moving;
 
   @override
   bool updateShouldNotify(_SkeletonScope old) =>
       beat != old.beat ||
       appearance != old.appearance ||
-      animation != old.animation ||
-      moving != old.moving;
+      animation != old.animation;
 }
 
 /// A shape in a [Fluent2Skeleton].
@@ -236,7 +204,6 @@ class Fluent2SkeletonItem extends StatelessWidget {
         child: CustomPaint(
           painter: _ItemPainter(
             beat: scope?.beat,
-            moving: scope?.moving ?? false,
             pulse: pulse,
             base: base,
             from: band.$1,
@@ -270,16 +237,14 @@ class Fluent2SkeletonItem extends StatelessWidget {
 class _ItemPainter extends CustomPainter {
   _ItemPainter({
     required this.beat,
-    required this.moving,
     required this.pulse,
     required this.base,
     required this.from,
     required this.to,
     required this.radius,
-  }) : super(repaint: moving ? beat : null);
+  });
 
-  final Animation<double>? beat;
-  final bool moving;
+  final double? beat;
   final bool pulse;
   final Color base;
   final Color from;
@@ -290,10 +255,10 @@ class _ItemPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final shape = RRect.fromRectAndRadius(rect, Radius.circular(radius));
-    final phase = moving ? (beat?.value ?? 0) : 0.0;
+    final beat = this.beat;
     if (pulse) {
       // 1 to 0.4 and back, as Fluent's keyframes run.
-      final o = moving ? 1 - 0.6 * (1 - (2 * phase - 1).abs()) : 1.0;
+      final o = beat == null ? 1.0 : 1 - 0.6 * (1 - (2 * beat - 1).abs());
       canvas.drawRRect(
         shape,
         Paint()..color = base.withValues(alpha: base.a * o),
@@ -301,10 +266,10 @@ class _ItemPainter extends CustomPainter {
       return;
     }
     canvas.drawRRect(shape, Paint()..color = base);
-    if (!moving) return;
+    if (beat == null) return;
     // The band sweeps from one width before the shape to one past it,
     // easing in and out.
-    final eased = Curves.easeInOut.transform(phase);
+    final eased = Curves.easeInOut.transform(beat);
     final x = -size.width + eased * size.width * 2;
     final band = Rect.fromLTWH(x, 0, size.width, size.height);
     canvas.save();
@@ -322,7 +287,6 @@ class _ItemPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_ItemPainter old) =>
-      old.moving != moving ||
       old.pulse != pulse ||
       old.base != base ||
       old.from != from ||

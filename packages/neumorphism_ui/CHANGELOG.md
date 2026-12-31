@@ -18,6 +18,9 @@
   starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `NeumorphicSlider` or `NeumorphicRangeSlider` puts it back where the drag began. It needs
   ui_core 3.24.0.
+- Tab reaches a `NeumorphicNavigationDrawer`, a `NeumorphicNavigationRail` and a `NeumorphicNavigationBar` once, at the
+  selected destination, the arrow keys, Home and End move between the destinations, and a screen reader hears tabs with
+  their position, as in a `NeumorphicAppShell`. It needs ui_core 3.24.0.
 
 ### Deprecated
 
@@ -40,9 +43,13 @@
   that were scrolled away.
 - The fifth and the sixth slice of a `NeumorphicPieChart` are filled a little inside their outline. Before, the last
   three looked nearly the same.
+- A button or a row with a `NeumorphicLinearProgressIndicator` or a `NeumorphicCircularProgressIndicator` in it is a
+  button for a screen reader. It was a progress bar.
 - A `NeumorphicTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the
   mouse is on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core
   3.24.0.
+- A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
+  scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.11.0
 

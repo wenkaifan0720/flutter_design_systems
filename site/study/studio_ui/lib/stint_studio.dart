@@ -100,7 +100,6 @@ class _StintStudioState extends State<StintStudio> {
         debugShowCheckedModeBanner: false,
         locale: settings.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_StudioWordsDelegate()],
         home: _Workspace(key: workspace, model: model),
         builder: (ctx, child) => StintTapTargets(
           settings: settings,
@@ -149,54 +148,6 @@ class _Workspace extends StatefulWidget {
 
   @override
   State<_Workspace> createState() => _WorkspaceState();
-}
-
-class _StudioWordsDelegate extends LocalizationsDelegate<StudioLocalizations> {
-  const _StudioWordsDelegate();
-  @override
-  bool isSupported(Locale locale) =>
-      StintLanguage.locales.any((l) => l.languageCode == locale.languageCode);
-  @override
-  Future<StudioLocalizations> load(Locale locale) async =>
-      locale.languageCode == 'en'
-      ? const DefaultStudioLocalizations()
-      : _StintStudioWords(
-          StintWords(StintLanguage.forCode(locale.languageCode)),
-          RawWidgetsLocalizations.forLocale(locale),
-        );
-  @override
-  bool shouldReload(_StudioWordsDelegate old) => false;
-}
-
-class _StintStudioWords extends DefaultStudioLocalizations {
-  const _StintStudioWords(this.words, this.shared);
-  final StintWords words;
-  final RawWidgetsLocalizations shared;
-  // A project's stage as "Step 2 of 4", in the reader's language.
-  @override
-  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
-  @override
-  String rowCount(int n) => words.totalTasks(n);
-  @override
-  String get paginationLabel => words.pages;
-  @override
-  String get previousSlideLabel => words.previousFile;
-  @override
-  String get nextSlideLabel => words.nextFile;
-  @override
-  String get comboboxEmptyLabel => shared.noResultsLabel;
-  @override
-  String get commandPaletteEmptyLabel => shared.noResultsLabel;
-  @override
-  String get datePickerHintText => shared.datePickerHelpText;
-  @override
-  String get dateRangePickerHintText => shared.dateRangePickerHelpText;
-  @override
-  String get dataTableSelectPageLabel => shared.selectAllButtonLabel;
-  @override
-  String get splitViewGripLabel => shared.splitViewHandleLabel;
-  @override
-  String get cancelLabel => shared.cancelButtonLabel;
 }
 
 final _palettes = [

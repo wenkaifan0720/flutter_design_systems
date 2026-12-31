@@ -76,53 +76,50 @@ class CivicProgressBar extends StatelessWidget {
       so,
       Semantics(
         container: true,
-        role: v == null
-            ? SemanticsRole.loadingSpinner
-            : SemanticsRole.progressBar,
-        label: heard,
-        value: v == null ? null : '${(v * 100).round()}',
-        minValue: v == null ? null : '0',
-        maxValue: v == null ? null : '100',
-        excludeSemantics: true,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            civicText(
-              label,
-              text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
-            ),
-            const SizedBox(height: CivicSpacing.s8),
-            SizedBox(
-              height: high,
-              child: v == null
-                  ? _Sliding(
-                      track: track,
-                      bar: bar,
-                      rule: rule,
-                      outline: outline,
-                    )
-                  : CivicSpringValue(
-                      value: v,
-                      role: CivicMotionRole.state,
-                      builder: (context, at, _) => CustomPaint(
-                        painter: _Bar(
-                          from: 0,
-                          to: at.clamp(0.0, 1.0),
-                          track: track,
-                          bar: bar,
-                          rule: rule,
-                          outline: outline,
-                          rtl: Directionality.of(context) == TextDirection.rtl,
+        child: RawProgress(
+          value: v,
+          semanticLabel: heard,
+          builder: (context, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              civicText(
+                label,
+                text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+              ),
+              const SizedBox(height: CivicSpacing.s8),
+              SizedBox(
+                height: high,
+                child: v == null
+                    ? _Sliding(
+                        track: track,
+                        bar: bar,
+                        rule: rule,
+                        outline: outline,
+                      )
+                    : CivicSpringValue(
+                        value: v,
+                        role: CivicMotionRole.state,
+                        builder: (context, at, _) => CustomPaint(
+                          painter: _Bar(
+                            from: 0,
+                            to: at.clamp(0.0, 1.0),
+                            track: track,
+                            bar: bar,
+                            rule: rule,
+                            outline: outline,
+                            rtl:
+                                Directionality.of(context) == TextDirection.rtl,
+                          ),
                         ),
                       ),
-                    ),
-            ),
-            if (under != null) ...[
-              const SizedBox(height: CivicSpacing.s8),
-              Text(under, style: text.body.copyWith(color: t.textSecondary)),
+              ),
+              if (under != null) ...[
+                const SizedBox(height: CivicSpacing.s8),
+                Text(under, style: text.body.copyWith(color: t.textSecondary)),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -142,7 +139,7 @@ class CivicProgressBar extends StatelessWidget {
 }
 
 /// The moving bar while it isn't known how far the task is.
-class _Sliding extends StatefulWidget {
+class _Sliding extends StatelessWidget {
   const _Sliding({
     required this.track,
     required this.bar,
@@ -156,56 +153,32 @@ class _Sliding extends StatefulWidget {
   final OutlinedBorder outline;
 
   @override
-  State<_Sliding> createState() => _SlidingState();
-}
-
-class _SlidingState extends State<_Sliding>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _run = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionPolicy.of(context).reduceMotion) {
-      _run
-        ..stop()
-        ..value = 0.5;
-    } else if (!_run.isAnimating) {
-      _run.repeat();
-    }
+  Widget build(BuildContext context) {
+    final still = RawMotionPolicy.of(context).reduceMotion;
+    return RepaintBoundary(
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 1600),
+        running: !still,
+        builder: (context, run, _) {
+          // A third of the track, coming in at one end and going out at the
+          // other; in the middle when it stands still.
+          final at =
+              Curves.easeInOut.transform(still ? 0.5 : run) * (4 / 3) - 1 / 3;
+          return CustomPaint(
+            painter: _Bar(
+              from: at,
+              to: at + 1 / 3,
+              track: track,
+              bar: bar,
+              rule: rule,
+              outline: outline,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+            ),
+          );
+        },
+      ),
+    );
   }
-
-  @override
-  void dispose() {
-    _run.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        // A third of the track, coming in at one end and going out at the
-        // other; in the middle when it stands still.
-        final at = Curves.easeInOut.transform(_run.value) * (4 / 3) - 1 / 3;
-        return CustomPaint(
-          painter: _Bar(
-            from: at,
-            to: at + 1 / 3,
-            track: widget.track,
-            bar: widget.bar,
-            rule: widget.rule,
-            outline: widget.outline,
-            rtl: Directionality.of(context) == TextDirection.rtl,
-          ),
-        );
-      },
-    ),
-  );
 }
 
 class _Bar extends CustomPainter {

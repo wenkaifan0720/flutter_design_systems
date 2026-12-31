@@ -9,7 +9,6 @@ import 'component_themes.dart';
 import 'parts/style_guard.dart';
 
 import 'dart:math' as math;
-import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/widgets.dart';
@@ -88,8 +87,12 @@ class ComicNavigationDrawer extends StatelessWidget {
     final most = math.max(0.0, MediaQuery.widthOf(context) - 56);
     return comicSized(
       look,
-      Semantics(
-        label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
+      RawNavigationGroup(
+        mode: RawNavigationMode.sidebar,
+        selectedIndex: selectedIndex,
+        count: destinations.length,
+        semanticLabel:
+            semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
         child: LimitedBox(
           maxWidth: math.min(width, most),
           child: ConstrainedBox(
@@ -124,43 +127,34 @@ class ComicNavigationDrawer extends StatelessWidget {
                         header!,
                         const SizedBox(height: ComicSpace.gap),
                       ],
-                      // The destinations are a list: a screen reader counts them, and they read as a list's rows.
-                      Semantics(
-                        container: true,
-                        role: SemanticsRole.list,
-                        explicitChildNodes: true,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
-                            // never reaches the next row.
-                            for (var i = 0; i < destinations.length; i++) ...[
-                              if (i > 0)
-                                SizedBox(height: t.focus.gap + t.focus.width),
-                              Semantics(
-                                container: true,
-                                role: SemanticsRole.listItem,
-                                child: ComicPressable(
-                                  look: look,
-                                  key: destinations[i].key,
-                                  semanticLabel: destinations[i].label,
-                                  selected: i == selectedIndex,
-                                  onPressed: onDestinationSelected == null
-                                      ? destinations[i].onPressed
-                                      : () => onDestinationSelected!(i),
-                                  outline: WidgetStatePropertyAll(
-                                    t.shapes.small,
-                                  ),
-                                  child: comicDrawerItem(
-                                    context,
-                                    destinations[i],
-                                    on: i == selectedIndex,
-                                  ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
+                          // never reaches the next row.
+                          for (var i = 0; i < destinations.length; i++) ...[
+                            if (i > 0)
+                              SizedBox(height: t.focus.gap + t.focus.width),
+                            RawNavigationItem(
+                              index: i,
+                              child: ComicPressable(
+                                look: look,
+                                key: destinations[i].key,
+                                semanticLabel: destinations[i].label,
+                                selected: i == selectedIndex,
+                                onPressed: onDestinationSelected == null
+                                    ? destinations[i].onPressed
+                                    : () => onDestinationSelected!(i),
+                                outline: WidgetStatePropertyAll(t.shapes.small),
+                                child: comicDrawerItem(
+                                  context,
+                                  destinations[i],
+                                  on: i == selectedIndex,
                                 ),
                               ),
-                            ],
+                            ),
                           ],
-                        ),
+                        ],
                       ),
                       if (footer != null) ...[
                         const SizedBox(height: ComicSpace.gap),
@@ -960,28 +954,33 @@ class ComicNavigationRail extends StatelessWidget {
     Widget destination(int i) {
       final on = i == selectedIndex;
       final item = destinations[i];
-      return ComicPressable(
-        look: look,
-        key: item.key,
-        semanticLabel: item.label,
-        value: item.badgeLabel,
-        selected: on,
-        tint: false,
-        ring: false,
-        onPressed: onDestinationSelected == null
-            ? item.onPressed
-            : () => onDestinationSelected!(i),
-        builder: (context, states) =>
-            comicRailItem(context, item, on: on, states: states),
+      return RawNavigationItem(
+        index: i,
+        child: ComicPressable(
+          look: look,
+          key: item.key,
+          semanticLabel: item.label,
+          value: item.badgeLabel,
+          selected: on,
+          tint: false,
+          ring: false,
+          onPressed: onDestinationSelected == null
+              ? item.onPressed
+              : () => onDestinationSelected!(i),
+          builder: (context, states) =>
+              comicRailItem(context, item, on: on, states: states),
+        ),
       );
     }
 
     return comicSized(
       look,
-      Semantics(
-        label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
-        container: true,
-        explicitChildNodes: true,
+      RawNavigationGroup(
+        mode: RawNavigationMode.rail,
+        selectedIndex: selectedIndex,
+        count: destinations.length,
+        semanticLabel:
+            semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
         child: ComicStateDecoration(
           decoration: comicBarDecoration(
             look,

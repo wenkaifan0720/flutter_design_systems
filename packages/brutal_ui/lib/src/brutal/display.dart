@@ -1464,7 +1464,7 @@ class _CrossPainter extends CustomPainter {
 /// ```dart
 /// BrutalSkeleton(height: 16, width: 180)
 /// ```
-class BrutalSkeleton extends StatefulWidget {
+class BrutalSkeleton extends StatelessWidget {
   /// A block of this [width] and [height].
   const BrutalSkeleton({super.key, this.width, this.height = 16, this.style});
 
@@ -1498,7 +1498,32 @@ class BrutalSkeleton extends StatefulWidget {
   );
 
   @override
-  State<BrutalSkeleton> createState() => _BrutalSkeletonState();
+  Widget build(BuildContext context) {
+    final still = _still(context);
+    final theme = BrutalTheme.of(context);
+    final look = RawStyleOf([style, theme.skeletonStyle], const {});
+    final fill = look.backgroundColor ?? theme.colors.disabled;
+    return ExcludeSemantics(
+      child: RawLoopBuilder(
+        time: const Duration(milliseconds: 900),
+        running: !still,
+        reverse: true,
+        builder: (context, breath, child) =>
+            Opacity(opacity: still ? 1 : 0.55 + 0.45 * breath, child: child),
+        // Its sizes hold it.
+        child: look.constrain(
+          LimitedBox(
+            maxWidth: width ?? 160,
+            child: SizedBox(
+              width: width ?? double.infinity,
+              height: height,
+              child: ColoredBox(color: fill),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1509,56 +1534,6 @@ class BrutalSkeleton extends StatefulWidget {
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );
-  }
-}
-
-class _BrutalSkeletonState extends State<BrutalSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  // From build: iOS's Reduce Motion changes arrive as a build, never as
-  // didChangeDependencies (rawReduceMotionOf).
-  void _sync() {
-    if (!_still(context)) {
-      if (!_breath.isAnimating) _breath.repeat(reverse: true);
-    } else if (_breath.isAnimating || _breath.value != 1) {
-      _breath
-        ..stop()
-        ..value = 1;
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    _sync();
-    final theme = BrutalTheme.of(context);
-    final look = RawStyleOf([widget.style, theme.skeletonStyle], const {});
-    final fill = look.backgroundColor ?? theme.colors.disabled;
-    return ExcludeSemantics(
-      child: FadeTransition(
-        opacity: Tween<double>(begin: 0.55, end: 1).animate(_breath),
-        // Its sizes hold it.
-        child: look.constrain(
-          LimitedBox(
-            maxWidth: widget.width ?? 160,
-            child: SizedBox(
-              width: widget.width ?? double.infinity,
-              height: widget.height,
-              child: ColoredBox(color: fill),
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

@@ -256,6 +256,7 @@ class GlossListTile extends StatelessWidget {
     this.enabled = true,
     this.semanticLabel,
     this.leadingSize = 24,
+    this.focusNode,
     this.style,
   }) : assert(leadingSize > 0, 'A leading slot has a size.');
 
@@ -292,6 +293,9 @@ class GlossListTile extends StatelessWidget {
 
   /// What a screen reader reads in place of the row's text.
   final String? semanticLabel;
+
+  /// {@macro design.focusNode}
+  final FocusNode? focusNode;
 
   /// Its style, over [GlossThemeData.listTileStyle].
   final GlossStyle? style;
@@ -552,6 +556,7 @@ class GlossListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? onTap : null,
+      focusNode: focusNode,
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,

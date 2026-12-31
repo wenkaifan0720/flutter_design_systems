@@ -6,7 +6,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
     show
         RawChartBounds,
+        RawLoopBuilder,
         RawMeterPart,
+        RawProgress,
         RawMotion,
         RawPartsMeter,
         RawPartsMeterBar,
@@ -90,7 +92,7 @@ String _percent(double fraction) => '${(fraction * 100).round()}%';
 /// ```dart
 /// Fluent2ProgressBar(value: 0.62, label: Text('Uploading Launch plan.docx'), hint: Text('3 of 5 files'))
 /// ```
-class Fluent2ProgressBar extends StatefulWidget {
+class Fluent2ProgressBar extends StatelessWidget {
   /// A bar filled to [value] of [max].
   const Fluent2ProgressBar({
     this.value,
@@ -137,7 +139,83 @@ class Fluent2ProgressBar extends StatefulWidget {
   final Fluent2Style? style;
 
   @override
-  State<Fluent2ProgressBar> createState() => _Fluent2ProgressBarState();
+  Widget build(BuildContext context) => Fluent2Styled(
+    layers: [style, context.fluent2Theme.components.progressBar],
+    child: LimitedBox(maxWidth: 160, child: _buildPart(context)),
+  );
+
+  Widget _buildPart(BuildContext context) {
+    final t = context.fluent2Theme;
+    final track = fluent2ProgressTrack(t);
+    final fill = fluent2ProgressFill(t, color);
+    final radius = shape == Fluent2ProgressShape.rounded
+        ? t.radiusMedium
+        : Fluent2Radius.none;
+    final v = value;
+    final fraction = v == null || max <= 0
+        ? null
+        : (v / max).clamp(0.0, 1.0).toDouble();
+    Widget bar(double? shown, [double slide = 0]) => CustomPaint(
+      painter: _BarPainter(
+        fraction: shown,
+        slide: slide,
+        track: track,
+        fill: fill,
+        radius: radius,
+        rtl: Directionality.of(context) == TextDirection.rtl,
+      ),
+      child: SizedBox(height: thickness.height, width: double.infinity),
+    );
+    final moves = Fluent2Motion.on(context);
+    final Widget drawn = fraction == null
+        ? RawLoopBuilder(
+            time: const Duration(seconds: 3),
+            running: moves,
+            builder: (context, slide, _) => bar(null, moves ? slide : 0.5),
+          )
+        : TweenAnimationBuilder<double>(
+            tween: Tween(end: fraction),
+            duration: moves && fraction > 0.01 ? t.motion.slow : Duration.zero,
+            curve: Curves.ease,
+            builder: (context, shown, _) => bar(shown),
+          );
+    final name =
+        semanticLabel ??
+        fluent2PlainText(label) ??
+        Fluent2Localizations.of(context).progress;
+    final measured = RawProgress(
+      value: fraction,
+      semanticLabel: name,
+      semanticValue: fraction == null ? null : _percent(fraction),
+      semanticHint: fluent2PlainText(hint),
+      builder: (_, _) => drawn,
+    );
+    if (label == null && hint == null) return measured;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (label != null)
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: t.spacing.xxs,
+                bottom: t.spacing.xxs * 2,
+              ),
+              child: fluent2Text(label!, style: t.body1.c(t.textPrimary)),
+            ),
+          ),
+        measured,
+        if (hint != null)
+          ExcludeSemantics(
+            child: Padding(
+              padding: EdgeInsets.only(top: t.spacing.xxs),
+              child: fluent2Text(hint!, style: t.caption1.c(t.textTertiary)),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -175,128 +253,18 @@ class Fluent2ProgressBar extends StatefulWidget {
   }
 }
 
-class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _slide = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 3000),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build alone.
-  void _sync() {
-    final spin = widget.value == null && Fluent2Motion.on(context);
-    if (spin && !_slide.isAnimating) {
-      _slide.repeat();
-    } else if (!spin && _slide.isAnimating) {
-      _slide.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _slide.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => Fluent2Styled(
-    layers: [widget.style, context.fluent2Theme.components.progressBar],
-    child: LimitedBox(maxWidth: 160, child: _buildPart(context)),
-  );
-
-  Widget _buildPart(BuildContext context) {
-    _sync();
-    final t = context.fluent2Theme;
-    final w = widget;
-    final track = fluent2ProgressTrack(t);
-    final fill = fluent2ProgressFill(t, w.color);
-    final radius = w.shape == Fluent2ProgressShape.rounded
-        ? t.radiusMedium
-        : Fluent2Radius.none;
-    final v = w.value;
-    final fraction = v == null || w.max <= 0
-        ? null
-        : (v / w.max).clamp(0.0, 1.0).toDouble();
-    Widget bar(double? shown) => CustomPaint(
-      painter: _BarPainter(
-        fraction: shown,
-        slide: _slide,
-        moving: Fluent2Motion.on(context),
-        track: track,
-        fill: fill,
-        radius: radius,
-        rtl: Directionality.of(context) == TextDirection.rtl,
-      ),
-      child: SizedBox(height: w.thickness.height, width: double.infinity),
-    );
-    final Widget drawn = fraction == null
-        ? bar(null)
-        : TweenAnimationBuilder<double>(
-            tween: Tween(end: fraction),
-            duration: Fluent2Motion.on(context) && fraction > 0.01
-                ? t.motion.slow
-                : Duration.zero,
-            curve: Curves.ease,
-            builder: (context, shown, _) => bar(shown),
-          );
-    final name =
-        w.semanticLabel ??
-        fluent2PlainText(w.label) ??
-        Fluent2Localizations.of(context).progress;
-    final measured = Semantics(
-      label: name,
-      role: fraction == null
-          ? SemanticsRole.loadingSpinner
-          : SemanticsRole.progressBar,
-      value: fraction == null ? null : _percent(fraction),
-      minValue: fraction == null ? null : '0',
-      maxValue: fraction == null ? null : '100',
-      hint: fluent2PlainText(w.hint),
-      excludeSemantics: true,
-      child: drawn,
-    );
-    if (w.label == null && w.hint == null) return measured;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (w.label != null)
-          ExcludeSemantics(
-            child: Padding(
-              padding: EdgeInsets.only(
-                top: t.spacing.xxs,
-                bottom: t.spacing.xxs * 2,
-              ),
-              child: fluent2Text(w.label!, style: t.body1.c(t.textPrimary)),
-            ),
-          ),
-        measured,
-        if (w.hint != null)
-          ExcludeSemantics(
-            child: Padding(
-              padding: EdgeInsets.only(top: t.spacing.xxs),
-              child: fluent2Text(w.hint!, style: t.caption1.c(t.textTertiary)),
-            ),
-          ),
-      ],
-    );
-  }
-}
-
 class _BarPainter extends CustomPainter {
   _BarPainter({
     required this.fraction,
     required this.slide,
-    required this.moving,
     required this.track,
     required this.fill,
     required this.radius,
     required this.rtl,
-  }) : super(repaint: fraction == null ? slide : null);
+  });
 
   final double? fraction;
-  final Animation<double> slide;
-  final bool moving;
+  final double slide;
   final Color track;
   final Color fill;
   final double radius;
@@ -329,8 +297,7 @@ class _BarPainter extends CustomPainter {
       // over the track already drawn (the track is see-through in light mode, so
       // it is never laid twice).
       final w = size.width / 3;
-      final phase = moving ? slide.value : 0.5;
-      final run = -w + phase * (size.width + w);
+      final run = -w + slide * (size.width + w);
       final x = rtl ? size.width - w - run : run;
       final rect = Rect.fromLTWH(x, 0, w, size.height);
       canvas.drawRRect(
@@ -352,11 +319,11 @@ class _BarPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BarPainter old) =>
       old.fraction != fraction ||
+      old.slide != slide ||
       old.track != track ||
       old.fill != fill ||
       old.radius != radius ||
-      old.rtl != rtl ||
-      old.moving != moving;
+      old.rtl != rtl;
 }
 
 /// A segment of a [Fluent2SegmentBar].

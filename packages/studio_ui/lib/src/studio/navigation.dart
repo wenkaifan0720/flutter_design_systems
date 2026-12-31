@@ -446,12 +446,15 @@ class StudioNavigationBar extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _BankKey(
-              key: d.key,
-              destination: d,
-              selected: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.components.navigationBar,
+            RawNavigationItem(
+              index: i,
+              child: _BankKey(
+                key: d.key,
+                destination: d,
+                selected: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                style: style ?? theme.components.navigationBar,
+              ),
             ),
         ];
     return _Faceplate(
@@ -464,11 +467,10 @@ class StudioNavigationBar extends StatelessWidget {
             StudioSpacing.medium,
             StudioSpacing.small,
           ),
-          // The shell's bar is a tab bar whose children are its tabs: the
-          // group stands only round the standalone bar's keys.
-          child: Semantics(
-            container: _places == null,
-            explicitChildNodes: true,
+          child: RawNavigationGroup(
+            mode: RawNavigationMode.bar,
+            selectedIndex: selectedIndex,
+            count: destinations.length,
             child: StudioSurface(
               decoration: theme.colors.recessDecoration.copyWith(
                 radius: StudioTheme.of(context).radiusBank,
@@ -573,12 +575,15 @@ class StudioNavigationRail extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _BankKey(
-              key: d.key,
-              destination: d,
-              selected: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.components.navigationRail,
+            RawNavigationItem(
+              index: i,
+              child: _BankKey(
+                key: d.key,
+                destination: d,
+                selected: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                style: style ?? theme.components.navigationRail,
+              ),
             ),
         ];
     return SizedBox(
@@ -594,9 +599,10 @@ class StudioNavigationRail extends StatelessWidget {
                   leading!,
                   const SizedBox(height: StudioSpacing.large),
                 ],
-                Semantics(
-                  container: true,
-                  explicitChildNodes: true,
+                RawNavigationGroup(
+                  mode: RawNavigationMode.rail,
+                  selectedIndex: selectedIndex,
+                  count: destinations.length,
                   child: StudioSurface(
                     decoration: theme.colors.recessDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusBank,
@@ -708,13 +714,16 @@ class StudioSideNavigation extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _SideRow(
-              key: d.key,
-              destination: d,
-              selected: i == selectedIndex,
-              height: row,
-              onPressed: () => onDestinationSelected(i),
-              style: style ?? theme.components.sideNavigation,
+            RawNavigationItem(
+              index: i,
+              child: _SideRow(
+                key: d.key,
+                destination: d,
+                selected: i == selectedIndex,
+                height: row,
+                onPressed: () => onDestinationSelected(i),
+                style: style ?? theme.components.sideNavigation,
+              ),
             ),
         ];
     return SizedBox(
@@ -754,9 +763,10 @@ class StudioSideNavigation extends StatelessWidget {
                     ),
                   ),
                 if (header != null) const SizedBox(height: StudioSpacing.small),
-                Semantics(
-                  container: true,
-                  explicitChildNodes: true,
+                RawNavigationGroup(
+                  mode: RawNavigationMode.sidebar,
+                  selectedIndex: selectedIndex,
+                  count: destinations.length,
                   child: StudioSurface(
                     decoration: c.recessDecoration.copyWith(
                       radius: StudioTheme.of(context).radiusBank,

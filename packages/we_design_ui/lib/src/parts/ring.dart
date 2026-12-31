@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// The turning ring that shows that something is loading.
-class WeRing extends StatefulWidget {
+class WeRing extends StatelessWidget {
   /// A ring.
   const WeRing({super.key, this.size = 16, this.color, this.weight = 0.0875});
 
@@ -19,48 +19,27 @@ class WeRing extends StatefulWidget {
   final double weight;
 
   @override
-  State<WeRing> createState() => _WeRingState();
-}
-
-class _WeRingState extends State<WeRing> with SingleTickerProviderStateMixin {
-  late final AnimationController _clock = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (rawReduceMotionOf(context)) {
-      _clock.stop();
-    } else if (!_clock.isAnimating) {
-      _clock.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _clock.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
-      size: Size.square(widget.size),
-      painter: _RingPainter(
-        _clock,
-        widget.color ?? IconTheme.of(context).color ?? const Color(0xFF606060),
-        widget.weight,
+    child: RawLoopBuilder(
+      time: const Duration(seconds: 1),
+      running: !rawReduceMotionOf(context),
+      across: size,
+      builder: (context, turn, _) => CustomPaint(
+        size: Size.square(size),
+        painter: _RingPainter(
+          turn,
+          color ?? IconTheme.of(context).color ?? const Color(0xFF606060),
+          weight,
+        ),
       ),
     ),
   );
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter(this.clock, this.color, this.weight) : super(repaint: clock);
+  _RingPainter(this.clock, this.color, this.weight);
 
-  final Animation<double> clock;
+  final double clock;
   final Color color;
   final double weight;
 
@@ -81,7 +60,7 @@ class _RingPainter extends CustomPainter {
       ..save()
       ..translate(size.width / 2, size.height / 2)
       // It begins with the bright end on the right.
-      ..rotate((clock.value + 0.25) * 2 * math.pi)
+      ..rotate((clock + 0.25) * 2 * math.pi)
       ..translate(-size.width / 2, -size.height / 2)
       // Down the left side it fades to three tenths, up the right one to
       // nothing.
@@ -105,5 +84,5 @@ class _RingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RingPainter old) =>
-      old.color != color || old.weight != weight;
+      old.clock != clock || old.color != color || old.weight != weight;
 }

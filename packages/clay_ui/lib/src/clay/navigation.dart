@@ -717,16 +717,19 @@ class ClayNavigationBar extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _Place(
-              destination: d,
-              chosen: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              face: (states) => _DockFace(
+            RawNavigationItem(
+              index: i,
+              child: _Place(
                 destination: d,
-                states: states,
-                style: style,
-                among: destinations,
-                within: within,
+                chosen: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                face: (states) => _DockFace(
+                  destination: d,
+                  states: states,
+                  style: style,
+                  among: destinations,
+                  within: within,
+                ),
               ),
             ),
         ];
@@ -755,7 +758,14 @@ class ClayNavigationBar extends StatelessWidget {
                     decoration: dock,
                     child: Padding(
                       padding: pad,
-                      child: _group?.call(row) ?? row,
+                      child:
+                          _group?.call(row) ??
+                          RawNavigationGroup(
+                            mode: RawNavigationMode.bar,
+                            selectedIndex: selectedIndex,
+                            count: destinations.length,
+                            child: row,
+                          ),
                     ),
                   ),
                 ),
@@ -846,29 +856,38 @@ class ClayNavigationRail extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _Place(
-              destination: d,
-              chosen: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              face: (states) =>
-                  _RailFace(destination: d, states: states, style: style),
+            RawNavigationItem(
+              index: i,
+              child: _Place(
+                destination: d,
+                chosen: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                face: (states) =>
+                    _RailFace(destination: d, states: states, style: style),
+              ),
             ),
         ];
-    return _clamped(
-      ColoredBox(
-        color: c.background,
-        child: SizedBox(
-          width: width,
-          child: Padding(
-            padding: EdgeInsets.only(top: top) + pad,
-            child: Column(
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  const SizedBox(height: ClaySpacing.large),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: _clamped(
+        ColoredBox(
+          color: c.background,
+          child: SizedBox(
+            width: width,
+            child: Padding(
+              padding: EdgeInsets.only(top: top) + pad,
+              child: Column(
+                children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(height: ClaySpacing.large),
+                  ],
+                  for (final place in places)
+                    SizedBox(height: 76, child: place),
                 ],
-                for (final place in places) SizedBox(height: 76, child: place),
-              ],
+              ),
             ),
           ),
         ),
@@ -959,51 +978,60 @@ class ClaySidebar extends StatelessWidget {
         _places ??
         [
           for (final (i, d) in destinations.indexed)
-            _Place(
-              destination: d,
-              chosen: i == selectedIndex,
-              onPressed: () => onDestinationSelected(i),
-              face: (states) =>
-                  _SideFace(destination: d, states: states, style: style),
+            RawNavigationItem(
+              index: i,
+              child: _Place(
+                destination: d,
+                chosen: i == selectedIndex,
+                onPressed: () => onDestinationSelected(i),
+                face: (states) =>
+                    _SideFace(destination: d, states: states, style: style),
+              ),
             ),
         ];
-    return ColoredBox(
-      color: c.background,
-      child: SizedBox(
-        width: _widthFor(context),
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            ClaySpacing.regular,
-            // The first place stands on the top bar's line, level with the
-            // page's title and its back ball.
-            top +
-                ((ClayTopBar.height - theme.density.height(44, least: 16)) / 2)
-                    .clamp(0.0, ClaySpacing.roomy),
-            ClaySpacing.regular,
-            ClaySpacing.regular,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ClaySpacing.medium,
-                    bottom: ClaySpacing.large,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: ColoredBox(
+        color: c.background,
+        child: SizedBox(
+          width: _widthFor(context),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              ClaySpacing.regular,
+              // The first place stands on the top bar's line, level with the
+              // page's title and its back ball.
+              top +
+                  ((ClayTopBar.height - theme.density.height(44, least: 16)) /
+                          2)
+                      .clamp(0.0, ClaySpacing.roomy),
+              ClaySpacing.regular,
+              ClaySpacing.regular,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ClaySpacing.medium,
+                      bottom: ClaySpacing.large,
+                    ),
+                    child: DefaultTextStyle(
+                      style: theme.textTheme.title.copyWith(color: c.text),
+                      child: header!,
+                    ),
                   ),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.title.copyWith(color: c.text),
-                    child: header!,
+                for (final place in places)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: ClaySpacing.tight),
+                    child: place,
                   ),
-                ),
-              for (final place in places)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: ClaySpacing.tight),
-                  child: place,
-                ),
-              const Spacer(),
-              ?footer,
-            ],
+                const Spacer(),
+                ?footer,
+              ],
+            ),
           ),
         ),
       ),

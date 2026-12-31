@@ -3,6 +3,7 @@
 ### Added
 
 - A quick push turns a `StreamlineSwitch`, also when it ends before the middle.
+- `StreamlineListTile` takes a `focusNode`, so that the arrow keys of a `RawListSelection` can choose the rows of a list.
 
 ### Changed
 
@@ -14,6 +15,8 @@
   starts with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `StreamlineSlider` or `StreamlineRangeSlider` puts it back where the drag began. It needs
   ui_core 3.24.0.
+- Tab reaches a `StreamlineNavigationBar` and a `StreamlineNavigationRail` once, at the selected destination, and the
+  arrow keys, Home and End move between the destinations, as in the scaffold. It needs ui_core 3.24.0.
 - Texts share the height of their line equally above and below the letters, as in CSS and the other design systems. Many
   stand one pixel lower, in the middle of their row, and no box changes its size. A text of your own with a `height` can
   move by one or two pixels too.
@@ -37,6 +40,8 @@
 - A `StreamlineTooltip` lets a click, the wheel and the hover through to what is under it, and still stays while the
   mouse is on it. In a column of buttons it kept the next one from its first click and its own tooltip. One with a
   `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
+- A spinner and a progress bar without a value rest while they are out of sight, which saves battery: scrolled away, in
+  a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
 
 ## 5.9.0
 

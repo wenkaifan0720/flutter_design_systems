@@ -1,7 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
+import 'package:ui_core/ui_core.dart'
+    show RawNavigationGroup, RawNavigationItem, RawNavigationMode, RawPalette;
 
 import 'places.dart' show RetroDesktopNavItem;
 import 'component_themes.dart';
@@ -194,10 +195,12 @@ class _SideNavigation extends StatelessWidget {
       widthFactor: 1,
       child: SizedBox(
         width: rail ? 64 : 248,
-        child: Semantics(
-          container: true,
-          label: label ?? RetroDesktopLocalizations.of(context).mainNavigation,
-          explicitChildNodes: true,
+        child: RawNavigationGroup(
+          mode: rail ? RawNavigationMode.rail : RawNavigationMode.sidebar,
+          selectedIndex: selectedIndex,
+          count: items.length,
+          semanticLabel:
+              label ?? RetroDesktopLocalizations.of(context).mainNavigation,
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -205,71 +208,74 @@ class _SideNavigation extends StatelessWidget {
               children: [
                 ?header,
                 for (var i = 0; i < items.length; i++)
-                  RetroDesktopPressable(
-                    key: items[i].key,
-                    label: items[i].label,
-                    selected: selectedIndex == i,
-                    value: items[i].badgeLabel,
-                    onPressed: onDestinationSelected != null
-                        ? () => onDestinationSelected!(i)
-                        : items[i].onPressed,
-                    // A row of a list, as both desktops drew a list of
-                    // places: no button face, the chosen one in the
-                    // selection fill, a held one a shade darker; focus rings
-                    // inside the row, which meets its neighbours.
-                    builder: (context, states) => retroDesktopSurface(
-                      states: states,
-                      bevel: false,
-                      ringInside: true,
-                      component: t.navigationBarTheme.over(
-                        RetroDesktopStyle(
-                          backgroundColor: WidgetStateProperty.resolveWith(
-                            (s) => s.contains(WidgetState.selected)
-                                ? t.colors.highlight
-                                : s.contains(WidgetState.pressed)
-                                ? t.colors.platinumDark
-                                : const Color(0x00000000),
-                          ),
-                          side: const WidgetStatePropertyAll(BorderSide.none),
-                        ),
-                      ),
-                      style: style,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 9,
-                      ),
-                      child: Row(
-                        mainAxisAlignment: rail
-                            ? MainAxisAlignment.center
-                            : MainAxisAlignment.start,
-                        children: [
-                          if (rail)
-                            Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                retroDesktopGlyph(items[i].icon),
-                                if (items[i].badgeLabel != null)
-                                  Text(
-                                    items[i].badgeLabel!,
-                                    style: t.textTheme.caption,
-                                  ),
-                              ],
-                            )
-                          else
-                            retroDesktopGlyph(items[i].icon),
-                          if (!rail) ...[
-                            const SizedBox(width: RetroDesktopSpacing.s10),
-                            // The place's name is the row's label: its
-                            // capitals on the row's middle, beside its glyph.
-                            Expanded(
-                              child: RetroDesktopCaps(Text(items[i].label)),
+                  RawNavigationItem(
+                    index: i,
+                    child: RetroDesktopPressable(
+                      key: items[i].key,
+                      label: items[i].label,
+                      selected: selectedIndex == i,
+                      value: items[i].badgeLabel,
+                      onPressed: onDestinationSelected != null
+                          ? () => onDestinationSelected!(i)
+                          : items[i].onPressed,
+                      // A row of a list, as both desktops drew a list of
+                      // places: no button face, the chosen one in the
+                      // selection fill, a held one a shade darker; focus rings
+                      // inside the row, which meets its neighbours.
+                      builder: (context, states) => retroDesktopSurface(
+                        states: states,
+                        bevel: false,
+                        ringInside: true,
+                        component: t.navigationBarTheme.over(
+                          RetroDesktopStyle(
+                            backgroundColor: WidgetStateProperty.resolveWith(
+                              (s) => s.contains(WidgetState.selected)
+                                  ? t.colors.highlight
+                                  : s.contains(WidgetState.pressed)
+                                  ? t.colors.platinumDark
+                                  : const Color(0x00000000),
                             ),
-                            if (items[i].badgeLabel != null) ...[
-                              const SizedBox(width: RetroDesktopSpacing.s6),
-                              Text(items[i].badgeLabel!),
+                            side: const WidgetStatePropertyAll(BorderSide.none),
+                          ),
+                        ),
+                        style: style,
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 9,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: rail
+                              ? MainAxisAlignment.center
+                              : MainAxisAlignment.start,
+                          children: [
+                            if (rail)
+                              Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  retroDesktopGlyph(items[i].icon),
+                                  if (items[i].badgeLabel != null)
+                                    Text(
+                                      items[i].badgeLabel!,
+                                      style: t.textTheme.caption,
+                                    ),
+                                ],
+                              )
+                            else
+                              retroDesktopGlyph(items[i].icon),
+                            if (!rail) ...[
+                              const SizedBox(width: RetroDesktopSpacing.s10),
+                              // The place's name is the row's label: its
+                              // capitals on the row's middle, beside its glyph.
+                              Expanded(
+                                child: RetroDesktopCaps(Text(items[i].label)),
+                              ),
+                              if (items[i].badgeLabel != null) ...[
+                                const SizedBox(width: RetroDesktopSpacing.s6),
+                                Text(items[i].badgeLabel!),
+                              ],
                             ],
                           ],
-                        ],
+                        ),
                       ),
                     ),
                   ),

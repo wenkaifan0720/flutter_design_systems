@@ -317,7 +317,7 @@ class LedgerNavBar extends StatelessWidget {
         if (built != null && i < built.length)
           KeyedSubtree(key: items[i].key, child: built[i])
         else
-          tab(i),
+          RawNavigationItem(index: i, child: tab(i)),
     ];
     if (act != null) {
       final press = _Tab(
@@ -411,7 +411,18 @@ class LedgerNavBar extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: LedgerChromeMetrics.accessoryGap,
-      children: [?accessory, bar],
+      children: [
+        ?accessory,
+        if (built != null)
+          bar
+        else
+          RawNavigationGroup(
+            mode: RawNavigationMode.bar,
+            selectedIndex: selectedIndex,
+            count: items.length,
+            child: bar,
+          ),
+      ],
     );
     if (built != null) {
       // ui_core's tab bar holds the tabs alone.

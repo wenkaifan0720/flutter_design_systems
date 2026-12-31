@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -431,44 +433,22 @@ class _CenteredState extends StatelessWidget {
 }
 
 /// An icon that turns, unless motion is reduced.
-class _Spin extends StatefulWidget {
+class _Spin extends StatelessWidget {
   const _Spin({required this.child});
 
   final Widget child;
 
   @override
-  State<_Spin> createState() => _SpinState();
-}
-
-class _SpinState extends State<_Spin> with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 1),
-  );
-
-  // Run from build: iOS's Reduce Motion arrives as a build, not as a
-  // change of dependencies.
-  void _run() {
-    if (context.minimalStill) {
-      if (_turn.isAnimating || _turn.value != 0) {
-        _turn
-          ..stop()
-          ..value = 0;
-      }
-    } else if (!_turn.isAnimating) {
-      _turn.repeat();
-    }
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _run();
-    return RotationTransition(turns: _turn, child: widget.child);
+    final still = context.minimalStill;
+    return RawLoopBuilder(
+      time: const Duration(seconds: 1),
+      running: !still,
+      builder: (context, turn, child) => Transform.rotate(
+        angle: (still ? 0 : turn) * 2 * math.pi,
+        child: child,
+      ),
+      child: child,
+    );
   }
 }

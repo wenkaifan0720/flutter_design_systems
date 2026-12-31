@@ -27,56 +27,6 @@ extension _CivicWords on StintWords {
   String get answered => _own('Answered', 'أُجيب عنه', '已答复', 'Respondida');
 }
 
-/// Civic's own parts in Stint's languages, over ui_core's where it has them.
-class _CivicWordsDelegate extends LocalizationsDelegate<CivicLocalizations> {
-  const _CivicWordsDelegate();
-
-  @override
-  bool isSupported(Locale locale) =>
-      StintLanguage.locales.any((l) => l.languageCode == locale.languageCode);
-
-  @override
-  Future<CivicLocalizations> load(Locale locale) => SynchronousFuture(
-    locale.languageCode == 'en'
-        ? const CivicLocalizations()
-        : _PartWords(
-            StintWords(StintLanguage.forCode(locale.languageCode)),
-            RawWidgetsLocalizations.forLocale(locale),
-          ),
-  );
-
-  @override
-  bool shouldReload(_CivicWordsDelegate old) => false;
-}
-
-class _PartWords extends CivicLocalizations {
-  const _PartWords(this.words, this.shared);
-
-  final StintWords words;
-  final RawWidgetsLocalizations shared;
-
-  @override
-  String get reorderGripHint => words.dragToMove;
-  @override
-  String pageOf(int page, int count) => shared.positionLabel(page, count);
-  @override
-  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
-  @override
-  String get showAllSectionsLabel => words._own(
-    super.showAllSectionsLabel,
-    'إظهار كل الأقسام',
-    '展开全部',
-    'Mostrar todas las secciones',
-  );
-  @override
-  String get hideAllSectionsLabel => words._own(
-    super.hideAllSectionsLabel,
-    'إخفاء كل الأقسام',
-    '收起全部',
-    'Ocultar todas las secciones',
-  );
-}
-
 /// What the agents ask of Maya, one question at a time: the first is open, the
 /// others wait under it by their names. What she answered stays under them,
 /// with what happens next and the way to change it.

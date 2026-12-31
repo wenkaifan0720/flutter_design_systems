@@ -1553,7 +1553,7 @@ class PixelRefreshIndicator extends StatelessWidget {
 /// eight dots on a small card.
 ///
 /// {@category Containers}
-class PixelRefreshPips extends StatefulWidget {
+class PixelRefreshPips extends StatelessWidget {
   /// The dots in [mode], with [progress].
   const PixelRefreshPips({
     super.key,
@@ -1583,45 +1583,6 @@ class PixelRefreshPips extends StatefulWidget {
   static int litAt(double progress) =>
       (progress.clamp(0.0, 1.0) * 8).floor().clamp(0, 8);
 
-  @override
-  State<PixelRefreshPips> createState() => _PixelRefreshPipsState();
-}
-
-class _PixelRefreshPipsState extends State<PixelRefreshPips>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _turn = AnimationController(
-    vsync: this,
-    duration: PixelMotion.standard.frames(8),
-  );
-
-  bool get _spins => widget.mode == RawRefreshIndicatorMode.refresh;
-
-  void _sync() {
-    if (_spins && !PixelMotion.reducedIn(context)) {
-      if (!_turn.isAnimating) _turn.repeat();
-    } else {
-      _turn.stop();
-    }
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _sync();
-  }
-
-  @override
-  void didUpdateWidget(PixelRefreshPips oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _sync();
-  }
-
-  @override
-  void dispose() {
-    _turn.dispose();
-    super.dispose();
-  }
-
   // The pips, clockwise from the top, in a 20 by 20 tile.
   static const _at = [
     (9, 3),
@@ -1638,31 +1599,36 @@ class _PixelRefreshPipsState extends State<PixelRefreshPips>
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final ink = widget.ink ?? c.linkText;
-    return PixelPaint(
-      size: (20, 20),
-      repaint: _turn,
-      painter: (canvas) {
-        canvas.window(
-          colors: c,
-          effects: widget.relief ?? theme.relief,
-          ramp: widget.ramp,
-          corner: PixelCorners.medium,
-          raised: false,
-        );
-        final head = (_turn.value * 8).floor() % 8;
-        final lit = switch (widget.mode) {
-          RawRefreshIndicatorMode.inactive => 0,
-          RawRefreshIndicatorMode.drag => PixelRefreshPips.litAt(
-            widget.progress,
-          ),
-          _ => 8,
-        };
-        for (final (i, (x, y)) in _at.indexed) {
-          final on = _spins && _turn.isAnimating ? (i - head) % 8 < 3 : i < lit;
-          canvas.rect(x, y, 2, 2, on ? ink : c.textFaint);
-        }
-      },
+    final ink = this.ink ?? c.linkText;
+    final moves =
+        mode == RawRefreshIndicatorMode.refresh &&
+        !PixelMotion.reducedIn(context);
+    return RawLoopBuilder(
+      time: PixelMotion.standard.frames(8),
+      steps: 8,
+      running: moves,
+      builder: (context, turn, _) => PixelPaint(
+        size: (20, 20),
+        painter: (canvas) {
+          canvas.window(
+            colors: c,
+            effects: relief ?? theme.relief,
+            ramp: ramp,
+            corner: PixelCorners.medium,
+            raised: false,
+          );
+          final head = (turn * 8).round();
+          final lit = switch (mode) {
+            RawRefreshIndicatorMode.inactive => 0,
+            RawRefreshIndicatorMode.drag => PixelRefreshPips.litAt(progress),
+            _ => 8,
+          };
+          for (final (i, (x, y)) in _at.indexed) {
+            final on = moves ? (i - head) % 8 < 3 : i < lit;
+            canvas.rect(x, y, 2, 2, on ? ink : c.textFaint);
+          }
+        },
+      ),
     );
   }
 }

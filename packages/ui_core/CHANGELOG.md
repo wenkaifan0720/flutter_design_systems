@@ -26,11 +26,6 @@
 - In a `RawTree` a typed letter goes to the next row in sight that starts with it, by its `labelOf`, and letters typed
   quickly spell the start of a name.
 - On macOS and iOS Command-Period closes a dialog, a sheet, a popover, a menu and an image viewer as Escape does.
-- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
-  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
-  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
-  again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
-  moving now.
 - `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
@@ -73,10 +68,28 @@
 - `debugRawWebSemanticsOverride` makes parts such as `RawProgressSemantics` act in a test as they do in a browser.
 - `RawProgressSemantics` tells a screen reader the name of a progress bar or a ring that you draw yourself, and how far
   the work is. In a browser it is a progress bar there too. A `RawProgress` has this already.
+- `semanticHint` of `RawProgress` and `RawProgressSemantics` is what a screen reader adds after the name and the
+  value, such as "3 files left".
+- `RawNavigationGroup` with a `RawNavigationItem` round each destination gives a navigation bar, a rail or a sidebar that
+  stands without a `RawAdaptiveShell` what the shell's has: one Tab stop, arrow keys that move, Enter that opens, and tabs
+  with their position for a screen reader.
+- A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
 - `ignorePointer` on a `RawTooltip` in a `RawTooltipPlacement`, with a `RawTooltipFocusTrigger` round its control: the
   tooltip still stays while the mouse is on it, but a click, the wheel and the hover go through to what is under it,
   such as the next button of a column. Without it the tooltip took that button's first click and kept its tooltip from
   showing.
+- `RawListSelection` chooses the rows of a list with the keyboard and the mouse, as the lists of a desktop do: arrows,
+  typed letters, Shift for a range, Cmd or Ctrl for single rows, and Enter or a double click to open. It works in a list
+  that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
+  its own, unless something in that page asks for the focus. With `arrowsSelect` off the arrow keys only move, and Space
+  or Enter chooses.
+- `RawLoop` is a clock for a motion that repeats without an end, such as a spinner or a blinking caret. It asks for
+  frames only while what it moves is on the screen, not in a part that is scrolled away, in a tab that doesn't show or
+  on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
+  again for each frame, something small that turns takes 30 frames a second. Loops that are `together` move as one.
+  `RawLoop.anyMoves` tells whether one is moving now.
+- `RawLoopBuilder` builds a spinner, a skeleton or a progress bar without a value on such a clock, without a `State` of
+  your own.
 
 ### Changed
 
@@ -103,6 +116,10 @@
   value and `onChangeEnd` is called once.
 - In the list of a `RawCombobox`, a `RawTagInput` and a `RawMentions` Page Up and Page Down go as many options on as can
   be seen, less one. They always went four on.
+- A `RawProgress` whose `semanticValue` is a number with a percent sign, such as "40%", is a progress bar for a
+  screen reader too. It was a text.
+- A `RawTabGroup` with another control among its tabs is still a tab bar to a screen reader, and the control is beside it.
+  It was a plain group before.
 
 ### Fixed
 
@@ -150,6 +167,7 @@
   or an iPad they moved it as a finger that drags it does.
 - With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
   there, and the page went against the fingers.
+- In a `RawDataTable` a range chosen with Shift can be made smaller again. Rows that were in it once stayed selected.
 - A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
   1.5 pixels higher.
 

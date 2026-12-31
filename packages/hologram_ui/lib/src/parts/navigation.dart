@@ -364,14 +364,17 @@ List<Widget> _ownPlaces(
   for (final (i, d) in places.indexed)
     KeyedSubtree(
       key: d.key,
-      child: RawButton(
-        mouseCursor: hologramCursor(layers),
-        onPressed: () => onSelected(i),
-        selected: i == selectedIndex,
-        semanticSelected: i == selectedIndex,
-        semanticLabel: d.semanticLabel ?? d.label,
-        excludeSemantics: true,
-        builder: (context, states, _) => face(d, states, i == selectedIndex),
+      child: RawNavigationItem(
+        index: i,
+        child: RawButton(
+          mouseCursor: hologramCursor(layers),
+          onPressed: () => onSelected(i),
+          selected: i == selectedIndex,
+          semanticSelected: i == selectedIndex,
+          semanticLabel: d.semanticLabel ?? d.label,
+          excludeSemantics: true,
+          builder: (context, states, _) => face(d, states, i == selectedIndex),
+        ),
       ),
     ),
 ];
@@ -537,7 +540,12 @@ class HologramNavigationBar extends StatelessWidget {
       ),
     );
     if (_items != null) return bar;
-    return Semantics(container: true, explicitChildNodes: true, child: bar);
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: bar,
+    );
   }
 
   @override
@@ -720,7 +728,12 @@ class HologramNavigationRail extends StatelessWidget {
       ),
     );
     if (_items != null) return rail;
-    return Semantics(container: true, explicitChildNodes: true, child: rail);
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: rail,
+    );
   }
 
   @override

@@ -96,29 +96,31 @@ class AntTabBar extends StatelessWidget {
     return AntTabBarGround(
       layers: layers,
       line: line,
-      child: RawTabGroup<int>(
-        groupValue: selectedIndex,
-        onChanged: onChanged,
-        orientation: Axis.horizontal,
+      child: RawNavigationGroup(
+        mode: RawNavigationMode.bar,
+        selectedIndex: selectedIndex,
+        count: items.length,
         semanticLabel: semanticLabel,
         child: Row(
           children: [
             for (final (i, item) in items.indexed)
               Expanded(
-                child: RawTabGroupTab<int>(
-                  value: i,
-                  enabled: onChanged != null && item.enabled,
-                  mouseCursor: AntPart.cursor(
-                    layers,
-                    enabled: onChanged != null && item.enabled,
-                  ),
-                  builder: (context, states, _) => AntTabBarPlace(
-                    item: item,
-                    layers: layers,
-                    states: {
-                      ...states,
-                      if (i == selectedIndex) WidgetState.selected,
-                    },
+                child: RawNavigationItem(
+                  index: i,
+                  child: RawButton(
+                    onPressed: item.enabled && onChanged != null
+                        ? () => onChanged!(i)
+                        : null,
+                    selected: i == selectedIndex,
+                    mouseCursor: AntPart.cursor(
+                      layers,
+                      enabled: onChanged != null && item.enabled,
+                    ),
+                    builder: (context, states, _) => AntTabBarPlace(
+                      item: item,
+                      layers: layers,
+                      states: states,
+                    ),
                   ),
                 ),
               ),

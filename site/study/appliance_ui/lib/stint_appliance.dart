@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:appliance_ui/appliance_parts.dart';
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
@@ -87,8 +86,6 @@ class _AppState extends State<StintAppliance> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [_WordsDelegate()],
-
         onGenerateInitialRoutes: (_) => [_rootPage((_) => home())],
         onGenerateRoute: (_) => _rootPage((_) => home()),
         builder: (ctx, child) => StintTapTargets(
@@ -155,41 +152,3 @@ final _stylePalettes = {
   for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
     style: _offered(palettes),
 };
-
-class _WordsDelegate extends LocalizationsDelegate<ApplianceLocalizations> {
-  const _WordsDelegate();
-
-  @override
-  bool isSupported(Locale locale) =>
-      StintLanguage.locales.any((l) => l.languageCode == locale.languageCode);
-
-  @override
-  Future<ApplianceLocalizations> load(Locale locale) => SynchronousFuture(
-    locale.languageCode == 'en'
-        ? const ApplianceLocalizations()
-        : _Words(
-            StintWords(StintLanguage.forCode(locale.languageCode)),
-            RawWidgetsLocalizations.forLocale(locale),
-          ),
-  );
-
-  @override
-  bool shouldReload(_WordsDelegate old) => false;
-}
-
-/// Appliance's own few words in the reader's language.
-class _Words extends ApplianceLocalizations {
-  const _Words(this.words, this.shared);
-
-  final StintWords words;
-  final RawWidgetsLocalizations shared;
-
-  @override
-  String stepOf(int step, int count) => shared.tourStepLabel(step, count);
-
-  @override
-  String get chooseFileLabel => words.addFiles;
-
-  @override
-  String get paginationLabel => words.pages;
-}

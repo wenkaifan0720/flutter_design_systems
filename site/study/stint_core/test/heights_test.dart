@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawTagInput;
 
 import 'support/sizes.dart';
 
@@ -145,7 +146,78 @@ Future<List<String>> _drawnFaults(
   return faults;
 }
 
+/// A field in a frame [height] high.
+class FramedField extends StatelessWidget {
+  const FramedField(this.child, {required this.height, super.key});
+
+  final Widget child;
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: height,
+    width: 300,
+    alignment: Alignment.topLeft,
+    decoration: BoxDecoration(
+      border: Border.all(width: 2, color: const Color(0xFF0000FF)),
+    ),
+    child: child,
+  );
+}
+
+Widget _entry(TextEditingController controller, FocusNode node) => EditableText(
+  controller: controller,
+  focusNode: node,
+  style: const TextStyle(fontSize: 14, color: Color(0xFF000000)),
+  cursorColor: const Color(0xFF000000),
+  backgroundCursorColor: const Color(0xFF000000),
+);
+
+/// Two fields for [tags], 40 and [height] high.
+Widget _tagFields(List<String> tags, {required double height}) => SizedBox(
+  width: 300,
+  height: 200,
+  child: Overlay.wrap(
+    child: Column(
+      spacing: 20,
+      children: [
+        for (final high in [40.0, height])
+          FramedField(
+            RawTagInput<String>(
+              values: tags,
+              onChanged: (_) {},
+              fieldBuilder: (context, field) =>
+                  _entry(field.controller, field.focusNode),
+              optionBuilder: (context, option, states) => Text(option),
+              tagBuilder: (context, value, tag) =>
+                  SizedBox(width: 80, height: 12, child: Text(value)),
+              layoutBuilder: (context, tags, entry) => SizedBox(
+                height: high - 4,
+                child: Wrap(
+                  children: [
+                    ...tags,
+                    SizedBox(width: 120, child: entry),
+                  ],
+                ),
+              ),
+            ),
+            height: high,
+          ),
+      ],
+    ),
+  ),
+);
+
 void main() {
+  testWidgets('an empty tag input is measured by its field, and one with tags '
+      'not by the room they leave', (tester) async {
+    Future<List<String>> faults(List<String> tags, double height) =>
+        _drawnFaults(tester, [_tagFields(tags, height: height)]);
+    expect(await faults([], 40), isEmpty);
+    expect(await faults([], 56), hasLength(1));
+    expect(await faults(['Leo'], 56), isEmpty);
+  });
+
   testWidgets('a ring that ends where the next row begins is no face of that '
       'row', (tester) async {
     // From the ring's edge to the end of the next row's letters is 24 or 25

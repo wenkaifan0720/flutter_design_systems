@@ -4,10 +4,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../surface/sight.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'progress.dart' show SpectrumRunsInSight;
 
 part 'pixel_pictures.dart';
 
@@ -19,7 +19,7 @@ part 'pixel_pictures.dart';
 /// ```
 ///
 /// {@category Feedback}
-class SpectrumPixelLoader extends StatefulWidget {
+class SpectrumPixelLoader extends StatelessWidget {
   /// The picture [picture].
   const SpectrumPixelLoader({
     super.key,
@@ -48,7 +48,33 @@ class SpectrumPixelLoader extends StatefulWidget {
   final SpectrumStyle? style;
 
   @override
-  State<SpectrumPixelLoader> createState() => _SpectrumPixelLoaderState();
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(context, [
+      style,
+      SpectrumTheme.of(context).pixelLoaderStyle,
+    ], const {});
+    final moves = isPlaying && !rawReduceMotionOf(context);
+    final squares = _squaresOf(picture);
+    // The last square sets off, falls, stays and goes.
+    final length = math.max(1, squares.last.late) + _fall + _stay + _leave;
+    final drawn = RepaintBoundary(
+      child: RawLoopBuilder(
+        time: Duration(microseconds: (length / _frames * 1e6).round()),
+        running: moves && SpectrumSight.of(context),
+        builder: (context, turn, _) => CustomPaint(
+          size: Size.square(size),
+          painter: _PixelPainter(
+            squares: squares,
+            length: length,
+            clock: moves ? turn : null,
+            color: part.ink(IconTheme.of(context).color ?? part.colors.body),
+          ),
+        ),
+      ),
+    );
+    final name = semanticLabel;
+    return name == null ? drawn : Semantics(label: name, child: drawn);
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -97,55 +123,6 @@ List<_Square> _squaresOf(SpectrumPixelPicture picture) {
   return squares;
 }
 
-class _SpectrumPixelLoaderState extends State<SpectrumPixelLoader>
-    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
-  late List<_Square> _squares = _squaresOf(widget.picture);
-
-  // The last square sets off, falls, stays and goes.
-  double get _length =>
-      math.max(1, _squares.last.late) + _fall + _stay + _leave;
-
-  @override
-  Duration get turnTime =>
-      Duration(microseconds: (_length / _frames * 1e6).round());
-
-  @override
-  bool get hasValue => !widget.isPlaying;
-
-  @override
-  void didUpdateWidget(SpectrumPixelLoader old) {
-    if (old.picture != widget.picture) {
-      _squares = _squaresOf(widget.picture);
-      final runs = run.isAnimating;
-      run.duration = turnTime;
-      if (runs) run.repeat();
-    }
-    super.didUpdateWidget(old);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final part = SpectrumPart(context, [
-      widget.style,
-      SpectrumTheme.of(context).pixelLoaderStyle,
-    ], const {});
-    final moves = widget.isPlaying && !rawReduceMotionOf(context);
-    final picture = RepaintBoundary(
-      child: CustomPaint(
-        size: Size.square(widget.size),
-        painter: _PixelPainter(
-          squares: _squares,
-          length: _length,
-          clock: moves ? run : null,
-          color: part.ink(IconTheme.of(context).color ?? part.colors.body),
-        ),
-      ),
-    );
-    final name = widget.semanticLabel;
-    return name == null ? picture : Semantics(label: name, child: picture);
-  }
-}
-
 // In frames: a square falls and settles, stays, and falls out.
 const double _fall = 13, _stay = 42, _leave = 12;
 
@@ -155,11 +132,11 @@ class _PixelPainter extends CustomPainter {
     required this.length,
     required this.clock,
     required this.color,
-  }) : super(repaint: clock);
+  });
 
   final List<_Square> squares;
   final double length;
-  final Animation<double>? clock;
+  final double? clock;
   final Color color;
 
   // How far over or under its place a square is, and how large.
@@ -214,7 +191,7 @@ class _PixelPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final each = size.width / 7;
-    final now = clock?.value;
+    final now = clock;
     final frame = now == null ? null : now * length;
     // The whole picture comes and goes softly.
     final shown = frame == null

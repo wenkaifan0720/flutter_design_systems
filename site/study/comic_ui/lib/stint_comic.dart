@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:comic_ui/comic_parts.dart' show comicDisplayFor;
 import 'package:comic_ui/comic_ui.dart';
-import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
@@ -20,7 +19,6 @@ part 'src/files.dart';
 part 'src/today.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/localizations.dart';
 
 /// Loads Comic's faces before a host app mounts its study.
 Future<Widget> openStintComic(StintLaunch launch) async {
@@ -86,11 +84,6 @@ class _AppState extends State<StintComic> {
         title: 'Stint',
         locale: prefs.language.locale,
         supportedLocales: StintLanguage.locales,
-        localizationsDelegates: const [
-          _StintControls(),
-          ComicLocalizations.delegate,
-        ],
-
         onGenerateInitialRoutes: (_) => [route()],
         onGenerateRoute: (_) => route(),
         builder: (ctx, child) => StintTapTargets(

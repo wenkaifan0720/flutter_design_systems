@@ -1795,7 +1795,7 @@ class ClayMedia extends StatelessWidget {
 /// ```dart
 /// const ClaySkeleton(width: 160, height: 16)
 /// ```
-class ClaySkeleton extends StatefulWidget {
+class ClaySkeleton extends StatelessWidget {
   /// A placeholder that is [width] by [height]. Without a [width] it is as wide
   /// as its place.
   const ClaySkeleton({
@@ -1822,61 +1822,33 @@ class ClaySkeleton extends StatefulWidget {
   final ClayStyle? style;
 
   @override
-  State<ClaySkeleton> createState() => _ClaySkeletonState();
-}
-
-class _ClaySkeletonState extends State<ClaySkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _breath = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    final still = rawReduceMotionOf(context);
-    if (still) {
-      _breath.value = 0.5;
-      _breath.stop();
-    } else if (!_breath.isAnimating) {
-      _breath.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _breath.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final layered = RawStyleOf([widget.style, theme.skeletonStyle], const {});
+    final layered = RawStyleOf([style, theme.skeletonStyle], const {});
     final base = layered.backgroundColor ?? Color.lerp(c.well, c.track, 0.25)!;
-    final size = layered.sizeOf(
-      Size(widget.width ?? double.infinity, widget.height),
-    );
+    final size = layered.sizeOf(Size(width ?? double.infinity, height));
     return ExcludeSemantics(
       child: LimitedBox(
         maxWidth: size.width.isFinite ? size.width : 160,
         child: SizedBox(
           width: size.width,
           height: size.height,
-          child: AnimatedBuilder(
-            animation: _breath,
-            builder: (context, _) => ClaySurface(
+          child: RawLoopBuilder(
+            time: const Duration(milliseconds: 1400),
+            running: !still,
+            reverse: true,
+            builder: (context, breath, _) => ClaySurface(
               decoration: clayStyledDecoration(
                 ClaySurfaceDecoration.well(
                   c,
                   color: Color.lerp(
                     base,
                     c.well,
-                    Curves.easeInOut.transform(_breath.value),
+                    Curves.easeInOut.transform(still ? 0.5 : breath),
                   ),
-                  radius: widget.radius ?? size.height / 2,
+                  radius: radius ?? size.height / 2,
                 ),
                 theme,
                 layered,

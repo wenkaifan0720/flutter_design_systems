@@ -175,7 +175,7 @@ class ComicBanner extends StatelessWidget {
 /// ```dart
 /// ComicCircularProgressIndicator(value: .6, semanticLabel: 'Uploading')
 /// ```
-class ComicCircularProgressIndicator extends StatefulWidget {
+class ComicCircularProgressIndicator extends StatelessWidget {
   /// A star for something that loads.
   const ComicCircularProgressIndicator({
     super.key,
@@ -204,72 +204,28 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   /// The colour; that of the style or of the theme when null.
   final Color? color;
   @override
-  State<ComicCircularProgressIndicator> createState() =>
-      _ComicCircularProgressState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(DoubleProperty('size', size, defaultValue: 32))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(ColorProperty('color', color, defaultValue: null));
-  }
-}
-
-class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(vsync: this);
-  // Run from build: iOS's Reduce Motion comes as a build, never as didChangeDependencies
-  // (rawReduceMotionOf).
-  void _sync() {
-    final duration = ComicMotion.of(context).spinner;
-    final changed = _motion.duration != duration;
-    _motion.duration = duration;
-    if (widget.value == null &&
-        duration > Duration.zero &&
-        !rawReduceMotionOf(context) &&
-        TickerMode.valuesOf(context).enabled) {
-      if (!_motion.isAnimating || changed) _motion.repeat();
-    } else if (_motion.isAnimating || _motion.value != 0) {
-      _motion.stop();
-      _motion.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final still = value != null || rawReduceMotionOf(context);
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([
-      widget.style,
-      t.components.progressStyle,
-    ], const {});
+    final look = comicStyleOf([style, t.components.progressStyle], const {});
     final c = t.colors;
     return RawProgressSemantics(
       semanticLabel:
-          widget.semanticLabel ??
-          RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value,
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: value,
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _motion,
-          builder: (context, _) => comicOwnSize(
-            width: widget.size,
-            height: widget.size,
+        child: RawLoopBuilder(
+          time: ComicMotion.of(context).spinner,
+          across: size,
+          running: !still,
+          builder: (context, turn, _) => comicOwnSize(
+            width: size,
+            height: size,
             child: CustomPaint(
               painter: _BurstProgress(
-                widget.value,
-                _motion.value,
-                widget.color ?? look.foregroundColor ?? c.primaryText,
+                value,
+                still ? 0 : turn,
+                color ?? look.foregroundColor ?? c.primaryText,
                 look.backgroundColor ?? c.track,
                 // The line's colour, cream in dark mode: the hero burst keeps black because its fill is lit, but this
                 // star's inactive track is navy, and a black contour would sink it into the dark ground.
@@ -281,6 +237,17 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(DoubleProperty('size', size, defaultValue: 32))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(ColorProperty('color', color, defaultValue: null));
   }
 }
 
@@ -370,7 +337,7 @@ class _BurstProgress extends CustomPainter {
 /// ```dart
 /// ComicLinearProgressIndicator(value: .4, semanticLabel: 'Reading progress')
 /// ```
-class ComicLinearProgressIndicator extends StatefulWidget {
+class ComicLinearProgressIndicator extends StatelessWidget {
   /// A bar that shows [value].
   const ComicLinearProgressIndicator({
     super.key,
@@ -395,66 +362,22 @@ class ComicLinearProgressIndicator extends StatefulWidget {
   /// The height.
   final double height;
   @override
-  State<ComicLinearProgressIndicator> createState() =>
-      _ComicLinearProgressIndicatorState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(DoubleProperty('value', value, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 12));
-  }
-}
-
-class _ComicLinearProgressIndicatorState
-    extends State<ComicLinearProgressIndicator>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(vsync: this);
-  // Run from build: iOS's Reduce Motion comes as a build, never as didChangeDependencies
-  // (rawReduceMotionOf).
-  void _sync() {
-    final duration = ComicMotion.of(context).progress;
-    final changed = _motion.duration != duration;
-    _motion.duration = duration;
-    if (widget.value == null &&
-        duration > Duration.zero &&
-        !rawReduceMotionOf(context) &&
-        TickerMode.valuesOf(context).enabled) {
-      if (!_motion.isAnimating || changed) _motion.repeat(reverse: true);
-    } else if (_motion.isAnimating || _motion.value != 0) {
-      _motion.stop();
-      _motion.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    _sync();
+    final still = value != null || rawReduceMotionOf(context);
     final t = ComicTheme.of(context);
-    final look = comicStyleOf([
-      widget.style,
-      t.components.progressStyle,
-    ], const {});
+    final look = comicStyleOf([style, t.components.progressStyle], const {});
     final c = t.colors;
     return RawProgressSemantics(
       semanticLabel:
-          widget.semanticLabel ??
-          RawWidgetsLocalizations.of(context).loadingLabel,
-      value: widget.value,
+          semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
+      value: value,
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _motion,
-          builder: (context, _) => Container(
-            height: widget.height,
+        child: RawLoopBuilder(
+          time: ComicMotion.of(context).progress,
+          running: !still,
+          reverse: true,
+          builder: (context, run, _) => Container(
+            height: height,
             decoration: ShapeDecoration(
               color: look.backgroundColor ?? c.track,
               shape:
@@ -481,11 +404,11 @@ class _ComicLinearProgressIndicatorState
               ),
               child: Align(
                 alignment: AlignmentDirectional(
-                  widget.value == null ? -1 + _motion.value * 2 : -1,
+                  value == null ? -1 + (still ? 0 : run) * 2 : -1,
                   0,
                 ),
                 child: FractionallySizedBox(
-                  widthFactor: widget.value ?? .25,
+                  widthFactor: value ?? .25,
                   heightFactor: 1,
                   child: DecoratedBox(
                     decoration: ShapeDecoration(
@@ -509,6 +432,16 @@ class _ComicLinearProgressIndicatorState
       ),
     );
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DoubleProperty('value', value, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: 12));
+  }
 }
 
 /// A placeholder for content that is loading. With Reduce Motion on, it stands
@@ -517,7 +450,7 @@ class _ComicLinearProgressIndicatorState
 /// ```dart
 /// ComicSkeleton(width: 160, height: 20)
 /// ```
-class ComicSkeleton extends StatefulWidget {
+class ComicSkeleton extends StatelessWidget {
   /// A placeholder of [width] by [height].
   const ComicSkeleton({
     super.key,
@@ -541,62 +474,23 @@ class ComicSkeleton extends StatefulWidget {
   /// The name for a screen reader; null when it doesn't have to be read.
   final String? semanticLabel;
   @override
-  State<ComicSkeleton> createState() => _ComicSkeletonState();
-
-  @override
-  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
-    super.debugFillProperties(properties);
-    properties
-      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
-      ..add(DoubleProperty('width', width, defaultValue: null))
-      ..add(DoubleProperty('height', height, defaultValue: 20))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
-  }
-}
-
-class _ComicSkeletonState extends State<ComicSkeleton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _motion = AnimationController(vsync: this);
-  // Run from build: iOS's Reduce Motion comes as a build, never as didChangeDependencies
-  // (rawReduceMotionOf).
-  void _sync() {
-    final duration = ComicMotion.of(context).pulse;
-    final changed = _motion.duration != duration;
-    _motion.duration = duration;
-    if (duration > Duration.zero &&
-        !rawReduceMotionOf(context) &&
-        TickerMode.valuesOf(context).enabled) {
-      if (!_motion.isAnimating || changed) _motion.repeat(reverse: true);
-    } else if (_motion.isAnimating || _motion.value != 0) {
-      _motion.stop();
-      _motion.value = 0;
-    }
-  }
-
-  @override
-  void dispose() {
-    _motion.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final still = rawReduceMotionOf(context);
     final look = comicStyleOf([
-      widget.style,
+      style,
       ComicTheme.of(context).components.progressStyle,
     ], const {});
-    _sync();
     return comicSized(
       look,
       Semantics(
-        label: widget.semanticLabel,
+        label: semanticLabel,
         child: ExcludeSemantics(
           child: RepaintBoundary(
             child: LimitedBox(
-              maxWidth: widget.width ?? 160,
+              maxWidth: width ?? 160,
               child: SizedBox(
-                width: widget.width ?? double.infinity,
-                height: widget.height,
+                width: width ?? double.infinity,
+                height: height,
                 child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color:
@@ -619,15 +513,20 @@ class _ComicSkeletonState extends State<ComicSkeleton>
                       ),
                       textDirection: Directionality.of(context),
                     ),
-                    child: CustomPaint(
-                      painter: _PulsePainter(
-                        _motion,
-                        look.foregroundColor ??
-                            ComicTheme.of(context).colors.text,
-                        MediaQuery.devicePixelRatioOf(context),
-                        ComicTheme.of(context).screen,
+                    child: RawLoopBuilder(
+                      time: ComicMotion.of(context).pulse,
+                      running: !still,
+                      reverse: true,
+                      builder: (context, pulse, _) => CustomPaint(
+                        painter: _PulsePainter(
+                          still ? 0 : pulse,
+                          look.foregroundColor ??
+                              ComicTheme.of(context).colors.text,
+                          MediaQuery.devicePixelRatioOf(context),
+                          ComicTheme.of(context).screen,
+                        ),
+                        child: const SizedBox.expand(),
                       ),
-                      child: const SizedBox.expand(),
                     ),
                   ),
                 ),
@@ -637,6 +536,16 @@ class _ComicSkeletonState extends State<ComicSkeleton>
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ComicStyle>('style', style, defaultValue: null))
+      ..add(DoubleProperty('width', width, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: 20))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }
 
@@ -782,9 +691,8 @@ class ComicSuccessState extends StatelessWidget {
 const double _pulsePitch = 5, _pulseLow = .35, _pulseHigh = .9;
 
 class _PulsePainter extends CustomPainter {
-  _PulsePainter(this.pulse, this.ink, this.dpr, this.screen)
-    : super(repaint: pulse);
-  final Animation<double> pulse;
+  _PulsePainter(this.pulse, this.ink, this.dpr, this.screen);
+  final double pulse;
   final Color ink;
   final double dpr;
   final ComicScreen screen;
@@ -796,7 +704,7 @@ class _PulsePainter extends CustomPainter {
     ink,
     dpr: dpr,
     pitch: _pulsePitch,
-    radius: _pulseLow + (_pulseHigh - _pulseLow) * pulse.value,
+    radius: _pulseLow + (_pulseHigh - _pulseLow) * pulse,
   );
 
   @override

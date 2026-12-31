@@ -611,7 +611,7 @@ class _RangeBandPainter extends CustomPainter {
 /// ```dart
 /// const LacquerProgressBar(value: 0.62, semanticLabel: 'Page 188 of 304')
 /// ```
-class LacquerProgressBar extends StatefulWidget {
+class LacquerProgressBar extends StatelessWidget {
   /// A bar at [value].
   const LacquerProgressBar({
     super.key,
@@ -636,41 +636,11 @@ class LacquerProgressBar extends StatefulWidget {
   static const double height = 9;
 
   @override
-  State<LacquerProgressBar> createState() => _LacquerProgressBarState();
-}
-
-class _LacquerProgressBarState extends State<LacquerProgressBar>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _wait = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1400),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.value == null) _wait.repeat();
-  }
-
-  @override
-  void didUpdateWidget(LacquerProgressBar old) {
-    super.didUpdateWidget(old);
-    if (widget.value == null && !_wait.isAnimating) _wait.repeat();
-    if (widget.value != null && _wait.isAnimating) _wait.stop();
-  }
-
-  @override
-  void dispose() {
-    _wait.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
-    final value = widget.value;
+    final value = this.value;
     final dir = Directionality.of(context);
-    final layered = RawStyleOf([widget.style, theme.progressStyle], const {});
+    final layered = RawStyleOf([style, theme.progressStyle], const {});
     final paints = _SliderPaints.of(theme.colors, layered);
     // The channel: the row's width by its height, or the style's size.
     final box = lacquerSizeOf(
@@ -678,18 +648,18 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
       const Size(double.infinity, LacquerProgressBar.height),
     );
     return RawProgressSemantics(
-      semanticLabel: widget.semanticLabel,
+      semanticLabel: semanticLabel,
       value: value,
       child: SizedBox(
         height: box.height,
         width: box.width,
         child: value == null
-            ? AnimatedBuilder(
-                animation: _wait,
-                builder: (context, _) => CustomPaint(
+            ? RawLoopBuilder(
+                time: const Duration(milliseconds: 1400),
+                builder: (context, wait, _) => CustomPaint(
                   painter: _ChannelBar(
                     paints.bar,
-                    _wait.value,
+                    wait,
                     dir,
                     theme.trim,
                     line: paints.line,

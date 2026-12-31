@@ -14,6 +14,7 @@ import 'above_keyboard.dart';
 import 'internal/kept_clear.dart';
 import 'internal/key_owner.dart';
 import 'internal/panes.dart';
+import 'internal/navigation_tab.dart' show ShellNavigation;
 import 'internal/roving_focus.dart';
 import 'localizations.dart';
 import 'motion.dart';
@@ -1279,7 +1280,10 @@ class _RawAdaptiveShellState extends State<RawAdaptiveShell>
           excluding: hidden,
           child: ExcludeSemantics(
             excluding: hidden,
-            child: IgnorePointer(ignoring: hidden, child: navigation),
+            child: IgnorePointer(
+              ignoring: hidden,
+              child: ShellNavigation(child: navigation),
+            ),
           ),
         ),
       ),

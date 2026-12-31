@@ -33,5 +33,5 @@ void testSkill(String look) {
 
   test('every name in it exists and its code compiles', () async {
     expect(await checkSkill(page, library, files), isEmpty);
-  }, timeout: const Timeout(Duration(minutes: 5)));
+  });
 }

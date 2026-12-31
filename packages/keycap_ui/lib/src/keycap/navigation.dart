@@ -536,20 +536,23 @@ class KeycapNavigationBar extends StatelessWidget {
           for (final (i, d) in destinations.indexed)
             KeyedSubtree(
               key: d.key,
-              child: RawButton(
-                onPressed: () => onDestinationSelected(i),
-                selected: i == selectedIndex,
-                semanticSelected: i == selectedIndex,
-                semanticLabel: d.labelText,
-                excludeSemantics: true,
-                builder: (context, states, _) => _barKey(
-                  context,
-                  d,
-                  destinations,
-                  states,
-                  i == selectedIndex,
-                  maxTextScale,
-                  [style, theme.navigationStyle],
+              child: RawNavigationItem(
+                index: i,
+                child: RawButton(
+                  onPressed: () => onDestinationSelected(i),
+                  selected: i == selectedIndex,
+                  semanticSelected: i == selectedIndex,
+                  semanticLabel: d.labelText,
+                  excludeSemantics: true,
+                  builder: (context, states, _) => _barKey(
+                    context,
+                    d,
+                    destinations,
+                    states,
+                    i == selectedIndex,
+                    maxTextScale,
+                    [style, theme.navigationStyle],
+                  ),
                 ),
               ),
             ),
@@ -589,7 +592,12 @@ class KeycapNavigationBar extends StatelessWidget {
     // In the shell the strip is ui_core's tab bar, its keys its tabs; alone
     // it keeps its keys' nodes together.
     if (_keys != null) return strip;
-    return Semantics(container: true, explicitChildNodes: true, child: strip);
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: strip,
+    );
   }
 
   @override
@@ -669,38 +677,41 @@ class KeycapNavigationRail extends StatelessWidget {
           for (final (i, d) in destinations.indexed)
             KeyedSubtree(
               key: d.key,
-              child: RawButton(
-                mouseCursor: keycapCursor([
-                  style,
-                  theme.navigationRailStyle,
-                  theme.navigationStyle,
-                ]),
-                onPressed: () => onDestinationSelected(i),
-                selected: i == selectedIndex,
-                semanticSelected: i == selectedIndex,
-                semanticLabel: d.labelText,
-                excludeSemantics: true,
-                builder: (context, states, _) => _placeKey(
-                  context,
-                  states,
-                  i == selectedIndex,
-                  keySize.height,
-                  (KeycapCapDecoration face, RawStyleOf s) => _stackedLegend(
-                    context,
-                    d,
-                    destinations,
-                    face,
-                    i == selectedIndex,
-                    maxTextScale,
-                    s,
-                  ),
-                  width: keySize.width,
-                  cap: maxTextScale,
-                  styles: [
+              child: RawNavigationItem(
+                index: i,
+                child: RawButton(
+                  mouseCursor: keycapCursor([
                     style,
                     theme.navigationRailStyle,
                     theme.navigationStyle,
-                  ],
+                  ]),
+                  onPressed: () => onDestinationSelected(i),
+                  selected: i == selectedIndex,
+                  semanticSelected: i == selectedIndex,
+                  semanticLabel: d.labelText,
+                  excludeSemantics: true,
+                  builder: (context, states, _) => _placeKey(
+                    context,
+                    states,
+                    i == selectedIndex,
+                    keySize.height,
+                    (KeycapCapDecoration face, RawStyleOf s) => _stackedLegend(
+                      context,
+                      d,
+                      destinations,
+                      face,
+                      i == selectedIndex,
+                      maxTextScale,
+                      s,
+                    ),
+                    width: keySize.width,
+                    cap: maxTextScale,
+                    styles: [
+                      style,
+                      theme.navigationRailStyle,
+                      theme.navigationStyle,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -711,39 +722,44 @@ class KeycapNavigationRail extends StatelessWidget {
       theme.navigationStyle,
     ], const {});
     final room = layered.padding(Directionality.of(context));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: layered.backgroundColor ?? theme.colors.background,
-        border: BorderDirectional(
-          end:
-              layered.side ??
-              BorderSide(color: layered.sideColor ?? theme.colors.hairline),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: layered.backgroundColor ?? theme.colors.background,
+          border: BorderDirectional(
+            end:
+                layered.side ??
+                BorderSide(color: layered.sideColor ?? theme.colors.hairline),
+          ),
         ),
-      ),
-      child: SizedBox(
-        width: width,
-        child: Padding(
-          padding: room == null
-              ? EdgeInsets.only(
-                  top: media.padding.top + KeycapSpacing.regular,
-                  bottom: media.padding.bottom + KeycapSpacing.regular,
-                )
-              : room +
-                    EdgeInsets.only(
-                      top: media.padding.top,
-                      bottom: media.padding.bottom,
-                    ),
-          child: Column(
-            children: [
-              if (action != null) ...[
-                action!,
-                const SizedBox(height: KeycapSpacing.large),
+        child: SizedBox(
+          width: width,
+          child: Padding(
+            padding: room == null
+                ? EdgeInsets.only(
+                    top: media.padding.top + KeycapSpacing.regular,
+                    bottom: media.padding.bottom + KeycapSpacing.regular,
+                  )
+                : room +
+                      EdgeInsets.only(
+                        top: media.padding.top,
+                        bottom: media.padding.bottom,
+                      ),
+            child: Column(
+              children: [
+                if (action != null) ...[
+                  action!,
+                  const SizedBox(height: KeycapSpacing.large),
+                ],
+                for (final (i, k) in keys.indexed) ...[
+                  if (i > 0) const SizedBox(height: KeycapMetrics.keyGap * 2),
+                  k,
+                ],
               ],
-              for (final (i, k) in keys.indexed) ...[
-                if (i > 0) const SizedBox(height: KeycapMetrics.keyGap * 2),
-                k,
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -822,30 +838,33 @@ class KeycapSideNavigation extends StatelessWidget {
           for (final (i, d) in destinations.indexed)
             KeyedSubtree(
               key: d.key,
-              child: RawButton(
-                mouseCursor: keycapCursor([
-                  style,
-                  theme.sideNavigationStyle,
-                  theme.navigationStyle,
-                ]),
-                onPressed: () => onDestinationSelected(i),
-                selected: i == selectedIndex,
-                semanticSelected: i == selectedIndex,
-                semanticLabel: d.labelText,
-                excludeSemantics: true,
-                builder: (context, states, _) => _placeKey(
-                  context,
-                  states,
-                  i == selectedIndex,
-                  keyHeight,
-                  (KeycapCapDecoration face, RawStyleOf s) =>
-                      _rowLegend(context, d, face, i == selectedIndex, s),
-                  stacked: false,
-                  styles: [
+              child: RawNavigationItem(
+                index: i,
+                child: RawButton(
+                  mouseCursor: keycapCursor([
                     style,
                     theme.sideNavigationStyle,
                     theme.navigationStyle,
-                  ],
+                  ]),
+                  onPressed: () => onDestinationSelected(i),
+                  selected: i == selectedIndex,
+                  semanticSelected: i == selectedIndex,
+                  semanticLabel: d.labelText,
+                  excludeSemantics: true,
+                  builder: (context, states, _) => _placeKey(
+                    context,
+                    states,
+                    i == selectedIndex,
+                    keyHeight,
+                    (KeycapCapDecoration face, RawStyleOf s) =>
+                        _rowLegend(context, d, face, i == selectedIndex, s),
+                    stacked: false,
+                    styles: [
+                      style,
+                      theme.sideNavigationStyle,
+                      theme.navigationStyle,
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -856,64 +875,69 @@ class KeycapSideNavigation extends StatelessWidget {
       theme.navigationStyle,
     ], const {});
     final room = layered.padding(Directionality.of(context));
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: layered.backgroundColor ?? theme.colors.background,
-        border: BorderDirectional(
-          end:
-              layered.side ??
-              BorderSide(color: layered.sideColor ?? theme.colors.hairline),
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: layered.backgroundColor ?? theme.colors.background,
+          border: BorderDirectional(
+            end:
+                layered.side ??
+                BorderSide(color: layered.sideColor ?? theme.colors.hairline),
+          ),
         ),
-      ),
-      child: SizedBox(
-        width: width,
-        child: Padding(
-          padding: room == null
-              ? EdgeInsets.fromLTRB(
-                  KeycapSpacing.regular,
-                  // A name at the head starts where a desk's app bar does.
-                  media.padding.top +
-                      (header == null ? KeycapSpacing.large : 0),
-                  KeycapSpacing.regular,
-                  media.padding.bottom + KeycapSpacing.regular,
-                )
-              : room +
-                    EdgeInsets.only(
-                      top: media.padding.top,
-                      bottom: media.padding.bottom,
+        child: SizedBox(
+          width: width,
+          child: Padding(
+            padding: room == null
+                ? EdgeInsets.fromLTRB(
+                    KeycapSpacing.regular,
+                    // A name at the head starts where a desk's app bar does.
+                    media.padding.top +
+                        (header == null ? KeycapSpacing.large : 0),
+                    KeycapSpacing.regular,
+                    media.padding.bottom + KeycapSpacing.regular,
+                  )
+                : room +
+                      EdgeInsets.only(
+                        top: media.padding.top,
+                        bottom: media.padding.bottom,
+                      ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (header != null)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: KeycapSpacing.medium,
+                      bottom: KeycapSpacing.large,
                     ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (header != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: KeycapSpacing.medium,
-                    bottom: KeycapSpacing.large,
-                  ),
-                  // The app's name in a band as tall as a desk's app bar,
-                  // its capitals on the band's middle as the bar title's
-                  // are: it reads on one line with the page's title beside
-                  // it.
-                  child: SizedBox(
-                    height: KeycapAppBar.height,
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: RawCapCenter(child: header!),
+                    // The app's name in a band as tall as a desk's app bar,
+                    // its capitals on the band's middle as the bar title's
+                    // are: it reads on one line with the page's title beside
+                    // it.
+                    child: SizedBox(
+                      height: KeycapAppBar.height,
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: RawCapCenter(child: header!),
+                      ),
                     ),
                   ),
-                ),
-              if (action != null) ...[
-                action!,
-                const SizedBox(height: KeycapSpacing.large),
+                if (action != null) ...[
+                  action!,
+                  const SizedBox(height: KeycapSpacing.large),
+                ],
+                for (final (i, k) in keys.indexed) ...[
+                  if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
+                  k,
+                ],
+                const Spacer(),
+                ?footer,
               ],
-              for (final (i, k) in keys.indexed) ...[
-                if (i > 0) const SizedBox(height: KeycapMetrics.keyGap),
-                k,
-              ],
-              const Spacer(),
-              ?footer,
-            ],
+            ),
           ),
         ),
       ),

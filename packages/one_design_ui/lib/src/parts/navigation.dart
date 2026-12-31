@@ -575,10 +575,11 @@ class OneNavigationBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, OneTheme.of(context).navigationStyle];
     final choose = onDestinationSelected;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      semanticLabel: semanticLabel,
       child: Center(
         heightFactor: 1,
         child: _BarPiece(
@@ -587,21 +588,24 @@ class OneNavigationBar extends StatelessWidget {
           onSelected: choose,
           places: [
             for (final (index, destination) in destinations.indexed)
-              RawButton(
-                onPressed: choose == null ? null : () => choose(index),
-                selected: index == selectedIndex,
-                semanticSelected: index == selectedIndex,
-                semanticLabel: destination._spoken,
-                excludeSemantics: true,
-                mouseCursor: OnePart.cursor(layers, enabled: choose != null),
-                builder: (context, states, _) => _Place(
-                  destination: destination,
-                  names: destinations.map((d) => d.label),
-                  open: index == selectedIndex,
-                  wide: false,
-                  isFixed: false,
-                  states: states,
-                  layers: layers,
+              RawNavigationItem(
+                index: index,
+                child: RawButton(
+                  onPressed: choose == null ? null : () => choose(index),
+                  selected: index == selectedIndex,
+                  semanticSelected: index == selectedIndex,
+                  semanticLabel: destination._spoken,
+                  excludeSemantics: true,
+                  mouseCursor: OnePart.cursor(layers, enabled: choose != null),
+                  builder: (context, states, _) => _Place(
+                    destination: destination,
+                    names: destinations.map((d) => d.label),
+                    open: index == selectedIndex,
+                    wide: false,
+                    isFixed: false,
+                    states: states,
+                    layers: layers,
+                  ),
                 ),
               ),
           ],
@@ -667,10 +671,11 @@ class OneNavigationRail extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, OneTheme.of(context).navigationStyle];
     final choose = onDestinationSelected;
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawNavigationGroup(
+      mode: extended ? RawNavigationMode.sidebar : RawNavigationMode.rail,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      semanticLabel: semanticLabel,
       child: SizedBox(
         width: extended ? null : 76 + _larger(context),
         child: Column(
@@ -684,24 +689,29 @@ class OneNavigationRail extends StatelessWidget {
                   spacing: extended ? 0 : 8,
                   children: [
                     for (final (index, destination) in destinations.indexed)
-                      RawButton(
-                        onPressed: choose == null ? null : () => choose(index),
-                        selected: index == selectedIndex,
-                        semanticSelected: index == selectedIndex,
-                        semanticLabel: destination._spoken,
-                        excludeSemantics: true,
-                        mouseCursor: OnePart.cursor(
-                          layers,
-                          enabled: choose != null,
-                        ),
-                        builder: (context, states, _) => _Place(
-                          destination: destination,
-                          names: destinations.map((d) => d.label),
-                          open: index == selectedIndex,
-                          wide: extended,
-                          fills: true,
-                          states: states,
-                          layers: layers,
+                      RawNavigationItem(
+                        index: index,
+                        child: RawButton(
+                          onPressed: choose == null
+                              ? null
+                              : () => choose(index),
+                          selected: index == selectedIndex,
+                          semanticSelected: index == selectedIndex,
+                          semanticLabel: destination._spoken,
+                          excludeSemantics: true,
+                          mouseCursor: OnePart.cursor(
+                            layers,
+                            enabled: choose != null,
+                          ),
+                          builder: (context, states, _) => _Place(
+                            destination: destination,
+                            names: destinations.map((d) => d.label),
+                            open: index == selectedIndex,
+                            wide: extended,
+                            fills: true,
+                            states: states,
+                            layers: layers,
+                          ),
                         ),
                       ),
                   ],

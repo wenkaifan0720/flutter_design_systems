@@ -115,51 +115,27 @@ class HologramProgress extends StatelessWidget {
   }
 }
 
-class _Sweep extends StatefulWidget {
+class _Sweep extends StatelessWidget {
   const _Sweep({required this.width, required this.builder});
 
   final double width;
   final Widget Function(double start, double width) builder;
 
   @override
-  State<_Sweep> createState() => _SweepState();
-}
-
-class _SweepState extends State<_Sweep> with SingleTickerProviderStateMixin {
-  late final AnimationController _t = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1600),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (RawMotionScope.of(context) == RawMotionMode.full) {
-      if (!_t.isAnimating) _t.repeat();
-    } else {
-      _t.stop();
-    }
-  }
-
-  @override
-  void dispose() {
-    _t.dispose();
-    super.dispose();
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final w = widget.width;
-    if (!_t.isAnimating) return Stack(children: [widget.builder(0, w * 0.5)]);
-    return AnimatedBuilder(
-      animation: _t,
-      builder: (context, _) {
+    final w = width;
+    if (RawMotionScope.of(context) != RawMotionMode.full) {
+      return Stack(children: [builder(0, w * 0.5)]);
+    }
+    return RawLoopBuilder(
+      time: const Duration(milliseconds: 1600),
+      builder: (context, sweep, _) {
         final seg = w * 0.32;
-        final x = Curves.easeInOutCubic.transform(_t.value) * (w + seg) - seg;
+        final x = Curves.easeInOutCubic.transform(sweep) * (w + seg) - seg;
         final start = math.max(0.0, x);
         final end = math.min(w, x + seg);
         return Stack(
-          children: [if (end - start > 1) widget.builder(start, end - start)],
+          children: [if (end - start > 1) builder(start, end - start)],
         );
       },
     );
