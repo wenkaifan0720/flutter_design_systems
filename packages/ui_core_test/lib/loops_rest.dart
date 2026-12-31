@@ -107,31 +107,33 @@ void testLoopsRest({
       });
 
       testWidgets('back in sight it is where it would be', (tester) async {
-        final scroll = ScrollController();
+        // Two at the same place, of which one is scrolled away for a time.
+        final stays = ScrollController(), leaves = ScrollController();
         final seen = GlobalKey(), gone = GlobalKey();
-        Widget kept(GlobalKey key) => RepaintBoundary(key: key, child: part());
         await tester.pumpWidget(
           app(
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Stack(
               children: [
-                SizedBox(width: _wide, child: kept(seen)),
-                Expanded(child: _page(scroll, [kept(gone)], list: true)),
+                for (final (scroll, key) in [(stays, seen), (leaves, gone)])
+                  _page(scroll, [
+                    RepaintBoundary(key: key, child: part()),
+                  ], list: true),
               ],
             ),
           ),
         );
         await _frames(tester);
-        scroll.jumpTo(3000);
+        leaves.jumpTo(3000);
         await _frames(tester);
-        scroll.jumpTo(0);
+        leaves.jumpTo(0);
         // The first frame finds it back in sight, and the next ones move it.
         for (var i = 0; i < 6; i++) {
           await tester.pump(_frame);
         }
         expect(await _picture(tester, gone), await _picture(tester, seen));
         await _clear(tester);
-        scroll.dispose();
+        stays.dispose();
+        leaves.dispose();
       });
     });
   }

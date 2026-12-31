@@ -1,5 +1,6 @@
 // What moves without an end, in every look: a spinner, a progress bar without a
-// value and a skeleton ask for no frames while nobody sees them.
+// value and a skeleton ask for no frames while nobody sees them. The skeletons
+// of Polariscope and Streamline stand still, and nothing moves in Retro Desktop.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart' show RawRefreshIndicatorMode;
@@ -31,8 +32,6 @@ import 'package:design_system_examples/nothing/theme.dart' as nothing;
 import 'package:design_system_examples/one_ui/theme.dart' as one_ui;
 import 'package:design_system_examples/pixel_art/theme.dart' as pixel_art;
 import 'package:design_system_examples/polariscope/theme.dart' as polariscope;
-import 'package:design_system_examples/retro_desktop/theme.dart'
-    as retro_desktop;
 import 'package:design_system_examples/sketch/theme.dart' as sketch;
 import 'package:design_system_examples/spectrum/theme.dart' as spectrum;
 import 'package:design_system_examples/streamline/theme.dart' as streamline;
@@ -65,7 +64,6 @@ import 'package:nothing_ui/nothing_ui.dart' as kit_nothing;
 import 'package:one_design_ui/one_design_ui.dart' as kit_one_ui;
 import 'package:pixel_art_ui/pixel_art_ui.dart' as kit_pixel_art;
 import 'package:polariscope_ui/polariscope_ui.dart' as kit_polariscope;
-import 'package:retro_desktop_ui/retro_desktop_ui.dart' as kit_retro_desktop;
 import 'package:sketch_ui/sketch_ui.dart' as kit_sketch;
 import 'package:spectrum_ui/spectrum_ui.dart' as kit_spectrum;
 import 'package:streamline_ui/streamline_ui.dart' as kit_streamline;
@@ -237,6 +235,14 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
           const kit_material_expressive.ExpressiveLinearProgressIndicator(),
       'skeleton': () =>
           const kit_material_expressive.ExpressiveSkeleton(height: 16),
+      'spinner with a wave': () =>
+          const kit_material_expressive.ExpressiveCircularProgressIndicator(
+            wavy: true,
+          ),
+      'progress bar with a wave': () =>
+          const kit_material_expressive.ExpressiveLinearProgressIndicator(
+            wavy: true,
+          ),
     },
   ),
   'minimal': (
@@ -311,18 +317,6 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
     {
       'spinner': () => const kit_polariscope.PolariscopeSpinner(),
       'progress bar': () => const kit_polariscope.PolariscopeProgressBar(),
-      'skeleton': () => const kit_polariscope.PolariscopeSkeleton(),
-    },
-  ),
-  'retro_desktop': (
-    retro_desktop.wrapLook,
-    {
-      'spinner': () =>
-          const kit_retro_desktop.RetroDesktopCircularProgressIndicator(),
-      'progress bar': () =>
-          const kit_retro_desktop.RetroDesktopLinearProgressIndicator(
-            label: Text('Loading'),
-          ),
     },
   ),
   'sketch': (
@@ -346,7 +340,6 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
     {
       'spinner': () => const kit_streamline.StreamlineSpinner(),
       'progress bar': () => const kit_streamline.StreamlineProgressBar(),
-      'skeleton': () => const kit_streamline.StreamlineSkeleton(),
     },
   ),
   'studio': (
@@ -359,7 +352,10 @@ final Map<String, (_Wrap, Map<String, Widget Function()>)> _looks = {
   ),
   'terminal': (
     terminal.wrapLook,
-    {'spinner': () => const kit_terminal.TermSpinner()},
+    {
+      'spinner': () => const kit_terminal.TermSpinner(),
+      'progress bar': () => const kit_terminal.TermProgressBar(value: null),
+    },
   ),
   'weui': (
     weui.wrapLook,
