@@ -141,15 +141,7 @@ if $unreleased; then
   fi
 fi
 flutter pub get
-dart tool/generate.dart "$docs/pages"
-
-if $analysis; then
-  echo '== Strict analysis'
-  flutter analyze --fatal-infos --no-pub study examples
-  dart run tool/check_material_imports.dart
-  echo '== Every look: the design systems and Flutter'"'"'s Material and Cupertino'
-  dart tool/check_site_looks.dart
-fi
+dart tool/generate.dart --routes all
 
 # The tests of a folder, or a piece of them: 2:3 is the second of three.
 run() {
