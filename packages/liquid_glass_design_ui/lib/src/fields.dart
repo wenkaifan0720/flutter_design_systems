@@ -691,25 +691,22 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                             : _caret + 1,
                                       ),
                                       // A message's is one line, cut short, as Apple's in a field that grows: it holds the
-                                      // field's height once there are words. Without a hint there is no line: an empty one stands lower
-                                      // than the words, and made the field higher.
-                                      child: (widget.hintText ?? '').isEmpty
-                                          ? const SizedBox.shrink()
-                                          : Text(
-                                              widget.hintText!,
-                                              textAlign: widget.textAlign,
-                                              maxLines: composer ? 1 : null,
-                                              overflow: composer
-                                                  ? TextOverflow.ellipsis
-                                                  : null,
-                                              style: TextStyle(
-                                                color:
-                                                    (glass
-                                                            ? _hintOnGlass
-                                                            : _hint)
-                                                        .at(dark, strong),
-                                              ),
-                                            ),
+                                      // field's height once there are words. Without a hint it is a space: the baseline of an empty
+                                      // line lies lower than the words', and made the field higher.
+                                      child: Text(
+                                        (widget.hintText ?? '').isEmpty
+                                            ? ' '
+                                            : widget.hintText!,
+                                        textAlign: widget.textAlign,
+                                        maxLines: composer ? 1 : null,
+                                        overflow: composer
+                                            ? TextOverflow.ellipsis
+                                            : null,
+                                        style: TextStyle(
+                                          color: (glass ? _hintOnGlass : _hint)
+                                              .at(dark, strong),
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 ),

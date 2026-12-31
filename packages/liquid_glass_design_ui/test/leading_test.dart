@@ -158,4 +158,35 @@ void main() {
     expect(tops.first, isNonNegative);
     expect(tops.toSet(), hasLength(1), reason: '$tops');
   });
+
+  testWidgets('a field is as high without a hint as with one', (t) async {
+    for (final lines in [1, 3]) {
+      for (final desk in [false, true]) {
+        Future<double> high(String? hint) async {
+          final field = GlassTextField(
+            hintText: hint,
+            minLines: lines,
+            maxLines: lines,
+          );
+          await t.pumpWidget(
+            GlassApp(
+              home: Center(
+                child: SizedBox(
+                  width: 300,
+                  child: desk
+                      ? GlassSizes.desktop(child: field)
+                      : GlassSizes.touch(child: field),
+                ),
+              ),
+            ),
+          );
+          return t.getSize(find.byType(GlassTextField)).height;
+        }
+
+        final named = await high('Name');
+        expect(await high(null), named, reason: '$lines, $desk');
+        expect(await high(''), named, reason: '$lines, $desk');
+      }
+    }
+  });
 }
