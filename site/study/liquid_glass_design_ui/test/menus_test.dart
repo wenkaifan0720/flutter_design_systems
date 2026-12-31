@@ -68,6 +68,18 @@ void main() {
     });
   }
 
+  testWidgets('the menu of a chat opens in a wide window and does what it says', (tester) async {
+    await open(tester, 'page=chat', const Size(1440, 874));
+    await tester.tap(find.bySemanticsLabel(w.more).hitTestable().first);
+    await tester.pumpAndSettle(const Duration(milliseconds: 50), EnginePhase.sendSemanticsUpdate, const Duration(seconds: 5));
+    await tester.tap(find.text(w.deleteChat).hitTestable());
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(w.deleteChat).hitTestable(), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('the filters are glass beside the search, and as high', (tester) async {
     await open(tester, 'page=tasks', const Size(402, 874));
     final key = find.ancestor(of: find.bySemanticsLabel(w.filters), matching: find.byType(GlassButton));
