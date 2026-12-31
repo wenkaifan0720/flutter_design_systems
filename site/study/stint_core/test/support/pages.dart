@@ -107,9 +107,7 @@ void checkPages({
   }
 
   Future<void> command(WidgetTester tester, LogicalKeyboardKey key) async {
-    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-    await tester.sendKeyEvent(key);
-    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await shortcut(tester, key);
     await settle(tester);
   }
 

@@ -14,6 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart' show RawChipGroup, RenderTapTargetPadding;
 
+import '../../study/stint_core/test/support/screen.dart' show shortcut;
 import 'looks.dart';
 
 /// Flutter's own two stay as Flutter makes them (Material's snackbar along
@@ -350,11 +351,9 @@ Future<bool> openDetail(
   return true;
 }
 
-/// Saves with Ctrl+S, else with the Save button.
+/// Saves by the shortcut, else with the Save button.
 Future<void> save(WidgetTester tester, StintWords w) async {
-  await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-  await tester.sendKeyEvent(LogicalKeyboardKey.keyS);
-  await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+  await shortcut(tester, LogicalKeyboardKey.keyS);
   for (var i = 0; i < 3; i++) {
     await tester.pump(const Duration(milliseconds: 300));
   }

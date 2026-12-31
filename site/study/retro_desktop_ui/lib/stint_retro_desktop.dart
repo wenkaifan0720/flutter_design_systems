@@ -114,23 +114,9 @@ class _AppState extends State<StintRetroDesktop> {
                   ? MediaQuery.textScalerOf(ctx)
                   : TextScaler.linear(prefs.scale!),
             ),
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true]) ...{
-                  SingleActivator(
-                    LogicalKeyboardKey.keyK,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.openSearch(),
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.save(),
-                },
-              },
+            child: StudioKeys(
+              host: workspace,
+              onSearch: () => workspace.currentState?.openSearch(),
               child: StudioScope(
                 crew: model.crew,
                 host: workspace,

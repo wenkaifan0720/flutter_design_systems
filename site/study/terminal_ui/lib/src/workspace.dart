@@ -265,13 +265,7 @@ class _StatusLine extends StatelessWidget {
               label: task != null ? w.stopTimer : w.startTimer,
             ),
           (
-            keys: termKeyLabel(
-              SingleActivator(
-                LogicalKeyboardKey.keyK,
-                meta: stintCommandKey,
-                control: !stintCommandKey,
-              ),
-            ),
+            keys: termKeyLabel(stintKey(LogicalKeyboardKey.keyK)),
             label: w.searchOrAsk,
           ),
         ],

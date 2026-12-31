@@ -159,14 +159,7 @@ class _SearchWell extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.keycapTheme, c = theme.colors, w = context.words;
-    final keys = rawShortcutKeys(
-      context,
-      SingleActivator(
-        LogicalKeyboardKey.keyK,
-        meta: stintCommandKey,
-        control: !stintCommandKey,
-      ),
-    );
+    final keys = rawShortcutKeys(context, stintKey(LogicalKeyboardKey.keyK));
     return RawButton(
       onPressed: context.desk.openSearch,
       semanticLabel: w.searchOrAsk,

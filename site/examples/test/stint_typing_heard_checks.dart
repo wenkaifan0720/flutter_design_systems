@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import '../../study/stint_core/test/support/screen.dart' show shortcut;
 import 'looks.dart';
 
 void main() {
@@ -82,9 +83,7 @@ void main() {
           find.byType(EditableText).first,
           () => fields(tester).first,
         );
-        await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
-        await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
-        await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+        await shortcut(tester, LogicalKeyboardKey.keyK);
         await settle();
         await typeIn(find.byType(EditableText).last, () => fields(tester).last);
 
