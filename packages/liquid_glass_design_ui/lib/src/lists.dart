@@ -39,6 +39,7 @@ import 'run.dart';
 import 'sizes.dart';
 import 'squircle.dart';
 import 'plain_rows.dart';
+import 'stuck_heads.dart' show HeadRoom, HeadedBox, HeadedSection;
 import 'tab_bar.dart' show GlassTabBar;
 import 'thumb.dart';
 import 'tone.dart';
@@ -431,6 +432,8 @@ class GlassList extends StatelessWidget {
         shrinkWrap: shrinkWrap,
         ground: ground,
         indexLabels: labels,
+        // A head that sticks is painted anew at each step of the page; the rows under it have layers of their own.
+        addRepaintBoundaries: !plain,
         children: children,
       );
       return labels.isEmpty
@@ -712,11 +715,15 @@ enum GlassListStyle {
 
   /// Rows from one side of the page to the other on a white ground, black in the dark, as in iOS's Mail and Contacts.
   ///
+  /// Under the bar of a [GlassBarRoom] the header of the section that shows there stays, until the next one pushes it out; the bar's edge
+  /// reaches round it. A header that folds its section goes along with the rows, as all do with a Mac's sizes ([GlassSizes.desktop]) and
+  /// without a [GlassBarRoom]. Of two such lists side by side under one bar, the bar's edge is as deep as the higher header over both.
+  ///
   /// A chosen row ([GlassListRow.selected]) is grey on a phone and in the accent on an iPad.
   plain,
 }
 
-/// The parts of a plain list's section, one under another.
+/// The parts of a plain list's section, one under another, with a [header] that stays under a bar.
 Widget _plainSection(
   BuildContext context, {
   required EdgeInsetsGeometry? margin,
@@ -725,15 +732,22 @@ Widget _plainSection(
   required Widget? under,
   required Widget rule,
 }) {
-  final section = Column(
+  final body = Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      header ?? rule,
+      if (header == null) rule,
       rows,
       ?under,
       const SizedBox(height: _plainGap),
     ],
   );
+  final section = header == null
+      ? body
+      : HeadedBox(
+          sticks: !GlassSizes.isDesktopOf(context),
+          head: header,
+          body: body,
+        );
   return margin == null ? section : Padding(padding: margin, child: section);
 }
 
@@ -896,7 +910,8 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
   }
 
   Widget _buildPlain(BuildContext context) {
-    final edge = PlainRows.insetOf(context);
+    final edge = PlainRows.insetOf(context),
+        sticks = !GlassSizes.isDesktopOf(context);
     return TonesChange(
       brightness: brightness,
       builder: (context, dark, strong) {
@@ -917,7 +932,11 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
             section: this,
             color: ground,
             step: null,
-            above: head ?? _FirstRule(edge: edge),
+            above: head == null
+                ? _FirstRule(edge: edge)
+                : sticks
+                ? const HeadRoom()
+                : head,
             under: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -933,9 +952,12 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
             ),
           ),
         );
-        return margin == null
+        final section = head == null || !sticks
             ? rows
-            : SliverPadding(padding: margin!, sliver: rows);
+            : HeadedSection(head: head, body: rows);
+        return margin == null
+            ? section
+            : SliverPadding(padding: margin!, sliver: section);
       },
     );
   }
@@ -2206,11 +2228,18 @@ class _CardState extends State<_Card>
       radius: PlainRows.cornerOf(context),
       way: Directionality.maybeOf(context),
     );
+    final plain = widget.column == null && PlainRows.of(context);
     return _CardBody(
       look: look,
       children: [
         for (final (i, e) in _entries.indexed)
-          _slot(i, e.widget!, look, column: widget.column),
+          _slot(
+            i,
+            e.widget!,
+            look,
+            column: widget.column,
+            wrap: plain ? (row) => RepaintBoundary(child: row) : null,
+          ),
       ],
     );
   }

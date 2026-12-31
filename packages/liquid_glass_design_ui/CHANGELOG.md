@@ -15,6 +15,8 @@
 - **New: a plain list, `GlassListStyle.plain`**, as iOS's Mail and Contacts have it: rows from one side of the page to the other on white, black in
   the dark, where a `GlassList` or a `GlassSliverListSection` had cards alone. Set it as the `style` of either; a `GlassReorderableSection` and
   a `GlassSwipeRow` in the list follow. A chosen row is grey on a phone and in the accent on an iPad.
+  Under a `GlassBarRoom` the header of the section that shows stays under the bar until the next one pushes it out, and the bar's soft edge
+  reaches round it. With a Mac's sizes the headers go along with their rows: we haven't compared that with a Mac yet.
 - Two chosen rows beside each other have no lighter hairline between them any more where a row ends between two pixels.
 
 ## 1.4.0
