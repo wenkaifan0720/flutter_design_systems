@@ -61,7 +61,7 @@ abstract final class Squircle {
       box.right,
       box.bottom,
       topLeft: less(box.tlRadius, _least, 0),
-      topRight: box.trRadius,
+      topRight: less(box.trRadius, 0, 0),
       bottomLeft: less(box.blRadius, _least, _least),
       bottomRight: less(box.brRadius, 0, _least),
     );
@@ -74,7 +74,12 @@ abstract final class Squircle {
   static List<ui.RRect> parts(ui.RRect of) {
     // Corners too large for the box shrink by its own sides. Those of the boxes made here are longer.
     final box = of.scaleRadii();
-    final ui.RRect(tlRadius: a, trRadius: b, blRadius: c, brRadius: d) = box;
+    // One without a width or a height is as square as one without either.
+    ui.Radius own(ui.Radius r) => math.min(r.x, r.y) > 0 ? r : ui.Radius.zero;
+    final a = own(box.tlRadius),
+        b = own(box.trRadius),
+        c = own(box.blRadius),
+        d = own(box.brRadius);
     ui.RRect past(
       ui.Radius r,
       double left,

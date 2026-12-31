@@ -130,6 +130,19 @@ class _Asked extends CustomClipper<RSuperellipse> {
   }
 }
 
+class _Past extends CustomPainter {
+  const _Past();
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    (Offset.zero & size).inflate(9),
+    Paint()..color = const Color(0xFF0000FF),
+  );
+
+  @override
+  bool shouldRepaint(_Past old) => false;
+}
+
 // Blue, with a hole in the middle through all that it is painted on.
 class _Clears extends CustomPainter {
   const _Clears();
@@ -417,6 +430,11 @@ void main() {
       top: Radius.circular(12),
       bottom: Radius.elliptical(12, 0),
     ),
+    // As a corner that springs back past none: Flutter takes it as none.
+    'below none': BorderRadius.vertical(
+      top: Radius.circular(-5),
+      bottom: Radius.circular(12),
+    ),
     'without a width': BorderRadius.horizontal(
       left: Radius.elliptical(0, 12),
       right: Radius.circular(12),
@@ -496,6 +514,62 @@ void main() {
       expect(asked.first, asked.last);
     },
   );
+
+  testWidgets('squircle: two square ends given differently cut as one box', (
+    t,
+  ) async {
+    browser();
+    for (final corners in const [
+      BorderRadius.vertical(top: Radius.elliptical(0, 12)),
+      BorderRadius.vertical(
+        top: Radius.elliptical(12, 0),
+        bottom: Radius.elliptical(0, 5),
+      ),
+      BorderRadius.horizontal(right: Radius.elliptical(12, 0)),
+      BorderRadius.horizontal(
+        left: Radius.elliptical(12, 0),
+        right: Radius.circular(9),
+      ),
+    ]) {
+      // It paints past its box on every side.
+      const past = Center(
+        child: SizedBox(
+          width: 100,
+          height: 50,
+          child: CustomPaint(painter: _Past(), size: Size(100, 50)),
+        ),
+      );
+      Widget at(Widget Function(Widget child) cut) => SizedBox(
+        width: 180,
+        height: 100,
+        child: Center(
+          child: SizedBox(width: 100, height: 50, child: cut(past)),
+        ),
+      );
+      final mine = await shown(
+        t,
+        at((it) => GlassClipRSuperellipse(borderRadius: corners, child: it)),
+      );
+      final flutters = await shown(
+        t,
+        at((it) => ClipRRect(borderRadius: corners, child: it)),
+      );
+      for (var i = 0; i < mine.length; i++) {
+        expect((mine[i] - flutters[i]).abs(), lessThan(32), reason: '$corners');
+      }
+    }
+  });
+
+  test('squircle: corners too small to be seen are square, each of them', () {
+    browser();
+    const box = Rect.fromLTWH(0, 0, 90, 40);
+    expect(
+      Squircle.edge(
+        RRect.fromRectAndRadius(box, const Radius.circular(1 / 512)),
+      ).isRect,
+      isTrue,
+    );
+  });
 
   // As a small box is with a thick border, and one that shrinks to nothing. The middle of such a line has its sides the wrong way round.
   testWidgets('squircle: a line thicker than its box is drawn as Flutter\'s', (
@@ -655,6 +729,12 @@ void main() {
           at(it, CircleBorder(eccentricity: oval), .3),
           at(CircleBorder(eccentricity: oval), other, .3),
           .7,
+        ),
+        // Turned on its way to another oval, whose share it has at once.
+        'turned, $oval': at(
+          at(it, CircleBorder(eccentricity: oval), .3),
+          CircleBorder(eccentricity: 1 - oval),
+          .4,
         ),
         // As one that comes out of nothing, or goes there.
         'scaled, $oval': at(
