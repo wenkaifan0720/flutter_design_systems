@@ -996,6 +996,114 @@ void main() {
       );
     }
 
+    // Its rows with a `Held` among them, on the first of two tabs.
+    Future<(ScrollController, ValueNotifier<int>)> tabs(
+      WidgetTester t, {
+      bool calm = false,
+    }) async {
+      final list = ScrollController(), tab = ValueNotifier(0);
+      addTearDown(list.dispose);
+      addTearDown(tab.dispose);
+      await page(
+        t,
+        ValueListenableBuilder(
+          valueListenable: tab,
+          builder: (context, on, _) => IndexedStack(
+            index: on,
+            children: [
+              TickerMode(
+                enabled: on == 0,
+                child: ListView(
+                  controller: list,
+                  padding: EdgeInsets.zero,
+                  children: [
+                    for (var i = 0; i < 30; i++)
+                      i == 6
+                          ? GlassContextMenu(
+                              items: three(),
+                              child: const SizedBox(
+                                key: Key('held'),
+                                height: 60,
+                                child: ColoredBox(color: green),
+                              ),
+                            )
+                          : const SizedBox(height: 60),
+                  ],
+                ),
+              ),
+              const SizedBox.expand(key: Key('other tab')),
+            ],
+          ),
+        ),
+        calm: calm,
+      );
+      return (list, tab);
+    }
+
+    for (final calm in [false, true]) {
+      testWidgets(
+        'closed by a scroll, its menu goes with the last of its way${calm ? ', under Reduce Motion too' : ''}',
+        (t) async {
+          final (list, _) = await tabs(t, calm: calm);
+          await hold(t);
+          list.animateTo(
+            120,
+            duration: const Duration(milliseconds: 100),
+            curve: Curves.linear,
+          );
+          await t.pump();
+          var frames = 0;
+          while (flies(t)) {
+            expect(find.text('Copy'), findsOneWidget);
+            await t.pump(const Duration(milliseconds: 16));
+            // At no time is it nowhere.
+            expect(held(), findsOneWidget);
+            expect(frames++, lessThan(60));
+          }
+          expect(frames, greaterThan(8));
+          await t.pump(const Duration(milliseconds: 16));
+          expect(find.text('Copy'), findsNothing);
+          // The next hold opens it at once.
+          await open(t);
+          await t.pump();
+          expect(find.text('Copy'), findsOneWidget);
+          expect(flies(t), isTrue);
+          await t.pumpAndSettle();
+        },
+      );
+    }
+
+    for (final closed in [false, true]) {
+      testWidgets(
+        'is in its place at once when a tab hides it ${closed ? 'on its way back' : 'lifted'}',
+        (t) async {
+          final (list, tab) = await tabs(t);
+          await hold(t);
+          if (closed) {
+            list.animateTo(
+              30,
+              duration: const Duration(milliseconds: 32),
+              curve: Curves.linear,
+            );
+            await t.pump();
+            await t.pump(const Duration(milliseconds: 48));
+            expect(flies(t), isTrue);
+          }
+          tab.value = 1;
+          await t.pump();
+          await t.pump(const Duration(milliseconds: 16));
+          await t.pump(const Duration(milliseconds: 16));
+          expect(find.text('Copy', skipOffstage: false), findsNothing);
+          expect(find.byType(LiftedBox, skipOffstage: false), findsNothing);
+          tab.value = 0;
+          await t.pump();
+          at(t.getRect(held()), 0, closed ? 330 : 360, 420, 60);
+          expect(t.takeException(), isNull);
+          await t.pumpAndSettle();
+        },
+      );
+    }
+
     testWidgets('goes back into a page that has been turned', (t) async {
       await page(
         t,

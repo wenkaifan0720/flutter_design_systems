@@ -1549,8 +1549,9 @@ class _RawCalendarState extends State<RawCalendarDatePicker>
           enabled: widget.swipeToTurn,
           children: [
             for (final way in [0, if (beside != 0) beside])
-              RepaintBoundary(
+              MonthLayer(
                 key: ValueKey(DateTime(month.year, month.month + way)),
+                isMoving: beside != 0,
                 child: ExcludeSemantics(
                   excluding: way != 0,
                   child: weeksOf(DateTime(month.year, month.month + way)),

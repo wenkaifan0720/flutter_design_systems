@@ -1068,9 +1068,9 @@ class RawButtonState extends State<RawButton> {
           : _wait,
       onLongPress: presses && enabled ? widget.onLongPress : null,
       // A button that is a swipe row's whole content offers the row's
-      // actions on its own node.
+      // actions on its own node, and one that fills a RawControlActions those.
       child: RowActionsScope.isIn(context)
-          ? RowActionsTarget(child: node)
+          ? RowActionsTarget(longPress: widget.onLongPress == null, child: node)
           : node,
     );
     if (merges) node = MergeSemantics(child: node);

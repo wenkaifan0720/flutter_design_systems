@@ -402,14 +402,14 @@ class _GlassKit extends StudioKit {
       excludeSemantics: true,
       mouseCursor: SystemMouseCursors.click,
       builder: (context, states, _) => RawTapTargetPadding(
-        child: GlassFocusRing(
-          shown: states.contains(WidgetState.focused),
-          shape: const GlassShape.capsule(),
-          child: _Paler(
-            states.contains(WidgetState.pressed) ? .5 : 1,
-            duration: const Duration(milliseconds: 100),
-            // On a phone and an iPad it turns into the menu that it opens.
-            child: GlassSource(key: ValueKey(label), shape: const GlassShape.capsule(), child: child),
+        child: _Paler(
+          states.contains(WidgetState.pressed) ? .5 : 1,
+          duration: const Duration(milliseconds: 100),
+          // On a phone and an iPad it turns into the menu that it opens, and the keyboard's ring with it.
+          child: GlassSource(
+            key: ValueKey(label),
+            shape: const GlassShape.capsule(),
+            child: GlassFocusRing(shown: states.contains(WidgetState.focused), child: child),
           ),
         ),
       ),
@@ -617,7 +617,8 @@ class _GlassKit extends StudioKit {
   Widget panel(BuildContext context, {required String label, required String button, required StudioSign sign, required WidgetBuilder builder}) =>
       _Panel(
         label: label,
-        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign])),
+        // As high as the search and the views it stands beside: a Mac's are 28.
+        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign]), tall: GlassSizes.isDesktopOf(context)),
         builder: builder,
       );
 
@@ -1010,13 +1011,13 @@ class _Need extends StatelessWidget {
 
 /// A button in words. Over the page it is glass; on a card it is Apple's plain one, grey, or in the accent what an agent would press.
 class _Button extends StatelessWidget implements _OnBar {
-  const _Button(this.label, this.onPressed, {this.act = StudioAct.plain, this.sign, this.small = false, this.wide = false});
+  const _Button(this.label, this.onPressed, {this.act = StudioAct.plain, this.sign, this.small = false, this.tall = false, this.wide = false});
 
   final String label;
   final VoidCallback? onPressed;
   final StudioAct act;
   final Widget? sign;
-  final bool small, wide;
+  final bool small, tall, wide;
 
   /// On a bar its sign says it, where it has one.
   @override
@@ -1040,7 +1041,7 @@ class _Button extends StatelessWidget implements _OnBar {
       onPressed: onPressed,
       // The main way out of a sheet answers Return.
       isDefaultAction: act == StudioAct.main && _SheetBar.maybeOf(context) != null,
-      size: wide
+      size: wide || tall
           ? GlassButtonSize.large
           : small
           ? GlassButtonSize.small

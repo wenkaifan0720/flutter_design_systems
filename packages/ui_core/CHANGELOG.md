@@ -6,7 +6,6 @@
 - In a `RawPopover` with `arrowKeyNavigation` a typed letter goes to the next item that starts with it, and letters typed
   quickly spell the start of an item. `typeToFind: false` turns it off.
 - `RawTypeToFind` does the same in a menu or a list of your own, and `RawTypedLetters` finds the row in a list of labels.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 - `RawArrowKeyControl` marks a control of your own that uses the arrow keys itself, such as a dial. In a `RawToolbar`
   Tab then goes on from it to the next control.
 - `RawWidgetsLocalizations` has 51 more texts, in all 30 languages: names that a screen reader says, such as
@@ -38,13 +37,16 @@
   on a page under another. With `steps` it asks for one frame for each step. In a browser, which draws the whole page
   again for each frame, something small that turns takes 30 frames a second. `RawLoop.anyMoves` tells whether one is
   moving now.
+- `RawControlActions` gives a control more for a screen reader to do, such as the menu of a row that can be held, or the
+  actions of a swipe of your own. The control stays one thing to hear, with its name and its tap. What a
+  `RawSwipeActions` does joins it there.
+- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
+  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
+  Escape cancels too. A short press is still the button's own.
 - `RawSwitchDrag` lets a finger or a mouse push the thumb of your own switch. It calls you with where the thumb is while
   you draw it. Letting go past the middle turns the switch, and so does a throw. In right to left it goes the other way.
 - `RawReadingOrderTraversalPolicy` is the order for Tab in an app: through a page to its end, and then to its footer. With
   Flutter's own, Tab goes from the last field in view to the footer, before the fields that are scrolled away.
-- `RawHoldRegion` tells when a control is held and let go, for something that goes on while a finger is down, such as a
-  voice message that is recorded. It also tells how far the finger has moved, so that sliding away can cancel, and
-  Escape cancels too. A short press is still the button's own.
 
 ### Changed
 
@@ -52,8 +54,8 @@
   glass of several sizes compiles fewer shader programs on the first visit.
 - In a `RawReorderableList` a screen reader hears the name of a row together with the actions that move it. Where the row
   is a button, or has a handle, they were on an element without a name.
-- The actions of a `RawSwipeActions` are on the row's button when there is nothing else in the row, also when the button is
-  in a `Stack` or a `Row`.
+- The actions of a `RawSwipeActions` are on the row's button when it fills more than half of the row or is all there is in
+  it, also when it is in a `Stack` or a `Row`.
 - Tab closes an open menu and goes on to the control after its button, and Shift+Tab closes it and goes back to the
   button. This holds for a `RawSelect`, a `RawContextMenu`, a `RawMenuBar`, a `RawSplitButton` and a `RawPopover` with
   `arrowKeyNavigation`. Tab went round among the items. With `RawPopover.tabCloses: false` it still does. In another
@@ -78,6 +80,8 @@
   there, and the page went against the fingers.
 - On a Mac a click with Control opens a `RawContextMenu` and the menu of a field, as a right click does. It pressed what was
   under it, or put the caret there.
+- A screen reader hears a toast that is shown as a row of a held menu is chosen, such as "Moved. Undo". It was on the
+  screen, but the reader never found it.
 - A `RawBoard` stays where it is when a column is added or removed. Everything jumped to the side.
 - A tap or a screen reader reaches the text of a `RawTagInput` over the whole height of the field, up to the lines of
   tags above and below it. It was only as high as its line of text, or as the smallest tap target inside a

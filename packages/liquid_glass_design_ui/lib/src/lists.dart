@@ -2834,7 +2834,7 @@ class _GlassListRowState extends State<GlassListRow>
             child: Semantics(
               label: widget.semanticLabel,
               selected: selected ? true : null,
-              child: row,
+              child: RawSwipeActionsSemantics(child: row),
             ),
           )
         : RawButton(
