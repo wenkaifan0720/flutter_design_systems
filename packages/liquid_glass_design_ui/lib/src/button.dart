@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'again.dart';
 import 'bar.dart' show bareInBar, glassBarText, inGlassBar;
 import 'faint.dart';
 import 'style.dart' show isGlass;
@@ -157,6 +158,7 @@ class GlassButton extends StatefulWidget {
     super.key,
     required this.onPressed,
     this.onLongPress,
+    this.repeats = false,
     this.size = GlassButtonSize.medium,
     this.kind = GlassKind.regular,
     this.shape = const GlassShape.capsule(),
@@ -173,7 +175,8 @@ class GlassButton extends StatefulWidget {
     this.expanded,
     this.icon,
     required Widget this.child,
-  }) : diameter = null,
+  }) : assert(!repeats || onLongPress == null),
+       diameter = null,
        selected = null,
        _round = false,
        _plain = false,
@@ -184,6 +187,7 @@ class GlassButton extends StatefulWidget {
     super.key,
     required this.onPressed,
     this.onLongPress,
+    this.repeats = false,
     this.diameter,
     this.kind = GlassKind.regular,
     this.brightness,
@@ -198,7 +202,8 @@ class GlassButton extends StatefulWidget {
     required this.semanticLabel,
     this.expanded,
     required Widget this.icon,
-  }) : size = GlassButtonSize.medium,
+  }) : assert(!repeats || onLongPress == null),
+       size = GlassButtonSize.medium,
        shape = const GlassShape.capsule(),
        child = null,
        selected = null,
@@ -220,6 +225,7 @@ class GlassButton extends StatefulWidget {
     super.key,
     required this.onPressed,
     this.onLongPress,
+    this.repeats = false,
     this.size = GlassButtonSize.medium,
     this.brightness,
     this.color,
@@ -231,6 +237,7 @@ class GlassButton extends StatefulWidget {
     this.icon,
     this.child,
   }) : assert(icon != null || child != null),
+       assert(!repeats || onLongPress == null),
        kind = GlassKind.regular,
        shape = const GlassShape.capsule(),
        tint = null,
@@ -261,6 +268,7 @@ class GlassButton extends StatefulWidget {
     super.key,
     required this.onPressed,
     this.onLongPress,
+    this.repeats = false,
     this.icon,
     this.child,
     this.semanticLabel,
@@ -273,6 +281,7 @@ class GlassButton extends StatefulWidget {
     this.autofocus = false,
     this.isDefaultAction = false,
   }) : assert(icon != null || child != null),
+       assert(!repeats || onLongPress == null),
        assert(
          diameter == null || child == null,
          'A diameter is for an icon alone; words have a size.',
@@ -300,6 +309,20 @@ class GlassButton extends StatefulWidget {
 
   /// What a long press does.
   final VoidCallback? onLongPress;
+
+  /// Whether it does [onPressed] again and again while it is held, as SwiftUI's `buttonRepeatBehavior(.enabled)`: for steps through pages, frames or
+  /// numbers. It begins after half a second and gets quicker, until it is let go or the button is off; a tap, and a screen reader's, does it once. Such a
+  /// button has no [onLongPress].
+  ///
+  /// ```dart
+  /// GlassButton.round(
+  ///   onPressed: frame < last ? () => setState(() => frame++) : null,
+  ///   repeats: true,
+  ///   semanticLabel: 'Next frame',
+  ///   icon: const Icon(CupertinoIcons.forward_end_fill),
+  /// )
+  /// ```
+  final bool repeats;
 
   /// How large it is.
   final GlassButtonSize size;
@@ -384,6 +407,7 @@ class GlassButton extends StatefulWidget {
         ),
       )
       ..add(EnumProperty('kind', kind))
+      ..add(FlagProperty('repeats', value: repeats, ifTrue: 'repeats'))
       ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'))
       ..add(ColorProperty('tint', tint, defaultValue: null))
       ..add(ColorProperty('color', color, defaultValue: null));
@@ -984,25 +1008,55 @@ class _GlassButtonState extends State<GlassButton>
       excluding: !widget.shown,
       child: IgnorePointer(
         ignoring: !widget.shown,
-        child: _returns(
-          child: RawButton(
-            onPressed: widget.onPressed,
-            onLongPress: widget.onLongPress,
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            semanticLabel: widget.semanticLabel,
-            expanded: widget.expanded,
-            semanticSelected: widget.selected,
-            onStatesChanged: follow,
-            builder: (context, states, _) => widget._plain
-                ? _bare(context, states)
-                : widget._onPane
-                ? _lying(context, states)
-                : _face(context, states),
-          ),
-        ),
+        child: _returns(child: _button()),
       ),
     ),
+  );
+
+  // What holds it down, while it repeats.
+  Again? _again;
+
+  @override
+  void dispose() {
+    _again?.dispose();
+    super.dispose();
+  }
+
+  Widget _button() {
+    if (!widget.repeats) {
+      _again?.dispose();
+      _again = null;
+      return _raw(widget.onPressed);
+    }
+    final again = _again ??= Again(() => widget.onPressed);
+    return Listener(
+      onPointerDown: again.down,
+      onPointerUp: again.up,
+      onPointerCancel: again.up,
+      child: _raw(widget.onPressed == null ? null : again.tap, again),
+    );
+  }
+
+  Widget _raw(VoidCallback? onPressed, [Again? again]) => RawButton(
+    onPressed: onPressed,
+    onLongPress: widget.onLongPress,
+    onKeyEvent: again?.key,
+    focusNode: widget.focusNode,
+    autofocus: widget.autofocus,
+    semanticLabel: widget.semanticLabel,
+    expanded: widget.expanded,
+    semanticSelected: widget.selected,
+    onStatesChanged: again == null
+        ? follow
+        : (states) {
+            follow(states);
+            again.follow(states);
+          },
+    builder: (context, states, _) => widget._plain
+        ? _bare(context, states)
+        : widget._onPane
+        ? _lying(context, states)
+        : _face(context, states),
   );
 
   Widget _returns({required Widget child}) {
