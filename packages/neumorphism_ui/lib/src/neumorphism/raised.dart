@@ -1166,14 +1166,14 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
     if (first < 0) {
       first = widget.items.indexWhere((item) => item.enabled && !item.divider);
     }
+    // Only a menu with a choice says which it is.
+    final choosing = widget.items.any((item) => item.selected);
     final menu = Listener(
       onPointerDown: (_) {
         if (_keyboardFocus) setState(() => _keyboardFocus = false);
       },
-      child: Semantics(
-        container: true,
-        explicitChildNodes: true,
-        label: widget.semanticLabel,
+      child: RawMenuSemantics(
+        semanticLabel: widget.semanticLabel,
         child: NeumorphicSurface(
           cast: NeumorphicSurfaceLevel.part,
           style: widget.style,
@@ -1236,7 +1236,7 @@ class _NeumorphicMenuState<T> extends State<NeumorphicMenu<T>> {
                             widget.items[i].label,
                           ),
                           shape: rowBorderOf(i),
-                          selected: widget.items[i].selected,
+                          selected: choosing ? widget.items[i].selected : null,
                           onPressed:
                               !widget.items[i].enabled ||
                                   widget.onSelected == null

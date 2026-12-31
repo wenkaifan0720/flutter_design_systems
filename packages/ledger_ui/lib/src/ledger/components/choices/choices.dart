@@ -157,10 +157,8 @@ class LedgerMenu<T> extends StatelessWidget {
           _item(context, t, item, first: i == 0, larger: larger, ticks: ticks),
       ],
     );
-    return Semantics(
-      container: true,
-      explicitChildNodes: true,
-      label: semanticLabel,
+    return RawMenuSemantics(
+      semanticLabel: semanticLabel,
       child: Container(
         constraints: so.sized(
           BoxConstraints(minWidth: words ? _least : _width, maxWidth: _width),

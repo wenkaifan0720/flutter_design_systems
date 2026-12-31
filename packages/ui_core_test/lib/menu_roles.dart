@@ -27,8 +27,10 @@ import 'package:ui_core/ui_core.dart';
 
 import 'src/internal/opened.dart';
 
-/// Tests that a screen reader in a browser finds a menu with a name in each of [menus] once it is open, and its rows as
-/// the items of the menu, not as buttons beside each other. The test needs no browser.
+/// Tests that a screen reader in a browser finds a menu in each of [menus] once it is open, and its rows as the items of
+/// the menu, not as buttons beside each other. The test needs no browser.
+///
+/// The names in [actions] are menus whose rows only do something. Such a row isn't one of several to choose, on or off.
 ///
 /// [app] puts a home page in the design system's app. [menus] are what to test, such as a menu, a select and a menu bar,
 /// each with the names of its rows. They are tested in a desktop's window, but the names in [onPhones] on a phone too:
@@ -36,6 +38,7 @@ import 'src/internal/opened.dart';
 void testMenuRoles({
   required Widget Function(Widget home) app,
   required Map<String, (ValueGetter<Widget>, List<String>)> menus,
+  Set<String> actions = const {},
   Set<String> onPhones = const {},
 }) {
   for (final MapEntry(key: name, value: (menu, rows)) in menus.entries) {
@@ -92,20 +95,25 @@ void testMenuRoles({
           expect(
             [
               for (final node in found)
-                if (node.menu != null && !node.isItem)
+                if (node.isInMenu && !node.isItem)
                   '${node.label}: ${node.role.name}',
             ],
             isEmpty,
             reason: 'A menu has something to press that is no item of it.',
           );
-          expect(
-            [
-              for (final node in found)
-                if (node.isNamed(rows.first)) node.menu,
-            ],
-            everyElement(isNotEmpty),
-            reason: 'The menu has no name.',
-          );
+          if (actions.contains(name)) {
+            expect(
+              [
+                for (final row in rows)
+                  for (final node in found)
+                    if (node.isNamed(row) &&
+                        node.role != SemanticsRole.menuItem)
+                      '$row: ${node.role.name}',
+              ],
+              isEmpty,
+              reason: 'These rows sound like a choice.',
+            );
+          }
           await tester.sendKeyEvent(LogicalKeyboardKey.escape);
           await tester.pumpWidget(const SizedBox());
           await restOf(tester);
@@ -118,15 +126,15 @@ void testMenuRoles({
   }
 }
 
-// Something to press, and the name of the menu it is in.
+// Something to press, and whether it is in a menu.
 class _Row {
-  _Row(this.label, this.role, this.menu);
+  _Row(this.label, this.role, {required this.isInMenu});
 
   final String label;
 
   final SemanticsRole role;
 
-  final String? menu;
+  final bool isInMenu;
 
   bool isNamed(String name) => label.split('\n').any((line) => line == name);
 
@@ -140,26 +148,26 @@ class _Row {
 
 List<_Row> _rowsOn(WidgetTester tester) {
   final rows = <_Row>[];
-  void visit(SemanticsNode node, String? menu) {
-    var round = menu;
+  void visit(SemanticsNode node, {required bool isInMenu}) {
+    var inside = isInMenu;
     if (!node.isMergedIntoParent) {
       final data = node.getSemanticsData();
-      if (data.role == SemanticsRole.menu) round = data.label;
+      if (data.role == SemanticsRole.menu) inside = true;
       final hidden = data.flagsCollection.isHidden;
       final disabled = data.flagsCollection.isEnabled == Tristate.isFalse;
       if (!hidden && (disabled || data.hasAction(SemanticsAction.tap))) {
-        rows.add(_Row(data.label, data.role, menu));
+        rows.add(_Row(data.label, data.role, isInMenu: isInMenu));
       }
     }
     node.visitChildren((child) {
-      visit(child, round);
+      visit(child, isInMenu: inside);
       return true;
     });
   }
 
   for (final view in tester.binding.renderViews) {
     final root = view.owner?.semanticsOwner?.rootSemanticsNode;
-    if (root != null) visit(root, null);
+    if (root != null) visit(root, isInMenu: false);
   }
   return rows;
 }

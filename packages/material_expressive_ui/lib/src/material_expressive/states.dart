@@ -834,32 +834,49 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
     if (expanded != null) {
       pressable = RawOpener(isOpen: null, child: pressable);
     }
+    final role = widget.role;
+    // In a menu in a browser, an item of it.
+    final checked = switch (role) {
+      ExpressivePressRole.checkbox ||
+      ExpressivePressRole.radio ||
+      ExpressivePressRole.toggle => widget.selected,
+      _ => null,
+    };
+    final item =
+        widget.semanticsRole != null ||
+            role == ExpressivePressRole.none ||
+            role == ExpressivePressRole.tab
+        ? null
+        : RawMenuSemantics.itemRoleOf(
+            context,
+            checked: checked,
+            isRadio: role == ExpressivePressRole.radio,
+          );
+    final isItem = item != null;
     return ExpressiveSemanticsGroup(
       interactive: enabled,
       child: Semantics(
         enabled: enabled,
-        role: widget.semanticsRole,
+        role: item ?? widget.semanticsRole,
         expanded: expanded,
         // TalkBack says whether it is open only where it can also change that.
         onExpand: opens && expanded == false ? widget.onPressed : null,
         onCollapse: opens && expanded == true ? widget.onPressed : null,
         button:
-            widget.role == ExpressivePressRole.button ||
-            widget.role == ExpressivePressRole.toggle,
+            !isItem &&
+            (role == ExpressivePressRole.button ||
+                role == ExpressivePressRole.toggle),
         selected:
-            widget.role == ExpressivePressRole.tab ||
-                widget.role == ExpressivePressRole.toggle
+            !isItem &&
+                (role == ExpressivePressRole.tab ||
+                    role == ExpressivePressRole.toggle)
             ? widget.selected
             : null,
-        checked:
-            widget.role == ExpressivePressRole.checkbox ||
-                widget.role == ExpressivePressRole.radio
-            ? widget.selected
-            : null,
-        inMutuallyExclusiveGroup: widget.role == ExpressivePressRole.radio
+        checked: isItem || role != ExpressivePressRole.toggle ? checked : null,
+        inMutuallyExclusiveGroup: !isItem && role == ExpressivePressRole.radio
             ? true
             : null,
-        link: widget.role == ExpressivePressRole.link ? true : null,
+        link: !isItem && role == ExpressivePressRole.link ? true : null,
         // A tab's node holds its tap, as Flutter's tab does (an InkWell
         // round its label): the ripple's InkResponse here is a layer over
         // the content, not round it, so the tab node is what a reader takes

@@ -15,6 +15,7 @@ import 'internal/menu_scope.dart';
 import 'internal/page_of_rows.dart';
 import 'internal/route_requests.dart';
 import 'internal/surface_focus.dart';
+import 'internal/web_semantics.dart';
 import 'menu_row.dart';
 import 'menu_semantics.dart';
 import 'motion.dart' show RawMotion;
@@ -538,7 +539,7 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
             onChosen: choose,
           );
           // The popover is the menu; in a route the list is.
-          return MenuScope.isRound(context)
+          return !RawWebSemantics.inBrowser || MenuScope.isRound(context)
               ? list
               : RawMenuSemantics(
                   semanticLabel: widget.semanticLabel,

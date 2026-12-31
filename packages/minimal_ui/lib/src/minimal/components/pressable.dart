@@ -290,24 +290,38 @@ class _MinimalPressableState extends State<MinimalPressable> {
     // The tap target is the outermost layer: laid out at the floor, so the
     // area a tap reaches is the box a screen reader outlines (the node
     // below spans it).
+    // In a menu in a browser, an item of it.
+    final itemChecked = widget.checked ?? widget.toggled ?? widget.selected;
+    final item = RawMenuSemantics.itemRoleOf(
+      context,
+      checked: itemChecked,
+      isRadio:
+          widget.inMutuallyExclusiveGroup ||
+          widget.checked == null && widget.toggled == null,
+    );
+    final isItem = item != null;
     final control = Semantics(
       container: true,
+      role: item,
       // A switch, a checkbox or a radio is that control alone, as Flutter's
       // are; the rest are buttons, or links.
       button:
-          !widget.link &&
+          !isItem &&
+              !widget.link &&
               widget.checked == null &&
               widget.toggled == null &&
               !widget.inMutuallyExclusiveGroup
           ? true
           : null,
-      link: widget.link,
+      link: widget.link && !isItem,
       enabled: enabled,
-      selected: widget.selected,
-      toggled: widget.toggled,
-      checked: widget.checked,
+      selected: isItem ? null : widget.selected,
+      toggled: isItem ? null : widget.toggled,
+      checked: isItem ? itemChecked : widget.checked,
       mixed: widget.mixed ? true : null,
-      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup ? true : null,
+      inMutuallyExclusiveGroup: widget.inMutuallyExclusiveGroup && !isItem
+          ? true
+          : null,
       validationResult: widget.invalid
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,

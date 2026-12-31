@@ -237,91 +237,93 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
           widget.semanticLabel ??
           fluent2PlainText(head) ??
           Fluent2Localizations.of(context).menu,
-      child: DefaultTextStyle(
-        // What an app puts here reads Fluent 2's typeface.
-        style: fluent2MaterialBodyStyle(context.fluent2Theme),
-        child: ConstrainedBox(
-          constraints: fluent2Constraints(
-            look,
-            minWidth: Fluent2ChromeMetrics.menuMinWidth,
-            maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
-          ),
-          child: IntrinsicWidth(
-            child: fluent2MenuPlate(
-              t,
+      child: RawMenuSemantics(
+        child: DefaultTextStyle(
+          // What an app puts here reads Fluent 2's typeface.
+          style: fluent2MaterialBodyStyle(context.fluent2Theme),
+          child: ConstrainedBox(
+            constraints: fluent2Constraints(
               look,
-              fill: look.backgroundColor ?? t.colors.neutralBackground1,
-              side: fluent2Border(
+              minWidth: Fluent2ChromeMetrics.menuMinWidth,
+              maxWidth: Fluent2ChromeMetrics.menuMaxWidth,
+            ),
+            child: IntrinsicWidth(
+              child: fluent2MenuPlate(
                 t,
                 look,
-                fluent2FloatingLine(
+                fill: look.backgroundColor ?? t.colors.neutralBackground1,
+                side: fluent2Border(
                   t,
-                  fluent2Shadows(look, t.shadows.shadow16),
-                ),
-              ),
-              radius: BorderRadius.circular(t.radiusMedium),
-              shape: look.outline(t, RawCorner.small),
-              shadows: fluent2Shadows(look, t.shadows.shadow16),
-              // Fluent's 4 round the items, inside the 1 px stroke.
-              padding:
-                  look.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(
-                    Fluent2ChromeMetrics.menuPadding +
-                        Fluent2ChromeMetrics.hairline,
+                  look,
+                  fluent2FloatingLine(
+                    t,
+                    fluent2Shadows(look, t.shadows.shadow16),
                   ),
-              child: Fluent2ListKeys(
-                nodes: _nodes,
-                labels: [for (final item in items) item.label],
-                enabled: [for (final item in items) item.enabled],
-                // A menu taller than the room it opens in scrolls, its rows
-                // kept in view as the keys move through them.
-                child: _led(
-                  SingleChildScrollView(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (head != null)
-                          Padding(
-                            padding: EdgeInsets.fromLTRB(
-                              t.spacing.s,
-                              t.spacing.sNudge,
-                              t.spacing.s,
-                              t.spacing.xs,
-                            ),
-                            child: fluent2Text(
-                              head,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.caption1Strong.c(t.textTertiary),
-                            ),
-                          ),
-                        for (final (i, item) in items.indexed) ...[
-                          if (item.divider)
+                ),
+                radius: BorderRadius.circular(t.radiusMedium),
+                shape: look.outline(t, RawCorner.small),
+                shadows: fluent2Shadows(look, t.shadows.shadow16),
+                // Fluent's 4 round the items, inside the 1 px stroke.
+                padding:
+                    look.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(
+                      Fluent2ChromeMetrics.menuPadding +
+                          Fluent2ChromeMetrics.hairline,
+                    ),
+                child: Fluent2ListKeys(
+                  nodes: _nodes,
+                  labels: [for (final item in items) item.label],
+                  enabled: [for (final item in items) item.enabled],
+                  // A menu taller than the room it opens in scrolls, its rows
+                  // kept in view as the keys move through them.
+                  child: _led(
+                    SingleChildScrollView(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (head != null)
                             Padding(
-                              padding: EdgeInsets.symmetric(
-                                vertical: t.spacing.xxs,
+                              padding: EdgeInsets.fromLTRB(
+                                t.spacing.s,
+                                t.spacing.sNudge,
+                                t.spacing.s,
+                                t.spacing.xs,
                               ),
-                              child: SizedBox(
-                                height: 1,
-                                child: ColoredBox(
-                                  color: t.colors.neutralStroke2,
+                              child: fluent2Text(
+                                head,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: t.caption1Strong.c(t.textTertiary),
+                              ),
+                            ),
+                          for (final (i, item) in items.indexed) ...[
+                            if (item.divider)
+                              Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: t.spacing.xxs,
+                                ),
+                                child: SizedBox(
+                                  height: 1,
+                                  child: ColoredBox(
+                                    color: t.colors.neutralStroke2,
+                                  ),
                                 ),
                               ),
+                            _MenuRow<T>(
+                              key: item.key,
+                              item: item,
+                              checks: checks,
+                              icons: icons,
+                              textStyle: look.textStyle,
+                              focusNode: _nodes[i],
+                              onTap: item.enabled
+                                  ? () => widget.onSelected(item.value)
+                                  : null,
                             ),
-                          _MenuRow<T>(
-                            key: item.key,
-                            item: item,
-                            checks: checks,
-                            icons: icons,
-                            textStyle: look.textStyle,
-                            focusNode: _nodes[i],
-                            onTap: item.enabled
-                                ? () => widget.onSelected(item.value)
-                                : null,
-                          ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

@@ -1000,44 +1000,46 @@ class _MenuSurfaceState extends State<_MenuSurface> {
         ),
         child: Padding(
           padding: room,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (final (i, item) in items.indexed) ...[
-                if (i > 0 && item.startsGroup)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: MinimalSpacing.s4,
+          child: RawMenuSemantics(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (i, item) in items.indexed) ...[
+                  if (i > 0 && item.startsGroup)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: MinimalSpacing.s4,
+                      ),
+                      child: Container(height: t.hairline, color: t.border),
                     ),
-                    child: Container(height: t.hairline, color: t.border),
+                  // The pointer moves the place: one place, whichever moved
+                  // it last; off the items, none.
+                  MouseRegion(
+                    onEnter: (_) {
+                      if (!mounted || !_enabled(i)) return;
+                      if (!_pointer) setState(() => _pointer = true);
+                      _items[i].requestFocus();
+                    },
+                    onExit: (_) {
+                      if (mounted && _items[i].hasPrimaryFocus) {
+                        _card.requestFocus();
+                      }
+                    },
+                    child: _MenuAction(
+                      shape: rowShape,
+                      style: widget.style,
+                      item: item,
+                      choosing: choosing,
+                      focusNode: _items[i],
+                      place: _place == i,
+                      ring: _place == i && !_pointer,
+                      onPressed: () => Navigator.of(context).pop(i),
+                    ),
                   ),
-                // The pointer moves the place: one place, whichever moved
-                // it last; off the items, none.
-                MouseRegion(
-                  onEnter: (_) {
-                    if (!mounted || !_enabled(i)) return;
-                    if (!_pointer) setState(() => _pointer = true);
-                    _items[i].requestFocus();
-                  },
-                  onExit: (_) {
-                    if (mounted && _items[i].hasPrimaryFocus) {
-                      _card.requestFocus();
-                    }
-                  },
-                  child: _MenuAction(
-                    shape: rowShape,
-                    style: widget.style,
-                    item: item,
-                    choosing: choosing,
-                    focusNode: _items[i],
-                    place: _place == i,
-                    ring: _place == i && !_pointer,
-                    onPressed: () => Navigator.of(context).pop(i),
-                  ),
-                ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),

@@ -518,7 +518,8 @@ class FrostedMenu<T> extends StatelessWidget {
     );
     // A column for the checks and the dots where there is one, and one for the
     // signs: the words of all rows start at one edge.
-    final marks = items.any((item) => item.checked || item.hue != null);
+    final choosing = items.any((item) => item.checked);
+    final marks = choosing || items.any((item) => item.hue != null);
     final signs = items.any((item) => item.leading != null);
     final rows = [
       for (final (i, item) in items.indexed)
@@ -535,6 +536,8 @@ class FrostedMenu<T> extends StatelessWidget {
           leading: item.leading ?? (signs ? const Icon(null) : null),
           hue: item.hue,
           end: item.trailing,
+          // Only a menu with a choice says which it is.
+          chosen: choosing ? item.checked : null,
           checked: item.checked,
           destructive: item.isDestructiveAction,
           onTap: item.enabled ? () => onSelected(item.value) : null,
@@ -554,67 +557,69 @@ class FrostedMenu<T> extends StatelessWidget {
       namesRoute: true,
       explicitChildNodes: true,
       label: semanticLabel ?? frostedPlainText(head),
-      child: DefaultTextStyle(
-        // What an app puts here reads Frosted's typeface.
-        style: frostedMaterialBodyStyle(context.frostedTheme),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: words ? FrostedChromeMetrics.menuLeast : most,
-            maxWidth: most,
-          ),
-          child: FrostedGlass(
-            material: FrostedMaterial.slab,
-            radius: BorderRadius.circular(corner),
-            shape: cut,
-            color: s.fill,
-            // `.menu { box-shadow: 0 0 0 1px ..., 0 22px 44px -18px ... }`:
-            // the edge is a ring round the face, taking no room of its own
-            // (a face's edge would stand every row 1 lower and 2 narrower).
-            shadows: [
-              ...t.shadows.menu,
-              BoxShadow(
-                color: s.edge ?? t.glass.menuEdge,
-                spreadRadius: FrostedStrokes.regular,
-              ),
-            ],
-            padding: pad,
-            // A long menu scrolls within the screen under its own one bar; a
-            // menu standing in a page that gives it all the height it wants
-            // lays every row out.
-            child: words
-                ? IntrinsicWidth(child: _MenuScroll(rows: rows))
-                : LayoutBuilder(
-                    builder: (context, box) {
-                      return Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: FrostedChromeMetrics.menuItemsGap,
-                        children: [
-                          if (head != null)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(
-                                FrostedChromeMetrics.menuHeadSide,
-                                FrostedChromeMetrics.menuHeadTop,
-                                FrostedChromeMetrics.menuHeadSide,
-                                FrostedChromeMetrics.menuHeadBottom,
+      child: RawMenuSemantics(
+        child: DefaultTextStyle(
+          // What an app puts here reads Frosted's typeface.
+          style: frostedMaterialBodyStyle(context.frostedTheme),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: words ? FrostedChromeMetrics.menuLeast : most,
+              maxWidth: most,
+            ),
+            child: FrostedGlass(
+              material: FrostedMaterial.slab,
+              radius: BorderRadius.circular(corner),
+              shape: cut,
+              color: s.fill,
+              // `.menu { box-shadow: 0 0 0 1px ..., 0 22px 44px -18px ... }`:
+              // the edge is a ring round the face, taking no room of its own
+              // (a face's edge would stand every row 1 lower and 2 narrower).
+              shadows: [
+                ...t.shadows.menu,
+                BoxShadow(
+                  color: s.edge ?? t.glass.menuEdge,
+                  spreadRadius: FrostedStrokes.regular,
+                ),
+              ],
+              padding: pad,
+              // A long menu scrolls within the screen under its own one bar; a
+              // menu standing in a page that gives it all the height it wants
+              // lays every row out.
+              child: words
+                  ? IntrinsicWidth(child: _MenuScroll(rows: rows))
+                  : LayoutBuilder(
+                      builder: (context, box) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: FrostedChromeMetrics.menuItemsGap,
+                          children: [
+                            if (head != null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  FrostedChromeMetrics.menuHeadSide,
+                                  FrostedChromeMetrics.menuHeadTop,
+                                  FrostedChromeMetrics.menuHeadSide,
+                                  FrostedChromeMetrics.menuHeadBottom,
+                                ),
+                                // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
+                                child: frostedText(
+                                  context,
+                                  head,
+                                  t.textTheme.labelMedium.line(15.6),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
-                              // `.cap.menu-h`: 12 on .cap's 15.6 line (12px/1.3).
-                              child: frostedText(
-                                context,
-                                head,
-                                t.textTheme.labelMedium.line(15.6),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          if (box.hasBoundedHeight)
-                            Flexible(child: _MenuScroll(rows: rows))
-                          else
-                            ...rows,
-                        ],
-                      );
-                    },
-                  ),
+                            if (box.hasBoundedHeight)
+                              Flexible(child: _MenuScroll(rows: rows))
+                            else
+                              ...rows,
+                          ],
+                        );
+                      },
+                    ),
+            ),
           ),
         ),
       ),
@@ -662,6 +667,7 @@ class _MenuRow extends StatelessWidget {
     required this.label,
     required this.onTap,
     required this.checked,
+    this.chosen,
     this.semanticLabel,
     this.leading,
     this.marks = true,
@@ -692,6 +698,8 @@ class _MenuRow extends StatelessWidget {
   final bool marks;
   final VoidCallback? onTap;
   final bool checked;
+  // Whether a screen reader calls it selected; null says nothing.
+  final bool? chosen;
   final Color? hue;
   final Widget? end;
 
@@ -773,7 +781,7 @@ class _MenuRow extends StatelessWidget {
         focusNode: focusNode,
         autofocus: autofocus,
         semanticLabel: semanticLabel,
-        selected: checked,
+        selected: chosen,
         radius: t.corner(RawCorner.large, FrostedChromeMetrics.menuItemRadius),
         shape: outline,
         ringInside: true,

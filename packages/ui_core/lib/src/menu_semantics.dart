@@ -9,7 +9,8 @@ import 'internal/web_semantics.dart';
 
 /// Tells a screen reader in a browser that [child] is a menu, and that each
 /// `RawButton` in it is an item of the menu: one that is checked or not, one of
-/// several, or a plain one. Elsewhere it does nothing.
+/// several, or a plain one. Elsewhere it is a
+/// group with the [semanticLabel], or nothing without one.
 ///
 /// A `RawPopover` that is a menu and a `RawSelect` do so themselves. It is for
 /// a menu in a route of your own:
@@ -32,7 +33,7 @@ class RawMenuSemantics extends StatelessWidget {
   /// Says that [child] is a menu.
   const RawMenuSemantics({super.key, this.semanticLabel, required this.child});
 
-  /// The menu's name.
+  /// The menu's name; null when what is round it has one.
   final String? semanticLabel;
 
   /// What is in the menu.
@@ -57,9 +58,19 @@ class RawMenuSemantics extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => RawWebSemantics.inBrowser
-      ? MenuNode(label: semanticLabel, child: child)
-      : child;
+  Widget build(BuildContext context) {
+    if (RawWebSemantics.inBrowser) {
+      return MenuNode(label: semanticLabel, child: child);
+    }
+    final label = semanticLabel;
+    if (label == null) return child;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: label,
+      child: child,
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
