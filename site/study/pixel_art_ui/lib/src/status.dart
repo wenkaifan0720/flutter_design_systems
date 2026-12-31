@@ -333,10 +333,12 @@ class _Timer extends StatelessWidget {
             ),
     );
     if (little) {
+      // The narrowest phones keep the time on one line, in large pixels too.
+      final gap = PixelGapX(MediaQuery.sizeOf(context).width < 380 ? 3 : 6);
       return Row(
         children: [
           stop,
-          const PixelGapX(6),
+          gap,
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -359,7 +361,7 @@ class _Timer extends StatelessWidget {
               ],
             ),
           ),
-          const PixelGapX(6),
+          gap,
           turn,
         ],
       );
