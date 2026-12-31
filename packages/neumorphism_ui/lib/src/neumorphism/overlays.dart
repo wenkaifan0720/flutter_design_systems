@@ -81,10 +81,7 @@ class NeumorphicPopover extends StatelessWidget {
       gap: 10,
       matchAnchorWidth: false,
     ),
-    anchorBuilder: (context, anchor) => Semantics(
-      expanded: anchor.isOpen,
-      child: trigger(context, anchor.toggle),
-    ),
+    anchorBuilder: (context, anchor) => trigger(context, anchor.toggle),
     overlayBuilder: (context, info) => NeumorphicPanel(
       presence: info.animation,
       side: info.side,

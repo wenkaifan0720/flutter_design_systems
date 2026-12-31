@@ -61,6 +61,9 @@
 - A loading indicator, a progress bar or ring without a value and a skeleton rest while they are out of sight, which
   saves battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where
   they would be.
+- TalkBack says whether a button that opens something is open, and can open and close it.
+- A screen reader says whether an `ExpressiveMenu` or an `ExpressivePopover` is open, on the button that opens it.
+- The icon that an `ExpressiveMedia` shows in place of a small picture stands in the middle. It was two pixels too high.
 
 ## 5.7.0
 

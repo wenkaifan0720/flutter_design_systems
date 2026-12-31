@@ -44,6 +44,8 @@
   3.24.0.
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
+- A screen reader says whether a `KeycapMenu` or a `KeycapPopover` is open, on the button that opens it.
+- A screen reader says whether the calendar of a `KeycapDateTimePicker` is open, on the button that opens it.
 
 ## 5.10.0
 

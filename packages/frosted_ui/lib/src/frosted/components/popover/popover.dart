@@ -81,8 +81,12 @@ class FrostedPopover extends StatelessWidget {
       placement: placement,
       semanticLabel: semanticLabel,
       onOpenChanged: onOpenChanged,
-      anchorBuilder: (context, anchor) =>
-          builder(context, anchor.controller, child),
+      anchorBuilder: (context, anchor) => RawOpener(
+        isOpen: anchor.isOpen,
+        child: Builder(
+          builder: (context) => builder(context, anchor.controller, child),
+        ),
+      ),
       overlayBuilder: (context, info) => FrostedPanel(
         width: width,
         presence: info.animation,

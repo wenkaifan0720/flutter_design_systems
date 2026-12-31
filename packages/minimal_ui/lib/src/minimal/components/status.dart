@@ -366,6 +366,7 @@ class _WorkPainter extends CustomPainter {
                 fontWeight: sign.fontWeight,
                 fontSize: 15 * unit,
                 height: 1,
+                leadingDistribution: TextLeadingDistribution.even,
                 foreground: Paint()..blendMode = BlendMode.dstOut,
               ),
             ),

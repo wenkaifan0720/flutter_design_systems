@@ -594,10 +594,7 @@ class Fluent2Popover extends StatelessWidget {
       gap: Fluent2Spacing.xs,
       matchAnchorWidth: false,
     ),
-    anchorBuilder: (context, anchor) => Semantics(
-      expanded: anchor.isOpen,
-      child: trigger(context, anchor.toggle),
-    ),
+    anchorBuilder: (context, anchor) => trigger(context, anchor.toggle),
     overlayBuilder: (context, info) {
       final w = math.min(width, info.maxSize.width);
       return fluent2Rise(

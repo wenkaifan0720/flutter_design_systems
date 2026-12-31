@@ -14,20 +14,26 @@ List<String>? sweepUnless(bool everyday) => everyday ? null : const [sweep];
 /// The platforms every run checks a part on: a phone's touch and a desk's pointer.
 const everydayPlatforms = {TargetPlatform.android, TargetPlatform.macOS};
 
-/// [body] as a test on each platform of [across] (every platform unless given): on [everyday] each run, on the
-/// rest in the sweep.
-void testWidgetsOnEveryPlatform(
+/// The platforms a part's behaviour is checked on. Fuchsia would answer as Android does, and Linux as Windows does.
+const behaviourPlatforms = {
+  TargetPlatform.android,
+  TargetPlatform.iOS,
+  TargetPlatform.macOS,
+  TargetPlatform.windows,
+};
+
+/// [body] as a test on each platform of [across]: on [everyday] each run, on the rest in the sweep.
+void testWidgetsOnPlatforms(
   String description,
   WidgetTesterCallback body, {
   Set<TargetPlatform> everyday = everydayPlatforms,
-  Set<TargetPlatform>? across,
+  Set<TargetPlatform> across = behaviourPlatforms,
 }) {
-  final platforms = across ?? TargetPlatform.values.toSet();
-  assert(platforms.containsAll(everyday));
+  assert(across.containsAll(everyday));
   if (everyday.isNotEmpty) {
     testWidgets(description, body, variant: TargetPlatformVariant(everyday));
   }
-  final rest = platforms.difference(everyday);
+  final rest = across.difference(everyday);
   if (rest.isNotEmpty) {
     testWidgets(
       description,

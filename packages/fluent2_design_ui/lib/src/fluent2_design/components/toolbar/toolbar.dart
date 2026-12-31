@@ -766,56 +766,74 @@ class _ToggleFace<T> extends StatelessWidget {
 }
 
 /// The button that opens the menu with the other buttons.
-class _More extends StatelessWidget {
+class _More extends StatefulWidget {
   const _More({required this.items, required this.size});
 
   final List<Fluent2ToolbarItem> items;
   final Fluent2ButtonSize size;
 
   @override
-  Widget build(BuildContext context) => Builder(
-    builder: (anchor) => Fluent2IconButton(
-      const Fluent2Icon(Fluent2Icons.moreHorizontal),
-      semanticLabel: RawWidgetsLocalizations.of(anchor).moreButtonTooltip,
-      size: size,
-      // Built while nothing is folded too (the row measures it), out of use.
-      onPressed: items.isEmpty
-          ? null
-          : () async {
-              final menu = <Fluent2MenuItem<int>>[];
-              var divider = false;
-              for (final (i, item) in items.indexed) {
-                if (item._isDivider) {
-                  divider = menu.isNotEmpty;
-                  continue;
-                }
-                final toggle = item._kind == _ToolbarKind.toggle;
-                menu.add(
-                  Fluent2MenuItem(
-                    i,
-                    item.label!,
-                    labelWidget: item.labelWidget,
-                    icon: item.icon,
-                    checked: toggle ? item.checked : null,
-                    divider: divider,
-                    enabled: toggle
-                        ? item.onChanged != null
-                        : item.onPressed != null,
-                  ),
-                );
-                divider = false;
-              }
-              final picked = await Fluent2Menu.show<int>(anchor, items: menu);
-              if (picked == null) return;
-              final item = items[picked];
-              if (item._kind == _ToolbarKind.toggle) {
-                item.onChanged?.call(!item.checked);
-              } else {
-                item.onPressed?.call();
-              }
-            },
-    ),
-  );
+  State<_More> createState() => _MoreState();
+}
+
+class _MoreState extends State<_More> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    return RawOpener(
+      isOpen: _open,
+      child: Builder(
+        builder: (anchor) => Fluent2IconButton(
+          const Fluent2Icon(Fluent2Icons.moreHorizontal),
+          semanticLabel: RawWidgetsLocalizations.of(anchor).moreButtonTooltip,
+          size: widget.size,
+          // Built while nothing is folded too (the row measures it), out of use.
+          onPressed: items.isEmpty
+              ? null
+              : () async {
+                  final menu = <Fluent2MenuItem<int>>[];
+                  var divider = false;
+                  for (final (i, item) in items.indexed) {
+                    if (item._isDivider) {
+                      divider = menu.isNotEmpty;
+                      continue;
+                    }
+                    final toggle = item._kind == _ToolbarKind.toggle;
+                    menu.add(
+                      Fluent2MenuItem(
+                        i,
+                        item.label!,
+                        labelWidget: item.labelWidget,
+                        icon: item.icon,
+                        checked: toggle ? item.checked : null,
+                        divider: divider,
+                        enabled: toggle
+                            ? item.onChanged != null
+                            : item.onPressed != null,
+                      ),
+                    );
+                    divider = false;
+                  }
+                  setState(() => _open = true);
+                  final picked = await Fluent2Menu.show<int>(
+                    anchor,
+                    items: menu,
+                  );
+                  if (mounted) setState(() => _open = false);
+                  if (picked == null) return;
+                  final item = items[picked];
+                  if (item._kind == _ToolbarKind.toggle) {
+                    item.onChanged?.call(!item.checked);
+                  } else {
+                    item.onPressed?.call();
+                  }
+                },
+        ),
+      ),
+    );
+  }
 }
 
 /// A line between two groups of buttons.

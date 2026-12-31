@@ -11,7 +11,8 @@
     "onLongPress",
     "value",
     "onChanged",
-    "isMain"
+    "isMain",
+    "focusNode"
   ],
   "keyboardNote": "`NothingListTile.toggle` is a row with a switch. With `onTap` as well, a thin line is between the two: the text opens the page, and only the switch switches."
 }

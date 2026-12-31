@@ -36,6 +36,9 @@
   still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 - A spinner and a skeleton rest while they are out of sight, which saves battery: scrolled away, in a tab that doesn't
   show or on a page under another. Back in sight, they are where they would be.
+- A screen reader says on the text field of a `CarbonCombobox` or a `CarbonTagInput` whether its list is open.
+- A screen reader says whether a `CarbonMenu` or a `CarbonPopover` is open, on the button that opens it.
+- A screen reader says whether the calendar of a `CarbonDateTimePicker` is open, on the button that opens it.
 
 ## 5.10.0
 

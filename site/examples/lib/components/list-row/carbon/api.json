@@ -10,6 +10,7 @@
     "selected",
     "enabled",
     "showChevron",
+    "focusNode",
     "style"
   ]
 }

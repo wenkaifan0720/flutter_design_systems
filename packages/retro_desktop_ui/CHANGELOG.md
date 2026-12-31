@@ -47,6 +47,8 @@
   `content` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 - In a theme with motion, a spinner rests while it is out of sight, which saves battery: scrolled away, in a tab that
   doesn't show or on a page under another. Back in sight, it is where it would be.
+- A screen reader says whether a `RetroDesktopMenuAnchor` or a `RetroDesktopPopover` is open, on the button that opens
+  it.
 
 ## 5.11.0
 

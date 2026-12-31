@@ -189,6 +189,10 @@ class AntButton extends StatelessWidget {
         autofocus: autofocus,
         semanticLabel: semanticLabel,
         excludeSemantics: semanticLabel != null,
+        // The press is wrapped here, so its popover doesn't know it again.
+        expanded: press == null
+            ? null
+            : RawOpener.maybeOf(context, onPressed: press),
         semanticValue: loading
             ? RawWidgetsLocalizations.of(context).loadingLabel
             : null,

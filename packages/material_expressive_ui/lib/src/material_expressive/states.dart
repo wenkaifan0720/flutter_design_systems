@@ -824,12 +824,25 @@ class _ExpressivePressableState extends State<ExpressivePressable> {
         child: pressable,
       );
     }
+    final opens = enabled && !widget.busy;
+    final expanded =
+        widget.expanded ??
+        (opens
+            ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
+            : null);
+    // A control in the content opens nothing.
+    if (expanded != null) {
+      pressable = RawOpener(isOpen: null, child: pressable);
+    }
     return ExpressiveSemanticsGroup(
       interactive: enabled,
       child: Semantics(
         enabled: enabled,
         role: widget.semanticsRole,
-        expanded: widget.expanded,
+        expanded: expanded,
+        // TalkBack says whether it is open only where it can also change that.
+        onExpand: opens && expanded == false ? widget.onPressed : null,
+        onCollapse: opens && expanded == true ? widget.onPressed : null,
         button:
             widget.role == ExpressivePressRole.button ||
             widget.role == ExpressivePressRole.toggle,

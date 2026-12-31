@@ -16,7 +16,8 @@ import 'package:ui_core/ui_core.dart'
         RawPopover,
         RawPopoverPadding,
         RawPopoverPlacement,
-        RawPopoverTrigger;
+        RawPopoverTrigger,
+        RawSelectKeys;
 
 import 'bar.dart' show glassScreenText, inGlassBar;
 import 'beside_open.dart';
@@ -803,6 +804,7 @@ class GlassUnfold extends StatefulWidget {
        side = null,
        from = null,
        round = null,
+       select = null,
        back = 1;
 
   /// Creates glass that opens into a larger pane while the page beside it stays in use, as a player at the bottom of a page: a pill with the title
@@ -849,6 +851,7 @@ class GlassUnfold extends StatefulWidget {
        side = null,
        from = null,
        round = null,
+       select = null,
        back = 1;
 
   /// The same, with what only this package's own parts set.
@@ -873,6 +876,7 @@ class GlassUnfold extends StatefulWidget {
     this.side,
     this.from,
     this.round,
+    this.select,
     this.back = 1,
     required this.content,
     required this.child,
@@ -996,6 +1000,11 @@ class GlassUnfold extends StatefulWidget {
   /// Put round all that is drawn over the page, for as long as there is any of it.
   @internal
   final Widget Function(Widget all)? round;
+
+  /// Where set, the button is a closed select's: Down, Up, Alt with Down and a letter open it, and Alt with Up chooses the row that the keys
+  /// are on. After a key they start on the row `value`. `shown` tells whether its rows are there, on this glass or in a Mac's menu.
+  @internal
+  final ({bool shown, GlobalKey value})? select;
 
   /// How large the open glass is: a little less than 1 while a submenu of it is open. It draws back towards its button.
   @internal
@@ -1338,8 +1347,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       ..ensureVisualUpdate();
   }
 
-  // The keyboard goes in once the rows are there: onto the first one after a key or a screen reader, else onto the menu itself, so that the
-  // arrows go from there.
+  // The keyboard goes in once the rows are there: after a key or a screen reader onto the row of a picker's value or else the first one,
+  // otherwise onto the menu itself, so that the arrows go from there.
   void _enter([int tries = 60]) {
     SchedulerBinding.instance
       ..addPostFrameCallback((_) {
@@ -1348,16 +1357,34 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (_inside.context == null || !_motion.there) {
           return tries > 0 ? _enter(tries - 1) : null;
         }
-        final first = _keys
-            ? _inside.traversalDescendants
-                  .where((node) => node.canRequestFocus && !node.skipTraversal)
-                  .firstOrNull
-            : null;
-        (first ?? _inside).requestFocus();
+        final rows = !_keys
+            ? const <FocusNode>[]
+            : _inside.traversalDescendants.where(
+                (node) => node.canRequestFocus && !node.skipTraversal,
+              );
+        final value = widget.select?.value;
+        final first = value == null
+            ? null
+            : rows.where((node) => _isRow(node, value)).firstOrNull;
+        (first ?? rows.firstOrNull ?? _inside).requestFocus();
         if (widget.pane) setState(() => _entered = true);
       })
       ..ensureVisualUpdate();
   }
+
+  // The keys of a closed select, round its button alone: the rows on the open glass aren't in it.
+  Widget _selectKeys({required bool button, required Widget child}) =>
+      switch (widget.select) {
+        null => child,
+        final select => RawSelectKeys(
+          isOpen: select.shown,
+          onOpen: button ? () => _ask(keys: true) : null,
+          child: child,
+        ),
+      };
+
+  static bool _isRow(FocusNode node, GlobalKey row) =>
+      node.context?.findAncestorWidgetOfExactType<GlassRow>()?.key == row;
 
   // The keyboard has gone into the open pane, and doesn't find what it came out of any more.
   bool _entered = false;
@@ -1744,6 +1771,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
     final media = widget.pane ? MediaQuery.of(context) : null;
     Widget inWindow(Widget child) =>
         media == null ? child : MediaQuery(data: media, child: child);
+    Widget anchored(Widget child) =>
+        _selectKeys(button: button, child: inWindow(child));
     final popover = RawPopover(
       controller: _menu,
       useRootOverlay: goesOver(context),
@@ -1808,7 +1837,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
           return _away ? widget.round?.call(all) ?? all : all;
         },
       ),
-      anchorBuilder: (context, _) => inWindow(
+      anchorBuilder: (context, _) => anchored(
         Semantics(
           container: true,
           explicitChildNodes: !widget.button,

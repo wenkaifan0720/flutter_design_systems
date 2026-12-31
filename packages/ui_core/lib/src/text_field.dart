@@ -17,6 +17,7 @@ import 'internal/browser_menu.dart';
 import 'internal/caret_fade.dart';
 import 'internal/field_menu_keys.dart';
 import 'internal/key_owner.dart';
+import 'internal/list_open.dart';
 import 'internal/mentions_scope.dart';
 import 'internal/one_line_keys.dart';
 import 'internal/page_scrolls.dart';
@@ -260,16 +261,21 @@ class _RenderHintLayout extends RenderBox
     final hintConstraints = BoxConstraints(maxWidth: textSize.width);
     final hintSize = layoutChild(_hint, hintConstraints);
     final textBaseline = baselineOf(_text, loose) ?? textSize.height;
-    final hintBaseline = baselineOf(_hint, hintConstraints) ?? hintSize.height;
+    // An empty hint takes no room: its line is not shared like one with words,
+    // and made the field higher.
+    final hintHeight = hintSize.width == 0 ? 0.0 : hintSize.height;
+    final hintBaseline = hintSize.width == 0
+        ? 0.0
+        : baselineOf(_hint, hintConstraints) ?? hintSize.height;
     final baseline = textBaseline > hintBaseline ? textBaseline : hintBaseline;
     final textTop = baseline - textBaseline;
     final hintTop = baseline - hintBaseline;
     final height = _expands && constraints.hasBoundedHeight
         ? constraints.maxHeight
         : constraints.constrainHeight(
-            textTop + textSize.height > hintTop + hintSize.height
+            textTop + textSize.height > hintTop + hintHeight
                 ? textTop + textSize.height
-                : hintTop + hintSize.height,
+                : hintTop + hintHeight,
           );
     final width = constraints.constrainWidth(textSize.width);
     final hintLeft = switch (_textDirection) {
@@ -331,16 +337,18 @@ class _RenderHintLayout extends RenderBox
   @override
   double computeMinIntrinsicHeight(double width) {
     final text = _text.getMinIntrinsicHeight(width);
-    final hint = _hint.getMinIntrinsicHeight(width);
+    final hint = _hintIsEmpty ? 0.0 : _hint.getMinIntrinsicHeight(width);
     return text > hint ? text : hint;
   }
 
   @override
   double computeMaxIntrinsicHeight(double width) {
     final text = _text.getMaxIntrinsicHeight(width);
-    final hint = _hint.getMaxIntrinsicHeight(width);
+    final hint = _hintIsEmpty ? 0.0 : _hint.getMaxIntrinsicHeight(width);
     return text > hint ? text : hint;
   }
+
+  bool get _hintIsEmpty => _hint.getMaxIntrinsicWidth(double.infinity) == 0;
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -2371,6 +2379,9 @@ class _RawTextFieldState extends State<RawTextField>
       semanticsMaxValueLength = null;
     }
 
+    // Whether the list of a combobox or a tag input round the field is open.
+    final listOpen = _isEnabled ? ListOpen.unsaid(context) : null;
+
     // The field's node: what it holds and the actions a screen reader (or a
     // click on the web with semantics on) takes. With a builder it is the
     // editable's, inside the frame the builder lays out, so a frame that names
@@ -2381,6 +2392,7 @@ class _RawTextFieldState extends State<RawTextField>
       animation: controller,
       builder: (context, child) => Semantics(
         enabled: _isEnabled,
+        expanded: listOpen,
         // Said as the field's name while the field is empty, as a
         // TextField's hint is.
         label: controller.value.text.isEmpty ? widget.hintText : null,

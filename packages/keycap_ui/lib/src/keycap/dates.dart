@@ -1287,11 +1287,14 @@ class _KeycapDateTimePickerState extends State<KeycapDateTimePicker> {
         enabled: enabled,
         error: widget.errorText != null,
         trailingSide: (height - 32) / 2,
-        trailing: KeycapSmallKey(
-          icon: keycapGlyph(context, RawGlyph.calendar, size: 18),
-          semanticLabel: words.datePickerHelpText,
-          toggled: toggle == null ? null : open,
-          onPressed: toggle,
+        trailing: RawOpener(
+          isOpen: open,
+          child: KeycapSmallKey(
+            icon: keycapGlyph(context, RawGlyph.calendar, size: 18),
+            semanticLabel: words.datePickerHelpText,
+            toggled: toggle == null ? null : open,
+            onPressed: toggle,
+          ),
         ),
       );
       return RawDateTimeField(

@@ -1177,10 +1177,13 @@ class SketchDateTimePicker extends StatelessWidget {
               enabled: enabled,
               error: errorText != null,
               seed: sketchSeed('when$labelText'),
-              trailing: (size, color) => SketchIconButton(
-                onPressed: enabled ? anchor.toggle : null,
-                semanticLabel: words.datePickerHelpText,
-                icon: sketchGlyph(context, RawGlyph.calendar, size: size),
+              trailing: (size, color) => RawOpener(
+                isOpen: anchor.isOpen,
+                child: SketchIconButton(
+                  onPressed: enabled ? anchor.toggle : null,
+                  semanticLabel: words.datePickerHelpText,
+                  icon: sketchGlyph(context, RawGlyph.calendar, size: size),
+                ),
               ),
             );
             return RawDateTimeField(

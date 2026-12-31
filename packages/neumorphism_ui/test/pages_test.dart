@@ -88,36 +88,32 @@ void main() {
     expect(_crushed(tester), isEmpty);
   }
 
-  // Each page in each preset runs one of its 32 cases every time, in turn, so the everyday tier still meets every
-  // size, both modes, right to left and twice the text; the sweep runs the rest.
-  var subject = 0;
+  // Each page at every width, in both directions and at twice the text. A preset and a mode change no layout, so they
+  // take turns over the cases.
+  final presets = [for (final palette in neumorphicPalettes) palette.id];
+  var n = 0;
   for (final page in _pages.entries) {
     testWidgets(
       '${page.key} on a small phone',
       (tester) => holds(tester, page.value, 'porcelain', false, 320),
     );
-    for (final preset in neumorphicPalettes.map((p) => p.id)) {
-      final turn = subject++;
-      var cell = 0;
-      for (final dark in const [false, true]) {
-        for (final width in const [390.0, 768.0, 1024.0, 1440.0]) {
-          for (final direction in TextDirection.values) {
-            for (final scale in const [1.0, 2.0]) {
-              testWidgets(
-                '${page.key} $preset ${dark ? 'dark' : 'light'} @$width ${direction.name} text $scale',
-                (tester) => holds(
-                  tester,
-                  page.value,
-                  preset,
-                  dark,
-                  width,
-                  textScale: scale,
-                  direction: direction,
-                ),
-                tags: sweepUnlessTurn(turn, cell++, 32),
-              );
-            }
-          }
+    for (final width in const [390.0, 768.0, 1024.0, 1440.0]) {
+      for (final direction in TextDirection.values) {
+        for (final scale in const [1.0, 2.0]) {
+          final preset = presets[n % presets.length];
+          final dark = (n++ ~/ presets.length).isOdd;
+          testWidgets(
+            '${page.key} $preset ${dark ? 'dark' : 'light'} @$width ${direction.name} text $scale',
+            (tester) => holds(
+              tester,
+              page.value,
+              preset,
+              dark,
+              width,
+              textScale: scale,
+              direction: direction,
+            ),
+          );
         }
       }
     }

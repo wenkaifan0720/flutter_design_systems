@@ -280,7 +280,12 @@ class _MinimalPressableState extends State<MinimalPressable> {
           widget.mixed,
       error: widget.invalid,
     );
+    final opener = context.dependOnInheritedWidgetOfExactType<RawOpener>();
     var child = widget.child ?? widget.builder!(context, states);
+    if (opener != null) child = RawOpener(isOpen: null, child: child);
+    final open = enabled
+        ? RawOpener.maybeOf(context, onPressed: widget.onPressed)
+        : null;
     if (widget.enabled && widget.onPressed == null) return child;
     // A destination of a navigation is a tab, and says its place after its
     // name.
@@ -321,6 +326,9 @@ class _MinimalPressableState extends State<MinimalPressable> {
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
       label: widget.semanticLabel,
+      expanded: open,
+      onExpand: open == false ? widget.onPressed : null,
+      onCollapse: open == true ? widget.onPressed : null,
       // In a row with swipe actions, this node offers them.
       child: RawSwipeActionsSemantics(
         child: _interactionScope(

@@ -111,6 +111,7 @@ class ClayCodeBlock extends StatelessWidget {
         fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
         fontSize: 14,
         height: 22 / 14,
+        leadingDistribution: TextLeadingDistribution.even,
         fontWeight: FontWeight.w400,
         color: c.text,
       ).merge(own.textStyle),

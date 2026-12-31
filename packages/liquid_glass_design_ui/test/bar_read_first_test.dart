@@ -1,0 +1,137 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+import 'scene.dart';
+
+// A screen reader reads a page's bar, then the page, however wide the page is. Left to where things lie, a wide page came before the buttons
+// at its bar's end and before its title, and a page that made room for another beside it changed places with its bar.
+void main() {
+  Widget page({bool desktop = false}) {
+    final page = Stack(
+      children: [
+        ListView(
+          children: [
+            const SizedBox(height: 100),
+            for (var i = 0; i < 6; i++)
+              GlassListRow(title: Text('Row $i'), onTap: () {}),
+          ],
+        ),
+        Align(
+          alignment: Alignment.topCenter,
+          child: GlassNavigationBar(
+            title: const Text('Tasks'),
+            leading: [
+              GlassButtonGroup(items: [GlassBarItem.back(onPressed: () {})]),
+            ],
+            trailing: [
+              GlassButtonGroup(
+                items: [
+                  for (final name in ['Add', 'Search'])
+                    GlassBarItem(
+                      icon: const SizedBox.square(dimension: 20),
+                      semanticLabel: name,
+                      onPressed: () {},
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+    return desktop ? GlassSizes.desktop(child: page) : page;
+  }
+
+  for (final (width, desktop) in [
+    (390.0, false),
+    (834.0, false),
+    (1194.0, false),
+    (478.0, true),
+    (1060.0, true),
+    (1900.0, true),
+  ]) {
+    testWidgets(
+      'the bar before the page, $width wide${desktop ? ' on a Mac' : ''}',
+      (t) async {
+        final reader = t.ensureSemantics();
+        await ready(t, size: Size(width, 800));
+        await t.pumpWidget(
+          GlassApp(
+            debugShowCheckedModeBanner: false,
+            home: page(desktop: desktop),
+          ),
+        );
+        await t.pump(const Duration(seconds: 1));
+        final read = [
+          for (final node in t.semantics.simulatedAccessibilityTraversal())
+            if (node.label.isNotEmpty) node.label,
+        ];
+        expect(read, [
+          'Back',
+          'Tasks',
+          'Add',
+          'Search',
+          for (var i = 0; i < 6; i++) 'Row $i',
+        ]);
+        reader.dispose();
+      },
+    );
+  }
+
+  for (final (width, desktop) in [
+    (390.0, false),
+    (1194.0, false),
+    (1060.0, true),
+  ]) {
+    testWidgets(
+      'the toolbar after the page, $width wide${desktop ? ' on a Mac' : ''}',
+      (t) async {
+        final reader = t.ensureSemantics();
+        await ready(t, size: Size(width, 800));
+        final page = Stack(
+          children: [
+            ListView(
+              children: [
+                for (var i = 0; i < 6; i++)
+                  GlassListRow(title: Text('Row $i'), onTap: () {}),
+              ],
+            ),
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: GlassToolbar(
+                children: [
+                  for (final name in ['Archive', 'Reply'])
+                    GlassButtonGroup(
+                      items: [
+                        GlassBarItem(
+                          icon: const SizedBox.square(dimension: 20),
+                          semanticLabel: name,
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        );
+        await t.pumpWidget(
+          GlassApp(
+            debugShowCheckedModeBanner: false,
+            home: desktop ? GlassSizes.desktop(child: page) : page,
+          ),
+        );
+        await t.pump(const Duration(seconds: 1));
+        expect(
+          [
+            for (final node in t.semantics.simulatedAccessibilityTraversal())
+              if (node.label.isNotEmpty) node.label,
+          ],
+          [for (var i = 0; i < 6; i++) 'Row $i', 'Archive', 'Reply'],
+        );
+        reader.dispose();
+      },
+    );
+  }
+}

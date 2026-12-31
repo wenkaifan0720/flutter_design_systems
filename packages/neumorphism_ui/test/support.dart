@@ -99,39 +99,39 @@ Widget neumorphicApp(
 
 var _checks = 0;
 
-/// Pumps [child] in a page-like column at each width, mode and direction, and fails on any overflow or exception. One
-/// of the sixteen runs every time, in turn ([sweepUnlessTurn]); the rest are the sweep.
+/// Pumps [child] in a page-like column at each width and direction and at twice the text, and fails on any overflow or
+/// exception. Day and night take turns, as a mode changes no layout. One of the eight runs every time, in turn
+/// ([sweepUnlessTurn]); the rest are the sweep.
 void check(String name, Widget Function() child) {
   final subject = _checks++;
   var cell = 0;
   for (final width in const [320.0, 1440.0]) {
-    for (final dark in const [false, true]) {
-      for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
-        for (final scale in const [1.0, 2.0]) {
-          testWidgets(
-            '$name @$width ${dark ? 'dark' : 'light'} ${dir.name} text $scale',
-            (tester) async {
-              tester.view.physicalSize = Size(width, 1200);
-              tester.view.devicePixelRatio = 1;
-              addTearDown(tester.view.reset);
-              await tester.pumpWidget(
-                neumorphicApp(
-                  SingleChildScrollView(
-                    child: Center(
-                      child: SizedBox(width: width - 40, child: child()),
-                    ),
+    for (final dir in const [TextDirection.ltr, TextDirection.rtl]) {
+      for (final scale in const [1.0, 2.0]) {
+        final dark = (subject ~/ 8 + cell).isOdd;
+        testWidgets(
+          '$name @$width ${dark ? 'dark' : 'light'} ${dir.name} text $scale',
+          (tester) async {
+            tester.view.physicalSize = Size(width, 1200);
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              neumorphicApp(
+                SingleChildScrollView(
+                  child: Center(
+                    child: SizedBox(width: width - 40, child: child()),
                   ),
-                  dark: dark,
-                  direction: dir,
-                  textScale: scale,
                 ),
-              );
-              await tester.pump();
-              expect(tester.takeException(), isNull);
-            },
-            tags: sweepUnlessTurn(subject, cell++, 16),
-          );
-        }
+                dark: dark,
+                direction: dir,
+                textScale: scale,
+              ),
+            );
+            await tester.pump();
+            expect(tester.takeException(), isNull);
+          },
+          tags: sweepUnlessTurn(subject, cell++, 8),
+        );
       }
     }
   }

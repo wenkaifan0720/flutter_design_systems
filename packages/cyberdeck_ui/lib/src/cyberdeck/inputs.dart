@@ -1165,6 +1165,7 @@ class CyberdeckSelect<T> extends StatelessWidget {
           onPressed: enabled ? anchor.toggle : null,
           semanticLabel: named,
           semanticValue: chosen?.effectiveSemanticLabel ?? hintWords,
+          expanded: enabled ? anchor.isOpen : null,
           // The field's words are its value: heard once, from the value.
           excludeSemantics: true,
           isError: isError,

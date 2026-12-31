@@ -620,6 +620,7 @@ TextStyle termGlyphStyle(TermGrid grid) => TextStyle(
   fontFamily: 'monospace',
   fontSize: grid.fontSize,
   height: grid.heightFactor,
+  leadingDistribution: TextLeadingDistribution.even,
 );
 
 /// [style] at the size of [grid], which grows with the device's text size.

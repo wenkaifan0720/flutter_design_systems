@@ -10,6 +10,7 @@
     "enabled",
     "onLongPress",
     "semanticLabel",
-    "showChevron"
+    "showChevron",
+    "focusNode"
   ]
 }

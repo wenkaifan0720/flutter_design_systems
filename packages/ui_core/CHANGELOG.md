@@ -90,6 +90,8 @@
   `RawLoop.anyMoves` tells whether one is moving now.
 - `RawLoopBuilder` builds a spinner, a skeleton or a progress bar without a value on such a clock, without a `State` of
   your own.
+- `RawOpener` tells the button inside it whether what it opens is open, for a screen reader. It is for a button of a
+  design system that has no parameter for it.
 
 ### Changed
 
@@ -168,6 +170,12 @@
 - With the pointer on the bar of a `RawScrollArea`, a wheel and two fingers scroll the page as anywhere else on it. The wheel did nothing
   there, and the page went against the fingers.
 - In a `RawDataTable` a range chosen with Shift can be made smaller again. Rows that were in it once stayed selected.
+- A screen reader says on the `RawTextField` of a `RawCombobox` or a `RawTagInput` whether the list is open. A field
+  that says it already with a `Semantics` round it stays as it is.
+- A screen reader says whether a `RawPopover` is open, on the `RawButton` that opens it, when the button's `onPressed`
+  is the popover's `toggle` or `open`.
+- A field with an empty hint in a `RawTextFieldHint` is as high as one with words in it or with no hint. It was up to
+  1.5 pixels higher.
 
 ## 3.23.0
 

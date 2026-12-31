@@ -145,11 +145,14 @@ class CivicDateTimePicker extends StatelessWidget {
                 isError: hasError,
               ),
             ),
-            CivicButton.secondary(
-              onPressed: enabled ? anchor.toggle : null,
-              icon: const CivicGlyph(RawGlyph.calendar),
-              expand: false,
-              child: Text(choose),
+            RawOpener(
+              isOpen: anchor.isOpen,
+              child: CivicButton.secondary(
+                onPressed: enabled ? anchor.toggle : null,
+                icon: const CivicGlyph(RawGlyph.calendar),
+                expand: false,
+                child: Text(choose),
+              ),
             ),
           ],
         );

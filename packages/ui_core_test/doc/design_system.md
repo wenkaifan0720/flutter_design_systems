@@ -22,13 +22,15 @@ sizes for a finger and for a mouse.
 | `escape.dart` | `testEscapeCloses` | Escape closes a menu, a select, a popover and a date field, whether a finger, a mouse or a key opened it, and the button that opened it has the focus. |
 | `escape.dart` | `testEscapeClearsSearch` | Escape clears a search field, which keeps the focus, and with nothing to clear it closes the dialog round the field. |
 | `escape.dart` | `testFieldOpensAgain` | A press on a combobox or a tag input opens its list again after Escape, with a finger and with a mouse. |
+| `open_closed.dart` | `testOpenAndClosed` | A button that opens a select, a date field or another list says that it is closed, that it is open, and that it is closed again after Escape. |
+| `open_closed.dart` | `testFieldOpenAndClosed` | The text field of a combobox or a tag input says the same of its list. |
 | `menu_tab.dart` | `testTabLeavesMenu` | Tab closes an open menu or select and goes on to the control after its button, and Shift+Tab goes back to the button. |
 | `page_keys.dart` | `testPageKeys` | Page Up, Page Down, Home and End scroll a page, also with a button focused, and on iOS the arrow keys. Space presses the button, and nothing scrolls under a dialog. |
 | `typed_letters.dart` | `testTypedLetters`, `testTreeLetters` | A letter typed in a menu goes to the item that starts with it, and one typed in a tree to the row. |
 | `list_keys.dart` | `testListKeys` | In a list or sidebar with a selection a click gives it the keyboard, Up and Down select, a letter goes to a row, and Tab leaves it. |
 | `slider_keys.dart` | `testSliderKeys` | A slider takes the arrow keys, Page Up, Page Down, Home and End. |
 | `slider_keys.dart` | `testSliderEscape` | Escape takes back the drag of a slider: its value is again what it was, `onChangeEnd` hears it once, and the pointer moves nothing more. |
-| `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. |
+| `progress_bar.dart` | `testProgressBars` | A screen reader hears a progress bar's name and how far the work is, and in a browser it is a progress bar there too. A button with a bar in it stays a button. |
 | `row_actions.dart` | `testRowMoves`, `testSwipeActions` | A screen reader can move a row and take its swipe actions, and hears the row's name with them. Escape puts back a row that a finger holds. |
 | `month_swipe.dart` | `testMonthSwipe` | A finger's throw turns the month of a calendar, right to left the other way, and a mouse turns nothing. |
 | `switch_drag.dart` | `testSwitchDrag`, `testSwitchRowDrag` | A finger and a mouse push the thumb of a switch past the middle or with a throw, right to left the other way, and a tap still turns it; also in a row with a switch at its end. |
@@ -47,6 +49,7 @@ sizes for a finger and for a mouse.
 | `toast.dart` | `testToast` | A toast is as wide as its text and its action, and long text wraps. |
 | `hint.dart` | `testHint` | A hint that is too long stays inside its field. |
 | `no_english_left.dart` | `testNoEnglishLeft`, `testTextsTranslated` | In another language no text from your own code is left in English, shown or read out, also in what a button opens. Every text of your `…Localizations` has a translation. |
+| `text_leading.dart` | `testLeading` | All texts share the height of their line in one way, an app's own too, or the same words stand now higher and now lower. A text field is as high without a hint as with one. |
 | `figures.dart` | `testFigures` | Numbers are in the reader's digits, and a number field takes them. |
 | `key_signs.dart` | `testKeySigns` | The signs of a keyboard, such as ⌘ and ⇧, have a typeface in a browser, also in an app with a typeface of its own. |
 | `named_date_ranges.dart` | `testNamedDateRanges` | The ranges with a name in a date range picker, such as "Last 7 days": one press chooses both days, and the chosen one is marked. |

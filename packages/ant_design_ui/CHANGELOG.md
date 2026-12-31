@@ -39,6 +39,9 @@
 - A spinner, a button that loads, an active progress bar and a skeleton rest while they are out of sight, which saves
   battery: scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they
   would be.
+- A screen reader says on the text field of an `AntAutoComplete` or an `AntMultiSelect` whether its list is open.
+- A screen reader says whether an `AntPopover` is open, on the button that opens it.
+- A screen reader says whether the menu of an `AntDropdown` is open, on the button that opens it.
 
 ## 1.3.0
 

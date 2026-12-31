@@ -2981,7 +2981,12 @@ abstract class _MenuAnchorState<W extends StatefulWidget> extends State<W>
 
   Widget _buildAnchor(BuildContext context) {
     final builder = anchorBuilder;
-    if (builder != null) return builder(context, _controller);
+    if (builder != null) {
+      return RawOpener(
+        isOpen: trigger == ExpressiveMenuTrigger.tap ? _isOpen : null,
+        child: builder(context, _controller),
+      );
+    }
     final child = anchorChild!;
     final open = _isOpen;
     if (trigger == ExpressiveMenuTrigger.longPress) {

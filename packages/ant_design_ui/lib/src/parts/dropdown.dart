@@ -157,10 +157,15 @@ class _AntDropdownState extends State<AntDropdown> {
     if (mounted) setState(() => _sheet = false);
   }
 
+  Widget _button(BuildContext context, RawOverlayAnchor anchor) => RawOpener(
+    isOpen: anchor.isOpen,
+    child: Builder(builder: (context) => widget.builder(context, anchor)),
+  );
+
   @override
   Widget build(BuildContext context) {
     if (AntTheme.of(context).isMobile) {
-      return widget.builder(
+      return _button(
         context,
         RawOverlayAnchor(
           controller: _controller,
@@ -185,7 +190,7 @@ class _AntDropdownState extends State<AntDropdown> {
         matchAnchorWidth: false,
         maxWidth: antDropdownWidth,
       ),
-      anchorBuilder: widget.builder,
+      anchorBuilder: _button,
       overlayBuilder: (context, info) => AntDropdownList(
         items: widget.items,
         info: info,

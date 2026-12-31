@@ -10,6 +10,7 @@
     "onTap",
     "selected",
     "semanticLabel",
+    "focusNode",
     "style"
   ]
 }

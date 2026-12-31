@@ -114,7 +114,11 @@ class _Toast extends StatelessWidget {
                 HologramButton.text(
                   style: RawStyle(
                     textStyle: WidgetStatePropertyAll(
-                      TextStyle(fontSize: said.fontSize, height: said.height),
+                      TextStyle(
+                        fontSize: said.fontSize,
+                        height: said.height,
+                        leadingDistribution: TextLeadingDistribution.even,
+                      ),
                     ),
                   ),
                   onPressed: run,

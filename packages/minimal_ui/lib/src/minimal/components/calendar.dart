@@ -633,76 +633,81 @@ class _MinimalDateRangePickerState extends State<MinimalDateRangePicker> {
           minimalStates(enabled: enabled, focused: anchor.isOpen, error: wrong),
         );
         final shape = so.outlineOr(t, RawCorner.small, t.shapes.small);
-        return MinimalPressable(
-          onPressed: enabled ? anchor.toggle : null,
-          enabled: enabled,
-          shape: shape,
-          style: so.press,
-          invalid: wrong,
-          semanticLabel: label == null ? text : '$label, $text',
-          child: Container(
-            // As tall as every field, grown with its words.
-            height: so
-                .boxSize(
-                  Size(
-                    0,
-                    minimalGrownHeight(
-                      context,
-                      t.density.height(MinimalChromeMetrics.control),
-                    ),
-                  ),
-                )
-                .height,
-            padding:
-                so.paddingIn(context) ??
-                const EdgeInsets.symmetric(
-                  horizontal: MinimalFieldMetrics.inset,
-                ),
-            decoration: minimalFrame(
-              shape,
-              fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
-              // In error the border keeps the destructive colour, open
-              // or not, as a text field's does while it is focused.
-              side: so.borderSide(
-                wrong
-                    ? t.destructive
-                    : anchor.isOpen
-                    ? t.ring
-                    : t.border,
-                t.borderWidth,
-              ),
-              shadows: so.lift(t, null),
-            ),
-            child: Row(
-              children: [
-                MinimalIcon(
-                  LucideIcons.calendarRange,
-                  size: so.iconSize ?? MinimalIconSize.i16,
-                  color: so.iconColor ?? t.textTertiary,
-                ),
-                const SizedBox.square(dimension: MinimalSpacing.s8),
-                Expanded(
-                  child: ExcludeSemantics(
-                    child: Text(
-                      text,
-                      // The dates are figures, in mono; the prompt is words,
-                      // in every field's placeholder face.
-                      style: so.text(
-                        value == null ? t.body : t.monoValue,
-                        so.foregroundColor ??
-                            (value == null ? t.mutedForeground : t.foreground),
+        return RawOpener(
+          isOpen: anchor.isOpen,
+          child: MinimalPressable(
+            onPressed: enabled ? anchor.toggle : null,
+            enabled: enabled,
+            shape: shape,
+            style: so.press,
+            invalid: wrong,
+            semanticLabel: label == null ? text : '$label, $text',
+            child: Container(
+              // As tall as every field, grown with its words.
+              height: so
+                  .boxSize(
+                    Size(
+                      0,
+                      minimalGrownHeight(
+                        context,
+                        t.density.height(MinimalChromeMetrics.control),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    ),
+                  )
+                  .height,
+              padding:
+                  so.paddingIn(context) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: MinimalFieldMetrics.inset,
+                  ),
+              decoration: minimalFrame(
+                shape,
+                fill: so.backgroundColor ?? (enabled ? t.card : t.sunken),
+                // In error the border keeps the destructive colour, open
+                // or not, as a text field's does while it is focused.
+                side: so.borderSide(
+                  wrong
+                      ? t.destructive
+                      : anchor.isOpen
+                      ? t.ring
+                      : t.border,
+                  t.borderWidth,
+                ),
+                shadows: so.lift(t, null),
+              ),
+              child: Row(
+                children: [
+                  MinimalIcon(
+                    LucideIcons.calendarRange,
+                    size: so.iconSize ?? MinimalIconSize.i16,
+                    color: so.iconColor ?? t.textTertiary,
+                  ),
+                  const SizedBox.square(dimension: MinimalSpacing.s8),
+                  Expanded(
+                    child: ExcludeSemantics(
+                      child: Text(
+                        text,
+                        // The dates are figures, in mono; the prompt is words,
+                        // in every field's placeholder face.
+                        style: so.text(
+                          value == null ? t.body : t.monoValue,
+                          so.foregroundColor ??
+                              (value == null
+                                  ? t.mutedForeground
+                                  : t.foreground),
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                   ),
-                ),
-                MinimalGlyph(
-                  RawGlyph.dropdown,
-                  size: so.iconSize ?? MinimalIconSize.i16,
-                  color: so.iconColor ?? t.textTertiary,
-                ),
-              ],
+                  MinimalGlyph(
+                    RawGlyph.dropdown,
+                    size: so.iconSize ?? MinimalIconSize.i16,
+                    color: so.iconColor ?? t.textTertiary,
+                  ),
+                ],
+              ),
             ),
           ),
         );

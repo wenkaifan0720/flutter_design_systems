@@ -40,6 +40,9 @@
   on it. In a column of buttons it kept the next one from its first click and its own tooltip. It needs ui_core 3.24.0.
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
+- A screen reader says whether a `CivicMenu` or a `CivicPopover` is open, on the button that opens it.
+- A screen reader says whether the calendar of a `CivicDateRangePicker` or a `CivicDateTimePicker` is open, on the
+  button that opens it.
 
 ## 5.10.0
 

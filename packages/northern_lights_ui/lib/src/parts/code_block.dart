@@ -132,6 +132,7 @@ class AuroraCodeBlock extends StatelessWidget {
             fontFamilyFallback: ['monospace', 'Menlo', 'Consolas'],
             fontSize: 13,
             height: 20 / 13,
+            leadingDistribution: TextLeadingDistribution.even,
             letterSpacing: 0,
           ),
           part.ink(c.ink),

@@ -332,8 +332,17 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
     onChanged: onChanged,
   );
 
+  // What is open: the calendar or the time.
+  MinimalDatePickerMode? _opened;
+
   Future<void> _open(MinimalDatePickerMode mode, BuildContext anchor) async {
     if (widget.onChanged == null) return;
+    setState(() => _opened = mode);
+    await _choose(mode, anchor);
+    if (mounted) setState(() => _opened = null);
+  }
+
+  Future<void> _choose(MinimalDatePickerMode mode, BuildContext anchor) async {
     // An unset picker opens with nothing chosen: today is marked as today,
     // and Done with no day picked leaves the value unset.
     final value = widget.value;
@@ -559,15 +568,18 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
           heightFactor: 1,
           child: enabled
               ? Builder(
-                  builder: (pillContext) => MinimalPressable(
-                    focusNode: first ? widget.focusNode : null,
-                    onPressed: () => _open(mode, pillContext),
-                    shape: pillShape,
-                    style: so.press,
-                    invalid: wrong,
-                    outset: EdgeInsets.symmetric(vertical: -inset),
-                    semanticLabel: label,
-                    child: slot,
+                  builder: (pillContext) => RawOpener(
+                    isOpen: _opened == mode,
+                    child: MinimalPressable(
+                      focusNode: first ? widget.focusNode : null,
+                      onPressed: () => _open(mode, pillContext),
+                      shape: pillShape,
+                      style: so.press,
+                      invalid: wrong,
+                      outset: EdgeInsets.symmetric(vertical: -inset),
+                      semanticLabel: label,
+                      child: slot,
+                    ),
                   ),
                 )
               // The row dims as a whole; the pill still says what it is.
@@ -735,14 +747,17 @@ class _MinimalDatePickerState extends State<MinimalDatePicker> {
       );
       return enabled
           ? Builder(
-              builder: (boxContext) => MinimalPressable(
-                focusNode: first ? widget.focusNode : null,
-                onPressed: () => _open(mode, boxContext),
-                shape: shape,
-                style: so.press,
-                invalid: wrong,
-                semanticLabel: label,
-                child: face,
+              builder: (boxContext) => RawOpener(
+                isOpen: _opened == mode,
+                child: MinimalPressable(
+                  focusNode: first ? widget.focusNode : null,
+                  onPressed: () => _open(mode, boxContext),
+                  shape: shape,
+                  style: so.press,
+                  invalid: wrong,
+                  semanticLabel: label,
+                  child: face,
+                ),
               ),
             )
           : Semantics(
@@ -1735,18 +1750,21 @@ class _MinimalDateTimePickerState extends State<MinimalDateTimePicker> {
       context,
       enabled: enabled,
       key: _box,
-      trailing: MinimalIconButton(
-        key: _button,
-        MinimalGlyph(
-          RawGlyph.calendar,
-          size: MinimalIconSize.i16,
-          color: so.iconColor,
+      trailing: RawOpener(
+        isOpen: _open,
+        child: MinimalIconButton(
+          key: _button,
+          MinimalGlyph(
+            RawGlyph.calendar,
+            size: MinimalIconSize.i16,
+            color: so.iconColor,
+          ),
+          variant: MinimalIconButtonVariant.ghost,
+          size: MinimalButtonSize.small,
+          semanticLabel: words.datePickerHelpText,
+          selected: enabled ? _open : null,
+          onPressed: enabled ? _toggle : null,
         ),
-        variant: MinimalIconButtonVariant.ghost,
-        size: MinimalButtonSize.small,
-        semanticLabel: words.datePickerHelpText,
-        selected: enabled ? _open : null,
-        onPressed: enabled ? _toggle : null,
       ),
     );
     return MinimalFormField(

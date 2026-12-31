@@ -10,6 +10,7 @@ import 'anchored_overlay.dart' show RawPopoverSide, RawPopoverTapRegion;
 import 'internal/focus_leaving.dart';
 import 'internal/focus_visible.dart';
 import 'internal/list_going.dart';
+import 'internal/list_open.dart';
 import 'internal/list_side.dart';
 import 'internal/option_list.dart';
 import 'internal/flutter_portal.dart';
@@ -49,7 +50,8 @@ class RawComboboxField {
   final VoidCallback submit;
 
   /// Whether the list is open, or its message while it loads, finds nothing or
-  /// fails. Use it to turn an arrow and to tell a screen reader:
+  /// fails. Use it to turn an arrow. A `RawTextField` tells a screen reader
+  /// itself; with another text field, tell it with this:
   ///
   /// ```dart
   /// Semantics(
@@ -667,15 +669,18 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
                   controller,
                   ValueListenableBuilder<bool>(
                     valueListenable: _keys.opened,
-                    builder: (context, open, _) => widget.fieldBuilder(
-                      context,
-                      RawComboboxField(
-                        controller: controller,
-                        focusNode: focusNode,
-                        submit: () {
-                          if (!_keys.submit()) onSubmitted();
-                        },
-                        isOpen: open,
+                    builder: (context, open, _) => ListOpen(
+                      open: open,
+                      child: widget.fieldBuilder(
+                        context,
+                        RawComboboxField(
+                          controller: controller,
+                          focusNode: focusNode,
+                          submit: () {
+                            if (!_keys.submit()) onSubmitted();
+                          },
+                          isOpen: open,
+                        ),
                       ),
                     ),
                   ),

@@ -30,6 +30,7 @@ import 'package:ui_core_test/month_swipe.dart';
 import 'package:ui_core_test/named_date_ranges.dart';
 import 'package:ui_core_test/navigation_keys.dart';
 import 'package:ui_core_test/no_english_left.dart';
+import 'package:ui_core_test/open_closed.dart';
 import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/page_keys.dart';
 import 'package:ui_core_test/page_time.dart';
@@ -51,6 +52,7 @@ import 'package:ui_core_test/switch_drag.dart';
 import 'package:ui_core_test/table_rows.dart';
 import 'package:ui_core_test/tag_input.dart';
 import 'package:ui_core_test/text_actions.dart';
+import 'package:ui_core_test/text_leading.dart';
 import 'package:ui_core_test/toast.dart';
 import 'package:ui_core_test/toolbar_keys.dart';
 import 'package:ui_core_test/tooltip.dart';
@@ -1194,6 +1196,29 @@ void _escape() {
   );
 }
 
+/// The open_closed library's example.
+void _openAndClosed() {
+  testOpenAndClosed(
+    app: (home) => PlannerApp(home: home),
+    parts: {
+      'a select': () => PlannerSelect(
+        options: const ['Hall', 'Garden'],
+        value: 'Hall',
+        onChanged: (_) {},
+      ),
+    },
+  );
+  testFieldOpenAndClosed(
+    app: (home) => PlannerApp(home: home),
+    fields: {
+      'a combobox': () => PlannerCombobox(
+        options: const ['Hall', 'Garden'],
+        onSelected: (_) {},
+      ),
+    },
+  );
+}
+
 /// A button with a menu.
 class PlannerMenu extends StatelessWidget {
   /// A menu.
@@ -1456,6 +1481,26 @@ class PlannerSwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => const SizedBox(height: 20);
+}
+
+/// The text_leading library's examples.
+void _leading() {
+  testLeading(
+    app: (home) => PlannerApp(home: home),
+    field: (hint, lines) =>
+        PlannerTextField(hintText: hint, minLines: lines, maxLines: lines),
+  );
+}
+
+void _textLeading(Map<String, Widget> pages) {
+  testWidgets('all texts share their leading', (tester) async {
+    final leadings = TextLeadings();
+    for (final MapEntry(key: name, value: page) in pages.entries) {
+      await tester.pumpWidget(PlannerApp(home: page));
+      leadings.add(tester, name);
+    }
+    expect(leadings.mixed, isEmpty);
+  });
 }
 
 /// The month_swipe library's example.
@@ -2196,6 +2241,7 @@ void main() {
     expect(_selectKeys, isNotNull);
     expect(_closing, isNotNull);
     expect(_escape, isNotNull);
+    expect(_openAndClosed, isNotNull);
     expect(_typedLetters, isNotNull);
     expect(_listKeys, isNotNull);
     expect(_sliderKeys, isNotNull);
@@ -2205,6 +2251,8 @@ void main() {
     expect(_navigationKeys, isNotNull);
     expect(_pageKeys, isNotNull);
     expect(_monthSwipe, isNotNull);
+    expect(_leading, isNotNull);
+    expect(_textLeading, isNotNull);
     expect(_fieldMenu, isNotNull);
     expect(_tableRows, isNotNull);
     expect(_switchDrag, isNotNull);

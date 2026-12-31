@@ -434,6 +434,10 @@ class _GlassMenuState extends State<GlassMenu> with MenuPanels, ClosesOnResize {
           : .968,
       round: (all) =>
           _FoldsBack(open: _open && (widget.shown ?? true), child: all),
+      // A picker's button takes the keys of a closed select.
+      select: widget.over == null
+          ? null
+          : (shown: _open || _deskAt != null, value: chosenRow),
       content: (context) => TonesChange(
         brightness: widget.brightness,
         builder: (context, dark, strong) => SizedBox(

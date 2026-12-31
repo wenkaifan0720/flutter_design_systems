@@ -61,6 +61,13 @@
 - `loops_rest.dart` with `testLoopsRest` checks that a spinner, a progress bar without a value and a skeleton ask for no
   frames while they are scrolled away, in a tab that doesn't show or on a page under another, and that they are where
   they would be when they come back.
+- `open_closed.dart` with `testOpenAndClosed` checks that a button that opens something, such as a select or a date
+  field, says for a screen reader whether that is open, and `testFieldOpenAndClosed` the same of the text field of a
+  combobox or a tag input. They need ui_core 3.24.0.
+- `text_leading.dart` with `testLeading` checks that every text style with a height has `TextLeadingDistribution.even`,
+  an app's own too, and that a text field is as high without a hint as with one. With both leading distributions Flutter
+  shows the same words now higher and now lower, by what was shown first. `TextLeadings` finds such styles on pages of
+  your own; `englishLeft` calls `onShown` for each part it shows, so one walk does for both.
 
 ### Changed
 

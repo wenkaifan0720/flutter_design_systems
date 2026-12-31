@@ -42,6 +42,8 @@
   `richMessage` still takes the clicks, as it may have a link in it. It needs ui_core 3.24.0.
 - A spinner, a progress bar without a value and a skeleton rest while they are out of sight, which saves battery:
   scrolled away, in a tab that doesn't show or on a page under another. Back in sight, they are where they would be.
+- A screen reader says on the text field of a `HologramCombobox` whether its list is open.
+- A screen reader says whether a `HologramMenu` or a `HologramPopover` is open, on the button that opens it.
 
 ## 5.9.0
 

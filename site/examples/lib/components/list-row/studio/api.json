@@ -12,6 +12,7 @@
     "isDestructiveAction",
     "enabled",
     "semanticLabel",
+    "focusNode",
     "style",
     "value",
     "onChanged"

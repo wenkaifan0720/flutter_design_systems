@@ -132,10 +132,13 @@ class CarbonDateTimePicker extends StatelessWidget {
               wrong: wrong,
               // Carbon's date picker keeps its calendar glyph at the field's
               // end; here it is a key of its own, after the figures.
-              end: CarbonIconButton(
-                icon: carbonGlyph(context, RawGlyph.calendar),
-                semanticLabel: words.datePickerHelpText,
-                onPressed: enabled ? anchor.toggle : null,
+              end: RawOpener(
+                isOpen: anchor.isOpen,
+                child: CarbonIconButton(
+                  icon: carbonGlyph(context, RawGlyph.calendar),
+                  semanticLabel: words.datePickerHelpText,
+                  onPressed: enabled ? anchor.toggle : null,
+                ),
               ),
             ),
             literalBuilder: _literal,

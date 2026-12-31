@@ -587,6 +587,10 @@ class RawPopover extends StatefulWidget {
 
   /// Builds the anchor. With [RawPopoverTrigger.press], call
   /// [RawOverlayAnchor.toggle] when it is pressed.
+  ///
+  /// A `RawButton` with that as its `onPressed` says for a screen reader whether
+  /// the popover is open. Where the press does more, tell it with its `expanded`
+  /// or a `RawOpener`.
   final RawOverlayAnchorBuilder anchorBuilder;
 
   /// Builds the popover.
@@ -2100,6 +2104,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     );
   }
 
+  // The same in every build: a button with one of them as its press opens this
+  // popover, and says whether it is open.
+  void _toggleByAnchor() => _open
+      ? _closeFor(RawOpenChangeReason.anchor)
+      : _openFor(RawOpenChangeReason.anchor);
+
+  void _openByAnchor() => _openFor(RawOpenChangeReason.anchor);
+
   // Escape on the anchor closes the open surface, whatever takes it further
   // out; the arrows are never the surface's there.
   static Map<ShortcutActivator, Intent> get _anchorKeys => {
@@ -2130,17 +2142,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             _inSurface =
                 context.getInheritedWidgetOfExactType<_InSurface>() != null;
             _traversalParent = _traversalParentOf(context);
-            void toggle() => _open
-                ? _closeFor(RawOpenChangeReason.anchor)
-                : _openFor(RawOpenChangeReason.anchor);
             Widget anchor = widget.anchorBuilder(
               context,
               RawOverlayAnchor(
                 controller: controller,
                 isOpen: _open,
-                open: () => _openFor(RawOpenChangeReason.anchor),
+                open: _openByAnchor,
                 close: () => _closeFor(RawOpenChangeReason.anchor),
-                toggle: toggle,
+                toggle: _toggleByAnchor,
               ),
             );
             final hover = _intent;
@@ -2181,6 +2190,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             }
             anchor = AnchorOpen(
               open: _open || AnchorOpen.of(context),
+              opens: {
+                ...AnchorOpen.opensOf(context),
+                _toggleByAnchor: _open,
+                _openByAnchor: _open,
+              },
               child: anchor,
             );
             final intent = _intent;

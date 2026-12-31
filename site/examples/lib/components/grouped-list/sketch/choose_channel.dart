@@ -22,6 +22,8 @@ class _ChooseChannelState extends State<ChooseChannel> {
               for (final name in ['Email', 'Post'])
                 SketchListTile(
                   title: Text(name),
+                  selected: channel == name,
+                  showChevron: false,
                   onTap: () => setState(() => channel = name),
                 ),
             ],

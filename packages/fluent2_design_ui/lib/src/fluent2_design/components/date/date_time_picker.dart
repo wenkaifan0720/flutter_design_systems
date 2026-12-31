@@ -308,13 +308,16 @@ class _Fluent2DateTimePickerState extends State<Fluent2DateTimePicker> {
             appearance: widget.appearance,
             style: widget.style,
             invalid: invalid,
-            end: Fluent2IconButton(
-              Icon(Fluent2Icons.calendarLtr, size: m.glyph),
-              semanticLabel: words.datePickerHelpText,
-              focusNode: _button,
-              size: Fluent2ButtonSize.small,
-              selected: open,
-              onPressed: live ? _open : null,
+            end: RawOpener(
+              isOpen: open,
+              child: Fluent2IconButton(
+                Icon(Fluent2Icons.calendarLtr, size: m.glyph),
+                semanticLabel: words.datePickerHelpText,
+                focusNode: _button,
+                size: Fluent2ButtonSize.small,
+                selected: open,
+                onPressed: live ? _open : null,
+              ),
             ),
           ),
           literalBuilder: _literal,
