@@ -23,10 +23,12 @@ import 'beside_open.dart';
 import 'button.dart' show GlassButtonSize;
 import 'change.dart' show clearTurnsDark, GlassPanel;
 import 'desk_menu.dart';
+import 'draggable.dart' show Carry, CarryScope;
 import 'glass.dart';
 import 'hover.dart';
 import 'laws.dart' show GlassKind;
 import 'lifted.dart';
+import 'lists.dart' show RowGround, RowGroundPainter;
 import 'menu.dart' show GlassMenu, MenuCheck, MenuPlaces, MenuWords;
 import 'nav.dart' show offWordsAt;
 import 'opened_by.dart' show openedByKeys;
@@ -73,6 +75,8 @@ import 'squircle.dart';
 /// On a wide screen it has the sizes of an iPad's, as a [GlassMenu] has: 224 wide, or 236 with a submenu in it, rows 38 high and labels 15
 /// points. A submenu opens beside it, level with its row; the arrow keys go in and out. Where a long menu fits neither under [child] nor over
 /// it, it stands beside [child].
+///
+/// Round a [GlassDraggable] the same hold carries [child] off too: as the finger goes on, the menu closes and [child] goes along.
 ///
 /// [child] itself is lifted, not a copy of it: its place in the page stays empty meanwhile, and what it holds, a video or words typed in a
 /// field, goes on. When it is gone from the page before the menu is, as after a row that deletes it, it fades where it was.
@@ -160,6 +164,15 @@ class _Grow extends Curve {
 class _Hold extends LongPressGestureRecognizer {
   _Hold({super.duration, super.supportedDevices});
 
+  // The finger was lost after the hold, which Flutter's doesn't tell either.
+  VoidCallback? onLost;
+
+  @override
+  void handlePrimaryPointer(PointerEvent event) {
+    super.handlePrimaryPointer(event);
+    if (event is PointerCancelEvent) onLost?.call();
+  }
+
   @override
   void rejectGesture(int pointer) {
     final lost =
@@ -212,6 +225,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     skipTraversal: true,
   );
   final _rows = OpenedRows();
+  final _carry = Carry();
   // What is held, which goes from its place in the page into the menu's layer and back, the preview, and the menu's layer.
   final _held = GlobalKey(debugLabel: 'GlassContextMenu child'),
       _ahead = GlobalKey(debugLabel: 'GlassContextMenu preview'),
@@ -224,8 +238,10 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       _going = false,
       _keys = false,
       _slides = false,
+      _gone = false,
       _desk = false;
   DeskAnchor? _deskAt;
+  Color? _ground;
   // Where it was in the page when it was lifted, and where that place is now.
   Rect _rest = Rect.zero, _home = Rect.zero;
 
@@ -268,6 +284,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
 
   void _down(LongPressDownDetails details) {
     if (_enabled && !_menu.isOpen && Moves.of(context) == Moves.all) {
+      _gone = false;
       _hold.forward();
     }
   }
@@ -302,11 +319,22 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   // The finger that opened it chooses a row only once it has gone on from where it was: letting go where it opened, over a row that has come
   // under it, chooses nothing.
   void _slide(LongPressMoveUpdateDetails e) {
-    _slides = _slides || e.offsetFromOrigin.distance > 10;
+    if (_carry.on) return _carry.move(e.globalPosition);
+    final slides = _slides || e.offsetFromOrigin.distance > 10;
+    if (slides && !_slides && _carry.can) {
+      _soon?.cancel();
+      _carry
+        ..start(e.globalPosition - e.offsetFromOrigin)
+        ..move(e.globalPosition);
+      setState(() => _gone = true);
+      return _menu.isOpen ? _close() : _cancel();
+    }
+    _slides = slides;
     if (_slides) _rows.point(e.globalPosition);
   }
 
   void _letGo(LongPressEndDetails e) {
+    if (_carry.on) return _carry.end(e.velocity);
     if (_slides) _rows.choose(e.globalPosition);
     _slides = false;
   }
@@ -340,7 +368,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     _pressed = 1 + (_press - 1) * _grown.value;
     _items = widget.items;
     _keys = keys;
-    _going = false;
+    _going = _gone = false;
     if (!_menu.isOpen) _menu.open();
     // Under Reduce Motion a preview of its own comes and goes over the page, and what was held stays in it.
     setState(() {
@@ -541,6 +569,19 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     null => null,
   };
 
+  // What is held, in the page and in the menu's layer.
+  Widget get _child => CarryScope(
+    key: _held,
+    carry: _enabled ? _carry : null,
+    child: CustomPaint(
+      // Off its card, a row has the card's colour under it.
+      painter: RowGroundPainter(
+        (_away || _over.isShowing) && !_gone ? _ground : null,
+      ),
+      child: widget.child,
+    ),
+  );
+
   Widget _stage(BuildContext context) {
     if (_desk && _deskAt != null) {
       return deskStage(
@@ -620,6 +661,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           laid: _laid,
                           pressed: _pressed,
                           going: _going,
+                          gone: _gone,
                           from: _from,
                           point: point,
                           items: _items,
@@ -631,13 +673,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           rows: _rows,
                           child: _away
                               // The keys stay in the menu, and are free to go back to what is held as it goes.
-                              ? ExcludeFocus(
-                                  excluding: !_going,
-                                  child: KeyedSubtree(
-                                    key: _held,
-                                    child: widget.child,
-                                  ),
-                                )
+                              ? ExcludeFocus(excluding: !_going, child: _child)
                               : const SizedBox(),
                         ),
                       ),
@@ -655,6 +691,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   @override
   Widget build(BuildContext context) {
     final enabled = _enabled, words = RawWidgetsLocalizations.of(context);
+    _ground = RowGround.of(context);
     return RawPopover(
       controller: _menu,
       useRootOverlay: goesOver(context),
@@ -680,7 +717,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
       onOpenChanged: (on) => on ? null : _closed(),
       overlayBuilder: (context, _) => OverScreen(builder: _stage),
       anchorBuilder: (context, _) {
-        final held = KeyedSubtree(key: _held, child: widget.child);
+        final held = _child;
         Widget region = OverlayPortal.overlayChildLayoutBuilder(
           controller: _over,
           overlayLocation: placeOver(context),
@@ -713,7 +750,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                         ),
                         child: CustomPaint(
                           painter: HoldShadow(
-                            _grown,
+                            _gone ? kAlwaysDismissedAnimation : _grown,
                             Squircle.border(widget.previewShape),
                             Directionality.of(context),
                           ),
@@ -742,7 +779,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                   ..onLongPressCancel = _cancel
                   ..onLongPressStart = _heldLong
                   ..onLongPressMoveUpdate = _slide
-                  ..onLongPressEnd = _letGo,
+                  ..onLongPressEnd = _letGo
+                  ..onLost = _carry.cancel,
               ),
           },
           child: GestureDetector(
@@ -827,6 +865,7 @@ class _Lifted extends StatefulWidget {
     required this.laid,
     required this.pressed,
     required this.going,
+    required this.gone,
     required this.from,
     required this.point,
     required this.items,
@@ -850,6 +889,8 @@ class _Lifted extends StatefulWidget {
   final double pressed;
   // Going, and how far it had come out when it began to go.
   final bool going;
+  // Carried off by the finger.
+  final bool gone;
   final double from;
   final Offset? point;
   final List<GlassMenuItem> items;
@@ -1082,6 +1123,7 @@ class _LiftedState extends State<_Lifted>
       spot: _spot,
       rest: widget.laid,
       going: widget.going,
+      gone: widget.gone,
       from: widget.from,
       shape: widget.shape,
       came: _came,

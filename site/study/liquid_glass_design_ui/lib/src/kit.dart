@@ -595,7 +595,21 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget panel(BuildContext context, {required String label, required String button, required StudioSign sign, required WidgetBuilder builder}) =>
-      _Panel(label: label, button: button, sign: sign, builder: builder);
+      _Panel(
+        label: label,
+        button: (onPressed) => _Button(button, onPressed, sign: Icon(_signs[sign])),
+        builder: builder,
+      );
+
+  /// On an iPad what a key opens comes out of the key, as in Apple's apps there; on a phone it is a sheet.
+  @override
+  Widget? signPanel(BuildContext context, StudioSign sign, String label, {(int, String)? badge, required WidgetBuilder builder}) => context.isPhone
+      ? null
+      : _Panel(
+          label: label,
+          button: (onPressed) => _SignKey(sign, label: label, onPressed: onPressed, badge: badge, small: false),
+          builder: builder,
+        );
 
   // A talk.
 
@@ -687,6 +701,7 @@ class _GlassKit extends StudioKit {
       sender: own ? null : sender,
       time: time,
       status: status,
+      menu: _copies(context, text),
     );
     final begins = position == RawChatRunPosition.single || position == RawChatRunPosition.first;
     if (own || sender == null || !begins) return said;
@@ -719,6 +734,7 @@ class _GlassKit extends StudioKit {
         position: run.position,
         sender: context.crew.c.personName(run.message.who),
         time: run.message.at,
+        menu: _copies(context, text),
         child: words,
       );
     },
@@ -867,6 +883,21 @@ class _GlassKit extends StudioKit {
 
   @override
   Widget lifted(BuildContext context, Widget child) => GlassCard(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12), child: child);
+
+  @override
+  Widget held<T extends Object>(
+    BuildContext context, {
+    required T data,
+    required String label,
+    required List<StudioChoice<VoidCallback>> choices,
+    required VoidCallback onLifted,
+    required VoidCallback onLetGo,
+    required Widget child,
+  }) => GlassContextMenu(
+    semanticLabel: label,
+    items: _menuItems(choices, (act) => act()),
+    child: GlassDraggable<T>(data: data, onDragStarted: onLifted, onDragEnd: (_) => onLetGo(), child: child),
+  );
 
   @override
   Widget dropPlace(BuildContext context, String label, {required bool over, required bool shut}) => _DropPlace(label, over: over, shut: shut);
@@ -1107,10 +1138,10 @@ class _Several<T extends Object> extends StatelessWidget implements _Bleeds {
 
 /// A button that opens a panel of glass under itself.
 class _Panel extends StatefulWidget {
-  const _Panel({required this.label, required this.button, required this.sign, required this.builder});
+  const _Panel({required this.label, required this.button, required this.builder});
 
-  final String label, button;
-  final StudioSign sign;
+  final String label;
+  final Widget Function(VoidCallback onPressed) button;
   final WidgetBuilder builder;
 
   @override
@@ -1129,7 +1160,7 @@ class _PanelState extends State<_Panel> {
       width: 440,
       child: Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: widget.builder(context)),
     ),
-    child: _Button(widget.button, () => setState(() => open = !open), sign: Icon(_signs[widget.sign])),
+    child: widget.button(() => setState(() => open = !open)),
   );
 }
 

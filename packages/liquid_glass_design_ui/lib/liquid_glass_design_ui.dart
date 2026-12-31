@@ -123,6 +123,7 @@ export 'src/fields.dart'
         GlassTextFieldStyle,
         showGlassCommandPalette;
 export 'src/find_bar.dart' show GlassFindBar;
+export 'src/draggable.dart' show GlassDraggable;
 export 'src/float.dart' show GlassContextMenu, GlassSplitButton;
 export 'src/follow_end.dart' show GlassFollowEnd;
 export 'src/glass.dart' show Glass, GlassScope, GlassShape, GlassTail;
