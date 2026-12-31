@@ -1,6 +1,6 @@
-// Every gallery page right to left and at twice the text size, by day and by night: it lays out with no overflow and
-// no other error. What mirrors is held by the parts' own right-to-left tests (rtl_mirror_test.dart); this holds the
-// pages whole, previews and overlays included. A failure names the widget that overflowed and where it is built.
+// Every gallery page right to left: it lays out with no overflow and no other error. What mirrors is held by the parts'
+// own right-to-left tests (rtl_mirror_test.dart); this holds the pages whole, previews and overlays included. A failure
+// names the widget that overflowed and where it is built. gallery_text_scale_test.dart has the pages at twice the text.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
@@ -26,37 +26,25 @@ void main() {
   setUpAll(loadExpressiveFonts);
 
   final preset = testThemeIds.first;
-  // Every page right to left and at 2.0 text, by day and night; the everyday
-  // tier reads each of the four once, each on another page (support/tiers).
+  // By day and by night in turn, as a mode changes no layout; the everyday
+  // tier reads one page in each (support/tiers).
   for (final (row, page) in galleryPages.indexed) {
-    for (final (m, b) in Brightness.values.indexed) {
-      testWidgets(
-        '${page.id} right to left, ${b.name}',
-        tags: sweepUnless(everydayOnce(row, m, galleryPages.length, 4)),
-        (tester) async {
-          await _expectClean(
-            () => pumpGalleryPage(
-              tester,
-              page,
-              preset,
-              b,
-              direction: TextDirection.rtl,
-            ),
-          );
-          expect(tester.takeException(), isNull);
-        },
-      );
-
-      testWidgets(
-        '${page.id} at text scale 2.0, ${b.name}',
-        tags: sweepUnless(everydayOnce(row, 2 + m, galleryPages.length, 4)),
-        (tester) async {
-          tester.platformDispatcher.textScaleFactorTestValue = 2;
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          await _expectClean(() => pumpGalleryPage(tester, page, preset, b));
-          expect(tester.takeException(), isNull);
-        },
-      );
-    }
+    final b = Brightness.values[row % 2];
+    testWidgets(
+      '${page.id} right to left, ${b.name}',
+      tags: sweepUnless(everydayOnce(row, b.index, galleryPages.length, 4)),
+      (tester) async {
+        await _expectClean(
+          () => pumpGalleryPage(
+            tester,
+            page,
+            preset,
+            b,
+            direction: TextDirection.rtl,
+          ),
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   }
 }

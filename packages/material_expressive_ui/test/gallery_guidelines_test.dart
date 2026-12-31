@@ -1,4 +1,4 @@
-// Flutter's accessibility guidelines on every gallery page, in every preset, by day and by night: tap targets at
+// Flutter's accessibility guidelines on every gallery page: tap targets at
 // ui_core's touch floor, 40 px (Expressive's floor for a finger and a pointer; Compose's 48 is the one Material
 // measure the look leaves) and a label on every tappable node. Each is evaluated on its own, so one failing never
 // hides another. Readability of the look's own colours is judged by eye in review: no contrast number is a test.
@@ -15,30 +15,24 @@ import 'package:ui_core/ui_core.dart' show RawTapTargets;
 import 'package:ui_core_test/guidelines.dart';
 
 import 'gallery_support.dart';
-import 'support/tiers.dart';
 
 void main() {
   setUpAll(loadExpressiveFonts);
 
-  // Every page in every preset by day and night; the everyday tier reads
-  // each preset and mode once, each on another page (support/tiers).
+  // Neither a preset nor a mode changes a target or a label: they take turns
+  // over the pages.
   final cases = presetsAndModes.toList();
   for (final (row, page) in galleryPages.indexed) {
-    for (final (column, (preset, b)) in cases.indexed) {
-      testWidgets(
-        '${page.id} in $preset ${b.name} meets the guidelines',
-        (tester) async {
-          final semantics = tester.ensureSemantics();
-          await pumpGalleryPage(tester, page, preset, b);
-          final failed = await galleryGuidelineFailures(tester);
-          expect(failed, isEmpty, reason: failed.join('\n'));
-          semantics.dispose();
-        },
-        tags: sweepUnless(
-          everydayOnce(row, column, galleryPages.length, cases.length),
-        ),
-      );
-    }
+    final (preset, b) = cases[row % cases.length];
+    testWidgets('${page.id} in $preset ${b.name} meets the guidelines', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpGalleryPage(tester, page, preset, b);
+      final failed = await galleryGuidelineFailures(tester);
+      expect(failed, isEmpty, reason: failed.join('\n'));
+      semantics.dispose();
+    });
   }
 }
 
