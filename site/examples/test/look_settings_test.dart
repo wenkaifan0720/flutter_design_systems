@@ -36,6 +36,10 @@ Iterable<String> _shown(LookSetting<Object?> setting) => setting is LookSlider
 void main() {
   for (final MapEntry(key: id, value: look) in lookSettings.entries) {
     test('$id: every style lies between the ends, in light and in dark', () {
+      final alone = {
+        for (final setting in look.settings.all)
+          if (setting case LookChoice(:final styleOnly)) ...styleOnly,
+      };
       for (final style in look.styles) {
         for (final brightness in Brightness.values) {
           final values = look.values(style, brightness: brightness);
@@ -49,12 +53,16 @@ void main() {
                   inInclusiveRange(from, to),
                   reason: reason,
                 );
-              case LookSwitch() || LookChoice():
+              case LookSwitch():
                 expect(setting.values, contains(value), reason: reason);
+              case LookChoice(:final options):
+                expect(options.keys, contains(value), reason: reason);
+                alone.remove(value);
             }
           }
         }
       }
+      expect(alone, isEmpty, reason: 'no style has these');
     });
 
     test('$id: a style takes every value it is given', () {

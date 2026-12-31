@@ -7,7 +7,7 @@
     "onPressed",
     "isDropTarget"
   ],
-  "keyboardNote": "Files that are dropped come from a package of your choice; the zone shows the state you give it.",
+  "keyboardNote": "To take files that people drop, use a package of your choice; the area shows the state you give it.",
   "also": [
     {
       "widget": "AntUploadList",

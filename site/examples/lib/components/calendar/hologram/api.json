@@ -9,6 +9,5 @@
     "selectableDayPredicate",
     "autofocus",
     "style"
-  ],
-  "keyboardNote": "With the days focused, the arrows move the day, Home and End go to the week's ends, Page Up and Page Down turn the month (with Shift, the year), and Enter or Space chooses it."
+  ]
 }

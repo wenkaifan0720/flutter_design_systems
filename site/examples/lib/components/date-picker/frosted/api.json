@@ -5,6 +5,5 @@
     "firstDate",
     "lastDate",
     "onChanged"
-  ],
-  "keyboardNote": "Tab through the month controls and then the individual dates. Press Enter on a day to set the due date."
+  ]
 }

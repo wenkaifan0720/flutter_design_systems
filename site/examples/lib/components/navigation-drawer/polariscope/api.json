@@ -8,5 +8,5 @@
     "header",
     "footer"
   ],
-  "keyboardNote": "Polariscope's drawer is its rail extended: `PolariscopeScaffold` shows it from 1024 px wide."
+  "keyboardNote": "The drawer is the navigation rail with `extended: true`. `PolariscopeScaffold` shows it from a width of 1024."
 }

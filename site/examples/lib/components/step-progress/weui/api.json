@@ -3,6 +3,5 @@
   "parameters": [
     "steps",
     "currentStep"
-  ],
-  "keyboardNote": "The dots are green as far as the step that is under way."
+  ]
 }

@@ -5,6 +5,5 @@
     "onPressed",
     "semanticLabel",
     "label"
-  ],
-  "keyboardNote": "This is the main action of the page, so it has coloured light along its lower edge."
+  ]
 }

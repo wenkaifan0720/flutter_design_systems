@@ -13,6 +13,5 @@
     "interaction",
     "semanticSummary",
     "onShowTable"
-  ],
-  "keyboardNote": "The stronger the grey, the higher the value. Point at a cell to read its value: it gets a ring in the accent. A cell without a value is an empty outline."
+  ]
 }

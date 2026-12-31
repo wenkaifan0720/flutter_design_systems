@@ -9,6 +9,5 @@
     "status",
     "onRetry",
     "style"
-  ],
-  "keyboardNote": "A long press, a right click or the menu key opens a message's `HologramContextMenu`."
+  ]
 }

@@ -8,6 +8,6 @@
     "namedRanges"
   ],
   "keyboardNote": {
-    "book-dates": "Tab to the Stay line and press Enter to raise the month in a sheet, or Tab into the month below it. Move with the arrows and press Enter for the arrival and departure dates."
+    "book-dates": "The Stay row opens a month in a sheet; the month below it is always open."
   }
 }

@@ -9,6 +9,5 @@
     "controller",
     "previousLabel",
     "nextLabel"
-  ],
-  "keyboardNote": "The Previous and Next buttons under the slides move one at a time, so no one has to drag."
+  ]
 }

@@ -10,5 +10,5 @@
       "loading": "Whether the action is still running. Presses are then ignored."
     }
   ],
-  "keyboardNote": "`AuroraButton.primary` is for the main action and has coloured light along its lower edge. `AuroraButton.text` has no background until you point at it."
+  "keyboardNote": "`AuroraButton.primary` is for the main action and has coloured light along its lower edge. `AuroraButton.text` has no background until the pointer is on it."
 }

@@ -6,6 +6,5 @@
     "errorText",
     "onChanged",
     "validator"
-  ],
-  "keyboardNote": "The eye key at its end shows and hides the words; a screen reader hears which."
+  ]
 }

@@ -15,5 +15,5 @@
     "dense",
     "top"
   ],
-  "keyboardNote": "Neumorphism takes the pressed row’s title as its accessible name. This example keeps the read status in the title so it is also spoken."
+  "keyboardNote": "A screen reader reads the title of a row that can be pressed, so the example keeps the state of the message in it."
 }

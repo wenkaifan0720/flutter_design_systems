@@ -1,6 +1,6 @@
 {
   "widget": "GlassListSection",
-  "keyboardNote": "A section’s header is its title, above its card: Liquid Glass has no header apart from the section.",
+  "keyboardNote": "A header is the title of a section, above its card. Liquid Glass has none apart from a section.",
   "parameters": [
     "header",
     "footer",

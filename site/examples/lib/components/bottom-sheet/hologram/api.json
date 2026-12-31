@@ -7,6 +7,5 @@
     "footer",
     "snapSizes",
     "maxWidth"
-  ],
-  "keyboardNote": "Escape or a downward drag closes it; focus returns to the key that opened it."
+  ]
 }

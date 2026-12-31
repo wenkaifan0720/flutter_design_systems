@@ -4,5 +4,5 @@
     "controller",
     "layout"
   ],
-  "keyboardNote": "Tab to the mode toggle and switch to text entry to type the hour and minute."
+  "keyboardNote": "`ExpressiveTimePickerModeToggle` changes between the dial and two fields for typing."
 }

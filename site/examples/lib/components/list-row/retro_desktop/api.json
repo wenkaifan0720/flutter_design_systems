@@ -17,5 +17,5 @@
     "focusNode",
     "autofocus"
   ],
-  "keyboardNote": "Retro Desktop takes the title as the row’s default accessible name. This example includes the changing status in label."
+  "keyboardNote": "A screen reader reads the title. The example sets `label` as well, so that it also reads whether the message is read."
 }
