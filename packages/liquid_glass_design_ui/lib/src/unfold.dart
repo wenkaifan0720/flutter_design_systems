@@ -1058,6 +1058,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
       false; // opened by a key or a screen reader, which start on the first row
   FocusNode? _asker; // what had the focus when a button in the child asked, which gets it back
   FocusNode? _before; // what had the focus as it opened, which gets it back after a finger or a pointer
+  bool _escaped = false; // whether Escape closes it
   Offset _inset = Offset.zero; // where the safe area starts, which is where the open glass is laid out
   bool _ringed = false;
   late final _focus = RawFocusShown((shown) => setState(() => _ringed = shown));
@@ -1170,6 +1171,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   void _go() {
     final moves = Moves.of(context);
     if (widget.open) {
+      _escaped = false;
       if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
       if (widget.pane) _keys = _button.hasFocus && !_pointed;
       final box = _place.currentContext!.findRenderObject()! as RenderBox,
@@ -1213,7 +1215,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
       _pulled.darken();
       _entered = false;
       // Once nothing in the menu holds the keyboard any more, it goes back: to the button after a key or a screen reader opened it, and after a
-      // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad.
+      // finger or a pointer to what had it before, or nowhere, as a touch moves no focus on an iPad. Where nothing had it and Escape closes it,
+      // somebody is at the keys: the button has it then.
       SchedulerBinding.instance.addPostFrameCallback((_) {
         if (!mounted || widget.open || !_menu.isOpen) return;
         // The page beside a pane has it, where someone has gone on there.
@@ -1221,6 +1224,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
         final before = _before is FocusScopeNode ? null : _before,
             back = _keys && !widget.pane
                 ? (widget.button ? _button : _asker)
+                : before == null && _escaped && widget.button
+                ? _button
                 : before;
         if (back != null && back.context != null && back.canRequestFocus) {
           if (back.hasPrimaryFocus) return;
@@ -1760,7 +1765,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
         if (widget.pane && request.reason == RawOpenChangeReason.outsidePress) {
           return false;
         }
-        if (request.open != widget.open) choose?.call(request.open);
+        if (request.open != widget.open) {
+          _escaped = request.reason == RawOpenChangeReason.escape;
+          choose?.call(request.open);
+        }
         return false;
       },
       // Closed by the popover itself, as when a route covers it: the glass is gone with it.

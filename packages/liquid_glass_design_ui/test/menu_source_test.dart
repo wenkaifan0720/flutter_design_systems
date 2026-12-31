@@ -698,4 +698,53 @@ void main() {
       expect(onButton(t), isTrue);
     });
   }
+
+  for (final MapEntry(key: name, value: button) in {
+    'a plain GlassMenu': kinds['plain']!.$1,
+    'a GlassMenu': kinds['of glass']!.$1,
+  }.entries) {
+    testWidgets('$name opened by a finger: Escape gives it the keyboard', (
+      t,
+    ) async {
+      Future<void> shut(Future<void> Function() close) async {
+        await t.tapAt(place);
+        await t.pumpAndSettle();
+        expect(find.text('Date'), findsOneWidget);
+        await close();
+        await t.pumpAndSettle();
+        expect(find.text('Date'), findsNothing);
+      }
+
+      Future<void> escape() => t.sendKeyEvent(LogicalKeyboardKey.escape);
+      final field = FocusNode();
+      addTearDown(field.dispose);
+      await page(
+        t,
+        Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            button,
+            Focus(focusNode: field, child: const SizedBox(height: 1)),
+          ],
+        ),
+      );
+      // A tap beside it and an item leave it nowhere, as they did.
+      await shut(() => t.tapAt(const Offset(40, 450)));
+      expect(onButton(t), isFalse);
+      await shut(() => t.tap(find.text('Date')));
+      expect(onButton(t), isFalse);
+      // What had it before gets it back.
+      field.requestFocus();
+      await t.pumpAndSettle();
+      await shut(escape);
+      expect(field.hasPrimaryFocus, isTrue);
+      field.unfocus();
+      await t.pumpAndSettle();
+      await shut(escape);
+      expect(onButton(t), isTrue);
+      await t.sendKeyEvent(LogicalKeyboardKey.enter);
+      await t.pumpAndSettle();
+      expect(find.text('Date'), findsOneWidget);
+    });
+  }
 }

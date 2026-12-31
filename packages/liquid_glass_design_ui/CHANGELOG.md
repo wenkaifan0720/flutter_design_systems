@@ -57,6 +57,8 @@
   "Matrix4 entries must be finite".
 - **The keyboard's ring goes into a menu with the button that the menu grows out of, and comes home with it.** It stood alone in the empty
   place as the menu folded back.
+- **After Escape the keyboard is on the button of the menu that it closed**, also where a finger had opened it and nothing had the keyboard
+  before. It was nowhere.
 
 ## 1.2.0
 
