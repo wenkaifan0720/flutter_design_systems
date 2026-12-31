@@ -738,6 +738,36 @@ void main() {
       });
     }
 
+    testWidgets('no finger is followed for glass that is never built', (
+      t,
+    ) async {
+      int routes() => t.binding.pointerRouter.debugGlobalRouteCount;
+      final shown = ValueNotifier(true);
+      addTearDown(shown.dispose);
+      await show(t, child: const SizedBox.expand());
+      final before = routes();
+      await show(
+        t,
+        child: ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (context, on, _) => on
+              ? GlassEditMenu.buttonItems(
+                  anchors: line(171),
+                  buttonItems: word(),
+                )
+              : const SizedBox.expand(),
+        ),
+      );
+      final finger = await t.startGesture(const Offset(220, 800));
+      shown.value = false;
+      // The menu goes in this frame, and all of the app in the next.
+      await t.pump();
+      await t.pumpWidget(const SizedBox());
+      await finger.up();
+      await show(t, child: const SizedBox.expand());
+      expect(routes(), before);
+    });
+
     // A field on a page, with its own menu.
     testWidgets(
       'a finger that scrolls the page puts it away for good, a menu of a field and its glass',

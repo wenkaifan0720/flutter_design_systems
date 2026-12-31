@@ -519,7 +519,7 @@ class _GlassEditMenuState extends State<GlassEditMenu>
       to: to,
       brightness: widget.brightness,
       calm: _moves == Moves.calm,
-      fingers: _fingers..menuGone = true,
+      fingers: _fingers..menuGoes(),
       words: _words,
     );
     SchedulerBinding.instance
@@ -1471,17 +1471,29 @@ class _Fingers extends ChangeNotifier {
     GestureBinding.instance.pointerRouter.addGlobalRoute(_heard);
   }
 
+  bool _hears = true, _menuGone = false;
+
+  // It ends by itself then, as the glass may never be built.
+  void _stop() {
+    if (!_hears) return;
+    _hears = false;
+    GestureBinding.instance.pointerRouter.removeGlobalRoute(_heard);
+  }
+
   // How far each has gone.
   final _rest = <int, Offset>{};
   bool get none => _rest.isEmpty;
 
   // From now on it tells as the last one is lifted, and waits for no other.
-  bool menuGone = false;
+  void menuGoes() {
+    _menuGone = true;
+    if (none) _stop();
+  }
 
   void _heard(PointerEvent e) {
     switch (e) {
       case PointerDownEvent():
-        menuGone ? _rest.clear() : _rest[e.pointer] = Offset.zero;
+        _menuGone ? _rest.clear() : _rest[e.pointer] = Offset.zero;
       case PointerMoveEvent():
         final gone = _rest[e.pointer];
         if (gone == null) return;
@@ -1492,12 +1504,14 @@ class _Fingers extends ChangeNotifier {
       default:
         return;
     }
-    if (menuGone && none) notifyListeners();
+    if (!_menuGone || !none) return;
+    _stop();
+    notifyListeners();
   }
 
   @override
   void dispose() {
-    GestureBinding.instance.pointerRouter.removeGlobalRoute(_heard);
+    _stop();
     super.dispose();
   }
 }
