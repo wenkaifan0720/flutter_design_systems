@@ -101,21 +101,38 @@ Element? documentedBy(FormalParameterElement parameter) {
 
 /// The first sentence of [element]'s doc comment, its references as plain code,
 /// or nothing where it has none.
-String firstSentence(Element? element) {
+String firstSentence(Element? element) => _sentences(element).firstOrNull ?? '';
+
+/// The first sentence of [element]'s doc comment on [parameter] and on none of
+/// the [others], for one that has no comment of its own. Nothing where there is
+/// none.
+String sentenceOn(
+  Element element,
+  String parameter, {
+  required Iterable<String> others,
+}) =>
+    _sentences(element)
+        .where((s) => s.contains('`$parameter`'))
+        .where((s) => !others.any((other) => s.contains('`$other`')))
+        .firstOrNull ??
+    '';
+
+/// The sentences of [element]'s doc comment before its first example.
+Iterable<String> _sentences(Element? element) {
   final comment = element?.documentationComment;
-  if (comment == null) return '';
+  if (comment == null) return const [];
   final text = _plain(comment)
       .replaceAllMapped(_macro, (match) => _template(element!, match[1]!) ?? '')
-      .trim()
-      .split(RegExp(r'\n\s*\n|```'))
+      .split('```')
       .first
-      .replaceAll(RegExp(r'\s+'), ' ')
-      .trim();
-  final end = RegExp(r'[.!?](?= [A-Z`\[]|$)').firstMatch(text);
-  return (end == null ? text : text.substring(0, end.end)).replaceAllMapped(
-    RegExp(r'\[([\w.<>]+)\]'),
-    (m) => '`${m[1]}`',
-  );
+      .replaceAllMapped(RegExp(r'\[([\w.<>]+)\]'), (m) => '`${m[1]}`');
+  return [
+    for (final paragraph in text.trim().split(RegExp(r'\n\s*\n')))
+      ...paragraph
+          .replaceAll(RegExp(r'\s+'), ' ')
+          .trim()
+          .split(RegExp(r'(?<=[.!?]) (?=[A-Z`\[])')),
+  ].where((sentence) => sentence.isNotEmpty);
 }
 
 String _plain(String comment) => comment

@@ -47,8 +47,9 @@ void main() {
   });
 
   group('a description says', () {
-    late final PackageLibrary terminal, frosted;
+    late final PackageLibrary terminal, frosted, one;
     setUpAll(() async {
+      one = await PackageLibrary.open(workspace, 'one_design_ui');
       terminal = await PackageLibrary.open(workspace, 'terminal_ui');
       frosted = await PackageLibrary.open(workspace, 'frosted_ui');
     });
@@ -67,6 +68,50 @@ void main() {
         frosted.describe('FrostedRadioGroup'),
         contains('Has to be true: `labelText != null || label != null`'),
       );
+    });
+
+    test('what only the comment of the whole says of a parameter', () {
+      expect(
+        one.describe('showOneDialog'),
+        contains('- `Rect? from`: On a wide window it opens beside `from`;'),
+      );
+    });
+
+    test('nothing of a default that is private', () {
+      final page = one.describe('OnePage');
+      expect(page, contains('onPopInvoked`: Called after'));
+      expect(page, isNot(contains('= _')));
+    });
+
+    test("in one line what is as in Flutter's app or in another field", () {
+      expect(
+        one.describe('OneApp'),
+        matches(RegExp(r'- As in `WidgetsApp`: `navigatorKey`, .*`actions`')),
+      );
+      expect(
+        frosted.describe('FrostedTextFormField'),
+        matches(RegExp(r'- As in `FrostedTextField`: `labelText`, ')),
+      );
+    });
+
+    test('what a piece is, where it is asked for', () {
+      expect(
+        one.describe('OneDialog', introduced: true),
+        startsWith('`OneDialog(…)`: A dialog, for a question'),
+      );
+      expect(one.describe('OneDialog'), startsWith('`OneDialog(…)`\n'));
+    });
+
+    test("ui_core's classes that a part takes", () {
+      expect(
+        frosted.related(['FrostedDataTable'], prefix: 'Frosted'),
+        containsAll(['RawDataTableController', 'RawDataColumn']),
+      );
+    });
+
+    test('how the theme hands out a class', () {
+      expect(frosted.handedOut('FrostedHue', 'FrostedThemeData'), 'hue(i)');
+      expect(frosted.handedOut('FrostedSpacing', 'FrostedThemeData'), isNull);
     });
 
     test("a grid's lengths", () {

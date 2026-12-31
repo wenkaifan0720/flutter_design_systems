@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:path/path.dart' as p;
 
+import 'comments.dart' show firstSentence;
 import 'library.dart';
 import 'look_page.dart';
 import 'workspace.dart';
@@ -186,6 +187,7 @@ Future<Map<String, String>> buildSkill(
   final except = {
     '${page.prefix}Style',
     '${page.prefix}Theme',
+    'RawStyle',
     page.theme,
     page.app,
   };
@@ -198,21 +200,37 @@ Future<Map<String, String>> buildSkill(
         '- [`$widget`]($slug.md) $why',
   ].join('\n');
 
+  List<String> related(Iterable<String> names, {String code = ''}) =>
+      library.related(names, prefix: page.prefix, code: code, except: except);
+
+  // A piece that only an example uses is described where a part takes it.
+  final taken = <String, String>{};
+  for (final MapEntry(key: widget, value: part) in described.entries) {
+    for (final name in related([widget])) {
+      taken.putIfAbsent(name, () => part.slug);
+    }
+  }
+
+  String piece(String name) => switch (library.handedOut(name, page.theme)) {
+    final way? =>
+      '`$name`: ${firstSentence(library[name])} '
+          'The theme has them: `${page.section('Theme')}.$way`.',
+    null => library.describe(name, introduced: true),
+  };
+
   String pieces(Iterable<String> names, String own, {String code = ''}) {
-    final related = library.related(
-      names,
-      prefix: page.prefix,
-      code: code,
-      except: except,
-    );
+    final needed = related(names).toSet();
+    final all = related(names, code: code);
+    String? place(String name) =>
+        standing[name] ?? (needed.contains(name) ? null : taken[name]);
     final elsewhere = [
-      for (final name in related)
-        if (standing[name] case final slug? when slug != own)
+      for (final name in all)
+        if (place(name) case final slug? when slug != own)
           '[`$name`]($slug.md)',
     ];
     final here = [
-      for (final name in related)
-        if (!standing.containsKey(name)) library.describe(name),
+      for (final name in all)
+        if (place(name) == null) piece(name),
     ].where((text) => text.isNotEmpty);
     return [
       if (here.isNotEmpty) '## Its pieces\n\n${here.join('\n\n')}\n\n',

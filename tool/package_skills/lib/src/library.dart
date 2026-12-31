@@ -154,11 +154,13 @@ class PackageLibrary {
     ];
   }
 
-  /// [name] as a reference entry: how it is made, with every parameter.
-  /// [notes] are what the documentation says of some parameters.
+  /// [name] as a reference entry: how it is made, with every parameter, and
+  /// what it is where it has to be [introduced]. [notes] are what the
+  /// documentation says of some parameters.
   String describe(
     String name, {
     ParameterNotes notes = (own: const {}, functions: const {}),
+    bool introduced = false,
   }) {
     final [type, ...rest] = name.split('.');
     final element = this[type];
@@ -197,7 +199,14 @@ class PackageLibrary {
       if (first == null) {
         first = named;
         held = _asserts(maker);
-        out.writeln(_signature(maker, called, notes));
+        out.writeln(
+          _signature(
+            maker,
+            called,
+            notes,
+            about: introduced ? firstSentence(element) : '',
+          ),
+        );
       } else {
         final before = first;
         final more = [
@@ -220,7 +229,7 @@ class PackageLibrary {
               'Needs ${needed.map((n) => '`$n`').join(', ')}.',
             if (less.isNotEmpty)
               'Without ${less.map((n) => '`$n`').join(', ')}.',
-            if (asserts.isNotEmpty) 'Has to be true: ${asserts.join('; ')}.',
+            if (asserts.isNotEmpty) _held(asserts),
           ].join(' ').replaceAll('  ', ' '),
         );
       }
@@ -234,8 +243,25 @@ class PackageLibrary {
     return out.toString().trim();
   }
 
-  /// The look's own classes that [names] take as parameters, and those in
-  /// [code], each once, without the [except]ed.
+  /// How the theme [theme] hands out a [type], one for each number, as
+  /// `hue(i)`; null where an app makes its own.
+  String? handedOut(String type, String theme) {
+    if (this[theme] case final InterfaceElement element) {
+      for (final method in element.methods) {
+        if (!method.isStatic &&
+            _isPublic(method) &&
+            method.returnType.element == this[type] &&
+            method.formalParameters.length == 1 &&
+            method.formalParameters.single.type.isDartCoreInt) {
+          return '${method.name}(i)';
+        }
+      }
+    }
+    return null;
+  }
+
+  /// The classes of the look and of ui_core that [names] take as parameters, and
+  /// the look's own in [code], each once, without the [except]ed.
   List<String> related(
     Iterable<String> names, {
     required String prefix,
@@ -246,7 +272,7 @@ class PackageLibrary {
     void take(DartType type) {
       if (type is InterfaceType) {
         final name = type.element.name!;
-        if (name.startsWith(prefix)) found.add(name);
+        if (name.startsWith(prefix) || name.startsWith('Raw')) found.add(name);
         type.typeArguments.forEach(take);
       } else if (type is FunctionType) {
         take(type.returnType);
@@ -372,11 +398,12 @@ class PackageLibrary {
     return types.isEmpty ? element.name! : '${element.name}<$types>';
   }
 
-  static String _signature(
+  String _signature(
     ExecutableElement element,
     String called,
-    ParameterNotes notes,
-  ) {
+    ParameterNotes notes, {
+    String about = '',
+  }) {
     final positional = [
       for (final q in _shown(element))
         if (q.isPositional) q.name,
@@ -389,23 +416,36 @@ class PackageLibrary {
         : element.typeParameters.isEmpty
         ? ''
         : '<${element.typeParameters.map((t) => t.name).join(', ')}>';
-    final about = firstSentence(element);
+    final said = element is ConstructorElement ? about : firstSentence(element);
     final asserts = _asserts(element);
+    final own = <String>[];
+    // What another class explains, by the name of that class.
+    final alike = <String, List<String>>{};
+    for (final q in _shown(element)) {
+      final note = _note(q, notes, said: said);
+      if (_alike(q, note) case final type?) {
+        (alike[type] ??= []).add('`${q.name}`');
+      } else {
+        own.add('- `${_short(q)}`${note.isEmpty ? '' : ': $note'}');
+      }
+    }
     return [
       '`$called$generic($positional${_shown(element).any((q) => q.isNamed)
               ? positional.isEmpty
                     ? '…'
                     : ', …'
               : ''})`'
-          '$returns${about.isEmpty || element is ConstructorElement ? '' : ': $about'}',
+          '$returns${said.isEmpty ? '' : ': $said'}',
       '',
-      for (final q in _shown(element)) '- `${_short(q)}`${_note(q, notes)}',
-      if (asserts.isNotEmpty) '\nHas to be true: ${asserts.join('; ')}.',
+      ...own,
+      for (final MapEntry(key: type, value: names) in alike.entries)
+        '- As in `$type`: ${names.join(', ')}.',
+      if (asserts.isNotEmpty) '\n${_held(asserts)}',
     ].join('\n').trim();
   }
 
-  /// What the asserts of [maker] hold its parameters to, each as code with the
-  /// message it has.
+  /// What the asserts of [maker] hold its parameters to, as code. An assert on
+  /// something else, such as where the widget stands, gives its message instead.
   static List<String> _asserts(ExecutableElement maker) {
     final library = maker.session?.getParsedLibraryByElement(maker.library);
     if (library is! ParsedLibraryResult) return const [];
@@ -416,6 +456,7 @@ class PackageLibrary {
       FunctionDeclaration() => node.functionExpression.body,
       _ => null,
     };
+    final parameters = {for (final q in maker.formalParameters) q.name};
     return [
       for (final Assertion assertion in [
         if (node is ConstructorDeclaration)
@@ -423,14 +464,27 @@ class PackageLibrary {
         if (body is BlockFunctionBody)
           ...body.block.statements.whereType<AssertStatement>(),
       ])
-        if ('${assertion.condition}' case final condition
-            when !RegExp(r'\b_').hasMatch(condition))
-          switch (assertion.message) {
-            StringLiteral(stringValue: final said?) =>
-              '`$condition` (${said.replaceFirst(RegExp(r'\.$'), '')})',
-            _ => '`$condition`',
-          },
+        if (_named
+            .allMatches('${assertion.condition}')
+            .every((name) => parameters.contains(name[0])))
+          '`${assertion.condition}`'
+        else if (assertion.message case StringLiteral(stringValue: final said?))
+          said.replaceFirst(RegExp(r'\.$'), ''),
     ];
+  }
+
+  // The names a condition starts from: `value` in `value.length > 0`.
+  static final _named = RegExp(
+    r'(?<![.\w$])(?!(?:null|true|false|is|const)\b)[A-Za-z_$][\w$]*',
+  );
+
+  static String _held(Iterable<String> asserts) {
+    final code = asserts.where((a) => a.startsWith('`'));
+    return [
+      if (code.isNotEmpty) 'Has to be true: ${code.join('; ')}.',
+      for (final said in asserts)
+        if (!said.startsWith('`')) '$said.',
+    ].join(' ');
   }
 
   static String _short(FormalParameterElement q) {
@@ -440,16 +494,79 @@ class PackageLibrary {
       _type(q.type),
       ' ',
       q.name,
-      if (value != null && value != 'null' && value.length <= 48) ' = $value',
+      if (value != null &&
+          value != 'null' &&
+          value.length <= 48 &&
+          !RegExp(r'\b_').hasMatch(value))
+        ' = $value',
     ].join();
   }
 
-  static String _note(FormalParameterElement parameter, ParameterNotes notes) {
-    final comment = firstSentence(documentedBy(parameter));
-    final said =
-        notes.own[parameter.name] ??
-        (comment.isEmpty ? notes.functions[parameter.name] : comment);
-    return said == null ? '' : ': $said';
+  /// What [parameter] is for: in the documentation's words, those of its own
+  /// comment, or a sentence on it in the comment of what takes it. Nothing where
+  /// that is only what is [said] of the whole.
+  static String _note(
+    FormalParameterElement parameter,
+    ParameterNotes notes, {
+    String said = '',
+  }) {
+    final name = parameter.name!;
+    final maker = parameter.enclosingElement;
+    String mentioned(Element element) => sentenceOn(
+      element,
+      name,
+      others: [
+        for (final q in (maker! as ExecutableElement).formalParameters)
+          if (q.name != name) q.name!,
+      ],
+    );
+    final words = [
+      notes.own[name] ?? '',
+      firstSentence(documentedBy(parameter)),
+      notes.functions[name] ?? '',
+      if (maker is ExecutableElement) mentioned(maker),
+      if (maker is ConstructorElement) mentioned(maker.enclosingElement),
+      _everywhere[name] ?? '',
+    ];
+    return words.firstWhere((w) => w.isNotEmpty && w != said, orElse: () => '');
+  }
+
+  // Parameters that mean the same wherever they are.
+  static const _everywhere = {
+    'context': 'A context inside the app.',
+    'focusNode': 'The focus node; null uses its own.',
+    'autofocus': 'Whether it gets the focus when it first appears.',
+    'onFieldSubmitted': 'Called with the text at Enter.',
+    'semanticLabel': 'The name for a screen reader.',
+    'initialValue': 'The value at first.',
+    'builder': 'Builds what it shows.',
+    'title': 'The title.',
+    'message': 'The text below the title.',
+    'actions': 'The actions.',
+    'confirmLabel': 'The label of the confirming button.',
+    'cancelLabel': 'The label of the button that cancels.',
+    'isDestructiveAction': 'Whether it deletes something, which makes it red.',
+    'barrierDismissible': 'Whether a press outside closes it.',
+    'isAlert': 'Whether a screen reader reads it as a warning.',
+    'useRootNavigator': 'Whether it is over the whole app, not only over the nearest navigator.',
+  };
+
+  /// The class where [parameter] is the same: the one its [note] points to, or
+  /// where it has none, Flutter's `WidgetsApp` for an app and the field that a
+  /// form field shows.
+  String? _alike(FormalParameterElement parameter, String note) {
+    final name = parameter.name!;
+    if (RegExp(r'^As `(\w+)\.(\w+)`\.$').firstMatch(note) case final match?) {
+      return match[2] == name ? match[1] : null;
+    }
+    if (note.isNotEmpty || parameter.isRequired) return null;
+    final type = parameter.enclosingElement?.enclosingElement?.name ?? '';
+    final other = type.endsWith('App')
+        ? 'WidgetsApp'
+        : type.endsWith('FormField')
+        ? type.replaceFirst(RegExp(r'FormField$'), 'Field')
+        : null;
+    return other != null && takes(other, name) ? other : null;
   }
 
   static String _type(DartType type) {
