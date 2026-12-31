@@ -67,6 +67,18 @@ void main() {
       ),
     ),
     (
+      'a combobox that says it in the frame of its field',
+      () => combobox(
+        (field) => RawTextField(
+          controller: field.controller,
+          focusNode: field.focusNode,
+          onEditingComplete: field.submit,
+          builder: (context, details) =>
+              Semantics(expanded: field.isOpen, child: details.editableText),
+        ),
+      ),
+    ),
+    (
       'a tag input',
       () => RawTagInput<String>(
         values: const [],
