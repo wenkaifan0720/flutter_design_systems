@@ -101,6 +101,9 @@
   arrows and letters choose, Shift chooses up to a row, Command adds one or takes it away, Command-A chooses all. With
   `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
   keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
+- **A `GlassMenuPicker` has the keys of a closed select**, on a Mac and with a keyboard on an iPad or an iPhone. Down, Up and Alt with Down open
+  its menu, and a letter opens it at the option that starts with it. In the open menu Alt with Up chooses the option the keys are on. On an
+  iPad and an iPhone the keys now start on its value, not on the first option. It needs ui_core 3.24.0.
 
 ## 1.2.0
 

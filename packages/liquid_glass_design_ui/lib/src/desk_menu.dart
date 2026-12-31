@@ -464,6 +464,13 @@ class _DeskMenuState extends State<DeskMenu> {
     return 0;
   }
 
+  // Presses the row the keys are on, if they are on one.
+  bool _enter() {
+    final l = _active, at = _levels[l].at;
+    if (at != null) _press(l, at, keys: true);
+    return at != null;
+  }
+
   // A key on its way to the part that keeps the focus: the menu has it, whether or not it can do anything with it.
   KeyEventResult _before(KeyEvent event) {
     if (event is KeyUpEvent) return KeyEventResult.ignored;
@@ -525,7 +532,7 @@ class _DeskMenuState extends State<DeskMenu> {
     } else if (key == LogicalKeyboardKey.enter ||
         key == LogicalKeyboardKey.numpadEnter ||
         key == LogicalKeyboardKey.space) {
-      if (at != null) _press(l, at, keys: true);
+      _enter();
     } else if (key == LogicalKeyboardKey.escape) {
       if (_levels.length > 1) {
         setState(() => _levels = _levels.sublist(0, _levels.length - 1));
@@ -549,7 +556,7 @@ class _DeskMenuState extends State<DeskMenu> {
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
-    return Focus(
+    final menu = Focus(
       focusNode: _focus,
       canRequestFocus: widget.takesFocus,
       onKeyEvent: _key,
@@ -605,6 +612,15 @@ class _DeskMenuState extends State<DeskMenu> {
           );
         },
       ),
+    );
+    // Alt with Up on a picker, which asks for the row marked as for any option.
+    return Actions(
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(
+          onInvoke: (_) => _enter() ? null : widget.onClose(),
+        ),
+      },
+      child: menu,
     );
   }
 }
