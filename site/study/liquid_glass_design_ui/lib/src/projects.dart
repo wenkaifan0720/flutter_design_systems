@@ -116,9 +116,18 @@ class _ProjectTable extends StatelessWidget {
     return _InColumns(
       titles: [w.name, w.stage, w.due, w.people, w.budget],
       rows: [
-        // What is delivered comes last.
+        // What is delivered comes last, until the reader sorts them.
         for (final plan in [...plans.where((plan) => !plan.delivered), ...plans.where((plan) => plan.delivered)])
-          GlassTableRow(key: ValueKey(plan.project), onActivate: () => context.host.openRoom(plan.project), cells: _cells(context, plan)),
+          (
+            GlassTableRow(key: ValueKey(plan.project), onActivate: () => context.host.openRoom(plan.project), cells: _cells(context, plan)),
+            by: [
+              c.projectName(plan.project).toLowerCase(),
+              plan.stage.index,
+              plan.end,
+              null,
+              plan.budget == 0 ? 0.0 : c.minutesOn(plan.project) / plan.budget,
+            ],
+          ),
       ],
     );
   }
@@ -185,16 +194,19 @@ class _TeamTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, host = context.host;
-    GlassTableRow row(String who, String now, [String? said]) => GlassTableRow(
-      key: ValueKey(who),
-      onActivate: who == 'maya' ? null : () => host.message(who),
-      cells: [
-        _Named(_Face(who, size: 22), c.personName(who)),
-        // Heard each says what its column's title says.
-        Text(c.roleOf(who)),
-        Text(now, semanticsLabel: said, overflow: TextOverflow.ellipsis),
-        Text(w.duration(crew.weekOf(who)), semanticsLabel: w.weekHours(crew.weekOf(who))),
-      ],
+    _SortedRow row(String who, String now, [String? said]) => (
+      GlassTableRow(
+        key: ValueKey(who),
+        onActivate: who == 'maya' ? null : () => host.message(who),
+        cells: [
+          _Named(_Face(who, size: 22), c.personName(who)),
+          // Heard each says what its column's title says.
+          Text(c.roleOf(who)),
+          Text(now, semanticsLabel: said, overflow: TextOverflow.ellipsis),
+          Text(w.duration(crew.weekOf(who)), semanticsLabel: w.weekHours(crew.weekOf(who))),
+        ],
+      ),
+      by: [c.personName(who).toLowerCase(), c.roleOf(who).toLowerCase(), null, crew.weekOf(who)],
     );
     Task taskOf(AtWork run) => c.data.tasks.firstWhere((task) => task.id == run.task);
     final titles = [w.name, w.role, w.now, w.thisWeek];
@@ -228,23 +240,60 @@ class _TeamTable extends StatelessWidget {
   }
 }
 
-/// A table on a card, as the hours of the report are.
-class _InColumns extends StatelessWidget {
+/// A row of a table, and what each of its columns sorts by; null where a column doesn't sort.
+typedef _SortedRow = (GlassTableRow row, {List<Comparable<Object>?> by});
+
+/// A table on a card, as the hours of the report are. A click on a title sorts the rows by it, another one the other way round.
+class _InColumns extends StatefulWidget {
   const _InColumns({this.title, required this.titles, required this.rows});
 
   final String? title;
   final List<String> titles;
-  final List<GlassTableRow> rows;
+  final List<_SortedRow> rows;
+
+  @override
+  State<_InColumns> createState() => _InColumnsState();
+}
+
+class _InColumnsState extends State<_InColumns> {
+  int? _by;
+  bool _up = true;
+
+  List<GlassTableRow> get _rows {
+    final by = _by, rows = widget.rows.indexed.toList();
+    if (by != null) {
+      rows.sort((a, b) {
+        final way = a.$2.by[by]!.compareTo(b.$2.by[by]!);
+        // Rows that are alike keep their order.
+        return way == 0 ? a.$1 - b.$1 : (_up ? way : -way);
+      });
+    }
+    return [for (final (_, (row, by: _)) in rows) row];
+  }
+
+  void _sort(int column, bool up) => setState(() {
+    _by = column;
+    _up = up;
+  });
 
   @override
   Widget build(BuildContext context) => GlassListSection(
     margin: EdgeInsets.zero,
-    header: stintText(title),
+    header: stintText(widget.title),
     children: [
       Padding(
         // Its rows keep a card's room beside their words themselves.
         padding: EdgeInsets.symmetric(vertical: _inset(context).top),
-        child: GlassTable(background: false, columns: [for (final title in titles) GlassTableColumn(label: Text(title))], rows: rows),
+        child: GlassTable(
+          background: false,
+          sortColumnIndex: _by,
+          sortAscending: _up,
+          columns: [
+            for (final (i, title) in widget.titles.indexed)
+              GlassTableColumn(label: Text(title), onSort: widget.rows.every((row) => row.by[i] != null) ? _sort : null),
+          ],
+          rows: _rows,
+        ),
       ),
     ],
   );
