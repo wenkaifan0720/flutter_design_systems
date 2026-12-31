@@ -7,10 +7,12 @@ import 'package:ui_core/ui_core.dart';
 
 import 'scene.dart';
 
-// The words that stand are painted in boxes round those on their way. Holes in them would take a browser a program for each number of holes, and
-// from five on a mask that it paints on the processor in every frame.
+// In a browser the words that stand are painted in boxes round those on their way. Holes in them would take it a program for each number of holes,
+// and from five on a mask that it paints on the processor in every frame.
 void main() {
   SceneBinding.instance;
+  setUp(() => RawArrivingText.debugInBrowser = true);
+  tearDown(() => RawArrivingText.debugInBrowser = null);
 
   Widget at(String text, TextDirection way) => stage(
     SizedBox(
