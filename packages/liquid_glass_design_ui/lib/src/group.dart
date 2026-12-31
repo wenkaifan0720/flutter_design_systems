@@ -1236,7 +1236,8 @@ class GlassGroupLayer extends PaneLayer {
   // the glass itself, at its strength: a layer starts from nothing, and a step there would be a step from nothing.
   void _drawContent(ui.SceneBuilder builder, _Piece piece) {
     final alpha = (255 * piece.strength).round();
-    if (alpha == 0) return;
+    // A piece without any room has nothing to show.
+    if (alpha == 0 || piece.rest.isEmpty) return;
     final blur = Soft.points(piece.soft),
         a = piece.rest,
         b = piece.now,

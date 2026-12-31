@@ -53,7 +53,8 @@
 - **`Glass` that isn't shown keeps the keyboard out too.** Tab still went to the buttons on it.
 - **A `GlassSource` has a layer of its own only while something has grown out of it**, so that a list may have one in every row. Put a
   `RepaintBoundary` round what moves by itself in a card, such as a video: the page round the card is painted with it otherwise.
-
+- **Glass that has no width or no height for a moment doesn't stop the page any more.** In a `GlassGroup`, coming out of other glass, it threw
+  "Matrix4 entries must be finite".
 
 ## 1.2.0
 
