@@ -2,7 +2,7 @@
 # own tests, what examples/test/stint_test.dart asks of it, and in how many pieces its own tests run, if in several. An
 # edition needs a line here to be tested.
 analysis - 260 0
-examples - 420 0
+examples - 1200 0 4
 stint_core - 30 0
 ant_design_ui ant 180 90
 appliance_ui appliance 180 70
