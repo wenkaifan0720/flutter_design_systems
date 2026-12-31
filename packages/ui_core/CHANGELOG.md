@@ -85,7 +85,6 @@
   that builds its rows as they come into view. The keyboard stays in the list when the page beside it has a `Navigator` of
   its own, unless something in that page asks for the focus.
 - A double click on a row of a `RawDataTable` calls `onActivate`, also when the table is `selectable`.
-- `RawRowActions` offers the actions of a row to a screen reader, for a swipe of your own.
 
 ### Changed
 
