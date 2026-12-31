@@ -47,9 +47,12 @@ import time
 import urllib.error
 import urllib.request
 
-from tests_for import ALL, tests_for
+import tests_for as by_change
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+# What tests_for() says of a folder all of whose tests run.
+ALL = 'all'
 
 # The skill's samples are a member of the workspace too, named for the skill.
 SKILL, SKILL_DIR = 'ui_core_design_system', 'tool/skill_evals/samples'
@@ -241,7 +244,7 @@ class Pick:
             folders = [self.repository.folders[name] for name in names]
             packages.append({'package': '', 'dir': '', 'shard': 0, 'shards': 1, 'label': SOME + ', '.join(names),
                              'folders': ' '.join(f'{folder} {folder}/example' for folder in folders),
-                             'files': '--only ' + ','.join(file for name in names for file in sorted(self.some[name])),
+                             'files': '--files ' + ','.join(file for name in names for file in sorted(self.some[name])),
                              'tests': '--exclude-tags sweep'})
         systems = self.repository.systems
         previews, stint, apps = [], [], ''
@@ -406,6 +409,13 @@ def site_tested(repository):
 def changed_since(before):
     """The files changed since the commit [before], or None if that is unknown (a new branch, a base that is gone)."""
     return git('diff', '--name-only', '--no-renames', before, 'HEAD').splitlines() if before and known(before) else None
+
+
+def tests_for(files, before):
+    """The tests that the [files] changed since the commit [before] need: for each folder of the workspace that has some, its
+    test files, or ALL."""
+    found = {folder: by_change.tests_for(folder, files, before=before) for folder in Repository().folders.values()}
+    return {folder: ALL if tests is None else sorted(tests) for folder, tests in found.items() if tests is None or tests}
 
 
 class Untested:

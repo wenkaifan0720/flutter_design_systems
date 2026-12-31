@@ -6,7 +6,7 @@ import unittest
 from unittest import mock
 
 import ci_pick
-from tests_for import ALL
+from ci_pick import ALL
 
 OLD, NEW = 'the commit before', 'the last commit'
 
@@ -69,7 +69,7 @@ class Pick(unittest.TestCase):
     def test_a_changelog_brings_back_the_tests_that_read_it(self):
         self.assertEqual(self.pick([(NEW, self.all)], {NEW: ['packages/gloss_ui/CHANGELOG.md']}), ['some tests of gloss_ui'])
         job = self.jobs['packages'][0]
-        self.assertEqual(job['files'], '--only packages/gloss_ui/test/of_it_test.dart')
+        self.assertEqual(job['files'], '--files packages/gloss_ui/test/of_it_test.dart')
         self.assertEqual(job['folders'], 'packages/gloss_ui packages/gloss_ui/example')
         self.assertEqual(self.jobs['published'], '')
 
