@@ -44,7 +44,8 @@ export 'package:ui_core/ui_core.dart'
         RawTreeController,
         RawViewerImage,
         RawWidgetsLocalizations,
-        RawWorkState;
+        RawWorkState,
+        DefaultRawWidgetsLocalizations;
 
 export 'src/app.dart'
     show

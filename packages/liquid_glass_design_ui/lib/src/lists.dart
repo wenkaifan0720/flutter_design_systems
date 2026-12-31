@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerBinding;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1421,6 +1422,14 @@ class _NotedState extends State<_Noted> {
     }
     return widget.builder(context, _notes);
   }
+
+  @override
+  void dispose() {
+    for (final note in _notes) {
+      note.dispose();
+    }
+    super.dispose();
+  }
 }
 
 class _Card extends StatefulWidget {
@@ -1500,9 +1509,14 @@ mixin _Passing<W extends StatefulWidget>
   void dispose() {
     for (final e in _entries) {
       e.motion?.dispose();
+      e.note.dispose();
     }
     super.dispose();
   }
+
+  // Once its row is taken down with this frame, which still writes on its note.
+  void _forget(_Entry e) =>
+      SchedulerBinding.instance.addPostFrameCallback((_) => e.note.dispose());
 
   AnimationController _motion(_Entry e, double from) =>
       e.motion ??= AnimationController(vsync: this, value: from)
@@ -1526,7 +1540,7 @@ mixin _Passing<W extends StatefulWidget>
         .then((_) {
           if (!mounted || e.going != going) return;
           setState(() {
-            if (going) _entries.remove(e);
+            if (going && _entries.remove(e)) _forget(e);
             e.motion?.dispose();
             e.motion = null;
             _counted();
@@ -1541,6 +1555,17 @@ mixin _Passing<W extends StatefulWidget>
   // Makes the entries those of [keys], a row's each and null for one without. [lazily], where only the rows on the screen are built, a row
   // that isn't goes at once, and new ones are there at once unless they lie next to one that is.
   void _merge(List<Object?> keys, {required bool moving, bool lazily = false}) {
+    final was = _entries;
+    _entries = _merged(keys, moving: moving, lazily: lazily);
+    was.toSet().difference(_entries.toSet()).forEach(_forget);
+    _counted();
+  }
+
+  List<_Entry> _merged(
+    List<Object?> keys, {
+    required bool moving,
+    required bool lazily,
+  }) {
     final wanted = {...keys.nonNulls},
         some = keys.where((key) => key != null).length;
     if (!moving && !lazily || wanted.length != some) {
@@ -1553,18 +1578,16 @@ mixin _Passing<W extends StatefulWidget>
           standing.add(e);
         }
       }
-      _entries = [
+      for (final e in standing) {
+        e.motion?.dispose();
+        e.motion = null;
+      }
+      return [
         for (final (i, key) in keys.indexed)
           i < standing.length && (!lazily || standing[i].key == key)
               ? standing[i]
               : _Entry(key),
       ];
-      for (final e in {...standing, ..._entries}) {
-        e.motion?.dispose();
-        e.motion = null;
-      }
-      _counted();
-      return;
     }
     // Rows with keys are found by them. Those without are taken in their order among the others without, and come and go at once.
     final byKey = {for (final e in _entries) ?e.key: e},
@@ -1632,8 +1655,7 @@ mixin _Passing<W extends StatefulWidget>
         _run(e, 1);
       }
     }
-    _entries = next;
-    _counted();
+    return next;
   }
 
   _Beyond _past(int from, int step) {

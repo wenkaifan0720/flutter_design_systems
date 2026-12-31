@@ -38,6 +38,20 @@ class RowExit extends InheritedWidget {
 
 /// A row's way out of its section.
 class RowExitNote extends ChangeNotifier {
+  // A row that goes writes on it once more, after the frame it went in: the list may have let go of it by then.
+  bool _over = false;
+
+  @override
+  void notifyListeners() {
+    if (!_over) super.notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _over = true;
+    super.dispose();
+  }
+
   /// Whether it goes by a destructive swipe action.
   bool swiped = false;
 
