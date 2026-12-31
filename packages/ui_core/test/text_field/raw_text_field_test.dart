@@ -731,22 +731,23 @@ void main() {
         Future<Size> field(String hint) async {
           await tester.pumpWidget(
             _app(
-              // Asks for the height the field would like, too.
-              IntrinsicHeight(
-                child: RawTextField(
-                  hintText: hint,
-                  style: style,
-                  minLines: lines,
-                  maxLines: lines,
-                  builder: (context, field) => RawTextFieldHint(
-                    field: field,
-                    hint: Text(hint, style: style),
-                  ),
+              RawTextField(
+                hintText: hint,
+                style: style,
+                minLines: lines,
+                maxLines: lines,
+                builder: (context, field) => RawTextFieldHint(
+                  field: field,
+                  hint: Text(hint, style: style),
                 ),
               ),
             ),
           );
-          return tester.getSize(find.byType(RawTextFieldHint));
+          final box = tester.renderObject<RenderBox>(
+            find.byType(RawTextFieldHint),
+          );
+          expect(box.getMaxIntrinsicHeight(300), box.size.height);
+          return box.size;
         }
 
         final named = await field('Hi');

@@ -1,9 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
 
 import 'support.dart';
 
 void main() {
+  // The words stand by their letters, not by their box.
+  setUpAll(() => loadFontManifest(package: 'streamline_ui'));
+
   testWidgets('a field that grows from one line has all on that line', (
     tester,
   ) async {
