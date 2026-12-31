@@ -1,14 +1,13 @@
 /// A test for a design system's fields of one line, such as a text field, a select or a date field: they must all have
-/// the same height, also with a button, an icon or a tag in them.
+/// the same height, also with a button, an icon or a tag in them, and their texts must start on one line.
 ///
 /// What is in a field must not fill its whole height. For this, a field called `text field with a button` is compared
-/// with the one called `text field`, so give both.
+/// with the one called `text field`, so give both. A screen reader must find a text field as high as it is drawn.
 ///
-/// A button with a background or a border, with an icon or a text, must have the same space after it as above and below
-/// it, in both text directions, and the text must end before it. Give an icon button a child that draws nothing, such as
-/// a `SizedBox`: only its surface is measured.
+/// A button with a background or a border must have the same space after it as above and below it, in both text
+/// directions, and the text must end before it. Give an icon button a child that draws nothing, such as a `SizedBox`.
 ///
-/// A screen reader must find a text field as high as it is drawn, except for its border.
+/// Test fields with a height of their own, such as a search bar, in a second call.
 ///
 /// ```dart
 /// testFieldHeight(
@@ -40,19 +39,12 @@ import 'package:ui_core/ui_core.dart' show RenderTapTargetPadding;
 
 /// Tests that all [fields] are as high as the first one, with a finger and a mouse, and with text of 200 %.
 ///
-/// Build each without a label, a help and an error. If the theme has different sizes for a finger and a mouse, make it
-/// inside [app]. Test fields with a height of their own, such as a search bar, in a second call.
+/// Build each without a label, a help and an error, and a theme with other sizes for a mouse inside [app]. [loadFonts]
+/// loads the fonts. What is in a field must be 4 pixels or more from the top or from the bottom, except in [onEdge].
 ///
-/// What is in a field must be 4 pixels or more from the top or from the bottom; one that touches only one of them isn't
-/// found. [onEdge] names the fields in which it can touch both. [loadFonts] loads the design system's fonts.
-///
-/// The surface of a button is found in the picture, by its edges. Where these are soft or many, as with a shadow or a
-/// bevel, name in [faces] the widgets that draw it: the largest of them at the end of the field is measured.
-///
-/// The texts of the fields must start on one line, unless an icon or a tag is before them. [ownStart] names the fields
-/// that start elsewhere. [lists] names the fields with a list of options, whose rows must start on that line too.
-///
-/// [border] is how thick the border is that a screen reader may leave out, also one that is drawn with letters.
+/// A button is found by its edges. Where these are soft or many, name in [faces] the widgets that draw it.
+/// [ownStart] names the fields whose text starts elsewhere than that of the others, and [lists] those with a list of
+/// options, whose rows must start where the text does. [border] is how thick a border a screen reader may leave out.
 void testFieldHeight({
   required Widget Function(Widget child) app,
   required Map<String, Widget Function()> fields,
