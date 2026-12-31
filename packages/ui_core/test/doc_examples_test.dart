@@ -1046,6 +1046,22 @@ final Map<String, DocExample> _examples = {
     toastBuilder: (context, details) => Text(details.toast.message),
     child: const SizedBox(),
   ),
+  'RawTypeToFind': (context) => RawTypeToFind(
+    child: Column(
+      children: [
+        for (final city in ['Lima', 'Lisbon', 'Oslo'])
+          RawButton(
+            onPressed: () {},
+            semanticLabel: city,
+            builder: (context, states, _) => Text(city),
+          ),
+      ],
+    ),
+  ),
+  'RawRowActions': (context) {
+    final actions = {const CustomSemanticsAction(label: 'Delete'): () {}};
+    return RawRowActions(actions: actions, child: const Text('Message'));
+  },
   'RawTooltipFocusTrigger': (context) => RawTooltip(
     semanticsTooltip: 'Save the report',
     tooltipBuilder: (context, animation) => const Text('Save the report'),

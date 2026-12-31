@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
 import 'internal/announce.dart';
+import 'internal/row_actions.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
@@ -576,9 +577,13 @@ class _RawReorderableListState<T extends Object>
               ),
             ),
             includeSemantics: false,
-            child: RawWebSemanticsActions(
-              actions: _moves(context, index, key),
-              child: child,
+            // The moves are on the row's node, so it has a name.
+            child: RowName(
+              name: widget.labelOf(item),
+              child: RawWebSemanticsActions(
+                actions: _moves(context, index, key),
+                child: child,
+              ),
             ),
           ),
         ),
