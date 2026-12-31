@@ -135,7 +135,11 @@ class RawListKeys {
 
   /// Opens the list again at a press on [child], the field with all in it, while
   /// the field has the focus.
+  ///
+  /// It hears each press in its box, also where a MouseRegion with
+  /// `opaque: false` in [child] says that nothing was hit.
   Widget pressed(Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
     onPointerDown: _pressed,
     onPointerUp: _released,
     onPointerCancel: (_) => _notPressed(),
@@ -143,8 +147,11 @@ class RawListKeys {
   );
 
   /// Leaves the list as it is at a press on [child], a tag in the field.
-  Widget notPressed(Widget child) =>
-      Listener(onPointerDown: (event) => _onTag = event.pointer, child: child);
+  Widget notPressed(Widget child) => Listener(
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (event) => _onTag = event.pointer,
+    child: child,
+  );
 
   // The last press on a tag, which hears it before the field does.
   int? _onTag;

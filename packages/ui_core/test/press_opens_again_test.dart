@@ -109,54 +109,99 @@ void main() {
     });
   }
 
-  testWidgets('tag input: a press beside the entry opens it, one on a tag does '
-      'not', (tester) async {
+  // A MouseRegion with `opaque: false` answers that nothing was hit, also for
+  // what took the press in it.
+  Widget region(Widget child, {required bool opaque}) =>
+      MouseRegion(opaque: opaque, child: child);
+
+  for (final opaque in [true, false]) {
+    final round = opaque ? '' : ', in a MouseRegion that lets presses through';
+    testWidgets('tag input: a press on the entry, above it and beside it opens '
+        'it, one on a tag does not$round', (tester) async {
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await tester.pumpWidget(
+        harness(
+          Align(
+            alignment: Alignment.topCenter,
+            child: RawTagInput<String>(
+              values: const ['Lima'],
+              options: _cities,
+              focusNode: focus,
+              onChanged: (_) {},
+              fieldBuilder: (context, field) => _entry(field),
+              tagBuilder: (context, city, _) => Text('tag $city'),
+              optionBuilder: (context, city, _) =>
+                  SizedBox(height: 40, child: Text(city)),
+              layoutBuilder: (context, tags, field) => region(
+                opaque: opaque,
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: focus.requestFocus,
+                  child: SizedBox(
+                    key: const ValueKey('box'),
+                    width: 400,
+                    height: 60,
+                    child: Row(
+                      children: [
+                        ...tags,
+                        SizedBox(width: 40, child: field),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      final box = tester.getRect(find.byKey(const ValueKey('box')));
+      final entry = tester.getCenter(find.byKey(_field));
+      final beside = box.centerRight - const Offset(20, 0);
+      await tester.tapAt(beside);
+      await tester.pumpAndSettle();
+      expect(_isOpen, isTrue);
+      for (final at in [entry, Offset(entry.dx, box.top + 2), beside]) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(_isOpen, isFalse);
+        await tester.tap(find.text('tag Lima'));
+        await tester.pumpAndSettle();
+        expect(_isOpen, isFalse, reason: 'a tag');
+        expect(focus.hasFocus, isTrue);
+        await tester.tapAt(at);
+        await tester.pumpAndSettle();
+        expect(_isOpen, isTrue, reason: '$at');
+      }
+    });
+  }
+
+  testWidgets('combobox: a press opens it again in a MouseRegion that lets '
+      'presses through', (tester) async {
     final focus = FocusNode();
     addTearDown(focus.dispose);
     await tester.pumpWidget(
       harness(
         Align(
           alignment: Alignment.topCenter,
-          child: RawTagInput<String>(
-            values: const ['Lima'],
+          child: RawCombobox<String>(
             options: _cities,
             focusNode: focus,
-            onChanged: (_) {},
-            fieldBuilder: (context, field) => _entry(field),
-            tagBuilder: (context, city, _) => Text('tag $city'),
+            fieldBuilder: (context, field) =>
+                region(opaque: false, _entry(field)),
             optionBuilder: (context, city, _) =>
                 SizedBox(height: 40, child: Text(city)),
-            layoutBuilder: (context, tags, field) => GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: focus.requestFocus,
-              child: SizedBox(
-                key: const ValueKey('box'),
-                width: 400,
-                height: 40,
-                child: Row(
-                  children: [
-                    ...tags,
-                    SizedBox(width: 40, child: field),
-                  ],
-                ),
-              ),
-            ),
           ),
         ),
       ),
     );
-    final end = tester.getRect(find.byKey(const ValueKey('box'))).centerRight;
-    await tester.tapAt(end - const Offset(20, 0));
+    await tester.tap(find.byKey(_field));
     await tester.pumpAndSettle();
     expect(_isOpen, isTrue);
     await tester.sendKeyEvent(LogicalKeyboardKey.escape);
     await tester.pumpAndSettle();
     expect(_isOpen, isFalse);
-    await tester.tap(find.text('tag Lima'));
-    await tester.pumpAndSettle();
-    expect(_isOpen, isFalse);
-    expect(focus.hasFocus, isTrue);
-    await tester.tapAt(end - const Offset(20, 0));
+    await tester.tap(find.byKey(_field));
     await tester.pumpAndSettle();
     expect(_isOpen, isTrue);
   });
