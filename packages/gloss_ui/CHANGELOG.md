@@ -9,7 +9,7 @@
 
 - All texts of Gloss are now in the 30 languages of ui_core, such as "Choose files". Some of them were in English in
   every language. An app needs nothing but `RawWidgetsLocalizations.delegates`, and texts you give yourself still come
-  first. It needs ui_core 3.23.0.
+  first. It needs ui_core 3.24.0.
 
 ### Fixed
 
