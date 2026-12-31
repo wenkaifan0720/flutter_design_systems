@@ -17,6 +17,9 @@
   with it. In the open list Alt with Up chooses the option that has the focus. It needs ui_core 3.24.0.
 - Escape while you drag a `LacquerSlider` or `LacquerRangeSlider` puts it back where the drag began. It needs ui_core
   3.24.0.
+- Tab reaches a `LacquerNavigationBar`, a `LacquerNavigationRail` and a `LacquerNavigationDrawer` once, at the selected
+  destination, and the arrow keys, Home and End move between the destinations, as in a `LacquerScaffold`. It needs ui_core
+  3.24.0.
 
 ### Fixed
 

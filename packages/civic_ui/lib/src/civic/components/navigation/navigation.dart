@@ -85,36 +85,51 @@ class CivicNavigationBar extends StatelessWidget {
     final labels = [for (final d in destinations) d.label];
     final places = [
       for (final (i, d) in destinations.indexed)
-        RawButton(
-          key: d.key,
-          onPressed: onDestinationSelected == null
-              ? null
-              : () => onDestinationSelected!(i),
-          role: RawButtonRole.tab,
-          semanticSelected: i == selectedIndex,
-          semanticLabel: d.label,
-          excludeSemantics: true,
-          mouseCursor: SystemMouseCursors.click,
-          builder: (context, states, _) => CivicBarPlace(
-            styles: styles,
-            icon: d.icon,
-            selectedIcon: d.selectedIcon,
-            label: d.label,
-            labelWidget: d.labelWidget,
-            states: states,
-            selected: i == selectedIndex,
-            rail: rail,
+        RawNavigationItem(
+          index: i,
+          child: RawButton(
+            key: d.key,
+            onPressed: onDestinationSelected == null
+                ? null
+                : () => onDestinationSelected!(i),
+            semanticSelected: i == selectedIndex,
+            semanticLabel: d.label,
+            excludeSemantics: true,
+            mouseCursor: SystemMouseCursors.click,
+            builder: (context, states, _) => CivicBarPlace(
+              styles: styles,
+              icon: d.icon,
+              selectedIcon: d.selectedIcon,
+              label: d.label,
+              labelWidget: d.labelWidget,
+              states: states,
+              selected: i == selectedIndex,
+              rail: rail,
+            ),
           ),
         ),
     ];
+    Widget group(Widget child) => RawNavigationGroup(
+      mode: rail ? RawNavigationMode.rail : RawNavigationMode.bar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: child,
+    );
     return rail
-        ? CivicPlacesRail(
+        ? group(
+            CivicPlacesRail(
+              styles: styles,
+              labels: labels,
+              lead: CivicRailScope.leadingOf(context),
+              places: places,
+            ),
+          )
+        : CivicPlacesBand(
             styles: styles,
             labels: labels,
-            lead: CivicRailScope.leadingOf(context),
             places: places,
-          )
-        : CivicPlacesBand(styles: styles, labels: labels, places: places);
+            group: group,
+          );
   }
 
   @override
@@ -182,31 +197,38 @@ class CivicSideNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final styles = [style, t.navigationStyle];
-    return CivicPlacesSide(
-      styles: styles,
-      header: header,
-      footer: footer,
-      places: [
-        for (final (i, d) in destinations.indexed)
-          RawButton(
-            key: d.key,
-            onPressed: onDestinationSelected == null
-                ? null
-                : () => onDestinationSelected!(i),
-            role: RawButtonRole.link,
-            semanticSelected: i == selectedIndex,
-            semanticLabel: d.label,
-            excludeSemantics: true,
-            mouseCursor: SystemMouseCursors.click,
-            builder: (context, states, _) => CivicSidePlace(
-              styles: styles,
-              label: d.label,
-              labelWidget: d.labelWidget,
-              states: states,
-              selected: i == selectedIndex,
+    return RawNavigationGroup(
+      mode: RawNavigationMode.sidebar,
+      selectedIndex: selectedIndex,
+      count: destinations.length,
+      child: CivicPlacesSide(
+        styles: styles,
+        header: header,
+        footer: footer,
+        places: [
+          for (final (i, d) in destinations.indexed)
+            RawNavigationItem(
+              index: i,
+              child: RawButton(
+                key: d.key,
+                onPressed: onDestinationSelected == null
+                    ? null
+                    : () => onDestinationSelected!(i),
+                semanticSelected: i == selectedIndex,
+                semanticLabel: d.label,
+                excludeSemantics: true,
+                mouseCursor: SystemMouseCursors.click,
+                builder: (context, states, _) => CivicSidePlace(
+                  styles: styles,
+                  label: d.label,
+                  labelWidget: d.labelWidget,
+                  states: states,
+                  selected: i == selectedIndex,
+                ),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 
