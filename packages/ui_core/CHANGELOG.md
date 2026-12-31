@@ -1,5 +1,10 @@
 ## 3.25.0
 
+### Added
+
+- `transitionBuilder` on `showRawCommandPalette` opens and closes the palette with a movement of your own instead of a
+  fade.
+
 ## 3.24.0
 
 ### Added

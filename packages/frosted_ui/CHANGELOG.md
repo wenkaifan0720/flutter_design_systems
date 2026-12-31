@@ -1,5 +1,10 @@
 ## 5.14.0
 
+### Fixed
+
+- The command palette, and an action sheet in a wide window, are glass while they open and close. They were a grey plate
+  until they were fully there.
+
 ## 5.13.0
 
 ### Added

@@ -396,7 +396,8 @@ Future<T?> showFrostedActionSheet<T>(
       barrierColor: t.colorScheme.overlay,
       transitionDuration: style.duration ?? Duration.zero,
       transitionBuilder: (context, animation, _, child) {
-        if (wide) return FadeTransition(opacity: animation, child: child);
+        // Its glass forms. Faded, it is a grey plate until it is fully there.
+        if (wide) return frostedForming(animation, child);
         return _RiseFromBelow(
           animation: animation,
           curve: style.curve ?? Curves.easeOutCubic,
