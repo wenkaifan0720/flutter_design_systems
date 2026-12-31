@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show internal;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
@@ -62,7 +63,20 @@ class GlassTooltip extends StatefulWidget {
     this.enabled = true,
     this.brightness,
     required this.child,
-  });
+  }) : _name = false;
+
+  /// The name of a control that shows only an icon: for a resting pointer alone, not for the keys, and nothing more to a screen reader, which has it
+  /// from the control. The control keeps its state when [enabled] changes.
+  @internal
+  const GlassTooltip.internal({
+    super.key,
+    required this.message,
+    required this.enabled,
+    required this.child,
+  }) : _name = true,
+       brightness = null;
+
+  final bool _name;
 
   /// What it says: a few words, wrapped past 300 points.
   final String message;
@@ -202,6 +216,7 @@ class _GlassTooltipState extends State<GlassTooltip> {
 
   @override
   Widget build(BuildContext context) {
+    if (widget._name) return _tooltip(widget.child);
     // An iPhone shows no tips: it has no pointer to rest on a part.
     if (!widget.enabled || presentsAsPhone(context)) {
       return RawTooltipSemantics(
@@ -209,46 +224,49 @@ class _GlassTooltipState extends State<GlassTooltip> {
       );
     }
     return RawTooltipSemantics(
-      child: RawTooltip(
-        semanticsTooltip: widget.message,
-        hoverDelay: GlassTooltip.wait,
-        dismissDelay: _told,
-        triggerMode: TooltipTriggerMode.manual,
-        enableFeedback: false,
-        ignorePointer: true,
-        animationStyle: const AnimationStyle(
-          duration: Duration(milliseconds: 100),
-          reverseDuration: Duration(milliseconds: 100),
-        ),
-        positionDelegate: _place,
-        tooltipBuilder: (context, animation) => _Tip(
-          key: _tip,
-          onCome: () => _from = _pointer,
-          onGone: _come,
-          child: ExcludeSemantics(
-            child: DrawnOver(
-              child: FadeTransition(
-                opacity: animation,
-                child: _Plate(
-                  message: widget.message,
-                  brightness: widget.brightness,
+      child: _tooltip(RawTooltipFocusTrigger(child: widget.child)),
+    );
+  }
+
+  Widget _tooltip(Widget child) => RawTooltip(
+    semanticsTooltip: widget._name ? null : widget.message,
+    // Round a control that is off, and stays in its place, it waits for ever; it would still come at once after another's.
+    hoverDelay: widget.enabled ? GlassTooltip.wait : _told,
+    dismissDelay: _told,
+    triggerMode: TooltipTriggerMode.manual,
+    enableFeedback: false,
+    ignorePointer: true,
+    animationStyle: const AnimationStyle(
+      duration: Duration(milliseconds: 100),
+      reverseDuration: Duration(milliseconds: 100),
+    ),
+    positionDelegate: _place,
+    tooltipBuilder: (context, animation) => !widget.enabled
+        ? const SizedBox.shrink()
+        : _Tip(
+            key: _tip,
+            onCome: () => _from = _pointer,
+            onGone: _come,
+            child: ExcludeSemantics(
+              child: DrawnOver(
+                child: FadeTransition(
+                  opacity: animation,
+                  child: _Plate(
+                    message: widget.message,
+                    brightness: widget.brightness,
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        child: RawTooltipFocusTrigger(
-          child: MouseRegion(
-            opaque: false,
-            onEnter: _hovers,
-            onHover: _hovers,
-            onExit: _leaves,
-            child: widget.child,
-          ),
-        ),
-      ),
-    );
-  }
+    child: MouseRegion(
+      opaque: false,
+      onEnter: _hovers,
+      onHover: _hovers,
+      onExit: _leaves,
+      child: child,
+    ),
+  );
 }
 
 // Tells when the tip comes, before it has a place, and when it is gone.

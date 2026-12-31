@@ -20,6 +20,8 @@
   `GlassTableRow.onActivate` Return and a double click open a row; where rows can't be chosen a click does, and the arrows only move the
   keyboard. In a table with `onSelectChanged` on its rows Tab now comes to the rows once too, and the arrows go on from the chosen one.
 - **With a Mac's sizes a switch pressed with the mouse and let go beside it stays as it was.** It turned.
+- **With a Mac's sizes a bar's button without words shows its `semanticLabel` to a mouse that rests on it**, as a Mac's toolbar names its
+  buttons: the buttons of a `GlassButtonGroup`, a `GlassToggleGroup` and a sidebar's head. There was no way to give one a tooltip.
 - **On a Mac and an iPad Command-Period closes a sheet, a popover and a menu and cancels an alert**, as Escape does.
 - **With a Mac's sizes a click beside an open `GlassPopover` closes it and does what it does there**, as on a Mac: on another button it presses
   that button. It only closed the popover.

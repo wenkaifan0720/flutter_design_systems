@@ -55,6 +55,7 @@ import 'toolbar_search.dart'
         TitleEdge,
         TitleField,
         TitleSearch;
+import 'tooltip.dart' show GlassTooltip;
 import 'unfold.dart' show GlassUnfold, PressSource, UnfoldHold;
 import 'soft.dart';
 
@@ -258,7 +259,8 @@ class GlassBarItem {
   /// end first, or into the group's own [GlassBarItem.menu]. Back, Show Sidebar and a menu button stay longest.
   final GlassBarItemPriority priority;
 
-  /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language.
+  /// What a screen reader calls it; when null its words, or Back and Show Sidebar in the app's language. With a Mac's sizes a button without words
+  /// also shows it to a mouse that rests on it, as a [GlassTooltip], so write it as one reads it.
   final String? semanticLabel;
 
   /// The same on two pages for what is one button on both, as Edit is that becomes Done: it changes at once as the other page comes in. A
@@ -1302,12 +1304,13 @@ class _ButtonState extends State<_Button>
     final down = _states.contains(WidgetState.pressed) && !_clicked,
         still = desk || Moves.of(context) == Moves.none || _turnedOn;
     _turnedOn = false;
-    final button = _press.wrap(
+    final name = item.semanticLabel ?? item._ownLabel?.call(context);
+    Widget button = _press.wrap(
       RawButton(
         onPressed: act,
         focusNode: _focus,
         autofocus: item.autofocus,
-        semanticLabel: item.semanticLabel ?? item._ownLabel?.call(context),
+        semanticLabel: name,
         semanticSelected: item._toggles || item.selected ? item.selected : null,
         onStatesChanged: _changed,
         builder: (context, states, _) => Ring.along(
@@ -1358,6 +1361,17 @@ class _ButtonState extends State<_Button>
         ),
       ),
     );
+    // A Mac names a button without words to a pointer that rests on it.
+    if (desk &&
+        label == null &&
+        name != null &&
+        Overlay.maybeOf(context) != null) {
+      button = GlassTooltip.internal(
+        message: name,
+        enabled: !off,
+        child: button,
+      );
+    }
     return item._toggles
         ? RawRovingFocusItem(
             focusNode: _focus,
