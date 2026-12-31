@@ -1,3 +1,10 @@
+## 1.2.0
+
+### Fixed
+
+- The options in the lists of `NothingCombobox`, while nothing is chosen, and `NothingTagInput` start where the text in
+  the field does. On a phone they were 6 px further in.
+
 ## 1.1.0
 
 ### Added
