@@ -31,6 +31,8 @@
   at once. It was gone from one frame to the next. What the row does still happens at once, and the page is in use while the menu fades.
 - A click on a `GlassDraggable` no longer lifts it. With a mouse it was carried off as soon as the button came down; now the pointer has to go three
   points first, as on a Mac.
+- On the accent, the subtitle, the value, the badge and the chevron of a chosen `GlassListRow` are white at .8, as in an iPad's own lists. The
+  words were a little paler, the chevron all white.
 - On an iPad two fingers on a trackpad take a page back from 550 points a second on, as on Apple's; it was 750, as for a finger.
 - **What is wrong with a plain field, the row of a card, keeps its room to the card's lower edge.** The words touched it.
 

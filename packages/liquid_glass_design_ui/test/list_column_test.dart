@@ -110,7 +110,7 @@ void main() {
       });
     }
 
-    testWidgets('is in the accent, its title white and the rest white at .7', (
+    testWidgets('is in the accent, its title white and the rest white at .8', (
       t,
     ) async {
       await ready(t);
@@ -123,6 +123,7 @@ void main() {
                   title: Text('Ana'),
                   subtitle: Text('Design'),
                   additionalInfo: Text('12 h'),
+                  accessory: GlassRowAccessory.chevron,
                   selected: true,
                 ),
                 _project('Ben'),
@@ -135,10 +136,16 @@ void main() {
         if (!contrast) expect(_ground(t, 'Ana').toARGB32(), _blue.toARGB32());
         expect(_ink(t, 'Ana'), _white);
         for (final words in ['Design', '12 h']) {
-          expect(_ink(t, words).a, closeTo(contrast ? 1 : .7, .005));
+          expect(_ink(t, words).a, closeTo(contrast ? 1 : .8, .005));
           expect(_ink(t, words).withValues(alpha: 1), _white);
         }
         expect(_ink(t, 'Ben'), isNot(_white));
+        final chevron = _painted(
+          t,
+          'Ana',
+        ).lastWhere((p) => p.$1.width < 12 && p.$1.height < 14).$2;
+        expect(chevron.a, closeTo(contrast ? 1 : .8, .005));
+        expect(chevron.withValues(alpha: 1), _white);
       }
     });
 

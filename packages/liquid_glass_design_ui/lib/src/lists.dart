@@ -3303,6 +3303,11 @@ class _Row extends StatelessWidget {
                 choice != _Choice.grey &&
                 GlassSplitView.activeOf(context),
             onLit = lit ? _white : null,
+            // What is grey elsewhere (a subtitle, a value, a badge, the chevron) is white at .8 on the accent, as in UIKit's lists on an iPad
+            // (204, 230, 253 on 0, 129, 246; SwiftUI's has it at half); with more contrast all white: ours.
+            pale = _white.withValues(
+              alpha: .8 + .2 * strong,
+            ),
             chosen = !selected
                 ? null
                 : lit
@@ -3341,7 +3346,7 @@ class _Row extends StatelessWidget {
           ),
           (GlassRowAccessory.chevron, _) => _Glyph.chevron(
             s,
-            onLit ?? _third.at(dark, strong),
+            lit ? pale : _third.at(dark, strong),
             way,
             tone: (OnGlass.of(context) || OnSheet.glassOf(context)) && !lit
                 ? glassStepPaint(glassTertiaryStep, dark, strong)
@@ -3353,10 +3358,8 @@ class _Row extends StatelessWidget {
           ),
           _ => null,
         };
-        // On the accent a grey word is white at .7, as the date on a chosen conversation of Apple's Messages (179, 219, 255 on 0, 136, 255);
-        // with more contrast all white.
         TextStyle greyed(Color grey, {bool value = false}) => lit
-            ? TextStyle(color: _white.withValues(alpha: .7 + .3 * strong))
+            ? TextStyle(color: pale)
             : _grey(
                 context,
                 GlassTextTone.secondary,

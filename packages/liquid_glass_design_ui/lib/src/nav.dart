@@ -3508,7 +3508,8 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
     final rows = widget.shape,
         round = rows.round(scaler),
         desk = GlassSizes.isDesktopOf(context);
-    // On the accent Apple's count is white at half; ours is easier to read.
+    // On the accent white at .8, as a label at the end of a row in UIKit's lists on an iPad, light, dark and with more contrast (204, 230, 253
+    // on 0, 129, 246); SwiftUI's `.badge` is white at half, which is harder to read. All white with more contrast: ours.
     final badgeTone = lit
         ? TextStyle(
             color: Color.fromRGBO(255, 255, 255, .8 + .2 * widget.strong),
