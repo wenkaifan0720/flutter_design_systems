@@ -50,7 +50,10 @@ class WheelDrag {
   void handle(PointerSignalEvent event) {
     if (event is! PointerScrollEvent) return;
     final way = event.scrollDelta;
-    final aside = way.dx.abs() > way.dy.abs();
+    // Aslant by half a right angle counts as to the side, as on an iPad, but
+    // doesn't take what already scrolls.
+    final dx = way.dx.abs(), dy = way.dy.abs();
+    final aside = dx > dy || dx == dy && dx > 0 && _run != _Run.scrolls;
     switch (_run) {
       case _Run.none || _Run.scrolls:
         if (!aside || !canStart(-way.dx)) {

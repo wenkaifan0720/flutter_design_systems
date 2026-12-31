@@ -113,6 +113,25 @@ void main() {
     expect(off(t), 0);
   });
 
+  testWidgets(
+    'aslant they open a row up to half a right angle, as on an iPad',
+    (t) async {
+      await show(t);
+      await turn(t, [for (var i = 0; i < 6; i++) const Offset(10, 10)]);
+      await t.pump(const Duration(milliseconds: 100));
+      await t.pumpAndSettle();
+      expect(told, contains('open 2'));
+      expect(list.offset, 0, reason: 'the list keeps still');
+      told.clear();
+      await turn(t, [
+        for (var i = 0; i < 6; i++) const Offset(10, 11),
+      ], on: 'Row 4');
+      await t.pumpAndSettle();
+      expect(told, isNot(contains('open 4')));
+      expect(list.offset, greaterThan(40));
+    },
+  );
+
   testWidgets('scroll the list as long as they went down first', (t) async {
     await show(t);
     await turn(t, [
