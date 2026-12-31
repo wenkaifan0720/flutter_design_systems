@@ -30,9 +30,8 @@ bool get _onApple => _isApple(defaultTargetPlatform);
 /// is English.
 ///
 /// For the date formats of a region, such as `Locale('en', 'GB')`, add it to
-/// the app's `supportedLocales`. To change a text or a format and keep the
-/// others in the user's language, extend [DefaultRawWidgetsLocalizations] with
-/// its `forLocale` constructor.
+/// the app's `supportedLocales`. To change a text or a format, extend
+/// [DefaultRawWidgetsLocalizations] with its `forLocale` constructor.
 ///
 /// ```dart
 /// Localizations(
