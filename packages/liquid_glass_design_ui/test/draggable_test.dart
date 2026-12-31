@@ -2,6 +2,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 
 // A thing held and carried off, by itself and out of its menu, as on an iPhone (iOS 27.2).
 void main() {
@@ -312,7 +313,7 @@ void main() {
       );
     }
 
-    testWidgets('let go far from its place it still goes back', (t) async {
+    testWidgets('let go far from its place it fades where it is', (t) async {
       await list(t);
       final finger = await carry(t, 860);
       await scrolled(t, frames: 90);
@@ -322,6 +323,25 @@ void main() {
       expect(there, greaterThan(900));
       expect(await scrolled(t, frames: 10), 0);
       await finger.up();
+      await t.pump();
+      final at = t.getRect(find.text('Carry me'));
+      await t.pump(const Duration(milliseconds: 150));
+      final then = t.getRect(find.text('Carry me'));
+      expect(then.center.dy, closeTo(at.center.dy, .5));
+      expect(then.width / at.width, closeTo(1.28, .05));
+      expect(
+        t
+            .widget<Strength>(
+              find
+                  .ancestor(
+                    of: find.text('Carry me'),
+                    matching: find.byType(Strength),
+                  )
+                  .first,
+            )
+            .strength,
+        closeTo(.59, .06),
+      );
       await t.pumpAndSettle();
       expect(told, ['let go']);
       page.jumpTo(0);

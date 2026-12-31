@@ -1,19 +1,23 @@
 import 'dart:async' show Timer;
+import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter/widgets.dart';
 
 import 'edge_scroll.dart';
+import 'faint.dart' show Strength;
 import 'lifted.dart' show HoldShadow;
 import 'lists.dart' show RowGround, RowGroundPainter;
 import 'run.dart' show Moves;
+import 'source.dart' show boxIn;
 import 'squircle.dart';
 
 /// Something a finger can hold and carry off, to a Flutter [DragTarget].
 ///
 /// Held for half a second, [child] comes off the page under the finger, with a shadow round it, and its place stays empty meanwhile. Near the
-/// edge of a list the list moves on, the faster the nearer. Let go where nothing takes it, [child] goes back. A mouse carries it off at once,
+/// edge of a list the list moves on, the faster the nearer. Let go where nothing takes it, [child] goes back, or fades if its place has gone out of sight. A mouse carries it off at once,
 /// as on a Mac. This is Flutter's [Draggable] with an iPhone's hold, look and way back, and its parameters mean the same.
 ///
 /// Inside a [GlassContextMenu] the hold opens the menu, and as the same finger goes on, the menu closes and [child] goes along.
@@ -98,11 +102,21 @@ final _back = SpringDescription.withDampingRatio(
   ratio: 1,
 );
 
+// Let go where its place is out of sight, Apple's goes where it is: half as large again on a spring of half a second, its strength 1.35 times
+// what is left of that (iOS 27.2, 50 ms apart: .83 .62 .43 .29 .2 .13 left, and 1 .81 .6 .42 .28 .18 of its words' ink).
+final _off = SpringDescription.withDampingRatio(
+  mass: 1,
+  stiffness: 158,
+  ratio: 1,
+);
+
 class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
     with SingleTickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   late final _home = AnimationController.unbounded(vsync: this)
     ..addStatusListener(_there);
   OverlayEntry? _flying;
+  // Let go while its place was out of sight.
+  bool _fades = false;
   Size _size = Size.zero;
   CapturedThemes? _themes;
   Color? _ground;
@@ -157,18 +171,30 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
     final overlay = Overlay.of(context, rootOverlay: true),
         layer = overlay.context.findRenderObject()! as RenderBox,
         start = layer.globalToLocal(from);
+    var home = _place(layer);
+    _fades = home == null;
     setState(() {
       _flying = OverlayEntry(
         builder: (context) => AnimatedBuilder(
           animation: _home,
           builder: (context, child) {
-            final box = this.context.findRenderObject();
-            if (box is! RenderBox || !box.hasSize) return const SizedBox();
-            final at = Offset.lerp(
-              start,
-              box.localToGlobal(Offset.zero, ancestor: layer),
-              _home.value,
-            )!;
+            final share = _home.value;
+            if (_fades) {
+              return Positioned(
+                left: start.dx,
+                top: start.dy,
+                child: Transform.scale(
+                  scale: 1 + share / 2,
+                  child: Strength(
+                    strength: math.min((1 - share) * 1.35, 1),
+                    child: child,
+                  ),
+                ),
+              );
+            }
+            // Its place goes along with the page, and may leave it meanwhile.
+            home = _place(layer) ?? home;
+            final at = Offset.lerp(start, home, share)!;
             return Positioned(left: at.dx, top: at.dy, child: child!);
           },
           child: IgnorePointer(child: ExcludeSemantics(child: _carried)),
@@ -178,7 +204,28 @@ class _GlassDraggableState<T extends Object> extends State<GlassDraggable<T>>
     overlay.insert(_flying!);
     _home
       ..value = 0
-      ..animateWith(SpringSimulation(_back, 0, 1, 0, snapToEnd: true));
+      ..animateWith(
+        SpringSimulation(_fades ? _off : _back, 0, 1, 0, snapToEnd: true),
+      );
+  }
+
+  // Where its place is on [layer]; null while that is out of sight, as in a list that has moved on.
+  Offset? _place(RenderBox layer) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.attached || !box.hasSize) return null;
+    // A list has no place for a row it only keeps.
+    if (box.getTransformTo(layer).determinant() == 0) return null;
+    final own = boxIn(box, layer);
+    for (
+      RenderObject? round = box.parent;
+      round != null && round != layer;
+      round = round.parent
+    ) {
+      if (round case final RenderBox view when round is RenderAbstractViewport) {
+        if (!own.overlaps(boxIn(view, layer))) return null;
+      }
+    }
+    return own.topLeft;
   }
 
   Widget get _carried => Builder(
