@@ -1,6 +1,9 @@
 // glossLoadFonts loads Lucide's glyphs with Gloss's face, so a web page
 // never draws its icons as empty boxes while the icon font is on its way;
 // a font that can't be fetched is tried again, then skipped, never thrown.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';

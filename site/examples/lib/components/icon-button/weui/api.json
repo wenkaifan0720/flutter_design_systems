@@ -7,5 +7,5 @@
     "isSelected",
     "loading"
   ],
-  "keyboardNote": "`WeIconButton.filled` stands on grey, `WeIconButton.primary` on green."
+  "keyboardNote": "`WeIconButton.filled` has a grey background, `WeIconButton.primary` a green one."
 }

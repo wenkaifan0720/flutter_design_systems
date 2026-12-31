@@ -7,6 +7,5 @@
     "semanticLabel",
     "obscureText",
     "style"
-  ],
-  "keyboardNote": "One field under the cells: typing fills them in turn, Backspace steps back, and a pasted code fills them all."
+  ]
 }

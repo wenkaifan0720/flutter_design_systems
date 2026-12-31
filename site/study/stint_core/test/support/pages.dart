@@ -71,6 +71,10 @@ void checkPages({
   /// Where a look's lines end otherwise on purpose, and why ([checkLines]).
   Map<String, String> linesUnless = const {},
 
+  /// Why each option of a choice in the filters is a Tab stop, where a look has
+  /// no radio buttons there.
+  String? filterStopsUnless,
+
   /// A look's own table of sizes at a width ([checkSizes]).
   Map<String, (double size, Set<int> weights)> Function(double width)? roles,
 }) {
@@ -669,6 +673,82 @@ void checkPages({
       expect(words(tester), contains(w.needsYou));
     });
   }
+
+  testWidgets(
+    'the filters\' status and order are a Tab stop each, and the '
+    'arrow keys choose',
+    skip: filterStopsUnless != null,
+    (tester) async {
+      await studio.open(
+        tester,
+        'page=tasks&layout=list',
+        width: desktop,
+        height: 1600,
+      );
+      await press(tester, starting(w.filters));
+      for (final names in [
+        [for (final status in TaskStatus.values) w.statusName(status)],
+        [for (final sort in TaskSort.values) w.sortName(sort)],
+      ]) {
+        List<SemanticsData> options() => [
+          for (final node in heard(tester))
+            if (node.getSemanticsData() case final data
+                when names.contains(data.label) &&
+                    (data.flagsCollection.isChecked != CheckedState.none ||
+                        data.flagsCollection.isSelected != Tristate.none))
+              data,
+        ];
+        // A select has them in a list that it opens.
+        if (options().length < names.length) continue;
+        String? focused() => options()
+            .where((data) => data.flagsCollection.isFocused == Tristate.isTrue)
+            .map((data) => data.label)
+            .firstOrNull;
+        String? chosen() => options()
+            .where(
+              (data) =>
+                  data.flagsCollection.isChecked == CheckedState.isTrue ||
+                  data.flagsCollection.isSelected == Tristate.isTrue,
+            )
+            .map((data) => data.label)
+            .firstOrNull;
+        Future<void> tab() async {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump(const Duration(milliseconds: 50));
+        }
+
+        final stops = <String>{};
+        for (var i = 0; i < 60; i++) {
+          await tab();
+          if (focused() case final name?) stops.add(name);
+        }
+        expect(stops, {chosen()}, reason: 'the stops in $names');
+        // A screen reader hears one of a set.
+        expect(
+          [
+            for (final data in options())
+              if (!data.flagsCollection.isInMutuallyExclusiveGroup) data.label,
+          ],
+          isEmpty,
+          reason: 'no radio buttons in $names',
+        );
+        for (var i = 0; i < 60 && focused() == null; i++) {
+          await tab();
+        }
+        for (final key in [
+          LogicalKeyboardKey.arrowDown,
+          LogicalKeyboardKey.arrowUp,
+          LogicalKeyboardKey.arrowRight,
+          LogicalKeyboardKey.arrowLeft,
+        ]) {
+          final before = chosen();
+          await tester.sendKeyEvent(key);
+          await settle(tester, 300);
+          expect(chosen(), isNot(before), reason: '${key.keyLabel} in $names');
+        }
+      }
+    },
+  );
 
   testWidgets('a phone unfolds the latest day, a wide window every day', (
     tester,

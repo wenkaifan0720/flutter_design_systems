@@ -6,6 +6,5 @@
     "errorText",
     "onChanged",
     "style"
-  ],
-  "keyboardNote": "With an error the field gets a red outline and the message stands under it."
+  ]
 }

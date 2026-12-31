@@ -10,5 +10,5 @@
     "onChanged",
     "selectAllLabel"
   ],
-  "keyboardNote": "{civic} draws the error on the group alone, as GOV.UK does: the boxes do not each say they are wrong."
+  "keyboardNote": "Civic shows the error on the group, as GOV.UK does, and not on each box."
 }

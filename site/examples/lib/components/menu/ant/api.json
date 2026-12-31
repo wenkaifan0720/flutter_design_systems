@@ -6,7 +6,7 @@
     "alignEnd",
     "semanticLabel"
   ],
-  "keyboardNote": "Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu. On a phone it is a sheet of actions.",
+  "keyboardNote": "On a phone it is a sheet of actions.",
   "also": [
     {
       "widget": "AntContextMenu",

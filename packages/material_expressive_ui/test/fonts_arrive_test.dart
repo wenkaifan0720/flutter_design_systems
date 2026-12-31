@@ -3,6 +3,9 @@
 // ExpressiveTheme builds again when the platform says its fonts changed, so the
 // words take their width in the font that came, as a fresh layout gives them.
 // ExpressiveTheme alone does it, with no ExpressiveApp above.
+@Tags(['alone'])
+library;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';

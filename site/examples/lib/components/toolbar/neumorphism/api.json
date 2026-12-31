@@ -5,5 +5,5 @@
     "children",
     "direction"
   ],
-  "keyboardNote": "The bold, italic and underline keys are Neumorphic icon buttons, pressed into the wall while on (`selected`)."
+  "keyboardNote": "Bold, Italic and Underline are icon buttons that stay on with `selected`."
 }

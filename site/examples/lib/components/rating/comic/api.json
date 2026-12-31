@@ -4,5 +4,6 @@
     "value",
     "semanticLabel",
     "onChanged"
-  ]
+  ],
+  "keyboardNote": "Each star is a Tab stop, and Enter or Space sets the rating."
 }

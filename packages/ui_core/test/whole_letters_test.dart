@@ -90,7 +90,8 @@ class _Whole extends CustomPainter {
         ellipsis: String.fromCharCode(0x2026),
       )
       ..layout(maxWidth: size.width)
-      ..paint(canvas, Offset.zero);
+      ..paint(canvas, Offset.zero)
+      ..dispose();
   }
 
   @override

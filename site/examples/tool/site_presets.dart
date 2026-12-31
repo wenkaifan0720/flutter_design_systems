@@ -2,21 +2,22 @@
 // site is built, so that a preset's page can't drift from its code.
 // site/tool/build.sh runs it before generating the pages:
 //
-//   flutter test tool/site_presets.dart --dart-define=out=<file>
+//   flutter test tool/site_presets.dart --dart-define=presets=<file>
 //
 // A theme tells its settings by name (Diagnosticable). [_facts] picks those
-// worth telling a reader and says them in a word or two; a page shows the first
-// six that differ. It fails when a setting of the list is in no preset's
-// changes, as after a rename.
+// worth telling a reader and says them in a word or two; a page shows six that
+// differ. What the page also offers under Adjust is always among them, said as
+// the setting there does ([_Fact.setting]). It fails when something of the list
+// is in no preset's changes, as after a rename.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:ant_design_ui/ant_design_ui.dart' show AntThemeData;
+import 'package:design_system_examples/look_settings.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:gloss_ui/gloss_ui.dart'
-    show GlossGlaze, GlossPageTexture, GlossThemeData;
+import 'package:gloss_ui/gloss_ui.dart' show GlossPageTexture, GlossThemeData;
 import 'package:hologram_ui/hologram_ui.dart' show HologramThemeData;
 import 'package:lacquer_ui/lacquer_ui.dart' show LacquerThemeData;
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart'
@@ -70,7 +71,6 @@ enum _As {
   number,
   density,
   font,
-  radius,
   colour,
   onOff,
   motion,
@@ -87,20 +87,32 @@ class _Fact {
     this.as = _As.word,
     this.words = const {},
     this.or,
-  });
+  }) : adjusts = false;
+
+  /// One that the page offers under Adjust too, by its id: its name and its
+  /// value are the setting's, word for word.
+  const _Fact.setting(this.path)
+    : name = '',
+      as = _As.word,
+      words = const {},
+      or = null,
+      adjusts = true;
+
   final String path;
   final String name;
   final _As as;
   final Map<String, String> words;
   final String? or;
+  final bool adjusts;
 }
 
 const _facts = <String, List<_Fact>>{
   'ant': [
     _Fact('pen', 'Outline', as: _As.px),
     _Fact('shadow', 'Card shadow'),
-    _Fact('desktop.corners.base', 'Base Border Radius', as: _As.px),
-    _Fact('desktop.metrics.controlHeight', 'Base Control Height', as: _As.px),
+    _Fact.setting('corner'),
+    _Fact.setting('height'),
+    _Fact.setting('text'),
     _Fact(
       'desktop.textTheme.typeface.family',
       'Typeface',
@@ -110,9 +122,9 @@ const _facts = <String, List<_Fact>>{
     _Fact('desktop.colors.layout', 'Page colour', as: _As.colour),
   ],
   'appliance': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('density.vertical', 'Control size', as: _As.density),
-    _Fact('texture.kind', 'Surface'),
+    _Fact.setting('surface'),
     _Fact('lamp.form', 'Lamps'),
     _Fact(
       'display',
@@ -123,9 +135,9 @@ const _facts = <String, List<_Fact>>{
     _Fact('moulding.travel', 'Button travel', as: _As.px),
   ],
   'brutal': [
-    _Fact('shape', 'Corner radius', as: _As.radius, or: '0'),
-    _Fact('borderWidth', 'Outline', as: _As.px),
-    _Fact('shadow.offset', 'Shadow', as: _As.px),
+    _Fact.setting('corner'),
+    _Fact.setting('outline'),
+    _Fact.setting('shadow'),
     _Fact('shadow.fill', 'Shadow fill'),
     _Fact(
       'press',
@@ -146,9 +158,10 @@ const _facts = <String, List<_Fact>>{
     _Fact('colors.interactive', 'Accent colour', as: _As.colour),
   ],
   'civic': [
-    _Fact('shapeScheme.corners.medium', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('density.vertical', 'Control size', as: _As.density),
-    _Fact('edge.depth', 'Button edge', as: _As.px),
+    _Fact.setting('edge'),
+    _Fact.setting('outline'),
     _Fact('typeface.family', 'Typeface', as: _As.font),
     _Fact('underline.thickness', 'Link underline', as: _As.px),
     _Fact('tabForm', 'Tabs'),
@@ -157,9 +170,9 @@ const _facts = <String, List<_Fact>>{
     _Fact('measure', 'Text width', as: _As.px),
   ],
   'clay': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
-    _Fact('shapeScheme.depth', 'Puffiness', as: _As.percent),
-    _Fact('relief.shadow', 'Shadow', as: _As.percent),
+    _Fact.setting('corner'),
+    _Fact.setting('puff'),
+    _Fact.setting('shadow'),
     _Fact('sheen.kind', 'Surface', words: {'gloss': 'glossy'}),
     _Fact(
       'press',
@@ -177,20 +190,21 @@ const _facts = <String, List<_Fact>>{
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
   'comic': [
-    _Fact('shapeScheme.corners.large', 'Corner radius', as: _As.px),
-    _Fact('shapeScheme.stroke', 'Outline', as: _As.px),
+    _Fact.setting('corner'),
+    _Fact.setting('outline'),
     _Fact('pen.kind', 'Pen'),
     _Fact('screen.pitch', 'Dot spacing', as: _As.px),
-    _Fact('print.depth', 'Shadow', as: _As.percent, or: '1'),
+    _Fact.setting('shadow'),
     _Fact('typeface.display.family', 'Title typeface', as: _As.font),
     _Fact('focusForm', 'Focus'),
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
   'cyberdeck': [
-    _Fact('shapeScheme.corners.medium', 'Corner cut', as: _As.px),
+    _Fact.setting('cut'),
     _Fact('effects.grid.kind', 'Grid'),
     _Fact('lineStyle', 'Line style'),
-    _Fact('shapeScheme.stroke', 'Outline width', as: _As.px),
+    _Fact.setting('width'),
+    _Fact.setting('decoration'),
     _Fact(
       'selection',
       'Selected',
@@ -205,7 +219,7 @@ const _facts = <String, List<_Fact>>{
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
   'fluent2': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('density.vertical', 'Control size', as: _As.density),
     _Fact('strokes.thin', 'Outline', as: _As.px),
     _Fact('iconFill', 'Filled icons', words: {'interactive': 'when selected'}),
@@ -218,21 +232,9 @@ const _facts = <String, List<_Fact>>{
     ),
   ],
   'frosted': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
-    _Fact(
-      'thickness',
-      'Glass',
-      words: {'ultraThin': 'thinnest', 'ultraThick': 'thickest'},
-    ),
-    _Fact(
-      'backdrop',
-      'Background',
-      words: {
-        'FrostedBackdrop.dawn': 'light',
-        'FrostedBackdrop.plain': 'one colour',
-        'FrostedBackdrop.decoration': 'a picture',
-      },
-    ),
+    _Fact.setting('corner'),
+    _Fact.setting('glass'),
+    _Fact.setting('behind'),
     _Fact('density.vertical', 'Control size', as: _As.density),
     _Fact('displayTypeface.family', 'Heading typeface', as: _As.font),
     _Fact('typeface.family', 'Typeface', as: _As.font),
@@ -245,11 +247,11 @@ const _facts = <String, List<_Fact>>{
     ),
   ],
   'gloss': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('controlHeight', 'Button height', as: _As.px),
-    _Fact('glaze', 'Shine'),
+    _Fact.setting('shine'),
     _Fact('pageTexture', 'Page texture'),
-    _Fact('wellDepth', 'Depth', as: _As.percent),
+    _Fact.setting('depth'),
     _Fact(
       'weight',
       'Text weight',
@@ -264,8 +266,10 @@ const _facts = <String, List<_Fact>>{
   ],
   'hologram': [
     _Fact('type', 'Typeface', as: _As.font),
-    _Fact('effects.raster', 'Light lines', as: _As.percent),
-    _Fact('effects.bloom', 'Glow', as: _As.percent),
+    _Fact.setting('corner'),
+    _Fact.setting('lines'),
+    _Fact('raster', 'Line strength', as: _As.percent),
+    _Fact.setting('glow'),
     _Fact('effects.depth', 'Depth', as: _As.percent),
     _Fact('effects.instability', 'Flicker', as: _As.percent),
     _Fact('effects.rise', 'Light at the lower edge', as: _As.percent),
@@ -282,7 +286,8 @@ const _facts = <String, List<_Fact>>{
     ),
   ],
   'keycap': [
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
+    _Fact.setting('shape'),
+    _Fact.setting('corner'),
     _Fact(
       'profile.dish',
       'Top of the keys',
@@ -303,21 +308,11 @@ const _facts = <String, List<_Fact>>{
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
   'lacquer': [
-    _Fact('shapeScheme.corners.medium', 'Corner size', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('headings', 'Heading typeface', as: _As.font),
     _Fact('type', 'Typeface', as: _As.font),
     _Fact('metrics.controlHeight', 'Button height', as: _As.px),
-    _Fact(
-      'ornament.frame',
-      'Frame',
-      words: {
-        'LacquerFrame.ribbed': 'ribbed',
-        'LacquerFrame.meander': 'Greek key',
-        'LacquerFrame.stepped': 'stepped',
-        'LacquerFrame.plain': 'plain',
-        'LacquerFrame.custom': 'three strips',
-      },
-    ),
+    _Fact.setting('frame'),
     _Fact('shapeScheme.stroke', 'Line width', as: _As.px),
     _Fact('ornament.step', 'Corner shape'),
     _Fact(
@@ -332,9 +327,10 @@ const _facts = <String, List<_Fact>>{
     _Fact('shapeScheme.corners.medium', 'Corner radius', as: _As.px),
     _Fact('typeface.sans.family', 'Typeface', as: _As.font),
     _Fact('typeface.serif.family', 'Heading typeface', as: _As.font),
-    _Fact('marks.paper.grain', 'Paper'),
+    _Fact.setting('paper'),
+    _Fact.setting('margin'),
     _Fact('marks.slipEdge', 'Slip edge'),
-    _Fact('marks.leader.style', 'Leaders'),
+    _Fact.setting('leaders'),
     _Fact('marks.stamp.shape', 'Stamp'),
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
@@ -347,17 +343,20 @@ const _facts = <String, List<_Fact>>{
     _Fact('touch', 'Under a finger'),
   ],
   'material_expressive': [
+    _Fact.setting('variant'),
+    _Fact.setting('contrast'),
     _Fact('shapeScheme.corners.medium', 'Corner radius', as: _As.px),
     _Fact('density.vertical', 'Control size', as: _As.density),
-    _Fact('motion.scheme', 'Motion'),
+    _Fact.setting('motion'),
     _Fact('type.display.family', 'Heading typeface', as: _As.font),
     _Fact('type.text.family', 'Typeface', as: _As.font),
     _Fact('avatarTheme.shape', 'Avatars', as: _As.expressive, or: ''),
   ],
   'minimal': [
-    _Fact('hairline', 'Border thickness', as: _As.px),
+    _Fact('hairline', 'Divider lines', as: _As.px),
     _Fact('cards', 'Cards', words: {'inset': 'set in'}),
-    _Fact('shapeScheme.corners.small', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
+    _Fact.setting('shadow'),
     _Fact('mainButton', 'Main button'),
     _Fact('deleteButton', 'Delete button'),
     _Fact(
@@ -378,19 +377,19 @@ const _facts = <String, List<_Fact>>{
     _Fact('iconStroke', 'Icon line width', as: _As.px),
   ],
   'neumorphism': [
-    _Fact('shapeScheme.corners.medium', 'Corner radius', as: _As.px),
+    _Fact.setting('corner'),
     _Fact('density.vertical', 'Control size', as: _As.density, or: '0'),
-    _Fact('shapeScheme.depth', 'Depth', as: _As.percent),
+    _Fact.setting('depth'),
     _Fact('relief.form', 'Surface', or: 'as each component has it'),
-    _Fact('relief.blur', 'Softness', as: _As.percent),
+    _Fact.setting('softness'),
     _Fact('relief.intensity', 'Shadow strength', as: _As.percent),
   ],
   'northern_lights': [
-    _Fact('effects.light', 'Light', as: _As.percent),
+    _Fact.setting('light'),
     _Fact('effects.reach', 'Reach', as: _As.percent),
-    _Fact('effects.rise', 'Height', as: _As.percent),
+    _Fact.setting('height'),
     _Fact('effects.curtain', 'Curtains', as: _As.percent),
-    _Fact('effects.drift', 'Movement', as: _As.percent),
+    _Fact.setting('drift'),
   ],
   'nothing': [
     _Fact('titles', 'Titles', words: {'dots': 'in dots'}),
@@ -411,42 +410,38 @@ const _facts = <String, List<_Fact>>{
   ],
   'pixel_art': [
     _Fact('pixelSize', 'Pixel size', as: _As.px),
-    _Fact(
-      'relief',
-      'Shading',
-      words: {
-        'PixelEffects.full': 'bands and bevels',
-        'PixelEffects.quiet': 'on buttons only',
-        'PixelEffects.plain': 'none',
-      },
-    ),
+    _Fact.setting('keys'),
+    _Fact.setting('cards'),
+    _Fact.setting('shading'),
     _Fact('colors.background', 'Page colour', as: _As.colour),
     _Fact('colors.fill.face', 'Main colour', as: _As.colour),
   ],
   'polariscope': [
-    _Fact('effects.bands.strength', 'Colour', as: _As.percent),
+    _Fact.setting('colour'),
+    _Fact.setting('dye'),
     _Fact('effects.bands.cover', 'Coloured area', as: _As.percent),
     _Fact('effects.orders', 'Rainbows when pressed', as: _As.number),
     _Fact('effects.bands.drift', 'Movement', as: _As.percent),
     _Fact('colors.key', 'Main colour', as: _As.colour),
   ],
   'retro_desktop': [
-    _Fact('titleBar.finish', 'Title bar'),
+    _Fact.setting('title'),
     _Fact(
       'titleBar.centerTitle',
       'Title position',
       words: {'centred': 'centred'},
     ),
     _Fact('titleBar.controls', 'Window buttons'),
-    _Fact('bevel.hard', 'Bevel', words: {'false': 'soft'}),
+    _Fact.setting('bevel'),
     _Fact('bevel.depth', 'Bevel width', as: _As.px),
     _Fact('scrollArrows', 'Scroll arrows'),
     _Fact('strokes.heavy', 'Thick lines', as: _As.px),
   ],
   'sketch': [
     _Fact('shapes.corners.medium', 'Corner radius', as: _As.px),
-    _Fact('pen.weight', 'Line thickness', as: _As.percent),
-    _Fact('effects.wobble', 'Line wobble', as: _As.percent),
+    _Fact.setting('line'),
+    _Fact.setting('wobble'),
+    _Fact.setting('curve'),
     _Fact(
       'effects.hatch.pattern',
       'Fill',
@@ -469,6 +464,8 @@ const _facts = <String, List<_Fact>>{
     _Fact('colors.accent', 'Accent colour', as: _As.colour),
   ],
   'streamline': [
+    _Fact.setting('corner'),
+    _Fact.setting('rim'),
     _Fact('effects.finish', 'Chrome'),
     _Fact('effects.reflection', 'Reflection', as: _As.percent),
     _Fact('effects.lampGlow', 'Lamp glow', as: _As.percent),
@@ -476,6 +473,8 @@ const _facts = <String, List<_Fact>>{
     _Fact('colors.accent', 'Main colour', as: _As.colour),
   ],
   'studio': [
+    _Fact.setting('display'),
+    _Fact.setting('keys'),
     _Fact(
       'panel.grain',
       'Panel',
@@ -498,14 +497,11 @@ const _facts = <String, List<_Fact>>{
     _Fact('density.vertical', 'Control size', as: _As.density),
   ],
   'terminal': [
-    _Fact('box.line', 'Box lines', words: {'doubled': 'double'}),
-    _Fact('box.weight', 'Line width', as: _As.px),
-    _Fact('box.corners', 'Corners'),
+    _Fact.setting('box'),
     _Fact('cursor.shape', 'Cursor'),
-    _Fact('grid.fontSize', 'Text size', as: _As.px),
+    _Fact.setting('text'),
     _Fact('grid.lineHeight', 'Line height', as: _As.px),
-    _Fact('crt.glow', 'Glow', as: _As.percent),
-    _Fact('box.glyphs.corner', 'Box characters', or: 'lines'),
+    _Fact.setting('tube'),
   ],
 };
 
@@ -652,20 +648,12 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         : 'hard',
   },
   GlossThemeData() => {
-    'glaze': switch (theme.glaze) {
-      GlossGlaze.glossy => 'glossy',
-      GlossGlaze.candy => 'candy',
-      GlossGlaze.satin => 'satin',
-      GlossGlaze.matte => 'matte',
-      _ => 'lacquer',
-    },
     'pageTexture': switch (theme.pageTexture) {
       GlossPageTexture.plain => 'plain',
       GlossPageTexture.brushed => 'brushed metal',
       GlossPageTexture.linen => 'linen',
       _ => 'pinstripes',
     },
-    'wellDepth': theme.wellDepth,
     'weight': 'w${theme.textTheme.label.fontWeight?.value}',
     'family': theme.textTheme.body.fontFamily,
   },
@@ -682,7 +670,11 @@ Map<String, Object?> _untold(Object theme) => switch (theme) {
         ? 'plain'
         : 'dots',
   },
-  HologramThemeData(:final textTheme) => {'type': textTheme.body.fontFamily},
+  HologramThemeData(:final textTheme, :final effects) => {
+    'type': textTheme.body.fontFamily,
+    // How strong the lines are, where there are any.
+    'raster': effects.raster == 0 ? null : effects.raster,
+  },
   // Glass has a style in place of a theme.
   GlassStyle(:final optics, :final feel) => {
     'thickness': optics.thickness,
@@ -757,13 +749,29 @@ class _Told {
   final String words;
 }
 
-/// The settings of [theme] by path, each told as its look's list says.
-Map<String, String?> _told(String look, Object theme) {
+/// The settings of [look] in [style] by path, each by its name and told as the
+/// look's list says.
+Map<String, (String name, String? said)> _told(
+  String look,
+  String style,
+  Brightness brightness,
+) {
+  final theme = _looks[look]!.theme(style, brightness);
   final settings = {..._settings(theme), ..._untold(theme)};
-  return {
-    for (final fact in _facts[look]!)
-      fact.path: _say(fact, settings[fact.path]),
-  };
+  final adjust = lookSettings[look];
+  final light = adjust?.values(style, brightness: Brightness.light);
+  final dark = adjust?.values(style, brightness: Brightness.dark);
+  (String, String?) row(_Fact fact) {
+    if (!fact.adjusts) return (fact.name, _say(fact, settings[fact.path]));
+    final its = adjust!.settings.all.firstWhere((s) => s.id == fact.path);
+    final (day, night) = (light![its.id]!, dark![its.id]!);
+    return (
+      its.name,
+      day == night ? its.words(day) : '${its.words(night)} in dark mode',
+    );
+  }
+
+  return {for (final fact in _facts[look]!) fact.path: row(fact)};
 }
 
 String? _say(_Fact fact, Object? setting) {
@@ -773,8 +781,8 @@ String? _say(_Fact fact, Object? setting) {
   final none = value == null || told == 'null';
   if (none && fact.or == null) return null;
   final raw = none ? fact.or! : told.replaceAll('"', '');
-  final number =
-      double.tryParse(raw) ?? (value is num ? value.toDouble() : null);
+  // A description rounds: 0.85 is 0.8 there.
+  final number = value is num ? value.toDouble() : double.tryParse(raw);
   String plain(double n) =>
       n == n.roundToDouble() ? '${n.round()}' : '${(n * 10).round() / 10}';
   // A corner of 16.8 px is 17 to the eye; a line of 1.75 px is not 2.
@@ -783,9 +791,9 @@ String? _say(_Fact fact, Object? setting) {
       : '${(n * 100).round() / 100} px';
   if (fact.words[raw] ?? (number == null ? null : fact.words[plain(number)])
       case final word?) {
-    return word;
+    return _capital(word);
   }
-  return switch (fact.as) {
+  final said = switch (fact.as) {
     _As.px when value is Offset => px(value.dy),
     _As.px when number == 0 && fact.name.contains('orner') => 'square',
     _As.px when number == 0 => 'none',
@@ -800,11 +808,6 @@ String? _say(_Fact fact, Object? setting) {
       _ => 'roomy',
     },
     _As.font => _font(raw),
-    _As.radius => switch (RegExp(r'BorderRadius\.circular\((\d+)')
-        .firstMatch(raw)) {
-      final radius? when radius[1] != '0' => '${radius[1]} px',
-      _ => 'square',
-    },
     _As.colour when value is Color =>
       '#${(value.toARGB32() & 0xffffff).toRadixString(16).padLeft(6, '0')}',
     _As.onOff => value == true ? 'on' : 'off',
@@ -814,7 +817,10 @@ String? _say(_Fact fact, Object? setting) {
     _As.word => _words(raw),
     _ => null,
   };
+  return said == null ? null : _capital(said);
 }
+
+String _capital(String said) => said[0].toUpperCase() + said.substring(1);
 
 /// A typeface's name as a person writes it: "Geist Mono" for GeistMono.
 String _font(String family) => family
@@ -838,31 +844,27 @@ void main() {
     final used = <String>{};
     final changes = <String, Map<String, List<List<String>>>>{};
     for (final MapEntry(key: look, value: entry) in _looks.entries) {
-      final own = _told(
-        look,
-        entry.theme(entry.styles.keys.first, Brightness.light),
-      );
+      final own = _told(look, entry.styles.keys.first, Brightness.light);
       for (final style in entry.styles.keys.skip(1)) {
-        // Carbon's two dark themes are themselves in dark mode only, and a
-        // tube glows in the dark.
-        final dark = switch (look) {
-          'carbon' => style != 'g10',
-          'terminal' => style == 'phosphor',
-          _ => false,
-        };
+        // Carbon's two dark themes are themselves in dark mode only.
+        final dark = look == 'carbon' && style != 'g10';
         final its = _told(
           look,
-          entry.theme(style, dark ? Brightness.dark : Brightness.light),
+          style,
+          dark ? Brightness.dark : Brightness.light,
         );
         final differ = [
           for (final fact in _facts[look]!)
-            if ((own[fact.path], its[fact.path]) case (final a?, final b?)
-                when a != b)
-              (fact.path, [fact.name, a, b]),
+            if ((own[fact.path], its[fact.path])
+                case ((final name, final a?), (_, final b?)) when a != b)
+              (fact, [name, a, b]),
         ];
-        used.addAll([for (final (path, _) in differ) '$look: $path']);
+        used.addAll([for (final (fact, _) in differ) '$look: ${fact.path}']);
+        // Every setting, and of the others the first, up to six in all.
+        var others = 6 - differ.where((row) => row.$1.adjusts).length;
         (changes[look] ??= {})[style] = [
-          for (final (_, line) in differ.take(6)) line,
+          for (final (fact, line) in differ)
+            if (fact.adjusts || others-- > 0) line,
         ];
       }
     }
@@ -886,17 +888,17 @@ void main() {
       [
         for (final MapEntry(key: look, value: its) in changes.entries)
           for (final MapEntry(key: style, value: lines) in its.entries)
-            if (lines.any((line) => line.last == 'its own')) '$look, $style',
+            if (lines.any((line) => line.last == 'Its own')) '$look, $style',
       ],
       isEmpty,
-      reason: '"its own" says nothing',
+      reason: '"Its own" says nothing',
     );
     for (final MapEntry(key: style, value: lines)
         in changes['minimal']!.entries) {
       final theme =
           _looks['minimal']!.theme(style, Brightness.light) as MinimalThemeData;
       final MinimalComponentThemes(:card, :primaryButton) = theme.components;
-      if (lines.any((line) => line.last == 'green')) {
+      if (lines.any((line) => line.last == 'Green')) {
         final key = primaryButton!.backgroundColor!.resolve(const {})!;
         expect(
           HSVColor.fromColor(key).saturation,
@@ -904,7 +906,7 @@ void main() {
           reason: style,
         );
       }
-      if (lines.any((line) => line.first == 'Cards' && line.last == 'raised')) {
+      if (lines.any((line) => line.first == 'Cards' && line.last == 'Raised')) {
         expect(card?.side?.resolve(const {})?.width ?? 0, 0, reason: style);
       }
     }
@@ -917,7 +919,42 @@ void main() {
       isEmpty,
       reason: 'no preset changes these',
     );
-    const out = String.fromEnvironment('out');
+    bool changed(String look, String setting) =>
+        {
+          for (final style in _looks[look]!.styles.keys)
+            for (final brightness in Brightness.values)
+              lookSettings[look]!.values(
+                style,
+                brightness: brightness,
+              )[setting],
+        }.length >
+        1;
+    expect(
+      [
+        for (final MapEntry(key: look, value: adjust) in lookSettings.entries)
+          for (final setting in adjust.settings.all)
+            if (changed(look, setting.id) &&
+                !_facts[look]!.any((f) => f.adjusts && f.path == setting.id))
+              '$look: ${setting.id}',
+      ],
+      isEmpty,
+      reason: 'a preset changes these settings, and its table has no row',
+    );
+    expect(
+      [
+        for (final MapEntry(key: look, value: facts) in _facts.entries)
+          for (final fact in facts)
+            if (!fact.adjusts &&
+                (lookSettings[look]?.settings.all ?? const []).any(
+                  (setting) =>
+                      setting.name.toLowerCase() == fact.name.toLowerCase(),
+                ))
+              '$look: ${fact.name}',
+      ],
+      isEmpty,
+      reason: 'a row says what the setting of its name does (_Fact.setting)',
+    );
+    const out = String.fromEnvironment('presets');
     if (out.isNotEmpty) File(out).writeAsStringSync(jsonEncode(changes));
   });
 }

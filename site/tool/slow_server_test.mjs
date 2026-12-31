@@ -12,22 +12,10 @@
 // - with every file failing, and with only the joined parts failing: every preview says so, and shows its example after
 //   Retry.
 //
-// Usage, from the repository root, after `bash site/tool/build.sh` (page_layout_test.mjs says how to install the browser):
-//
-//   python3 site/tool/serve.py &
-//   node site/tool/slow_server_test.mjs [--base URL] [--look clay] [--browser path/to/chrome]
-import fs from 'node:fs';
-import {parseArgs} from 'node:util';
-import {chromium} from 'playwright-core';
+// The page is Clay's, or that of --look. How to run it is in browser_check.mjs.
+import {examplesOf, manifests, start} from './browser_check.mjs';
 
-const {values: args} = parseArgs({
-  options: {
-    base: {type: 'string', default: 'http://127.0.0.1:8000/docs/'},
-    look: {type: 'string', default: 'clay'},
-    browser: {type: 'string'},
-  },
-});
-const base = args.base.endsWith('/') ? args.base : args.base + '/';
+const {args, base, browser, end, fault} = await start({look: {type: 'string', default: 'clay'}});
 const DELAY_MS = 400;
 // More than one look's files, less than two looks'.
 const MOST = 16;
@@ -35,15 +23,8 @@ const SHOWN_MS = 90000;
 // What a preview may wait for one that hangs (in_turn.dart: 10 s each), and its own start.
 const PAST_A_HANG_MS = 40000;
 
-const components = new URL('../examples/lib/components/', import.meta.url);
-const previews = page => {
-  const dir = new URL(`${page}/${args.look}/`, components);
-  return fs.existsSync(dir) ? fs.readdirSync(dir).filter(file => file.endsWith('.dart')).length : 0;
-};
-const page = fs.readdirSync(components).sort((a, b) => previews(b) - previews(a))[0];
-
-const browser = await chromium.launch({...(args.browser ? {executablePath: args.browser} : {})});
-const faults = [];
+const previews = page => examplesOf(page, args.look).length;
+const page = Object.keys(manifests).sort((a, b) => previews(b) - previews(a))[0];
 
 // The look's small parts, joined.
 const isJoined = url => url.includes(`_${args.look}.part.js`);
@@ -83,10 +64,10 @@ async function inOrder() {
   });
   const since = Date.now();
   const at = await Promise.all(Array.from({length: it.count}, (_, i) => shown(it, i, SHOWN_MS, since)));
-  if (most > MOST) faults.push(`${most} files are asked for at once, at most ${MOST}`);
-  if (refused) faults.push(`${refused} requests are refused`);
+  if (most > MOST) fault('a slow server', `${most} files are asked for at once, at most ${MOST}`);
+  if (refused) fault('a slow server', `${refused} requests are refused`);
   at.forEach((ms, i) => {
-    if (ms === null) faults.push(`a slow server: preview ${i + 1} doesn't show its example`);
+    if (ms === null) fault('a slow server', `preview ${i + 1} doesn't show its example`);
   });
   console.log(`a slow server: ${it.count} previews of ${page}, ${args.look}, ${most} files at once at most, shown after ${at.join(', ')} ms`);
   await c.close();
@@ -95,7 +76,7 @@ async function inOrder() {
 // A preview out of sight waits a third of a second for the one in sight to ask (in_turn.dart). A busy machine now and
 // then starts the one in sight later than that, so the order is wrong only when it is wrong each time.
 if (!await inOrder() && !await inOrder() && !await inOrder()) {
-  faults.push('a slow server: three times another preview comes before the one in sight');
+  fault('a slow server', 'three times another preview comes before the one in sight');
 }
 {
   const c = await context();
@@ -110,10 +91,10 @@ if (!await inOrder() && !await inOrder() && !await inOrder()) {
     shown(other, 0, 8000),
     ...Array.from({length: it.count - 1}, (_, i) => shown(it, i + 1, PAST_A_HANG_MS)),
   ]);
-  if (first) faults.push('no file of joined parts is asked for');
-  if (there === null) faults.push('joined parts that never come: another tab waits for them');
+  if (first) fault('joined parts that never come', 'no file of them is asked for');
+  if (there === null) fault('joined parts that never come', 'another tab waits for them');
   rest.forEach((ms, i) => {
-    if (ms === null) faults.push(`joined parts that never come: preview ${i + 2} waits for them`);
+    if (ms === null) fault('joined parts that never come', `preview ${i + 2} waits for them`);
   });
   console.log(`joined parts that never come: the other previews shown after ${rest.join(', ')} ms, another tab's after ${there} ms`);
   await c.close();
@@ -128,18 +109,16 @@ for (const [what, fails] of [['every file fails', () => true], ['the joined part
   for (let i = 0; i < it.count; i++) {
     const retry = it.frame(i).getByText('Retry');
     if (!await retry.waitFor({state: 'attached', timeout: SHOWN_MS}).then(() => true, () => false)) {
-      faults.push(`${what}: preview ${i + 1} doesn't offer Retry`);
+      fault(what, `preview ${i + 1} doesn't offer Retry`);
     }
   }
   broken = false;
   for (let i = 0; i < it.count; i++) {
     // As a screen reader presses it.
     await it.frame(i).getByText('Retry').evaluate(button => button.click()).catch(() => {});
-    if (await shown(it, i, SHOWN_MS) === null) faults.push(`${what}: preview ${i + 1} is still without its example after Retry`);
+    if (await shown(it, i, SHOWN_MS) === null) fault(what, `preview ${i + 1} is still without its example after Retry`);
   }
   console.log(`${what}: ${it.count} previews tried again`);
   await c.close();
 }
-await browser.close();
-for (const fault of faults) console.log(`FAULT ${fault}`);
-process.exitCode = faults.length ? 1 : 0;
+await end(`${page} in ${args.look}`);

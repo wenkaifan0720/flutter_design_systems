@@ -22,38 +22,30 @@ void main() {
     final focusNode = FocusNode();
     addTearDown(controller.dispose);
     addTearDown(focusNode.dispose);
-    // An overlay keeps the entry it began with.
-    await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       WidgetsApp(
         color: const Color(0xFFFFFFFF),
         builder: (context, _) => Directionality(
           textDirection: direction,
-          child: Overlay(
-            initialEntries: [
-              OverlayEntry(
-                builder: (context) => Center(
-                  child: SizedBox(
-                    key: const Key('field'),
-                    width: 300,
-                    child: RawTextField(
-                      controller: controller,
-                      focusNode: focusNode,
-                      hintText: hint,
-                      textDirection: own,
-                      textAlign: align,
-                      cursorWidth: cursorWidth,
-                      maxLines: maxLines,
-                      style: const TextStyle(fontSize: 20),
-                      builder: (context, field) => RawTextFieldHint(
-                        field: field,
-                        hint: const Text(hint),
-                      ),
-                    ),
-                  ),
+          child: Overlay.wrap(
+            child: Center(
+              child: SizedBox(
+                key: const Key('field'),
+                width: 300,
+                child: RawTextField(
+                  controller: controller,
+                  focusNode: focusNode,
+                  hintText: hint,
+                  textDirection: own,
+                  textAlign: align,
+                  cursorWidth: cursorWidth,
+                  maxLines: maxLines,
+                  style: const TextStyle(fontSize: 20),
+                  builder: (context, field) =>
+                      RawTextFieldHint(field: field, hint: const Text(hint)),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ),

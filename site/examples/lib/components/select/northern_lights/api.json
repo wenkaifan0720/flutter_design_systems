@@ -7,6 +7,5 @@
     "labelText",
     "hintText",
     "errorText"
-  ],
-  "keyboardNote": "The list opens below the field, or above it when there is more room. The chosen item has a check."
+  ]
 }

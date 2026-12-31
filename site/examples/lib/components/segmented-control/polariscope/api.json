@@ -6,6 +6,5 @@
     "onChanged",
     "expanded",
     "semanticLabel"
-  ],
-  "keyboardNote": "The chosen segment is printed, and the print slides to the next choice."
+  ]
 }

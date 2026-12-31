@@ -4,6 +4,5 @@
     "destinations",
     "selectedIndex",
     "onDestinationSelected"
-  ],
-  "keyboardNote": "The selected place is printed on the bar's plate, and the print slides to the next place."
+  ]
 }

@@ -62,6 +62,7 @@ class _Press extends StatelessWidget {
     this.selected,
     this.checked,
     this.radius = 12,
+    this.focusNode,
   });
 
   final VoidCallback? onPressed;
@@ -69,10 +70,12 @@ class _Press extends StatelessWidget {
   final String? label, value, hint;
   final bool? selected, checked;
   final double radius;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
+    focusNode: focusNode,
     semanticLabel: label,
     semanticValue: value,
     semanticHint: hint,
@@ -1146,16 +1149,18 @@ class _Opens extends StatelessWidget {
 
 /// [child] under a label.
 class _Labelled extends StatelessWidget {
-  const _Labelled(this.label, this.child, {this.aside, this.error});
+  const _Labelled(this.label, this.child, {this.aside, this.error, this.role});
 
   final String label;
   final Widget child;
   final String? aside, error;
+  final SemanticsRole? role;
 
   @override
   Widget build(BuildContext context) => Semantics(
     container: true,
     explicitChildNodes: true,
+    role: role,
     label: label,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1184,12 +1189,14 @@ class _Capsule extends StatelessWidget {
     required this.on,
     required this.onPressed,
     this.remove,
+    this.focusNode,
   });
 
   final String label;
   final bool on;
   final VoidCallback? onPressed;
   final (String, VoidCallback)? remove;
+  final FocusNode? focusNode;
 
   @override
   Widget build(BuildContext context) {
@@ -1234,6 +1241,7 @@ class _Capsule extends StatelessWidget {
     return _Press(
       radius: 20,
       checked: on,
+      focusNode: focusNode,
       onPressed: onPressed,
       builder: (context, pressed) => ground(face, pressed: pressed),
     );

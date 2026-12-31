@@ -6,5 +6,5 @@
     "lines",
     "fit"
   ],
-  "keyboardNote": "Terminal measures a picture in text lines. The example rounds the requested cover height to the nearest line."
+  "keyboardNote": "Terminal measures a picture in lines of text; the example rounds the height of the cover to whole lines."
 }

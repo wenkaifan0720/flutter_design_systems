@@ -3,6 +3,5 @@
   "parameters": [
     "steps",
     "current"
-  ],
-  "keyboardNote": "Steps done are printed with a check; the current step's disc carries a pin, its stress ringing round it."
+  ]
 }

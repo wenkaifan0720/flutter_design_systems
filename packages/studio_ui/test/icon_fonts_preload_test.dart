@@ -2,6 +2,9 @@
 // Arabic chart face and Lucide, the glyphs (LucideIcons) every part's icon
 // names. A face it skipped would draw its glyphs as empty boxes in the
 // web's first frames.
+@Tags(['alone'])
+library;
+
 import 'dart:convert';
 import 'dart:io';
 

@@ -9,5 +9,5 @@
     "header",
     "footer"
   ],
-  "keyboardNote": "Hologram's sidebar is its rail, extended, for a wide window; it stands beside the page rather than sliding over it. `HologramScaffold` picks the sidebar, the rail or the bar for the window's width."
+  "keyboardNote": "The drawer is the navigation rail with `extended: true`. `HologramScaffold` shows it, the rail or the bar, by the width of the window."
 }
