@@ -557,6 +557,12 @@ void main() {
           at(CircleBorder(eccentricity: oval), other, .3),
           .7,
         ),
+        // As one that comes out of nothing, or goes there.
+        'scaled, $oval': at(
+          it,
+          CircleBorder(eccentricity: oval),
+          .25,
+        ).scale(.8),
       },
     };
   }

@@ -379,7 +379,8 @@ abstract final class Squircle {
 ///
 /// It takes the same and looks the same. A browser paints Flutter's own on the processor, in every frame and once more for each glass that sees it.
 /// The graphics chip fills and draws this one, and its shadows. In an app for a phone or a desktop it is Flutter's own. It turns into another one
-/// and into a [CircleBorder] as Flutter's does, and is as cheap on the way.
+/// and into a [CircleBorder] as Flutter's does, and is as cheap on the way. One thing is different, on every platform: half-way to a circle its
+/// [getInnerPath] is the inner edge of its line, and Flutter's lies twice as far in.
 ///
 /// ```dart
 /// DecoratedBox(
@@ -538,7 +539,8 @@ class _ToCircle extends OutlinedBorder {
   _ToCircle scale(double t) => _ToCircle(
     side: side.scale(t),
     borderRadius: borderRadius * t,
-    share: share,
+    // Flutter's own is as far on its way as it is scaled, wherever it was.
+    share: t,
     eccentricity: eccentricity,
   );
 
