@@ -4,6 +4,7 @@
 /// @docImport 'radio_group_traversal.dart';
 library;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'focus_shown.dart';
@@ -92,6 +93,59 @@ class RawRadioButton<T> extends StatefulWidget {
 
   @override
   State<RawRadioButton<T>> createState() => _RawRadioButtonState<T>();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<T>('value', value))
+      ..add(
+        DiagnosticsProperty<RadioGroupRegistry<T>>(
+          'groupRegistry',
+          groupRegistry,
+          defaultValue: null,
+        ),
+      )
+      ..add(ObjectFlagProperty<RawRadioButtonBuilder>.has('builder', builder))
+      ..add(
+        FlagProperty(
+          'enabled',
+          value: enabled,
+          ifFalse: 'disabled',
+          defaultValue: true,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'toggleable',
+          value: toggleable,
+          ifTrue: 'toggleable',
+          defaultValue: false,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<WidgetStateProperty<MouseCursor>>(
+          'mouseCursor',
+          mouseCursor,
+          defaultValue: WidgetStateMouseCursor.clickable,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'autofocus',
+          value: autofocus,
+          ifTrue: 'autofocus',
+          defaultValue: false,
+        ),
+      );
+  }
 }
 
 class _RawRadioButtonState<T> extends State<RawRadioButton<T>> {
