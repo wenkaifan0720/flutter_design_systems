@@ -29,7 +29,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 - `double? height`: The one of `heights` it is at.
 - `ValueChanged<double>? onHeightChanged`: Asks for another of `heights`, after a finger has let the sheet go near that, or its grabber was pressed.
 - `double? undimmedUpTo`: Up to which of `heights` the page keeps its light and answers: it can be scrolled and pressed beside the sheet, the keyboard and a screen reader reach it, and only a pull or the app closes the sheet, not a tap beside it.
-- `bool dismissible = true`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
+- `bool? dismissible`: Whether a tap beside it, a pull, Escape and the system's back ask to close it.
 - `bool? grabber`: Whether a grabber shows at its top: a button that takes it to its next height, from the highest back to the lowest, and closes one of a single height.
 - `bool grouped = false`: Whether the content is a grouped list of `GlassListSection`s, as in a form.
 - `required WidgetBuilder content`: The content of the sheet.
@@ -78,18 +78,25 @@ class _ReadDeliveryNoteState extends State<ReadDeliveryNote> {
     open: open,
     onOpenChanged: (next) => setState(() => open = next),
     semanticLabel: 'Delivery note',
-    content: (context) => const Padding(
-      padding: EdgeInsets.fromLTRB(20, 24, 20, 32),
+    content: (context) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          Text(
+          const Text(
             'Delivery note',
             style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
-          Text('Leave the parcel at the side door.'),
+          const Text('Leave the parcel at the side door.'),
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: GlassButton(
+              onPressed: () => setState(() => open = false),
+              child: const Text('Done'),
+            ),
+          ),
         ],
       ),
     ),

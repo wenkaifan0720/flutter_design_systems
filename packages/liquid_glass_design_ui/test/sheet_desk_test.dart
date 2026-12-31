@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
@@ -21,6 +22,7 @@ void main() {
     bool dark = false,
     RawMotionMode motion = RawMotionMode.full,
     List<double>? heights,
+    bool? dismissible,
   }) async {
     t.view
       ..physicalSize = size
@@ -50,6 +52,7 @@ void main() {
                       open: shown,
                       onOpenChanged: (value) => there.value = value,
                       heights: heights,
+                      dismissible: dismissible,
                       content: (context) => const RepaintBoundary(
                         key: content,
                         child: SizedBox(height: 300),
@@ -163,6 +166,42 @@ void main() {
       expect(t.getRect(pane), rest);
     });
   }
+
+  // AppKit's, measured: a click on the page behind does nothing; Escape closes it.
+  testWidgets(
+    'a click beside a Mac\'s leaves it, Escape closes it; a tap beside an iPad\'s closes it',
+    (t) async {
+      const beside = Offset(40, 450);
+      for (final (desktop, dismissible, closes) in [
+        (true, null, false),
+        (true, true, true),
+        (true, false, false),
+        (false, null, true),
+        (false, false, false),
+      ]) {
+        final name = '${desktop ? 'a Mac' : 'an iPad'}, $dismissible';
+        final turn = await show(t, desktop: desktop, dismissible: dismissible);
+        await turn(open: true);
+        await t.pumpAndSettle();
+        await t.tapAt(
+          beside,
+          kind: desktop ? PointerDeviceKind.mouse : PointerDeviceKind.touch,
+        );
+        await t.pumpAndSettle();
+        expect(pane, closes ? findsNothing : findsOne, reason: name);
+        await turn(open: true);
+        await t.pumpAndSettle();
+        await t.sendKeyEvent(LogicalKeyboardKey.escape);
+        await t.pumpAndSettle();
+        expect(
+          pane,
+          dismissible == false ? findsOne : findsNothing,
+          reason: '$name, Escape',
+        );
+        await t.pumpWidget(const SizedBox());
+      }
+    },
+  );
 
   testWidgets("the page under it turns a Mac's grey, on an iPad darker", (
     t,

@@ -1039,11 +1039,26 @@ class _DemoState extends State<Demo> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(28, 26, 28, 4),
-              child: Text(
-                'Three walks, twelve photographs',
-                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 21),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(28, 26, 28, 4),
+              child: Row(
+                spacing: 14,
+                children: [
+                  const Expanded(
+                    child: Text(
+                      'Three walks, twelve photographs',
+                      style: TextStyle(
+                        fontWeight: FontWeight.w600,
+                        fontSize: 21,
+                      ),
+                    ),
+                  ),
+                  GlassButton(
+                    onPressed: () => setState(() => _photos = false),
+                    brightness: _brightness,
+                    child: const Text('Done'),
+                  ),
+                ],
               ),
             ),
             // Which walks, by their length: the span's words show above while a knob is pulled.
