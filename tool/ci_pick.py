@@ -42,6 +42,9 @@ PARTS = {'liquid_glass_design_ui': 8, 'material_expressive_ui': 2, 'neumorphism_
 LONG = ['liquid_glass_design_ui', 'material_expressive_ui', 'neumorphism_ui', 'polariscope_ui', 'fluent2_design_ui',
         'frosted_ui', 'comic_ui', 'hologram_ui', 'streamline_ui', 'package_skills', 'ledger_ui', 'retro_desktop_ui']
 
+# In how many parts the browser checks of the documentation's examples run.
+EXAMPLES = 8
+
 # A change to one of these can break every package.
 WORKSPACE = re.compile(r'(pubspec\.yaml|analysis_options\.yaml)$')
 
@@ -149,18 +152,20 @@ class Pick:
         systems = self.repository.systems
         previews, stint = [], []
         if self.site:
-            shares = [list(systems)[share::5] for share in range(5)]
-            previews = [{'name': f'previews fit their frames and log no errors ({share + 1}/5)', 'looks': ','.join(looks)}
-                        for share, looks in enumerate(shares)]
-            previews.append({'name': 'pages keep their rows, their focus and their settings', 'looks': ''})
+            # The browser checks share the design systems themselves: Liquid Glass counts for four.
+            previews = [{'name': f'examples fit their frames and log no errors ({share}/{EXAMPLES})',
+                         'examples': f'--share {share}/{EXAMPLES}'} for share in range(1, EXAMPLES + 1)]
+            previews += [{'name': 'pages keep their rows and their lines', 'pages': '--share 1/2', 'neighbours': '--jobs 4'},
+                         {'name': 'pages keep their rows, their focus and their settings', 'pages': '--share 2/2', 'rest': 'yes'}]
             stint = [{'name': f'its code, words and keyboard in every look ({part}/4)', 'run': f'--part examples:{part}/4'}
                      for part in range(1, 5)]
             stint += [{'name': f'every look but Liquid Glass ({part}/8)', 'run': f'--part editions:{part}/8'}
                       for part in range(1, 9)]
         elif self.systems:
             chosen = [system for system in systems if system in self.systems]
-            previews = [{'name': 'previews of ' + ', '.join(chosen[at:at + 7]), 'looks': ','.join(chosen[at:at + 7])}
-                        for at in range(0, len(chosen), 7)]
+            previews = [{'name': 'pages of ' + ', '.join(some),
+                         **dict.fromkeys(['examples', 'pages', 'presets', 'neighbours'], '--looks ' + ','.join(some))}
+                        for some in (chosen[at:at + 4] for at in range(0, len(chosen), 4))]
             editions = [systems[system] for system in chosen if system != 'liquid_glass']
             stint = [{'name': ', '.join(editions[at:at + 3]), 'run': ' '.join(editions[at:at + 3])}
                      for at in range(0, len(editions), 3)]
