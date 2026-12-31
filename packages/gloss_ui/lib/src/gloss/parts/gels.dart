@@ -13,7 +13,7 @@ import '../theme.dart';
 /// colour circle, and then darker and lighter ones of the same. In dark mode the
 /// accent colour is as light as they are: it is made for a button with a label,
 /// too deep for a point or a line.
-List<Color> glossGels(GlossColors c, int count) {
+List<Color> glossGels(GlossColors c, [int count = 5]) {
   final jade = HSLColor.fromColor(c.jade);
   // The turned gels as bright as a gel reads on the panel: mid-tone in light
   // mode, lifted in dark mode.
