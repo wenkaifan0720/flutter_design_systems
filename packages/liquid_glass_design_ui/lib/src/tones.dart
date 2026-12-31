@@ -119,7 +119,8 @@ class GlassAccent with Diagnosticable {
     ),
   );
 
-  /// The system's blue: #0088FF in light mode and #0091FF in dark mode; #1E6EF4 and #5CB8FF for more contrast.
+  /// The system's blue: #0088FF in light mode and #0091FF in dark mode; #1E6EF4 and #5CB8FF for more contrast. With a Mac's sizes the parts draw
+  /// a Mac's, #007AFF in both modes.
   static const blue = GlassAccent(
     light: Color(0xFF0088FF),
     dark: Color(0xFF0091FF),
@@ -184,6 +185,14 @@ Brightness wordsOn(Color tint, Brightness glass, {double white = .3}) {
 Color strongTint(Color tint, Color words) =>
     tint.a < 1 ? tint : RawPalette.readableTone(tint, on: [words], ratio: 4.5);
 
+/// What [GlassAccent.blue] is with a Mac's sizes: a Mac's own blue is deeper than an iPhone's, and one in light and dark mode.
+const macBlue = GlassAccent(
+  light: Color(0xFF007AFF),
+  dark: Color(0xFF007AFF),
+  highContrastLight: Color(0xFF1E6EF4),
+  highContrastDark: Color(0xFF5CB8FF),
+);
+
 /// An accent's tones as the parts ease between them.
 extension AccentTones on GlassAccent {
   /// Its four tones.
@@ -202,16 +211,13 @@ extension AccentTones on GlassAccent {
       Tones(light, dark, highContrastLight, highContrastLight);
 
   /// As a Mac fills a chosen row of a table or a list: [underWhite] deeper, in dark mode more so. Fitted to what AppKit makes
-  /// of eight accents of an app's own. The system's blue is a Mac's own there, deeper than an iPhone's.
-  Tones get chosenRow {
-    final system = this == GlassAccent.blue;
-    return Tones(
-      system ? const Color(0xFF0064E1) : _deeper(light, .938, .056),
-      system ? const Color(0xFF0059D1) : _deeper(dark, .903, .083),
-      _deeper(highContrastLight, .938, .056),
-      _deeper(highContrastLight, .903, .083),
-    );
-  }
+  /// of eight accents of an app's own, and right for a Mac's own blue too.
+  Tones get chosenRow => Tones(
+    _deeper(light, .938, .056),
+    _deeper(dark, .903, .083),
+    _deeper(highContrastLight, .938, .056),
+    _deeper(highContrastLight, .903, .083),
+  );
 }
 
 Color _deeper(Color c, double by, double less) => Color.from(

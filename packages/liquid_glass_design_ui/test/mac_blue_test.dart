@@ -1,0 +1,143 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+
+import 'scene.dart';
+
+// With a Mac's sizes the system's blue is a Mac's own, 0, 122, 255 in light and dark mode: what AppKit and SwiftUI draw a progress bar, a
+// slider's line, a switch and a chosen box in on macOS 27.3, the last three within 6 of 255 of it.
+void main() {
+  SceneBinding.instance;
+  const mac = Color(0xFF007AFF), white = Color(0xFFFFFFFF);
+  const own = GlassAccent(
+    light: Color(0xFFB03060),
+    dark: Color(0xFFE05080),
+    highContrastLight: Color(0xFF902050),
+    highContrastDark: Color(0xFFF080A0),
+  );
+
+  Widget page(
+    Widget child, {
+    bool desk = true,
+    bool dark = false,
+    bool contrast = false,
+    GlassAccent? accent,
+  }) => MediaQuery(
+    data: MediaQueryData(
+      size: const Size(800, 600),
+      platformBrightness: dark ? Brightness.dark : Brightness.light,
+      highContrast: contrast,
+    ),
+    child: Directionality(
+      textDirection: TextDirection.ltr,
+      child: GlassScope(
+        accent: accent,
+        child: ColoredBox(
+          color: dark ? const Color(0xFF000000) : white,
+          child: desk
+              ? GlassSizes.desktop(child: child)
+              : GlassSizes.touch(child: child),
+        ),
+      ),
+    ),
+  );
+
+  testWidgets("the page's accent, for every part and for an app that asks", (
+    t,
+  ) async {
+    late Color accent;
+    final ask = Builder(
+      builder: (context) {
+        accent = GlassScope.accentOf(context);
+        return const SizedBox();
+      },
+    );
+    for (final (desk, dark, contrast, given, want) in [
+      (true, false, false, null, mac),
+      (true, true, false, null, mac),
+      (true, false, true, null, const Color(0xFF1E6EF4)),
+      (true, true, true, null, const Color(0xFF5CB8FF)),
+      (true, true, false, GlassAccent.blue, mac),
+      (false, false, false, null, const Color(0xFF0088FF)),
+      (false, true, false, null, const Color(0xFF0091FF)),
+      (true, false, false, own, own.light),
+      (true, true, false, own, own.dark),
+    ]) {
+      await t.pumpWidget(
+        page(ask, desk: desk, dark: dark, contrast: contrast, accent: given),
+      );
+      expect(accent, want, reason: '$desk $dark $contrast $given');
+    }
+  });
+
+  testWidgets('a switch, a slider, a box and a progress bar are in it', (
+    t,
+  ) async {
+    for (final dark in [false, true]) {
+      await t.pumpWidget(
+        page(
+          dark: dark,
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 20,
+              children: [
+                GlassSwitch(value: true, onChanged: (_) {}),
+                SizedBox(
+                  width: 200,
+                  child: GlassSlider(value: .6, onChanged: (_) {}),
+                ),
+                GlassCheckbox(value: true, onChanged: (_) {}),
+                const SizedBox(width: 200, child: GlassProgressBar(value: .6)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final seen = await see(t);
+      for (final (part, off) in [
+        (GlassSwitch, const Offset(8, 0)),
+        (GlassSlider, const Offset(20, 0)),
+        (GlassCheckbox, const Offset(2.5, 4)),
+        (GlassProgressBar, const Offset(20, 0)),
+      ]) {
+        final box = t.getRect(find.byType(part));
+        expect(seen.colour(box.centerLeft + off), [
+          0,
+          122,
+          255,
+        ], reason: '$part, dark $dark');
+      }
+    }
+  });
+
+  testWidgets('a blue read where the sizes are others is the accent as well', (
+    t,
+  ) async {
+    // As an app does that reads it over a part with a Mac's sizes: it greys with the page under an alert.
+    for (final read in const [Color(0xFF0088FF), mac]) {
+      await t.pumpWidget(
+        page(
+          Center(
+            child: GlassButton(
+              onPressed: null,
+              tint: read,
+              child: const Text('Send'),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final box = t.getRect(find.byType(GlassButton)),
+          got = (await see(t)).colour(box.centerLeft + const Offset(8, 0));
+      // Off, the page's accent leaves a plain grey, and another colour a tinted one.
+      expect(
+        got.reduce((a, b) => a > b ? a : b) -
+            got.reduce((a, b) => a < b ? a : b),
+        lessThan(3),
+        reason: '$read $got',
+      );
+    }
+  });
+}

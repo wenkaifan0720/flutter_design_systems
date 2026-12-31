@@ -84,7 +84,7 @@ class GlassScope extends StatelessWidget {
   /// The [style] of the glass at [context].
   static GlassStyle styleOf(BuildContext context) => pageStyle(context);
 
-  /// The [accent]'s colour at [context], for its brightness and contrast.
+  /// The [accent]'s colour at [context], for its brightness and contrast. [GlassAccent.blue] is a Mac's blue there with a Mac's sizes.
   ///
   /// While an alert, a confirmation dialog, a sheet or a popover is over the page, the page's controls in this colour are grey, as iOS has
   /// them: a [GlassButton] or a [GlassSwitch] given it, a [GlassSlider]. Words and pictures in it keep it.
@@ -138,10 +138,26 @@ class _Accent extends InheritedWidget {
 Widget withAccent(GlassAccent? accent, Widget child) =>
     accent == null ? child : _Accent(accent: accent, child: child);
 
-/// The page's accent at [context]: an app's own, or the system's blue.
-GlassAccent pageAccent(BuildContext context) =>
+/// The accent that the page at [context] was given: an app's own, or the system's blue, whatever the sizes are there.
+GlassAccent givenAccent(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_Accent>()?.accent ??
     GlassAccent.blue;
+
+/// The page's accent at [context]: an app's own, or the system's blue, which with a Mac's sizes is a Mac's.
+GlassAccent pageAccent(BuildContext context) =>
+    systemBlue(context) && GlassSizes.isDesktopOf(context)
+    ? macBlue
+    : givenAccent(context);
+
+/// Whether [tint] is the page's accent. An app may have read the system's blue where the sizes were others: that is it as well.
+bool isAccent(BuildContext context, Color? tint) {
+  if (tint == GlassScope.accentOf(context)) return true;
+  if (!systemBlue(context)) return false;
+  final brightness = MediaQuery.platformBrightnessOf(context),
+      contrast = Needs.of(context).contrast;
+  return tint == GlassAccent.blue.resolve(brightness, highContrast: contrast) ||
+      tint == macBlue.resolve(brightness, highContrast: contrast);
+}
 
 /// The page's accent between its tones, [dark] and [strong] each from 0 to 1 as the parts ease between them: for words, pictures and
 /// charts, which keep it under an alert, a sheet or a popover.
@@ -161,11 +177,11 @@ Color controlTint(
   BuildContext context,
   Color tint, [
   Tinted what = Tinted.fill,
-]) => tint == GlassScope.accentOf(context) ? greyed(context, tint, what) : tint;
+]) => isAccent(context, tint) ? greyed(context, tint, what) : tint;
 
 /// What glass a control dyes in [tint] is on its way to, as [controlTint] says: a grey, on which [words] read well where they are given.
 GlassFade? controlFade(BuildContext context, Color tint, [Color? words]) {
-  if (tint != GlassScope.accentOf(context)) return null;
+  if (!isAccent(context, tint)) return null;
   final fade = greyedGlass(context);
   return fade == null || words == null
       ? fade
@@ -184,7 +200,7 @@ Color accentRow(BuildContext context, double dark, double strong) =>
 
 /// Whether the page keeps the system's blue, which some parts draw apart from an app's own accent, as Apple does.
 bool systemBlue(BuildContext context) =>
-    pageAccent(context) == GlassAccent.blue;
+    givenAccent(context) == GlassAccent.blue;
 
 class _Page extends SingleChildRenderObjectWidget {
   const _Page({required this.amount, super.child});

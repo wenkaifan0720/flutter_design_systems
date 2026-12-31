@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 
 import 'bar.dart' show glassScreenText;
-import 'glass.dart' show GlassScope, pageAccent, sameGlassPage, withAccent;
+import 'glass.dart' show GlassScope, givenAccent, sameGlassPage, withAccent;
 import 'needs.dart' show NeedsScope;
 import 'sizes.dart' show GlassSizes;
 import 'style.dart' show settingsAt;
@@ -172,7 +172,7 @@ Widget Function(Widget child) sameLook(
       screen = MediaQuery.of(context),
       way = Directionality.of(context),
       desktop = GlassSizes.isDesktopOf(context),
-      accent = pageAccent(context),
+      accent = givenAccent(context),
       dense = GlassScope.reduceTransparencyOf(context);
   return (child) => MediaQuery(
     data: screen,
