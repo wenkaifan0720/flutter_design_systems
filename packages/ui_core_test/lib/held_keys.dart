@@ -24,23 +24,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests what a design system's controls do while a key is held: the keyboard repeats it, about 30 times a second.
+/// Tests what controls do while a key is held, which the keyboard repeats about 30 times a second. [app] puts a home page
+/// in the design system's app. A control calls what it is given each time it acts.
 ///
-/// [app] puts a home page in the design system's app. Each control is built with a callback to call each time it acts.
+/// Those in [once] are pressed with Space or Enter, such as a button or a switch. They act once, so that a form isn't sent
+/// ten times. A control with a `FocusableActionDetector` of its own takes ui_core's `RawPressAction` for that.
 ///
-/// [once] are the controls that Space or Enter presses, such as a button, a checkbox, a switch or a row. They act once
-/// however long the key is held, so that a form isn't sent ten times. `RawButton` of ui_core does so; a control with a
-/// `FocusableActionDetector` of its own takes a `RawPressAction`.
-///
-/// [again] are the controls that go on while a key is held, and are meant to. By name:
-///
-/// - a stepper, a number field, a date field's parts, a slider and a wheel, with Arrow Up. This is the default key.
-/// - the plus and the minus of a stepper that are buttons, in a `RawStepButtons` of ui_core, with Space. Name the key for
-///   them in [keys].
-/// - a button made to repeat, such as `GlassButton(repeats: true)`, with Space too. It has a clock of its own, so it is
-///   held for three seconds.
-///
-/// Don't change these to act once.
+/// Those in [again] go on while a key is held: Arrow Up, as for a stepper, a slider or a wheel, or the key in [keys], such
+/// as Space for a plus button in a `RawStepButtons`. A button that repeats by a timer of its own is held for three seconds.
 void testHeldKeys({
   required Widget Function(Widget home) app,
   required Map<String, Widget Function(VoidCallback act)> once,

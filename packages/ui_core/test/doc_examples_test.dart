@@ -1262,6 +1262,24 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawPressAction': (context) {
+    void send() {}
+    const face = Text('Send');
+    return FocusableActionDetector(
+      actions: {
+        ActivateIntent: RawPressAction<ActivateIntent>(send),
+        // Enter in a browser.
+        ButtonActivateIntent: RawPressAction<ButtonActivateIntent>(send),
+      },
+      child: face,
+    );
+  },
+  'RawStepButtons': (context) {
+    final guests = MediaQuery.sizeOf(context).width ~/ 200;
+    const minus = Text('-');
+    const plus = Text('+');
+    return RawStepButtons(child: Row(children: [minus, Text('$guests'), plus]));
+  },
   'RawRadioButton': (context) {
     Widget radioBox(Set<WidgetState> states, bool chosen) =>
         Text(chosen ? 'Day, chosen' : 'Day');
