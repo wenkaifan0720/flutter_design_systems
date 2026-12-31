@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:liquid_glass_design_ui/src/faint.dart' show Strength;
 import 'package:liquid_glass_design_ui/src/lens.dart' show LensPane;
 import 'package:liquid_glass_design_ui/src/whole.dart' show RenderWholeWords;
 
@@ -31,6 +32,7 @@ void main() {
     bool enabled = true,
     bool obeys = true,
     bool tabs = false,
+    Set<_Span> off = const {},
     List<String> words = const ['Day', 'Week', 'Month'],
     double? width = wide,
   }) => SizedBox(
@@ -40,6 +42,7 @@ void main() {
         value: value,
         semanticLabel: 'Span',
         tabs: tabs,
+        disabledChildren: off,
         onChanged: !enabled
             ? null
             : (v) {
@@ -513,6 +516,75 @@ void main() {
       );
     }
   }
+
+  group('one that is off', () {
+    for (final tabs in [false, true]) {
+      final as = tabs ? 'as tabs' : 'as a value';
+      testWidgets('is chosen by no tap, no slide and no key, $as', (t) async {
+        await t.pumpWidget(stage(one(tabs: tabs, off: const {_Span.week})));
+        await t.tapAt(at(t, 1));
+        await t.pumpAndSettle();
+        final from = t.getCenter(find.text('Day').first);
+        for (final (to, then) in [
+          (at(t, 1), const <_Span>[]),
+          (at(t, 2), const [_Span.month]),
+        ]) {
+          final finger = await t.startGesture(from);
+          await t.pump(const Duration(milliseconds: 400));
+          for (var i = 1; i <= 20; i++) {
+            await finger.moveTo(Offset.lerp(from, to, i / 20)!);
+            await t.pump(const Duration(milliseconds: 16));
+          }
+          await finger.up();
+          await t.pumpAndSettle();
+          expect(told, then);
+        }
+        value = _Span.day;
+        told.clear();
+        await t.pumpWidget(const SizedBox());
+        await t.pumpWidget(stage(one(tabs: tabs, off: const {_Span.week})));
+        await t.sendKeyEvent(LogicalKeyboardKey.tab);
+        await t.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+        await t.pumpAndSettle();
+        expect(told, [_Span.month]);
+      });
+    }
+
+    testWidgets('is grey, and a screen reader hears that it is off', (t) async {
+      final reader = t.ensureSemantics();
+      await t.pumpWidget(stage(one(off: const {_Span.week})));
+      expect(
+        t.getSemantics(find.bySemanticsLabel('Week')),
+        isSemantics(isEnabled: false, hasTapAction: false),
+      );
+      expect(
+        t.getSemantics(find.bySemanticsLabel('Month')),
+        isSemantics(isEnabled: true, hasTapAction: true),
+      );
+      double strength(String word) => t
+          .widgetList<Strength>(
+            find.ancestor(
+              of: find.text(word).first,
+              matching: find.byType(Strength),
+            ),
+          )
+          .fold(1, (all, it) => all * it.strength);
+      expect(strength('Week'), .25);
+      expect(strength('Month'), 1);
+      reader.dispose();
+    });
+
+    testWidgets('can still be the chosen one', (t) async {
+      value = _Span.week;
+      await t.pumpWidget(stage(one(off: const {_Span.week})));
+      await t.tapAt(at(t, 1));
+      await t.pumpAndSettle();
+      expect(told, isEmpty);
+      await t.tapAt(at(t, 0));
+      await t.pumpAndSettle();
+      expect(told, [_Span.day]);
+    });
+  });
 
   testWidgets('the keyboard shows a ring around all of it', (t) async {
     await ready(t);

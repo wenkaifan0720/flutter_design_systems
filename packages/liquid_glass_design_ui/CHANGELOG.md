@@ -18,6 +18,7 @@
 - **New: `GlassBoard.menuOf`** gives the cards of a board a menu. A held card opens it, and as the finger goes on, the menu closes and the card
   goes along, as a row in a list does. A right click, Shift+F10 and the menu key open it too, and a screen reader has an action for each row.
 - **A list's row that is lifted by its `GlassContextMenu` takes the colour of its card along.** Its words lay on the dim alone.
+- **New: `GlassSegmentedControl.disabledChildren`**, the segments nobody can choose now. They are grey, and a finger slides past them.
 - **A page goes on when the finger has stood still for a moment before it lifts**, up to .13 s, and as far as without that. It stopped dead
   after .04 s, which a browser on a busy phone often takes between the last move and the lift.
 - **A `GlassContextMenu` opens when the finger goes after .43 s**, as on an iPhone. From there to half a second it was a tap.

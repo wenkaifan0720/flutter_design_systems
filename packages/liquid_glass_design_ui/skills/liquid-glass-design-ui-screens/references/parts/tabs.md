@@ -21,6 +21,7 @@ Tabs switch between the sections of one page.
 - `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: The name for a screen reader.
 - `bool tabs = false`: Whether it changes what the page shows, such as its sections, rather than set a value.
+- `Set<T> disabledChildren = const {}`: The keys of the `children` nobody can choose now.
 
 ## Switch sections
 
